@@ -84,21 +84,23 @@ export function CopyButton({
     copyTimeout.current = setTimeout(() => setCopyState("idle"), resetDelay);
   };
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopyState("copied");
-      onCopied?.();
-    } catch (error) {
-      setCopyState("failed");
-      onCopyError?.(
-        error instanceof Error
-          ? error
-          : new Error(labels.copyFailed, { cause: error }),
-      );
-    }
-
-    resetCopyState();
+  const copy = () => {
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(value))
+      .then(() => {
+        setCopyState("copied");
+        onCopied?.();
+        resetCopyState();
+      })
+      .catch((cause: unknown) => {
+        setCopyState("failed");
+        onCopyError?.(
+          cause instanceof Error
+            ? cause
+            : new Error(labels.copyFailed, { cause }),
+        );
+        resetCopyState();
+      });
   };
 
   const status =
