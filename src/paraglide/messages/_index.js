@@ -3,6 +3,20 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
 /** @typedef {{}} Page_LoadingInputs */
+/** @typedef {{}} Adapter_Crud_TitleInputs */
+/** @typedef {{}} Adapter_Crud_DescriptionInputs */
+/** @typedef {{}} Adapter_Crud_DevtoolsInputs */
+/** @typedef {{}} Adapter_Crud_Inspect_NativeInputs */
+/** @typedef {{}} Adapter_Crud_Inspect_ReactInputs */
+/** @typedef {{}} Adapter_Crud_NameInputs */
+/** @typedef {{}} Adapter_Crud_SaveInputs */
+/** @typedef {{}} Adapter_Crud_RemoveInputs */
+/** @typedef {{}} Adapter_Crud_CompleteInputs */
+/** @typedef {{}} Adapter_Crud_ReopenInputs */
+/** @typedef {{}} Adapter_Crud_LoadingInputs */
+/** @typedef {{}} Adapter_Crud_EmptyInputs */
+/** @typedef {{}} Adapter_Crud_FailedInputs */
+/** @typedef {{}} Adapter_Crud_InvalidInputs */
 /** @typedef {{}} Email_Editor_Demo_LocaleInputs */
 /** @typedef {{}} Email_Editor_Demo_HelpInputs */
 /** @typedef {{}} Email_Editor_Demo_Rich_LabelInputs */
@@ -520,6 +534,202 @@ export const page_loading = /** @type {((inputs?: Page_LoadingInputs, options?: 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.page_loading(inputs)
 	return __fr.page_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Task list" |
+*
+* @param {Adapter_Crud_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_title = /** @type {((inputs?: Adapter_Crud_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_title(inputs)
+	return __fr.adapter_crud_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Two views of one task API. Changes in one view appear in the other after a reload." |
+*
+* @param {Adapter_Crud_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_description = /** @type {((inputs?: Adapter_Crud_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_description(inputs)
+	return __fr.adapter_crud_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "DevTools" |
+*
+* @param {Adapter_Crud_DevtoolsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_devtools = /** @type {((inputs?: Adapter_Crud_DevtoolsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_DevtoolsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_devtools(inputs)
+	return __fr.adapter_crud_devtools(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Inspect native" |
+*
+* @param {Adapter_Crud_Inspect_NativeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_inspect_native = /** @type {((inputs?: Adapter_Crud_Inspect_NativeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_Inspect_NativeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_inspect_native(inputs)
+	return __fr.adapter_crud_inspect_native(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Inspect React" |
+*
+* @param {Adapter_Crud_Inspect_ReactInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_inspect_react = /** @type {((inputs?: Adapter_Crud_Inspect_ReactInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_Inspect_ReactInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_inspect_react(inputs)
+	return __fr.adapter_crud_inspect_react(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Task title" |
+*
+* @param {Adapter_Crud_NameInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_name = /** @type {((inputs?: Adapter_Crud_NameInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_NameInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_name(inputs)
+	return __fr.adapter_crud_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add task" |
+*
+* @param {Adapter_Crud_SaveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_save = /** @type {((inputs?: Adapter_Crud_SaveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_SaveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_save(inputs)
+	return __fr.adapter_crud_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete" |
+*
+* @param {Adapter_Crud_RemoveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_remove = /** @type {((inputs?: Adapter_Crud_RemoveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_RemoveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_remove(inputs)
+	return __fr.adapter_crud_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Complete" |
+*
+* @param {Adapter_Crud_CompleteInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_complete = /** @type {((inputs?: Adapter_Crud_CompleteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_CompleteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_complete(inputs)
+	return __fr.adapter_crud_complete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reopen" |
+*
+* @param {Adapter_Crud_ReopenInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_reopen = /** @type {((inputs?: Adapter_Crud_ReopenInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_ReopenInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_reopen(inputs)
+	return __fr.adapter_crud_reopen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading tasks…" |
+*
+* @param {Adapter_Crud_LoadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_loading = /** @type {((inputs?: Adapter_Crud_LoadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_LoadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_loading(inputs)
+	return __fr.adapter_crud_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No tasks yet." |
+*
+* @param {Adapter_Crud_EmptyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_empty = /** @type {((inputs?: Adapter_Crud_EmptyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_EmptyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_empty(inputs)
+	return __fr.adapter_crud_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Something went wrong." |
+*
+* @param {Adapter_Crud_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_failed = /** @type {((inputs?: Adapter_Crud_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_failed(inputs)
+	return __fr.adapter_crud_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter a title between 1 and 80 characters." |
+*
+* @param {Adapter_Crud_InvalidInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_invalid = /** @type {((inputs?: Adapter_Crud_InvalidInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_InvalidInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_invalid(inputs)
+	return __fr.adapter_crud_invalid(inputs)
 });
 /**
 * | output |
