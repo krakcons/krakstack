@@ -1,10 +1,13 @@
 import { renderToString } from "react-dom/server";
-import { makeCounterDemo } from "./demo.tsx";
+import { makeCounterDemo } from "./counter/demo.tsx";
+import { makeTaskApi } from "./crud/api.builder.ts";
+import { crudPage } from "./crud/page.tsx";
+import { inspectorToggle, inspectReactRequested } from "./inspect.server.tsx";
 
 const CounterDemo = makeCounterDemo();
 
 const client = await Bun.build({
-  entrypoints: [`${import.meta.dir}/client.tsx`],
+  entrypoints: [`${import.meta.dir}/counter/client.tsx`],
   target: "browser",
   minify: true,
   define: { "process.env.NODE_ENV": '"production"' },
@@ -15,8 +18,7 @@ const basecoatCss = Bun.file(
 );
 
 const counterPage = (request: Request) => {
-  const inspectReact =
-    new URL(request.url).searchParams.get("inspect") === "react";
+  const inspectReact = inspectReactRequested(request);
   return new Response(
     `<!doctype html>
 <html lang="en">
@@ -33,10 +35,11 @@ const counterPage = (request: Request) => {
 <main class="counter-demo">
   <h1>Counter / Compteur</h1>
   <p>+1 every 5 seconds / +1 toutes les 5 secondes</p>
-  <nav aria-label="DevTools / Outils de développement">
-    <a class="btn" href="/counter?inspect=native"${inspectReact ? ' data-variant="outline"' : ' aria-current="page"'}>Inspect native / Inspecter la version native</a>
-    <a class="btn" href="/counter?inspect=react"${inspectReact ? ' aria-current="page"' : ' data-variant="outline"'}>Inspect React / Inspecter React</a>
-  </nav>
+  ${inspectorToggle("/counter", inspectReact, {
+    label: "DevTools / Outils de développement",
+    native: "Inspect native / Inspecter la version native",
+    react: "Inspect React / Inspecter React",
+  })}
   <div class="counter-grid">
     <article class="card">
       <header><h2>React TSX</h2></header>
@@ -54,15 +57,25 @@ const counterPage = (request: Request) => {
   );
 };
 
+const taskApi = makeTaskApi();
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: process.env.PORT ?? 4175,
   routes: {
     "/": counterPage,
     "/counter": counterPage,
+    "/crud": crudPage,
+    "/fr/crud": crudPage,
     "/basecoat.css": () => new Response(basecoatCss),
+    "/crud.css": () =>
+      new Response(Bun.file(`${import.meta.dir}/crud/tasks.css`)),
     "/client.js": () => new Response(client.outputs[0]),
+    "/crud.js": () =>
+      new Response(Bun.file(`${import.meta.dir}/../dist/crud/client.js`), {
+        headers: { "Content-Type": "text/javascript; charset=utf-8" },
+      }),
   },
+  fetch: (request) => taskApi.handler(request),
 });
 
 console.log(new URL("/counter", server.url).href);

@@ -12,8 +12,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "check": "bun run build && tsc -p tsconfig.json",
-    "demo": "bun run build && bun examples/counter/serve.tsx"
+    "build:crud": "bun --bun vite build --config examples/crud/vite.config.ts",
+    "check": "bun run build && bun run build:crud && tsc -p tsconfig.json",
+    "demo": "bun run build && bun run build:crud && bun examples/serve.tsx"
   },
   "peerDependencies": {
     "@effect/ui": "0.0.0",

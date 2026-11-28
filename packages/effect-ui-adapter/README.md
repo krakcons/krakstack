@@ -40,3 +40,16 @@ counters, then open the DevTools launcher in the bottom-right corner. Both
 counters stay available, but DevTools records only the selected one.
 Switching reloads the demo. Time travel is available only for the native
 Effect UI view.
+
+## Run the task-list CRUD example
+
+The same demo server serves <http://127.0.0.1:4175/crud> and
+<http://127.0.0.1:4175/fr/crud>. Add a task, complete or reopen it, and
+delete it in either view. Both views use the same in-memory server store
+and Effect HttpApi contract. A Command writes to the API and invalidates
+the task-list Query in that view; reload to see changes made from the
+other view. Tasks reset when the server restarts.
+
+As in the counter demo, choose **Inspect native** or **Inspect React**,
+then open the bottom-right DevTools launcher. Use the **Commands** filter
+to inspect writes and **Everything** to see query refreshes.
