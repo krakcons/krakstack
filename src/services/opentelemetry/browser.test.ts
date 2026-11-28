@@ -73,7 +73,9 @@ describe("BrowserOtlp", () => {
         );
         yield* (yield* OtlpExporter.Flusher).flush;
         expect(requests).toHaveLength(1);
-        expect(requests[0]!.url).toBe("http://localhost:3000/api/otel/v1/logs");
+        expect(requests[0]!.url).toBe(
+          "http://localhost:3000/api/diagnostics/events",
+        );
         const payload = yield* Schema.decodeEffect(EventPayload)(
           requests[0]!.body,
         );
@@ -223,7 +225,7 @@ describe("BrowserOtlp", () => {
         );
         expect(parent).toMatchObject({ _tag: "Some", value: { traceId } });
         const exportRequest = requests.find((request) =>
-          request.url.endsWith("/v1/traces"),
+          request.url.endsWith("/api/diagnostics/spans"),
         );
         expect(exportRequest).toBeDefined();
         expect(exportRequest!.headers.has("traceparent")).toBe(false);
@@ -263,7 +265,7 @@ describe("BrowserOtlp", () => {
           }
           const result = yield* Deferred.await(sent);
           expect(result).toEqual({
-            url: "http://localhost:3000/api/otel/v1/traces",
+            url: "http://localhost:3000/api/diagnostics/spans",
             keepalive: true,
           });
         }).pipe(
@@ -299,7 +301,7 @@ describe("BrowserOtlp", () => {
 
         expect(requests).toHaveLength(1);
         expect(requests[0]?.url).toBe(
-          "http://localhost:3000/api/otel/v1/traces",
+          "http://localhost:3000/api/diagnostics/spans",
         );
         expect(requests[0]?.body).toContain("browser.exception");
         expect(requests[0]?.body).toContain("Browser failure");

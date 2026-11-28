@@ -10,6 +10,7 @@ import {
   HttpServerResponse,
 } from "effect/http";
 import { Otlp } from "./index";
+import { defaultTelemetryPaths } from "./paths";
 import { OtlpLogsProcessor, OtlpProcessingError } from "./processor";
 
 export { OtlpLogsProcessor, OtlpProcessingError } from "./processor";
@@ -17,11 +18,7 @@ export { OtlpLogsProcessor, OtlpProcessingError } from "./processor";
 type OtlpSignal = "traces" | "metrics" | "logs";
 type OtlpSignalConfig = Uppercase<OtlpSignal>;
 
-const otlpProxyPaths = [
-  "/api/otel/v1/traces",
-  "/api/otel/v1/metrics",
-  "/api/otel/v1/logs",
-] as const;
+type OtlpPaths = Record<OtlpSignal, `/${string}`>;
 
 const exporterConfig = (signal: OtlpSignalConfig) =>
   Config.Array(Schema.String, `OTEL_${signal}_EXPORTER`).pipe(
@@ -134,47 +131,57 @@ const proxyOtlp = (
     Effect.provide(FetchHttpClient.layer),
   );
 
-const otlpProxyLayer = Layer.unwrap(
-  Effect.gen(function* () {
-    yield* Otlp;
-    const baseUrl = yield* Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT");
-    const processor = yield* Effect.serviceOption(OtlpLogsProcessor);
-    const exporters = yield* Config.all({
-      logs: exporterConfig("LOGS"),
-      metrics: exporterConfig("METRICS"),
-      traces: exporterConfig("TRACES"),
-    });
+const otlpProxyLayer = (paths: OtlpPaths) =>
+  Layer.unwrap(
+    Effect.gen(function* () {
+      yield* Otlp;
+      const baseUrl = yield* Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT");
+      const processor = yield* Effect.serviceOption(OtlpLogsProcessor);
+      const exporters = yield* Config.all({
+        logs: exporterConfig("LOGS"),
+        metrics: exporterConfig("METRICS"),
+        traces: exporterConfig("TRACES"),
+      });
 
-    return Layer.mergeAll(
-      exporters.traces.includes("otlp")
-        ? HttpRouter.add(
-            "POST",
-            otlpProxyPaths[0],
-            proxyOtlp(baseUrl, "traces", processor),
-          )
-        : Layer.empty,
-      exporters.metrics.includes("otlp")
-        ? HttpRouter.add(
-            "POST",
-            otlpProxyPaths[1],
-            proxyOtlp(baseUrl, "metrics", processor),
-          )
-        : Layer.empty,
-      exporters.logs.includes("otlp")
-        ? HttpRouter.add(
-            "POST",
-            otlpProxyPaths[2],
-            proxyOtlp(baseUrl, "logs", processor),
-          )
-        : Layer.empty,
-    );
-  }),
-);
-
-const serverServices = HttpServer.layerServices.pipe(
-  Layer.provideMerge(HttpMiddleware.layerTracerDisabledForUrls(otlpProxyPaths)),
-);
+      return Layer.mergeAll(
+        exporters.traces.includes("otlp")
+          ? HttpRouter.add(
+              "POST",
+              paths.traces,
+              proxyOtlp(baseUrl, "traces", processor),
+            )
+          : Layer.empty,
+        exporters.metrics.includes("otlp")
+          ? HttpRouter.add(
+              "POST",
+              paths.metrics,
+              proxyOtlp(baseUrl, "metrics", processor),
+            )
+          : Layer.empty,
+        exporters.logs.includes("otlp")
+          ? HttpRouter.add(
+              "POST",
+              paths.logs,
+              proxyOtlp(baseUrl, "logs", processor),
+            )
+          : Layer.empty,
+      );
+    }),
+  );
 
 export class HttpApiOtlp {
-  static readonly layer = Layer.mergeAll(otlpProxyLayer, serverServices);
+  /** Override the browser-facing paths without changing the collector URLs. */
+  static readonly layerWith = (overrides: Partial<OtlpPaths>) => {
+    const paths = { ...defaultTelemetryPaths, ...overrides };
+    return Layer.mergeAll(
+      otlpProxyLayer(paths),
+      HttpServer.layerServices.pipe(
+        Layer.provideMerge(
+          HttpMiddleware.layerTracerDisabledForUrls(Object.values(paths)),
+        ),
+      ),
+    );
+  };
+
+  static readonly layer = HttpApiOtlp.layerWith({});
 }

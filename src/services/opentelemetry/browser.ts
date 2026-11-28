@@ -10,6 +10,7 @@ import {
 } from "effect/observability";
 
 import { OtlpEvents, event, type EventExportOptions } from "./events";
+import { defaultTelemetryPaths } from "./paths";
 
 export type { EventAttributes, EventOptions } from "./schema";
 
@@ -138,6 +139,8 @@ export interface BrowserOtlpOptions {
   readonly serviceVersion?: string;
   readonly attributes?: NonNullable<OtlpOptions["resource"]>["attributes"];
   readonly baseUrl?: string;
+  /** Exact endpoints, overriding the URLs derived from baseUrl. Events use logs. */
+  readonly urls?: Partial<Record<"logs" | "metrics" | "traces", string>>;
   readonly headers?: OtlpOptions["headers"];
   readonly traces?:
     false | SignalOptions<Parameters<typeof OtlpTracer.layer>[0]>;
@@ -153,20 +156,25 @@ export class BrowserOtlp {
 
   static readonly layer = ({
     attributes,
-    baseUrl = "/api/otel",
+    baseUrl,
     logs = false,
     events = {},
     metrics = false,
     serviceName,
     serviceVersion,
     traces = {},
+    urls,
     headers,
   }: BrowserOtlpOptions) => {
     const eventOptions = events === false ? undefined : events;
     const resource = { attributes, serviceName, serviceVersion };
-    const request = HttpClientRequest.get(baseUrl);
+    const request =
+      baseUrl === undefined ? undefined : HttpClientRequest.get(baseUrl);
     const signalUrl = (signal: "logs" | "metrics" | "traces") =>
-      HttpClientRequest.appendUrl(request, `/v1/${signal}`).url;
+      urls?.[signal] ??
+      (request
+        ? HttpClientRequest.appendUrl(request, `/v1/${signal}`).url
+        : defaultTelemetryPaths[signal]);
     const exporters = Layer.mergeAll(
       events !== false
         ? OtlpEvents.layer({

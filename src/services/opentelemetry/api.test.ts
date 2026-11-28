@@ -12,6 +12,7 @@ import { FetchHttpClient, HttpRouter } from "effect/http";
 
 import { HttpApiOtlp, OtlpLogsProcessor, OtlpProcessingError } from "./api";
 import { Otlp } from "./index";
+import { defaultTelemetryPaths } from "./paths";
 import { Events } from "../events";
 import { EventLogRecord, OtlpLogs } from "../events/schema";
 
@@ -63,7 +64,7 @@ describe("HttpApiOtlp", () => {
         ).toString();
         const response = yield* Effect.promise(() =>
           web.handler(
-            new Request("http://localhost/api/otel/v1/logs", {
+            new Request("http://localhost/api/diagnostics/events", {
               method: "POST",
               headers: {
                 origin: "https://example.com",
@@ -182,7 +183,7 @@ describe("HttpApiOtlp", () => {
           for (const body of ["committed", "generic"]) {
             const response = yield* Effect.promise(() =>
               web.handler(
-                new Request("http://localhost/api/otel/v1/logs", {
+                new Request("http://localhost/api/diagnostics/events", {
                   method: "POST",
                   headers: { "content-type": "application/json" },
                   body,
@@ -253,13 +254,13 @@ describe("HttpApiOtlp", () => {
         );
         yield* Effect.addFinalizer(() => Effect.promise(() => web.dispose()));
         const send = (
-          signal: string,
+          signal: keyof typeof defaultTelemetryPaths,
           body: string,
           contentType = "application/json",
         ) =>
           Effect.promise(() =>
             web.handler(
-              new Request(`http://localhost/api/otel/v1/${signal}`, {
+              new Request(`http://localhost${defaultTelemetryPaths[signal]}`, {
                 method: "POST",
                 headers: { "content-type": contentType },
                 body,
@@ -324,11 +325,11 @@ describe("HttpApiOtlp", () => {
         );
         yield* Effect.addFinalizer(() => Effect.promise(() => web.dispose()));
 
-        for (const signal of ["traces", "metrics", "logs"]) {
+        for (const signal of ["traces", "metrics", "logs"] as const) {
           const body = "{}";
           const response = yield* Effect.promise(() =>
             web.handler(
-              new Request(`http://localhost/api/otel/v1/${signal}`, {
+              new Request(`http://localhost${defaultTelemetryPaths[signal]}`, {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body,
@@ -368,10 +369,10 @@ describe("HttpApiOtlp", () => {
       );
       yield* Effect.addFinalizer(() => Effect.promise(() => web.dispose()));
 
-      for (const signal of ["traces", "metrics", "logs"]) {
+      for (const path of Object.values(defaultTelemetryPaths)) {
         const response = yield* Effect.promise(() =>
           web.handler(
-            new Request(`http://localhost/api/otel/v1/${signal}`, {
+            new Request(`http://localhost${path}`, {
               method: "POST",
               body: "{}",
             }),

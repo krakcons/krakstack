@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.10.18
+
+### Patch Changes
+
+- Default browser OpenTelemetry exports and ingestion to `/api/diagnostics/{events,spans,measurements}`. Collector endpoints are unchanged. Use explicit browser `urls` and server `HttpApiOtlp.layerWith` paths to keep a custom deployment or the old `/api/otel/v1/*` routes.
+
 ## 0.10.17
 
 ### Patch Changes
