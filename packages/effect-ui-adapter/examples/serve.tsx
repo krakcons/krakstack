@@ -1,24 +1,20 @@
 import { renderToString } from "react-dom/server";
+import { m } from "../dist/paraglide/messages.js";
 import { makeCounterDemo } from "./counter/demo.tsx";
 import { makeTaskApi } from "./crud/api.builder.ts";
 import { crudPage } from "./crud/page.tsx";
-import { inspectorToggle, inspectReactRequested } from "./inspect.server.tsx";
+import { inspectorToggle } from "./inspect.server.tsx";
 
 const CounterDemo = makeCounterDemo();
-
-const client = await Bun.build({
-  entrypoints: [`${import.meta.dir}/counter/client.tsx`],
-  target: "browser",
-  minify: true,
-  define: { "process.env.NODE_ENV": '"production"' },
-});
 
 const basecoatCss = Bun.file(
   new URL("./basecoat.cdn.min.css", import.meta.resolve("basecoat-css")),
 );
 
 const counterPage = (request: Request) => {
-  const inspectReact = inspectReactRequested(request);
+  const target = new URL(request.url).searchParams.get("inspect");
+  const inspected =
+    target === "react" || target === "solid" ? target : "native";
   return new Response(
     `<!doctype html>
 <html lang="en">
@@ -30,20 +26,25 @@ const counterPage = (request: Request) => {
   .counter-demo { max-width: 48rem; margin-inline: auto; padding: 2rem 1rem; }
   .counter-demo h1 { font-size: 1.5rem; font-weight: 600; }
   .counter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin-block-start: 1.5rem; }
-  #react-counter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  #react-counter, #solid-counter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 </style>
 <main class="counter-demo">
   <h1>Counter / Compteur</h1>
   <p>+1 every 5 seconds / +1 toutes les 5 secondes</p>
-  ${inspectorToggle("/counter", inspectReact, {
+  ${inspectorToggle("/counter", inspected, {
     label: "DevTools / Outils de développement",
     native: "Inspect native / Inspecter la version native",
     react: "Inspect React / Inspecter React",
+    solid: `${m.adapter_counter_inspect_solid({}, { locale: "en" })} / ${m.adapter_counter_inspect_solid({}, { locale: "fr" })}`,
   })}
   <div class="counter-grid">
     <article class="card">
       <header><h2>React TSX</h2></header>
-      <section id="react-counter"${inspectReact ? " data-inspected" : ""}>${renderToString(<CounterDemo />)}</section>
+      <section id="react-counter"${inspected === "react" ? " data-inspected" : ""}>${renderToString(<CounterDemo />)}</section>
+    </article>
+    <article class="card">
+      <header><h2>SolidJS</h2></header>
+      <section id="solid-counter"${inspected === "solid" ? " data-inspected" : ""}></section>
     </article>
     <article class="card">
       <header><h2>Effect UI</h2></header>
@@ -69,7 +70,10 @@ const server = Bun.serve({
     "/basecoat.css": () => new Response(basecoatCss),
     "/crud.css": () =>
       new Response(Bun.file(`${import.meta.dir}/crud/tasks.css`)),
-    "/client.js": () => new Response(client.outputs[0]),
+    "/client.js": () =>
+      new Response(Bun.file(`${import.meta.dir}/../dist/counter/client.js`), {
+        headers: { "Content-Type": "text/javascript; charset=utf-8" },
+      }),
     "/crud.js": () =>
       new Response(Bun.file(`${import.meta.dir}/../dist/crud/client.js`), {
         headers: { "Content-Type": "text/javascript; charset=utf-8" },

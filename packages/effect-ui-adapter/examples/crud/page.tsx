@@ -1,13 +1,14 @@
 import { renderToString } from "react-dom/server";
-import { inspectorToggle, inspectReactRequested } from "../inspect.server.tsx";
+import { ReactTaskList } from "../components/task-list/index.react.tsx";
+import { inspectorToggle } from "../inspect.server.tsx";
 import { taskCopy } from "./copy.ts";
-import { ReactTaskList } from "./tasks.react.tsx";
 
 export const crudPage = (request: Request) => {
   const path = new URL(request.url).pathname;
   const locale = path === "/fr/crud" ? "fr" : "en";
   const copy = taskCopy(locale);
-  const inspectReact = inspectReactRequested(request);
+  const inspectReact =
+    new URL(request.url).searchParams.get("inspect") === "react";
   return new Response(
     `<!doctype html>
 <html lang="${locale}">
@@ -19,7 +20,7 @@ export const crudPage = (request: Request) => {
 <main class="task-demo">
   <header class="task-demo-header">
     <div><h1>${copy.title}</h1><p>${copy.description}</p></div>
-    ${inspectorToggle(path, inspectReact, copy.inspector)}
+    ${inspectorToggle(path, inspectReact ? "react" : "native", copy.inspector)}
   </header>
   <div class="task-demo-grid">
     <article class="card">

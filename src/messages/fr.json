@@ -1,4 +1,8 @@
 {
+  "adapter_counter_title": "Compteur",
+  "adapter_counter_mount": "Monter",
+  "adapter_counter_unmount": "Démonter",
+  "adapter_counter_inspect_solid": "Inspecter SolidJS",
   "adapter_crud_title": "Liste de tâches",
   "adapter_crud_description": "Deux vues pour la même API de tâches. Rechargez la page pour voir dans l’autre vue les changements que vous avez apportés.",
   "adapter_crud_devtools": "Outils de développement",

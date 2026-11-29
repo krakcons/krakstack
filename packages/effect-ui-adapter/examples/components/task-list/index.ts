@@ -1,13 +1,12 @@
 import { Command, Component, Query, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
-import { Button } from "@effect/ui-kit";
 import { Effect, Layer, Option, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
 import { AsyncResult } from "effect/reactivity";
-import { TaskApi } from "./api.ts";
-import { taskCopy } from "./copy.ts";
-import { Tasks, TaskTitle, taskTitleMaxLength } from "./schema.ts";
+import { TaskApi } from "../../crud/api.ts";
+import type { taskCopy } from "../../crud/copy.ts";
+import { Tasks, TaskTitle } from "../../crud/schema.ts";
 
 const tasksTag = Query.Tag("tasks");
 const ReadState = Schema.Literals([
@@ -118,11 +117,12 @@ export const isTaskListBusy = (model: TaskModel) =>
   model.read === "loading" ||
   model.read === "refreshing";
 
-const TaskListNoDeps = Html.component({
+export const TaskListDefinition = Component.define({
   name: "TaskList",
   props: TaskProps,
   model: TaskModel,
   message: TaskMessage,
+  elements: Html.vocabulary,
   queries: {
     tasks: {
       query: ReadTasks,
@@ -139,9 +139,11 @@ const TaskListNoDeps = Html.component({
             }),
     },
   },
-}).make({
+});
+
+export const taskListBehavior = {
   init: initTasks,
-  update: {
+  update: TaskListDefinition.update({
     UpdatedTitle: ($, { title }) =>
       $.model.write === "pending"
         ? $.model
@@ -181,73 +183,12 @@ const TaskListNoDeps = Html.component({
     FailedWriteTask: ($) => $.evolve({ write: "failed" }),
     ChangedReadTasks: ($, { state, tasks }) =>
       $.evolve({ read: state, tasks: tasks ?? $.model.tasks }),
-  },
-  view: (h, model) => {
-    const copy = taskCopy(h.props.locale);
-    const busy = isTaskListBusy(model);
-    return h.div.class("task-list").children(
-      h.form
-        .class("task-form")
-        .on("submit", TaskMessage.SubmittedTask())
-        .children(
-          h.label.children(
-            h.span.class("label").children(copy.label),
-            h.input
-              .class("input")
-              .attr("name", "title")
-              .attr("required", "")
-              .attr("maxlength", String(taskTitleMaxLength))
-              .value(model.draft)
-              .disabled(model.read === "loading" || model.write === "pending")
-              .on("input", ({ value }) =>
-                TaskMessage.UpdatedTitle({ title: value }),
-              ),
-          ),
-          Button(h, { props: { type: "submit", disabled: busy } })
-            .class("btn")
-            .children(copy.add),
-        ),
-      h.p
-        .class("task-status")
-        .attr("role", "status")
-        .children(taskStatus(model, copy)),
-      h.ul.class("task-items").children(
-        model.tasks.map((task) =>
-          h.li
-            .key(task.id)
-            .class("task-row")
-            .children(
-              task.completed ? h.s(task.title) : h.span(task.title),
-              h.div.class("button-group task-actions").children(
-                Button(h, {
-                  props: { disabled: busy },
-                  onPress: TaskMessage.ClickedToggleTask({ id: task.id }),
-                })
-                  .class("btn")
-                  .attr("data-variant", "outline")
-                  .attr("data-size", "sm")
-                  .children(task.completed ? copy.reopen : copy.complete),
-                Button(h, {
-                  props: { disabled: busy },
-                  onPress: TaskMessage.ClickedDeleteTask({ id: task.id }),
-                })
-                  .class("btn")
-                  .attr("data-variant", "destructive")
-                  .attr("data-size", "sm")
-                  .children(copy.remove),
-              ),
-            ),
-        ),
-      ),
-    );
-  },
-});
+  }),
+};
 
-export const TaskList = TaskListNoDeps.pipe(
-  Component.provide(
-    Layer.merge(ReadTasks.layer, WriteTask.layer).pipe(
-      Layer.provide(FetchHttpClient.layer),
-    ),
+export const provideTaskList = Component.provide(
+  Layer.merge(ReadTasks.layer, WriteTask.layer).pipe(
+    Layer.provide(FetchHttpClient.layer),
   ),
 );
 

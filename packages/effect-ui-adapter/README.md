@@ -1,23 +1,68 @@
 # `@krak-stack/effect-ui-adapter`
 
 Run an Effect UI component's model, updates, and scoped subscriptions while
-React renders a hand-written TSX view. Import the named adapter from the
+React renders a hand-written TSX view. Import `useModel` from the
 workspace package:
 
 ```tsx
-import { effectUiToReact } from "@krak-stack/effect-ui-adapter";
+import { useModel } from "@krak-stack/effect-ui-adapter/react";
 
-const ReactCounter = effectUiToReact(Counter, initCounter, ({ model, send }) => (
-  <button type="button" onClick={() => send(CounterMessage.ClickedIncrement())}>
-    {model.count}
-  </button>
-));
+const ReactCounter = (props: CounterProps) => {
+  const { model, send } = useModel(Counter, props);
+  return (
+    <button type="button" onClick={() => send(CounterMessage.ClickedIncrement())}>
+      {model.count}
+    </button>
+  );
+};
 ```
 
-The adapter renders the initial model during React SSR and starts the Effect UI
-runtime after hydration. It does not convert HTML views to JSX, run HTML
+The hook reads the initial model from `Counter.init(props)` during React SSR,
+starts the Effect UI runtime after hydration, and disposes it on unmount.
+Keep the Effect UI component definition outside the React component. The hook
+does not convert HTML views to JSX, run HTML
 element mounts, or hydrate query results. A root failure is surfaced to
 the nearest React error boundary.
+
+The [counter](examples/components/counter) and
+[task list](examples/components/task-list) each keep their Effect UI model and
+behavior in `index.ts`, their Effect UI browser view in `index.html.ts`, and
+their React view in `index.react.tsx`. The views share the behavior without
+importing each other. In these demos, “native” means the Effect UI browser
+renderer, not React Native.
+
+The counter also has an `index.native.ts` view for `@effect/ui-native`.
+Its Scene test exercises native presses and a simulated timer tick without a
+device. From the repository root:
+
+```sh
+bun --bun vitest run packages/effect-ui-adapter/examples/components/counter/index.native.test.ts
+```
+
+## SolidJS
+
+Import `useModel` from `@krak-stack/effect-ui-adapter/solid`. Pass props as a
+function so Solid can track changes, and read the model with `model()`:
+
+```tsx
+import { useModel } from "@krak-stack/effect-ui-adapter/solid";
+
+const SolidCounter = (props: CounterProps) => {
+  const { model, send } = useModel(Counter, () => ({
+    initialCount: props.initialCount,
+    step: props.step,
+  }));
+  return (
+    <button type="button" onClick={() => send(CounterMessage.ClickedIncrement())}>
+      {model().count}
+    </button>
+  );
+};
+```
+
+The Solid hook starts the Effect UI runtime on mount and stops it on cleanup.
+The [Solid counter](examples/components/counter/index.solid.tsx) shares the
+same model and messages as the React counter.
 
 ## Run the counter
 
@@ -29,15 +74,15 @@ bun run --cwd packages/effect-ui-adapter demo
 ```
 
 Open <http://127.0.0.1:4175/counter>. The [example](examples/counter) compares
-React TSX with Base UI and native Effect UI with `@effect/ui-kit`, sharing
-Basecoat CSS. Both counters have **− / +** controls and increment once every
-five seconds. The React view is server-rendered and hydrates in the browser.
-The native view mounts in the browser with `BrowserHost.mountEffect`. Both timers
-start on the client.
+React TSX with Base UI, SolidJS, and native Effect UI with `@effect/ui-kit`,
+sharing Basecoat CSS. All three counters have **− / +** controls and increment
+once every five seconds. React hydrates server-rendered HTML; Solid and native
+Effect UI mount in the browser. All timers start on the client.
 
-Choose **Inspect native** (the default) or **Inspect React** above the
-counters, then open the DevTools launcher in the bottom-right corner. Both
-counters stay available, but DevTools records only the selected one.
+Choose **Inspect native** (the default), **Inspect React**, or **Inspect
+SolidJS** above the counters, then open the DevTools launcher in the
+bottom-right corner. All three counters stay available, but DevTools records
+only the selected counter.
 Switching reloads the demo. Time travel is available only for the native
 Effect UI view.
 

@@ -1,5 +1,9 @@
 {
   "page_loading": "Loading page…",
+  "adapter_counter_title": "Counter",
+  "adapter_counter_mount": "Mount",
+  "adapter_counter_unmount": "Unmount",
+  "adapter_counter_inspect_solid": "Inspect SolidJS",
   "adapter_crud_title": "Task list",
   "adapter_crud_description": "Two views of one task API. Changes in one view appear in the other after a reload.",
   "adapter_crud_devtools": "DevTools",

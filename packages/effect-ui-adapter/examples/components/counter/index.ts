@@ -1,6 +1,4 @@
-import { Subscription, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
-import { Button } from "@effect/ui-kit";
+import { Component, Subscription, UiSchema } from "@effect/ui";
 import { Schema, Stream } from "effect";
 
 export const CounterProps = Schema.Struct({
@@ -9,19 +7,18 @@ export const CounterProps = Schema.Struct({
 }).annotate({ identifier: "CounterProps" });
 export type CounterProps = typeof CounterProps.Type;
 
+export const counterDemoProps: CounterProps = { initialCount: 0, step: 1 };
+
 const CounterModel = Schema.Struct({ count: Schema.Int }).annotate({
   identifier: "CounterModel",
 });
+export type CounterModel = typeof CounterModel.Type;
 
 export const CounterMessage = UiSchema.TaggedEnum({
   ClickedDecrement: {},
   ClickedIncrement: {},
   Ticked: {},
 }).annotate({ identifier: "CounterMessage" });
-
-export const initCounter = ({ initialCount }: CounterProps) => ({
-  count: initialCount,
-});
 
 const autoIncrement = Subscription.make(
   "autoIncrement",
@@ -31,35 +28,21 @@ const autoIncrement = Subscription.make(
   ),
 );
 
-export const Counter = Html.component({
+export const counterOptions = {
   name: "Counter",
   props: CounterProps,
   model: CounterModel,
   message: CounterMessage,
-}).make({
-  init: ({ props }) => initCounter(props),
-  update: {
+} as const;
+
+const CounterDef = Component.define(counterOptions);
+
+export const counterBehavior = {
+  init: CounterDef.init(({ props }) => ({ count: props.initialCount })),
+  update: CounterDef.update({
     ClickedDecrement: ($) => $.evolve({ count: (n) => n - $.props.step }),
     ClickedIncrement: ($) => $.evolve({ count: (n) => n + $.props.step }),
     Ticked: ($) => $.evolve({ count: (n) => n + 1 }),
-  },
+  }),
   subscriptions: () => [autoIncrement],
-  view: (h, model) =>
-    h.div
-      .class("button-group")
-      .attr("role", "group")
-      .attr("aria-label", "Counter / Compteur")
-      .children(
-        Button(h, { onPress: CounterMessage.ClickedDecrement() })
-          .class("btn")
-          .attr("data-variant", "outline")
-          .attr("data-size", "icon")
-          .children("−"),
-        h.output(String(model.count)),
-        Button(h, { onPress: CounterMessage.ClickedIncrement() })
-          .class("btn")
-          .attr("data-variant", "outline")
-          .attr("data-size", "icon")
-          .children("+"),
-      ),
-});
+};
