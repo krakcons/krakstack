@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.10.19
+
+### Patch Changes
+
+- Add optional `showLabel` and `icon` props to `CopyValue` for a visible input label and a leading decorative icon.
+
 ## 0.10.18
 
 ### Patch Changes

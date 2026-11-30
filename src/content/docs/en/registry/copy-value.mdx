@@ -8,7 +8,7 @@ locale: en
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-11"
+updatedAt: "2026-11-30"
 ---
 
 # Copy Value
@@ -33,6 +33,15 @@ import { CopyValue } from "@/components/ui/copy-value";
 Package import: `@krak-stack/registry/copy-value`.
 
 ## Examples
+
+### Contact email with a label and icon
+
+```tsx
+import { Mail } from "lucide-react";
+import { CopyValue } from "@krak-stack/registry/copy-value";
+
+<CopyValue value="support@example.com" label="Contact email" showLabel icon={Mail} />;
+```
 
 ### Borderless
 
@@ -68,6 +77,8 @@ Disabling hides a revealed secret and disables the input and both actions. Repla
 | --------------- | ------------------------------- | --------------------------- |
 | `value`         | `string`                        | Required                    |
 | `label`         | `string`                        | Required accessible context |
+| `showLabel`     | `boolean`                       | `false`                     |
+| `icon`          | `LucideIcon`                    | —                           |
 | `secret`        | `boolean`                       | `false`                     |
 | `variant`       | `"outline" \| "ghost"`          | `"outline"`                 |
 | `copyable`      | `boolean`                       | `true`                      |

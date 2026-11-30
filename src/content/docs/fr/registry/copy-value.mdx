@@ -8,7 +8,7 @@ locale: fr
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-11"
+updatedAt: "2026-11-30"
 ---
 
 # Valeur à copier
@@ -33,6 +33,15 @@ import { CopyValue } from "@/components/ui/copy-value";
 Import du paquet : `@krak-stack/registry/copy-value`.
 
 ## Exemples
+
+### Courriel de contact avec libellé et icône
+
+```tsx
+import { Mail } from "lucide-react";
+import { CopyValue } from "@krak-stack/registry/copy-value";
+
+<CopyValue value="support@example.com" label="Courriel de contact" showLabel icon={Mail} />;
+```
 
 ### Sans bordure
 
@@ -68,6 +77,8 @@ La désactivation masque le secret révélé et bloque le champ et les actions. 
 | --------------- | ------------------------------- | ------------------------------- |
 | `value`         | `string`                        | Obligatoire                     |
 | `label`         | `string`                        | Contexte accessible obligatoire |
+| `showLabel`     | `boolean`                       | `false`                         |
+| `icon`          | `LucideIcon`                    | —                               |
 | `secret`        | `boolean`                       | `false`                         |
 | `variant`       | `"outline" \| "ghost"`          | `"outline"`                     |
 | `copyable`      | `boolean`                       | `true`                          |

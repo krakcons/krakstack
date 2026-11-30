@@ -1,5 +1,5 @@
-import { Eye, EyeOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 
 import {
   InputGroup,
@@ -12,6 +12,7 @@ import {
   type CopyButtonMessageTranslations,
 } from "@/components/ui/copy-button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 export type CopyValueMessages = {
@@ -22,6 +23,8 @@ export type CopyValueMessages = {
 export type CopyValueProps = {
   value: string;
   label: string;
+  showLabel?: boolean;
+  icon?: LucideIcon;
   secret?: boolean;
   variant?: "outline" | "ghost";
   disabled?: boolean;
@@ -42,6 +45,8 @@ const labels = {
 export const CopyValue = ({
   value,
   label,
+  showLabel = false,
+  icon: Icon,
   secret = false,
   variant = "outline",
   disabled,
@@ -52,6 +57,7 @@ export const CopyValue = ({
   messages,
   copyMessages,
 }: CopyValueProps) => {
+  const inputId = useId();
   const locale = useKrakstackLocale(override);
   const copy = {
     ...(locale.startsWith("fr") ? labels.fr : labels.en),
@@ -75,7 +81,7 @@ export const CopyValue = ({
     return () => clearTimeout(timer);
   }, [revealed, autoHideDelay, value]);
 
-  return (
+  const input = (
     <InputGroup
       className={cn(
         "min-w-0",
@@ -85,8 +91,11 @@ export const CopyValue = ({
       )}
     >
       <InputGroupInput
+        id={showLabel ? inputId : undefined}
         className={variant === "ghost" ? "pl-0 font-mono" : undefined}
-        aria-label={secret && !revealed ? `${label}: ${copy.hidden}` : label}
+        aria-label={
+          secret && !revealed ? `${label}: ${copy.hidden}` : showLabel ? undefined : label
+        }
         value={value}
         type={secret && !revealed ? "password" : "text"}
         autoComplete={secret ? "off" : undefined}
@@ -94,6 +103,11 @@ export const CopyValue = ({
         disabled={disabled}
         onFocus={(event) => event.currentTarget.select()}
       />
+      {Icon && (
+        <InputGroupAddon align="inline-start">
+          <Icon aria-hidden="true" />
+        </InputGroupAddon>
+      )}
       <InputGroupAddon align="inline-end" className="gap-0">
         {secret ? (
           <InputGroupButton
@@ -127,4 +141,10 @@ export const CopyValue = ({
       </InputGroupAddon>
     </InputGroup>
   );
+  return showLabel ? (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Label htmlFor={inputId}>{label}</Label>
+      {input}
+    </div>
+  ) : input;
 };
