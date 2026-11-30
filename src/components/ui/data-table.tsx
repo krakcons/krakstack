@@ -663,9 +663,9 @@ export type DataTablePaginationFeature =
   | { mode: "server"; rowCount: number; pageSizes?: readonly number[] };
 
 export interface DataTableVirtualizationOptions {
-  /** Use the page scrollbar instead of an internal viewport. Defaults to "table". */
-  scroll?: "table" | "page";
-  /** Maximum internal scroll viewport height in pixels. Defaults to 480. */
+  /** "page" uses window scrolling; "internal" fills a height-constrained flex column. Defaults to "table" (capped viewport). */
+  scroll?: "table" | "internal" | "page";
+  /** Maximum viewport height in pixels for "table" mode only. Defaults to 480. */
   height?: number;
   /** Initial row height in pixels, before measuring. Defaults to 64. */
   estimateRowHeight?: number;
@@ -2252,7 +2252,7 @@ const DataTableToolbar = <TData extends RowData>({
   return (
     <div
       className={cn(
-        "grid min-w-0 items-center gap-2 pb-4",
+        "grid min-w-0 shrink-0 items-center gap-2 pb-4",
         features.search !== false &&
           "md:grid-cols-[minmax(12rem,1fr)_minmax(0,auto)]",
       )}
@@ -4404,7 +4404,7 @@ const DataTablePagination = <TData extends RowData>({
   return (
     <div
       data-table-slot="pagination"
-      className={cn("pt-4", styles?.pagination)}
+      className={cn("shrink-0 pt-4", styles?.pagination)}
     >
       <Pagination
         pageSizeContentClassName={styles?.popup?.select}
@@ -4429,6 +4429,15 @@ type HydratedDataTableProps<TData extends RowData> = DataTableProps<TData> & {
   persistedUiState: DataTablePersistedUiState;
   setPersistedUiState: (state: DataTablePersistedUiState) => void;
 };
+
+const getTableLayoutClass = (
+  virtualization: DataTableFeatures<RowData>["virtualization"],
+) =>
+  virtualization &&
+  virtualization !== true &&
+  virtualization.scroll === "internal"
+    ? "flex min-h-0 flex-1 flex-col"
+    : undefined;
 
 const HydratedDataTable = <TData extends RowData>({
   persistedUiState,
@@ -4532,7 +4541,11 @@ const HydratedDataTable = <TData extends RowData>({
 
   return (
     <div
-      className={cn("w-full max-w-full min-w-0 rounded-md", props.className)}
+      className={cn(
+        "w-full max-w-full min-w-0 rounded-md",
+        getTableLayoutClass(props.features?.virtualization),
+        props.className,
+      )}
       data-table-root=""
     >
       <DataTableToolbar tableAtom={tableAtom} />
@@ -4591,6 +4604,7 @@ export const DataTable = <TData extends RowData>(
         aria-busy="true"
         className={cn(
           "invisible w-full max-w-full min-w-0 rounded-md",
+          getTableLayoutClass(props.features?.virtualization),
           props.className,
         )}
         data-table-root=""
@@ -4717,14 +4731,23 @@ const DataTableContent = <TData extends RowData>({
         </div>
       );
     }
+    const fillHeight = options.scroll === "internal";
     return (
-      <ScrollAreaPrimitive.Root className="relative isolate max-w-full min-w-0">
+      <ScrollAreaPrimitive.Root
+        className={cn(
+          "relative isolate max-w-full min-w-0",
+          fillHeight && "flex min-h-0 flex-1 flex-col",
+        )}
+      >
         <ScrollAreaPrimitive.Viewport
           ref={setScrollElement}
           data-table-virtual-viewport=""
-          className="@container [overflow-anchor:none] data-has-overflow-y:me-2.5 [&_[data-slot=table-container]]:overflow-visible"
+          className={cn(
+            "@container [overflow-anchor:none] data-has-overflow-y:me-2.5 [&_[data-slot=table-container]]:overflow-visible",
+            fillHeight && "min-h-0 flex-1",
+          )}
           style={{
-            maxHeight: options.height ?? 480,
+            maxHeight: fillHeight ? undefined : (options.height ?? 480),
             scrollPaddingTop: headerHeight,
           }}
         >
