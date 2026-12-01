@@ -1,9 +1,9 @@
 import { m } from "@/paraglide/messages";
-import { richTextFromString } from "@/lib/rich-text/model";
+import { richTextFromString } from "@/lib/email-document/legacy-rich-text/model";
 import type {
   RichTextDocument,
   RichTextVariable,
-} from "@/lib/rich-text/schema";
+} from "@/lib/email-document/legacy-rich-text/schema";
 import type { EmailDocument } from "@/lib/email-document/schema";
 
 export const emailExampleVariables = (

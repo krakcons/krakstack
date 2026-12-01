@@ -41,6 +41,18 @@
       "types": "./dist/components/ui/email-editor.d.ts",
       "import": "./dist/components/ui/email-editor.js"
     },
+    "./email-composer": {
+      "types": "./dist/components/ui/email-composer.d.ts",
+      "import": "./dist/components/ui/email-composer.js"
+    },
+    "./email-composer/core": {
+      "types": "./dist/lib/email-composer/index.d.ts",
+      "import": "./dist/lib/email-composer/index.js"
+    },
+    "./email-composer/schema": {
+      "types": "./dist/lib/email-composer/schema.d.ts",
+      "import": "./dist/lib/email-composer/schema.js"
+    },
     "./email-document/schema": {
       "types": "./dist/lib/email-document/schema.d.ts",
       "import": "./dist/lib/email-document/schema.js"
@@ -437,6 +449,13 @@
   },
   "dependencies": {
     "@oxlint/plugins": "1.78.0",
+    "@react-email/editor": "^1.8.13",
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-mention": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/static-renderer": "^3.35.1",
     "bowser": "^2.14.1",
     "cron-parser": "^5.10.4",
     "date-fns": "^4.4.0",

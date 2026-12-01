@@ -187,6 +187,14 @@ const registryPreviews: Readonly<
     ),
   ],
   [
+    "email-composer",
+    lazy(() =>
+      import("@/components/registry-previews/email-composer-preview").then(
+        ({ EmailComposerPreview }) => ({ default: EmailComposerPreview }),
+      ),
+    ),
+  ],
+  [
     "animated-list",
     lazy(() =>
       import("@/components/registry-previews/animated-list-preview").then(

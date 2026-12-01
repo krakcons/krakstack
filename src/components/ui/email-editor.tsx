@@ -42,10 +42,13 @@ import { AnimatedList } from "@/components/ui/animated-list";
 import {
   RichTextEditor,
   RichTextContent,
-} from "@/components/ui/rich-text-editor";
+} from "@/lib/email-document/legacy-rich-text/editor";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { RichTextLink, type RichTextVariable } from "@/lib/rich-text/schema";
+import {
+  RichTextLink,
+  type RichTextVariable,
+} from "@/lib/email-document/legacy-rich-text/schema";
 import {
   EmailAlignment,
   EmailColor,
@@ -59,7 +62,7 @@ import {
   validateEmailDocument,
   richTextFromEmailText,
 } from "@/lib/email-document/model";
-import { richTextPlainText } from "@/lib/rich-text/model";
+import { richTextPlainText } from "@/lib/email-document/legacy-rich-text/model";
 
 const EmailEditorSelect = ({
   label,
@@ -206,6 +209,7 @@ const labels = {
   },
 };
 export type EmailEditorMessages = { [K in keyof typeof labels.en]: string };
+/** @deprecated Use EmailComposer with native Tiptap JSON for new integrations. */
 export type EmailEditorProps = {
   value: EmailDocument;
   onChange: (value: EmailDocument) => void;
@@ -231,6 +235,7 @@ const fonts = {
   mono: "'Courier New', monospace",
 };
 
+/** @deprecated Use EmailComposer. This canvas is retained only for legacy documents. */
 export const EmailEditor = ({
   value,
   onChange,

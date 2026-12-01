@@ -126,6 +126,12 @@ export const EmailEditorPreview = () => {
   );
   return (
     <div className="space-y-4">
+      <p
+        role="note"
+        className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm"
+      >
+        {m.email_editor_deprecated()}
+      </p>
       <EditingLocaleSwitcher
         value={locale}
         locales={["en", "fr"]}

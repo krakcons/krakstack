@@ -87,6 +87,7 @@ export function getRegistryGroup(item: RegistryItem) {
       "editable-text",
       "rich-text-editor",
       "email-editor",
+      "email-composer",
       "presence-transition",
       "auto-height",
       "animated-list",

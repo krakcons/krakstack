@@ -2,6 +2,33 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Rich_Text_BoldInputs */
+/** @typedef {{}} Rich_Text_ItalicInputs */
+/** @typedef {{}} Rich_Text_UnderlineInputs */
+/** @typedef {{}} Rich_Text_UndoInputs */
+/** @typedef {{}} Rich_Text_RedoInputs */
+/** @typedef {{}} Rich_Text_LinkInputs */
+/** @typedef {{}} Rich_Text_UnlinkInputs */
+/** @typedef {{}} Rich_Text_Link_UrlInputs */
+/** @typedef {{}} Rich_Text_ApplyInputs */
+/** @typedef {{}} Rich_Text_CancelInputs */
+/** @typedef {{}} Rich_Text_VariableInputs */
+/** @typedef {{}} Rich_Text_ParagraphInputs */
+/** @typedef {{}} Rich_Text_HeadingInputs */
+/** @typedef {{}} Rich_Text_BulletInputs */
+/** @typedef {{}} Rich_Text_NumberedInputs */
+/** @typedef {{}} Rich_Text_ToolbarInputs */
+/** @typedef {{}} Rich_Text_InvalidInputs */
+/** @typedef {{}} Rich_Text_Invalid_LinkInputs */
+/** @typedef {{}} Email_Composer_ExportInputs */
+/** @typedef {{}} Email_Composer_ExportingInputs */
+/** @typedef {{}} Email_Composer_Export_ErrorInputs */
+/** @typedef {{}} Email_Composer_Demo_LabelInputs */
+/** @typedef {{}} Email_Composer_Demo_HeadingInputs */
+/** @typedef {{}} Email_Composer_Demo_BodyInputs */
+/** @typedef {{}} Email_Composer_Demo_PreviewInputs */
+/** @typedef {{}} Email_Composer_Demo_TextInputs */
+/** @typedef {{}} Email_Editor_DeprecatedInputs */
 /** @typedef {{}} Page_LoadingInputs */
 /** @typedef {{}} Adapter_Counter_TitleInputs */
 /** @typedef {{}} Adapter_Counter_MountInputs */
@@ -526,6 +553,384 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Multiple_PlaceholderInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Bold" |
+*
+* @param {Rich_Text_BoldInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_bold = /** @type {((inputs?: Rich_Text_BoldInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_BoldInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_bold(inputs)
+	return __fr.rich_text_bold(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Italic" |
+*
+* @param {Rich_Text_ItalicInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_italic = /** @type {((inputs?: Rich_Text_ItalicInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_ItalicInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_italic(inputs)
+	return __fr.rich_text_italic(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Underline" |
+*
+* @param {Rich_Text_UnderlineInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_underline = /** @type {((inputs?: Rich_Text_UnderlineInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_UnderlineInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_underline(inputs)
+	return __fr.rich_text_underline(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Undo" |
+*
+* @param {Rich_Text_UndoInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_undo = /** @type {((inputs?: Rich_Text_UndoInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_UndoInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_undo(inputs)
+	return __fr.rich_text_undo(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Redo" |
+*
+* @param {Rich_Text_RedoInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_redo = /** @type {((inputs?: Rich_Text_RedoInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_RedoInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_redo(inputs)
+	return __fr.rich_text_redo(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link" |
+*
+* @param {Rich_Text_LinkInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_link = /** @type {((inputs?: Rich_Text_LinkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_LinkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_link(inputs)
+	return __fr.rich_text_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Remove link" |
+*
+* @param {Rich_Text_UnlinkInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_unlink = /** @type {((inputs?: Rich_Text_UnlinkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_UnlinkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_unlink(inputs)
+	return __fr.rich_text_unlink(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Link URL" |
+*
+* @param {Rich_Text_Link_UrlInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_link_url = /** @type {((inputs?: Rich_Text_Link_UrlInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_Link_UrlInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_link_url(inputs)
+	return __fr.rich_text_link_url(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Apply link" |
+*
+* @param {Rich_Text_ApplyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_apply = /** @type {((inputs?: Rich_Text_ApplyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_ApplyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_apply(inputs)
+	return __fr.rich_text_apply(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Cancel" |
+*
+* @param {Rich_Text_CancelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_cancel = /** @type {((inputs?: Rich_Text_CancelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_CancelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_cancel(inputs)
+	return __fr.rich_text_cancel(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Insert variable" |
+*
+* @param {Rich_Text_VariableInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_variable = /** @type {((inputs?: Rich_Text_VariableInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_VariableInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_variable(inputs)
+	return __fr.rich_text_variable(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Paragraph" |
+*
+* @param {Rich_Text_ParagraphInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_paragraph = /** @type {((inputs?: Rich_Text_ParagraphInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_ParagraphInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_paragraph(inputs)
+	return __fr.rich_text_paragraph(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Heading" |
+*
+* @param {Rich_Text_HeadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_heading = /** @type {((inputs?: Rich_Text_HeadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_HeadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_heading(inputs)
+	return __fr.rich_text_heading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bulleted list" |
+*
+* @param {Rich_Text_BulletInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_bullet = /** @type {((inputs?: Rich_Text_BulletInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_BulletInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_bullet(inputs)
+	return __fr.rich_text_bullet(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Numbered list" |
+*
+* @param {Rich_Text_NumberedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_numbered = /** @type {((inputs?: Rich_Text_NumberedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_NumberedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_numbered(inputs)
+	return __fr.rich_text_numbered(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Text formatting" |
+*
+* @param {Rich_Text_ToolbarInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_toolbar = /** @type {((inputs?: Rich_Text_ToolbarInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_ToolbarInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_toolbar(inputs)
+	return __fr.rich_text_toolbar(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The content is too long or contains an unsupported value." |
+*
+* @param {Rich_Text_InvalidInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_invalid = /** @type {((inputs?: Rich_Text_InvalidInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_InvalidInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_invalid(inputs)
+	return __fr.rich_text_invalid(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter an HTTPS or mailto link." |
+*
+* @param {Rich_Text_Invalid_LinkInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const rich_text_invalid_link = /** @type {((inputs?: Rich_Text_Invalid_LinkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Rich_Text_Invalid_LinkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.rich_text_invalid_link(inputs)
+	return __fr.rich_text_invalid_link(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Export email" |
+*
+* @param {Email_Composer_ExportInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_export = /** @type {((inputs?: Email_Composer_ExportInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_ExportInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_export(inputs)
+	return __fr.email_composer_export(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Exporting…" |
+*
+* @param {Email_Composer_ExportingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_exporting = /** @type {((inputs?: Email_Composer_ExportingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_ExportingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_exporting(inputs)
+	return __fr.email_composer_exporting(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The email preview could not be generated. Please try again." |
+*
+* @param {Email_Composer_Export_ErrorInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_export_error = /** @type {((inputs?: Email_Composer_Export_ErrorInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Export_ErrorInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_export_error(inputs)
+	return __fr.email_composer_export_error(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Email message" |
+*
+* @param {Email_Composer_Demo_LabelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_demo_label = /** @type {((inputs?: Email_Composer_Demo_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Demo_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_demo_label(inputs)
+	return __fr.email_composer_demo_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A warm welcome" |
+*
+* @param {Email_Composer_Demo_HeadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_demo_heading = /** @type {((inputs?: Email_Composer_Demo_HeadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Demo_HeadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_demo_heading(inputs)
+	return __fr.email_composer_demo_heading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Write your email directly here. Select text to format it, add links, and use lists—without rearranging a canvas." |
+*
+* @param {Email_Composer_Demo_BodyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_demo_body = /** @type {((inputs?: Email_Composer_Demo_BodyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Demo_BodyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_demo_body(inputs)
+	return __fr.email_composer_demo_body(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Email preview" |
+*
+* @param {Email_Composer_Demo_PreviewInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_demo_preview = /** @type {((inputs?: Email_Composer_Demo_PreviewInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Demo_PreviewInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_demo_preview(inputs)
+	return __fr.email_composer_demo_preview(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Plain-text email" |
+*
+* @param {Email_Composer_Demo_TextInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_composer_demo_text = /** @type {((inputs?: Email_Composer_Demo_TextInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Composer_Demo_TextInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_composer_demo_text(inputs)
+	return __fr.email_composer_demo_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Deprecated: use Email Composer for new integrations. This canvas editor is retained only for existing documents." |
+*
+* @param {Email_Editor_DeprecatedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const email_editor_deprecated = /** @type {((inputs?: Email_Editor_DeprecatedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Email_Editor_DeprecatedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.email_editor_deprecated(inputs)
+	return __fr.email_editor_deprecated(inputs)
+});
 /**
 * | output |
 * | --- |

@@ -3,7 +3,7 @@ import { Effect, Exit, Schema } from "effect";
 import { EmailDocument } from "./schema";
 import { validateEmailDocument } from "./model";
 import { renderEmailDocument } from "./render";
-import { richTextFromString } from "@/lib/rich-text/model";
+import { richTextFromString } from "./legacy-rich-text/model";
 
 const common = { alignment: "left", paddingTop: 8, paddingBottom: 8 } as const;
 const document: EmailDocument = {

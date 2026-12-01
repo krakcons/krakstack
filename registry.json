@@ -6,9 +6,9 @@
     {
       "name": "rich-text",
       "type": "registry:lib",
-      "title": "Rich text model",
-      "description": "Constrained Effect schemas, editing operations and native DOM adapters for KrakStack rich text.",
-      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-11-16" },
+      "title": "Tiptap rich text",
+      "description": "Native Tiptap JSON validation, standard extensions and plain-text helpers. No custom document format or version envelope.",
+      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-12-01" },
       "files": [
         {
           "path": "src/lib/rich-text/schema.ts",
@@ -21,19 +21,25 @@
           "target": "lib/rich-text/model.ts"
         },
         {
-          "path": "src/lib/rich-text/dom.ts",
+          "path": "src/lib/rich-text/tiptap.ts",
           "type": "registry:lib",
-          "target": "lib/rich-text/dom.ts"
+          "target": "lib/rich-text/tiptap.ts"
         }
       ],
-      "dependencies": ["effect", "react"]
+      "dependencies": [
+        "effect",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1",
+        "@tiptap/extension-mention@^3.35.1"
+      ]
     },
     {
       "name": "rich-text-editor",
       "type": "registry:component",
       "title": "Rich Text Editor",
-      "description": "Native rich-text editing with inline formatting, safe links, atomic variables and undo/redo. No external editor library.",
-      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-11-17" },
+      "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
+      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-12-01" },
       "files": [
         {
           "path": "src/components/ui/rich-text-editor.tsx",
@@ -49,14 +55,29 @@
         "select",
         "dropdown-menu"
       ],
-      "dependencies": ["react", "effect", "lucide-react", "@base-ui/react"]
+      "dependencies": [
+        "react",
+        "effect",
+        "lucide-react",
+        "@base-ui/react",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1",
+        "@tiptap/static-renderer@^3.35.1"
+      ]
     },
     {
       "name": "email-document",
       "type": "registry:lib",
       "title": "Email document",
-      "description": "Versioned email documents, typed variable validation and shared email-safe HTML/plain-text rendering.",
-      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-11-16" },
+      "description": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor. New integrations should use Email Composer.",
+      "meta": {
+        "createdAt": "2026-11-16",
+        "updatedAt": "2026-12-01",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
       "files": [
         {
           "path": "src/lib/email-document/schema.ts",
@@ -72,36 +93,102 @@
           "path": "src/lib/email-document/render.tsx",
           "type": "registry:lib",
           "target": "lib/email-document/render.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/schema.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/model.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/model.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/rich-text"],
       "dependencies": ["react", "react-dom", "effect"]
     },
     {
       "name": "email-editor",
       "type": "registry:component",
-      "title": "Email Editor",
-      "description": "A free-order email canvas with native rich text, variable chips, KrakMotion drag handles and email-safe rendering.",
-      "meta": { "createdAt": "2026-11-16", "updatedAt": "2026-11-17" },
+      "title": "Email Editor (Deprecated)",
+      "description": "Deprecated drag-and-drop email canvas. Use Email Composer, powered by React Email's document-style rich-text editor, for new integrations.",
+      "meta": {
+        "createdAt": "2026-11-16",
+        "updatedAt": "2026-12-01",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
       "files": [
         {
           "path": "src/components/ui/email-editor.tsx",
           "type": "registry:component",
           "target": "components/ui/email-editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/editor.tsx",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/tiptap.ts"
         }
       ],
       "registryDependencies": [
         "@krak-stack/email-document",
-        "@krak-stack/rich-text-editor",
         "@krak-stack/animated-list",
         "@krak-stack/krakstack-provider",
         "button",
         "input",
         "popover",
         "tabs",
-        "select"
+        "select",
+        "dropdown-menu"
       ],
-      "dependencies": ["react", "effect", "lucide-react"]
+      "dependencies": [
+        "react",
+        "effect",
+        "lucide-react",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1"
+      ]
+    },
+    {
+      "name": "email-composer",
+      "type": "registry:component",
+      "title": "Email Composer",
+      "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
+      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-01" },
+      "files": [
+        {
+          "path": "src/components/ui/email-composer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/email-composer.tsx"
+        },
+        {
+          "path": "src/lib/email-composer/index.ts",
+          "type": "registry:lib",
+          "target": "lib/email-composer/index.ts"
+        },
+        {
+          "path": "src/lib/email-composer/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-composer/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/rich-text-editor",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": [
+        "@react-email/editor@^1.8.13",
+        "react",
+        "react-dom",
+        "effect"
+      ]
     },
     {
       "name": "time-picker",

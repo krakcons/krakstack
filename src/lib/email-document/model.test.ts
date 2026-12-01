@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { richTextFromEmailText } from "./model";
-import { richTextPlainText } from "@/lib/rich-text/model";
+import { richTextPlainText } from "./legacy-rich-text/model";
 
 describe("email header variable editing", () => {
   it("round trips templates and preserves malformed placeholders as text", () => {

@@ -3,8 +3,8 @@ import {
   RichTextLink,
   type RichTextVariable,
   type RichTextDocument,
-} from "@/lib/rich-text/schema";
-import { richTextFromString } from "@/lib/rich-text/model";
+} from "./legacy-rich-text/schema";
+import { richTextFromString } from "./legacy-rich-text/model";
 import { EmailDocument, type EmailElement } from "./schema";
 
 export const emailElementTypes = [
