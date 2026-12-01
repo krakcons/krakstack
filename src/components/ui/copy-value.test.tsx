@@ -17,6 +17,21 @@ afterEach(() => {
 });
 
 describe("CopyValue", () => {
+  it("associates optional visible labels with their own inputs", () => {
+    render(
+      <>
+        <CopyValue showLabel value="support@example.com" label="Contact email" />
+        <CopyValue showLabel value="other@example.com" label="Contact email" />
+      </>,
+    );
+    const labels = screen.getAllByText<HTMLLabelElement>("Contact email", {
+      selector: "label",
+    });
+    const inputs = screen.getAllByRole("textbox", { name: "Contact email" });
+    expect(labels.map((label) => label.control)).toEqual(inputs);
+    expect(inputs[0]?.id).not.toBe(inputs[1]?.id);
+  });
+
   it("shows a read-only value without a secret toggle by default and selects on focus", () => {
     render(<CopyValue value="https://example.com" label="URL" />);
     const input = screen.getByRole<HTMLInputElement>("textbox", {

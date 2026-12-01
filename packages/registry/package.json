@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.10.7",
+  "version": "0.10.19",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,14 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./support": {
+      "types": "./dist/components/support.d.ts",
+      "import": "./dist/components/support.js"
+    },
+    "./support-dialog": {
+      "types": "./dist/components/support-dialog.d.ts",
+      "import": "./dist/components/support-dialog.js"
+    },
     "./rich-text-editor": {
       "types": "./dist/components/ui/rich-text-editor.d.ts",
       "import": "./dist/components/ui/rich-text-editor.js"
@@ -391,6 +399,10 @@
     "./service-notification/persistence/schema": {
       "types": "./dist/services/notification/persistence/schema.d.ts",
       "import": "./dist/services/notification/persistence/schema.js"
+    },
+    "./clamav": {
+      "types": "./dist/services/clamav/index.d.ts",
+      "import": "./dist/services/clamav/index.js"
     },
     "./service-s3": {
       "types": "./dist/services/s3/index.d.ts",

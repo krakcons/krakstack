@@ -2,6 +2,25 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Page_LoadingInputs */
+/** @typedef {{}} Adapter_Counter_TitleInputs */
+/** @typedef {{}} Adapter_Counter_MountInputs */
+/** @typedef {{}} Adapter_Counter_UnmountInputs */
+/** @typedef {{}} Adapter_Counter_Inspect_SolidInputs */
+/** @typedef {{}} Adapter_Crud_TitleInputs */
+/** @typedef {{}} Adapter_Crud_DescriptionInputs */
+/** @typedef {{}} Adapter_Crud_DevtoolsInputs */
+/** @typedef {{}} Adapter_Crud_Inspect_NativeInputs */
+/** @typedef {{}} Adapter_Crud_Inspect_ReactInputs */
+/** @typedef {{}} Adapter_Crud_NameInputs */
+/** @typedef {{}} Adapter_Crud_SaveInputs */
+/** @typedef {{}} Adapter_Crud_RemoveInputs */
+/** @typedef {{}} Adapter_Crud_CompleteInputs */
+/** @typedef {{}} Adapter_Crud_ReopenInputs */
+/** @typedef {{}} Adapter_Crud_LoadingInputs */
+/** @typedef {{}} Adapter_Crud_EmptyInputs */
+/** @typedef {{}} Adapter_Crud_FailedInputs */
+/** @typedef {{}} Adapter_Crud_InvalidInputs */
 /** @typedef {{}} Email_Editor_Demo_LocaleInputs */
 /** @typedef {{}} Email_Editor_Demo_HelpInputs */
 /** @typedef {{}} Email_Editor_Demo_Rich_LabelInputs */
@@ -76,6 +95,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Interactions_Simulate_FailureInputs */
 /** @typedef {{}} Interactions_Run_ActionInputs */
 /** @typedef {{}} Interactions_Local_OnlyInputs */
+/** @typedef {{}} Support_Preview_SuccessInputs */
+/** @typedef {{}} Support_Preview_Local_OnlyInputs */
+/** @typedef {{}} Support_FeedbackInputs */
 /** @typedef {{}} Interactions_Delete_ExampleInputs */
 /** @typedef {{}} Interactions_Delete_TitleInputs */
 /** @typedef {{}} Interactions_Delete_DescriptionInputs */
@@ -117,6 +139,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} New_Components_SimulatorInputs */
 /** @typedef {{}} New_Components_Example_KeyInputs */
 /** @typedef {{}} New_Components_Example_UrlInputs */
+/** @typedef {{}} New_Components_Example_Contact_EmailInputs */
 /** @typedef {{}} New_Components_Disabled_KeyInputs */
 /** @typedef {{}} New_Components_Secret_HelpInputs */
 /** @typedef {{}} New_Components_RecipientsInputs */
@@ -142,6 +165,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Notification_Menu_Preview_Collection_TitleInputs */
 /** @typedef {{}} Notification_Menu_Preview_Collection_DescriptionInputs */
 /** @typedef {{}} Notification_Menu_Preview_Export_TitleInputs */
+/** @typedef {{}} Notification_Menu_Preview_Reminder_TitleInputs */
+/** @typedef {{}} Notification_Menu_Preview_Reminder_DescriptionInputs */
+/** @typedef {{}} Notification_Menu_Preview_Completion_TitleInputs */
+/** @typedef {{}} Notification_Menu_Preview_Completion_DescriptionInputs */
 /** @typedef {{}} Notification_Menu_Preview_Export_DescriptionInputs */
 /** @typedef {{}} Map_Picker_Preview_TitleInputs */
 /** @typedef {{}} Map_Picker_Preview_DescriptionInputs */
@@ -363,6 +390,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ row: NonNullable<unknown> }} Data_Table_Preview_Toggle_BooleanInputs */
 /** @typedef {{}} Data_Table_Preview_Kitchen_SinkInputs */
 /** @typedef {{}} Data_Table_Preview_Kitchen_Sink_DescriptionInputs */
+/** @typedef {{}} Data_Table_Preview_Group_ActionsInputs */
+/** @typedef {{}} Data_Table_Preview_Show_Group_NameInputs */
+/** @typedef {{ group: NonNullable<unknown> }} Data_Table_Preview_Group_NameInputs */
 /** @typedef {{}} Data_Table_Preview_Column_TypesInputs */
 /** @typedef {{}} Data_Table_Preview_Column_Types_DescriptionInputs */
 /** @typedef {{}} Data_Table_Preview_No_ItemsInputs */
@@ -496,6 +526,272 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Multiple_PlaceholderInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Loading page…" |
+*
+* @param {Page_LoadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const page_loading = /** @type {((inputs?: Page_LoadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Page_LoadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.page_loading(inputs)
+	return __fr.page_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Counter" |
+*
+* @param {Adapter_Counter_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_counter_title = /** @type {((inputs?: Adapter_Counter_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Counter_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_counter_title(inputs)
+	return __fr.adapter_counter_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Mount" |
+*
+* @param {Adapter_Counter_MountInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_counter_mount = /** @type {((inputs?: Adapter_Counter_MountInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Counter_MountInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_counter_mount(inputs)
+	return __fr.adapter_counter_mount(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Unmount" |
+*
+* @param {Adapter_Counter_UnmountInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_counter_unmount = /** @type {((inputs?: Adapter_Counter_UnmountInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Counter_UnmountInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_counter_unmount(inputs)
+	return __fr.adapter_counter_unmount(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Inspect SolidJS" |
+*
+* @param {Adapter_Counter_Inspect_SolidInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_counter_inspect_solid = /** @type {((inputs?: Adapter_Counter_Inspect_SolidInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Counter_Inspect_SolidInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_counter_inspect_solid(inputs)
+	return __fr.adapter_counter_inspect_solid(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Task list" |
+*
+* @param {Adapter_Crud_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_title = /** @type {((inputs?: Adapter_Crud_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_title(inputs)
+	return __fr.adapter_crud_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Two views of one task API. Changes in one view appear in the other after a reload." |
+*
+* @param {Adapter_Crud_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_description = /** @type {((inputs?: Adapter_Crud_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_description(inputs)
+	return __fr.adapter_crud_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "DevTools" |
+*
+* @param {Adapter_Crud_DevtoolsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_devtools = /** @type {((inputs?: Adapter_Crud_DevtoolsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_DevtoolsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_devtools(inputs)
+	return __fr.adapter_crud_devtools(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Inspect native" |
+*
+* @param {Adapter_Crud_Inspect_NativeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_inspect_native = /** @type {((inputs?: Adapter_Crud_Inspect_NativeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_Inspect_NativeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_inspect_native(inputs)
+	return __fr.adapter_crud_inspect_native(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Inspect React" |
+*
+* @param {Adapter_Crud_Inspect_ReactInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_inspect_react = /** @type {((inputs?: Adapter_Crud_Inspect_ReactInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_Inspect_ReactInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_inspect_react(inputs)
+	return __fr.adapter_crud_inspect_react(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Task title" |
+*
+* @param {Adapter_Crud_NameInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_name = /** @type {((inputs?: Adapter_Crud_NameInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_NameInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_name(inputs)
+	return __fr.adapter_crud_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add task" |
+*
+* @param {Adapter_Crud_SaveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_save = /** @type {((inputs?: Adapter_Crud_SaveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_SaveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_save(inputs)
+	return __fr.adapter_crud_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete" |
+*
+* @param {Adapter_Crud_RemoveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_remove = /** @type {((inputs?: Adapter_Crud_RemoveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_RemoveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_remove(inputs)
+	return __fr.adapter_crud_remove(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Complete" |
+*
+* @param {Adapter_Crud_CompleteInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_complete = /** @type {((inputs?: Adapter_Crud_CompleteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_CompleteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_complete(inputs)
+	return __fr.adapter_crud_complete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reopen" |
+*
+* @param {Adapter_Crud_ReopenInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_reopen = /** @type {((inputs?: Adapter_Crud_ReopenInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_ReopenInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_reopen(inputs)
+	return __fr.adapter_crud_reopen(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading tasks…" |
+*
+* @param {Adapter_Crud_LoadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_loading = /** @type {((inputs?: Adapter_Crud_LoadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_LoadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_loading(inputs)
+	return __fr.adapter_crud_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No tasks yet." |
+*
+* @param {Adapter_Crud_EmptyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_empty = /** @type {((inputs?: Adapter_Crud_EmptyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_EmptyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_empty(inputs)
+	return __fr.adapter_crud_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Something went wrong." |
+*
+* @param {Adapter_Crud_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_failed = /** @type {((inputs?: Adapter_Crud_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_failed(inputs)
+	return __fr.adapter_crud_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter a title between 1 and 80 characters." |
+*
+* @param {Adapter_Crud_InvalidInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const adapter_crud_invalid = /** @type {((inputs?: Adapter_Crud_InvalidInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Adapter_Crud_InvalidInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.adapter_crud_invalid(inputs)
+	return __fr.adapter_crud_invalid(inputs)
+});
 /**
 * | output |
 * | --- |
@@ -1535,6 +1831,48 @@ export const interactions_local_only = /** @type {((inputs?: Interactions_Local_
 /**
 * | output |
 * | --- |
+* | "Demo complete. No request was sent." |
+*
+* @param {Support_Preview_SuccessInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_preview_success = /** @type {((inputs?: Support_Preview_SuccessInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_SuccessInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_preview_success(inputs)
+	return __fr.support_preview_success(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter a sample message and select Send message to see the confirmation. Nothing is sent or saved." |
+*
+* @param {Support_Preview_Local_OnlyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_preview_local_only = /** @type {((inputs?: Support_Preview_Local_OnlyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_Local_OnlyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_preview_local_only(inputs)
+	return __fr.support_preview_local_only(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Feedback" |
+*
+* @param {Support_FeedbackInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_feedback = /** @type {((inputs?: Support_FeedbackInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_FeedbackInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_feedback(inputs)
+	return __fr.support_feedback(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Delete example workspace" |
 *
 * @param {Interactions_Delete_ExampleInputs} inputs
@@ -2109,6 +2447,20 @@ export const new_components_example_url = /** @type {((inputs?: New_Components_E
 /**
 * | output |
 * | --- |
+* | "Contact email" |
+*
+* @param {New_Components_Example_Contact_EmailInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const new_components_example_contact_email = /** @type {((inputs?: New_Components_Example_Contact_EmailInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<New_Components_Example_Contact_EmailInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.new_components_example_contact_email(inputs)
+	return __fr.new_components_example_contact_email(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Disabled example key" |
 *
 * @param {New_Components_Disabled_KeyInputs} inputs
@@ -2455,6 +2807,62 @@ export const notification_menu_preview_export_title = /** @type {((inputs?: Noti
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.notification_menu_preview_export_title(inputs)
 	return __fr.notification_menu_preview_export_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Continue your learning" |
+*
+* @param {Notification_Menu_Preview_Reminder_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const notification_menu_preview_reminder_title = /** @type {((inputs?: Notification_Menu_Preview_Reminder_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Notification_Menu_Preview_Reminder_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.notification_menu_preview_reminder_title(inputs)
+	return __fr.notification_menu_preview_reminder_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Your next lesson is waiting. Pick up where you left off in your team's onboarding course." |
+*
+* @param {Notification_Menu_Preview_Reminder_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const notification_menu_preview_reminder_description = /** @type {((inputs?: Notification_Menu_Preview_Reminder_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Notification_Menu_Preview_Reminder_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.notification_menu_preview_reminder_description(inputs)
+	return __fr.notification_menu_preview_reminder_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Course completed" |
+*
+* @param {Notification_Menu_Preview_Completion_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const notification_menu_preview_completion_title = /** @type {((inputs?: Notification_Menu_Preview_Completion_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Notification_Menu_Preview_Completion_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.notification_menu_preview_completion_title(inputs)
+	return __fr.notification_menu_preview_completion_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "You've completed your first course. Review your progress and explore more learning opportunities." |
+*
+* @param {Notification_Menu_Preview_Completion_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const notification_menu_preview_completion_description = /** @type {((inputs?: Notification_Menu_Preview_Completion_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Notification_Menu_Preview_Completion_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.notification_menu_preview_completion_description(inputs)
+	return __fr.notification_menu_preview_completion_description(inputs)
 });
 /**
 * | output |
@@ -5539,7 +5947,7 @@ export const data_table_preview_kitchen_sink = /** @type {((inputs?: Data_Table_
 /**
 * | output |
 * | --- |
-* | "Custom cells, grouping, selection, row actions, reordering, gallery view, and export in one table." |
+* | "Custom cells, grouping, selection, row and group actions, reordering, gallery view, and export in one table." |
 *
 * @param {Data_Table_Preview_Kitchen_Sink_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -5549,6 +5957,48 @@ export const data_table_preview_kitchen_sink_description = /** @type {((inputs?:
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.data_table_preview_kitchen_sink_description(inputs)
 	return __fr.data_table_preview_kitchen_sink_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group actions" |
+*
+* @param {Data_Table_Preview_Group_ActionsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_group_actions = /** @type {((inputs?: Data_Table_Preview_Group_ActionsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Group_ActionsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_group_actions(inputs)
+	return __fr.data_table_preview_group_actions(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Show group name" |
+*
+* @param {Data_Table_Preview_Show_Group_NameInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_show_group_name = /** @type {((inputs?: Data_Table_Preview_Show_Group_NameInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Show_Group_NameInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_show_group_name(inputs)
+	return __fr.data_table_preview_show_group_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Group: {group}" |
+*
+* @param {Data_Table_Preview_Group_NameInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_group_name = /** @type {((inputs: Data_Table_Preview_Group_NameInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Group_NameInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_group_name(inputs)
+	return __fr.data_table_preview_group_name(inputs)
 });
 /**
 * | output |

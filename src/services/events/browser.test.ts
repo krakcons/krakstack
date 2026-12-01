@@ -384,7 +384,7 @@ describe("BrowserEvents", () => {
         const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
           const request =
             input instanceof Request ? input : new Request(input, init);
-          expect(request.url).toContain("/api/otel/v1/logs");
+          expect(request.url).toContain("/api/diagnostics/events");
           requests.push(await request.text());
           return new Response("{}", {
             headers: { "content-type": "application/json" },

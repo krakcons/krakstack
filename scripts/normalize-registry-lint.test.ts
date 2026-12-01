@@ -12,7 +12,9 @@ it("ships table boundary types without source-only plugin directives", () => {
   );
   const table = item.files[0];
   if (!table) throw new Error("Missing table registry source");
-  expect(table.content).not.toContain("oxlint-disable");
+  expect(table.content).not.toMatch(
+    /\/\/ oxlint-(?:disable(?:-next-line)?|enable) anti-slop\//,
+  );
   expect(table.content).toContain(
     "Cell value types are intentionally owned and narrowed by each consumer.",
   );

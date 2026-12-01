@@ -1,5 +1,95 @@
 # @krak-stack/registry
 
+## 0.10.19
+
+### Patch Changes
+
+- Add optional `showLabel` and `icon` props to `CopyValue` for a visible input label and a leading decorative icon.
+
+## 0.10.18
+
+### Patch Changes
+
+- Default browser OpenTelemetry exports and ingestion to `/api/diagnostics/{events,spans,measurements}`. Collector endpoints are unchanged. Use explicit browser `urls` and server `HttpApiOtlp.layerWith` paths to keep a custom deployment or the old `/api/otel/v1/*` routes.
+
+## 0.10.17
+
+### Patch Changes
+
+- Export `SupportPage` with a responsive heading and description above the inline support form. It shares localization and submission options with `SupportForm` and `SupportDialog`.
+
+## 0.10.16
+
+### Patch Changes
+
+- Add an `optional` prop to Effect Form fields to display a localized optional marker without changing schema validation.
+- Add a clear button inside the Search Menu input that keeps the dialog open, reset the results scroll position when the query changes, and keep the first match selected when externally filtered results update.
+- Add `SupportForm` for inline support pages, shared by the existing `SupportDialog`. Both support an optional, editable reply address, a direct email link, and a checkbox for including error details. Add a feedback render slot to `ErrorComponent`.
+
+## 0.10.15
+
+### Patch Changes
+
+- Export a standalone Effect ClamAV client at `@krak-stack/registry/clamav` and add opt-in durable malware scanning to Assets. Scanned uploads stay private until their verified bytes pass scanning.
+- Replace deprecated MeloTTS synthesis with ElevenLabs Flash v2.5 through Cloudflare AI Gateway. The six supported languages and MP3 response are unchanged. Synthesis requires Cloudflare AI Gateway Unified Billing credits; transcription still uses Whisper.
+
+## 0.10.14
+
+### Patch Changes
+
+- Render notification destinations as native links and improve keyboard focus outlines in the notification menu.
+
+## 0.10.13
+
+### Patch Changes
+
+- Add a reusable support dialog with a message, optional screenshot attachments, and a host-owned delivery callback.
+
+  Share support schemas, multipart limits, and screenshot handling with host APIs.
+
+## 0.10.12
+
+### Patch Changes
+
+- Place table search alongside the menubar on wider screens, show an icon-only Filters trigger on mobile, and keep internal scroll targets clear of sticky column headers.
+
+  Match the menubar border and shadow to the search input.
+- Allow virtualized tables to use page scrolling instead of an internal vertical viewport.
+
+  Keep list-cell menus from locking page scrolling and disturbing virtualized rows.
+- Keep table toolbar menus non-modal so opening them does not lock page scrolling.
+- Add opt-in DataTable row virtualization for large flat tables.
+- Make pagination opt-in. Paginated tables default to 100 rows and offer page sizes of 20, 50, and 100.
+
+  Automatically virtualize tables with at least 100 displayed rows unless `virtualization` is set to `false`.
+- Virtualize expanded group rows, place the internal scrollbar below the header, and keep the bottom divider attached to the sticky header.
+
+## 0.10.11
+
+### Patch Changes
+
+- Use a compact square button for Data Table group actions and align it with the row action buttons, with a small inset from the right edge.
+
+## 0.10.10
+
+### Patch Changes
+
+- Use the six-dot Grip icon for the App Switcher trigger, matching Kokobi’s original product switcher.
+
+## 0.10.9
+
+### Patch Changes
+
+- e2a62f9: Keep data table group headers fixed across the visible table width during horizontal scrolling, with the label on the left and the count and action menu on the right.
+
+  Center the built-in table loading indicator within the visible table width, even when the columns overflow.
+
+## 0.10.8
+
+### Patch Changes
+
+- Decode UTF-8 Cloudflare city headers at analytics ingestion so accented and non-Latin city names are recorded correctly.
+
 ## 0.10.7
 
 ### Patch Changes

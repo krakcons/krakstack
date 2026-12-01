@@ -41,6 +41,15 @@ describe("site telemetry integration", () => {
       );
       expect(documentation.status).toBe(200);
       expect(documentation.headers.get("content-type")).toContain("text/html");
+      const diagnostics = yield* Effect.promise(() =>
+        web.handler(
+          new Request("http://localhost/api/diagnostics/spans", {
+            method: "POST",
+            body: "{}",
+          }),
+        ),
+      );
+      expect(diagnostics.status).toBe(404);
     }).pipe(Effect.scoped),
   );
 
@@ -66,6 +75,7 @@ describe("site telemetry integration", () => {
                   APP_SECRET: "test-events-secret-at-least-32-characters",
                   OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector:4318",
                   OTEL_LOGS_EXPORTER: "otlp",
+                  OTEL_TRACES_EXPORTER: "otlp",
                 }),
               ),
             ),
@@ -116,7 +126,7 @@ describe("site telemetry integration", () => {
         });
         const response = yield* Effect.promise(() =>
           web.handler(
-            new Request("http://localhost/api/otel/v1/logs", {
+            new Request("http://localhost/api/diagnostics/events", {
               method: "POST",
               headers: {
                 "content-type": "application/json",
@@ -150,6 +160,32 @@ describe("site telemetry integration", () => {
           '"key":"geo.locality.name","value":{"stringValue":"Ottawa"}',
         );
         expect(forwarded).not.toContain("203.0.113.42");
+
+        const spans = '{"resourceSpans":[]}';
+        const traces = yield* Effect.promise(() =>
+          web.handler(
+            new Request("http://localhost/api/diagnostics/spans", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: spans,
+            }),
+          ),
+        );
+        expect(traces.status).toBe(202);
+        expect(requests).toHaveLength(2);
+        expect(requests[1]?.url).toBe("http://collector:4318/v1/traces");
+        expect(yield* Effect.promise(() => requests[1]!.text())).toBe(spans);
+
+        const disabled = yield* Effect.promise(() =>
+          web.handler(
+            new Request("http://localhost/api/diagnostics/measurements", {
+              method: "POST",
+              body: "{}",
+            }),
+          ),
+        );
+        expect(disabled.status).toBe(404);
+        expect(requests).toHaveLength(2);
       }).pipe(Effect.scoped),
   );
 });

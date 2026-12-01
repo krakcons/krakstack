@@ -10,7 +10,8 @@
   },
   "scripts": {
     "dev": "bun run registry:package:build && bun --bun vite dev --port 3003",
-    "build": "bun run registry:package:build && bun --bun vite build",
+    "build": "bun run registry:package:build && bun run docs:build && bun --bun vite build",
+    "docs:build": "bun run scripts/build-docs.ts",
     "start": "bun run server.ts",
     "preview": "bun --bun vite preview",
     "test": "bun run registry:package:build && bun --bun vitest run --exclude 'e2e/**' --exclude 'tmp/**'",
@@ -88,7 +89,7 @@
     "@effect/tsgo": "0.63.0",
     "@effect/vitest": "4.1.0",
     "@inlang/paraglide-js": "^2.19.0",
-    "@krak-stack/auth": "0.2.32",
+    "@krak-stack/auth": "0.5.0",
     "@oxlint/plugins": "1.78.0",
     "@playwright/test": "^1.65.0",
     "@tailwindcss/typography": "^0.5.20",
