@@ -13,4 +13,4 @@ type: reference
 
 Use `AppBrand` for consistent branding in headers and sidebars. Supply a Lucide icon or `imageSrc`, a label, and a subtitle. Set `variant="sidebar"` to hide the text when the sidebar collapses to icons.
 
-Use `to` for a TanStack Router link, with the same `params` and `search` props as `Link`. Use `href` for a regular anchor or `to={null}` for non-interactive branding.
+AppBrand is non-interactive on both platforms. Wrap it in an anchor or, in React, a TanStack Router `Link` when it should navigate. Pass the icon as a React `icon` prop or an Effect UI HTML `icon` slot.

@@ -11,27 +11,14 @@ import {
   getAsyncActionButtonFeedback,
   getAsyncActionButtonMessages,
 } from "./index";
+import { AsyncActionButtonPropsSchema } from "./schema";
 
 export { RunAsyncAction } from "./index";
 export type { AsyncActionButtonMessages } from "./index";
 
 const props = Schema.Struct({
-  ...asyncActionButtonOptions.props.fields,
+  ...AsyncActionButtonPropsSchema.fields,
   label: Schema.String,
-  locale: Schema.optionalKey(Schema.String),
-  messages: Schema.optionalKey(
-    Schema.Record(
-      Schema.String,
-      Schema.Struct({
-        pending: Schema.optionalKey(Schema.String),
-        success: Schema.optionalKey(Schema.String),
-        retry: Schema.optionalKey(Schema.String),
-        error: Schema.optionalKey(Schema.String),
-      }),
-    ),
-  ),
-  className: Schema.optionalKey(Schema.String),
-  containerClassName: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "AsyncActionButtonHtmlProps" });
 
 export type AsyncActionButtonProps = typeof props.Type;

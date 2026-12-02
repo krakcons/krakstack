@@ -27,6 +27,11 @@
           "target": "@components/copy-button/index.ts"
         },
         {
+          "path": "src/components/copy-button/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-button/schema.ts"
+        },
+        {
           "path": "src/lib/effect-ui-adapter/use-model.ts",
           "type": "registry:lib",
           "target": "lib/effect-ui-adapter/use-model.ts"
@@ -60,6 +65,11 @@
           "path": "src/components/copy-button/index.ts",
           "type": "registry:lib",
           "target": "@components/copy-button/index.ts"
+        },
+        {
+          "path": "src/components/copy-button/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-button/schema.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",

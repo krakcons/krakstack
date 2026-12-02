@@ -1,20 +1,22 @@
 import { Effect, Redacted, Schema } from "effect";
 import { Command, Component, UiSchema, View } from "effect/ui";
 
-const MessageOverrides = Schema.Struct({
-  copy: Schema.optionalKey(Schema.String),
-  copied: Schema.optionalKey(Schema.String),
-  copyFailed: Schema.optionalKey(Schema.String),
-}).annotate({ identifier: "CopyButtonMessageOverrides" });
+import {
+  CopyButtonModelProps,
+  type CopyButtonMessages,
+  type CopyButtonMessageTranslations,
+} from "./schema";
 
-export const CopyButtonTranslations = Schema.Record(
-  Schema.String,
-  MessageOverrides,
-);
-export type CopyButtonMessages = Required<typeof MessageOverrides.Type>;
-export type CopyButtonMessageTranslations = Partial<
-  Record<string, Partial<CopyButtonMessages>>
->;
+export {
+  CopyButtonTranslations,
+  copyButtonSharedProps,
+  copyButtonVariants,
+} from "./schema";
+export type {
+  CopyButtonMessages,
+  CopyButtonMessageTranslations,
+  CopyButtonSharedProps,
+} from "./schema";
 
 const labels = {
   en: { copy: "Copy", copied: "Copied", copyFailed: "Copy failed" },
@@ -72,37 +74,13 @@ export const ResetClipboardFeedback = Command.make(
 
 export const copyButtonOptions = {
   name: "CopyButton",
-  props: Schema.Struct({
-    value: Schema.Redacted(Schema.String, { disallowJsonEncode: true }),
-    disabled: Schema.optionalKey(Schema.Boolean),
-    resetDelay: Schema.optionalKey(Schema.Finite),
-  }).annotate({ identifier: "CopyButtonModelProps" }),
+  props: CopyButtonModelProps,
   model: Schema.Struct({
     status: Schema.Literals(["idle", "copied", "failed"]),
   }).annotate({ identifier: "CopyButtonModel" }),
   message: CopyButtonMessage,
   restore: false,
 } as const;
-
-export const copyButtonVariants = [
-  "default",
-  "secondary",
-  "outline",
-  "ghost",
-  "destructive",
-  "link",
-] as const;
-
-export const copyButtonSharedProps = Schema.Struct({
-  ...copyButtonOptions.props.fields,
-  valueDescription: Schema.optionalKey(Schema.String),
-  copyVariant: Schema.optionalKey(Schema.Literals(["default", "sm", "large"])),
-  variant: Schema.optionalKey(Schema.Literals(copyButtonVariants)),
-  locale: Schema.optionalKey(Schema.String),
-  messages: Schema.optionalKey(CopyButtonTranslations),
-}).annotate({ identifier: "CopyButtonSharedProps" });
-
-export type CopyButtonSharedProps = typeof copyButtonSharedProps.Type;
 
 const Definition = Component.define(copyButtonOptions);
 type Model = typeof copyButtonOptions.model.Type;

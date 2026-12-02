@@ -1,11 +1,8 @@
 "use client";
 
 import { createContext, type ReactNode, useContext } from "react";
-import {
-  defaultKrakstackLocale,
-  resolveKrakstackLocaleConfig,
-  type KrakstackLocaleConfig,
-} from "./index";
+import { defaultKrakstackLocale, resolveKrakstackLocaleConfig } from "./index";
+import type { KrakstackLocaleConfig } from "./schema";
 
 type KrakstackContextValue = {
   locale: string;

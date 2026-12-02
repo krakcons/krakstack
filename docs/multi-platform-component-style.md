@@ -12,8 +12,8 @@ Keep each component in one directory under `src/components/`. Add only the files
 
 | File | What belongs there |
 | --- | --- |
-| `index.ts` | Shared model options and behaviours, props and types, and localized defaults and override resolution |
-| `schema.ts` | Effect schemas for inputs, form state, or request payloads that need validation or reuse outside the view |
+| `index.ts` | Shared model options and behaviours, and localized defaults and override resolution |
+| `schema.ts` | Shared Effect schemas for component props, inputs, form state, and request payloads, plus their inferred types |
 | `react.tsx` or `react.ts` | React view and event wiring; use `.ts` when there is no JSX |
 | `html.ts` | Effect UI HTML markup and event wiring, using Kit parts where they fit |
 | `classes.ts` | Optional feature layout classes that both web views use internally |
@@ -22,16 +22,24 @@ Keep each component in one directory under `src/components/`. Add only the files
 
 Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
 
+## Shared props
+
+For every multi-platform component, stateful or not, define common props once as an Effect Schema in `schema.ts`. Export the inferred type with `export type ExampleProps = typeof ExamplePropsSchema.Type`. Effect UI HTML uses the schema directly; React imports the inferred type with `import type`. Don't maintain a second declaration of the common props in either renderer.
+
+Extend or adapt the shared contract at the renderer boundary for platform-specific needs, such as React callbacks or an HTML slot. Preserve existing public prop names and optionality when migrating. Include `schema.ts` and its dependencies in both source install items. [Loading](../src/components/loading/schema.ts) is the reference implementation.
+
 ## Shared models
 
-For stateful multi-platform components, define one Effect UI model in `index.ts` and export two camelCase values named after the component:
+Use this pattern from the start for every new or ported multi-platform component with local state. Define one Effect UI model in `index.ts` and export two camelCase values named after the component:
 
-- `{component}Options` declares the component name and its shared props, model, and message schemas.
-- `{component}Behaviours` contains the shared `init` and `update` functions, including transitions that run Effect commands.
+- `{component}Options` declares the component name, props schema imported from `schema.ts`, model and message schemas, and optional emitted events.
+- `{component}Behaviours` contains `init`, `update`, and any subscriptions. Define transitions with `Component.define(exampleOptions).update(...)`. Don't put state transitions in the renderer files.
 
-Both renderers use those exports. For `Example`, build the React model with `Component.define(exampleOptions).make({ ...exampleBehaviours, view: () => View.text("") })` and consume it through `useModel` in `react.tsx`. In `html.ts`, use `Html.component(exampleOptions).make({ ...exampleBehaviours, view })`. A renderer can extend the shared props at its boundary, but it should not reimplement the model or its transitions.
+When both renderers own the same state, both use those exports. For `Example`, build the React model with `Component.define(exampleOptions).make({ ...exampleBehaviours, view: () => View.text("") })` and consume it through `useModel` in `react.tsx`. In `html.ts`, use `Html.component(exampleOptions).make({ ...exampleBehaviours, view })`. Follow [AsyncActionButton](../src/components/async-action-button/index.ts) for shared state and commands.
 
-Keep markup and event wiring in the platform files: translate UI events into model messages and render the resulting state. Keep side effects such as sending a support request or deleting a workspace host-owned, supplied through a callback or command layer.
+Controlled values stay host-owned. [Pagination](../src/components/pagination/index.ts) shares navigation rules, but the host owns the page and page size. React calls the host callbacks directly; HTML uses the options/behaviours pair to manage its Effect UI Select popup and emit change requests. Don't add a local copy of controlled values or a React model for state already managed by its primitive. Stateless components such as [Loading](../src/components/loading/schema.ts) share props and rendering rules without a state machine.
+
+Keep markup and event wiring in the renderer files. Import the upstream primitives and wire them up rather than implementing their keyboard, focus, or popup behavior again. Keep side effects such as sending a support request or deleting a workspace host-owned, supplied through a callback or command layer.
 
 ## Forms and validation
 

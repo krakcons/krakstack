@@ -1,28 +1,12 @@
 import { Loader2 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { loadingClass, loadingIconClass } from "./classes";
+import { loadingLabel } from "./index";
+import type { LoadingProps } from "./schema";
 
-type LoadingVariant = "centered" | "inline";
-
-const labels = {
-  en: {
-    loading: "Loading...",
-  },
-  fr: {
-    loading: "Chargement...",
-  },
-} as const;
-
-export type LoadingMessages = { loading: string };
-export type LoadingMessageTranslations = Partial<
-  Record<string, Partial<LoadingMessages>>
->;
-
-const loadingLabel = (locale: string, messages?: LoadingMessageTranslations) =>
-  messages?.[locale]?.loading ??
-  messages?.[locale.split("-")[0] ?? locale]?.loading ??
-  (locale.startsWith("fr") ? labels.fr.loading : labels.en.loading);
+export type { LoadingMessages, LoadingMessageTranslations } from "./index";
+export type { LoadingProps } from "./schema";
 
 export function Loading({
   className,
@@ -30,23 +14,11 @@ export function Loading({
   locale: localeOverride,
   messages,
   variant = "inline",
-}: {
-  className?: string | undefined;
-  label?: string | undefined;
-  locale?: string | undefined;
-  messages?: LoadingMessageTranslations | undefined;
-  variant?: LoadingVariant | undefined;
-}) {
+}: LoadingProps) {
   const locale = useKrakstackLocale(localeOverride);
   return (
-    <div
-      className={cn(
-        "text-muted-foreground flex items-center justify-center gap-2 text-sm",
-        variant === "centered" && "min-h-[50svh] w-full",
-        className,
-      )}
-    >
-      <Loader2 className="size-4 animate-spin" />
+    <div role="status" className={loadingClass(variant, className)}>
+      <Loader2 aria-hidden="true" className={loadingIconClass} />
       {label ?? loadingLabel(locale, messages)}
     </div>
   );

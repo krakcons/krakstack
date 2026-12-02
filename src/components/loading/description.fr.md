@@ -18,4 +18,4 @@ Définissez la langue de l’application avec `KrakstackProvider`, ou remplacez-
 
 `className` cible le conteneur. L’indicateur affiche du texte, mais c’est à l’application de définir l’état `aria-busy` de la zone en cours de chargement.
 
-Pour une installation par copie des sources, importez depuis `@/components/loading/react`. L’ancien chemin `@/components/ui/loading` reste disponible.
+Pour une installation par copie des sources, importez depuis `@/components/loading/react` ou `@/components/loading/html`. L’ancien chemin React `@/components/ui/loading` reste disponible.

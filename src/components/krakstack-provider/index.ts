@@ -1,7 +1,6 @@
-export type KrakstackLocaleConfig = {
-  readonly locale: string;
-  readonly locales?: readonly string[] | undefined;
-};
+import type { KrakstackLocaleConfig } from "./schema";
+
+export type { KrakstackLocaleConfig } from "./schema";
 
 export const defaultKrakstackLocale = "en";
 

@@ -3,7 +3,7 @@
   "name": "loading",
   "title": "Loading",
   "description": "A compact loading indicator with a spinner and accessible label text.",
-  "dependencies": ["lucide-react"],
+  "dependencies": ["lucide-react", "effect@^4.2.0"],
   "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
@@ -14,13 +14,31 @@
     },
     {
       "path": "src/components/loading/react.tsx",
-      "content": "import { Loader2 } from \"lucide-react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\n\ntype LoadingVariant = \"centered\" | \"inline\";\n\nconst labels = {\n  en: {\n    loading: \"Loading...\",\n  },\n  fr: {\n    loading: \"Chargement...\",\n  },\n} as const;\n\nexport type LoadingMessages = { loading: string };\nexport type LoadingMessageTranslations = Partial<\n  Record<string, Partial<LoadingMessages>>\n>;\n\nconst loadingLabel = (locale: string, messages?: LoadingMessageTranslations) =>\n  messages?.[locale]?.loading ??\n  messages?.[locale.split(\"-\")[0] ?? locale]?.loading ??\n  (locale.startsWith(\"fr\") ? labels.fr.loading : labels.en.loading);\n\nexport function Loading({\n  className,\n  label,\n  locale: localeOverride,\n  messages,\n  variant = \"inline\",\n}: {\n  className?: string | undefined;\n  label?: string | undefined;\n  locale?: string | undefined;\n  messages?: LoadingMessageTranslations | undefined;\n  variant?: LoadingVariant | undefined;\n}) {\n  const locale = useKrakstackLocale(localeOverride);\n  return (\n    <div\n      className={cn(\n        \"text-muted-foreground flex items-center justify-center gap-2 text-sm\",\n        variant === \"centered\" && \"min-h-[50svh] w-full\",\n        className,\n      )}\n    >\n      <Loader2 className=\"size-4 animate-spin\" />\n      {label ?? loadingLabel(locale, messages)}\n    </div>\n  );\n}\n",
+      "content": "import { Loader2 } from \"lucide-react\";\n\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport { loadingClass, loadingIconClass } from \"./classes\";\nimport { loadingLabel } from \"./index\";\nimport type { LoadingProps } from \"./schema\";\n\nexport type { LoadingMessages, LoadingMessageTranslations } from \"./index\";\nexport type { LoadingProps } from \"./schema\";\n\nexport function Loading({\n  className,\n  label,\n  locale: localeOverride,\n  messages,\n  variant = \"inline\",\n}: LoadingProps) {\n  const locale = useKrakstackLocale(localeOverride);\n  return (\n    <div role=\"status\" className={loadingClass(variant, className)}>\n      <Loader2 aria-hidden=\"true\" className={loadingIconClass} />\n      {label ?? loadingLabel(locale, messages)}\n    </div>\n  );\n}\n",
       "type": "registry:component",
       "target": "components/loading/react.tsx"
+    },
+    {
+      "path": "src/components/loading/index.ts",
+      "content": "import type { LoadingMessageTranslations } from \"./schema\";\n\nexport type { LoadingMessageTranslations, LoadingVariant } from \"./schema\";\nexport type LoadingMessages = { loading: string };\n\nconst labels = {\n  en: \"Loading...\",\n  fr: \"Chargement...\",\n};\n\nexport const loadingLabel = (\n  locale: string,\n  messages?: LoadingMessageTranslations,\n) =>\n  messages?.[locale]?.loading ??\n  messages?.[locale.split(\"-\")[0] ?? locale]?.loading ??\n  (locale.startsWith(\"fr\") ? labels.fr : labels.en);\n",
+      "type": "registry:lib",
+      "target": "components/loading/index.ts"
+    },
+    {
+      "path": "src/components/loading/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nconst Variant = Schema.Literals([\"centered\", \"inline\"]);\nconst MessageOverrides = Schema.Struct({\n  loading: Schema.optional(Schema.String),\n}).annotate({ identifier: \"LoadingMessageOverrides\" });\nconst Translations = Schema.Record(\n  Schema.String,\n  Schema.UndefinedOr(MessageOverrides),\n);\n\nexport const LoadingPropsSchema = Schema.Struct({\n  className: Schema.optional(Schema.String),\n  label: Schema.optional(Schema.String),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(Translations),\n  variant: Schema.optional(Variant),\n}).annotate({ identifier: \"LoadingProps\" });\n\nexport type LoadingProps = typeof LoadingPropsSchema.Type;\nexport type LoadingVariant = typeof Variant.Type;\nexport type LoadingMessageTranslations = typeof Translations.Type;\n",
+      "type": "registry:lib",
+      "target": "components/loading/schema.ts"
+    },
+    {
+      "path": "src/components/loading/classes.ts",
+      "content": "import { cn } from \"@/lib/utils\";\nimport type { LoadingVariant } from \"./index\";\n\nexport const loadingClass = (variant?: LoadingVariant, className?: string) =>\n  cn(\n    \"text-muted-foreground flex items-center justify-center gap-2 text-sm\",\n    variant === \"centered\" && \"min-h-[50svh] w-full\",\n    className,\n  );\n\nexport const loadingIconClass = \"size-4 motion-safe:animate-spin\";\n",
+      "type": "registry:lib",
+      "target": "components/loading/classes.ts"
     }
   ],
   "meta": {
-    "updatedAt": "2026-09-28"
+    "updatedAt": "2026-12-02"
   },
   "docs": "## Overview\n\n`Loading` renders a small spinner next to localized loading text. Use it inside pending pages, empty table states, cards, and inline loading regions. It defaults to the inline variant. Pass `variant=\"centered\"` for route-level pending states and `label` to override the built-in English and French default.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Loading } from \"@/components/ui/loading\";\n\n<Loading />\n<Loading variant=\"centered\" />\n<Loading label=\"Refreshing records...\" />\n```",
   "type": "registry:component"

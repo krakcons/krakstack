@@ -3,7 +3,7 @@
   "name": "krakstack-provider",
   "title": "KrakStack Provider",
   "description": "Provides shared KrakStack component configuration, including the active locale.",
-  "dependencies": ["react"],
+  "dependencies": ["react", "effect@^4.2.0"],
   "files": [
     {
       "path": "src/components/ui/krakstack-provider.tsx",
@@ -13,15 +13,21 @@
     },
     {
       "path": "src/components/krakstack-provider/react.tsx",
-      "content": "\"use client\";\n\nimport { createContext, type ReactNode, useContext } from \"react\";\nimport {\n  defaultKrakstackLocale,\n  resolveKrakstackLocaleConfig,\n  type KrakstackLocaleConfig,\n} from \"./index\";\n\ntype KrakstackContextValue = {\n  locale: string;\n  locales: readonly string[];\n};\n\nconst KrakstackContext = createContext<KrakstackContextValue>({\n  ...resolveKrakstackLocaleConfig({ locale: defaultKrakstackLocale }),\n});\n\nexport type KrakstackProviderProps = KrakstackLocaleConfig & {\n  children: ReactNode;\n};\n\nexport const KrakstackProvider = ({\n  children,\n  locale,\n  locales,\n}: KrakstackProviderProps) => (\n  <KrakstackContext.Provider\n    value={resolveKrakstackLocaleConfig({ locale, locales })}\n  >\n    {children}\n  </KrakstackContext.Provider>\n);\n\nexport const useKrakstackLocale = (locale?: string) => {\n  const context = useContext(KrakstackContext);\n  return locale ?? context.locale;\n};\n\nexport const useKrakstackLocales = (locales?: readonly string[]) => {\n  const context = useContext(KrakstackContext);\n  return locales ?? context.locales;\n};\n",
+      "content": "\"use client\";\n\nimport { createContext, type ReactNode, useContext } from \"react\";\nimport { defaultKrakstackLocale, resolveKrakstackLocaleConfig } from \"./index\";\nimport type { KrakstackLocaleConfig } from \"./schema\";\n\ntype KrakstackContextValue = {\n  locale: string;\n  locales: readonly string[];\n};\n\nconst KrakstackContext = createContext<KrakstackContextValue>({\n  ...resolveKrakstackLocaleConfig({ locale: defaultKrakstackLocale }),\n});\n\nexport type KrakstackProviderProps = KrakstackLocaleConfig & {\n  children: ReactNode;\n};\n\nexport const KrakstackProvider = ({\n  children,\n  locale,\n  locales,\n}: KrakstackProviderProps) => (\n  <KrakstackContext.Provider\n    value={resolveKrakstackLocaleConfig({ locale, locales })}\n  >\n    {children}\n  </KrakstackContext.Provider>\n);\n\nexport const useKrakstackLocale = (locale?: string) => {\n  const context = useContext(KrakstackContext);\n  return locale ?? context.locale;\n};\n\nexport const useKrakstackLocales = (locales?: readonly string[]) => {\n  const context = useContext(KrakstackContext);\n  return locales ?? context.locales;\n};\n",
       "type": "registry:component",
       "target": "@components/krakstack-provider/react.tsx"
     },
     {
       "path": "src/components/krakstack-provider/index.ts",
-      "content": "export type KrakstackLocaleConfig = {\n  readonly locale: string;\n  readonly locales?: readonly string[] | undefined;\n};\n\nexport const defaultKrakstackLocale = \"en\";\n\nexport const resolveKrakstackLocaleConfig = ({\n  locale,\n  locales = [locale],\n}: KrakstackLocaleConfig) => ({ locale, locales });\n",
+      "content": "import type { KrakstackLocaleConfig } from \"./schema\";\n\nexport type { KrakstackLocaleConfig } from \"./schema\";\n\nexport const defaultKrakstackLocale = \"en\";\n\nexport const resolveKrakstackLocaleConfig = ({\n  locale,\n  locales = [locale],\n}: KrakstackLocaleConfig) => ({ locale, locales });\n",
       "type": "registry:lib",
       "target": "@components/krakstack-provider/index.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nexport const KrakstackLocaleConfigSchema = Schema.Struct({\n  locale: Schema.String,\n  locales: Schema.optional(Schema.Array(Schema.String)),\n}).annotate({ identifier: \"KrakstackLocaleConfig\" });\n\nexport type KrakstackLocaleConfig = typeof KrakstackLocaleConfigSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/schema.ts"
     }
   ],
   "meta": {

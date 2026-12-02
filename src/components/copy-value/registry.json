@@ -26,6 +26,11 @@
           "path": "src/components/copy-value/index.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/index.ts"
+        },
+        {
+          "path": "src/components/copy-value/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-value/schema.ts"
         }
       ],
       "registryDependencies": [
@@ -56,6 +61,11 @@
           "path": "src/components/copy-value/index.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/index.ts"
+        },
+        {
+          "path": "src/components/copy-value/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-value/schema.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

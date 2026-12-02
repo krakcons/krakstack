@@ -26,9 +26,14 @@
           "path": "src/components/krakstack-provider/index.ts",
           "type": "registry:lib",
           "target": "@components/krakstack-provider/index.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/schema.ts"
         }
       ],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
     }
   },
   {
@@ -52,6 +57,11 @@
           "path": "src/components/krakstack-provider/index.ts",
           "type": "registry:lib",
           "target": "@components/krakstack-provider/index.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/schema.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

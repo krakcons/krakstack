@@ -59,16 +59,12 @@ export {
   type SupportRequest,
 } from "./schema";
 
-export type SupportFormProps = {
-  /** Extra classes for the form wrapper, page, or dialog popup. */
-  className?: string | undefined;
-  /** Replace individual class slots. */
-  classes?: SupportClassOverrides | undefined;
-  locale?: string;
+export type SupportFormProps = Omit<
+  SupportProps,
+  "inline" | "messages" | "defaultReplyEmail" | "errorDetails"
+> & {
   messages?: SupportFormMessageOverrides;
-  askForReplyEmail?: boolean;
   defaultReplyEmail?: string;
-  supportEmail?: string;
   errorDetails?: string;
   onSubmit: (request: SupportRequest) => void | Promise<void>;
 };

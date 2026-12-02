@@ -13,4 +13,4 @@ type: reference
 
 Utilisez `AppBrand` dans les en-têtes et les barres latérales. Fournissez une icône Lucide ou `imageSrc`, un nom et un sous-titre. La variante `variant="sidebar"` masque le texte lorsque la barre latérale se replie en icônes.
 
-Utilisez `to` pour un lien TanStack Router, avec les mêmes propriétés `params` et `search` que `Link`. Utilisez `href` pour un lien ordinaire ou `to={null}` pour un élément sans lien.
+AppBrand est non interactif sur les deux plateformes. Pour permettre la navigation, enveloppez-le dans une ancre ou, en React, dans un `Link` de TanStack Router. Fournissez l’icône avec la propriété `icon` en React ou l’emplacement `icon` en Effect UI HTML.

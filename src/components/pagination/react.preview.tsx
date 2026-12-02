@@ -1,69 +1,29 @@
 import { useState } from "react";
-
+import { getLocale } from "@/paraglide/runtime";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  initialPagination,
+  paginationPreviewExamples,
+  paginationPreviewProps,
+} from "./index.preview";
 import { Pagination } from "./react";
-import { m } from "@/paraglide/messages";
-
-const totalRows = 137;
 
 export function Preview() {
-  const [page, setPage] = useState(2);
-  const [pageSize, setPageSize] = useState(10);
-  const pageCount = Math.ceil(totalRows / pageSize);
-
-  const changePageSize = (size: number) => {
-    setPage(0);
-    setPageSize(size);
-  };
-
+  const [state, setState] = useState(initialPagination);
   return (
-    <Card className="bg-[var(--surface-strong)]">
-      <CardHeader>
-        <CardTitle>{m.pagination_preview_title()}</CardTitle>
-        <CardDescription>{m.pagination_preview_description()}</CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-8">
-        <section className="grid gap-3">
-          <p className="text-muted-foreground text-sm font-medium">
-            {m.pagination_preview_full()}
-          </p>
-          <div className="bg-background/60 rounded-xl border px-3 py-4">
-            <Pagination
-              onPageChange={setPage}
-              onPageSizeChange={changePageSize}
-              page={page}
-              pageCount={pageCount}
-              pageSize={pageSize}
-              selectedRows={3}
-              totalRows={totalRows}
-            />
-          </div>
+    <div className="grid gap-8">
+      {paginationPreviewExamples().map(({ key, label, className, props }) => (
+        <section key={key} className="grid gap-3">
+          <p className="text-muted-foreground text-sm font-medium">{label}</p>
+          <Pagination
+            {...paginationPreviewProps(state)}
+            {...props}
+            className={className}
+            locale={getLocale()}
+            onPageChange={(page) => setState((prev) => ({ ...prev, page }))}
+            onPageSizeChange={(pageSize) => setState({ page: 0, pageSize })}
+          />
         </section>
-
-        <section className="grid gap-3">
-          <p className="text-muted-foreground text-sm font-medium">
-            {m.pagination_preview_compact()}
-          </p>
-          <div className="bg-background/60 max-w-sm rounded-xl border p-4">
-            <Pagination
-              compact
-              onPageChange={setPage}
-              onPageSizeChange={changePageSize}
-              page={page}
-              pageCount={pageCount}
-              pageSize={pageSize}
-              showResults={false}
-              totalRows={totalRows}
-            />
-          </div>
-        </section>
-      </CardContent>
-    </Card>
+      ))}
+    </div>
   );
 }

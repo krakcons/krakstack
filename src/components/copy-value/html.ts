@@ -1,39 +1,26 @@
-import { Redacted, Schema } from "effect";
+import { Redacted } from "effect";
 import { Command } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { Button } from "@/components/effectcn/button";
 import { CopyButton } from "@/components/copy-button/html";
-import { CopyButtonTranslations } from "@/components/copy-button/index";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Eye, EyeOff } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import {
   CopyValueMessage,
-  CopyValueTranslations,
   copyValueBehaviours,
   copyValueMessages,
   copyValueOptions,
   isCopyValueRevealed,
 } from "./index";
+import { CopyValuePropsSchema } from "./schema";
 
-const Props = Schema.Struct({
-  ...copyValueOptions.props.fields,
-  label: Schema.String,
-  showLabel: Schema.optionalKey(Schema.Boolean),
-  copyable: Schema.optionalKey(Schema.Boolean),
-  variant: Schema.optionalKey(Schema.Literals(["outline", "ghost"])),
-  locale: Schema.optionalKey(Schema.String),
-  messages: Schema.optionalKey(CopyValueTranslations),
-  copyMessages: Schema.optionalKey(CopyButtonTranslations),
-  className: Schema.optionalKey(Schema.String),
-}).annotate({ identifier: "CopyValueHtmlProps" });
-
-export type CopyValueProps = typeof Props.Type;
+export type { CopyValueSharedProps as CopyValueProps } from "./schema";
 const Input = Html.ref("CopyValueInput", "input");
 
 export const CopyValue = Html.component({
   ...copyValueOptions,
-  props: Props,
+  props: CopyValuePropsSchema,
   reads: { localeConfig: krakstackLocaleRead },
   slots: ["icon"],
 }).make({

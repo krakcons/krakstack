@@ -1,13 +1,11 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { resolveKrakstackLocaleConfig } from "./index";
+import { KrakstackLocaleConfigSchema } from "./schema";
 
 export const KrakstackProvider = Html.component({
   name: "KrakstackProvider",
-  props: Schema.Struct({
-    locale: Schema.String,
-    locales: Schema.optional(Schema.Array(Schema.String)),
-  }).annotate({ identifier: "KrakstackLocaleConfig" }),
+  props: KrakstackLocaleConfigSchema,
   model: Schema.Null,
   message: Schema.Never,
   shares: { value: ({ props }) => resolveKrakstackLocaleConfig(props) },

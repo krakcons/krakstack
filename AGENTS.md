@@ -70,14 +70,18 @@ Keep shared code and platform views in one component directory. Add only the fil
 
 ```text
 src/components/<name>/
-├── index.ts    # Shared types, model, behavior, and localized defaults
-├── schema.ts  # Reusable Effect schemas, when needed
+├── index.ts    # Shared model, behavior, and localized defaults
+├── schema.ts  # Shared Effect prop schemas and inferred types
 ├── react.tsx  # React view
 ├── html.ts    # Effect UI HTML view
 └── classes.ts # Shared Tailwind classes, when needed
 ```
 
 Keep renderer-specific rendering and event wiring in the platform files. Export the same component name from each platform module and let the import path select the renderer. If a caller needs both, alias them at the import site.
+
+Define common props for multi-platform components once in `schema.ts`. Effect UI HTML uses the schema directly, and React imports its inferred type. Add renderer-specific props at the platform boundary.
+
+For every new or ported multi-platform component with local state, start from the [shared model pattern](docs/multi-platform-component-style.md#shared-models): export `<component>Options` and `<component>Behaviours` from `index.ts`. Renderer files wire those exports to the view; don't define a separate model for each renderer. Keep controlled values host-owned, and import upstream primitives instead of rebuilding them.
 
 Follow the [multi-platform component style guide](docs/multi-platform-component-style.md) for web style overrides, shared form validation, package exports, and registry previews.
 

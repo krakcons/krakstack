@@ -294,6 +294,9 @@ for (const { method, html } of [
                 "@krak-stack/support-dialog-html",
                 "@krak-stack/async-action-button-html",
                 "@krak-stack/copy-value-html",
+                "@krak-stack/loading-html",
+                "@krak-stack/pagination-html",
+                "@krak-stack/app-brand-html",
               ]
             : [
                 "@krak-stack/support-dialog",
@@ -312,7 +315,7 @@ for (const { method, html } of [
         html
           ? `
          import { Effect, Redacted, Schema } from "effect";
-         import { Component } from "effect/ui";
+         import { Component, UiSchema } from "effect/ui";
          import { BrowserHost, Html } from "effect/ui/html";
          import { DangerConfirmation, RunConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/html" : "./src/components/ui/danger-confirmation/html")};
          import { SupportDialog, SendSupport } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/html" : "./src/components/support/html")};
@@ -320,6 +323,9 @@ for (const { method, html } of [
           import { AsyncActionButton, RunAsyncAction } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button/html" : "@/components/ui/async-action-button/html")};
           import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button/html" : "@/components/ui/copy-button/html")};
           import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value/html" : "@/components/ui/copy-value/html")};
+          import { Loading } from ${JSON.stringify(packaged ? "@krak-stack/registry/loading/html" : "@/components/loading/html")};
+          import { Pagination } from ${JSON.stringify(packaged ? "@krak-stack/registry/pagination/html" : "@/components/pagination/html")};
+          import { AppBrand } from ${JSON.stringify(packaged ? "@krak-stack/registry/app-brand/html" : "@/components/app-brand/html")};
          import "./support.css";
          let submissions = 0;
          const support = SupportDialog.pipe(
@@ -345,18 +351,31 @@ for (const { method, html } of [
           );
          const app = Html.component({
            name: "Fixture",
-           model: Schema.Null,
-           message: Schema.Never,
+            model: Schema.Struct({ page: Schema.Int, pageSize: Schema.Int }).annotate({ identifier: "FixtureModel" }),
+            message: UiSchema.TaggedEnum({
+              PageChanged: { page: Schema.Int },
+              PageSizeChanged: { pageSize: Schema.Int },
+            }).annotate({ identifier: "FixtureMessage" }),
          }).make({
-           init: () => null,
-           update: () => null,
-           view: (h) => KrakstackProvider(h, {
+            init: () => ({ page: 0, pageSize: 20 }),
+            update: ($, event) => event._tag === "PageChanged"
+              ? { ...$.model, page: event.page }
+              : { page: 0, pageSize: event.pageSize },
+            view: (h, { page, pageSize }) => KrakstackProvider(h, {
              props: { locale },
              view: () => h.div(
                 support(h, {}),
                 action(h, { props: { label: "Run installed action" } }),
                 CopyButton(h, { props: { value: Redacted.make("bun run dev"), valueDescription: "command" } }),
                 CopyValue(h, { props: { value: Redacted.make("fixture-42"), label: "fixture value", secret: true, autoHideDelay: 1000 } }),
+                 Loading(h, { props: { label: "Loading fixture" } }),
+                 h.a.attr("href", "/").children(
+                   AppBrand(h, { props: { label: "Fixture brand", subtitle: "Documentation" } }),
+                 ),
+                 Pagination(h, {
+                   props: { locale: "en", page, pageSize, pageCount: Math.ceil(137 / pageSize), totalRows: 137 },
+                   onEmit: { PageChanged: (event) => event, PageSizeChanged: (event) => event },
+                 }),
                dialog(h, {
                  props: {
                    locale: "en",
@@ -469,6 +488,29 @@ for (const { method, html } of [
             .toBe(value);
         }
         if (html) {
+          await expect(
+            page.getByRole("link", { name: "Fixture brand Documentation" }),
+          ).toHaveAttribute("href", "/");
+          await expect(
+            page.getByRole("status").filter({ hasText: "Loading fixture" }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole("button", { name: "Go to previous page" }),
+          ).toBeDisabled();
+          const nextPage = page.getByRole("button", {
+            name: "Go to next page",
+          });
+          await nextPage.focus();
+          await nextPage.press("Enter");
+          await expect(page.getByText("Page 2 of 7")).toBeVisible();
+          const pageSize = page.getByRole("combobox", { name: "Page size" });
+          await pageSize.focus();
+          await pageSize.press("Enter");
+          await expect(page.getByRole("option", { name: "50" })).toBeVisible();
+          await page.keyboard.press("ArrowDown");
+          await page.keyboard.press("Enter");
+          await expect(page.getByText("Page 1 of 3")).toBeVisible();
+          await expect(pageSize).toBeFocused();
           const masked = page.getByLabel("fixture value: Hidden value");
           await expect(masked).toHaveAttribute("type", "password");
           await page

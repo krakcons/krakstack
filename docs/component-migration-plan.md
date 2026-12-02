@@ -61,6 +61,7 @@ Use the live `registry.json` and `packages/registry/package.json` as the invento
 ## Batch release checklist
 
 - Existing package imports and shadcn install paths still work, or an explicitly approved breaking change has migration notes.
+- Follow the [shared props and model standard](./multi-platform-component-style.md#shared-props): use one props schema, the options/behaviours pair for local state, and upstream primitives.
 - Test shared rules at the model or schema level. Use focused browser tests for renderer-specific behavior such as focus, keyboard interactions, and dismissal.
 - Verify affected npm and shadcn source installs. Test HTML in a clean app without React.
 - Update the registry metadata date, rebuild the registry with `bun run registry:build`, and add a Changeset for consumer-visible changes. Update previews and usage examples where applicable.

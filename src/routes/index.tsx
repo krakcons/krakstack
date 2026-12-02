@@ -144,12 +144,9 @@ function Home() {
     <div className="min-h-screen overflow-hidden">
       <header className="bg-background/90 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-30 border-b backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
-          <AppBrand
-            label="Krakstack"
-            subtitle={m.app_name()}
-            icon={Blocks}
-            className="min-w-0"
-          />
+          <Link to="/" className="min-w-0">
+            <AppBrand label="Krakstack" subtitle={m.app_name()} icon={Blocks} />
+          </Link>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 text-sm sm:gap-2">
             <Link
               className="text-muted-foreground hover:text-foreground hidden px-2 transition-colors md:inline-flex"

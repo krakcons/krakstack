@@ -1,6 +1,10 @@
 import type { Html } from "effect/ui/html";
 import {
   Check as check,
+  ChevronLeft as chevronLeft,
+  ChevronRight as chevronRight,
+  ChevronsLeft as chevronsLeft,
+  ChevronsRight as chevronsRight,
   Copy as copy,
   Eye as eye,
   EyeOff as eyeOff,
@@ -74,6 +78,10 @@ export const createLucideIcon =
       );
 
 export const Check = createLucideIcon(check);
+export const ChevronLeft = createLucideIcon(chevronLeft);
+export const ChevronRight = createLucideIcon(chevronRight);
+export const ChevronsLeft = createLucideIcon(chevronsLeft);
+export const ChevronsRight = createLucideIcon(chevronsRight);
 export const Copy = createLucideIcon(copy);
 export const Eye = createLucideIcon(eye);
 export const EyeOff = createLucideIcon(eyeOff);

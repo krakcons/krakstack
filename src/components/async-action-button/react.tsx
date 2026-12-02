@@ -14,21 +14,24 @@ import {
   getAsyncActionButtonFeedback,
   getAsyncActionButtonMessages,
   RunAsyncAction,
-  type AsyncActionButtonTranslations,
 } from "./index";
+import type { AsyncActionButtonSharedProps } from "./schema";
 
 export type { AsyncActionButtonMessages } from "./index";
 
 export type AsyncActionButtonProps = Omit<
   ComponentProps<typeof Button>,
-  "onClick" | "type" | "render" | "nativeButton" | "aria-busy"
-> & {
-  onAction: () => Promise<void>;
-  onPendingChange?: (pending: boolean) => void;
-  containerClassName?: string;
-  locale?: string;
-  messages?: AsyncActionButtonTranslations;
-};
+  | keyof AsyncActionButtonSharedProps
+  | "onClick"
+  | "type"
+  | "render"
+  | "nativeButton"
+  | "aria-busy"
+> &
+  AsyncActionButtonSharedProps & {
+    onAction: () => Promise<void>;
+    onPendingChange?: (pending: boolean) => void;
+  };
 
 /** Runs only on activation. Failures stay local; raw error details are never rendered. */
 export const AsyncActionButton = ({

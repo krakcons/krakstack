@@ -10,10 +10,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import {
-  CopyButton,
-  type CopyButtonMessageTranslations,
-} from "@/components/ui/copy-button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -23,24 +20,13 @@ import {
   CopyValueModel,
   copyValueMessages,
   isCopyValueRevealed,
-  type CopyValueMessages,
 } from "./index";
+import type { CopyValueSharedProps } from "./schema";
 
 export type { CopyValueMessages } from "./index";
-export type CopyValueProps = {
+export type CopyValueProps = Omit<CopyValueSharedProps, "value"> & {
   value: string;
-  label: string;
-  showLabel?: boolean;
   icon?: LucideIcon;
-  secret?: boolean;
-  variant?: "outline" | "ghost";
-  disabled?: boolean;
-  copyable?: boolean;
-  autoHideDelay?: number;
-  className?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<CopyValueMessages>>>;
-  copyMessages?: CopyButtonMessageTranslations;
 };
 
 /** Masking is presentation, not a security boundary. Never logs the value. */

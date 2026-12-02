@@ -18,4 +18,4 @@ Set the app locale with `KrakstackProvider` or pass `locale` to override it. Sup
 
 `className` targets the wrapper. The indicator displays text but does not set `aria-busy` on the region being loaded; the host owns that state.
 
-For source installs, import from `@/components/loading/react`. The legacy `@/components/ui/loading` path remains available.
+For source installs, import from `@/components/loading/react` or `@/components/loading/html`. The legacy React path `@/components/ui/loading` remains available.

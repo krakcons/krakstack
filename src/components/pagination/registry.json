@@ -6,7 +6,7 @@
       "type": "registry:component",
       "title": "Pagination",
       "meta": {
-        "updatedAt": "2026-11-12"
+        "updatedAt": "2026-12-02"
       },
       "description": "Controlled pagination controls with page-size selection, result summaries, compact layouts, and localized labels.",
       "docs": "## Overview\n\n`Pagination` is a controlled paginator for lists, cards, and tables. It includes a page-size selector, current-page status, first/previous/next/last navigation, optional result and selection summaries, and a compact mode for narrow containers. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Pagination } from \"@/components/ui/pagination\";\n\n<Pagination\n  page={page}\n  pageCount={pageCount}\n  pageSize={pageSize}\n  totalRows={total}\n  onPageChange={setPage}\n  onPageSizeChange={(size) => {\n    setPage(0);\n    setPageSize(size);\n  }}\n/>\n```\n\nUse `compact` in sidebars or narrow result panels, and `showResults={false}` when the surrounding view already displays a result count.",
@@ -20,6 +20,16 @@
           "path": "src/components/ui/pagination.tsx",
           "type": "registry:component",
           "target": "components/ui/pagination.tsx"
+        },
+        {
+          "path": "src/components/pagination/index.ts",
+          "type": "registry:lib",
+          "target": "components/pagination/index.ts"
+        },
+        {
+          "path": "src/components/pagination/schema.ts",
+          "type": "registry:lib",
+          "target": "components/pagination/schema.ts"
         }
       ],
       "registryDependencies": [
@@ -28,7 +38,51 @@
         "label",
         "select"
       ],
-      "dependencies": ["lucide-react", "react"]
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 431,
+    "item": {
+      "name": "pagination-html",
+      "type": "registry:component",
+      "title": "Pagination (Effect UI HTML)",
+      "description": "Controlled page navigation and page-size selection for Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/pagination/html.ts",
+          "type": "registry:component",
+          "target": "components/pagination/html.ts"
+        },
+        {
+          "path": "src/components/pagination/index.ts",
+          "type": "registry:lib",
+          "target": "components/pagination/index.ts"
+        },
+        {
+          "path": "src/components/pagination/schema.ts",
+          "type": "registry:lib",
+          "target": "components/pagination/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/select.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     }
   }
 ]

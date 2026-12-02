@@ -11,10 +11,9 @@ import {
   copyButtonLabel,
   copyButtonMessages,
   copyButtonOptions,
-  copyButtonSharedProps,
   copyButtonStatus,
-  copyButtonVariants,
 } from "./index";
+import { copyButtonSharedProps, copyButtonVariants } from "./schema";
 
 export { WriteClipboard } from "./index";
 

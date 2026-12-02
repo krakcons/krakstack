@@ -1,5 +1,11 @@
 import { Effect, Schema } from "effect";
 import { Command, Component, UiSchema, View } from "effect/ui";
+import {
+  AsyncActionButtonModelProps,
+  type AsyncActionButtonTranslations,
+} from "./schema";
+
+export type { AsyncActionButtonTranslations } from "./schema";
 
 const labels = {
   en: {
@@ -17,9 +23,6 @@ const labels = {
 };
 
 export type AsyncActionButtonMessages = typeof labels.en;
-export type AsyncActionButtonTranslations = Partial<
-  Record<string, Partial<AsyncActionButtonMessages>>
->;
 
 export const getAsyncActionButtonMessages = (
   locale = "en",
@@ -56,9 +59,7 @@ export class RunAsyncAction extends Command.Service<RunAsyncAction>()(
 
 export const asyncActionButtonOptions = {
   name: "AsyncActionButton",
-  props: Schema.Struct({
-    disabled: Schema.optionalKey(Schema.Boolean),
-  }).annotate({ identifier: "AsyncActionButtonModelProps" }),
+  props: AsyncActionButtonModelProps,
   model: Schema.Struct({
     status: Schema.Literals(["idle", "pending", "success", "error"]),
   }).annotate({ identifier: "AsyncActionButtonModel" }),

@@ -18,68 +18,25 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-export type PaginationMessages = {
-  pageSize: string;
-  results: (count: number) => string;
-  selectedOf: (selected: number, total: number) => string;
-  pageOf: (page: number, total: number) => string;
-  goToFirstPage: string;
-  goToPreviousPage: string;
-  goToNextPage: string;
-  goToLastPage: string;
-};
+import {
+  defaultPageSizes,
+  paginationMessages,
+  paginationNavigation,
+  paginationPageLabel,
+  type PaginationMessageTranslations,
+} from "./index";
+import type { PaginationSharedProps } from "./schema";
 
-export type PaginationMessageTranslations = Partial<
-  Record<string, Partial<PaginationMessages>>
->;
+export {
+  paginationMessages,
+  type PaginationMessages,
+  type PaginationMessageTranslations,
+} from "./index";
 
-const messages = {
-  en: {
-    pageSize: "Page size",
-    results: (count: number) => `${count} results`,
-    selectedOf: (selected: number, total: number) => `${selected} of ${total}`,
-    pageOf: (page: number, total: number) => `Page ${page} of ${total}`,
-    goToFirstPage: "Go to first page",
-    goToPreviousPage: "Go to previous page",
-    goToNextPage: "Go to next page",
-    goToLastPage: "Go to last page",
-  },
-  fr: {
-    pageSize: "Taille de la page",
-    results: (count: number) => `${count} résultats`,
-    selectedOf: (selected: number, total: number) => `${selected} sur ${total}`,
-    pageOf: (page: number, total: number) => `Page ${page} sur ${total}`,
-    goToFirstPage: "Aller à la première page",
-    goToPreviousPage: "Aller à la page précédente",
-    goToNextPage: "Aller à la page suivante",
-    goToLastPage: "Aller à la dernière page",
-  },
-} as const satisfies Record<"en" | "fr", PaginationMessages>;
-
-export const paginationMessages = (
-  locale = "en",
-  translations?: PaginationMessageTranslations,
-) => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
-
-export type PaginationProps = {
-  className?: string | undefined;
-  pageSizeContentClassName?: string | undefined;
-  compact?: boolean | undefined;
-  locale?: string | undefined;
+export type PaginationProps = Omit<PaginationSharedProps, "messages"> & {
   messages?: PaginationMessageTranslations | undefined;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
-  page: number;
-  pageCount: number;
-  pageSize: number;
-  pageSizes?: readonly number[] | undefined;
-  selectedRows?: number | undefined;
-  showResults?: boolean | undefined;
-  totalRows: number;
 };
 
 export function Pagination({
@@ -93,7 +50,7 @@ export function Pagination({
   page,
   pageCount,
   pageSize,
-  pageSizes = [20, 50, 100],
+  pageSizes = defaultPageSizes,
   selectedRows = 0,
   showResults = true,
   totalRows,
@@ -101,8 +58,8 @@ export function Pagination({
   const locale = useKrakstackLocale(localeOverride);
   const labels = paginationMessages(locale, messageOverrides);
   const pageSizeId = useId();
-  const canGoBack = page > 0;
-  const canGoForward = page + 1 < pageCount;
+  const navigation = paginationNavigation(page, pageCount);
+  const pageLabel = paginationPageLabel(page, pageCount, labels.pageOf);
 
   return (
     <div
@@ -155,14 +112,16 @@ export function Pagination({
           </Select>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center text-sm font-medium sm:block">
-            {labels.pageOf(page + 1, pageCount)}
-          </div>
+          {pageLabel !== undefined && (
+            <div className="flex items-center justify-center text-sm font-medium sm:block">
+              {pageLabel}
+            </div>
+          )}
           <div className="flex items-center gap-1">
             <Button
               className={cn("hidden h-8 w-8 p-0 lg:flex", compact && "!hidden")}
-              disabled={!canGoBack}
-              onClick={() => onPageChange(0)}
+              disabled={navigation.goToFirstPage.disabled}
+              onClick={() => onPageChange(navigation.goToFirstPage.page)}
               type="button"
             >
               <span className="sr-only">{labels.goToFirstPage}</span>
@@ -170,8 +129,8 @@ export function Pagination({
             </Button>
             <Button
               className="h-8 w-8 p-0"
-              disabled={!canGoBack}
-              onClick={() => onPageChange(page - 1)}
+              disabled={navigation.goToPreviousPage.disabled}
+              onClick={() => onPageChange(navigation.goToPreviousPage.page)}
               type="button"
             >
               <span className="sr-only">{labels.goToPreviousPage}</span>
@@ -179,8 +138,8 @@ export function Pagination({
             </Button>
             <Button
               className="h-8 w-8 p-0"
-              disabled={!canGoForward}
-              onClick={() => onPageChange(page + 1)}
+              disabled={navigation.goToNextPage.disabled}
+              onClick={() => onPageChange(navigation.goToNextPage.page)}
               type="button"
             >
               <span className="sr-only">{labels.goToNextPage}</span>
@@ -188,8 +147,8 @@ export function Pagination({
             </Button>
             <Button
               className={cn("hidden h-8 w-8 p-0 lg:flex", compact && "!hidden")}
-              disabled={!canGoForward}
-              onClick={() => onPageChange(pageCount - 1)}
+              disabled={navigation.goToLastPage.disabled}
+              onClick={() => onPageChange(navigation.goToLastPage.page)}
               type="button"
             >
               <span className="sr-only">{labels.goToLastPage}</span>

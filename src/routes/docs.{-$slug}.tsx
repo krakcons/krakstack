@@ -219,27 +219,15 @@ function Dependencies({
       <p className="text-muted-foreground mt-2 text-sm">
         {m.registry_docs_dependencies_description()}
       </p>
-      <div className="mt-5 grid gap-6 sm:grid-cols-2">
+      <div className="mt-5 grid gap-6">
         {groups.map((section) => (
-          <section
-            className={
-              groups.length === 1
-                ? "grid min-w-0 content-start gap-3 sm:col-span-2"
-                : "grid min-w-0 content-start gap-3"
-            }
-            key={section.title}
-          >
+          <section className="grid min-w-0 gap-3" key={section.title}>
             <h3 className="text-sm font-medium">{section.title}</h3>
-            <ul
-              className={
-                groups.length === 1 ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"
-              }
-            >
+            <ul className="grid gap-3 sm:grid-cols-2">
               {section.items?.map((dependency) => {
                 const {
                   href,
                   title,
-                  description,
                   detail,
                   icon: Icon,
                 } = section.describe(dependency);
@@ -265,17 +253,9 @@ function Dependencies({
                             <div className="font-medium wrap-anywhere">
                               {title}
                             </div>
-                            {description ? (
-                              <p className="text-muted-foreground mt-1 text-xs">
-                                {description}
-                              </p>
-                            ) : (
-                              detail && (
-                                <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
-                                  {detail}
-                                </div>
-                              )
-                            )}
+                            <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
+                              {detail}
+                            </div>
                           </div>
                           <ArrowUpRight
                             aria-hidden="true"
@@ -312,7 +292,6 @@ function describePackage(dependency: string) {
     href: `https://www.npmjs.com/package/${encodeURIComponent(title)}`,
     title,
     detail: version ? `npm · ${version}` : "npm",
-    description: undefined,
     icon: Package,
   };
 }
@@ -335,8 +314,7 @@ function describeRegistryDependency(dependency: string) {
             "",
           )
         : (item?.title ?? name),
-      detail: undefined,
-      description: item?.description,
+      detail: "KrakStack",
       icon: platform ? registryPlatformIcons[`platform-${platform}`] : Blocks,
     };
   }
@@ -345,7 +323,6 @@ function describeRegistryDependency(dependency: string) {
     href: `https://ui.shadcn.com/docs/components/${dependency}`,
     title: dependency,
     detail: "shadcn/ui",
-    description: undefined,
     icon: PanelsTopLeft,
   };
 }

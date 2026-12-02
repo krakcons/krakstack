@@ -1025,13 +1025,14 @@ export const DocsLayout = ({
       groups={groups}
       sidebarCollapsible={sidebarCollapsible}
       sidebarHeader={
-        <AppBrand
-          label={brand.label}
-          subtitle={brand.subtitle()}
-          icon={brand.icon}
-          href={brand.href}
-          variant="sidebar"
-        />
+        <a href={brand.href}>
+          <AppBrand
+            label={brand.label}
+            subtitle={brand.subtitle()}
+            icon={brand.icon}
+            variant="sidebar"
+          />
+        </a>
       }
       headerActions={
         <>

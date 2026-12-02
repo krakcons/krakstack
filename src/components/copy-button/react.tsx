@@ -15,9 +15,8 @@ import {
   copyButtonMessages,
   copyButtonStatus,
   WriteClipboard,
-  type CopyButtonMessageTranslations,
-  type CopyButtonSharedProps,
 } from "./index";
+import type { CopyButtonSharedProps } from "./schema";
 
 export { copyButtonMessages } from "./index";
 export type {
@@ -29,10 +28,9 @@ type CopyButtonProps = Omit<
   ComponentProps<typeof Button>,
   keyof CopyButtonSharedProps | "children" | "onClick"
 > &
-  Omit<CopyButtonSharedProps, "value" | "variant" | "messages"> & {
+  Omit<CopyButtonSharedProps, "value" | "variant"> & {
     value: string;
     variant?: CopyButtonSharedProps["variant"] | null;
-    messages?: CopyButtonMessageTranslations;
     onCopied?: () => void;
     onCopyError?: (error: Error) => void;
   };

@@ -13,7 +13,6 @@ describe("AppBrand presentation", () => {
     try {
       const view = render(
         <AppBrand
-          to={null}
           label="Workspace"
           subtitle="Account"
           icon={Building2}
@@ -45,15 +44,14 @@ describe("AppBrand presentation", () => {
 
   it("preserves anchor destinations, attributes and image alternative text", () => {
     render(
-      <AppBrand
-        href="https://example.com/workspace"
-        label="Workspace"
-        subtitle="Account"
-        imageSrc="/logo.png"
-        target="_blank"
-        rel="noreferrer"
-        classNames={{ image: "project-image" }}
-      />,
+      <a href="https://example.com/workspace" target="_blank" rel="noreferrer">
+        <AppBrand
+          label="Workspace"
+          subtitle="Account"
+          imageSrc="/logo.png"
+          classNames={{ image: "project-image" }}
+        />
+      </a>,
     );
     const link = screen.getByRole("link", { name: /Workspace/ });
     expect(link.getAttribute("href")).toBe("https://example.com/workspace");
