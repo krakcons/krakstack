@@ -1,0 +1,34 @@
+[
+  {
+    "order": 430,
+    "item": {
+      "name": "pagination",
+      "type": "registry:component",
+      "title": "Pagination",
+      "meta": {
+        "updatedAt": "2026-11-12"
+      },
+      "description": "Controlled pagination controls with page-size selection, result summaries, compact layouts, and localized labels.",
+      "docs": "## Overview\n\n`Pagination` is a controlled paginator for lists, cards, and tables. It includes a page-size selector, current-page status, first/previous/next/last navigation, optional result and selection summaries, and a compact mode for narrow containers. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Pagination } from \"@/components/ui/pagination\";\n\n<Pagination\n  page={page}\n  pageCount={pageCount}\n  pageSize={pageSize}\n  totalRows={total}\n  onPageChange={setPage}\n  onPageSizeChange={(size) => {\n    setPage(0);\n    setPageSize(size);\n  }}\n/>\n```\n\nUse `compact` in sidebars or narrow result panels, and `showResults={false}` when the surrounding view already displays a result count.",
+      "files": [
+        {
+          "path": "src/components/pagination/react.tsx",
+          "type": "registry:component",
+          "target": "components/pagination/react.tsx"
+        },
+        {
+          "path": "src/components/ui/pagination.tsx",
+          "type": "registry:component",
+          "target": "components/ui/pagination.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "button",
+        "label",
+        "select"
+      ],
+      "dependencies": ["lucide-react", "react"]
+    }
+  }
+]

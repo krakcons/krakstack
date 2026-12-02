@@ -1,0 +1,29 @@
+[
+  {
+    "order": 820,
+    "item": {
+      "name": "stats-card",
+      "meta": {
+        "updatedAt": "2026-12-02"
+      },
+      "type": "registry:block",
+      "title": "Stats Card",
+      "description": "A compact metric card with title, icon, value, description, optional content, and card-link hover affordances.",
+      "docs": "## Overview\n\n`StatsCard` displays a key metric with a title, icon, value, and short description. It accepts optional children for inline charts or supporting content and works inside card-link groups through its hover classes.\n\n## Usage\n\n```tsx\nimport { StatsCard } from \"@/components/ui/stats-card\";\nimport { Users } from \"lucide-react\";\n\n<StatsCard\n  title=\"Users\"\n  value={128}\n  description=\"Active users this month\"\n  icon={<Users />}\n/>\n```\n\n## Linked Card\n\nWrap the card in a link with `group/card-link` to enable its hover affordances.\n\n```tsx\nimport { StatsCard } from \"@/components/ui/stats-card\";\nimport { Link } from \"@tanstack/react-router\";\nimport { Database } from \"lucide-react\";\n\n<Link to=\"/admin/courses\" className=\"group/card-link min-w-0\">\n  <StatsCard\n    title=\"Storage\"\n    value={formatBytes(stats.storageUsedBytes)}\n    description=\"Storage used by this organization.\"\n    icon={<Database />}\n  />\n</Link>\n```",
+      "files": [
+        {
+          "path": "src/components/stats-card/react.tsx",
+          "type": "registry:component",
+          "target": "components/stats-card/react.tsx"
+        },
+        {
+          "path": "src/components/ui/stats-card.tsx",
+          "type": "registry:component",
+          "target": "components/ui/stats-card.tsx"
+        }
+      ],
+      "registryDependencies": ["card"],
+      "dependencies": ["react"]
+    }
+  }
+]

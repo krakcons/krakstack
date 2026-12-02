@@ -1,0 +1,44 @@
+[
+  {
+    "order": 60,
+    "item": {
+      "name": "time-picker",
+      "type": "registry:component",
+      "title": "Time Picker",
+      "description": "A localized time-only input with optional second and millisecond precision, scrolling columns, AM/PM and 24-hour display, bounds and configurable minute steps.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/time-picker/react.tsx",
+          "type": "registry:component",
+          "target": "components/time-picker/react.tsx"
+        },
+        {
+          "path": "src/components/time-picker/schema.ts",
+          "type": "registry:file",
+          "target": "components/time-picker/schema.ts"
+        },
+        {
+          "path": "src/components/ui/time-picker.tsx",
+          "type": "registry:component",
+          "target": "components/ui/time-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/time-picker.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/time-picker.schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "popover",
+        "input",
+        "button"
+      ],
+      "dependencies": ["react", "effect", "lucide-react"]
+    }
+  }
+]

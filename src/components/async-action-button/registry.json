@@ -1,0 +1,83 @@
+[
+  {
+    "order": 140,
+    "item": {
+      "name": "async-action-button",
+      "type": "registry:component",
+      "title": "Async Action Button",
+      "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
+      "files": [
+        {
+          "path": "src/components/ui/async-action-button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/async-action-button.tsx"
+        },
+        {
+          "path": "src/components/async-action-button/react.tsx",
+          "type": "registry:component",
+          "target": "@components/async-action-button/react.tsx"
+        },
+        {
+          "path": "src/components/async-action-button/index.ts",
+          "type": "registry:lib",
+          "target": "@components/async-action-button/index.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 150,
+    "item": {
+      "name": "async-action-button-html",
+      "type": "registry:component",
+      "title": "Async Action Button (Effect UI HTML)",
+      "description": "Run a host-owned async action with accessible feedback in Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "Provide the host action with RunAsyncAction.layerFromEffect or RunAsyncAction.layerFromAction. See /docs/async-action-button and select Effect UI · HTML.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/async-action-button/html.ts",
+          "type": "registry:component",
+          "target": "@components/async-action-button/html.ts"
+        },
+        {
+          "path": "src/components/async-action-button/index.ts",
+          "type": "registry:lib",
+          "target": "@components/async-action-button/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

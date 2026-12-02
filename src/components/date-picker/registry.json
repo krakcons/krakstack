@@ -1,0 +1,50 @@
+[
+  {
+    "order": 70,
+    "item": {
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "Date Picker",
+      "description": "A localized calendar and typed date-only input with range constraints, clearing and accessible validation.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/date-picker/react.tsx",
+          "type": "registry:component",
+          "target": "components/date-picker/react.tsx"
+        },
+        {
+          "path": "src/components/date-picker/schema.ts",
+          "type": "registry:file",
+          "target": "components/date-picker/schema.ts"
+        },
+        {
+          "path": "src/components/ui/date-picker.tsx",
+          "type": "registry:component",
+          "target": "components/ui/date-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/date-picker.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/date-picker.schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "calendar",
+        "popover",
+        "input",
+        "button"
+      ],
+      "dependencies": [
+        "react",
+        "effect",
+        "react-day-picker@^10.0.2",
+        "lucide-react"
+      ]
+    }
+  }
+]

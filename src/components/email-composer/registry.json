@@ -1,0 +1,47 @@
+[
+  {
+    "order": 50,
+    "item": {
+      "name": "email-composer",
+      "type": "registry:component",
+      "title": "Email Composer",
+      "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
+      "meta": {
+        "createdAt": "2026-12-01",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/email-composer/react.tsx",
+          "type": "registry:component",
+          "target": "components/email-composer/react.tsx"
+        },
+        {
+          "path": "src/components/ui/email-composer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/email-composer.tsx"
+        },
+        {
+          "path": "src/lib/email-composer/index.ts",
+          "type": "registry:lib",
+          "target": "lib/email-composer/index.ts"
+        },
+        {
+          "path": "src/lib/email-composer/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-composer/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/rich-text-editor",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": [
+        "@react-email/editor@^1.8.13",
+        "react",
+        "react-dom",
+        "effect"
+      ]
+    }
+  }
+]

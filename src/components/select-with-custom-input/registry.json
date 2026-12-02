@@ -1,0 +1,33 @@
+[
+  {
+    "order": 80,
+    "item": {
+      "name": "select-with-custom-input",
+      "type": "registry:component",
+      "title": "Select With Custom Input",
+      "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/select-with-custom-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/select-with-custom-input/react.tsx"
+        },
+        {
+          "path": "src/components/ui/select-with-custom-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/select-with-custom-input.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "select",
+        "input"
+      ],
+      "dependencies": ["react"]
+    }
+  }
+]

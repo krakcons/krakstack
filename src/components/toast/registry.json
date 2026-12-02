@@ -1,0 +1,29 @@
+[
+  {
+    "order": 90,
+    "item": {
+      "name": "toast",
+      "type": "registry:component",
+      "title": "Toast",
+      "description": "Accessible transient notifications with actions, promise updates, scoped managers and configurable placement.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/ui/toast.tsx",
+          "type": "registry:component",
+          "target": "components/ui/toast.tsx"
+        },
+        {
+          "path": "src/components/toast/react.tsx",
+          "type": "registry:component",
+          "target": "components/toast/react.tsx"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "dependencies": ["@base-ui/react@^1.5.0", "react", "lucide-react"]
+    }
+  }
+]

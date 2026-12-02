@@ -1,0 +1,39 @@
+[
+  {
+    "order": 100,
+    "item": {
+      "name": "cron-expression-editor",
+      "type": "registry:component",
+      "title": "Cron Expression Editor",
+      "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/cron-expression-editor/react.tsx",
+          "type": "registry:component",
+          "target": "components/cron-expression-editor/react.tsx"
+        },
+        {
+          "path": "src/components/cron-expression-editor/schema.ts",
+          "type": "registry:file",
+          "target": "components/cron-expression-editor/schema.ts"
+        },
+        {
+          "path": "src/components/ui/cron-expression-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/cron-expression-editor.tsx"
+        },
+        {
+          "path": "src/components/ui/cron-expression-editor.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/cron-expression-editor.schema.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
+      "dependencies": ["react", "effect", "cron-parser@^5.10.4"]
+    }
+  }
+]

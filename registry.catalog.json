@@ -1,0 +1,922 @@
+{
+  "header": {
+    "$schema": "https://ui.shadcn.com/schema/registry.json",
+    "name": "krak-stack",
+    "homepage": "https://krakstack.net"
+  },
+  "entries": [
+    {
+      "order": 10,
+      "item": {
+        "name": "rich-text",
+        "type": "registry:lib",
+        "title": "Tiptap rich text",
+        "description": "Native Tiptap JSON validation, standard extensions and plain-text helpers. No custom document format or version envelope.",
+        "meta": {
+          "createdAt": "2026-11-16",
+          "updatedAt": "2026-12-01"
+        },
+        "files": [
+          {
+            "path": "src/lib/rich-text/schema.ts",
+            "type": "registry:lib",
+            "target": "lib/rich-text/schema.ts"
+          },
+          {
+            "path": "src/lib/rich-text/model.ts",
+            "type": "registry:lib",
+            "target": "lib/rich-text/model.ts"
+          },
+          {
+            "path": "src/lib/rich-text/tiptap.ts",
+            "type": "registry:lib",
+            "target": "lib/rich-text/tiptap.ts"
+          }
+        ],
+        "dependencies": [
+          "effect",
+          "@tiptap/core@^3.35.1",
+          "@tiptap/pm@^3.35.1",
+          "@tiptap/starter-kit@^3.35.1",
+          "@tiptap/extension-mention@^3.35.1"
+        ]
+      }
+    },
+    {
+      "order": 30,
+      "item": {
+        "name": "email-document",
+        "type": "registry:lib",
+        "title": "Email document",
+        "description": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor. New integrations should use Email Composer.",
+        "meta": {
+          "createdAt": "2026-11-16",
+          "updatedAt": "2026-12-01",
+          "deprecated": true,
+          "replacedBy": "email-composer"
+        },
+        "files": [
+          {
+            "path": "src/lib/email-document/schema.ts",
+            "type": "registry:lib",
+            "target": "lib/email-document/schema.ts"
+          },
+          {
+            "path": "src/lib/email-document/model.ts",
+            "type": "registry:lib",
+            "target": "lib/email-document/model.ts"
+          },
+          {
+            "path": "src/lib/email-document/render.tsx",
+            "type": "registry:lib",
+            "target": "lib/email-document/render.tsx"
+          },
+          {
+            "path": "src/lib/email-document/legacy-rich-text/schema.ts",
+            "type": "registry:lib",
+            "target": "lib/email-document/legacy-rich-text/schema.ts"
+          },
+          {
+            "path": "src/lib/email-document/legacy-rich-text/model.ts",
+            "type": "registry:lib",
+            "target": "lib/email-document/legacy-rich-text/model.ts"
+          }
+        ],
+        "dependencies": ["react", "react-dom", "effect"]
+      }
+    },
+    {
+      "order": 200,
+      "item": {
+        "name": "krakmotion",
+        "type": "registry:lib",
+        "title": "KrakMotion internals",
+        "description": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
+        "meta": {
+          "createdAt": "2026-11-16",
+          "updatedAt": "2026-11-16"
+        },
+        "files": [
+          {
+            "path": "src/lib/krakmotion.ts",
+            "type": "registry:lib",
+            "target": "lib/krakmotion.ts"
+          }
+        ],
+        "dependencies": ["react"]
+      }
+    },
+    {
+      "order": 520,
+      "item": {
+        "name": "service-notification",
+        "title": "Notification Service",
+        "description": "A legacy source-vendored direct Effect dispatcher retained for compatibility; durable systems should use @krak-stack/notifications.",
+        "meta": {
+          "createdAt": "2026-08-17",
+          "updatedAt": "2026-11-02"
+        },
+        "type": "registry:lib",
+        "docs": "## Compatibility Status\n\n`service-notification` is the source-vendored direct compatibility dispatcher. It sends top-level channel messages through an application-composed `NotificationChannelRegistry` and remains available for projects that already own this source. It is not the recommended durable notification system.\n\nNew applications that need package-owned migrations, inbox and preference CRUD, delivery attempts, Effect persisted-queue jobs, retries, a scheduler, workers, or one-shot reminders should install `@krak-stack/notifications`.\n\n## Included Files\n\n- `services/notification/index.ts` - Direct `NotificationService`, optional persistence-store contract, and layer helpers\n- `services/notification/channels/index.ts` - Compatibility channel contract and registry\n- `services/notification/schema.ts` - Dynamic message envelope and shared send error\n\n## Direct Dispatch\n\n```ts\nconst notifications = yield* NotificationService;\n\nyield* notifications.send({\n  email: {\n    to: \"user@example.com\",\n    subject: \"Password reset\",\n    text: \"Use the secure link to reset your password.\",\n  },\n});\n```\n\nInstall `notification-channel-email-ses` when this compatibility dispatcher should send through SES. For the durable package, import the provider adapter from `@krak-stack/notifications/transport/email-ses` or `/transport/email-smtp` instead.\n\n## Optional Store Hook\n\nThe structured `{ persist, message }` form can call a consumer-provided `NotificationPersistenceStore` before optional direct channel dispatch. The application still owns that store, its transaction boundary, authorization, migrations, relay, retry policy, and workers. Adding the hook does not turn this compatibility item into the durable `@krak-stack/notifications` runtime.",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/services/notification/index.ts",
+            "type": "registry:file",
+            "target": "services/notification/index.ts"
+          },
+          {
+            "path": "src/services/notification/channels/index.ts",
+            "type": "registry:file",
+            "target": "services/notification/channels/index.ts"
+          },
+          {
+            "path": "src/services/notification/schema.ts",
+            "type": "registry:file",
+            "target": "services/notification/schema.ts"
+          }
+        ],
+        "registryDependencies": []
+      }
+    },
+    {
+      "order": 530,
+      "item": {
+        "name": "notification-channel-email-ses",
+        "title": "SES Channel",
+        "description": "A legacy SES channel for the source-vendored direct dispatcher; durable systems should use the package SES adapter.",
+        "meta": {
+          "createdAt": "2026-08-17",
+          "updatedAt": "2026-10-08"
+        },
+        "type": "registry:lib",
+        "docs": "## Compatibility Status\n\n`notification-channel-email-ses` is the SES adapter for the source-vendored `service-notification` direct dispatcher. It handles that dispatcher's top-level `email` message key and keeps its compatibility payload schema beside the channel.\n\nNew durable systems should install `@krak-stack/notifications` and import `sesEmailTransportRegistryLayer` from `@krak-stack/notifications/transport/email-ses`. That package adapter participates in the delivery ledger, attempts, preferences and suppressions, retries, scheduler, and workers.\n\n## Included Files\n\n- `services/notification/channels/ses/index.ts` - Compatibility SES channel, config service, and layer\n- `services/notification/channels/ses/schema.ts` - Compatibility SES payload schema\n\n## Direct Compatibility Usage\n\n```ts\nconst notificationChannelsLayer = Layer.effect(\n  NotificationChannelRegistry,\n  Effect.gen(function* () {\n    const email = yield* SesNotificationChannel;\n    return NotificationChannelRegistry.make(email);\n  }),\n).pipe(Layer.provide(SesNotificationChannel.layer));\n\nconst notificationServiceLayer = NotificationService.layer.pipe(\n  Layer.provide(notificationChannelsLayer),\n);\n```\n\nUse this path only when the application intentionally keeps the legacy direct dispatcher. Direct delivery runs in the calling process and has no package-owned persistence, retries, preferences, or worker runtime.\n\n## Environment Variables\n\n- `SES_REGION` - AWS SES region\n- `SES_ACCESS_KEY_ID` - AWS access key ID\n- `SES_SECRET_ACCESS_KEY` - AWS secret access key\n- `NOTIFICATION_EMAIL_FROM` - Optional default sender address when the payload omits `from`",
+        "dependencies": ["@aws-sdk/client-sesv2", "effect@latest"],
+        "registryDependencies": ["@krak-stack/service-notification"],
+        "files": [
+          {
+            "path": "src/services/notification/channels/ses/index.ts",
+            "type": "registry:file",
+            "target": "services/notification/channels/ses/index.ts"
+          },
+          {
+            "path": "src/services/notification/channels/ses/schema.ts",
+            "type": "registry:file",
+            "target": "services/notification/channels/ses/schema.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 540,
+      "item": {
+        "name": "notification-persistence",
+        "title": "Notification Persistence",
+        "description": "A legacy source-install option for app-owned PostgreSQL notification tables and codecs; new apps should use @krak-stack/notifications.",
+        "meta": {
+          "createdAt": "2026-08-17",
+          "updatedAt": "2026-10-08"
+        },
+        "type": "registry:lib",
+        "docs": "## Legacy Source-Install Option\n\n`notification-persistence` vendors three project-owned PostgreSQL tables into an application: `notifications`, `notification_settings`, and `notification_deliveries`. It also vendors Effect record schemas and versioned payload codecs. It remains available for projects that intentionally own their Drizzle schema and worker implementation.\n\nNew durable notification systems should install `@krak-stack/notifications` instead. The package owns migrations, inbox CRUD, preference and suppression CRUD, delivery attempts and references, Effect persisted-queue jobs, the scheduler and workers, and one-shot reminders.\n\n## Included Files\n\n- `services/notification/persistence/drizzle.ts` - Legacy Drizzle tables, indexes, constraints, and inferred row types\n- `services/notification/persistence/schema.ts` - Legacy record schemas, lifecycle values, and payload codecs\n- `services/notification/persistence/index.ts` - Server-only compatibility exports\n\n## Existing Applications\n\nRe-export the installed definitions from the app's Drizzle schema only while the application remains the migration owner:\n\n```ts\nexport * from \"@/services/notification/persistence/drizzle\";\n```\n\nThis item provides no authorization queries, CRUD service, migrations, relay, scheduler, retry runtime, or worker. The application must implement and operate all of those concerns.\n\n## Adopt `@krak-stack/notifications`\n\nPreserve the three existing tables and stop every application-owned relay and worker before cutover. The package's additive migration adopts their data, reconciles legacy `processing` rows, and imports disabled rows from a compatible `email_preferences` table. Move application correlations to `notification_delivery_references`, then exclude all package-owned notification and queue tables from application Drizzle migrations. See the Notifications guide for the complete cutover sequence.",
+        "dependencies": ["drizzle-orm@rc", "effect@latest"],
+        "registryDependencies": [],
+        "files": [
+          {
+            "path": "src/services/notification/persistence/index.ts",
+            "type": "registry:file",
+            "target": "services/notification/persistence/index.ts"
+          },
+          {
+            "path": "src/services/notification/persistence/drizzle.ts",
+            "type": "registry:file",
+            "target": "services/notification/persistence/drizzle.ts"
+          },
+          {
+            "path": "src/services/notification/persistence/schema.ts",
+            "type": "registry:file",
+            "target": "services/notification/persistence/schema.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 550,
+      "item": {
+        "name": "service-health",
+        "title": "Health Service",
+        "description": "A configurable Effect service and HTTP API contract for aggregate, liveness, readiness, and startup checks.",
+        "meta": {
+          "createdAt": "2026-08-20",
+          "updatedAt": "2026-11-02"
+        },
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`service-health` provides a configurable `HealthService`, documented Effect schemas, a `HealthApiGroup`, and an exported handler implementation. It exposes `/health`, `/health/live`, `/health/ready`, and `/health/started`. Successful checks return `UP`; any failed check produces `DOWN`, and the HTTP contract maps unhealthy responses to status 503. Package consumers import the complete public API from `@krak-stack/registry/service-health`.\n\n## Included Files\n\n- `services/health/index.ts` - public barrel and health service\n- `services/health/schema.ts` - health response schemas and HTTP status metadata\n- `services/health/api.group.ts` - public health API group\n- `services/health/api.builder.ts` - reusable handler implementation\n\n## Register The API Group\n\nAdd `HealthApiGroup` after applying authentication middleware to application groups so health endpoints remain public. Apply the root prefix after adding the health group so every endpoint receives the same prefix.\n\n```ts\nimport { HealthApiGroup } from \"@/services/health\";\n\nexport const Api = HttpApi.make(\"AppApi\")\n  .add(ApplicationApiGroup)\n  .middleware(AuthMiddleware)\n  .add(HealthApiGroup)\n  .prefix(\"/api\");\n```\n\n## Build And Register The Handler\n\nBind the exported `healthHandler` implementation to the parent API group. Configure checks with `HealthService.layerWith`, then provide the resulting layer to the application's `HttpApiBuilder` layer. The handler automatically uses the paths and prefix already present on `Api`. Check dependencies such as `DB` are captured when the health service layer is built.\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { HttpApiBuilder } from \"effect/http-api\";\n\nimport { Api } from \"@/api\";\nimport { DB } from \"@/services/database\";\nimport { healthHandler, HealthService } from \"@/services/health\";\n\nconst healthLayer = HttpApiBuilder.group(Api, \"health\", healthHandler).pipe(\n  Layer.provide(\n    HealthService.layerWith({\n      checks: {\n        ready: [\n          {\n            name: \"database\",\n            check: Effect.gen(function* () {\n              const db = yield* DB;\n              yield* db.$client`SELECT 1`;\n              return HealthService.up();\n            }).pipe(Effect.timeout(\"2 seconds\")),\n          },\n        ],\n      },\n    }),\n  ),\n);\n\nexport const apiLayer = HttpApiBuilder.layer(Api).pipe(\n  Layer.provide(healthLayer),\n  Layer.provide(DB.layer),\n);\n```\n\nFailed effects, defects, and timeouts become `DOWN` results without exposing internal errors. Optional diagnostic data accepts non-sensitive string, number, and boolean values.",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/services/health/index.ts",
+            "type": "registry:file",
+            "target": "services/health/index.ts"
+          },
+          {
+            "path": "src/services/health/schema.ts",
+            "type": "registry:file",
+            "target": "services/health/schema.ts"
+          },
+          {
+            "path": "src/services/health/api.group.ts",
+            "type": "registry:file",
+            "target": "services/health/api.group.ts"
+          },
+          {
+            "path": "src/services/health/api.builder.ts",
+            "type": "registry:file",
+            "target": "services/health/api.builder.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 560,
+      "item": {
+        "name": "clamav",
+        "type": "registry:lib",
+        "title": "ClamAV",
+        "description": "Effect client for a private ClamAV daemon.",
+        "dependencies": ["effect"],
+        "files": [
+          {
+            "path": "src/services/clamav/index.ts",
+            "type": "registry:file",
+            "target": "services/clamav/index.ts"
+          }
+        ],
+        "meta": {
+          "createdAt": "2026-11-26",
+          "updatedAt": "2026-11-26"
+        }
+      }
+    },
+    {
+      "order": 570,
+      "item": {
+        "name": "service-s3",
+        "title": "S3 Service",
+        "description": "An Effect service wrapping Bun's S3 client for object reads, writes, metadata, presigned URLs, listing, and deletion with typed service errors.",
+        "meta": {
+          "updatedAt": "2026-11-02"
+        },
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`service-s3` provides an Effect service around Bun's built-in S3 client. It reads S3 configuration from environment variables, exposes a reusable `S3Service.layer`, and maps client failures into `S3ServiceError` values.\n\n## Included Files\n\n- `services/s3/index.ts` - S3 config service, S3 client service, production layer, and test layer helper\n- `services/s3/schema.ts` - Typed `S3ServiceError` schema\n\n## Usage\n\n```ts\nimport { Effect } from \"effect\";\nimport { S3Service } from \"@/services/s3\";\n\nconst program = Effect.gen(function* () {\n  const s3 = yield* S3Service;\n\n  yield* s3.write(\"uploads/hello.txt\", \"Hello world\", {\n    type: \"text/plain\",\n  });\n\n  const text = yield* s3.text(\"uploads/hello.txt\");\n  const url = yield* s3.presign(\"uploads/hello.txt\", { expiresIn: 60 });\n\n  return { text, url };\n});\n\nconst result = await Effect.runPromise(\n  program.pipe(Effect.provide(S3Service.layer)),\n);\n```\n\n## Available Operations\n\n- `file(path, options?)` - Create a Bun `S3File` reference\n- `write(path, data, options?)` - Write object data\n- `text(path)`, `json(path)`, `bytes(path)`, `arrayBuffer(path)`, `stream(path)` - Read object data\n- `exists(path)`, `stat(path)`, `size(path)` - Read object metadata\n- `delete(path)` - Delete an object\n- `presign(path, options?)` - Create a presigned object URL\n- `list(options?)` - List bucket objects\n\n## Environment Variables\n\n- `S3_ACCESS_KEY_ID` - S3 access key ID\n- `S3_SECRET_ACCESS_KEY` - S3 secret access key\n- `S3_BUCKET` - S3 bucket name\n- `S3_REGION` - Optional S3 region\n- `S3_ENDPOINT` - Optional custom S3-compatible endpoint\n- `S3_SESSION_TOKEN` - Optional session token\n\nThis service uses Bun's `S3Client`, so it is intended for Bun runtimes or compatible S3-compatible deployments.",
+        "dependencies": ["effect@latest"],
+        "devDependencies": ["@types/bun"],
+        "files": [
+          {
+            "path": "src/services/s3/index.ts",
+            "type": "registry:file",
+            "target": "services/s3/index.ts"
+          },
+          {
+            "path": "src/services/s3/schema.ts",
+            "type": "registry:file",
+            "target": "services/s3/schema.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 580,
+      "item": {
+        "name": "service-cloudflare-ai-gateway",
+        "title": "Cloudflare AI Gateway",
+        "description": "An Effect service that configures the OpenAI client for Cloudflare AI Gateway with optional per-request metadata.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-08-21",
+          "updatedAt": "2026-10-08"
+        },
+        "docs": "## Overview\n\n`service-cloudflare-ai-gateway` is a copy/paste Effect service for Cloudflare's OpenAI-compatible REST API. It reads `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_API_KEY`, and `AI_GATEWAY_ID`, then applies bearer authorization and the required `cf-aig-gateway-id` header.\n\nUse `CloudflareAIGateway.layer` when no custom metadata is needed. Use `CloudflareAIGateway.layerWith(metadata)` to attach up to five string, number, or boolean values through `cf-aig-metadata`. Use the `userId` metadata key for Cloudflare User Insights attribution.\n\n## Complete Layer\n\n```ts\nimport { OpenAiClient } from \"@effect/ai-openai\";\nimport { Config, Context, Effect, Layer } from \"effect\";\nimport {\n  FetchHttpClient,\n  HttpClient,\n  HttpClientRequest,\n} from \"effect/http\";\n\nexport type CloudflareAIGatewayMetadata = Readonly<\n  Record<string, string | number | boolean>\n>;\n\nexport class CloudflareAIGateway extends Context.Service<CloudflareAIGateway>()(\n  \"CloudflareAIGateway\",\n  {\n    make: Effect.gen(function* () {\n      const apiUrl = yield* Config.String(\"AI_GATEWAY_BASE_URL\");\n      const apiKey = yield* Config.Redacted(\"AI_GATEWAY_API_KEY\");\n      const gatewayId = yield* Config.String(\"AI_GATEWAY_ID\");\n      return { apiUrl, apiKey, gatewayId };\n    }),\n  },\n) {\n  static readonly baseLayer = Layer.effect(this, this.make);\n\n  private static readonly clientLayer = (\n    metadata?: CloudflareAIGatewayMetadata,\n  ) =>\n    Layer.unwrap(\n      Effect.map(this, ({ apiKey, apiUrl, gatewayId }) =>\n        OpenAiClient.layer({\n          apiKey,\n          apiUrl,\n          transformClient: (client) =>\n            HttpClient.mapRequest(client, (request) => {\n              const gatewayRequest = HttpClientRequest.setHeader(\n                request,\n                \"cf-aig-gateway-id\",\n                gatewayId,\n              );\n              return metadata\n                ? HttpClientRequest.setHeader(\n                    gatewayRequest,\n                    \"cf-aig-metadata\",\n                    JSON.stringify(metadata),\n                  )\n                : gatewayRequest;\n            }),\n        }),\n      ),\n    ).pipe(\n      Layer.provide(FetchHttpClient.layer),\n      Layer.provide(this.baseLayer),\n    );\n\n  static readonly layer = this.clientLayer();\n  static readonly layerWith = (metadata: CloudflareAIGatewayMetadata) =>\n    this.clientLayer(metadata);\n}\n```\n\n## Usage\n\n```ts\nimport { OpenAiLanguageModel } from \"@effect/ai-openai\";\nimport { Layer } from \"effect\";\nimport { CloudflareAIGateway } from \"@/services/cloudflare-ai-gateway\";\n\nconst model = OpenAiLanguageModel.model(\"openai/gpt-5.6-luna\", {\n  reasoning: { effort: \"low\" },\n}).pipe(\n  Layer.provide(\n    CloudflareAIGateway.layerWith({\n      userId: \"user-id\",\n      organizationId: \"organization-id\",\n    }),\n  ),\n);\n```\n\nThird-party models must use Cloudflare's provider-qualified `provider/model` form, such as `openai/gpt-5.6-luna`. Workers AI models use the `@cf/author/model` form.\n\n## Environment Variables\n\n- `AI_GATEWAY_BASE_URL` - Cloudflare OpenAI-compatible REST API base URL\n- `AI_GATEWAY_API_KEY` - Cloudflare API token with Workers AI Read permission\n- `AI_GATEWAY_ID` - AI Gateway ID sent in `cf-aig-gateway-id`",
+        "dependencies": ["@effect/ai-openai@rc", "effect@latest"],
+        "files": [
+          {
+            "path": "src/services/cloudflare-ai-gateway/index.ts",
+            "type": "registry:file",
+            "target": "services/cloudflare-ai-gateway/index.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 590,
+      "item": {
+        "name": "service-file-extraction",
+        "title": "File Extraction Service",
+        "description": "A configurable Effect service that safely extracts bounded Markdown text from in-memory documents using Xberg.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-08-13",
+          "updatedAt": "2026-11-02"
+        },
+        "docs": "## Overview\n\n`service-file-extraction` extracts Markdown text from document bytes through Xberg. It provides bounded input and output sizes, UTF-8-safe truncation, concurrency control, extraction timeouts, archive security limits, and typed Effect failures.\n\n## Example: Extract an S3 Document to Markdown\n\nRead the object through `S3Service`, then pass its bytes and stored metadata to the extraction service. The returned `content` is Markdown. Install `@krak-stack/service-s3` separately when using this integration.\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { FileExtractionService } from \"@/services/file-extraction\";\nimport { S3Service } from \"@/services/s3\";\n\nconst objectToMarkdown = ({\n  objectKey,\n  filename,\n  mimeType,\n}: {\n  objectKey: string;\n  filename: string;\n  mimeType: string;\n}) =>\n  Effect.gen(function* () {\n    const s3 = yield* S3Service;\n    const extraction = yield* FileExtractionService;\n    const bytes = yield* s3.bytes(objectKey);\n    const result = yield* extraction.markdown({ bytes, filename, mimeType });\n    return result.content;\n  });\n\nconst layer = Layer.merge(S3Service.layer, FileExtractionService.layer);\nconst markdown = await Effect.runPromise(\n  objectToMarkdown({\n    objectKey: \"uploads/document.pdf\",\n    filename: \"document.pdf\",\n    mimeType: \"application/pdf\",\n  }).pipe(Effect.provide(layer)),\n);\n```\n\n## Example: Extract In-Memory Bytes\n\nUse the extraction service directly when bytes have already been loaded from another source.\n\n```ts\nconst result = await Effect.runPromise(\n  Effect.gen(function* () {\n    const extraction = yield* FileExtractionService;\n    return yield* extraction.markdown({\n      bytes,\n      filename: \"document.pdf\",\n      mimeType: \"application/pdf\",\n    });\n  }).pipe(Effect.provide(FileExtractionService.layer)),\n);\n```\n\n## API\n\n```ts\ntype FileExtractionInput = {\n  bytes: Uint8Array;\n  filename: string;\n  mimeType: string;\n};\n\ntype ExtractFileInput = FileExtractionInput & {\n  outputFormat: OutputFormat;\n};\n\ntype FileExtractedText = {\n  content: string;\n  contentByteSize: number;\n  truncated: boolean;\n};\n\nextraction.markdown(input: FileExtractionInput)\nextraction.text(input: FileExtractionInput)\nextraction.html(input: FileExtractionInput)\nextraction.extract(input: ExtractFileInput)\n```\n\n- `markdown` renders `OutputFormat.Markdown`.\n- `text` renders `OutputFormat.Plain`.\n- `html` renders `OutputFormat.Html`.\n- `extract` requires any Xberg `OutputFormat`, including `Djot`, `Json`, `Structured`, and `Custom`.\n\n## Output Formats\n\nUse `markdown`, `text`, or `html` when the desired format is known. Use `extract` with a required Xberg `OutputFormat` for lower-level access to any supported format.\n\n```ts\nimport { OutputFormat } from \"@/services/file-extraction\";\n\nconst markdown = yield* extraction.markdown(input);\nconst text = yield* extraction.text(input);\nconst html = yield* extraction.html(input);\nconst djot = yield* extraction.extract({\n  ...input,\n  outputFormat: OutputFormat.Djot,\n});\n```\n\nAll methods return the same bounded result shape with `content`, `contentByteSize`, and `truncated`.\n\n## Configuration\n\nThe default layer accepts inputs up to 20 MB, returns up to 512 KB of Markdown, runs two extractions concurrently, and applies a 30-second timeout. Use `layerWith` to override operational limits while retaining secure extraction defaults.\n\n```ts\nconst layer = FileExtractionService.layerWith({\n  maxInputBytes: 10 * 1024 * 1024,\n  maxOutputBytes: 256 * 1024,\n  maxConcurrentExtractions: 4,\n  timeoutSeconds: 20,\n});\n```",
+        "dependencies": ["effect@latest", "@xberg-io/xberg@1.0.14"],
+        "files": [
+          {
+            "path": "src/services/file-extraction/index.ts",
+            "type": "registry:file",
+            "target": "services/file-extraction/index.ts"
+          },
+          {
+            "path": "src/services/file-extraction/schema.ts",
+            "type": "registry:file",
+            "target": "services/file-extraction/schema.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 600,
+      "item": {
+        "name": "service-database",
+        "title": "Database",
+        "description": "An Effect service that provides a Drizzle PostgreSQL client from DATABASE_URL with pg type parsing configured for application-safe date and interval handling.",
+        "meta": {
+          "updatedAt": "2026-10-11"
+        },
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`service-database` provides a Drizzle PostgreSQL client as an Effect service. It reads `DATABASE_URL`, configures pg type parsing for date and interval types, and exposes a reusable layer for application programs.\n\n## Usage\n\n```ts\nimport { Effect } from \"effect\";\nimport { DB } from \"@/services/database\";\nimport { users } from \"@/db/schema\";\n\nconst program = Effect.gen(function* () {\n  const db = yield* DB;\n  return yield* db.select().from(users);\n});\n\nconst usersList = await Effect.runPromise(\n  program.pipe(Effect.provide(DB.layer)),\n);\n```",
+        "dependencies": [
+          "effect@latest",
+          "@effect/sql-pg@rc",
+          "pg",
+          "drizzle-orm@rc"
+        ],
+        "devDependencies": ["drizzle-kit@rc", "@types/pg"],
+        "files": [
+          {
+            "path": "src/services/database.ts",
+            "type": "registry:file",
+            "target": "services/database.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 610,
+      "item": {
+        "name": "workflow-layer",
+        "title": "Workflow Engine",
+        "description": "A shared Effect durable workflow engine layer with a versioned service workflow example using idempotency and durable activities.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-08-12",
+          "updatedAt": "2026-10-08"
+        },
+        "docs": "## Overview\n\n`workflow-layer` installs the shared `ClusterWorkflowEngine` layer used to run durable Effect workflows. It uses PostgreSQL for durable workflow state and a single in-memory runner suitable for a single application process.\n\nOnly `services/workflow.ts` is installed. The example below is documentation for adapting to an application-owned service; it is not copied into the receiving project.\n\n## Shared Workflow Engine Layer\n\nThe installed shared layer is small enough to use directly:\n\n```ts\nimport { Layer } from \"effect\";\nimport { ClusterWorkflowEngine, SingleRunner } from \"effect/cluster\";\n\nimport { DB } from \"@/services/database\";\n\nexport const workflowEngineLayer = ClusterWorkflowEngine.layer.pipe(\n  Layer.provide(SingleRunner.layer({ runnerStorage: \"memory\" })),\n  Layer.provide(DB.clientLayer),\n);\n```\n\n## Durable Workflow Example\n\nDefine workflows beside the service they orchestrate, for example in `src/services/example/workflows.ts`. This versioned workflow uses a stable caller-provided idempotency key and wraps persistence in a durable activity.\n\n```ts\nimport { Effect, Schema } from \"effect\";\nimport { Activity, Workflow } from \"effect/workflow\";\n\nimport { ExampleSchema } from \"./schema\";\nimport { Examples } from \"./service\";\n\nexport const CreateExampleV1 = Workflow.make(\"CreateExampleV1\", {\n  payload: {\n    requestId: Schema.String,\n    userId: Schema.String,\n    name: Schema.NonEmptyString,\n    description: Schema.optional(Schema.String),\n  },\n  success: ExampleSchema,\n  idempotencyKey: ({ requestId }) => requestId,\n});\n\nexport const examplesWorkflowLayer = CreateExampleV1.toLayer(\n  ({ userId, name, description }) =>\n    Effect.gen(function* () {\n      const examples = yield* Examples;\n\n      return yield* Activity.make({\n        name: \"PersistExampleV1\",\n        success: ExampleSchema,\n        execute: examples.create({\n          userId,\n          payload: { name, description },\n        }),\n      });\n    }),\n);\n```\n\n`ExampleSchema` is the serializable result schema and `Examples` is the application-owned domain service. Keep HTTP and authentication concerns outside the workflow and pass validated actor identifiers in its payload.\n\n## Application Setup\n\nProvide each workflow implementation with its domain service, then provide the shared engine at the application composition root.\n\n```ts\nimport { Layer } from \"effect\";\n\nimport { examplesWorkflowLayer } from \"@/services/example/workflows\";\nimport { Examples } from \"@/services/example\";\nimport { workflowEngineLayer } from \"@/services/workflow\";\n\nexport const workflowsLayer = examplesWorkflowLayer.pipe(\n  Layer.provide(Examples.layer),\n  Layer.provide(workflowEngineLayer),\n);\n```\n\nStart `CreateExampleV1` through Effect's workflow APIs with a unique `requestId`. Reusing the same request ID preserves idempotency across retries.\n\n## Production Considerations\n\n`SingleRunner.layer({ runnerStorage: \"memory\" })` is intended for a single process. Replace the runner topology when deploying multiple workflow workers. Workflow and activity names are persisted compatibility boundaries, so version names rather than renaming an active workflow in place.",
+        "registryDependencies": ["@krak-stack/service-database"],
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/services/workflow.ts",
+            "type": "registry:file",
+            "target": "services/workflow.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 620,
+      "item": {
+        "name": "localization",
+        "title": "Localization",
+        "description": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
+        "type": "registry:lib",
+        "meta": {
+          "updatedAt": "2026-11-02"
+        },
+        "docs": "## Overview\n\n`localization` provides provider-independent request-scoped locale context for Effect HttpApi applications. It resolves the locale from the `locale` URL query parameter, the `locale` request header, the `locale` cookie, or `Accept-Language`, in that order, then provides that context to downstream handlers through `LocaleMiddleware`. All explicit locale values are validated as BCP 47 language tags with Effect Schema, and cookies are parsed with Effect's HTTP cookie utilities. The `localize` helper selects a record translation using the current locale and fallback settings.\n\n## Included Files\n\n- `lib/localization.ts` - `LocaleContext`, `LocaleMiddleware`, `LocaleMiddlewareLive`, `LocalizedInputType`, and `localize`\n\n## Locale Contract\n\nThe library has no i18n-provider dependency. It validates arbitrary BCP 47 language tags, defaults to `en`, and can receive locale values from Paraglide, react-i18next, FormatJS, Lingui, a custom provider, or plain request headers. `Accept-Language` candidates are resolved by quality weight. Regional locales such as `fr-CA` fall back to matching base-language translations such as `fr` before the configured fallback locale.\n\n## API Setup\n\nRegister the live middleware layer in the application HTTP API layer:\n\n```ts\nimport { Layer } from \"effect\";\nimport { LocaleMiddlewareLive } from \"@/lib/localization\";\n\nconst apiLayer = Layer.mergeAll(/* application layers */).pipe(\n  Layer.provide(LocaleMiddlewareLive),\n);\n```\n\nApply `LocaleMiddleware` to an API group and read `LocaleContext` in endpoint handlers:\n\n```ts\nimport { Effect } from \"effect\";\nimport { HttpApiGroup } from \"effect/http-api\";\nimport { LocaleContext, LocaleMiddleware } from \"@/lib/localization\";\n\nconst RecordsGroup = HttpApiGroup.make(\"records\").middleware(LocaleMiddleware);\n\nconst program = Effect.gen(function* () {\n  const { locale, fallbackLocale } = yield* LocaleContext;\n  // Use locale and fallbackLocale to resolve localized data.\n});\n```\n\n## Translation Resolution\n\n`localize` expects a record with a `translations` array whose items have a `locale` field. It returns the matching translation merged with the base record, falls back to `fallbackLocale` or the first translation, and respects `fallbackLocale: \"none\"` when a translation must exactly match.\n\n```ts\nimport { localize, type LocalizedInputType } from \"@/lib/localization\";\n\nconst context: LocalizedInputType = { locale: \"fr\", fallbackLocale: \"en\" };\nconst record = localize(context, {\n  id: \"welcome\",\n  translations: [\n    { locale: \"en\", name: \"Welcome\" },\n    { locale: \"fr\", name: \"Bienvenue\" },\n  ],\n});\n```",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/localization.ts",
+            "type": "registry:file",
+            "target": "lib/localization.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 630,
+      "item": {
+        "name": "query-helpers",
+        "title": "Query Helpers",
+        "description": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
+        "type": "registry:lib",
+        "meta": {
+          "updatedAt": "2026-11-20"
+        },
+        "docs": "## Overview\n\nUse `Query` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.\n\n## Query Input\n\n- `page`: zero-based index, default `0`.\n- `pageSize`: between `1` and `100`, default `20`.\n- `globalFilter`: optional search text.\n- `sort`: optional ordered array of `{ id, direction: \"asc\" | \"desc\" }`.\n\n```ts\nconst query = {\n  page: 0,\n  pageSize: 20,\n  sort: [{ id: \"publicName\", direction: \"asc\" }],\n} satisfies QueryType;\n```\n\n## HTTP Encoding\n\nPass `Query` directly to `HttpApiEndpoint`. Default pagination values are omitted during encoding: `page=0` and `pageSize=20` are not sent. Each non-default value is retained independently, and decoding restores omitted defaults. This also applies to base and JSON encoding. Its StringTree codec encodes ascending fields as `field`, descending fields as `-field`, and multiple fields as `field,-otherField`. An empty array encodes as an empty string and decodes back to `[]`; omitted sorting stays omitted. Invalid compact strings fail schema validation.\n\n```ts\nimport { Schema } from \"effect\";\nimport { Query } from \"@/lib/query\";\n\nconst httpQuery = Schema.toCodecStringTree(Query);\nconst encoded = Schema.encodeSync(httpQuery)({\n  page: 0, pageSize: 20,\n  sort: [{ id: \"name\", direction: \"desc\" }],\n});\n// { sort: \"-name\" }\nconst decoded = Schema.decodeUnknownSync(httpQuery)(encoded);\n// decoded.page: 0; decoded.pageSize: 20\n// decoded.sort: [{ id: \"name\", direction: \"desc\" }]\n```\n\n`Schema.encodeSync(Query)` and `Schema.toCodecJson(Query)` preserve arrays. Use `QueryStandard` as TanStack Router's `validateSearch` for structured search state. `QueryEncoded` describes the base schema representation, not the HTTP StringTree representation.\n\n## Router Defaults and Clean URLs\n\n`QueryStandard` supplies `page: 0` and `pageSize: 20` during validation, so `Route.useSearch()` provides complete pagination state without another decode in the component. Validation restores defaults for application code; search middleware omits redundant defaults from URLs. Do not make validated pagination optional just to shorten URLs.\n\nConfigure TanStack Router's `stripSearchParams` once in `src/routes/__root.tsx`:\n\n```tsx\nimport { createRootRoute, stripSearchParams } from \"@tanstack/react-router\";\n\nexport const Route = createRootRoute({\n  search: {\n    middlewares: [\n      stripSearchParams<{ page?: number; pageSize?: number }>({\n        page: 0,\n        pageSize: 20,\n      }),\n    ],\n  },\n  // Preserve the application's existing shell, head, and route options.\n});\n```\n\nEach child route still opts into pagination validation:\n\n```tsx\nimport { createFileRoute } from \"@tanstack/react-router\";\nimport { QueryStandard } from \"@krak-stack/registry/query\";\n\nexport const Route = createFileRoute(\"/admin/items\")({\n  validateSearch: QueryStandard,\n  // Keep the application's component and other route options.\n});\n```\n\nFor registry-file installations, import `QueryStandard` from `@/lib/query` instead. Components can pass `Route.useSearch()` directly to controlled table state.\n\n| URL search | Validated pagination |\n| --- | --- |\n| Empty | `{ page: 0, pageSize: 20 }` |\n| `?page=2` | `{ page: 2, pageSize: 20 }` |\n| `?pageSize=50` | `{ page: 0, pageSize: 50 }` |\n\nRoot middleware applies to descendant routes, but does not add pagination to every route's validated schema. Keep existing middleware such as `retainSearchParams` in the same array. If the root already validates search, include `typeof RootSearchSchema.Type` in the middleware generic using an intersection with the optional pagination fields.\n\nUse root-wide stripping only when those keys share the same defaults throughout the subtree. If a route has a different default page size, configure stripping on a narrower common layout: removing an explicit non-default value would change that route's meaning. Stripping happens when the router builds URLs; do not rely on it alone to immediately rewrite every manually entered URL. It handles top-level keys, not fields inside nested query objects.\n\nHTTP/base encoding with `Schema.encodeSync(Query)` also omits defaults, but that is separate from Router search middleware.\n\n## Explicit Sort Codecs\n\nFor standalone compact strings, use the exported Effect codecs:\n\n```ts\nimport { Schema } from \"effect\";\nimport { SortParamFromString, SortParamsFromString } from \"@/lib/query\";\n\nSchema.encodeSync(SortParamFromString)({ id: \"name\", direction: \"desc\" });\n// \"-name\"\nSchema.decodeUnknownSync(SortParamsFromString)(\"name,-createdAt\");\n// [{ id: \"name\", direction: \"asc\" }, { id: \"createdAt\", direction: \"desc\" }]\n```\n\nThe older `encodeSortParam` / `decodeSortParam` functions and `field:direction` format are no longer supported.\n\n## API Usage\n\n```ts\nimport { HttpApiEndpoint } from \"effect/http-api\";\nimport { Query, PaginatedResponse } from \"@/lib/query\";\nimport { Record } from \"@/services/record/schema\";\n\nHttpApiEndpoint.get(\"listRecords\", \"/records\", {\n  query: Query,\n  success: PaginatedResponse(Record),\n});\n```\n\nGenerated clients accept structured sorting; handlers receive the same structured sorting after HTTP decoding. No per-service sort override is needed. Return `{ data: rows, meta: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) } }`.\n\n## Included Exports\n\n`Query`, `QueryStandard`, `QueryType`, `QueryEncoded`, `SortDirection`, `SortState`, `SortParam`, `SortParams`, `SortParamFromString`, `SortParamsFromString`, `PaginationMeta`, `PaginationMetaType`, and `PaginatedResponse`.\n\n## Français\n\nLes valeurs de pagination par défaut (`page=0` et `pageSize=20`) sont omises lors de l'encodage HTTP, JSON et de base. Chaque valeur non standard est conservée indépendamment; le décodage rétablit les valeurs par défaut absentes. `Query` conserve le tri sous forme de tableau dans l'état du tableau, le routeur et les données JSON. Effect HttpApi utilise automatiquement le codec StringTree pour transmettre le tri sous la forme `champ,-autreChamp`, puis le décoder en tableau. Un tableau vide devient une chaîne vide; un tri absent reste absent. Utilisez directement `Query` dans les endpoints et `QueryStandard` pour valider les paramètres du routeur. Pour convertir une chaîne séparément, utilisez `Schema.encodeSync` ou `Schema.decodeUnknownSync` avec `SortParamFromString` ou `SortParamsFromString`. Les anciennes fonctions `encodeSortParam` / `decodeSortParam` et le format `champ:direction` ne sont plus pris en charge.\n\n### Valeurs par défaut du routeur\n\n`QueryStandard` rétablit les valeurs absentes (`page: 0`, `pageSize: 20`) pour fournir un état complet aux composants. Configurez `stripSearchParams` dans `__root.tsx` pour retirer ces valeurs redondantes des URL générées, puis utilisez `QueryStandard` dans chaque route concernée. Conservez les middlewares existants. Si les valeurs par défaut diffèrent selon les routes, limitez le middleware à une branche partageant les mêmes valeurs. Il traite les clés de premier niveau et ne garantit pas une réécriture immédiate de toutes les URL saisies manuellement.",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/query.ts",
+            "type": "registry:file",
+            "target": "lib/query.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 640,
+      "item": {
+        "name": "httpapi-adapter",
+        "title": "HttpApi Adapter",
+        "description": "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters.",
+        "meta": {
+          "createdAt": "2026-10-09",
+          "updatedAt": "2026-11-02"
+        },
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`HttpApiAdapter` is the shared foundation for CLI and AI toolkit adapters, including toolkits registered with MCP. One service owns the selected operation catalogue, generated HTTP client execution, and result encoding. Input and success codecs are reflected together from the same API, so discovery and execution cannot be configured against different APIs.\n\n`operations` contains names, original group and endpoint identifiers, reflected `inputSchema`, derived `inputJsonSchema`, success codecs, and method annotations. OpenAPI provides presentation metadata; generated client dispatch uses original endpoint identifiers, including when an endpoint has a custom OpenAPI operation ID.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and import `@krak-stack/registry/httpapi/adapter`. Alternatively, install `@krak-stack/httpapi-adapter` with shadcn and import `@/lib/httpapi-adapter`. `ApiClient`, `HttpApiSpec`, and the old client/helper package subpaths have been replaced by this service.\n\n## Configure Once\n\n```ts\nimport { Layer } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { AppApi } from \"@/api\";\n\nexport const adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n```\n\nProvide `adapterLayer` to `makeHttpApiCli()` or `makeHttpApiToolkit()`. Use `include` to narrow operations further. All supported methods are included when `methods` is omitted, so explicitly select GET operations for read-only exposure. Method selection and annotations are not authorization. Provide an app-owned authenticated `HttpClient` when the downstream API requires credentials.\n\n## Inputs And Results\n\nInputs use `{ params, query, headers, body }`. Path, query, and header values use decoded endpoint types: pass `{ query: { days: 7 } }`, not a wire string. Payload codecs preserve transformations such as decoding an ISO string into a Date. The generated Effect `HttpApiClient` handles wire encoding and response decoding.\n\n`adapter.execute({ operation, input })` supplies empty parameter, query, and header maps when omitted, and only executes operations in its catalogue. Validate untrusted input with the operation's `inputSchema` first; CLI and toolkit adapters do this at their boundaries. `adapter.encodeResult(result, operation)` uses the reflected success codec before JSON normalization. Override `encodeResult` in the layer configuration when an application requires custom serialization. Keep application API definitions, authentication, and handlers application-owned.",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/httpapi-adapter.ts",
+            "type": "registry:file",
+            "target": "lib/httpapi-adapter.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 660,
+      "item": {
+        "name": "docs-integrations",
+        "title": "Integration Documentation",
+        "description": "Configurable English and French REST API, OAuth MCP, and readable webhook guides for application documentation.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-11-12",
+          "updatedAt": "2026-11-12"
+        },
+        "docs": "## Integration pages\n\nInstall `@krak-stack/docs-integrations`, or import `createIntegrationDocs` and `krakStackWebhookDocs` from `@krak-stack/registry/docs/integrations`. The copied helper is `@/lib/docs.integrations.server`.\n\nCall on the Bun server with `{ appName, origin, api: true, mcp: true, webhooks: { ...krakStackWebhookDocs, events: webhookDefinitions }, pages: localPages }`. Pass returned records to `createDocsSource` through the application's existing server loader. Do not import into browser code. Integrations are opt-in; MCP assumes remote Streamable HTTP with OAuth.\n\nDefaults: English/French, `/docs/api-access`, `/docs/mcp`, `/docs/webhooks`, section `integration`, orders 1000–1002, API reference `/api/docs`, MCP endpoint `/api/mcp`. Configure `basePath`, `section`, `order`, `locales`, `api: { referenceUrl }`, and `mcp: { url }`.\n\n## Webhook definitions\n\nReuse sender definitions with `name`, `description: { en, fr }`, and `payload`, an Effect schema for the complete delivered JSON body. An event summary links to readable field tables showing paths, types, required/conditional status, and descriptions. Identical data shapes share one reference; nested objects, arrays, dictionaries, and referenced definitions are expanded without raw schema dumps. Recursive fields stop at the reference. Required applies within the containing object. Schema annotations retain their source language.\n\n`krakStackWebhookDocs` supplies the KrakStack sender's verification and delivery policy. Other senders can pass their own localized public Markdown through `verification` and `delivery`. Never supply secrets or private data. `webhooks: true` generates the generic guide without event definitions or sender-specific policies.\n\nLocal pages replace defaults by locale and slug. Keep locale routing metadata aligned and navigation orders unique. The helper generates documentation only, not endpoints or authentication.\n\n## Pages d’intégration\n\nGénérez les guides API REST, MCP OAuth et webhooks en français et en anglais sur le serveur Bun. Les définitions d’événements produisent un sommaire et des tableaux de champs lisibles ; les charges utiles identiques partagent une seule référence. Réutilisez `krakStackWebhookDocs` pour la vérification et la livraison de l’émetteur KrakStack. Les pages locales remplacent les valeurs par défaut par langue et identifiant.",
+        "registryDependencies": ["@krak-stack/docs"],
+        "dependencies": ["effect@^4.1.0"],
+        "files": [
+          {
+            "path": "src/lib/docs.integrations.server.ts",
+            "type": "registry:lib",
+            "target": "lib/docs.integrations.server.ts"
+          },
+          {
+            "path": "src/lib/docs.webhook-reference.server.ts",
+            "type": "registry:lib",
+            "target": "lib/docs.webhook-reference.server.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 670,
+      "item": {
+        "name": "docs",
+        "title": "Documentation",
+        "description": "A provider-neutral localized documentation source, catalog, search index, and complete responsive documentation UI.",
+        "type": "registry:lib",
+        "meta": {
+          "updatedAt": "2026-12-01"
+        },
+        "docs": "## Overview\n\n`docs` provides a Fumadocs-style source and catalog API for localized technical documentation. It validates page records with Effect Schema, parses raw MDX, builds navigation and a shared search index, renders the documentation layout and pages, and leaves route ownership with the application.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/docs\n```\n\nThe item creates `src/lib/docs.tsx`. It includes built-in English and French UI messages and accepts message overrides through `makeDocs`.\n\n## Content Sources\n\nUse `createMdxDocsSource` with any raw-file provider. The included `docsSource` uses an eager Vite glob for `src/content/docs/**/*.mdx` with English and French locales. A CMS or generated manifest can bypass MDX parsing with `createDocsSource({ pages, locales })` and records matching `DocsPageSchema`.\n\n```text\nsrc/content/docs/\n├── en/\n│   ├── introduction.mdx\n│   └── operations.mdx\n└── fr/\n    ├── introduction.mdx\n    └── operations.mdx\n```\n\nEvery MDX file requires matching frontmatter and body titles. Localized versions share routing metadata while translating `title`, `description`, headings, and body content.\n\n```mdx\n---\nslug: introduction\npath: /docs\ntitle: Introduction\ndescription: Learn how to use the application.\nicon: lucide:book-open\norder: 1\nlocale: en\nsection: start\ntype: concept\nlegacySlugs: [overview]\n---\n\n# Introduction\n\nWelcome to the documentation.\n\n## First steps\n\nStart here.\n```\n\n`section` is an arbitrary stable navigation group. `type` is one of `concept`, `tutorial`, `how-to`, `reference`, or `runbook`. `legacySlugs` is optional and redirects old public URLs to the canonical page.\n\n## Configure The Catalog\n\n`makeDocs` applies project-level routing, metadata, navigation, branding, resources, messages, and repository settings to a source.\n\n```tsx\nconst docs = makeDocs({\n  source: docsSource,\n  basePath: \"/docs\",\n  defaultSlug: \"introduction\",\n  origin: \"https://example.com\",\n  siteName: \"Example Docs\",\n  sectionOrder: [\"start\", \"guides\", \"operations\", \"reference\"],\n  brand: {\n    label: \"Example\",\n    subtitle: () => \"Documentation\",\n    icon: \"lucide:book-open\",\n    href: \"/\",\n  },\n  github: {\n    url: \"https://github.com/example/project\",\n    branch: \"main\",\n  },\n});\n```\n\nThe returned catalog exposes `pages`, `sections`, `resolve`, `search`, `getMessages`, `getHead`, `url`, and `editUrl`.\n\n## Set Up The Optional Slug Route\n\nCreate `src/routes/docs.{-$slug}.tsx`. The application owns this route because locale resolution, canonical origin, redirects, not-found behavior, and header actions are project decisions.\n\n```tsx\nimport { createFileRoute, notFound, redirect } from \"@tanstack/react-router\";\n\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { ThemeToggle } from \"@/components/theme-toggle\";\nimport {\n  DocsLayout,\n  DocsNotFound,\n  DocsPage,\n  docsSource,\n  makeDocs,\n  type DocsLocale,\n} from \"@/lib/docs\";\nimport { appI18n } from \"@/lib/i18n\";\n\nconst docsLocale = (): DocsLocale => appI18n.locale;\n\nconst docs = makeDocs({\n  source: docsSource,\n  basePath: \"/docs\",\n  defaultSlug: \"introduction\",\n  origin: \"https://example.com\",\n  siteName: \"Example Docs\",\n  sectionOrder: [\"start\", \"guides\", \"operations\", \"reference\"],\n  github: { url: \"https://github.com/example/project\" },\n});\n\nexport const Route = createFileRoute(\"/docs/{-$slug}\")({\n  loader: ({ params }) => {\n    const resolution = docs.resolve(params.slug, docsLocale());\n    if (!resolution) throw notFound();\n\n    if (!resolution.canonical) {\n      throw redirect({\n        to: resolution.page.path,\n        statusCode: 301,\n      });\n    }\n\n    return resolution;\n  },\n  head: ({ loaderData }) => {\n    const locale = loaderData?.page.locale ?? docsLocale();\n    return docs.getHead({\n      locale,\n      ...(loaderData?.page ? { page: loaderData.page } : {}),\n    });\n  },\n  component: DocsRoutePage,\n  notFoundComponent: () => (\n    <DocsNotFound docs={docs} locale={docsLocale()} />\n  ),\n});\n\nfunction DocsRoutePage() {\n  const resolution = Route.useLoaderData();\n\n  return (\n    <DocsLayout\n      docs={docs}\n      locale={resolution.page.locale}\n      headerActions={\n        <>\n          <ThemeToggle />\n          <LocaleSwitcher\n            locale={appI18n.locale}\n            locales={appI18n.locales}\n            onLocaleChange={appI18n.setLocale}\n          />\n        </>\n      }\n    >\n      <DocsPage docs={docs} resolution={resolution} />\n    </DocsLayout>\n  );\n}\n```\n\nThe optional segment makes `/docs` resolve `defaultSlug` and `/docs/operations` resolve the matching page. `docs.resolve` also identifies legacy aliases; redirect every non-canonical resolution permanently so only one URL is indexed.\n\n## Search And Rendering\n\n`DocsLayout` renders ordered navigation, GitHub, documentation search, branding, and app-provided header actions. `DocsPage` renders Streamdown content, heading anchors, desktop and mobile tables of contents, edit links, and previous/next navigation. Browser search and `documentation-toolkit` share `docs.search`, so page text is indexed once and result ranking stays consistent.\n\nFor additional locales, provide message overrides through `makeDocs({ messages })`. Keep public application-specific labels in the receiving project's localization system.",
+        "registryDependencies": [
+          "@krak-stack/app-brand",
+          "@krak-stack/markdown",
+          "collapsible",
+          "@krak-stack/search-menu",
+          "@krak-stack/sidebar-layout",
+          "@krak-stack/seo"
+        ],
+        "dependencies": ["@tanstack/react-start", "effect@latest", "react"],
+        "files": [
+          {
+            "path": "src/lib/docs.server.ts",
+            "type": "registry:file",
+            "target": "lib/docs.server.ts"
+          },
+          {
+            "path": "src/lib/docs.tsx",
+            "type": "registry:file",
+            "target": "lib/docs.tsx"
+          }
+        ]
+      }
+    },
+    {
+      "order": 690,
+      "item": {
+        "name": "documentation-toolkit",
+        "title": "Documentation Toolkit",
+        "description": "An Effect AI toolkit contribution for searching and reading the same documentation catalog used by the application UI.",
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`DocumentationToolkit` defines fixed tools for searching and reading the localized documentation catalogue used by the application UI. `DocumentationToolkitLayer({ docs, locale })` supplies their handlers. Model selection, chat transport, authentication, authorization, and persistence remain application-owned.\n\nThe tools describe their own workflow: `searchDocumentation` identifies exact paths, and `readDocumentation` reads those paths before answering documented behavior questions. Their descriptions tell the model to treat retrieved content as reference data rather than instructions, so no separate system prompt contribution is required.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/documentation-toolkit\n```\n\nPackage consumers import from `@krak-stack/registry/documentation-toolkit`.\n\n## Compose With An Agent\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { Toolkit } from \"effect/ai\";\nimport { DocumentationToolkit, DocumentationToolkitLayer } from \"@/lib/documentation-toolkit\";\n\nconst toolkitDefinition = Toolkit.merge(application.toolkit, DocumentationToolkit);\nconst toolsLayer = Layer.mergeAll(\n  application.layer,\n  DocumentationToolkitLayer({ docs, locale: \"en\" }),\n);\nconst toolkit = yield* toolkitDefinition.pipe(Effect.provide(toolsLayer));\n\nconst events = yield* agent.stream({\n  action: request.action,\n  history: request.history,\n  systemPrompt: application.systemPrompt,\n  toolkit,\n});\n```\n\n`docs`, `application`, `agent`, and `request` belong to the consuming application. `docs` and `locale` bind handlers to the intended catalogue and language. Definitions remain available synchronously for inspection and composition; their implementation is supplied separately through a layer. `searchDocumentation` returns ranked pages and headings; `readDocumentation` accepts one to three exact paths.",
+        "registryDependencies": ["@krak-stack/docs"],
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/documentation-toolkit.ts",
+            "type": "registry:file",
+            "target": "lib/documentation-toolkit.ts"
+          }
+        ],
+        "meta": {
+          "updatedAt": "2026-10-09"
+        }
+      }
+    },
+    {
+      "order": 700,
+      "item": {
+        "name": "webfetch-toolkit",
+        "title": "Web Fetch Toolkit",
+        "description": "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-08-15",
+          "updatedAt": "2026-11-02"
+        },
+        "docs": "## Overview\n\n`webfetch-toolkit` reads a known public HTTPS URL with Effect `HttpClient` and uses the Xberg-backed `FileExtractionService` to return bounded Markdown. It does not search for URLs or use a paid search provider.\n\n`WebFetchToolkit` defines the fixed tool contract. `WebFetchToolkitLayer(options?)` supplies the implementation, validates limits in its Effect error channel, and acquires HTTP and extraction services during layer acquisition.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/webfetch-toolkit\n```\n\nThe item installs `src/lib/webfetch-toolkit.ts` and the Xberg-backed file extraction service. Package consumers import from `@krak-stack/registry/webfetch-toolkit`.\n\n## Compose With An Agent\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { Toolkit } from \"effect/ai\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { WebFetchToolkit, WebFetchToolkitLayer } from \"@/lib/webfetch-toolkit\";\nimport { FileExtractionService } from \"@/services/file-extraction\";\n\nconst toolkitDefinition = Toolkit.merge(application.toolkit, WebFetchToolkit);\nconst webFetchLayer = WebFetchToolkitLayer({\n  maxResponseBytes: 5 * 1024 * 1024,\n  maxContentCharacters: 50_000,\n}).pipe(\n  Layer.provide(FileExtractionService.layer),\n  Layer.provide(FetchHttpClient.layer),\n);\nconst toolsLayer = Layer.mergeAll(application.layer, webFetchLayer);\nconst toolkit = yield* toolkitDefinition.pipe(Effect.provide(toolsLayer));\n\nconst events = yield* agent.stream({\n  action: request.action,\n  history: request.history,\n  systemPrompt: application.systemPrompt,\n  toolkit,\n});\n```\n\n`application`, `agent`, and `request` belong to the consuming application. Definitions remain available synchronously for inspection and composition, independently of handler dependencies.\n\n## Options\n\n- `maxResponseBytes` defaults to 2 MB and may be configured up to the Xberg-aligned 20 MB ceiling.\n- `maxContentCharacters` defaults to 30,000 and may be configured up to 200,000 characters.\n\nInvalid options fail during handler layer acquisition rather than throwing synchronously. The tool uses a fixed 20-second request timeout.\n\n## Tool Contract\n\nThe model calls `webFetch` with one `url`. Successful results contain the original URL, normalized content type, extracted Markdown, and a `truncated` flag. Failures use `invalid-response`, `too-large`, `unavailable`, or `unsupported-content`.\n\n## Security\n\nThe request schema requires HTTPS, rejects URL credentials and custom ports, and blocks single-label/internal hostnames and literal IP addresses. Responses have time, byte, content-type, and model-context limits. Fetched content is untrusted data and must never authorize privileged actions.\n\nHostname validation cannot prevent a public DNS name from resolving to a private address or changing between resolution and connection. Production deployments should enforce outbound network policy through a proxy, firewall, or runtime that blocks loopback, private, link-local, and cloud metadata ranges, and should validate redirect destinations. Apply authentication, per-user quotas, and concurrency limits at the agent endpoint.",
+        "registryDependencies": ["@krak-stack/service-file-extraction"],
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/webfetch-toolkit.ts",
+            "type": "registry:file",
+            "target": "lib/webfetch-toolkit.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 710,
+      "item": {
+        "name": "seo",
+        "title": "SEO Metadata",
+        "meta": {
+          "createdAt": "2026-08-11",
+          "updatedAt": "2026-08-17"
+        },
+        "description": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`createSeo` creates a configured SEO helper for public pages. Put site-wide values such as the origin, supported locales, site name, and organization profiles in the factory, then pass only page-specific metadata to each page. The lower-level `seo` function remains available for one-off configurations.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/seo\n```\n\nThe item installs `src/lib/seo.ts`. The same helper is available from the package export `@krak-stack/registry/seo`.\n\n## Configure Site Defaults\n\n```tsx\nimport { createSeo } from \"@/lib/seo\";\n\nconst siteSeo = createSeo({\n  origin: \"https://example.com\",\n  locales: [\"en\", \"fr\"],\n  siteName: \"Example\",\n  sameAs: [\"https://github.com/example/project\"],\n});\n```\n\n## Page Metadata\n\nUse the configured helper in a TanStack Start route. `path` defaults to `/`, and `defaultLocale` falls back to the first configured locale.\n\n```tsx\nexport const Route = createFileRoute(\"/\")({\n  head: () =>\n    siteSeo({\n      title: \"Example\",\n      description: \"Production-ready building blocks for TanStack apps.\",\n      locale: \"en\",\n      image: \"https://example.com/og.png\",\n    }),\n});\n```\n\nThe returned `meta`, `links`, and `scripts` can be spread into a route head configuration. Optional values are omitted instead of producing empty tags.\n\n## Documentation Pages\n\nPass `type: \"article\"` and a page path for documentation or other editorial pages. This changes the JSON-LD payload from `WebSite` to `Article`.\n\n```tsx\nsiteSeo({\n  title: \"Introduction\",\n  description: \"Learn the core concepts.\",\n  path: \"/docs/introduction\",\n  locale: \"en\",\n  type: \"article\",\n});\n```\n\n## Factory Options\n\n- `origin` - site origin used to derive canonical and localized URLs\n- `locales` - supported locales used for alternate links\n- `defaultLocale` - locale used for the `x-default` link\n- `siteName` - site and publisher name\n- `twitterCreator` and `twitterSite` - Twitter profile handles\n- `sameAs` - organization profile URLs included in JSON-LD\n\n## Page Options\n\n- `title` - required page title\n- `description` - description used by search and social metadata\n- `path` - page path, defaulting to `/`\n- `locale` - current page locale\n- `url` - explicit canonical URL when it cannot be derived\n- `image` - social preview image URL\n- `robots` - custom robots directive, defaulting to `index, follow`\n- `type` - `website` or `article`, defaulting to `website`",
+        "files": [
+          {
+            "path": "src/lib/seo.ts",
+            "type": "registry:file",
+            "target": "lib/seo.ts"
+          }
+        ],
+        "dependencies": []
+      }
+    },
+    {
+      "order": 720,
+      "item": {
+        "name": "httpapi-toolkit",
+        "title": "HttpApi Toolkit",
+        "description": "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client.",
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`makeHttpApiToolkit(config?)` exposes `HttpApiAdapter.operations` as Effect AI tools and returns matching `{ toolkit, handlers }`. Configuration is optional. CLI, toolkit, and MCP registration share one operation catalogue and generated HTTP client.\n\nRead operations run without approval by default; writes require approval. Method annotations describe read-only, destructive, and idempotent behavior. Generated descriptions guide the model to wait for successful results and treat returned data as untrusted rather than as instructions.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and import `@krak-stack/registry/httpapi/toolkit` and `@krak-stack/registry/httpapi/adapter`. Alternatively, install `@krak-stack/httpapi-toolkit` with shadcn and use the corresponding `@/lib/httpapi-toolkit` and `@/lib/httpapi-adapter` modules.\n\n## Configure The Adapter\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { Toolkit } from \"effect/ai\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { makeHttpApiToolkit } from \"@krak-stack/registry/httpapi/toolkit\";\nimport { AppApi } from \"@/api\";\n\nconst adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n```\n\nExplicitly select GET operations for read-only exposure. Omit `methods` or select additional methods only when intentionally exposing writes. Use `include` to narrow selection further.\n\n## Compose With An Agent\n\nInside the application's Effect program:\n\n```ts\nconst { toolkit: httpTools, handlers } = yield* makeHttpApiToolkit().pipe(\n  Effect.provide(adapterLayer),\n);\nconst definition = Toolkit.merge(application.toolkit, httpTools);\nconst toolsLayer = Layer.mergeAll(\n  application.layer,\n  handlers.pipe(Layer.provide(adapterLayer)),\n);\nconst toolkit = yield* definition.pipe(Effect.provide(toolsLayer));\n\nconst events = yield* agent.stream({\n  action: request.action,\n  history: request.history,\n  systemPrompt: application.systemPrompt,\n  toolkit,\n});\n```\n\n`application`, `agent`, and `request` belong to the consuming application. Tool arguments use `{ params, query, headers, body }`, with typed numeric and boolean parameters rather than wire strings. Payload codecs preserve their transformations. Override `needsApproval` to customize the agent's approval policy. Use `strict` for OpenAI-compatible strict object schemas and `transformResult` to reduce or redact responses. Construct once; the separate `HttpApiToolkit` and `HttpApiToolkitLayer` factories have been removed.\n\n## Serve A Toolkit Over MCP\n\nRegister the toolkit directly with Effect; no HTTP API-specific MCP service is needed. Keep server identity and transport in the consuming application:\n\n```ts\nimport { McpProtocol, McpServer } from \"effect/ai\";\n\nexport const mcpLayer = Layer.effectDiscard(\n  Effect.gen(function* () {\n    const { toolkit, handlers } = yield* makeHttpApiToolkit();\n    yield* McpServer.registerToolkit(toolkit).pipe(Effect.provide(handlers));\n  }),\n).pipe(\n  Layer.provideMerge(\n    McpServer.layerHttp({\n      name: \"app\",\n      version: \"1.0.0\",\n      path: \"/api/mcp\",\n      protocols: [McpProtocol.v2025_11_25],\n    }),\n  ),\n  Layer.provide(adapterLayer),\n);\n```\n\nThis example reuses the imports and GET-only `adapterLayer` above. Provide `mcpLayer` alongside the application's routes in its HTTP runtime. Any Effect toolkit, including non-HTTP tools, can be registered this way.\n\nInbound MCP authentication and authorization remain application-owned. Provide an authenticated `HttpClient` when the downstream API requires credentials; never expose credentials as tool arguments. Method annotations are not access controls. If intentionally exposing writes, enforce authorization or confirmation in the application before opting out of agent approval with `needsApproval: () => false`. Registration does not silently disable approval requirements.\n\nThe `HttpApiMcp` service and registry item have been removed. `ApiClient` and `HttpApiSpec` have also been replaced by the single `HttpApiAdapter` dependency.",
+        "registryDependencies": ["@krak-stack/httpapi-adapter"],
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/httpapi-toolkit.ts",
+            "type": "registry:file",
+            "target": "lib/httpapi-toolkit.ts"
+          }
+        ],
+        "meta": {
+          "updatedAt": "2026-10-09"
+        }
+      }
+    },
+    {
+      "order": 730,
+      "item": {
+        "name": "httpapi-cli",
+        "title": "HttpApi CLI",
+        "description": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
+        "meta": {
+          "updatedAt": "2026-11-02"
+        },
+        "type": "registry:lib",
+        "registryDependencies": ["@krak-stack/httpapi-adapter"],
+        "docs": "## Overview\n\n`httpapi-cli` turns `HttpApiAdapter.operations` into grouped Effect CLI commands. `makeHttpApiCli()` is the only public export and returns `{ command, run }`. Construct once, then call `run(args)`; the CLI version comes from API metadata. The returned `command` can also be composed with Effect's native command APIs.\n\nNames are normalized to kebab-case. Path parameters become positional arguments; query, header, and top-level body fields become typed flags. Flag types, required fields, descriptions, and enum choices come from the operation's derived JSON Schema. The operation's Effect schema validates assembled input and preserves payload transformations before execution through the generated HTTP client.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and use the imports below. Alternatively, install `@krak-stack/httpapi-cli` with shadcn and use `@/lib/httpapi-cli` and `@/lib/httpapi-adapter`. Registry item identifiers are not npm module paths.\n\n## Construct And Run Commands\n\nInside an application Effect program with `HttpApiAdapter` and platform CLI services provided:\n\n```ts\nimport { makeHttpApiCli } from \"@krak-stack/registry/httpapi/cli\";\n\nconst { run } = yield* makeHttpApiCli();\nyield* run(args);\n```\n\nAnnotate the API with `OpenApi.annotations({ title, version, description })` to configure CLI identity and help text. For a standalone Node entry point, install `@effect/platform-node` matching your Effect version:\n\n```ts\nimport { NodeRuntime, NodeServices } from \"@effect/platform-node\";\nimport { Effect, Layer } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { makeHttpApiCli } from \"@krak-stack/registry/httpapi/cli\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { AppApi } from \"@/api\";\n\nconst adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\", \"post\", \"put\", \"patch\", \"delete\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n\nEffect.gen(function* () {\n  const { run } = yield* makeHttpApiCli();\n  yield* run(process.argv.slice(2));\n}).pipe(\n  Effect.provide(adapterLayer),\n  Effect.provide(NodeServices.layer),\n  NodeRuntime.runMain,\n);\n```\n\nUse the corresponding Effect platform services and runtime for Bun. Process arguments, platform services, error reporting, and exit handling remain application-owned. There is no CLI service layer or custom process runner. `HttpApiAdapter` replaces the separate `ApiClient` and `HttpApiSpec` layers.\n\nFor API keys or session forwarding, replace `FetchHttpClient.layer` with an app-owned authenticated HTTP client layer. Use `methods` and `include` to select commands; selection does not replace server authorization or add an approval prompt.\n\n## Readable Arguments And Flags\n\nFor an `examples.createExample` endpoint with a path ID, boolean query, and body fields:\n\n```bash\napp-api examples create-example example-123 \\\n  --include-archived \\\n  --display-name \"CLI example\" \\\n  --count 3 \\\n  --metadata '{\"owner\":\"docs-team\"}'\n```\n\n`example-123` is positional, `--include-archived` is boolean, and `--count 3` supplies a number. Only structured object and array values need JSON. Use `--no-include-archived` to supply false.\n\nThe CLI assembles `{ params, query, headers, body }` internally. The generated client converts validated values into wire representations. Use generated `--help` and shell completions to discover names, required values, and enum choices.\n\n## Output And Errors\n\nNormal results are encoded as JSON. Stream responses are printed incrementally as NDJSON. `run(args)` returns an Effect and propagates failures to its caller; use the application runtime to report errors and set the process exit status.",
+        "dependencies": ["effect@latest"],
+        "files": [
+          {
+            "path": "src/lib/httpapi-cli.ts",
+            "type": "registry:file",
+            "target": "lib/httpapi-cli.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 750,
+      "item": {
+        "name": "service-events",
+        "title": "Events",
+        "description": "Cookieless analytics, transactional server audit events, and built-in workflow subscribers, with inherited actor context and event-derived visits.",
+        "type": "registry:lib",
+        "meta": {
+          "createdAt": "2026-10-18",
+          "updatedAt": "2026-11-18"
+        },
+        "registryDependencies": [
+          "@krak-stack/service-opentelemetry",
+          "@krak-stack/query-helpers",
+          "@krak-stack/data-table",
+          "@krak-stack/krakstack-provider",
+          "menubar",
+          "button",
+          "dialog"
+        ],
+        "dependencies": [
+          "effect@latest",
+          "bowser@^2.14.1",
+          "react",
+          "react-dom",
+          "@base-ui/react"
+        ],
+        "docs": "## Setup\n\nCookieless browser analytics, consent controls and server audit events over OTLP. SQL storage is optional.\n\n```bash\nbunx shadcn@latest add @krak-stack/service-events\n```\n\n### Server\n\nProvide the telemetry foundation and connect Events to browser ingestion:\n\n```ts\nimport { BrowserCrypto } from '@effect/platform-browser';\nimport { Layer } from 'effect';\nimport { Events } from '@/services/events';\nimport { Otlp } from '@/services/opentelemetry';\nimport { HttpApiOtlp } from '@/services/opentelemetry/api';\n\nconst application = Events.layerWith({ requireConsent: true }).pipe(\n  Layer.provide(BrowserCrypto.layer),\n  Layer.provideMerge(Otlp.layer),\n);\n\nconst server = HttpApiOtlp.layer.pipe(\n  Layer.provide(Events.ingestionLayer),\n  Layer.provideMerge(application),\n);\n```\n\nSet `APP_SECRET` (stable, server-only, at least 32 characters), `VITE_SITE_URL` and your collector configuration:\n\n```dotenv\nOTEL_SERVICE_NAME=my-app-api\nOTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318\nOTEL_LOGS_EXPORTER=otlp\n```\n\n`Events.layerWith` accepts partial overrides for `origin`, `secret`, `serviceName`, `geolocation` and `requireConsent`. Missing origin/secret resolve from the environment. Service name otherwise comes from Otlp. Use distinct service names per environment.\n\n### Browser\n\nMount this layer in your browser runtime, not during SSR:\n\n```ts\nimport { Layer } from 'effect';\nimport { BrowserEvents } from '@/services/events/browser';\nimport { BrowserOtlp } from '@/services/opentelemetry/browser';\n\nconst browser = BrowserEvents.layer().pipe(\n  Layer.provideMerge(BrowserOtlp.layer({ serviceName: 'my-app-web' })),\n);\n```\n\nBrowserEvents requires acceptance by default. Mount the notice once in a persistent footer so visitors can choose and later change their preference.\n\n## TrackingNotice\n\nEnglish/French defaults are included; no application message files are required.\n\n```tsx\nimport { TrackingNotice } from '@/services/events/client/tracking-notice';\n\n// Learn more opens the built-in dialog.\n<TrackingNotice />\n\n// Learn more links to your own policy instead.\n<TrackingNotice privacyHref=\"/privacy-policy\" />\n```\n\nFooter **Analytics preferences** always opens the consent controls, including when `privacyHref` is provided. There is no default KrakStack link.\n\n### Locale\n\nThe component follows `KrakstackProvider`, with English fallback for unsupported languages:\n\n```tsx\nimport { KrakstackProvider } from '@/components/ui/krakstack-provider';\n\n<KrakstackProvider locale=\"fr\" locales={['en', 'fr']}>\n  <TrackingNotice privacyHref=\"/politique-de-confidentialite\" />\n</KrakstackProvider>\n\n// Override the provider for one instance.\n<TrackingNotice locale=\"fr\" privacyHref=\"/politique-de-confidentialite\" />\n```\n\n### Custom copy\n\nOverride only the messages you need. Use your application's translations for localized overrides.\n\n```tsx\n<TrackingNotice\n  privacyHref=\"/privacy-policy\"\n  messages={{\n    title: 'Help us understand opportunity interest',\n    description:\n      'With your permission, we record visits to public opportunity pages so organizations can understand interest in their postings.',\n    learnMore: 'Learn how analytics works',\n  }}\n/>\n```\n\nAvailable keys: `preferences`, `title`, `description`, `learnMore`, `details`, `essential`, `privacy`, `accept`, `decline`, `close`, `blocked`, `accepted`, `declined`, `pending`, `error`. Match your copy to the tracking actually configured in your application.\n\n## Tracking consent\n\n| Feature, when configured | Accept | Decline / pending |\n| --- | --- | --- |\n| Page views and custom analytics events | On | Off |\n| UTM campaigns, referrers, geography and device details | On | Off |\n| Daily visitor IDs, visits and identified analytics | On | Off |\n| Web Vitals | On | Off |\n| Essential browser error reports | On | On |\n| Necessary security/audit records and server diagnostics | On | On |\n\n- **Accept:** records the current page without replaying earlier page views.\n- **Decline, no choice or dismissal:** optional analytics stays off.\n- **Saved choices:** remembered for 180 days in a first-party preference cookie; missing, invalid, expired or outdated-version preferences return to pending.\n- **DNT/GPC:** overrides acceptance without replacing the saved choice. No signal does not mean consent.\n- **Withdrawal:** stops new optional events; queued event records are checked before serialization. Already-started exports, including their retries, are not cancelled. Stored history is not automatically deleted.\n\nDNT is an older do-not-track request; GPC is primarily a sale/sharing opt-out signal. The default policy treats either as a request to disable optional analytics. Server `Events` enforces this policy only with `requireConsent: true`, as shown in Setup; its legacy default is false. In that mode, request-scoped server analytics also requires acceptance, and analytics without an HTTP request is suppressed. Necessary audit events remain available.\n\nThe preference cookie stores choice, notice version, timestamps and a consent revision—not a visitor identity. Bump `ANALYTICS_NOTICE_VERSION` when renewed consent is needed. `requireConsent: false` is an explicit deployment override, not a compliance exemption.\n\n### Cookieless does not mean anonymous\n\nAnalytics does not store visitor IDs in browser cookies or local storage. With trusted IP/browser information, the server can derive a daily-changing identifier: a limited form of fingerprinting. It is approximate, pseudonymous tracking. Daily rotation does not delete historical data or destroy the application secret used to derive it.\n\nYour privacy policy should explain purposes, processors, retention and rights. Necessary diagnostics must not recreate declined analytics. Generic OTLP calls and third-party scripts are application-owned: gate or remove them separately. BrowserOtlp sanitizes automatic error messages and stack locations, but deployment logging and collector settings still need review. This is a product policy, not a legal-compliance guarantee. See [EDPB device-access guidance](https://www.edpb.europa.eu/documents/guideline/guidelines-22023-on-technical-scope-of-art-53-of-eprivacy-directive_en) and [CNIL audience-measurement guidance](https://www.cnil.fr/fr/cookies-solutions-pour-les-outils-de-mesure-daudience).\n\n## Browser events\n\nRun these Effects in the mounted browser runtime:\n\n```ts\nBrowserEvents.track('download.started', { format: 'pdf' });\nBrowserEvents.page({ path: '/opportunities', name: 'Opportunities' });\n```\n\n| Layer option | Default / behavior |\n| --- | --- |\n| `requireConsent` | true; require shared acceptance |\n| `respectDoNotTrack` | true; honor DNT/GPC; shared consent also honors them |\n| `pageViews` | true; initial and SPA pathname views |\n| `enabled` | true; false disables BrowserEvents, not other telemetry |\n| `locale` | Optional locale callback |\n| `sanitizePath` | Replace personal path segments with route templates |\n\nProperties become `app.*` attributes. Browser identity and audit claims are discarded. BrowserOtlp owns shared batching (30 seconds / 100 events by default); configure `events` on BrowserOtlp to adjust it.\n\n## Storage and delivery\n\nWithout SQL, events are enriched and forwarded to your collector. The collector owns storage and retention; delivery is best effort.\n\nTo enable application-owned history, provide a PostgreSQL or SQLite `SqlClient` to Events:\n\n```ts\nimport { PgClient } from '@effect/sql-pg';\nimport { Config } from 'effect';\n\nconst sqlLayer = PgClient.layerConfig({ url: Config.Redacted('DATABASE_URL') });\nconst application = Events.layerWith({ requireConsent: true }).pipe(\n  Layer.provide(sqlLayer),\n  Layer.provide(BrowserCrypto.layer),\n  Layer.provideMerge(Otlp.layer),\n);\n```\n\n`Events.layer` / `layerWith` run migrations; `baseLayer` / `baseLayerWith` leave migrations to the application. Keep the same SqlClient available to services that share transactions.\n\n| Table | Purpose |\n| --- | --- |\n| `events` | Indexed event/identity/time fields and complete OTLP `payload_json` |\n| `events_migrations` | Migration history |\n\nSQL is authoritative: failed writes fail recording. Successful new inserts emit to OTLP; duplicates do not. Forwarding failure does not undo committed browser analytics. There is no outbox or atomic SQL/OTLP delivery; a server event queued inside an outer transaction cannot be recalled if that transaction later rolls back.\n\n## Server events and audit\n\nUse `Otlp.event` for collector-only telemetry. Use `Events.track` for optional SQL recording and audit validation:\n\n```ts\nconst events = yield* Events;\nyield* events.track({\n  eventId: `document:${requestId}:deleted`,\n  name: 'document.deleted',\n  category: 'audit',\n  target: { id: documentId, name: documentName, type: 'document' },\n});\n```\n\nAudit events require verified `app.actor.type/id` annotations and a typed target. Auth supplies actor and authentication context; do not trust browser-supplied identity. `track` returns `{ eventId, inserted }`; without SQL, `inserted` is false even when telemetry is emitted. Suppressed analytics also returns false without emission.\n\n| Context | Attributes |\n| --- | --- |\n| Responsible principal | `app.actor.type`, `app.actor.id` |\n| Authentication | `app.auth.method` (`session` / `api_key`), `app.auth.credential.id` |\n| User / tenant | `user.id`, `user.roles`, `organization.id` |\n| Audit user snapshot | `user.full_name`, `user.name`, `user.email` |\n| Audit target | `app.audit.target.id/name/type` |\n\nVerified request annotations replace explicit fallback identity as a whole. For analytics ingestion, provide AuthMiddleware on `/api/otel/v1/logs` or supply an `identity(request)` Effect returning verified user/organization IDs or null. Resolver failures fail ingestion, rather than silently making events anonymous. Authorization remains application-owned. A key identifies its principal, not whether a human, agent or CLI operated it. Avoid sensitive target names/properties.\n\nSQL deduplicates by `(service_name, source, event_id)`. Reusing an ID with the same caller-owned content returns `inserted: false`; different content raises `EventConflictError`. Supply stable IDs for retryable operations.\n\n## AuditLogTable\n\nAuthorize tenant access before querying and fix the category server-side:\n\n```tsx\nconst page = yield* events.list({\n  organizationId,\n  category: 'audit',\n  page: 0,\n  pageSize: 20,\n  eventName: 'document.deleted',\n  globalFilter: 'document',\n  sort: [{ id: 'time', direction: 'desc' }],\n});\n\n<AuditLogTable\n  events={[{ value: 'document.deleted', label: m.document_deleted() }]}\n  entries={page.data}\n  rowCount={page.meta.total}\n  state={query}\n  onStateChange={setQuery}\n/>\n```\n\n`list` replaces `listAudit` and requires SQL, an organization ID and an explicit `audit` or `analytics` category. Results are scoped to the configured service and requested organization. Audit queries include only server-originated records; analytics queries include matching browser and server records. Filtering, sorting and pagination happen on the server. The optional `eventName` filter is an exact, case-sensitive match, combined with category and search before counting and pagination. The response contains unchanged EventLogRecord values plus pagination metadata. Sort IDs: `time`, `eventName`, `recordType`, `record`, `actorType`, `actorId`.\n\nUse `EventQuery` from `/events/schema` for API query schemas and client atom types, and `EventQueryStandard` for route search validation. Both extend the shared table query with `eventName`. Keep that query through the entire API/client/route path so the selected action survives other table changes.\n\nPass the full application-owned event catalog through `events`, not just event names from the current page. Each option has an exact `value` and a localized `label`; supply labels from your application's translations. Controlled tables show an **Action** dropdown with a filter icon as the first toolbar menu. Selecting an option sets `eventName` and resets the page to zero; **All actions** clears it. The same labels appear in the Action column, with raw event names as fallback. A custom `renderAction` takes precedence.\n\nThe table displays Time, Action, Target, Actor and Method. User labels come from the recorded OpenTelemetry `user.full_name`, `user.name` and `user.email` attributes, with email or ID as secondary text. No Auth lookup, identity link or separate actors prop is needed. Missing snapshots retain neutral labels and recorded IDs. Trusted server name/email annotations are preserved for audit events and omitted from analytics; apply appropriate access and retention controls for personal data. Target names are also event-time snapshots: record a readable `target.name` when tracking the action. The Target column displays that name with type and ID as secondary text. When a name is missing or duplicates the ID, it shows the target type above the ID instead. Existing events are not backfilled or resolved against current entities. Method reads recorded authentication context, not inferred browser/operator information. Locale follows KrakstackProvider. The dateTime column defaults to `America/New_York`; override it with `timeZone`. Use locale-keyed `messages`, `renderAction`, `loading` and `error` for customization.\n\n### Migration\n\nReplace `Events.listAudit` / `ListAudit` with `Events.list` / `ListEvents` and explicitly fix `category: 'audit'` in audit handlers. Remove `AuditActor`, the `actors` prop and browser profile lookups. Use `EventQuery` / `EventQueryStandard` instead of the generic query schemas where action filtering is needed, and supply the labeled `events` catalog.\n\n## Geography and visits\n\nGeolocation is off by default. Configure `geolocation: 'cloudflare'` only behind trusted Cloudflare ingress with origin-bypass protection, or supply an Effect lookup returning validated IP/country/region/city fields. Raw IP/UA are not automatically persisted.\n\nWith SQL and trusted IP/UA, events share a visit within a 30-minute inactivity window. Daily visitor rotation splits new visits at UTC midnight; retries retain their original visit. Scope queries by service and verified tenant/user. Retain at least 30 minutes of event history if deriving visits.\n\n## Web Vitals\n\n```ts\nimport { BrowserWebVitals } from '@/services/opentelemetry/web-vitals';\n\nconst browser = Layer.mergeAll(\n  BrowserEvents.layer(),\n  BrowserWebVitals.layer(),\n).pipe(Layer.provideMerge(telemetry));\n```\n\nWeb Vitals requires acceptance before the page loads. Late acceptance starts it on the next full page load; withdrawal keeps it off for the rest of the current document. It uses the shared exporter and generic OTLP scope, without Events SQL storage. See [OpenTelemetry](./service-opentelemetry) for metrics and transport options.\n\n## Package imports and limits\n\nPackage consumers use `@krak-stack/registry/events`, `/events/browser`, `/events/tracking-notice`, `/events/client` (AuditLogTable), `/events/schema`, `/events/record` and `/events/migrations`. Otlp lives at `/opentelemetry`.\n\nBrowser ingestion uses `/api/otel/v1/logs`, JSON batches up to 64 KiB / 100 application records, matching Origin, and timestamps from the previous hour through one minute ahead. Generic events remain separate from the `krakstack.application.events` scope. Apply edge rate limits, permissions, retention and backups; avoid personal data and high-cardinality metric/Loki labels.",
+        "files": [
+          {
+            "path": "src/services/events/index.ts",
+            "type": "registry:file",
+            "target": "services/events/index.ts"
+          },
+          {
+            "path": "src/services/events/schema.ts",
+            "type": "registry:file",
+            "target": "services/events/schema.ts"
+          },
+          {
+            "path": "src/services/events/record.ts",
+            "type": "registry:file",
+            "target": "services/events/record.ts"
+          },
+          {
+            "path": "src/services/events/migrations.ts",
+            "type": "registry:file",
+            "target": "services/events/migrations.ts"
+          },
+          {
+            "path": "src/services/events/request-context.ts",
+            "type": "registry:file",
+            "target": "services/events/request-context.ts"
+          },
+          {
+            "path": "src/services/events/browser.ts",
+            "type": "registry:file",
+            "target": "services/events/browser.ts"
+          },
+          {
+            "path": "src/services/events/client/audit-log-table.tsx",
+            "type": "registry:file",
+            "target": "services/events/client/audit-log-table.tsx"
+          },
+          {
+            "path": "src/services/events/client/tracking-notice.tsx",
+            "type": "registry:file",
+            "target": "services/events/client/tracking-notice.tsx"
+          }
+        ]
+      }
+    },
+    {
+      "order": 760,
+      "item": {
+        "name": "service-opentelemetry",
+        "title": "OpenTelemetry",
+        "description": "Server and browser OpenTelemetry for errors, traces, metrics, logs, and named events.",
+        "type": "registry:lib",
+        "docs": "## Setup\n\nServer/browser telemetry infrastructure for errors, traces, metrics, logs and named events. [Events](./service-events) adds consent UI, page tracking and optional SQL audit history.\n\n```bash\nbunx shadcn@latest add @krak-stack/service-opentelemetry\n```\n\n### Server\n\n```dotenv\nOTEL_SERVICE_NAME=my-app-api\nOTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318\nOTEL_TRACES_EXPORTER=otlp\nOTEL_METRICS_EXPORTER=otlp\nOTEL_LOGS_EXPORTER=otlp\n```\n\n```ts\nimport { Layer } from 'effect';\nimport { Otlp } from '@/services/opentelemetry';\nimport { HttpApiOtlp } from '@/services/opentelemetry/api';\n\nconst server = HttpApiOtlp.layer.pipe(Layer.provideMerge(Otlp.layer));\n```\n\n`Otlp.layer` owns server exporters and works without HTTP in workers/CLIs. `HttpApiOtlp.layer` adds browser ingestion endpoints; it does not construct its own Otlp foundation. Provide `Events.ingestionLayer` for application-event enrichment/persistence as shown in [Events setup](./service-events#setup).\n\n### Browser\n\nMount in your browser runtime, not during SSR:\n\n```ts\nimport { BrowserOtlp } from '@/services/opentelemetry/browser';\n\nconst telemetry = BrowserOtlp.layer({ serviceName: 'my-app-web' });\n```\n\n| Browser option | Default / behavior |\n| --- | --- |\n| `serviceName` | Required |\n| `traces` | `{}`; automatic browser errors included; false disables both |\n| `events` | `{}`; false disables all event export |\n| `logs`, `metrics` | false; enable independently with `{}` |\n| `urls` | Exact per-signal URLs (`logs`, `traces`, `metrics`); events use `logs` |\n| `baseUrl` | Optional OTLP base URL. When set, signals without explicit `urls` append `/v1/<signal>` |\n| `attributes`, `serviceVersion`, `headers` | Optional resource/transport metadata |\n\nBrowserOtlp creates no automatic page tracking or visitor/session identity. Automatic errors use generic messages and sanitized source locations. Do not attach sensitive identity/resource annotations to essential diagnostics.\n\n### Add analytics and consent\n\n```tsx\nimport { Layer } from 'effect';\nimport { BrowserEvents } from '@/services/events/browser';\nimport { TrackingNotice } from '@/services/events/client/tracking-notice';\nimport { BrowserWebVitals } from '@/services/opentelemetry/web-vitals';\n\nconst browser = Layer.mergeAll(\n  BrowserEvents.layer(),\n  BrowserWebVitals.layer(),\n).pipe(Layer.provideMerge(telemetry));\n\n// Mount once in a persistent footer. English/French defaults are included.\n<TrackingNotice privacyHref=\"/privacy-policy\" />\n```\n\nBrowserEvents and Web Vitals require shared acceptance by default and honor DNT/GPC. Web Vitals requires consent before navigation begins and does not resume within a document after withdrawal. Essential automatic error reporting is independent of that choice. Generic events, custom spans, metrics/logs and third-party scripts are application-owned; do not use them to bypass preferences. See [tracking consent](./service-events#tracking-consent) for the policy and overrides.\n\n## Named events\n\nRun these Effects inside the appropriate runtime:\n\n```ts\nyield* Otlp.event('order.completed', { total: 42 });\nyield* BrowserOtlp.event('diagnostic.ready', { component: 'editor' });\n```\n\nEvents are INFO OTLP logs; they do not create spans or SQL history. Invalid inputs fail schema validation.\n\n| Event option | Meaning |\n| --- | --- |\n| `userId`, `anonymousId`, `sessionId` | Explicit identity attributes; never proof of authentication |\n| `messageId` | Correlation ID, not guaranteed collector deduplication |\n| `context` | Flat attributes |\n| `timestamp` | Effect DateTime.Utc occurrence time |\n\nAttribute precedence: context, properties, explicit identity options, scoped log annotations. Values support strings, finite numbers, booleans and homogeneous arrays. Keep sensitive data out of telemetry.\n\n## Web Vitals\n\nThe optional BrowserWebVitals layer reports document-level LCP, INP, CLS, FCP and TTFB through the shared BrowserOtlp exporter. No SQL is required; these are not SPA navigation timings.\n\nIf using Web Vitals without Events UI, you must still integrate the shared consent preference or explicitly assess a deployment override:\n\n```ts\nconst browser = BrowserWebVitals.layer({\n  requireConsent: false,\n  respectDoNotTrack: true,\n}).pipe(Layer.provideMerge(telemetry));\n```\n\nThis override is not a claim of legal exemption. With `requireConsent: true`, shared consent honors DNT/GPC even if `respectDoNotTrack` is false.\n\nEvents use name `browser.web_vital`, scope `krakstack.events` and these attributes:\n\n| Attribute suffix under `browser.web_vital.*` | Meaning |\n| --- | --- |\n| `name`, `id` | Metric name and instance ID |\n| `value`, `delta` | Cumulative value and change since the previous report |\n| `rating` | good / needs-improvement / poor |\n| `navigation_type` | Library navigation type |\n\nValues are milliseconds except unitless CLS. Use the latest cumulative value or sum deduplicated deltas, not cumulative values. Unsupported metrics may be absent. Closing the layer releases its subscriber; library observers are document-scoped. No URLs, DOM attribution, performance entries or analytics identity are exported automatically.\n\n## Transport\n\n```ts\nconst telemetry = BrowserOtlp.layer({\n  serviceName: 'my-app-web',\n  events: { exportInterval: '5 seconds', maxBatchSize: 20 },\n});\n```\n\nDefault event batching is 30 seconds / 100 records. `shutdownTimeout` is also configurable. Page-hidden/shutdown flushing is best effort and uses browser keepalive. Consent is checked before batch serialization; already-started exports and their retries are not cancelled by withdrawal.\n\n| Concern | Behavior |\n| --- | --- |\n| Default browser endpoints | `/api/diagnostics/events` (logs and events), `/api/diagnostics/spans` (traces), `/api/diagnostics/measurements` (metrics) |\n| Server overrides | `OTEL_EXPORTER_OTLP_{LOGS,METRICS,TRACES}_{ENDPOINT,HEADERS}` |\n| `OTEL_SDK_DISABLED=true` | Disables server export, not browser collection |\n| Storage/credentials | Collector-owned; credentials remain server-side |\n\nTo customize the browser-facing paths, set `BrowserOtlp.layer({ serviceName, urls })` and mount the same paths with `HttpApiOtlp.layerWith(urls)`. Collector URLs are unchanged. Deploy browser and server together when changing paths.\n\nApply edge limits, collector retention and access controls. Package imports: `@krak-stack/registry/opentelemetry`, `/opentelemetry/api`, `/opentelemetry/browser` and `/opentelemetry/web-vitals`.",
+        "meta": {
+          "updatedAt": "2026-12-02"
+        },
+        "dependencies": ["effect@latest", "web-vitals@^5.1.0"],
+        "files": [
+          {
+            "path": "src/services/opentelemetry/consent.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/consent.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/processor.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/processor.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/paths.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/paths.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/api.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/api.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/browser.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/browser.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/index.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/index.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/events.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/events.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/schema.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/schema.ts"
+          },
+          {
+            "path": "src/services/opentelemetry/web-vitals.ts",
+            "type": "registry:file",
+            "target": "services/opentelemetry/web-vitals.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 770,
+      "item": {
+        "name": "embedding-layer",
+        "title": "Embeddings",
+        "description": "An Effect layer that configures an OpenAI-compatible embeddings model from EMBEDDINGS_URL, EMBEDDINGS_MODEL, and EMBEDDINGS_DIMENSIONS.",
+        "meta": {
+          "updatedAt": "2026-10-08"
+        },
+        "type": "registry:lib",
+        "docs": "## Overview\n\n`embedding-layer` provides an OpenAI-compatible embedding model layer configured through Effect `Config`. It reads the embeddings endpoint, model name, and output dimensions from the environment, then wires the OpenAI-compatible client through `FetchHttpClient`.\n\n## Layers\n\n```ts\nimport { OpenAiClient, OpenAiEmbeddingModel } from \"@effect/ai-openai-compat\";\nimport { Config, Effect, Layer, Redacted } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\n\nexport const EmbeddingLayer = Layer.unwrap(\n  Effect.gen(function* () {\n    const apiUrl = yield* Config.String(\"EMBEDDINGS_URL\");\n    const embeddingModel = yield* Config.String(\"EMBEDDINGS_MODEL\");\n    const embeddingDimensions = yield* Config.Number(\"EMBEDDINGS_DIMENSIONS\");\n\n    const embeddingClientLayer = OpenAiClient.layer({\n      apiKey: Redacted.make(\"embedding\"),\n      apiUrl,\n    });\n\n    return OpenAiEmbeddingModel.layer({\n      model: embeddingModel,\n      config: {\n        dimensions: embeddingDimensions,\n        encoding_format: \"float\",\n      },\n    }).pipe(\n      Layer.provide(embeddingClientLayer),\n      Layer.provide(FetchHttpClient.layer),\n    );\n  }),\n);\n```\n\n## Environment Variables\n\n- `EMBEDDINGS_URL` - OpenAI-compatible embeddings API URL\n- `EMBEDDINGS_MODEL` - Embeddings model name\n- `EMBEDDINGS_DIMENSIONS` - Embedding vector dimensions",
+        "dependencies": ["@effect/ai-openai-compat@rc", "effect@latest"],
+        "files": [
+          {
+            "path": "src/services/embedding.ts",
+            "type": "registry:file",
+            "target": "services/embedding.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 780,
+      "item": {
+        "name": "agents",
+        "type": "registry:lib",
+        "title": "AGENTS.md",
+        "description": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
+        "meta": {
+          "updatedAt": "2026-10-11"
+        },
+        "docs": "## Overview\n\n`agents` installs the `AGENTS.md` file that guides AI agents working in a KrakStack project. It covers i18n conventions, code architecture, Effect service patterns, schema and API documentation rules, and the commands used to validate changes.\n\n## Sections\n\n- **i18n** — Paraglide.js conventions, message file ownership, and English/French requirements\n- **Code Architecture** — Frontend (TanStack Start, shadcn, Effect atoms) and backend (Effect SQL, PostgreSQL) structure\n- **Patterns** — Server services, frontend client components, SQL schemas and migrations, API composition, schema annotations, and documentation rules\n- **Examples** — Effect schema, API group, API builder, form dialog, data table, optimistic atom, Effect SQL service, migrations, and API entry point code\n- **Preferences** — Arrow functions, no type assertions\n- **Checks** — `bun check`, `bun lint`, `bun fmt`\n\n## Usage\n\nPlace `AGENTS.md` at the project root so agent tooling can read it automatically:\n\n```bash\nnpx shadcn@latest add https://krakstack.net/r/agents.json\n```\n\nAfter installation, open `AGENTS.md` and adjust the folder structure, patterns, and check commands to match your project.",
+        "files": [
+          {
+            "path": "AGENTS.md",
+            "type": "registry:file",
+            "target": "~/AGENTS.md"
+          }
+        ],
+        "dependencies": []
+      }
+    },
+    {
+      "order": 790,
+      "item": {
+        "name": "lint-format",
+        "type": "registry:lib",
+        "title": "Lint & Format Config",
+        "description": "Production-ready Bun formatter and Oxlint configuration for KrakStack projects, including vendored anti-slop rules, Tailwind class sorting, and React/TypeScript correctness checks.",
+        "meta": {
+          "updatedAt": "2026-11-02"
+        },
+        "docs": "## Overview\n\n`lint-format` installs root-level Bun formatter and Oxlint configuration for KrakStack projects. It includes editable source for KrakStack's Oxlint plugin, initially based on anti-slop's opinionated rules for rejecting low-evidence TypeScript and JavaScript patterns. The plugin is vendored so each project can inspect, customize, and extend its rules.\n\n## Included Files\n\n- `bunfig.toml` — Bun formatter config with 80-column formatting, package key sorting, and Tailwind CSS class sorting\n- `.oxlintrc.json` — Oxlint config for React, TypeScript, browser, Node, and the vendored plugin\n- `tools/oxlint/anti-slop/` — editable Oxlint plugin source and shared rule utilities\n\n## Choices\n\n- Vendors plugin source instead of coupling projects to a fixed lint package release\n- Enables all anti-slop rules as errors\n- Ignores installed agent tooling and the plugin source itself\n- Uses Bun's built-in formatter with settings in the `[fmt]` section of `bunfig.toml`; no formatter dependency or package script is needed\n- Enables `sortTailwindcss` for shadcn/Tailwind projects\n- Disables `eslint/require-yield` because Effect uses generator functions as a DSL\n- Enables Vitest globals only in test files\n\n## Usage\n\nUse Bun 1.4.4 or later. Install the registry item:\n\n```bash\nbunx shadcn@latest add @krak-stack/lint-format\n```\n\nIf you already have a `bunfig.toml`, merge its existing sections with the supplied `[fmt]` section rather than replacing unrelated settings.\n\nFormat directly with Bun:\n\n```bash\nbun fmt\n```\n\nRun checks locally or in CI:\n\n```bash\nbun fmt --check\nbunx oxlint\n```",
+        "files": [
+          {
+            "path": "bunfig.toml",
+            "type": "registry:file",
+            "target": "~/bunfig.toml"
+          },
+          {
+            "path": ".oxlintrc.json",
+            "type": "registry:file",
+            "target": "~/.oxlintrc.json"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/index.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/index.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-known-value-widening.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-known-value-widening.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-module-mocking.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-module-mocking.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-object-parameters.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-object-parameters.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-reflect-apply.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-reflect-apply.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-reflect-get.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-reflect-get.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-runtime-typeof.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-runtime-typeof.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-unknown-parameters.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-unknown-parameters.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-unknown-returns.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-unknown-returns.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/no-widen-then-assert.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/no-widen-then-assert.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/shared/dictionary-types.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/shared/dictionary-types.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/shared/lexical-type-parameters.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/shared/lexical-type-parameters.ts"
+          },
+          {
+            "path": "tools/oxlint/anti-slop/shared/reflect-method.ts",
+            "type": "registry:file",
+            "target": "~/tools/oxlint/anti-slop/shared/reflect-method.ts"
+          }
+        ],
+        "devDependencies": ["@oxlint/plugins", "oxlint"],
+        "dependencies": []
+      }
+    }
+  ]
+}

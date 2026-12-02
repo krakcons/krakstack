@@ -1,0 +1,34 @@
+[
+  {
+    "order": 450,
+    "item": {
+      "name": "file-picker",
+      "type": "registry:component",
+      "title": "File Picker",
+      "description": "An accessible controlled file picker with drag-and-drop, attachment metadata, image previews, and replace and delete actions.",
+      "meta": {
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\n`FilePicker` is a form-library-independent controlled file input. It combines a visually hidden native input with an accessible choose button, drag-and-drop selection, shadcn Attachment presentation, file metadata, image previews, and replace/delete actions. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FilePicker\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
+      "files": [
+        {
+          "path": "src/components/file-picker/react.tsx",
+          "type": "registry:component",
+          "target": "components/file-picker/react.tsx"
+        },
+        {
+          "path": "src/components/ui/file-picker.tsx",
+          "type": "registry:component",
+          "target": "components/ui/file-picker.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "attachment",
+        "button",
+        "input"
+      ],
+      "dependencies": ["lucide-react", "react", "effect@latest"]
+    }
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "order": 260,
+    "item": {
+      "name": "copy-value",
+      "type": "registry:component",
+      "title": "Copy Value",
+      "description": "A read-only value with accessible clipboard actions, optional secret masking and auto-hide.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nA read-only copyable input modeled on Kokobi’s CopyableInput. Set showLabel to display an input label, and pass a Lucide icon to icon to display it before the value. Set secret to enable reveal/hide and optional auto-hide. Masking is presentation, not security: only supply values the current viewer is authorized to receive. See /docs/copy-value for installation, examples, API reference and accessibility guidance.",
+      "files": [
+        {
+          "path": "src/components/ui/copy-value.tsx",
+          "type": "registry:component",
+          "target": "components/ui/copy-value.tsx"
+        },
+        {
+          "path": "src/components/copy-value/react.tsx",
+          "type": "registry:component",
+          "target": "@components/copy-value/react.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/copy-button",
+        "input-group",
+        "label"
+      ],
+      "dependencies": ["react", "lucide-react"]
+    }
+  }
+]

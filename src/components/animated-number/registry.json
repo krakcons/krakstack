@@ -1,0 +1,33 @@
+[
+  {
+    "order": 240,
+    "item": {
+      "name": "animated-number",
+      "type": "registry:component",
+      "title": "Animated Number",
+      "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
+      "files": [
+        {
+          "path": "src/components/ui/animated-number.tsx",
+          "type": "registry:component",
+          "target": "components/ui/animated-number.tsx"
+        },
+        {
+          "path": "src/components/animated-number/react.tsx",
+          "type": "registry:component",
+          "target": "components/animated-number/react.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/krakmotion"
+      ],
+      "dependencies": ["react"]
+    }
+  }
+]

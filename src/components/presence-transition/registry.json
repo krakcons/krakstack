@@ -1,0 +1,30 @@
+[
+  {
+    "order": 210,
+    "item": {
+      "name": "presence-transition",
+      "type": "registry:component",
+      "title": "Presence Transition",
+      "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nNative conditional-content transitions powered by shared KrakMotion internals. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
+      "files": [
+        {
+          "path": "src/components/ui/presence-transition.tsx",
+          "type": "registry:component",
+          "target": "components/ui/presence-transition.tsx"
+        },
+        {
+          "path": "src/components/presence-transition/react.tsx",
+          "type": "registry:component",
+          "target": "components/presence-transition/react.tsx"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakmotion"],
+      "dependencies": ["react"]
+    }
+  }
+]

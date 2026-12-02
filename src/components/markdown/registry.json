@@ -1,0 +1,38 @@
+[
+  {
+    "order": 680,
+    "item": {
+      "name": "markdown",
+      "title": "Markdown",
+      "description": "A Bun Markdown compiler and shared React renderer with safe links, extracted code blocks, and TanStack Highlight.",
+      "meta": {
+        "createdAt": "2026-08-27",
+        "updatedAt": "2026-12-02"
+      },
+      "type": "registry:block",
+      "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and a matching React renderer. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/code-block"
+      ],
+      "dependencies": ["react"],
+      "files": [
+        {
+          "path": "src/components/markdown/react.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/react.tsx"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:file",
+          "target": "lib/markdown/server.ts"
+        },
+        {
+          "path": "src/lib/markdown/content.tsx",
+          "type": "registry:component",
+          "target": "lib/markdown/content.tsx"
+        }
+      ]
+    }
+  }
+]

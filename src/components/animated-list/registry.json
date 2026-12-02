@@ -1,0 +1,33 @@
+[
+  {
+    "order": 230,
+    "item": {
+      "name": "animated-list",
+      "type": "registry:component",
+      "title": "Animated List",
+      "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
+      "files": [
+        {
+          "path": "src/components/ui/animated-list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/animated-list.tsx"
+        },
+        {
+          "path": "src/components/animated-list/react.tsx",
+          "type": "registry:component",
+          "target": "components/animated-list/react.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/krakmotion"
+      ],
+      "dependencies": ["react", "lucide-react"]
+    }
+  }
+]

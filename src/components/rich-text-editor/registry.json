@@ -1,0 +1,46 @@
+[
+  {
+    "order": 20,
+    "item": {
+      "name": "rich-text-editor",
+      "type": "registry:component",
+      "title": "Rich Text Editor",
+      "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
+      "meta": {
+        "createdAt": "2026-11-16",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/rich-text-editor/react.tsx",
+          "type": "registry:component",
+          "target": "components/rich-text-editor/react.tsx"
+        },
+        {
+          "path": "src/components/ui/rich-text-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/rich-text-editor.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/rich-text",
+        "@krak-stack/krakstack-provider",
+        "button",
+        "input",
+        "select",
+        "dropdown-menu"
+      ],
+      "dependencies": [
+        "react",
+        "effect",
+        "lucide-react",
+        "@base-ui/react",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1",
+        "@tiptap/static-renderer@^3.35.1"
+      ]
+    }
+  }
+]

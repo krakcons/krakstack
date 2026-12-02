@@ -1,0 +1,59 @@
+[
+  {
+    "order": 40,
+    "item": {
+      "name": "email-editor",
+      "type": "registry:component",
+      "title": "Email Editor (Deprecated)",
+      "description": "Deprecated drag-and-drop email canvas. Use Email Composer, powered by React Email's document-style rich-text editor, for new integrations.",
+      "meta": {
+        "createdAt": "2026-11-16",
+        "updatedAt": "2026-12-02",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
+      "files": [
+        {
+          "path": "src/components/email-editor/react.tsx",
+          "type": "registry:component",
+          "target": "components/email-editor/react.tsx"
+        },
+        {
+          "path": "src/components/ui/email-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/email-editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/editor.tsx",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/tiptap.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/email-document",
+        "@krak-stack/animated-list",
+        "@krak-stack/krakstack-provider",
+        "button",
+        "input",
+        "popover",
+        "tabs",
+        "select",
+        "dropdown-menu"
+      ],
+      "dependencies": [
+        "react",
+        "effect",
+        "lucide-react",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1"
+      ]
+    }
+  }
+]

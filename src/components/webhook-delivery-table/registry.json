@@ -1,0 +1,35 @@
+[
+  {
+    "order": 740,
+    "item": {
+      "name": "webhook-delivery-table",
+      "title": "Webhook Delivery Table",
+      "description": "A shared webhook activity table with delivery status, retry details, server pagination, application-owned links, and a JSON payload dialog.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-11-01",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": [
+        "@krak-stack/data-table",
+        "@krak-stack/code-block",
+        "@krak-stack/krakstack-provider",
+        "button",
+        "dialog"
+      ],
+      "dependencies": ["effect@latest", "react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/webhook-delivery-table/react.tsx",
+          "type": "registry:component",
+          "target": "components/webhook-delivery-table/react.tsx"
+        },
+        {
+          "path": "src/services/webhooks/client/delivery-table.tsx",
+          "type": "registry:file",
+          "target": "services/webhooks/client/delivery-table.tsx"
+        }
+      ]
+    }
+  }
+]

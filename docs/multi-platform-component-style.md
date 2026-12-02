@@ -77,6 +77,8 @@ Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidd
 
 ## Registry docs
 
+Keep each feature's registry entries in its `registry.json`, including the `-html` item when present. Each entry has a unique numeric `order` (preserving catalog order) and an `item` with explicit install files, targets, and dependencies. Do not edit the generated root manifest or infer install files from the directory. Run `bun run registry:build` after changes, or `bun run registry:generate --check` to verify the root manifest is current.
+
 - The docs discover `react.preview.tsx` and `html.preview.ts` beside the registry item's component files. Each exports a runnable `Preview`. The shared docs host mounts the HTML preview, which must be self-contained. Use `index.preview.ts` only for shared demo props or helpers.
 - Write the snippets in `react.usage.tsx` and `html.usage.ts`. The docs display these files as raw source in Usage, separately from the live demos.
 - Keep component prose beside the renderers in `description.en.md` and `description.fr.md`. Use the standard docs frontmatter with the canonical registry item name as `slug`. Older guides can stay in `src/content/docs/{en,fr}/registry/` until migrated. Leave descriptions, previews, and usage files out of npm exports and source installs.

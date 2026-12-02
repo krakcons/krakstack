@@ -1,0 +1,30 @@
+[
+  {
+    "order": 220,
+    "item": {
+      "name": "auto-height",
+      "type": "registry:component",
+      "title": "Auto Height",
+      "description": "Content-driven height transitions using ResizeObserver with SSR and reduced-motion fallbacks.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and native KrakMotion internals; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
+      "files": [
+        {
+          "path": "src/components/ui/auto-height.tsx",
+          "type": "registry:component",
+          "target": "components/ui/auto-height.tsx"
+        },
+        {
+          "path": "src/components/auto-height/react.tsx",
+          "type": "registry:component",
+          "target": "components/auto-height/react.tsx"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakmotion"],
+      "dependencies": ["react"]
+    }
+  }
+]
