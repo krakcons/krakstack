@@ -7,6 +7,7 @@ import {
   type DocsSection,
 } from "@krak-stack/registry/docs";
 import { compileMarkdown } from "@/lib/markdown/server";
+import { hasInstallationTabs } from "@/lib/registry-installation";
 import {
   getRegistryGroup,
   getRegistryItemMeta,
@@ -35,6 +36,7 @@ const sectionByGroup = {
 } satisfies Record<string, DocsSection>;
 
 const withInstallSection = (source: string, name: string) => {
+  if (hasInstallationTabs(name)) return source;
   if (/^## (?:Install|Installation)\s*$/m.test(source)) return source;
 
   const section = `\n\n## Install\n\n\`\`\`bash\nbunx shadcn@latest add @krak-stack/${name}\n\`\`\``;

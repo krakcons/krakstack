@@ -3,14 +3,11 @@ import {
   getSupportFormMessages,
   type SupportFormProps,
 } from "@/components/support";
-import { CodeBlock } from "@/components/ui/code-block";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlatformExample } from "@/components/registry-example";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import htmlSource from "../support/index.html.ts?raw";
-import reactViews from "../support/index.react.tsx?raw";
 
 const supportEmail = "support@krakconsultants.com";
 
@@ -81,63 +78,57 @@ const PlatformPreview = ({ platform }: { platform: Platform }) => {
   );
 };
 
-export const SupportDialogPreview = () => {
-  const platforms = [
-    {
-      id: "react",
-      platform: m.support_preview_platform_react(),
-      source: reactViews,
-      language: "tsx",
-    },
-    {
-      id: "html",
-      platform: m.support_preview_platform_html(),
-      source: htmlSource,
-      language: "ts",
-    },
-  ] as const;
+export const SupportDialogPreview = () => (
+  <PlatformExample
+    platforms={[
+      {
+        id: "react",
+        label: m.support_preview_platform_react(),
+        usage: `import { SupportDialog } from "@/components/support/react";
 
-  return (
-    <Tabs
-      id="preview"
-      defaultValue="preview-react"
-      className="registry-example min-w-0"
-    >
-      <div className="overflow-x-auto">
-        <TabsList
-          variant="line"
-          className="mb-1"
-          aria-label={m.registry_docs_example()}
-        >
-          {platforms.flatMap(({ id, platform }) => [
-            <TabsTrigger key={`preview-${id}`} value={`preview-${id}`}>
-              {m.support_preview_tab({ platform })}
-            </TabsTrigger>,
-            <TabsTrigger key={`code-${id}`} value={`code-${id}`}>
-              {m.support_code_tab({ platform })}
-            </TabsTrigger>,
-          ])}
-        </TabsList>
-      </div>
-      {platforms.flatMap(({ id, source, language }) => [
-        <TabsContent
-          key={`preview-${id}`}
-          value={`preview-${id}`}
-          className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
-        >
-          <p className="text-muted-foreground text-sm">
-            {m.support_preview_local_only()}
-          </p>
-          <PlatformPreview platform={id} />
-        </TabsContent>,
-        <TabsContent
-          key={`code-${id}`}
-          value={`code-${id}`}
-          className="max-h-[36rem] overflow-auto rounded-lg"
-        >
-          <CodeBlock code={source} language={language} />
-        </TabsContent>,
-      ])}
-    </Tabs>
+<SupportDialog onSubmit={sendSupportRequest} />;`,
+        preview: <SupportPlatformPreview platform="react" />,
+        language: "tsx",
+      },
+      {
+        id: "html",
+        label: m.support_preview_platform_html(),
+        usage: `import { Component } from "@effect/ui";
+import { BrowserHost } from "@effect/ui/html";
+import { Effect } from "effect";
+import { SendSupport } from "@/components/support/index";
+import { SupportDialog } from "@/components/support/html";
+import { SupportProps } from "@/components/support/schema";
+
+const dialog = SupportDialog.pipe(
+  Component.provide(SendSupport.layerFromSubmit(sendSupportRequest)),
+);
+
+Effect.runFork(Effect.scoped(Effect.gen(function* () {
+  yield* BrowserHost.mountEffect(
+    dialog,
+    SupportProps.make({ messages: supportMessages }),
+    container,
   );
-};
+  yield* Effect.never;
+})));`,
+        preview: <SupportPlatformPreview platform="html" />,
+        language: "ts",
+      },
+    ]}
+  />
+);
+
+const SupportPlatformPreview = ({ platform }: { platform: Platform }) => (
+  <>
+    <p className="text-muted-foreground text-sm">
+      {m.support_preview_local_only()}
+    </p>
+    <PlatformPreview platform={platform} />
+    {platform === "html" && (
+      <p className="text-muted-foreground text-sm">
+        {m.support_preview_html_source_only()}
+      </p>
+    )}
+  </>
+);

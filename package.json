@@ -90,6 +90,7 @@
     "@effect/platform-node": "4.1.0",
     "@effect/sql-sqlite-node": "4.1.0",
     "@effect/tsgo": "0.63.0",
+    "@effect/ui-native": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main",
     "@effect/vitest": "4.1.0",
     "@inlang/paraglide-js": "^2.19.0",
     "@krak-stack/auth": "0.5.0",

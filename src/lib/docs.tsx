@@ -1096,7 +1096,11 @@ export const DocsHeader = ({ docs, resolution }: DocsPageSectionProps) => {
   );
 };
 
-export const DocsContent = ({ docs, resolution }: DocsPageSectionProps) => {
+export const DocsContent = ({
+  children,
+  docs,
+  resolution,
+}: DocsPageSectionProps & { children?: ReactNode }) => {
   const { page } = resolution;
   const resolvedMessages = docs.getMessages(page.locale);
 
@@ -1106,6 +1110,7 @@ export const DocsContent = ({ docs, resolution }: DocsPageSectionProps) => {
         headings={page.headings}
         label={resolvedMessages.onThisPage}
       />
+      {children}
       <DocsArticle
         locale={page.locale}
         messages={resolvedMessages}

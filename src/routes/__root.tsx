@@ -15,6 +15,7 @@ import { getLocale, locales } from "@/paraglide/runtime";
 import appCss from "../styles.css?url";
 import { ErrorComponent } from "@/components/ui/error-component";
 import { telemetryRuntime } from "@/lib/browser-telemetry";
+import { themeCss } from "@/lib/theme";
 
 export const Route = createRootRoute({
   search: {
@@ -81,6 +82,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang={getLocale()} suppressHydrationWarning>
       <head>
         <HeadContent />
+        <style>{themeCss}</style>
       </head>
       <body>
         <KrakstackProvider locale={getLocale()} locales={locales}>

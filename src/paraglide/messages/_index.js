@@ -140,14 +140,21 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Interactions_Local_OnlyInputs */
 /** @typedef {{}} Support_Preview_SuccessInputs */
 /** @typedef {{}} Support_Preview_Load_FailedInputs */
-/** @typedef {{ platform: NonNullable<unknown> }} Support_Preview_TabInputs */
-/** @typedef {{ platform: NonNullable<unknown> }} Support_Code_TabInputs */
 /** @typedef {{}} Support_Preview_Platform_ReactInputs */
 /** @typedef {{}} Button_Preview_PrimaryInputs */
 /** @typedef {{}} Button_Preview_OutlineInputs */
 /** @typedef {{}} Button_Preview_GhostInputs */
+/** @typedef {{}} Button_Preview_DestructiveInputs */
+/** @typedef {{}} Button_Preview_Native_PlatformInputs */
+/** @typedef {{}} Button_Preview_Native_NoteInputs */
+/** @typedef {{}} Button_Preview_Native_Package_OnlyInputs */
 /** @typedef {{}} Button_Preview_DisabledInputs */
 /** @typedef {{}} Button_Preview_Load_FailedInputs */
+/** @typedef {{}} Dialog_Preview_OpenInputs */
+/** @typedef {{}} Dialog_Preview_CloseInputs */
+/** @typedef {{}} Dialog_Preview_TitleInputs */
+/** @typedef {{}} Dialog_Preview_DescriptionInputs */
+/** @typedef {{}} Dialog_Preview_Load_FailedInputs */
 /** @typedef {{}} Support_Preview_Platform_HtmlInputs */
 /** @typedef {{}} Support_Preview_Local_OnlyInputs */
 /** @typedef {{}} Support_FeedbackInputs */
@@ -180,6 +187,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Registry_Docs_ExampleInputs */
 /** @typedef {{}} Registry_Docs_PreviewInputs */
 /** @typedef {{}} Registry_Docs_CodeInputs */
+/** @typedef {{}} Registry_Docs_InstallationInputs */
+/** @typedef {{}} Registry_Docs_PlatformInputs */
+/** @typedef {{}} Registry_Docs_UsageInputs */
+/** @typedef {{}} Registry_Docs_Install_PackageInputs */
+/** @typedef {{}} Registry_Docs_Install_CommandInputs */
+/** @typedef {{}} Registry_Docs_Install_Source_OnlyInputs */
+/** @typedef {{}} Registry_Docs_Install_ConfigureInputs */
+/** @typedef {{}} Registry_Docs_Install_WorkspaceInputs */
+/** @typedef {{}} Support_Preview_Html_Source_OnlyInputs */
 /** @typedef {{}} Registry_Docs_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Dev_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Registry_DependenciesInputs */
@@ -2514,34 +2530,6 @@ export const support_preview_load_failed = /** @type {((inputs?: Support_Preview
 /**
 * | output |
 * | --- |
-* | "Preview ({platform})" |
-*
-* @param {Support_Preview_TabInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const support_preview_tab = /** @type {((inputs: Support_Preview_TabInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_TabInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.support_preview_tab(inputs)
-	return __fr.support_preview_tab(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Code ({platform})" |
-*
-* @param {Support_Code_TabInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const support_code_tab = /** @type {((inputs: Support_Code_TabInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Code_TabInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.support_code_tab(inputs)
-	return __fr.support_code_tab(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "React" |
 *
 * @param {Support_Preview_Platform_ReactInputs} inputs
@@ -2598,6 +2586,62 @@ export const button_preview_ghost = /** @type {((inputs?: Button_Preview_GhostIn
 /**
 * | output |
 * | --- |
+* | "Destructive" |
+*
+* @param {Button_Preview_DestructiveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const button_preview_destructive = /** @type {((inputs?: Button_Preview_DestructiveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Button_Preview_DestructiveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.button_preview_destructive(inputs)
+	return __fr.button_preview_destructive(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Effect UI · Native" |
+*
+* @param {Button_Preview_Native_PlatformInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const button_preview_native_platform = /** @type {((inputs?: Button_Preview_Native_PlatformInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Button_Preview_Native_PlatformInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.button_preview_native_platform(inputs)
+	return __fr.button_preview_native_platform(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Preview not available." |
+*
+* @param {Button_Preview_Native_NoteInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const button_preview_native_note = /** @type {((inputs?: Button_Preview_Native_NoteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Button_Preview_Native_NoteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.button_preview_native_note(inputs)
+	return __fr.button_preview_native_note(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Install the Native Button from the Package tab. The shadcn command installs the web renderers only." |
+*
+* @param {Button_Preview_Native_Package_OnlyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const button_preview_native_package_only = /** @type {((inputs?: Button_Preview_Native_Package_OnlyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Button_Preview_Native_Package_OnlyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.button_preview_native_package_only(inputs)
+	return __fr.button_preview_native_package_only(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Disabled" |
 *
 * @param {Button_Preview_DisabledInputs} inputs
@@ -2622,6 +2666,76 @@ export const button_preview_load_failed = /** @type {((inputs?: Button_Preview_L
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.button_preview_load_failed(inputs)
 	return __fr.button_preview_load_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Open dialog" |
+*
+* @param {Dialog_Preview_OpenInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const dialog_preview_open = /** @type {((inputs?: Dialog_Preview_OpenInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Preview_OpenInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.dialog_preview_open(inputs)
+	return __fr.dialog_preview_open(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Close" |
+*
+* @param {Dialog_Preview_CloseInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const dialog_preview_close = /** @type {((inputs?: Dialog_Preview_CloseInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Preview_CloseInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.dialog_preview_close(inputs)
+	return __fr.dialog_preview_close(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "About this preview" |
+*
+* @param {Dialog_Preview_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const dialog_preview_title = /** @type {((inputs?: Dialog_Preview_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Preview_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.dialog_preview_title(inputs)
+	return __fr.dialog_preview_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Press Escape or use the Close button to dismiss." |
+*
+* @param {Dialog_Preview_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const dialog_preview_description = /** @type {((inputs?: Dialog_Preview_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Preview_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.dialog_preview_description(inputs)
+	return __fr.dialog_preview_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not load the dialog preview." |
+*
+* @param {Dialog_Preview_Load_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const dialog_preview_load_failed = /** @type {((inputs?: Dialog_Preview_Load_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Dialog_Preview_Load_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.dialog_preview_load_failed(inputs)
+	return __fr.dialog_preview_load_failed(inputs)
 });
 /**
 * | output |
@@ -3070,6 +3184,132 @@ export const registry_docs_code = /** @type {((inputs?: Registry_Docs_CodeInputs
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.registry_docs_code(inputs)
 	return __fr.registry_docs_code(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Installation" |
+*
+* @param {Registry_Docs_InstallationInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_installation = /** @type {((inputs?: Registry_Docs_InstallationInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_InstallationInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_installation(inputs)
+	return __fr.registry_docs_installation(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Platform" |
+*
+* @param {Registry_Docs_PlatformInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_platform = /** @type {((inputs?: Registry_Docs_PlatformInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_PlatformInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_platform(inputs)
+	return __fr.registry_docs_platform(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Usage" |
+*
+* @param {Registry_Docs_UsageInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_usage = /** @type {((inputs?: Registry_Docs_UsageInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_UsageInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_usage(inputs)
+	return __fr.registry_docs_usage(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Package" |
+*
+* @param {Registry_Docs_Install_PackageInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_install_package = /** @type {((inputs?: Registry_Docs_Install_PackageInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Install_PackageInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_install_package(inputs)
+	return __fr.registry_docs_install_package(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Command" |
+*
+* @param {Registry_Docs_Install_CommandInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_install_command = /** @type {((inputs?: Registry_Docs_Install_CommandInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Install_CommandInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_install_command(inputs)
+	return __fr.registry_docs_install_command(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This component is available as source only. Use the Command tab to install it." |
+*
+* @param {Registry_Docs_Install_Source_OnlyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_install_source_only = /** @type {((inputs?: Registry_Docs_Install_Source_OnlyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Install_Source_OnlyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_install_source_only(inputs)
+	return __fr.registry_docs_install_source_only(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Configure the KrakStack registry before running this command." |
+*
+* @param {Registry_Docs_Install_ConfigureInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_install_configure = /** @type {((inputs?: Registry_Docs_Install_ConfigureInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Install_ConfigureInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_install_configure(inputs)
+	return __fr.registry_docs_install_configure(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "This item requires a workspace that provides its private adapter dependency." |
+*
+* @param {Registry_Docs_Install_WorkspaceInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_install_workspace = /** @type {((inputs?: Registry_Docs_Install_WorkspaceInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Install_WorkspaceInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_install_workspace(inputs)
+	return __fr.registry_docs_install_workspace(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "The Effect UI HTML example uses repository source that is not included in the Support Dialog install." |
+*
+* @param {Support_Preview_Html_Source_OnlyInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_preview_html_source_only = /** @type {((inputs?: Support_Preview_Html_Source_OnlyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_Html_Source_OnlyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_preview_html_source_only(inputs)
+	return __fr.support_preview_html_source_only(inputs)
 });
 /**
 * | output |

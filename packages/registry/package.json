@@ -17,6 +17,26 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./button/react": {
+      "types": "./dist/components/button/react.d.ts",
+      "import": "./dist/components/button/react.js"
+    },
+    "./button/html": {
+      "types": "./dist/components/button/html.d.ts",
+      "import": "./dist/components/button/html.js"
+    },
+    "./button/native": {
+      "types": "./dist/components/button/native.d.ts",
+      "import": "./dist/components/button/native.js"
+    },
+    "./dialog/react": {
+      "types": "./dist/components/dialog/react.d.ts",
+      "import": "./dist/components/dialog/react.js"
+    },
+    "./dialog/html": {
+      "types": "./dist/components/dialog/html.d.ts",
+      "import": "./dist/components/dialog/html.js"
+    },
     "./theme": {
       "types": "./dist/lib/theme.d.ts",
       "import": "./dist/lib/theme.js"
@@ -441,7 +461,7 @@
   },
   "dependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
-    "@krak-stack/effect-ui-adapter": "workspace:*",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main",
     "@oxlint/plugins": "1.78.0",
     "@theme-ui/css": "^0.17.4",
     "bowser": "^2.14.1",
@@ -457,6 +477,7 @@
     "@effect/atom-react": "^4.1.0",
     "@effect/platform-browser": "^4.1.0",
     "@effect/sql-pg": "^4.1.0",
+    "@effect/ui-native": "^0.0.0",
     "@iconify/react": "^6.0.2",
     "@inlang/paraglide-js": "^2.19.0",
     "@lucas-barake/effect-form": "1.1.1",
@@ -470,13 +491,16 @@
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",
     "drizzle-orm": "^1.0.0-rc.4-5d5b77c",
-    "effect": "^4.1.5",
+    "effect": "^4.1.6",
     "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.18.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "peerDependenciesMeta": {
+    "@effect/ui-native": {
+      "optional": true
+    },
     "libphonenumber-js": {
       "optional": true
     },

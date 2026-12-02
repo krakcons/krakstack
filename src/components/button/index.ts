@@ -1,36 +1,56 @@
 import type { Html } from "@effect/ui/html";
-import { theme, type WebStyle } from "../../lib/theme";
+import { theme, themeColor, type Color, type WebStyle } from "@/lib/theme";
 
-export const defaultButtonStyles = {
+const baseStyles = {
   display: "inline-flex",
   flexShrink: "0",
   alignItems: "center",
   justifyContent: "center",
   gap: theme.space.sm,
   borderRadius: theme.radii.control,
-  border: "1px solid var(--krak-button-border, transparent)",
+  border: "1px solid transparent",
   fontSize: theme.fontSizes.small,
   lineHeight: "1.25rem",
   fontWeight: "500",
   fontFamily: "inherit",
-  backgroundColor:
-    "var(--krak-button-active-bg, var(--krak-button-bg, transparent))",
-  color: "var(--krak-button-color, inherit)",
+  color: themeColor("foreground"),
+  outlineColor: themeColor("ring"),
   cursor: "pointer",
   boxSizing: "border-box",
-  "--krak-button-accent": theme.colors.accent,
-  "--krak-button-focus": theme.colors.focus,
 } as const satisfies Html.Style;
 
-const variants = {
+type ButtonVariant = "primary" | "outline" | "ghost" | "destructive";
+
+export const buttonVariantTokens: Record<
+  ButtonVariant,
+  {
+    color: Color;
+    background?: Color;
+    backgroundOpacity?: number;
+    interactionBackground: Color;
+    border?: Color;
+    focus?: Color;
+  }
+> = {
   primary: {
-    "--krak-button-bg": theme.colors.primary,
-    "--krak-button-color": theme.colors.onPrimary,
-    "--krak-button-hover": `color-mix(in srgb, ${theme.colors.primary} 90%, transparent)`,
+    color: "primary-foreground",
+    background: "primary",
+    interactionBackground: "primary-hover",
   },
-  outline: { "--krak-button-border": theme.colors.input },
-  ghost: {},
-} satisfies Record<string, Html.Style>;
+  outline: {
+    color: "foreground",
+    border: "input",
+    interactionBackground: "muted-hover",
+  },
+  ghost: { color: "foreground", interactionBackground: "muted-hover" },
+  destructive: {
+    color: "destructive",
+    background: "destructive",
+    backgroundOpacity: 10,
+    interactionBackground: "destructive-hover",
+    focus: "destructive",
+  },
+};
 
 const sizes = {
   default: { height: "2.25rem", padding: `0 ${theme.space.md}` },
@@ -39,18 +59,24 @@ const sizes = {
 } as const satisfies Record<string, Html.Style>;
 
 export type ButtonProps = {
-  variant?: keyof typeof variants | undefined;
+  variant?: ButtonVariant | undefined;
   size?: keyof typeof sizes | undefined;
   style?: WebStyle | undefined;
 };
 
-export const buttonStyle = ({
+export const webButtonStyles = ({
   variant = "primary",
   size = "default",
   style,
-}: ButtonProps = {}): WebStyle => ({
-  ...defaultButtonStyles,
-  ...variants[variant],
-  ...sizes[size],
-  ...style,
-});
+}: ButtonProps = {}): WebStyle => {
+  const { color, border, focus } = buttonVariantTokens[variant];
+
+  return {
+    ...baseStyles,
+    color: themeColor(color),
+    ...(border && { borderColor: themeColor(border) }),
+    ...(focus && { outlineColor: themeColor(focus) }),
+    ...sizes[size],
+    ...style,
+  };
+};

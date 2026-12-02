@@ -1,9 +1,9 @@
 import { Mount } from "@effect/ui";
 import { Html } from "@effect/ui/html";
-import { Dialog } from "../dialog/index.html";
+import { Dialog } from "../dialog/html";
 import { dialogCloseIcon } from "../dialog/index";
-import { buttonStyle } from "../button/index";
-import { Button } from "../button/index.html";
+import { webButtonStyles } from "../button/index";
+import { Button } from "../button/html";
 import { Redacted, Result, Schema, Stream } from "effect";
 import {
   initialSupportModel,
@@ -139,14 +139,12 @@ const supportForm = SupportHtml.fragment((h, model: SupportModel) => {
                   .key(String(index))
                   .style(styles.attachment)
                   .children(
-                    h.span
-                      .style(styles.attachmentMedia)
-                      .children(
-                        icon(h, imageIcon, {
-                          width: "0.875rem",
-                          height: "0.875rem",
-                        }),
-                      ),
+                    h.span.style(styles.attachmentMedia).children(
+                      icon(h, imageIcon, {
+                        width: "0.875rem",
+                        height: "0.875rem",
+                      }),
+                    ),
                     h.span
                       .style(styles.filename)
                       .attr("title", file.name)
@@ -190,9 +188,9 @@ const supportForm = SupportHtml.fragment((h, model: SupportModel) => {
           .children(messages[status]),
       h.div.style(styles.actions).children(
         h.label
-          .attr("data-krak-button", "")
+          .attr("data-krak-button", "outline")
           .style(
-            buttonStyle({
+            webButtonStyles({
               variant: "outline",
               size: "sm",
               style: styles.attach,
@@ -267,7 +265,7 @@ export const SupportPageHtml = SupportHtml.make({
   },
 });
 
-export const SupportDialogHtml = SupportHtml.make({
+export const SupportDialog = SupportHtml.make({
   ...supportBehavior,
   view: (h, model) => {
     const { messages } = h.props;
@@ -285,7 +283,6 @@ export const SupportDialogHtml = SupportHtml.make({
       description: success ? messages.successDescription : messages.description,
       headerRole: success ? "status" : undefined,
       closeLabel: messages.close,
-      closeStyle: success ? "text" : "icon",
       onOpen: () => SupportMessage.RequestedOpen(),
       onClose: () => SupportMessage.RequestedClose(),
       children: success ? undefined : supportForm(h, model),

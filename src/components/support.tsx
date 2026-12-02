@@ -1,4 +1,4 @@
-export * from "./support/index.react";
+export * from "./support/react";
 export * from "./support/multipart";
 export {
   SupportReplyEmail,

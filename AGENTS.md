@@ -51,7 +51,7 @@ The application is divided into two areas: frontend and backend.
 - `public/` contains static assets.
 - `scripts/` contains build and utility scripts.
 - `tmp/` contains local temporary files that should not be committed.
-- `src/components/` contains React components.
+- `src/components/` contains UI components.
 - `src/components/ui/` contains shadcn-managed primitives. Do not edit directly.
 - `src/db/` contains the Effect SQL migration runner.
 - `src/db/migrations/` contains versioned SQL migrations.
@@ -63,6 +63,19 @@ The application is divided into two areas: frontend and backend.
 - `src/routes/docs/` contains documentation pages.
 - `src/services/` contains Effect service definitions, API handlers, schemas, and client state.
 - `src/api.ts` defines the root Effect API.
+
+### Multi-platform Components
+
+Keep shared code and platform views in one component directory. Add only the platform files the component supports.
+
+```text
+src/components/<name>/
+├── index.ts   # Shared model, behavior, and styles
+├── html.ts    # Effect UI HTML view
+└── native.ts  # Native view
+```
+
+Keep renderer-specific rendering and event wiring in the platform files. Export the same component name from each platform module and let the import path select the renderer. If a caller needs both, alias them at the import site.
 
 ## Code Practices
 

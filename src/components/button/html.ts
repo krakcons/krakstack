@@ -1,5 +1,5 @@
 import { Button as KitButton } from "@effect/ui-kit";
-import { buttonStyle, type ButtonProps } from "./index";
+import { webButtonStyles, type ButtonProps } from "./index";
 import "./states.css";
 
 export const Button = <Msg, R = never>(
@@ -7,5 +7,5 @@ export const Button = <Msg, R = never>(
   options?: Parameters<typeof KitButton<Msg, R>>[1] & ButtonProps,
 ) =>
   KitButton<Msg, R>(h, options)
-    .attr("data-krak-button", "")
-    .style(buttonStyle(options));
+    .attr("data-krak-button", options?.variant ?? "primary")
+    .style(webButtonStyles(options));

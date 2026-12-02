@@ -1,7 +1,18 @@
 import { RegistryDocsLayout } from "@/components/registry-docs-layout";
 import { AgentsPreview } from "@/components/registry-previews/agents-preview";
+import { ButtonPreview } from "@/components/registry-previews/button-preview";
+import { DialogPreview } from "@/components/registry-previews/dialog-preview";
+import { SupportDialogPreview } from "@/components/registry-previews/support-dialog-preview";
 import { RegistryExample } from "@/components/registry-example";
+import { RegistryInstallation } from "@/components/registry-installation";
+import { RegistryTabPreferencesProvider } from "@/hooks/use-registry-tab-preference";
+import { registryDocsSections } from "@/lib/registry-docs-sections";
+import { hasInstallationTabs } from "@/lib/registry-installation";
 import { getRegistryPreviewSource } from "@/lib/registry-preview";
+import {
+  defaultRegistryTabPreferences,
+  getRegistryTabPreferences,
+} from "@/lib/registry-tab-preferences";
 import { m } from "@/paraglide/messages";
 import { QueryStandard } from "@/lib/query";
 import type { RegistryItem } from "@/lib/registry";
@@ -12,6 +23,7 @@ import {
   DocsHeader,
   DocsNotFound,
   DocsPage,
+  type DocsHeading,
 } from "@krak-stack/registry/docs";
 import {
   getAgentsPreviewMarkdown,
@@ -46,22 +58,6 @@ const mapMenuPreview = lazy(() =>
 const registryPreviews: Readonly<
   Record<string, LazyExoticComponent<ComponentType> | undefined>
 > = Object.fromEntries([
-  [
-    "button",
-    lazy(() =>
-      import("@/components/registry-previews/button-preview").then(
-        ({ ButtonPreview }) => ({ default: ButtonPreview }),
-      ),
-    ),
-  ],
-  [
-    "support-dialog",
-    lazy(() =>
-      import("@/components/registry-previews/support-dialog-preview").then(
-        ({ SupportDialogPreview }) => ({ default: SupportDialogPreview }),
-      ),
-    ),
-  ],
   [
     "time-picker",
     lazy(() =>
@@ -411,10 +407,7 @@ export const Route = createFileRoute("/docs/{-$slug}")({
     const agentsPreviewMarkdown =
       item?.name === "agents" ? await getAgentsPreviewMarkdown() : undefined;
     const previewSource =
-      item &&
-      item.name !== "support-dialog" &&
-      item.name !== "button" &&
-      registryPreviews[item.name]
+      item && registryPreviews[item.name]
         ? getRegistryPreviewSource({ data: item.name })
         : Promise.resolve(null);
     return {
@@ -423,8 +416,16 @@ export const Route = createFileRoute("/docs/{-$slug}")({
       pages,
       resolution: { ...resolution, page },
       previewSource,
+      tabPreferences:
+        item && hasInstallationTabs(item.name)
+          ? getRegistryTabPreferences()
+          : undefined,
     };
   },
+  headers: ({ loaderData }) =>
+    loaderData?.tabPreferences
+      ? { "Cache-Control": "private, no-store" }
+      : undefined,
   head: ({ loaderData }) => {
     const docs = makeRegistryDocs(loaderData?.pages ?? []);
     const options: Parameters<typeof docs.getHead>[0] = {
@@ -440,51 +441,107 @@ export const Route = createFileRoute("/docs/{-$slug}")({
 });
 
 function RegistryDocs() {
-  const { agentsPreviewMarkdown, item, pages, resolution, previewSource } =
-    Route.useLoaderData();
+  const {
+    agentsPreviewMarkdown,
+    item,
+    pages,
+    resolution,
+    previewSource,
+    tabPreferences,
+  } = Route.useLoaderData();
   const docs = makeRegistryDocs(pages);
+  const install = item && hasInstallationTabs(item.name);
+  const dependencyGroups = item ? getDependencyGroups(item) : [];
+  const PlatformPreview =
+    item?.name === "button"
+      ? ButtonPreview
+      : item?.name === "dialog"
+        ? DialogPreview
+        : item?.name === "support-dialog"
+          ? SupportDialogPreview
+          : undefined;
+  const hasPreview =
+    item &&
+    (registryPreviews[item.name] ||
+      (item.name === "agents" && agentsPreviewMarkdown));
+  const toHeading = ({
+    id,
+    title,
+  }: (typeof registryDocsSections)[keyof typeof registryDocsSections]): DocsHeading => ({
+    id,
+    title: title(),
+    depth: 2,
+  });
+  const sectionHeadings = [
+    ...(PlatformPreview || hasPreview ? [registryDocsSections.preview] : []),
+    ...(PlatformPreview ? [registryDocsSections.usage] : []),
+    ...(install ? [registryDocsSections.installation] : []),
+  ].map(toHeading);
+  const pageResolution =
+    sectionHeadings.length || dependencyGroups.length
+      ? {
+          ...resolution,
+          page: {
+            ...resolution.page,
+            headings: [
+              ...sectionHeadings,
+              ...resolution.page.headings,
+              ...(dependencyGroups.length
+                ? [toHeading(registryDocsSections.dependencies)]
+                : []),
+            ],
+          },
+        }
+      : resolution;
 
   return (
-    <RegistryDocsLayout docs={docs}>
-      <DocsPage docs={docs} resolution={resolution}>
-        <DocsHeader docs={docs} resolution={resolution} />
-        {item ? (
-          <Suspense
-            fallback={
-              <RegistryPreview
-                agentsMarkdown={agentsPreviewMarkdown}
-                slug={item.name}
-              />
-            }
-          >
-            <Await promise={previewSource} key={item.name}>
-              {(source) => (
-                <RegistryPreview
-                  agentsMarkdown={agentsPreviewMarkdown}
-                  slug={item.name}
-                  source={source}
-                />
-              )}
-            </Await>
-          </Suspense>
-        ) : null}
-        <DocsContent docs={docs} resolution={resolution} />
-        {item ? (
-          <div className="mt-12">
-            <Dependencies item={item} />
-          </div>
-        ) : null}
-        <DocsFooter docs={docs} resolution={resolution} />
-        {item?.name === "service-events" ? (
-          <TrackingNotice locale={getLocale()} />
-        ) : null}
-      </DocsPage>
-    </RegistryDocsLayout>
+    <RegistryTabPreferencesProvider
+      key={tabPreferences ? "preferences" : "default"}
+      initial={tabPreferences ?? defaultRegistryTabPreferences}
+    >
+      <RegistryDocsLayout docs={docs}>
+        <DocsPage docs={docs} resolution={pageResolution}>
+          <DocsHeader docs={docs} resolution={resolution} />
+          <DocsContent docs={docs} resolution={pageResolution}>
+            {PlatformPreview ? (
+              <PlatformPreview />
+            ) : hasPreview ? (
+              <Suspense
+                fallback={
+                  <RegistryPreview
+                    agentsMarkdown={agentsPreviewMarkdown}
+                    slug={item.name}
+                  />
+                }
+              >
+                <Await promise={previewSource} key={item.name}>
+                  {(source) => (
+                    <RegistryPreview
+                      agentsMarkdown={agentsPreviewMarkdown}
+                      slug={item.name}
+                      source={source}
+                    />
+                  )}
+                </Await>
+              </Suspense>
+            ) : null}
+            {install && <RegistryInstallation item={item} />}
+          </DocsContent>
+          {dependencyGroups.length > 0 && (
+            <Dependencies groups={dependencyGroups} />
+          )}
+          <DocsFooter docs={docs} resolution={resolution} />
+          {item?.name === "service-events" ? (
+            <TrackingNotice locale={getLocale()} />
+          ) : null}
+        </DocsPage>
+      </RegistryDocsLayout>
+    </RegistryTabPreferencesProvider>
   );
 }
 
-function Dependencies({ item }: { item: RegistryItem }) {
-  const sections = [
+const getDependencyGroups = (item: RegistryItem) =>
+  [
     {
       title: m.registry_docs_dependencies(),
       items: item.dependencies,
@@ -502,27 +559,29 @@ function Dependencies({ item }: { item: RegistryItem }) {
     },
   ].filter((section) => section.items?.length);
 
-  if (sections.length === 0) return null;
+function Dependencies({
+  groups,
+}: {
+  groups: ReturnType<typeof getDependencyGroups>;
+}) {
+  const { id, title } = registryDocsSections.dependencies;
   const columnsClass =
-    sections.length === 1
+    groups.length === 1
       ? "md:grid-cols-1"
-      : sections.length === 2
+      : groups.length === 2
         ? "md:grid-cols-2"
         : "md:grid-cols-3";
 
   return (
-    <section
-      className="border-t pt-8"
-      aria-label={m.registry_docs_dependencies()}
-    >
-      <h2 className="text-xl font-semibold tracking-tight">
-        {m.registry_docs_dependencies()}
+    <section className="mt-12 border-t pt-8" aria-labelledby={id}>
+      <h2 id={id} className="text-xl font-semibold tracking-tight">
+        {title()}
       </h2>
       <p className="text-muted-foreground mt-2 text-sm">
         {m.registry_docs_dependencies_description()}
       </p>
       <div className={`mt-5 grid gap-6 ${columnsClass}`}>
-        {sections.map((section) => (
+        {groups.map((section) => (
           <section className="grid content-start gap-2" key={section.title}>
             <h3 className="text-sm font-medium">{section.title}</h3>
             <ul className="flex flex-wrap gap-1.5">
@@ -584,13 +643,6 @@ function RegistryPreview({
   source?: string | null;
 }) {
   const Preview = registryPreviews[slug];
-  if ((slug === "support-dialog" || slug === "button") && Preview) {
-    return (
-      <Suspense fallback={null}>
-        <Preview />
-      </Suspense>
-    );
-  }
   if (!Preview && !(slug === "agents" && agentsMarkdown)) return null;
 
   return (

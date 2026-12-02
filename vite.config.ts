@@ -6,6 +6,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { hasInstallationTabs } from "./src/lib/registry-installation";
 
 const config = defineConfig({
   resolve: {
@@ -54,7 +55,10 @@ const config = defineConfig({
         crawlLinks: true,
         concurrency: 4,
         failOnError: true,
-        filter: ({ path }) => /^\/(?:en|fr)\/docs(?:\/|$)/.test(path),
+        filter: ({ path }) =>
+          /^\/(?:en|fr)\/docs(?:\/|$)/.test(path) &&
+          // These pages render the selected tabs from request cookies.
+          !hasInstallationTabs(path.split("/")[3] ?? ""),
       },
     }),
     viteReact(),

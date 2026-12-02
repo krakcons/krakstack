@@ -1,7 +1,7 @@
 "use client";
 
 import { useModel } from "@krak-stack/effect-ui-adapter/react";
-import { theme } from "../../lib/theme";
+import { theme, themeColor } from "@/lib/theme";
 import { Redacted, Schema } from "effect";
 import { CheckIcon, ImageIcon, Paperclip, XIcon } from "lucide-react";
 import {
@@ -12,8 +12,8 @@ import {
   useState,
 } from "react";
 
-import { Button } from "../button/index.react";
-import { Dialog } from "../dialog/index.react";
+import { Button } from "../button/react";
+import { Dialog } from "../dialog/react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { type BoundSupportDialogModel, SupportMessage } from "./index";
 import {
@@ -153,8 +153,8 @@ const FieldLabel = ({
 const SupportCheck = () => (
   <span
     style={{
-      backgroundColor: `color-mix(in srgb, ${theme.colors.primary} 10%, transparent)`,
-      color: theme.colors.primary,
+      backgroundColor: `color-mix(in srgb, ${themeColor("primary")} 10%, transparent)`,
+      color: themeColor("primary"),
       marginBottom: "0.25rem",
       display: "grid",
       width: "3rem",
@@ -182,7 +182,7 @@ const SupportConfirmation = ({
       alignItems: "center",
       gap: "0.75rem",
       padding: "2rem 1.5rem",
-      border: `1px solid ${theme.colors.border}`,
+      border: `1px solid ${themeColor("border")}`,
       borderRadius: theme.radii.control,
       textAlign: "center",
     }}
@@ -544,7 +544,6 @@ export const SupportDialogView = ({
       description={sent ? copy.successDescription : copy.description}
       headerRole={sent ? "status" : undefined}
       closeLabel={copy.close}
-      closeStyle={sent ? "text" : "icon"}
     >
       {!sent && children}
     </Dialog>

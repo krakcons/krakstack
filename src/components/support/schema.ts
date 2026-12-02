@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import type { Html } from "@effect/ui/html";
-import { theme } from "../../lib/theme";
+import { theme, themeColor } from "@/lib/theme";
 import { defaultDialogStyles } from "../dialog/index";
 
 export const supportMessageLimit = 5000;
@@ -81,7 +81,7 @@ const field = {
   width: "100%",
   boxSizing: "border-box",
   borderRadius: theme.radii.control,
-  border: `1px solid ${theme.colors.input}`,
+  border: `1px solid ${themeColor("input")}`,
   backgroundColor: "transparent",
   padding: `${theme.space.sm} ${theme.space.md}`,
   fontFamily: "inherit",
@@ -107,7 +107,7 @@ export const defaultSupportStyles = {
     letterSpacing: "-0.025em",
     margin: "0",
   },
-  pageDescription: { color: theme.colors.muted, margin: "0" },
+  pageDescription: { color: themeColor("muted-foreground"), margin: "0" },
   form: { display: "grid", gap: theme.space.lg, minWidth: "0" },
   fieldset: {
     display: "grid",
@@ -123,7 +123,7 @@ export const defaultSupportStyles = {
     fontSize: "0.875rem",
     fontWeight: "500",
   },
-  optional: { fontWeight: "400", color: theme.colors.muted },
+  optional: { fontWeight: "400", color: themeColor("muted-foreground") },
   actions: {
     display: "flex",
     flexWrap: "wrap",
@@ -146,9 +146,9 @@ export const defaultSupportStyles = {
     alignItems: "center",
     gap: "0.375rem",
     borderRadius: theme.radii.control,
-    border: `1px solid ${theme.colors.border}`,
-    backgroundColor: `var(--card, ${theme.colors.surface})`,
-    color: `var(--card-foreground, ${theme.colors.onSurface})`,
+    border: `1px solid ${themeColor("border")}`,
+    backgroundColor: themeColor("card"),
+    color: themeColor("card-foreground"),
     padding: "0.25rem 0.25rem 0.25rem 0.375rem",
     fontSize: "0.75rem",
     lineHeight: "1",
@@ -160,8 +160,8 @@ export const defaultSupportStyles = {
     width: "1.75rem",
     height: "1.75rem",
     borderRadius: `calc(${theme.radii.control} - 2px)`,
-    backgroundColor: `var(--muted, ${theme.colors.accent})`,
-    color: theme.colors.text,
+    backgroundColor: themeColor("muted"),
+    color: themeColor("foreground"),
   },
   attachmentRemove: {
     width: "1.5rem",
@@ -189,7 +189,7 @@ export const defaultSupportStyles = {
   },
   alert: {
     fontSize: "0.875rem",
-    color: theme.colors.danger,
+    color: themeColor("destructive"),
     margin: "0",
   },
   details: {
@@ -205,7 +205,7 @@ export const defaultSupportStyles = {
     textUnderlineOffset: "0.25rem",
   },
   check: {
-    color: theme.colors.primary,
+    color: themeColor("primary"),
     width: "1rem",
     height: "1rem",
   },

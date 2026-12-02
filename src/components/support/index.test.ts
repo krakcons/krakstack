@@ -6,8 +6,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Effect, Hash, Redacted } from "effect";
 import { createElement } from "react";
 import { afterEach, vi } from "vitest";
-import { SupportDialogHtml, SupportPageHtml } from "./index.html";
-import { SupportDialogReact } from "./index.react";
+import { SupportDialog, SupportPageHtml } from "./html";
+import { SupportDialogReact } from "./react";
 import { SendSupport, SupportDialogModel, SupportMessage } from "./index";
 import { SupportProps } from "./schema";
 
@@ -79,7 +79,7 @@ it.effect(
   "retains attachments after failure and refuses dismissal during submission",
   () =>
     Effect.gen(function* () {
-      const story = yield* Story.make(SupportDialogHtml, config);
+      const story = yield* Story.make(SupportDialog, config);
       const file = new TestFile(["image"], "screen.png", { type: "image/png" });
       const submit = SupportMessage.SubmittedForm({
         fields: Redacted.make({

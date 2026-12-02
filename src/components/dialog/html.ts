@@ -1,12 +1,12 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 import { Dialog as KitDialog } from "@effect/ui-kit";
-import { buttonStyle } from "../button/index";
+import { webButtonStyles } from "../button/index";
 import "../button/states.css";
 import {
   defaultDialogStyles,
   dialogCloseIcon,
-  dialogCloseStyles,
+  dialogCloseStyle,
   type DialogProps,
 } from "./index";
 import "./motion.css";
@@ -16,7 +16,6 @@ export const Dialog = <Msg, R = never>(
   {
     open,
     closeLabel,
-    closeStyle = "icon",
     dismissDisabled,
     style,
     triggerLabel,
@@ -37,7 +36,6 @@ export const Dialog = <Msg, R = never>(
   },
 ) => {
   const styles = defaultDialogStyles;
-  const icon = closeStyle === "icon";
   return KitDialog(h, {
     props: { open },
     onEmit: {
@@ -49,36 +47,34 @@ export const Dialog = <Msg, R = never>(
       const close = dialog
         .close(
           h.button
-            .attr("data-krak-button", "")
+            .attr("data-krak-button", "ghost")
             .style(
-              buttonStyle({
-                variant: icon ? "ghost" : "outline",
-                size: icon ? "icon-sm" : "default",
-                style: dialogCloseStyles[closeStyle],
+              webButtonStyles({
+                variant: "ghost",
+                size: "icon-sm",
+                style: dialogCloseStyle,
               }),
             )
-            .attr("aria-label", icon ? closeLabel : undefined)
+            .attr("aria-label", closeLabel)
             .disabled(dismissDisabled === true),
         )
         .children(
-          icon
-            ? h.svg
-                .attr("aria-hidden", "true")
-                .attr("viewBox", "0 0 24 24")
-                .attr("fill", "none")
-                .attr("stroke", "currentColor")
-                .attr("stroke-width", "2")
-                .attr("stroke-linecap", "round")
-                .attr("stroke-linejoin", "round")
-                .children(h.path.attr("d", dialogCloseIcon))
-            : closeLabel,
+          h.svg
+            .attr("aria-hidden", "true")
+            .attr("viewBox", "0 0 24 24")
+            .attr("fill", "none")
+            .attr("stroke", "currentColor")
+            .attr("stroke-width", "2")
+            .attr("stroke-linecap", "round")
+            .attr("stroke-linejoin", "round")
+            .children(h.path.attr("d", dialogCloseIcon)),
         );
       return h.div(
         dialog
           .trigger(
             h.button
-              .attr("data-krak-button", "")
-              .style(buttonStyle({ variant: "outline" })),
+              .attr("data-krak-button", "outline")
+              .style(webButtonStyles({ variant: "outline" })),
           )
           .children(triggerLabel),
         dialog.portal(h.div)?.children(
@@ -94,11 +90,7 @@ export const Dialog = <Msg, R = never>(
               )
               .children(
                 h.div
-                  .style(
-                    icon
-                      ? { ...styles.header, paddingInlineEnd: "2rem" }
-                      : styles.header,
-                  )
+                  .style(styles.header)
                   .attr("role", headerRole)
                   .children(
                     dialog.title(h.h2.style(styles.title)).children(title),
@@ -107,9 +99,8 @@ export const Dialog = <Msg, R = never>(
                         .description(h.p.style(styles.description))
                         .children(description),
                   ),
-                icon && close,
+                close,
                 children,
-                !icon && close,
               ),
           ),
         ),

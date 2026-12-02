@@ -1,10 +1,7 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../button/index.react";
-import reactSource from "../button/index.react.tsx?raw";
-import htmlSource from "../button/index.html.ts?raw";
-import { CodeBlock } from "@/components/ui/code-block";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "../button/react";
+import { PlatformExample } from "@/components/registry-example";
 import { m } from "@/paraglide/messages";
 
 const loadHtml = createClientOnlyFn(() => import("./button-preview.client"));
@@ -21,6 +18,9 @@ const ReactPreview = () => {
         </Button>
         <Button variant="ghost" onClick={press}>
           {m.button_preview_ghost()}
+        </Button>
+        <Button variant="destructive" onClick={press}>
+          {m.button_preview_destructive()}
         </Button>
         <Button disabled>{m.button_preview_disabled()}</Button>
       </div>
@@ -46,6 +46,7 @@ const HtmlPreview = () => {
           primary: m.button_preview_primary(),
           outline: m.button_preview_outline(),
           ghost: m.button_preview_ghost(),
+          destructive: m.button_preview_destructive(),
           disabled: m.button_preview_disabled(),
         });
         setStatus("ready");
@@ -69,61 +70,78 @@ const HtmlPreview = () => {
   );
 };
 
-export const ButtonPreview = () => {
-  const platforms = [
-    {
-      id: "react",
-      label: m.support_preview_platform_react(),
-      source: reactSource,
-      language: "tsx",
-      Preview: ReactPreview,
-    },
-    {
-      id: "html",
-      label: m.support_preview_platform_html(),
-      source: htmlSource,
-      language: "ts",
-      Preview: HtmlPreview,
-    },
-  ];
-  return (
-    <Tabs
-      id="preview"
-      defaultValue="preview-react"
-      className="registry-example min-w-0"
-    >
-      <div className="overflow-x-auto">
-        <TabsList
-          variant="line"
-          className="mb-1"
-          aria-label={m.registry_docs_example()}
-        >
-          {platforms.flatMap(({ id, label }) => [
-            <TabsTrigger key={`preview-${id}`} value={`preview-${id}`}>
-              {m.support_preview_tab({ platform: label })}
-            </TabsTrigger>,
-            <TabsTrigger key={`code-${id}`} value={`code-${id}`}>
-              {m.support_code_tab({ platform: label })}
-            </TabsTrigger>,
-          ])}
-        </TabsList>
-      </div>
-      {platforms.flatMap(({ id, source, language, Preview }) => [
-        <TabsContent
-          key={`preview-${id}`}
-          value={`preview-${id}`}
-          className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
-        >
-          <Preview />
-        </TabsContent>,
-        <TabsContent
-          key={`code-${id}`}
-          value={`code-${id}`}
-          className="max-h-[36rem] overflow-auto rounded-lg"
-        >
-          <CodeBlock code={source} language={language} />
-        </TabsContent>,
-      ])}
-    </Tabs>
-  );
-};
+export const ButtonPreview = () => (
+  <PlatformExample
+    platforms={[
+      {
+        id: "react",
+        label: m.support_preview_platform_react(),
+        usage: `import { Button } from "@/components/button/react";
+
+export const SaveButton = ({ onSave }: { onSave: () => void }) => (
+  <Button variant="outline" onClick={onSave}>Save</Button>
+);`,
+        language: "tsx",
+        preview: <ReactPreview />,
+      },
+      {
+        id: "html",
+        label: m.support_preview_platform_html(),
+        usage: `import type { Html } from "@effect/ui/html";
+import { Button } from "@/components/button/html";
+
+type Message = { readonly _tag: "ClickedSave" };
+
+export const SaveButton = (h: Html.H<Message>) =>
+  Button(h, {
+    variant: "outline",
+    onPress: { _tag: "ClickedSave" },
+  }).children("Save");`,
+        language: "ts",
+        preview: <HtmlPreview />,
+      },
+      {
+        id: "native",
+        label: m.button_preview_native_platform(),
+        language: "ts",
+        usage: `import { UiSchema } from "@effect/ui";
+import { Native } from "@effect/ui-native";
+import * as Appearance from "@effect/ui-native/kit/Appearance";
+import { Button } from "@krak-stack/registry/button/native";
+import { Schema } from "effect";
+
+const ColorScheme = Schema.Literals(["light", "dark"]);
+const Message = UiSchema.TaggedEnum({
+  AppearanceChanged: { appearance: ColorScheme },
+  Pressed: {},
+});
+
+export const Example = Native.component({
+  name: "ThemedButtonExample",
+  model: Schema.Struct({ appearance: ColorScheme, count: Schema.Number }),
+  message: Message,
+}).make({
+  init: () => ({ appearance: "light", count: 0 }),
+  subscriptions: () => [
+    Appearance.onChange((appearance) => Message.AppearanceChanged({ appearance })),
+  ],
+  update: {
+    AppearanceChanged: ($, { appearance }) => $.evolve({ appearance }),
+    Pressed: ($) => $.evolve({ count: $.model.count + 1 }),
+  },
+  view: (h, { appearance, count }) =>
+    Button(h, {
+      label: \`Pressed \${count} times\`,
+      appearance,
+      onPress: Message.Pressed(),
+    }),
+});`,
+        preview: (
+          <p className="text-muted-foreground text-center text-sm">
+            {m.button_preview_native_note()}
+          </p>
+        ),
+      },
+    ]}
+  />
+);

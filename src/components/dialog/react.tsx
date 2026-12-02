@@ -1,10 +1,10 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type ReactElement, type ReactNode } from "react";
-import { Button } from "../button/index.react";
+import { Button } from "../button/react";
 import {
   defaultDialogStyles,
   dialogCloseIcon,
-  dialogCloseStyles,
+  dialogCloseStyle,
   type DialogProps,
 } from "./index";
 import "./motion.css";
@@ -12,7 +12,6 @@ import "./motion.css";
 export const Dialog = ({
   open,
   closeLabel,
-  closeStyle = "icon",
   dismissDisabled,
   style,
   trigger,
@@ -32,35 +31,29 @@ export const Dialog = ({
   children?: ReactNode;
 }) => {
   const styles = defaultDialogStyles;
-  const icon = closeStyle === "icon";
   const close = (
     <BaseDialog.Close
       render={
         <Button
-          variant={icon ? "ghost" : "outline"}
-          size={icon ? "icon-sm" : "default"}
-          style={dialogCloseStyles[closeStyle]}
-          aria-label={icon ? closeLabel : undefined}
+          variant="ghost"
+          size="icon-sm"
+          style={dialogCloseStyle}
+          aria-label={closeLabel}
           disabled={dismissDisabled}
-          autoFocus={!icon}
         />
       }
     >
-      {icon ? (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={dialogCloseIcon} />
-        </svg>
-      ) : (
-        closeLabel
-      )}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={dialogCloseIcon} />
+      </svg>
     </BaseDialog.Close>
   );
 
@@ -85,14 +78,7 @@ export const Dialog = ({
             data-krak-dialog="popup"
             style={{ ...styles.popup, ...style }}
           >
-            <div
-              role={headerRole}
-              style={
-                icon
-                  ? { ...styles.header, paddingInlineEnd: "2rem" }
-                  : styles.header
-              }
-            >
+            <div role={headerRole} style={styles.header}>
               <BaseDialog.Title style={styles.title}>{title}</BaseDialog.Title>
               {description && (
                 <BaseDialog.Description style={styles.description}>
@@ -100,9 +86,8 @@ export const Dialog = ({
                 </BaseDialog.Description>
               )}
             </div>
-            {icon && close}
+            {close}
             {children}
-            {!icon && close}
           </BaseDialog.Popup>
         </div>
       </BaseDialog.Portal>

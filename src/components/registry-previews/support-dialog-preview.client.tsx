@@ -3,8 +3,8 @@ import { BrowserHost } from "@effect/ui/html";
 import { Effect, Fiber } from "effect";
 import { createRoot } from "react-dom/client";
 import { SendSupport, SupportDialogModel } from "../support/index";
-import { SupportDialogHtml } from "../support/index.html";
-import { SupportDialogReact } from "../support/index.react";
+import { SupportDialog } from "../support/html";
+import { SupportDialogReact } from "../support/react";
 import { SupportProps } from "../support/schema";
 
 const onSubmit = () => Effect.runPromise(Effect.sleep("600 millis"));
@@ -12,7 +12,7 @@ const withSendSupport = Component.provide(
   SendSupport.layerFromSubmit(onSubmit),
 );
 const ReactModel = SupportDialogModel.pipe(withSendSupport);
-const HtmlDialog = SupportDialogHtml.pipe(withSendSupport);
+const HtmlDialog = SupportDialog.pipe(withSendSupport);
 
 export const mountSupportPreview = (
   platform: "react" | "html",
