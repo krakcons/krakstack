@@ -8,6 +8,7 @@ import {
   toRegistryDocsIndex,
 } from "./registry-docs.schema";
 import { Schema } from "effect";
+import { registryItems } from "@/lib/registry";
 
 describe("registry documentation assembly", () => {
   it("keeps navigation, aliases, and full-text search without shipping page bodies", async () => {
@@ -104,6 +105,26 @@ describe("registry documentation assembly", () => {
             `src/components/${directory}/description.${page.locale}.md`,
           );
         }
+      }
+    }
+  });
+
+  it("loads colocated descriptions for registry features", async () => {
+    const pages = await loadRegistryDocsPages();
+    for (const item of registryItems) {
+      // The provider has no standalone view; its contract is documented in
+      // the shared setup and in the registry item.
+      if (item.name === "krakstack-provider") continue;
+      const renderer = item.files?.find(({ path }) =>
+        /^src\/components\/[^/]+\/react\.tsx?$/.test(path),
+      );
+      if (!renderer) continue;
+      const dir = renderer.path.slice(0, renderer.path.lastIndexOf("/"));
+      for (const locale of ["en", "fr"]) {
+        const page = pages.find(
+          (page) => page.slug === item.name && page.locale === locale,
+        );
+        expect(page?.sourceFile).toBe(`${dir}/description.${locale}.md`);
       }
     }
   });

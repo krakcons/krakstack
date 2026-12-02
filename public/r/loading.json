@@ -8,9 +8,15 @@
   "files": [
     {
       "path": "src/components/ui/loading.tsx",
-      "content": "import { Loader2 } from \"lucide-react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\n\ntype LoadingVariant = \"centered\" | \"inline\";\n\nconst labels = {\n  en: {\n    loading: \"Loading...\",\n  },\n  fr: {\n    loading: \"Chargement...\",\n  },\n} as const;\n\nexport type LoadingMessages = { loading: string };\nexport type LoadingMessageTranslations = Partial<\n  Record<string, Partial<LoadingMessages>>\n>;\n\nconst loadingLabel = (locale: string, messages?: LoadingMessageTranslations) =>\n  messages?.[locale]?.loading ??\n  messages?.[locale.split(\"-\")[0] ?? locale]?.loading ??\n  (locale.startsWith(\"fr\") ? labels.fr.loading : labels.en.loading);\n\nexport function Loading({\n  className,\n  label,\n  locale: localeOverride,\n  messages,\n  variant = \"inline\",\n}: {\n  className?: string | undefined;\n  label?: string | undefined;\n  locale?: string | undefined;\n  messages?: LoadingMessageTranslations | undefined;\n  variant?: LoadingVariant | undefined;\n}) {\n  const locale = useKrakstackLocale(localeOverride);\n  return (\n    <div\n      className={cn(\n        \"text-muted-foreground flex items-center justify-center gap-2 text-sm\",\n        variant === \"centered\" && \"min-h-[50svh] w-full\",\n        className,\n      )}\n    >\n      <Loader2 className=\"size-4 animate-spin\" />\n      {label ?? loadingLabel(locale, messages)}\n    </div>\n  );\n}\n",
+      "content": "export * from \"@/components/loading/react\";\n",
       "type": "registry:component",
       "target": "components/ui/loading.tsx"
+    },
+    {
+      "path": "src/components/loading/react.tsx",
+      "content": "import { Loader2 } from \"lucide-react\";\n\nimport { cn } from \"@/lib/utils\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\n\ntype LoadingVariant = \"centered\" | \"inline\";\n\nconst labels = {\n  en: {\n    loading: \"Loading...\",\n  },\n  fr: {\n    loading: \"Chargement...\",\n  },\n} as const;\n\nexport type LoadingMessages = { loading: string };\nexport type LoadingMessageTranslations = Partial<\n  Record<string, Partial<LoadingMessages>>\n>;\n\nconst loadingLabel = (locale: string, messages?: LoadingMessageTranslations) =>\n  messages?.[locale]?.loading ??\n  messages?.[locale.split(\"-\")[0] ?? locale]?.loading ??\n  (locale.startsWith(\"fr\") ? labels.fr.loading : labels.en.loading);\n\nexport function Loading({\n  className,\n  label,\n  locale: localeOverride,\n  messages,\n  variant = \"inline\",\n}: {\n  className?: string | undefined;\n  label?: string | undefined;\n  locale?: string | undefined;\n  messages?: LoadingMessageTranslations | undefined;\n  variant?: LoadingVariant | undefined;\n}) {\n  const locale = useKrakstackLocale(localeOverride);\n  return (\n    <div\n      className={cn(\n        \"text-muted-foreground flex items-center justify-center gap-2 text-sm\",\n        variant === \"centered\" && \"min-h-[50svh] w-full\",\n        className,\n      )}\n    >\n      <Loader2 className=\"size-4 animate-spin\" />\n      {label ?? loadingLabel(locale, messages)}\n    </div>\n  );\n}\n",
+      "type": "registry:component",
+      "target": "components/loading/react.tsx"
     }
   ],
   "meta": {

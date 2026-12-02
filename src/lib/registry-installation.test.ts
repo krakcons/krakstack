@@ -1,5 +1,5 @@
 import { expect, it } from "@effect/vitest";
-import { getRegistryItem } from "@/lib/registry";
+import { getRegistryItem, registryItems } from "@/lib/registry";
 import {
   getRegistryInstallation,
   hasInstallationTabs,
@@ -33,5 +33,23 @@ it.each(["copy-button", "copy-value", "editable-text"])(
         packagePath: `@krak-stack/registry/${name}/react`,
       });
     }
+  },
+);
+
+const reactSourceItems = registryItems.flatMap((item) =>
+  (item.files ?? []).flatMap(({ path }) => {
+    const component = /^src\/components\/([^/]+)\/react\.tsx?$/.exec(path)?.[1];
+    return component ? [{ item, component, name: item.name }] : [];
+  }),
+);
+
+it.each(reactSourceItems)(
+  "connects the $name source item to its React package entry",
+  ({ item, component }) => {
+    expect(hasInstallationTabs(item.name)).toBe(true);
+    expect(getRegistryInstallation(item, "react")).toMatchObject({
+      command: `bunx shadcn@latest add @krak-stack/${item.name}`,
+      packagePath: `@krak-stack/registry/${component}/react`,
+    });
   },
 );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3003";
 
@@ -8,20 +9,7 @@ for (const locale of ["en", "fr"]) {
     page,
   }) => {
     await page.goto(`${origin}/${locale}/docs/email-composer`);
-    const code = page.getByRole("tab", { name: "Code", exact: true });
-    await expect
-      .poll(async () => {
-        await code.click();
-        return code.getAttribute("aria-selected");
-      })
-      .toBe("true");
-    await page
-      .getByRole("tab", { name: french ? "Aperçu" : "Preview", exact: true })
-      .click();
-    const demo = page.getByRole("tabpanel", {
-      name: french ? "Aperçu" : "Preview",
-      exact: true,
-    });
+    const demo = await reactPreview(page);
     const input = demo.getByRole("textbox", {
       name: french ? "Message du courriel" : "Email message",
       exact: true,

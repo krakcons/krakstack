@@ -8,14 +8,20 @@
   "files": [
     {
       "path": "src/components/ui/presence-transition.tsx",
-      "content": "import type { ReactNode } from \"react\";\nimport { usePresence } from \"@/lib/krakmotion\";\n\nexport type PresenceTransitionProps = {\n  open: boolean;\n  children: ReactNode;\n  duration?: number;\n  className?: string;\n};\n\n/** Exit content becomes inert immediately, then unmounts after its animation. */\nexport const PresenceTransition = ({\n  open,\n  children,\n  duration = 180,\n  className,\n}: PresenceTransitionProps) => {\n  const { ref, mounted } = usePresence(open, duration);\n  return mounted ? (\n    <div\n      ref={ref}\n      data-slot=\"presence-transition\"\n      className={className}\n      inert={!open}\n      aria-hidden={!open ? true : undefined}\n    >\n      {children}\n    </div>\n  ) : null;\n};\n",
+      "content": "export * from \"@/components/presence-transition/react\";\n",
       "type": "registry:component",
       "target": "components/ui/presence-transition.tsx"
+    },
+    {
+      "path": "src/components/presence-transition/react.tsx",
+      "content": "import type { ReactNode } from \"react\";\nimport { usePresence } from \"@/lib/krakmotion\";\n\nexport type PresenceTransitionProps = {\n  open: boolean;\n  children: ReactNode;\n  duration?: number;\n  className?: string;\n};\n\n/** Exit content becomes inert immediately, then unmounts after its animation. */\nexport const PresenceTransition = ({\n  open,\n  children,\n  duration = 180,\n  className,\n}: PresenceTransitionProps) => {\n  const { ref, mounted } = usePresence(open, duration);\n  return mounted ? (\n    <div\n      ref={ref}\n      data-slot=\"presence-transition\"\n      className={className}\n      inert={!open}\n      aria-hidden={!open ? true : undefined}\n    >\n      {children}\n    </div>\n  ) : null;\n};\n",
+      "type": "registry:component",
+      "target": "components/presence-transition/react.tsx"
     }
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-11-16"
+    "updatedAt": "2026-12-02"
   },
   "docs": "## Overview\n\nNative conditional-content transitions powered by shared KrakMotion internals. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
   "type": "registry:component"

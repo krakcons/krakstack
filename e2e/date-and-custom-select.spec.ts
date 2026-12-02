@@ -1,12 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3023";
 const visit = async (page: Page, locale: string, slug: string) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
-  await page.getByRole("tab", { name: "Code", exact: true }).click();
-  const name = locale === "fr" ? "Aperçu" : "Preview";
-  await page.getByRole("tab", { name, exact: true }).click();
-  return page.getByRole("tabpanel", { name, exact: true });
+  return reactPreview(page);
 };
 
 for (const locale of ["en", "fr"]) {

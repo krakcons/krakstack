@@ -1,28 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
-
-const visitExample = async (page: Page, locale: string, slug: string) => {
-  await page.goto(`${origin}/${locale}/docs/${slug}`);
-  // Exercise a hydrated control before editing server-rendered inputs.
-  const code = page.getByRole("tab", { name: "Code", exact: true });
-  await expect
-    .poll(async () => {
-      await code.click();
-      return code.getAttribute("aria-selected");
-    })
-    .toBe("true");
-  const preview = page.getByRole("tab", {
-    name: locale === "fr" ? "Aperçu" : "Preview",
-    exact: true,
-  });
-  await preview.click();
-  await expect(preview).toHaveAttribute("aria-selected", "true");
-  return page.getByRole("tabpanel", {
-    name: locale === "fr" ? "Aperçu" : "Preview",
-    exact: true,
-  });
-};
 
 const visitReactExample = async (page: Page, locale: string, slug: string) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
@@ -39,7 +18,7 @@ const visitReactExample = async (page: Page, locale: string, slug: string) => {
     "aria-selected",
     "true",
   );
-  return preview.getByRole("tabpanel", { name: "React" });
+  return reactPreview(page);
 };
 
 for (const locale of ["en", "fr"]) {
@@ -167,7 +146,7 @@ for (const locale of ["en", "fr"]) {
   test(`dirty navigation and native close protection in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visitExample(page, locale, "unsaved-changes-guard");
+    const demo = await visitReactExample(page, locale, "unsaved-changes-guard");
     await demo.getByRole("textbox").fill("Unsaved draft");
     await demo.getByRole("link").click({ noWaitAfter: true });
     const dialog = page.getByRole("alertdialog");
@@ -188,7 +167,11 @@ for (const locale of ["en", "fr"]) {
       .click();
     await expect(page).toHaveURL(/\/docs$/);
 
-    const freshDemo = await visitExample(page, locale, "unsaved-changes-guard");
+    const freshDemo = await visitReactExample(
+      page,
+      locale,
+      "unsaved-changes-guard",
+    );
     await freshDemo.getByRole("textbox").fill("Unsaved draft");
     const nativePrompt = page.waitForEvent("dialog");
     await page.close({ runBeforeUnload: true });
@@ -205,7 +188,7 @@ for (const locale of ["en", "fr"]) {
     }) => {
       await page.emulateMedia({ reducedMotion });
       await page.setViewportSize({ width: 320, height: 900 });
-      let demo = await visitExample(page, locale, "presence-transition");
+      let demo = await visitReactExample(page, locale, "presence-transition");
       const toggle = demo.getByRole("button");
       await toggle.click();
       await expect(
@@ -217,7 +200,7 @@ for (const locale of ["en", "fr"]) {
       ).toBeVisible();
       await expect(toggle).toBeFocused();
 
-      demo = await visitExample(page, locale, "auto-height");
+      demo = await visitReactExample(page, locale, "auto-height");
       const container = demo.locator('[data-slot="auto-height"]');
       await expect
         .poll(() =>
@@ -251,7 +234,7 @@ for (const locale of ["en", "fr"]) {
         )
         .toBeLessThan(initialHeight + 2);
 
-      demo = await visitExample(page, locale, "animated-list");
+      demo = await visitReactExample(page, locale, "animated-list");
       const list = demo.getByRole("list");
       await expect(list.getByRole("listitem")).toHaveCount(3);
 
@@ -292,7 +275,7 @@ for (const locale of ["en", "fr"]) {
         }),
       ).toBeFocused();
 
-      demo = await visitExample(page, locale, "animated-number");
+      demo = await visitReactExample(page, locale, "animated-number");
       await demo
         .getByRole("button", {
           name: french ? "Augmenter le total" : "Increase total",

@@ -1,14 +1,20 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import type { Component } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import { useCallback, type ComponentType } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  type ComponentType,
+  type LazyExoticComponent,
+} from "react";
 import { PlatformExample } from "@/components/registry-example";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { HtmlPreview } from "./html-preview";
 
 type PreviewModule = {
-  ReactPreview: ComponentType;
+  ReactPreview: LazyExoticComponent<ComponentType>;
   reactUsage: string;
   html?: {
     usage: string;
@@ -28,12 +34,15 @@ type HtmlPreviewModule = {
   >;
 };
 
-const reactPreviews = import.meta.glob<ComponentType>(
-  "../*/react.preview.tsx",
-  {
-    eager: true,
-    import: "Preview",
-  },
+const reactPreviews = new Map(
+  Object.entries(
+    import.meta.glob<ComponentType>("../*/react.preview.tsx", {
+      import: "Preview",
+    }),
+  ).map(([path, load]) => [
+    path,
+    lazy(async () => ({ default: await load() })),
+  ]),
 );
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
   import.meta.glob<HtmlPreviewModule>("../*/html.preview.ts");
@@ -54,7 +63,7 @@ export const getPlatformPreview = (item: {
     const directory = path
       .replace(/^src\/components\//, "../")
       .replace(/\/[^/]+$/, "");
-    const ReactPreview = reactPreviews[`${directory}/react.preview.tsx`];
+    const ReactPreview = reactPreviews.get(`${directory}/react.preview.tsx`);
     const loadHtmlPreview = htmlPreviews[`${directory}/html.preview.ts`];
     const reactUsage = usage[`${directory}/react.usage.tsx`];
     const htmlUsage = usage[`${directory}/html.usage.ts`];
@@ -103,7 +112,13 @@ export const RegistryPlatformPreview = ({
         {
           id: "react",
           label: m.support_preview_platform_react(),
-          preview: <ReactPreview />,
+          preview: (
+            <Suspense
+              fallback={<div className="min-h-24" aria-hidden="true" />}
+            >
+              <ReactPreview />
+            </Suspense>
+          ),
           usage: reactUsage,
           language: "tsx",
         },

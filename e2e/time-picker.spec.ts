@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3023";
 
@@ -14,20 +15,7 @@ for (const locale of ["en", "fr"]) {
       page,
     }) => {
       await page.goto(`${origin}/${locale}/docs/time-picker`);
-      const codeTab = page.getByRole("tab", { name: "Code", exact: true });
-      // The docs shell can rehydrate after its locale-specific date is rendered.
-      // Wait for an observable interaction before editing the controlled preview.
-      await expect
-        .poll(async () => {
-          await codeTab.click();
-          return codeTab.getAttribute("aria-selected");
-        })
-        .toBe("true");
-      const preview = french ? "Aperçu" : "Preview";
-      const previewTab = page.getByRole("tab", { name: preview, exact: true });
-      await previewTab.click();
-      await expect(previewTab).toHaveAttribute("aria-selected", "true");
-      const demo = page.getByRole("tabpanel");
+      const demo = await reactPreview(page);
       const input = demo.getByRole("textbox", {
         name: french ? "Heure souhaitée" : "Preferred time",
       });

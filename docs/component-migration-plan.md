@@ -46,6 +46,8 @@ Pass `title`, `description`, `triggerLabel`, and optionally `confirmation`, `loc
 
 These are review groups, not commitments to build HTML versions. Check upstream coverage before starting each batch.
 
+The layout rollout moves existing React views, not their service implementations. Upstream primitives stay under `src/components/ui/` and `src/components/effectcn/`. Keep HTML ports of complex components separate until their interaction and integration contracts can be verified.
+
 | Group | Components to review | Default decision |
 | --- | --- | --- |
 | Feedback and small actions | Toast, AsyncActionButton, CopyButton, CopyValue, Loading, ErrorComponent, UnsavedChangesGuard | Reuse upstream primitives. Share state only where it encodes feature behavior. Keep router-specific guards React-only unless there is an HTML routing use case. |
