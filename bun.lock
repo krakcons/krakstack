@@ -195,7 +195,7 @@
     },
     "packages/registry": {
       "name": "@krak-stack/registry",
-      "version": "0.10.19",
+      "version": "0.10.20",
       "dependencies": {
         "@oxlint/plugins": "1.78.0",
         "@react-email/editor": "^1.8.13",

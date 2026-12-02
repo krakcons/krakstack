@@ -1,5 +1,27 @@
 # @krak-stack/registry
 
+## 0.10.20
+
+### Patch Changes
+
+- 18f5e37: Anchor select menus to their trigger instead of overlapping the selected option.
+  Keep narrow menus at trigger width and constrain wider menus to the available
+  viewport. Apply these defaults to forms, tables, pagination and editing-locale
+  selectors through a KrakStack-owned Select registry item; preserve positioning overrides.
+- 08b3ce9: Add a 50 Km map radius preset and use the shared KrakStack Select for radius
+  selection. Preserve numeric callbacks, custom radius options, point mode and
+  inline/dialog behavior. Radius labels consistently use “Km”.
+- 805d5bd: Validate form field error messages, preserve readonly combobox option types, and
+  handle clipboard failures from synchronous button callbacks. Tighten table view
+  selection at the Base UI boundary.
+- f382af2: Use native Tiptap JSONContent and standard Tiptap extensions in RichTextEditor, without the KrakStack versioned rich-text format or conversion layer. This changes the value/onChange contract: old version 1 documents are not accepted or silently migrated.
+
+  Fix caret placement inside links and apply URL edits or removal to the full existing link.
+
+  Add Email Composer: a document-style editor using the shared RichTextEditor surface, @react-email/editor extensions, and continuous HTML/plain-text previews with escaped variable samples instead of an export button. Keep programmatic React Email export available. Deprecate the drag-and-drop Email Editor, retaining its frozen legacy document support only for existing integrations.
+
+- 2aeb055: Add `features.virtualization.scroll: "internal"` to fill a height-constrained flex column while keeping the toolbar and pagination outside the internal scroll area. `"page"` still scrolls with the browser, and `"table"` retains the existing height cap.
+
 ## 0.10.19
 
 ### Patch Changes
@@ -54,14 +76,17 @@
 - Place table search alongside the menubar on wider screens, show an icon-only Filters trigger on mobile, and keep internal scroll targets clear of sticky column headers.
 
   Match the menubar border and shadow to the search input.
+
 - Allow virtualized tables to use page scrolling instead of an internal vertical viewport.
 
   Keep list-cell menus from locking page scrolling and disturbing virtualized rows.
+
 - Keep table toolbar menus non-modal so opening them does not lock page scrolling.
 - Add opt-in DataTable row virtualization for large flat tables.
 - Make pagination opt-in. Paginated tables default to 100 rows and offer page sizes of 20, 50, and 100.
 
   Automatically virtualize tables with at least 100 displayed rows unless `virtualization` is set to `false`.
+
 - Virtualize expanded group rows, place the internal scrollbar below the header, and keep the bottom divider attached to the sticky header.
 
 ## 0.10.11
