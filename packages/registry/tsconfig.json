@@ -11,6 +11,7 @@
     "sourceMap": false
   },
   "files": [
+    "../../src/lib/theme.ts",
     "../../src/components/support-dialog.tsx",
     "../../src/components/ui/rich-text-editor.tsx",
     "../../src/components/ui/email-editor.tsx",

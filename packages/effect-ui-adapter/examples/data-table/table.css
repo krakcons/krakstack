@@ -1,0 +1,260 @@
+@import "../../../../src/styles.css";
+@source "../components/data-table";
+@source "./page.ts";
+
+.data-table-demo {
+  max-width: 96rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.data-table-demo .table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.data-table-demo .data-table-grid {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.875rem;
+}
+
+.data-table-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 1.5rem;
+  box-shadow:
+    var(--shadow-xs),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.data-table-preview-header {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.data-table-demo .table th,
+.data-table-demo .table td {
+  vertical-align: middle;
+  padding: 0.5rem;
+  white-space: nowrap;
+}
+
+.data-table-demo .table th {
+  height: 2.5rem;
+  font-weight: 500;
+  text-align: start;
+}
+
+.data-table-demo .table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.data-table-demo .table .data-table-row {
+  height: 4rem;
+}
+
+.data-table-demo .table .data-table-row:hover {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+.data-table-demo .table .data-table-row[data-state="selected"] {
+  background: var(--muted);
+}
+
+.data-table-demo .table .data-table-selection {
+  width: 2.5rem;
+  padding-inline-end: 0;
+}
+
+.data-table-selection .data-table-checkbox {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+}
+
+.data-table-demo .table .data-table-row-actions {
+  width: 2.5rem;
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--background);
+}
+
+.data-table-row-actions > div {
+  justify-content: flex-end;
+}
+
+.data-table-row-actions button[aria-haspopup] {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.data-table-demo .table .data-table-row:hover > .data-table-row-actions {
+  background: color-mix(in oklab, var(--muted) 50%, var(--background));
+}
+
+.data-table-demo
+  .table
+  .data-table-row[data-state="selected"]
+  > .data-table-row-actions {
+  background: var(--muted);
+}
+
+.data-table-demo .table .data-table-group-row > td {
+  padding: 0;
+  background: color-mix(in oklab, var(--muted) 45%, transparent);
+}
+
+.data-table-header-button {
+  min-width: 0;
+  justify-content: flex-start;
+  font-weight: 500;
+}
+
+.data-table-toolbar .data-table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.25rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.data-table-toolbar .data-table-tools > div > .btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  height: 1.75rem;
+  padding-inline: 0.5rem;
+}
+
+.data-table-toolbar .data-table-tools > div > .btn:hover,
+.data-table-toolbar .data-table-tools > div > .btn[aria-expanded="true"] {
+  background: var(--muted);
+}
+
+.data-table-dropdown-positioner:not([style*="--anchor-width:"]),
+.data-table-dropdown-positioner[data-anchor-hidden] {
+  visibility: hidden;
+}
+
+.data-table-popup {
+  display: grid;
+  min-width: 8rem;
+  max-height: min(var(--available-height, 100vh), 30rem);
+  max-width: min(var(--available-width, 100vw), 24rem);
+  overflow: hidden auto;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+  transform-origin: var(--transform-origin);
+  outline: none;
+}
+
+.data-table-toolbar-popup {
+  min-width: 9rem;
+}
+
+.data-table-popup .btn,
+.data-table-menu-item {
+  justify-content: flex-start;
+  min-height: 2rem;
+  height: auto;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  text-align: start;
+}
+
+.data-table-menu-item {
+  display: flex;
+  align-items: center;
+  cursor: default;
+  user-select: none;
+  outline: none;
+}
+
+.data-table-menu-item[data-highlighted]:not([data-disabled]) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.data-table-menu-item[data-disabled] {
+  opacity: 0.5;
+}
+
+.data-table-menu-item[data-variant="destructive"] {
+  color: var(--destructive);
+}
+
+.data-table-menu-item[data-variant="destructive"][data-highlighted]:not(
+    [data-disabled]
+  ) {
+  background: color-mix(in oklab, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+
+.data-table-popup
+  .btn:not(:disabled):is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.data-table-popup .btn[data-variant="destructive"] {
+  color: var(--destructive);
+}
+
+.data-table-popup
+  .btn[data-variant="destructive"]:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in oklab, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+
+.data-table-checkbox .data-table-checkmark {
+  border: 1px solid var(--border);
+  border-radius: 0.2rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+}
+
+.data-table-checkbox[aria-checked="true"] .data-table-checkmark {
+  border-color: var(--primary);
+}
+
+.data-table-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}

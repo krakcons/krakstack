@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button",
+  "title": "Button",
+  "description": "A button with shared Tailwind variants for React and Effect UI HTML.",
+  "dependencies": [
+    "@base-ui/react",
+    "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
+    "@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main",
+    "effect@^4.1.6",
+    "react"
+  ],
+  "registryDependencies": ["@krak-stack/theme"],
+  "files": [
+    {
+      "path": "src/components/button/index.ts",
+      "content": "import type { Html } from \"@effect/ui/html\";\nimport { theme, type WebStyle } from \"../../lib/theme\";\n\nexport const defaultButtonStyles = {\n  display: \"inline-flex\",\n  flexShrink: \"0\",\n  alignItems: \"center\",\n  justifyContent: \"center\",\n  gap: theme.space.sm,\n  borderRadius: theme.radii.control,\n  border: \"1px solid var(--krak-button-border, transparent)\",\n  fontSize: theme.fontSizes.small,\n  lineHeight: \"1.25rem\",\n  fontWeight: \"500\",\n  fontFamily: \"inherit\",\n  backgroundColor:\n    \"var(--krak-button-active-bg, var(--krak-button-bg, transparent))\",\n  color: \"var(--krak-button-color, inherit)\",\n  cursor: \"pointer\",\n  boxSizing: \"border-box\",\n  \"--krak-button-accent\": theme.colors.accent,\n  \"--krak-button-focus\": theme.colors.focus,\n} as const satisfies Html.Style;\n\nconst variants = {\n  primary: {\n    \"--krak-button-bg\": theme.colors.primary,\n    \"--krak-button-color\": theme.colors.onPrimary,\n    \"--krak-button-hover\": `color-mix(in srgb, ${theme.colors.primary} 90%, transparent)`,\n  },\n  outline: { \"--krak-button-border\": theme.colors.input },\n  ghost: {},\n} satisfies Record<string, Html.Style>;\n\nconst sizes = {\n  default: { height: \"2.25rem\", padding: `0 ${theme.space.md}` },\n  sm: { height: \"2rem\", padding: \"0 0.625rem\" },\n  \"icon-sm\": { width: \"2rem\", height: \"2rem\", padding: \"0\" },\n} as const satisfies Record<string, Html.Style>;\n\nexport type ButtonProps = {\n  variant?: keyof typeof variants | undefined;\n  size?: keyof typeof sizes | undefined;\n  style?: WebStyle | undefined;\n};\n\nexport const buttonStyle = ({\n  variant = \"primary\",\n  size = \"default\",\n  style,\n}: ButtonProps = {}): WebStyle => ({\n  ...defaultButtonStyles,\n  ...variants[variant],\n  ...sizes[size],\n  ...style,\n});\n",
+      "type": "registry:lib",
+      "target": "components/button/index.ts"
+    },
+    {
+      "path": "src/components/button/index.react.tsx",
+      "content": "import { Button as ButtonPrimitive } from \"@base-ui/react/button\";\nimport { buttonStyle, type ButtonProps } from \"./index\";\nimport \"./states.css\";\n\nexport const Button = ({\n  variant,\n  size,\n  style,\n  ...props\n}: Omit<ButtonPrimitive.Props, \"className\" | \"style\"> & ButtonProps) => (\n  <ButtonPrimitive\n    data-slot=\"button\"\n    data-krak-button=\"\"\n    style={buttonStyle({ variant, size, style })}\n    {...props}\n  />\n);\n",
+      "type": "registry:component",
+      "target": "components/button/index.react.tsx"
+    },
+    {
+      "path": "src/components/button/index.html.ts",
+      "content": "import { Button as KitButton } from \"@effect/ui-kit\";\nimport { buttonStyle, type ButtonProps } from \"./index\";\nimport \"./states.css\";\n\nexport const Button = <Msg, R = never>(\n  h: Parameters<typeof KitButton<Msg, R>>[0],\n  options?: Parameters<typeof KitButton<Msg, R>>[1] & ButtonProps,\n) =>\n  KitButton<Msg, R>(h, options)\n    .attr(\"data-krak-button\", \"\")\n    .style(buttonStyle(options));\n",
+      "type": "registry:component",
+      "target": "components/button/index.html.ts"
+    },
+    {
+      "path": "src/components/button/states.css",
+      "content": "[data-krak-button]:not(:disabled, [aria-disabled=\"true\"]):hover {\n  --krak-button-active-bg: var(--krak-button-hover, var(--krak-button-accent));\n}\n\n[data-krak-button]:focus-visible,\n[data-krak-button]:focus-within:has(input[type=\"file\"]:focus-visible) {\n  outline: 2px solid var(--krak-button-focus);\n}\n\n[data-krak-button]:is(:disabled, [aria-disabled=\"true\"], :has(input:disabled)) {\n  opacity: 0.5;\n  pointer-events: none;\n}\n\n[data-krak-button] svg {\n  width: 1rem;\n  height: 1rem;\n}\n",
+      "type": "registry:file",
+      "target": "components/button/states.css"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-01",
+    "updatedAt": "2026-12-01"
+  },
+  "type": "registry:component"
+}

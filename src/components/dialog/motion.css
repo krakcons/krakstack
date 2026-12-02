@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-krak-dialog="backdrop"] {
+    transition: opacity 150ms;
+  }
+
+  [data-krak-dialog="popup"] {
+    transition:
+      opacity 150ms,
+      scale 150ms;
+  }
+
+  [data-krak-dialog]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+
+  [data-krak-dialog="popup"]:is([data-starting-style], [data-ending-style]) {
+    scale: 0.95;
+  }
+}

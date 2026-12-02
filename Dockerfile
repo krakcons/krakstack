@@ -11,6 +11,7 @@ ENV VITE_SITE_URL=$VITE_SITE_URL
 # its source files are available.
 COPY package.json bun.lock ./
 COPY packages/assets/package.json ./packages/assets/package.json
+COPY packages/effect-ui-adapter/package.json ./packages/effect-ui-adapter/package.json
 COPY packages/notifications/package.json ./packages/notifications/package.json
 COPY packages/notifications-admin/package.json ./packages/notifications-admin/package.json
 COPY packages/registry/package.json ./packages/registry/package.json

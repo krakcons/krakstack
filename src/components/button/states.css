@@ -1,0 +1,18 @@
+[data-krak-button]:not(:disabled, [aria-disabled="true"]):hover {
+  --krak-button-active-bg: var(--krak-button-hover, var(--krak-button-accent));
+}
+
+[data-krak-button]:focus-visible,
+[data-krak-button]:focus-within:has(input[type="file"]:focus-visible) {
+  outline: 2px solid var(--krak-button-focus);
+}
+
+[data-krak-button]:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+[data-krak-button] svg {
+  width: 1rem;
+  height: 1rem;
+}

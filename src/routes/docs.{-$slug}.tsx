@@ -47,6 +47,22 @@ const registryPreviews: Readonly<
   Record<string, LazyExoticComponent<ComponentType> | undefined>
 > = Object.fromEntries([
   [
+    "button",
+    lazy(() =>
+      import("@/components/registry-previews/button-preview").then(
+        ({ ButtonPreview }) => ({ default: ButtonPreview }),
+      ),
+    ),
+  ],
+  [
+    "support-dialog",
+    lazy(() =>
+      import("@/components/registry-previews/support-dialog-preview").then(
+        ({ SupportDialogPreview }) => ({ default: SupportDialogPreview }),
+      ),
+    ),
+  ],
+  [
     "time-picker",
     lazy(() =>
       import("@/components/registry-previews/time-picker-preview").then(
@@ -215,14 +231,6 @@ const registryPreviews: Readonly<
     lazy(() =>
       import("@/components/registry-previews/copy-value-preview").then(
         ({ CopyValuePreview }) => ({ default: CopyValuePreview }),
-      ),
-    ),
-  ],
-  [
-    "support-dialog",
-    lazy(() =>
-      import("@/components/registry-previews/support-dialog-preview").then(
-        ({ SupportDialogPreview }) => ({ default: SupportDialogPreview }),
       ),
     ),
   ],
@@ -403,7 +411,10 @@ export const Route = createFileRoute("/docs/{-$slug}")({
     const agentsPreviewMarkdown =
       item?.name === "agents" ? await getAgentsPreviewMarkdown() : undefined;
     const previewSource =
-      item && registryPreviews[item.name]
+      item &&
+      item.name !== "support-dialog" &&
+      item.name !== "button" &&
+      registryPreviews[item.name]
         ? getRegistryPreviewSource({ data: item.name })
         : Promise.resolve(null);
     return {
@@ -573,6 +584,13 @@ function RegistryPreview({
   source?: string | null;
 }) {
   const Preview = registryPreviews[slug];
+  if ((slug === "support-dialog" || slug === "button") && Preview) {
+    return (
+      <Suspense fallback={null}>
+        <Preview />
+      </Suspense>
+    );
+  }
   if (!Preview && !(slug === "agents" && agentsMarkdown)) return null;
 
   return (

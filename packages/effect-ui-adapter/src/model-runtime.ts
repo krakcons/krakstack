@@ -91,15 +91,20 @@ export const mountModel = <
   const fiber = Effect.runFork(
     Effect.scoped(
       Effect.gen(function* () {
-        const mounted = yield* Renderer.mount(component, props, node(), {
-          head: false,
-          fallback: ({ cause }) => {
-            failure = new Error("Effect UI root failed", {
-              cause: Cause.squash(cause),
-            });
-            return View.text("");
+        const mounted = yield* Renderer.mount(
+          component,
+          Effect.succeed(props),
+          node(),
+          {
+            head: false,
+            fallback: ({ cause }) => {
+              failure = new Error("Effect UI root failed", {
+                cause: Cause.squash(cause),
+              });
+              return View.text("");
+            },
           },
-        });
+        );
         if (!active) return;
         root = mounted;
         if (props !== currentProps) mounted.setProps(currentProps);

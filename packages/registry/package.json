@@ -17,6 +17,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./theme": {
+      "types": "./dist/lib/theme.d.ts",
+      "import": "./dist/lib/theme.js"
+    },
     "./support": {
       "types": "./dist/components/support.d.ts",
       "import": "./dist/components/support.js"
@@ -436,7 +440,10 @@
     "prepack": "bun run check:release"
   },
   "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
+    "@krak-stack/effect-ui-adapter": "workspace:*",
     "@oxlint/plugins": "1.78.0",
+    "@theme-ui/css": "^0.17.4",
     "bowser": "^2.14.1",
     "cron-parser": "^5.10.4",
     "date-fns": "^4.4.0",
@@ -463,7 +470,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",
     "drizzle-orm": "^1.0.0-rc.4-5d5b77c",
-    "effect": "^4.1.0",
+    "effect": "^4.1.5",
     "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.18.0",
     "react": "^19.2.0",

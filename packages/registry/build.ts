@@ -98,7 +98,7 @@ for (const entry of entries) {
   const result = await Bun.build({
     entrypoints: [entry.source],
     jsx: { development: false },
-    naming: "[name].js",
+    naming: "[name].[ext]",
     outdir: dirname(entry.output),
     packages: "external",
     plugins: [providerExternalPlugin, sourceAliasPlugin],

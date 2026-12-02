@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "theme",
+  "title": "Theme",
+  "description": "Shared design tokens typed with Theme UI, without a runtime provider.",
+  "dependencies": [
+    "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
+    "@theme-ui/css",
+    "react"
+  ],
+  "files": [
+    {
+      "path": "src/lib/theme.ts",
+      "content": "import type { Html } from \"@effect/ui/html\";\nimport type { Theme } from \"@theme-ui/css\";\nimport type { CSSProperties } from \"react\";\n\nexport type WebStyle = CSSProperties & {\n  readonly [Key in keyof Html.Style]?: string;\n};\n\nexport const theme = {\n  colors: {\n    primary: \"var(--primary, ButtonFace)\",\n    onPrimary: \"var(--primary-foreground, ButtonText)\",\n    accent: \"var(--accent, ButtonFace)\",\n    surface: \"var(--popover, Canvas)\",\n    onSurface: \"var(--popover-foreground, CanvasText)\",\n    text: \"var(--foreground, CanvasText)\",\n    muted: \"var(--muted-foreground, GrayText)\",\n    border: \"var(--border, GrayText)\",\n    input: \"var(--input, GrayText)\",\n    danger: \"var(--destructive, FireBrick)\",\n    focus: \"var(--ring, Highlight)\",\n    backdrop: \"rgb(0 0 0 / 45%)\",\n  },\n  radii: { control: \"var(--radius, 0.5rem)\" },\n  space: {\n    xs: \"0.25rem\",\n    sm: \"0.5rem\",\n    md: \"0.75rem\",\n    lg: \"1rem\",\n    xl: \"1.5rem\",\n  },\n  fontSizes: { small: \"0.875rem\", body: \"1rem\" },\n} as const satisfies Theme;\n",
+      "type": "registry:lib",
+      "target": "lib/theme.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-01",
+    "updatedAt": "2026-12-01"
+  },
+  "type": "registry:lib"
+}

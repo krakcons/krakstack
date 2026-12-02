@@ -3,6 +3,7 @@ import { m } from "../dist/paraglide/messages.js";
 import { makeCounterDemo } from "./counter/demo.tsx";
 import { makeTaskApi } from "./crud/api.builder.ts";
 import { crudPage } from "./crud/page.tsx";
+import { dataTablePage } from "./data-table/page.ts";
 import { inspectorToggle } from "./inspect.server.tsx";
 
 const CounterDemo = makeCounterDemo();
@@ -31,6 +32,7 @@ const counterPage = (request: Request) => {
 <main class="counter-demo">
   <h1>Counter / Compteur</h1>
   <p>+1 every 5 seconds / +1 toutes les 5 secondes</p>
+  <p><a href="/data-table">${m.adapter_table_title({}, { locale: "en" })}</a> / <a href="/fr/data-table">${m.adapter_table_title({}, { locale: "fr" })}</a></p>
   ${inspectorToggle("/counter", inspected, {
     label: "DevTools / Outils de développement",
     native: "Inspect native / Inspecter la version native",
@@ -67,6 +69,12 @@ const server = Bun.serve({
     "/counter": counterPage,
     "/crud": crudPage,
     "/fr/crud": crudPage,
+    "/data-table": dataTablePage,
+    "/fr/data-table": dataTablePage,
+    "/demo-member.svg": () =>
+      new Response(Bun.file(`${import.meta.dir}/../../../public/demo-member.svg`)),
+    "/data-table.css": () =>
+      new Response(Bun.file(`${import.meta.dir}/../dist/data-table/table.css`)),
     "/basecoat.css": () => new Response(basecoatCss),
     "/crud.css": () =>
       new Response(Bun.file(`${import.meta.dir}/crud/tasks.css`)),
@@ -76,6 +84,10 @@ const server = Bun.serve({
       }),
     "/crud.js": () =>
       new Response(Bun.file(`${import.meta.dir}/../dist/crud/client.js`), {
+        headers: { "Content-Type": "text/javascript; charset=utf-8" },
+      }),
+    "/data-table.js": () =>
+      new Response(Bun.file(`${import.meta.dir}/../dist/data-table/client.js`), {
         headers: { "Content-Type": "text/javascript; charset=utf-8" },
       }),
   },
