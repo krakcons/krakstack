@@ -86,7 +86,12 @@ describe("registry documentation assembly", () => {
       "support-dialog",
       "krakstack-provider",
     ];
-    for (const name of [...dualRendererNames, "copy-button", "copy-value"]) {
+    for (const name of [
+      ...dualRendererNames,
+      "copy-button",
+      "copy-value",
+      "editable-text",
+    ]) {
       expect(pages.filter((page) => page.slug === name)).toHaveLength(2);
       expect(pages.some((page) => page.slug === `${name}-html`)).toBe(false);
       for (const page of pages.filter((page) => page.slug === name)) {

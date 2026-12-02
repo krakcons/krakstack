@@ -106,8 +106,8 @@
       "import": "./dist/components/ui/unsaved-changes-guard.js"
     },
     "./editable-text": {
-      "types": "./dist/components/ui/editable-text.d.ts",
-      "import": "./dist/components/ui/editable-text.js"
+      "types": "./dist/components/editable-text/react.d.ts",
+      "import": "./dist/components/editable-text/react.js"
     },
     "./presence-transition": {
       "types": "./dist/components/ui/presence-transition.d.ts",

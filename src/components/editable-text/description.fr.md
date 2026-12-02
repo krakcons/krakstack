@@ -8,34 +8,12 @@ locale: fr
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Texte modifiable
 
 Un éditeur sur une ligne séparant le brouillon de la valeur de référence. Entrée enregistre, Échap annule et la perte du focus ne valide jamais silencieusement.
-
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/editable-text
-```
-
-## Utilisation
-
-```tsx
-import { EditableText } from "@/components/ui/editable-text";
-
-<EditableText
-  value={project.name}
-  label="Nom du projet"
-  onSave={async (name) => {
-    await updateProject({ name });
-  }}
-/>;
-```
-
-Import du paquet : `@krak-stack/registry/editable-text`. `updateProject` doit réconcilier la propriété `value` avant de résoudre sa promesse. Privilégiez l’atome de mutation optimiste existant avec restauration en cas d’échec plutôt qu’un second stockage d’entités dans l’éditeur.
 
 ## Référence
 
@@ -56,4 +34,8 @@ L’ouverture sélectionne le texte et place le focus dans la saisie. La fermetu
 
 ## Intégration
 
-Validez avec Effect Schema avant la persistance et sur le serveur. `maxLength` est une aide du navigateur. L’application gère conflits, droits et erreurs métier. Rejetez la promesse pour conserver le brouillon et fournissez un message traduit sûr dans `messages.error`. Les exceptions brutes ne sont jamais affichées. Ce composant n’édite ni secrets ni texte riche.
+Mettez à jour la valeur de référence `value` après un enregistrement réussi. Privilégiez votre atome de mutation optimiste avec restauration en cas d’échec plutôt qu’un second stockage d’entités dans l’éditeur.
+
+Validez avec Effect Schema avant la persistance et sur le serveur. `maxLength` est une aide du navigateur. L’application gère les conflits, les droits et les erreurs métier. Rejetez la promesse pour conserver le brouillon et utilisez la clé `error` pour fournir un message traduit sûr. Les exceptions brutes ne sont jamais affichées. Ce composant n’édite ni secrets ni texte riche.
+
+Si vous installez le code source, importez le composant depuis `@/components/ui/editable-text`.

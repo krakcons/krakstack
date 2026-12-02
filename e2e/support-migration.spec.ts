@@ -296,7 +296,7 @@ for (const { method, html } of [
             : [
                 "@krak-stack/support-dialog",
                 "@krak-stack/danger-confirmation",
-                "@krak-stack/async-action-button",
+                "@krak-stack/editable-text",
                 "@krak-stack/copy-value",
               ],
         );
@@ -368,15 +368,18 @@ for (const { method, html } of [
          import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/react" : "./src/components/support")};
           import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
            import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button" : "./src/components/ui/async-action-button")};
+           import { EditableText } from ${JSON.stringify(packaged ? "@krak-stack/registry/editable-text" : "./src/components/ui/editable-text")};
            import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button" : "./src/components/ui/copy-button")};
            import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value" : "./src/components/ui/copy-value")};
           ${
             packaged
               ? `
            import { AsyncActionButton as ReactAsyncActionButton } from "@krak-stack/registry/async-action-button/react";
+           import { EditableText as ReactEditableText } from "@krak-stack/registry/editable-text/react";
            import { CopyButton as ReactCopyButton } from "@krak-stack/registry/copy-button/react";
            import { CopyValue as ReactCopyValue } from "@krak-stack/registry/copy-value/react";
            if (AsyncActionButton !== ReactAsyncActionButton) throw new Error("Async action entry points differ");
+           if (EditableText !== ReactEditableText) throw new Error("Editable text entry points differ");
            if (CopyButton !== ReactCopyButton || CopyValue !== ReactCopyValue) throw new Error("Clipboard entry points differ");
           `
               : ""
@@ -384,13 +387,15 @@ for (const { method, html } of [
          import "./support.css";
          let attempts = 0;
          const App = () => {
-           const [open, setOpen] = useState(false);
+            const [open, setOpen] = useState(false);
+            const [project, setProject] = useState("Original project");
            return <>
              <SupportDialog locale="en" onSubmit={() => {
                if (++attempts === 1) throw new Error("Fixture delivery failure");
              }} />
               <button type="button" onClick={() => setOpen(true)}>Open confirmation</button>
                <AsyncActionButton onAction={async () => {}}>Run installed action</AsyncActionButton>
+               <EditableText label="Fixture project" value={project} onSave={async (value) => setProject(value)} />
                <CopyButton value="bun run dev" valueDescription="command" />
                <CopyValue label="fixture value" value="fixture-42" />
              <DangerConfirmation
@@ -424,6 +429,14 @@ for (const { method, html } of [
           await expect(
             page.getByRole("button", { name: "Completed" }),
           ).toBeVisible();
+          const edit = page.getByRole("button", {
+            name: "Edit Fixture project",
+          });
+          await edit.click();
+          const draft = page.getByRole("textbox", { name: "Fixture project" });
+          await draft.fill("Updated fixture project");
+          await draft.press("Enter");
+          await expect(edit).toHaveText("Updated fixture project");
           await page
             .context()
             .grantPermissions(["clipboard-read", "clipboard-write"], {

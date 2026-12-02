@@ -7,9 +7,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, vi } from "vitest";
 import { useState } from "react";
-import { EditableText } from "./editable-text";
+import { afterEach, vi } from "vitest";
+import { EditableText } from "./react";
 
 afterEach(cleanup);
 
@@ -75,5 +75,35 @@ describe("EditableText", () => {
     await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
     expect(screen.getByRole("button").textContent).toBe("Updated");
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("blocks editing and cancellation while saving the exact draft", async () => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+    const save = vi.fn(() => promise);
+    render(<EditableText value="Original" label="Name" onSave={save} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+    const input = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(save).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "  Updated  " } });
+    fireEvent.blur(input);
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(save).toHaveBeenCalledExactlyOnceWith("  Updated  ");
+    expect(input).toHaveProperty("disabled", true);
+
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    expect(cancel).toHaveProperty("disabled", true);
+    fireEvent.click(cancel);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.getByRole("textbox")).toBe(input);
+
+    resolve();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Edit Name" }),
+      ),
+    );
   });
 });

@@ -515,13 +515,18 @@
       "type": "registry:component",
       "title": "Editable Text",
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
-      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-11-11" },
+      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-12-02" },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
       "files": [
         {
           "path": "src/components/ui/editable-text.tsx",
           "type": "registry:component",
           "target": "components/ui/editable-text.tsx"
+        },
+        {
+          "path": "src/components/editable-text/react.tsx",
+          "type": "registry:component",
+          "target": "@components/editable-text/react.tsx"
         }
       ],
       "registryDependencies": [

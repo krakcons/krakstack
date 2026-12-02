@@ -141,14 +141,6 @@ const registryPreviews: Readonly<
     ),
   ],
   [
-    "editable-text",
-    lazy(() =>
-      import("@/components/registry-previews/editable-text-preview").then(
-        ({ EditableTextPreview }) => ({ default: EditableTextPreview }),
-      ),
-    ),
-  ],
-  [
     "presence-transition",
     lazy(() =>
       import("@/components/registry-previews/presence-transition-preview").then(

@@ -8,34 +8,12 @@ locale: en
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Editable Text
 
 A single-line editor that keeps drafts separate from authoritative values. Enter saves, Escape cancels, and blur never silently commits.
-
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/editable-text
-```
-
-## Usage
-
-```tsx
-import { EditableText } from "@/components/ui/editable-text";
-
-<EditableText
-  value={project.name}
-  label="Project name"
-  onSave={async (name) => {
-    await updateProject({ name });
-  }}
-/>;
-```
-
-Package import: `@krak-stack/registry/editable-text`. `updateProject` must reconcile the authoritative `value` before its promise resolves. Prefer your existing optimistic mutation atom with rollback rather than inventing a second entity store inside the editor.
 
 ## API reference
 
@@ -56,4 +34,8 @@ Editing focuses and selects the input. Saving or cancelling restores focus to th
 
 ## Integration
 
-Validate with Effect Schema before persistence and again on the server. `maxLength` is only a browser convenience. The host owns conflict detection, authorization and validation messages. Reject to keep the draft, and provide safe localized `messages.error` text; raw exceptions are never displayed. Do not use this component to edit secrets or rich text.
+Update the authoritative `value` when saving succeeds. Prefer your existing optimistic mutation atom with rollback rather than adding a second entity store inside the editor.
+
+Validate with Effect Schema before persistence and again on the server. `maxLength` is only a browser convenience. The host owns conflict detection, authorization and validation messages. Reject to keep the draft, and use the `error` message key to supply safe localized feedback; raw exceptions are never displayed. Do not use this component to edit secrets or rich text.
+
+For source installs, import from `@/components/ui/editable-text`.

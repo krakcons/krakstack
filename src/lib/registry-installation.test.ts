@@ -20,7 +20,7 @@ it("derives both install paths when the registry item and npm component names di
   expect(hasInstallationTabs(item.name)).toBe(true);
 });
 
-it.each(["copy-button", "copy-value"])(
+it.each(["copy-button", "copy-value", "editable-text"])(
   "keeps the source command and uses the React package path for %s",
   (name) => {
     const item = getRegistryItem(name);

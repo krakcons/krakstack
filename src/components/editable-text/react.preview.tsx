@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import { useId, useState } from "react";
-import { EditableText } from "@/components/ui/editable-text";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
+import { EditableText } from "./react";
 
-export const EditableTextPreview = () => {
+export const Preview = () => {
   const id = useId();
   const [value, setValue] = useState("KrakStack");
   const [fail, setFail] = useState(false);
