@@ -2,7 +2,9 @@ import type { Html } from "effect/ui/html";
 import {
   Check as check,
   Image as image,
+  LoaderCircle as loaderCircle,
   Paperclip as paperclip,
+  RotateCcw as rotateCcw,
   X as x,
   type IconNode,
 } from "lucide";
@@ -68,5 +70,7 @@ export const createLucideIcon =
 
 export const Check = createLucideIcon(check);
 export const Image = createLucideIcon(image);
+export const LoaderCircle = createLucideIcon(loaderCircle);
 export const Paperclip = createLucideIcon(paperclip);
+export const RotateCcw = createLucideIcon(rotateCcw);
 export const X = createLucideIcon(x);

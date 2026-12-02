@@ -292,6 +292,7 @@ for (const { method, html } of [
             ? [
                 "@krak-stack/danger-confirmation-html",
                 "@krak-stack/support-dialog-html",
+                "@krak-stack/async-action-button-html",
               ]
             : [
                 "@krak-stack/support-dialog",
@@ -314,7 +315,8 @@ for (const { method, html } of [
          import { BrowserHost, Html } from "effect/ui/html";
          import { DangerConfirmation, RunConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/html" : "./src/components/ui/danger-confirmation/html")};
          import { SupportDialog, SendSupport } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/html" : "./src/components/support/html")};
-         import { KrakstackProvider } from ${JSON.stringify(packaged ? "@krak-stack/registry/krakstack-provider/html" : "./src/components/ui/krakstack-provider/html")};
+          import { KrakstackProvider } from ${JSON.stringify(packaged ? "@krak-stack/registry/krakstack-provider/html" : "./src/components/ui/krakstack-provider/html")};
+          import { AsyncActionButton, RunAsyncAction } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button/html" : "@/components/ui/async-action-button/html")};
          import "./support.css";
          let submissions = 0;
          const support = SupportDialog.pipe(
@@ -331,7 +333,13 @@ for (const { method, html } of [
              if (++attempts === 1) throw new Error("Fixture confirmation failure");
            })),
          );
-         const locale = new URLSearchParams(location.search).get("locale") ?? "en";
+          const locale = new URLSearchParams(location.search).get("locale") ?? "en";
+          let actionAttempts = 0;
+          const action = AsyncActionButton.pipe(
+            Component.provide(RunAsyncAction.layerFromAction(async () => {
+              if (++actionAttempts === 1) throw new Error("Fixture action failure");
+            })),
+          );
          const app = Html.component({
            name: "Fixture",
            model: Schema.Null,
@@ -342,7 +350,8 @@ for (const { method, html } of [
            view: (h) => KrakstackProvider(h, {
              props: { locale },
              view: () => h.div(
-               support(h, {}),
+                support(h, {}),
+                action(h, { props: { label: "Run installed action" } }),
                dialog(h, {
                  props: {
                    locale: "en",
@@ -453,6 +462,15 @@ for (const { method, html } of [
               .poll(() => page.evaluate(() => navigator.clipboard.readText()))
               .toBe(value);
           }
+        }
+        if (html) {
+          await page
+            .getByRole("button", { name: "Run installed action" })
+            .click();
+          await page.getByRole("button", { name: "Try again" }).click();
+          await expect(
+            page.getByRole("button", { name: "Completed" }),
+          ).toBeVisible();
         }
         await checkDangerConfirmation(page, html);
         if (html) {

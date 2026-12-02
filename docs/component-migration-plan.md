@@ -1,13 +1,13 @@
 # Component migration plan
 
-Migrate the registry in batches, starting with [Support](../src/components/support/index.ts) as the reference implementation and **DangerConfirmation** as the next component. The goal is to review every UI component and choose the right renderer, not to port every React component to HTML.
+Support Effect UI HTML across the KrakStack UI registry without replacing React. [Support](../src/components/support/index.ts) and DangerConfirmation are the reference implementations. Each KrakStack-owned UI feature should have an HTML renderer; upstream primitives should use their Effect UI Kit or effectcn equivalents. Services and server APIs do not need renderers.
 
 ## Architecture
 
-- Keep shadcn React primitives in `src/components/ui/` and Effect 4.2-compatible effectcn primitives in `src/components/effectcn/`. Keep KrakStack-owned features in their own directories under `src/components/` when migrating them. Add `html.ts` only for an identified use case.
+- Keep shadcn React primitives in `src/components/ui/` and Effect 4.2-compatible effectcn primitives in `src/components/effectcn/`. Add `html.ts` beside the React renderer in each KrakStack feature directory.
 - Follow the [multi-platform component guide](./multi-platform-component-style.md): share behavior, Effect schemas, and translations where useful; keep markup and interactions in the renderer. Each renderer uses its library's Tailwind defaults and the app's CSS theme. Match observable behavior and accessibility, not pixels.
-- Preserve existing React package exports, registry item names, and caller-facing props when moving files. Treat npm exports and shadcn source installs as separate delivery paths. Keep Effect UI HTML source-only until a public entry point is explicitly planned and tested.
-- Keep the React Effect UI adapter local to `src/lib/effect-ui-adapter/`. Include the needed source files in registry items that use it; don't require private workspace packages in a standalone app.
+- Preserve existing React package exports, registry item names, and caller-facing props when adding HTML. Verify both delivery paths: the npm `/html` entry point and the shadcn `-html` item must work in a standalone app without React.
+- Use the local React `useModel` adapter in `src/lib/effect-ui-adapter/` for shared models. Include its source in shadcn items that need it; do not require private workspace packages in a standalone app.
 - Keep the local effectcn adaptations until the upstream registry is verified against Effect 4.2. Refresh them one primitive at a time. Don't add the old preview dependencies, a second theme, or Native support as part of this migration.
 
 ## Phases
@@ -44,24 +44,24 @@ Pass `title`, `description`, `triggerLabel`, and optionally `confirmation`, `loc
 
 ### 2. Roll out by interaction family
 
-These are review groups, not commitments to build HTML versions. Check upstream coverage before starting each batch.
+Start with AsyncActionButton to establish the shared async-action pattern. Follow with CopyButton, CopyValue, Loading, and Pagination. Check upstream coverage before starting each batch.
 
-The layout rollout moves existing React views, not their service implementations. Upstream primitives stay under `src/components/ui/` and `src/components/effectcn/`. Keep HTML ports of complex components separate until their interaction and integration contracts can be verified.
+The layout rollout is the starting point, not the end state. Keep complex ports in separate batches so their interaction and integration contracts can be verified. Where React relies on a React-specific host API, define the HTML integration explicitly rather than importing React or dropping the behavior.
 
 | Group | Components to review | Default decision |
 | --- | --- | --- |
-| Feedback and small actions | Toast, AsyncActionButton, CopyButton, CopyValue, Loading, ErrorComponent, UnsavedChangesGuard | Reuse upstream primitives. Share state only where it encodes feature behavior. Keep router-specific guards React-only unless there is an HTML routing use case. |
-| Choices and navigation | SelectWithCustomInput, TimezoneSelect, ChoiceCards, Stepper, AppSwitcher, MapMenu, IconInput, Pagination, locale and theme switchers | Check keyboard and selection behavior first. Add a second renderer only when it can preserve the contract. |
+| Feedback and small actions | Toast, AsyncActionButton, CopyButton, CopyValue, Loading, ErrorComponent, UnsavedChangesGuard | Reuse upstream primitives. Share state only where it encodes feature behavior. Give the HTML navigation guard a host integration instead of relying on TanStack React Router. |
+| Choices and navigation | SelectWithCustomInput, TimezoneSelect, ChoiceCards, Stepper, AppSwitcher, MapMenu, IconInput, Pagination, locale and theme switchers | Verify that the HTML renderer preserves keyboard and selection behavior. |
 | Inputs and uploads | EditableText, BulkListInput, UploadAttachment, FilePicker, DatePicker, TimePicker, PhoneNumberInput, CronExpressionEditor, ColorPicker | Keep parsing and validation renderer-independent where it helps. Preserve locale, value precision, and file-handling behavior; don't replace specialist dependencies just to share markup. |
 | Motion and infrastructure | PresenceTransition, AutoHeight, AnimatedList, AnimatedNumber, KrakstackProvider | Keep renderer-specific implementation where host APIs are the point. Don't require a shared model. |
-| Complex integrations | DataTable, VirtualizedCombobox, WebhookDeliveryTable, RichTextEditor, EmailEditor, ImageCropEditor, Form, EffectForm, NotificationMenu | Keep the existing React contract. Plan any HTML port separately around editing, virtualization, forms, or service requirements. |
+| Complex integrations | DataTable, VirtualizedCombobox, WebhookDeliveryTable, RichTextEditor, EmailEditor, ImageCropEditor, Form, EffectForm, NotificationMenu | Keep the existing React contract. Design HTML integrations separately around editing, virtualization, forms, and service requirements. |
 
-Use the live `registry.json` and `packages/registry/package.json` as the inventory, including UI entries that aren't tagged `registry:component`. Record a disposition for each item: **upstream primitive**, **KrakStack feature with one renderer**, **shared feature with two renderers**, or **deferred with a reason**. Services and server APIs are outside this UI migration.
+Use the live `registry.json` and `packages/registry/package.json` as the inventory, including UI entries that aren't tagged `registry:component`. Track each item as **covered by upstream**, **HTML pending**, **blocked with a named dependency or contract**, or **verified on both renderers**. A blocker changes the order of work, not the scope.
 
 ## Batch release checklist
 
 - Existing package imports and shadcn install paths still work, or an explicitly approved breaking change has migration notes.
 - Test shared rules at the model or schema level. Use focused browser tests for renderer-specific behavior such as focus, keyboard interactions, and dismissal.
-- Verify affected package and source installs in a clean app. If an HTML view is source-only, say so in the docs.
+- Verify affected npm and shadcn source installs. Test HTML in a clean app without React.
 - Update the registry metadata date, rebuild the registry with `bun run registry:build`, and add a Changeset for consumer-visible changes. Update previews and usage examples where applicable.
 - Keep batches independently revertible. Don't combine a renderer port with unrelated routing, data loading, or dependency rewrites.

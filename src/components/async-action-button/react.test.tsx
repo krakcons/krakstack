@@ -29,7 +29,9 @@ describe("AsyncActionButton", () => {
     fireEvent.click(screen.getByRole("button"));
     fireEvent.click(screen.getByRole("button"));
     expect(action).toHaveBeenCalledOnce();
-    expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true");
+    await waitFor(() =>
+      expect(screen.getByRole("button").getAttribute("aria-busy")).toBe("true"),
+    );
     await act(async () => task.resolve());
     expect(screen.getByRole("button", { name: "Completed" })).toBeTruthy();
     expect(pending.mock.calls).toEqual([[true], [false]]);

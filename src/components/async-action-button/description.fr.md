@@ -13,9 +13,9 @@ updatedAt: "2026-12-02"
 
 # Bouton d’action asynchrone
 
-Un bouton avec états en cours, réussi et échoué. Le rendu ne lance aucun travail. Un verrou synchrone empêche une seconde activation avant la mise à jour de React.
+Un bouton avec états en cours, réussi et échoué. Le rendu ne lance aucun travail. Le modèle partagé ignore les activations répétées tant que l’action est en cours.
 
-## Référence
+## API React
 
 | Propriété            | Type                                   | Valeur par défaut              |
 | -------------------- | -------------------------------------- | ------------------------------ |
@@ -36,4 +36,8 @@ Bouton natif ne soumettant pas les formulaires. L’état en cours désactive l�
 
 Retournez une `Promise<void>` depuis `onAction` et rejetez-la en cas d’échec. Pour Effect, utilisez `Effect.runPromise` à la frontière de l’application. Si vous installez le code source, importez le composant depuis `@/components/ui/async-action-button`.
 
-L’application gère validation, persistance, annulation et idempotence. Le verrou couvre cette instance montée, pas les autres onglets ou remontages. Le démontage n’annule pas le travail. Les notifications de début et fin restent appariées, même après démontage. Vérifiez le résultat serveur avant de reprendre une action non idempotente. Conservez le bouton de soumission existant pour les formulaires qui gèrent déjà cet état.
+## API Effect UI HTML
+
+Fournissez `label` comme libellé initial. Les propriétés facultatives sont `disabled`, `locale`, `messages`, `className` et `containerClassName`. Utilisez `RunAsyncAction.layerFromEffect` pour une action Effect ou `RunAsyncAction.layerFromAction` pour une promesse. Les deux sont exportés par le module HTML. Avec le code source, importez `async-action-button/html` sous l’alias `components` défini dans votre `components.json`.
+
+L’application gère la validation, la persistance et l’idempotence. La protection contre les doubles activations ne couvre que l’instance montée. En React, la promesse continue après le démontage et les notifications restent appariées jusqu’à sa résolution ou son rejet. En HTML, le démontage peut interrompre une action Effect liée à la vue, sans annuler le travail déjà envoyé au serveur. Vérifiez le résultat avant de relancer une action non idempotente.

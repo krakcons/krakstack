@@ -1,18 +1,23 @@
 "use client";
 
 import { Check, LoaderCircle, RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Component } from "effect/ui";
+import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
 import { cn } from "@/lib/utils";
+import {
+  AsyncActionButtonMessage,
+  AsyncActionButtonModel,
+  getAsyncActionButtonFeedback,
+  getAsyncActionButtonMessages,
+  RunAsyncAction,
+  type AsyncActionButtonTranslations,
+} from "./index";
 
-export type AsyncActionButtonMessages = {
-  pending: string;
-  success: string;
-  retry: string;
-  error: string;
-};
+export type { AsyncActionButtonMessages } from "./index";
 
 export type AsyncActionButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -22,22 +27,7 @@ export type AsyncActionButtonProps = Omit<
   onPendingChange?: (pending: boolean) => void;
   containerClassName?: string;
   locale?: string;
-  messages?: Partial<Record<string, Partial<AsyncActionButtonMessages>>>;
-};
-
-const labels = {
-  en: {
-    pending: "Working…",
-    success: "Completed",
-    retry: "Try again",
-    error: "The action failed. Please try again.",
-  },
-  fr: {
-    pending: "En cours…",
-    success: "Terminé",
-    retry: "Réessayer",
-    error: "L’action a échoué. Veuillez réessayer.",
-  },
+  messages?: AsyncActionButtonTranslations;
 };
 
 /** Runs only on activation. Failures stay local; raw error details are never rendered. */
@@ -51,39 +41,37 @@ export const AsyncActionButton = ({
   containerClassName,
   ...props
 }: AsyncActionButtonProps) => {
-  const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
-  const [status, setStatus] = useState<
-    "idle" | "pending" | "success" | "error"
-  >("idle");
-  const locked = useRef(false);
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  const run = async () => {
-    if (locked.current || disabled) return;
-    locked.current = true;
-    setStatus("pending");
-    onPendingChange?.(true);
-    try {
-      await onAction();
-      if (mounted.current) setStatus("success");
-    } catch {
-      if (mounted.current) setStatus("error");
-    } finally {
-      locked.current = false;
-      onPendingChange?.(false);
-    }
-  };
+  const copy = getAsyncActionButtonMessages(
+    useKrakstackLocale(override),
+    messages,
+  );
+  const callbacks = useRef({ onAction, onPendingChange });
+  useLayoutEffect(() => {
+    callbacks.current = { onAction, onPendingChange };
+  }, [onAction, onPendingChange]);
+  const [component] = useState(() =>
+    AsyncActionButtonModel.pipe(
+      Component.provide(
+        RunAsyncAction.layerFromAction(async () => {
+          const { onAction, onPendingChange } = callbacks.current;
+          onPendingChange?.(true);
+          try {
+            await onAction();
+          } finally {
+            // The host promise and its paired notification outlive the view.
+            onPendingChange?.(false);
+          }
+        }),
+      ),
+    ),
+  );
+  const {
+    model: { status },
+    send,
+  } = useModel(component, {
+    disabled: disabled ?? false,
+  });
+  const { label, announcement } = getAsyncActionButtonFeedback(status, copy);
 
   return (
     <span
@@ -99,9 +87,7 @@ export const AsyncActionButton = ({
         type="button"
         disabled={disabled || status === "pending"}
         aria-busy={status === "pending"}
-        onClick={() => {
-          void run();
-        }}
+        onClick={() => send(AsyncActionButtonMessage.Activated())}
       >
         {status === "pending" ? (
           <LoaderCircle
@@ -113,26 +99,14 @@ export const AsyncActionButton = ({
         ) : status === "error" ? (
           <RotateCcw aria-hidden="true" />
         ) : null}
-        {status === "pending"
-          ? copy.pending
-          : status === "success"
-            ? copy.success
-            : status === "error"
-              ? copy.retry
-              : children}
+        {label ?? children}
       </Button>
       <span
         data-slot="async-action-feedback"
         role="status"
         className={status === "error" ? "text-destructive text-sm" : "sr-only"}
       >
-        {status === "error"
-          ? copy.error
-          : status === "success"
-            ? copy.success
-            : status === "pending"
-              ? copy.pending
-              : ""}
+        {announcement}
       </span>
     </span>
   );

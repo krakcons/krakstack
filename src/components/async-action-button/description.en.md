@@ -13,9 +13,9 @@ updatedAt: "2026-12-02"
 
 # Async Action Button
 
-An action button with pending, success and failure states. Rendering never starts work. A synchronous lock prevents repeat activation before React updates the button.
+An action button with pending, success and failure states. Rendering never starts work. The shared model ignores repeat activation while the action is pending.
 
-## API reference
+## React API
 
 | Prop                    | Type                                   | Default                  |
 | ----------------------- | -------------------------------------- | ------------------------ |
@@ -36,4 +36,8 @@ Always a non-submit native button. Pending disables activation and sets `aria-bu
 
 Return a `Promise<void>` from `onAction` and reject on failure. For Effect programs, use `Effect.runPromise` at the application boundary. For source installs, import from `@/components/ui/async-action-button`.
 
-The host owns validation, persistence, cancellation and idempotency. The lock covers this mounted instance, not multiple tabs, other buttons or remounts. Unmounting does not cancel work. Pending notifications are paired when work settles, even after unmounting. Never retry a non-idempotent action without checking its server outcome. For forms that already own submission state, keep using their existing submit button instead of nesting a second state machine.
+## Effect UI HTML API
+
+Pass `label` as the initial button text. Optional props are `disabled`, `locale`, `messages`, `className`, and `containerClassName`. Bind the action with `RunAsyncAction.layerFromEffect` or wrap a Promise callback with `RunAsyncAction.layerFromAction`. Both are exported from the HTML entry point. For source installs, import `async-action-button/html` under the `components` alias in your `components.json`.
+
+The host owns validation, persistence, and idempotency. Duplicate protection covers only the mounted instance. React's host Promise is not cancelled by unmounting, and pending notifications stay paired until it settles. In HTML, a scoped Effect action can be interrupted when its view unmounts; interruption does not undo work already sent to the server. Check the outcome before retrying a non-idempotent action.
