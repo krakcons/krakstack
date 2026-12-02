@@ -3,7 +3,7 @@ import {
   RichTextDocument,
   RichTextLink,
   RichTextVariable,
-} from "@/lib/rich-text/schema";
+} from "./legacy-rich-text/schema";
 
 export const EmailImageUrl = RichTextLink.check(
   Schema.isPattern(/^https:\/\//),

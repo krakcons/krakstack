@@ -1,3 +1,4 @@
+// Frozen legacy format coverage for the deprecated canvas Email Editor.
 import { describe, expect, it } from "@effect/vitest";
 import { Schema } from "effect";
 import { RichTextDocument, RichTextLink } from "./schema";

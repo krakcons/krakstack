@@ -125,6 +125,7 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [build]
     if: always() && (!inputs.build_image || needs.build.result == 'success')
     environment: ${{ inputs.environment }}
@@ -138,12 +139,47 @@ jobs:
     steps:
       - name: Release
         run: |
-          curl --connect-timeout 10 -fsS \
+          response="$(curl --connect-timeout 10 --max-time 60 -fsS \
             -H "x-api-key: $KRAK_RELEASE_TOKEN" \
             -H "Content-Type: application/json" \
             -X POST \
             "$KRAK_ADMIN_URL/api/projects/$KRAK_PROJECT_SLUG/releases?group=$KRAK_GROUP&task=$KRAK_TASK" \
-            -d "{\"image\":\"docker://ghcr.io/${IMAGE_NAME}${IMAGE_SUFFIX}:${RELEASE_SHA}\",\"gitSha\":\"${RELEASE_SHA}\"}"
+            -d "{\"image\":\"docker://ghcr.io/${IMAGE_NAME}${IMAGE_SUFFIX}:${RELEASE_SHA}\",\"gitSha\":\"${RELEASE_SHA}\"}")"
+          printf '%s\n' "$response"
+          action_id="$(printf '%s' "$response" | jq -er '.action.id | select(type == "string" and length > 0)')"
+
+          # A 202 confirms durable queue admission, not a completed deployment.
+          # Follow this exact action so an older successful release cannot hide
+          # an asset-publication or rollout failure.
+          for attempt in {1..150}; do
+            action="$(curl --connect-timeout 10 --max-time 30 --retry 3 -fsS \
+              -H "x-api-key: $KRAK_RELEASE_TOKEN" \
+              "$KRAK_ADMIN_URL/api/projects/$KRAK_PROJECT_SLUG/releases" \
+              | jq -ec --arg id "$action_id" \
+                '[.[] | select(.id == $id)] | if length == 1 then .[0] else error("Release action not found") end')"
+            status="$(printf '%s' "$action" | jq -er '.status')"
+            case "$status" in
+              success)
+                printf 'Release %s succeeded\n' "$action_id"
+                exit 0
+                ;;
+              failed|cancelled)
+                printf '::error::Release %s %s: %s\n' "$action_id" "$status" \
+                  "$(printf '%s' "$action" | jq -r '.error // "No error detail returned"')"
+                exit 1
+                ;;
+              queued|pending|running)
+                printf 'Release %s: %s (check %s/150)\n' "$action_id" "$status" "$attempt"
+                ;;
+              *)
+                printf '::error::Release %s returned unexpected status: %s\n' "$action_id" "$status"
+                exit 1
+                ;;
+            esac
+            sleep 10
+          done
+          printf '::error::Release %s did not complete within 25 minutes\n' "$action_id"
+          exit 1
         env:
           KRAK_ADMIN_URL: ${{ inputs.krak_admin_url }}
           KRAK_RELEASE_TOKEN: ${{ secrets.KRAK_RELEASE_TOKEN }}

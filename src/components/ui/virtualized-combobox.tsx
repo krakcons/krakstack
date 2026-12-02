@@ -369,7 +369,7 @@ const selectedLabel = <TData,>(
     | null,
   placeholder: ReactNode,
 ) => {
-  if (Array.isArray(value)) {
+  if (value && !("label" in value)) {
     return value.length > 0
       ? value.map(({ label }) => label).join(", ")
       : placeholder;

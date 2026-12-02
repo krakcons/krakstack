@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "email-composer",
+  "title": "Email Composer",
+  "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
+  "dependencies": [
+    "@react-email/editor@^1.8.13",
+    "react",
+    "react-dom",
+    "effect"
+  ],
+  "registryDependencies": [
+    "@krak-stack/rich-text-editor",
+    "@krak-stack/krakstack-provider"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/email-composer.tsx",
+      "content": "import { Effect } from \"effect\";\nimport { useEffect, useEffectEvent, useState } from \"react\";\nimport type { Editor } from \"@tiptap/core\";\nimport {\n  RichTextEditor,\n  type RichTextEditorProps,\n} from \"@/components/ui/rich-text-editor\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport {\n  createEmailComposerExtensions,\n  exportEmail,\n} from \"@/lib/email-composer\";\nimport type { EmailExport } from \"@/lib/email-composer/schema\";\n\nexport type EmailComposerProps = Omit<\n  RichTextEditorProps,\n  \"extensions\" | \"onReady\"\n> & {\n  previewMessages?: Partial<{\n    preview: string;\n    text: string;\n    error: string;\n  }>;\n};\n\nconst labels = {\n  en: {\n    preview: \"Email preview\",\n    text: \"Plain-text email\",\n    error: \"The email preview could not be generated. Please try again.\",\n  },\n  fr: {\n    preview: \"Aperçu du courriel\",\n    text: \"Courriel en texte brut\",\n    error: \"L’aperçu du courriel n’a pas pu être généré. Veuillez réessayer.\",\n  },\n};\n\n/** A writing surface with a live React Email preview using variable samples. */\nexport const EmailComposer = ({\n  previewMessages,\n  ...props\n}: EmailComposerProps) => {\n  const locale = useKrakstackLocale(props.locale).startsWith(\"fr\")\n    ? \"fr\"\n    : \"en\";\n  const copy = { ...labels[locale], ...previewMessages };\n  const [editor, setEditor] = useState<Editor | null>(null);\n  const [email, setEmail] = useState<EmailExport | null>(null);\n  const [previewError, setPreviewError] = useState(false);\n  const resolveVariable = useEffectEvent(\n    (key: string) =>\n      props.variables?.find((variable) => variable.key === key)?.sample ??\n      `{{${key}}}`,\n  );\n  const [extensions] = useState(() =>\n    createEmailComposerExtensions((key) => resolveVariable(key)),\n  );\n\n  useEffect(() => {\n    if (!editor || editor.isDestroyed) return;\n    let current = true;\n    void Effect.runPromise(\n      exportEmail({ editor }).pipe(\n        Effect.match({\n          onFailure: () => {\n            if (current) {\n              setEmail(null);\n              setPreviewError(true);\n            }\n          },\n          onSuccess: (result) => {\n            if (current) {\n              setEmail(result);\n              setPreviewError(false);\n            }\n          },\n        }),\n      ),\n    );\n    return () => {\n      current = false;\n    };\n  }, [editor, props.value, props.variables]);\n\n  return (\n    <div data-slot=\"email-composer\" className=\"min-w-0 space-y-3\">\n      <RichTextEditor {...props} extensions={extensions} onReady={setEditor} />\n      {previewError ? (\n        <p role=\"alert\" className=\"text-destructive text-sm\">\n          {copy.error}\n        </p>\n      ) : null}\n      <iframe\n        title={copy.preview}\n        sandbox=\"\"\n        srcDoc={email?.html ?? \"\"}\n        className=\"h-64 w-full rounded-lg border bg-white\"\n      />\n      <label className=\"grid gap-2 text-sm\">\n        {copy.text}\n        <textarea\n          readOnly\n          value={email?.text ?? \"\"}\n          className=\"min-h-24 w-full rounded-lg border p-3\"\n        />\n      </label>\n    </div>\n  );\n};\n",
+      "type": "registry:component",
+      "target": "components/ui/email-composer.tsx"
+    },
+    {
+      "path": "src/lib/email-composer/index.ts",
+      "content": "import { composeReactEmail, EmailNode } from \"@react-email/editor/core\";\nimport { StarterKit } from \"@react-email/editor/extensions\";\nimport type { Editor, Extensions } from \"@tiptap/core\";\nimport { Effect, Schema } from \"effect\";\nimport { richTextMention } from \"@/lib/rich-text/tiptap\";\nimport { RichTextLink, RichTextVariable } from \"@/lib/rich-text/schema\";\nimport { EmailComposerExportError, EmailExport } from \"./schema\";\n\n/** Upstream React Email extensions and serializer, not the legacy email model. */\nexport const createEmailComposerExtensions = (\n  resolveVariable: (key: string) => string = (key) => `{{${key}}}`,\n): Extensions => [\n  StarterKit.configure({\n    Link: {\n      openOnClick: false,\n      autolink: false,\n      linkOnPaste: false,\n      isAllowedUri: (url) => Schema.is(RichTextLink)(url),\n    },\n    TwoColumns: false,\n    ThreeColumns: false,\n    FourColumns: false,\n    ColumnsColumn: false,\n  }),\n  EmailNode.from(richTextMention(), ({ node }) =>\n    resolveVariable(\n      Schema.decodeUnknownSync(RichTextVariable.fields.key)(node.attrs?.id),\n    ),\n  ),\n];\n\nexport const emailComposerExtensions = createEmailComposerExtensions();\n\nexport const exportEmail = Effect.fn(\"EmailComposer.export\")(function* ({\n  editor,\n}: {\n  editor: Editor;\n}) {\n  const result = yield* Effect.tryPromise({\n    try: () => composeReactEmail({ editor, pretty: false }),\n    catch: (cause) => new EmailComposerExportError({ cause }),\n  });\n  return yield* Schema.decodeEffect(EmailExport)({\n    html: result.unformattedHtml,\n    text: result.text,\n  }).pipe(Effect.mapError((cause) => new EmailComposerExportError({ cause })));\n});\n",
+      "type": "registry:lib",
+      "target": "lib/email-composer/index.ts"
+    },
+    {
+      "path": "src/lib/email-composer/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nexport const EmailExport = Schema.Struct({\n  html: Schema.String,\n  text: Schema.String,\n}).annotate({ identifier: \"EmailExport\" });\nexport type EmailExport = typeof EmailExport.Type;\n\nexport class EmailComposerExportError extends Schema.TaggedError<\n  EmailComposerExportError,\n  { readonly brand: unique symbol }\n>()(\"EmailComposerExportError\", { cause: Schema.Defect() }) {}\n",
+      "type": "registry:lib",
+      "target": "lib/email-composer/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-01",
+    "updatedAt": "2026-12-01"
+  },
+  "type": "registry:component"
+}

@@ -38,7 +38,15 @@ test("subject and preview variables insert at the selection and respect length l
         exact: true,
       });
     await input.fill("Hello NAME!");
-    await input.press("ControlOrMeta+A");
+    // Wait for native keyboard selection after ProseMirror's focus guard.
+    await expect
+      .poll(async () => {
+        await input.press("ControlOrMeta+A");
+        await input.press("ArrowLeft");
+        await input.press("Shift+ArrowRight");
+        return input.evaluate(() => window.getSelection()?.toString());
+      })
+      .toBe("H");
     await input.press("ArrowLeft");
     for (let index = 0; index < 6; index++) await input.press("ArrowRight");
     for (let index = 0; index < 4; index++)

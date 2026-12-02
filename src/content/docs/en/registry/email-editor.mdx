@@ -1,21 +1,25 @@
 ---
 slug: email-editor
 path: /docs/email-editor
-title: Email Editor
+title: Email Editor (Deprecated)
 description: Design emails with rich text, typed variables and drag-to-reorder elements. No fixed header, body or footer.
 order: 4
 locale: en
 section: components
 type: reference
 createdAt: "2026-11-16"
-updatedAt: "2026-11-16"
+updatedAt: "2026-12-01"
 ---
 
-# Email Editor
+# Email Editor (Deprecated)
+
+> **Deprecated.** Use [Email Composer](/en/docs/email-composer) for new integrations. It uses one Tiptap writing surface, native Tiptap JSON, and React Email's export instead of a drag-and-drop canvas.
+
+This component and its version 1 documents are retained only for existing integrations. Its rich-text compatibility code is frozen under `email-document/legacy-rich-text` and is not used by the current Rich Text Editor or Email Composer. Existing documents are not automatically converted or rewritten.
 
 A free-order email canvas, not a header/body/footer form. Move the logo, message, verification code and action wherever they belong. Edit rich text in place, insert variable chips and change each element’s alignment and spacing.
 
-KrakStack owns the editing and drag interactions: native browser rich text and shared KrakMotion internals, without an external editor or drag library.
+KrakStack uses the open-source Tiptap engine for rich-text editing and shared KrakMotion internals for drag interactions. Existing version 1 email documents and email-safe rendering remain unchanged.
 
 ## Installation
 

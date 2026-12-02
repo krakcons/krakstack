@@ -1,12 +1,16 @@
 import { Schema } from "effect";
+import { EditorContent, useEditor } from "@tiptap/react";
+import type { Editor, Extensions, JSONContent } from "@tiptap/core";
+import { EditorState } from "@tiptap/pm/state";
+import { closeHistory } from "@tiptap/pm/history";
+import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import {
   useEffect,
   useEffectEvent,
   useId,
-  useRef,
   useState,
-  type ReactNode,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import {
   Bold,
@@ -17,7 +21,6 @@ import {
   Link2,
   Unlink,
   Braces,
-  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,26 +41,11 @@ import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   RichTextDocument,
   RichTextLink,
-  RichTextBlockKind,
-  type RichTextInline,
-  type RichTextMarks,
-  type RichTextVariable,
+  RichTextVariable,
 } from "@/lib/rich-text/schema";
-import {
-  formatRichText,
-  replaceRichText,
-  richTextMarksAt,
-  richTextPlainText,
-  setRichTextBlock,
-  type TextSelection,
-} from "@/lib/rich-text/model";
-import {
-  readRichTextDOM,
-  readEditorSelection,
-  restoreRichTextSelection,
-  writeRichTextDOM,
-} from "@/lib/rich-text/dom";
-
+import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
+// Portable registry defaults follow KrakStack's locale/messages convention.
+// The documentation site supplies its Paraglide messages through `messages`.
 const labels = {
   en: {
     bold: "Bold",
@@ -69,6 +57,7 @@ const labels = {
     unlink: "Remove link",
     linkUrl: "Link URL",
     apply: "Apply link",
+    cancel: "Cancel",
     variable: "Insert variable",
     paragraph: "Paragraph",
     heading: "Heading",
@@ -77,7 +66,6 @@ const labels = {
     toolbar: "Text formatting",
     invalid: "The content is too long or contains an unsupported value.",
     invalidLink: "Enter an HTTPS or mailto link.",
-    cancel: "Cancel",
   },
   fr: {
     bold: "Gras",
@@ -89,6 +77,7 @@ const labels = {
     unlink: "Retirer le lien",
     linkUrl: "URL du lien",
     apply: "Appliquer le lien",
+    cancel: "Annuler",
     variable: "Insérer une variable",
     paragraph: "Paragraphe",
     heading: "Titre",
@@ -98,13 +87,13 @@ const labels = {
     invalid:
       "Le contenu est trop long ou contient une valeur non prise en charge.",
     invalidLink: "Saisissez un lien HTTPS ou mailto.",
-    cancel: "Annuler",
   },
 };
 export type RichTextEditorMessages = { [K in keyof typeof labels.en]: string };
 export type RichTextEditorProps = {
-  value: RichTextDocument;
-  onChange: (value: RichTextDocument) => void;
+  /** Native Tiptap JSON: { type: "doc", content: [...] }. */
+  value: JSONContent;
+  onChange: (value: JSONContent) => void;
   label: string;
   variables?: readonly RichTextVariable[];
   disabled?: boolean;
@@ -112,13 +101,13 @@ export type RichTextEditorProps = {
   messages?: Partial<Record<string, Partial<RichTextEditorMessages>>>;
   className?: string;
   contentStyle?: CSSProperties;
-  /** Plain single-line text with atomic variables, suitable for email headers. */
-  singleLine?: boolean;
-  /** Limit serialized text, including {{variable}} tokens. */
   maxLength?: number;
+  /** Replace the default extension set, e.g. with React Email's StarterKit. */
+  extensions?: Extensions;
+  onReady?: (editor: Editor) => void;
 };
-const equivalent = Schema.toEquivalence(RichTextDocument);
-type Snapshot = { value: RichTextDocument; selection: TextSelection };
+const replacementMeta = "krakstackExternalReplacement";
+
 const ToolButton = ({
   label,
   children,
@@ -147,77 +136,34 @@ const ToolButton = ({
   </Button>
 );
 
-const inlineContent = (
-  inline: RichTextInline,
-  variables: readonly RichTextVariable[],
-  values?: Readonly<Record<string, string>>,
-): ReactNode => {
-  let content: ReactNode =
-    inline.type === "text"
-      ? inline.text
-      : (values?.[inline.key] ?? (
-          <span
-            contentEditable={false}
-            data-rich-variable={inline.key}
-            className="inline-block rounded bg-indigo-50 px-1.5 font-mono text-[0.85em] text-indigo-800 select-all"
-          >
-            {`{{${variables.find((variable) => variable.key === inline.key)?.label ?? inline.key}}}`}
-          </span>
-        ));
-  if (inline.marks?.bold) content = <strong>{content}</strong>;
-  if (inline.marks?.italic) content = <em>{content}</em>;
-  if (inline.marks?.underline) content = <u>{content}</u>;
-  if (inline.marks?.href)
-    content = (
-      <a href={inline.marks.href} className="underline">
-        {content}
-      </a>
-    );
-  return content;
-};
-
+/** Tiptap's static React renderer, not a KrakStack document renderer. */
 export const RichTextContent = ({
   value,
   variables = [],
   values,
 }: {
-  value: RichTextDocument;
+  value: JSONContent;
   variables?: readonly RichTextVariable[];
   values?: Readonly<Record<string, string>>;
-}) => (
-  <>
-    {value.blocks.map((block, index) => {
-      const content = block.content.map((inline, key) => (
-        <span key={key}>{inlineContent(inline, variables, values)}</span>
-      ));
-      if (block.type === "heading")
-        return (
-          <h2 key={index} className="text-xl font-semibold">
-            {content.length ? content : <br />}
-          </h2>
-        );
-      return (
-        <div
-          key={index}
-          data-rich-kind={block.type}
-          style={
-            block.type === "bullet" || block.type === "numbered"
-              ? {
-                  display: "list-item",
-                  marginLeft: "1.5em",
-                  listStyleType: block.type === "bullet" ? "disc" : "decimal",
-                }
-              : undefined
-          }
-        >
-          {content.length ? content : <br />}
-        </div>
-      );
-    })}
-  </>
-);
+}) =>
+  renderToReactElement({
+    extensions: richTextExtensions({ variables: () => variables }),
+    content: Schema.decodeSync(RichTextDocument)(value),
+    options: {
+      nodeMapping: {
+        mention: ({ node }) => {
+          const key = Schema.decodeUnknownSync(RichTextVariable.fields.key)(
+            node.attrs.id,
+          );
+          return (
+            values?.[key] ??
+            `{{${variables.find((variable) => variable.key === key)?.label ?? key}}}`
+          );
+        },
+      },
+    },
+  });
 
-/** Native editable DOM is normalized into a constrained, HTML-free document. */
 export const RichTextEditor = ({
   value,
   onChange,
@@ -228,241 +174,113 @@ export const RichTextEditor = ({
   messages,
   className,
   contentStyle,
-  singleLine = false,
   maxLength,
+  extensions,
+  onReady,
 }: RichTextEditorProps) => {
   const locale = useKrakstackLocale(override);
+  const language = locale.startsWith("fr") ? "fr" : "en";
   const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
+    ...labels[language],
+    ...messages?.[language],
     ...messages?.[locale],
   };
-  const root = useRef<HTMLDivElement>(null);
-  const model = useRef(value);
-  const composing = useRef(false);
-  const selected = useRef<TextSelection>({ from: 0, to: 0 });
-  const history = useRef<Snapshot[]>([
-    { value, selection: { from: 0, to: 0 } },
-  ]);
-  const cursor = useRef(0);
-  const [marks, setMarks] = useState<RichTextMarks>({});
-  const pendingMarks = useRef<RichTextMarks | null>(null);
   const [error, setError] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [historyState, setHistoryState] = useState({
-    undo: false,
-    redo: false,
-  });
   const id = useId();
-  const [initial] = useState(() => (
-    <RichTextContent value={value} variables={variables} />
-  ));
-
-  const selection = () => {
-    const element = root.current;
-    if (!element) return selected.current;
-    const next = readEditorSelection(element, readRichTextDOM(element).points);
-    if (next) selected.current = next;
-    return selected.current;
-  };
+  const getMaxLength = useEffectEvent(() => maxLength);
+  const getVariables = useEffectEvent(() => variables);
+  const editor = useEditor(
+    {
+      immediatelyRender: false,
+      extensions: [
+        ...(extensions ??
+          richTextExtensions({ variables: () => getVariables() })),
+        richTextValidation({
+          maxLength: () => getMaxLength(),
+          onInvalid: setError,
+        }),
+      ],
+      content: Schema.decodeSync(RichTextDocument)(value),
+      editable: !disabled,
+      onCreate: ({ editor }) => onReady?.(editor),
+      onUpdate: ({ editor }) => onChange(editor.getJSON()),
+      onTransaction: ({ transaction }) => {
+        const replacement = transaction.getMeta(replacementMeta) === true;
+        if (replacement) {
+          setError(false);
+          setLinkOpen(false);
+        }
+        if (
+          replacement ||
+          transaction.docChanged ||
+          transaction.selectionSet ||
+          transaction.storedMarksSet
+        )
+          setRevision((current) => current + 1);
+      },
+      editorProps: {
+        attributes: {
+          role: "textbox",
+          "aria-label": label,
+          "aria-multiline": "true",
+          "aria-disabled": String(!!disabled),
+          "aria-describedby": error ? `${id}-error` : "",
+          class: `min-h-40 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${contentStyle?.fontSize === undefined ? "text-sm" : ""} ${contentStyle?.lineHeight === undefined ? "leading-relaxed" : ""} [&_h1]:text-2xl [&_h2]:text-xl [&_h3]:text-lg [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-3`,
+        },
+      },
+    },
+    [extensions],
+  );
   const focusEditor = () => {
-    const element = root.current;
-    if (element) {
-      element.focus();
-      restoreRichTextSelection(element, selected.current);
-    }
+    editor?.view.focus();
     return false;
   };
-  const commit = (
-    next: RichTextDocument,
-    range: TextSelection,
-    write = true,
-    record = true,
-  ) => {
-    const element = root.current;
-    if (!element || disabled) return;
-    const original = next;
-    if (singleLine) {
-      next = {
-        version: 1,
-        blocks: [
-          {
-            type: "paragraph",
-            content: next.blocks.flatMap((block, index) => [
-              ...(index
-                ? [{ type: "text", text: " " } satisfies RichTextInline]
-                : []),
-              ...block.content.map((inline): RichTextInline =>
-                inline.type === "variable"
-                  ? { type: "variable", key: inline.key }
-                  : {
-                      type: "text",
-                      text: inline.text.replace(/[\r\n]+/g, " "),
-                    },
-              ),
-            ]),
-          },
-        ],
-      };
-      if (!equivalent(original, next)) write = true;
-    }
-    if (
-      !Schema.is(RichTextDocument)(next) ||
-      (maxLength !== undefined && richTextPlainText(next).length > maxLength)
-    ) {
-      setError(true);
-      writeRichTextDOM(element, model.current, variables);
-      element.focus();
-      restoreRichTextSelection(element, selected.current);
-      return;
-    }
-    setError(false);
-    if (record && !equivalent(model.current, next)) {
-      history.current[cursor.current] = {
-        value: model.current,
-        selection: selected.current,
-      };
-      history.current = [
-        ...history.current.slice(0, cursor.current + 1),
-        { value: next, selection: range },
-      ].slice(-100);
-      cursor.current = history.current.length - 1;
-    }
-    model.current = next;
-    selected.current = range;
-    if (write) {
-      writeRichTextDOM(element, next, variables);
-      element.focus();
-      restoreRichTextSelection(element, range);
-    }
-    setRevision((current) => current + 1);
-    setHistoryState({
-      undo: cursor.current > 0,
-      redo: cursor.current < history.current.length - 1,
-    });
-    onChange(next);
-  };
-  const travel = (direction: number) => {
-    const index = Math.max(
-      0,
-      Math.min(history.current.length - 1, cursor.current + direction),
+  useEffect(() => {
+    if (!editor) return;
+    const incoming = editor.schema.nodeFromJSON(
+      Schema.decodeSync(RichTextDocument)(value),
     );
-    const snapshot = history.current[index];
-    if (!snapshot || index === cursor.current) return;
-    cursor.current = index;
-    pendingMarks.current = null;
-    commit(snapshot.value, snapshot.selection, true, false);
-  };
-  const insert = (inline: RichTextInline) => {
-    const result = replaceRichText(model.current, selection(), inline);
-    commit(result.value, result.selection);
-  };
-  const format = (mark: "bold" | "italic" | "underline") => {
-    const range = selection();
-    const next = {
-      ...(pendingMarks.current ?? richTextMarksAt(model.current, range.to)),
-      [mark]: !marks[mark],
-    };
-    setMarks(next);
-    if (range.from === range.to) {
-      pendingMarks.current = next;
-      root.current?.focus();
-    } else
-      commit(formatRichText(model.current, range, mark, next[mark]), range);
-  };
-  const syncInput = () => {
-    const element = root.current;
-    if (!element || composing.current) return;
-    const parsed = readRichTextDOM(element);
-    const range =
-      readEditorSelection(element, parsed.points) ?? selected.current;
-    if (parsed.value) commit(parsed.value, range, false);
-    else {
-      setError(true);
-      writeRichTextDOM(element, model.current, variables);
-      restoreRichTextSelection(element, selected.current);
+    incoming.check();
+    if (!editor.state.doc.eq(incoming)) {
+      editor.view.updateState(
+        EditorState.create({
+          schema: editor.schema,
+          doc: incoming,
+          plugins: editor.state.plugins,
+        }),
+      );
+      editor.view.dispatch(editor.state.tr.setMeta(replacementMeta, true));
     }
-  };
-  const beforeInput = useEffectEvent((event: InputEvent) => {
-    if (disabled || composing.current || event.isComposing) return;
-    if (
-      event.inputType === "historyUndo" ||
-      event.inputType === "historyRedo"
-    ) {
-      event.preventDefault();
-      travel(event.inputType === "historyUndo" ? -1 : 1);
-    } else if (
-      ["insertText", "insertParagraph", "insertLineBreak"].includes(
-        event.inputType,
-      )
-    ) {
-      event.preventDefault();
-      if (singleLine && event.inputType !== "insertText") return;
-      const range = selection();
-      insert({
-        type: "text",
-        text: event.inputType === "insertText" ? (event.data ?? "") : "\n",
-        marks: pendingMarks.current ?? richTextMarksAt(model.current, range.to),
-      });
-    } else if (
-      event.inputType === "formatBold" ||
-      event.inputType === "formatItalic" ||
-      event.inputType === "formatUnderline"
-    ) {
-      event.preventDefault();
-      if (!singleLine)
-        format(
-          event.inputType === "formatBold"
-            ? "bold"
-            : event.inputType === "formatItalic"
-              ? "italic"
-              : "underline",
-        );
+  }, [editor, value]);
+  useEffect(() => {
+    editor?.setEditable(!disabled, false);
+  }, [editor, disabled]);
+  useEffect(() => {
+    if (!editor) return;
+    for (const chip of editor.view.dom.querySelectorAll(
+      '[data-type="mention"]',
+    )) {
+      const key = chip.getAttribute("data-id");
+      const text = `{{${variables.find((variable) => variable.key === key)?.label ?? key}}}`;
+      if (chip.textContent !== text) chip.textContent = text;
     }
-  });
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const listener = (event: InputEvent) => beforeInput(event);
-    element.addEventListener("beforeinput", listener);
-    return () => element.removeEventListener("beforeinput", listener);
-  }, []);
-  const remember = useEffectEvent(() => {
-    const element = root.current;
-    if (!element || document.activeElement !== element || composing.current)
-      return;
-    const previous = selected.current;
-    const range = selection();
-    if (previous.from !== range.from || previous.to !== range.to)
-      pendingMarks.current = null;
-    setMarks(pendingMarks.current ?? richTextMarksAt(model.current, range.to));
-  });
-  useEffect(() => {
-    document.addEventListener("selectionchange", remember);
-    return () => document.removeEventListener("selectionchange", remember);
-  }, []);
-  useEffect(() => {
-    const element = root.current;
-    if (!element || composing.current) return;
-    if (!equivalent(model.current, value)) {
-      model.current = value;
-      history.current = [{ value, selection: { from: 0, to: 0 } }];
-      cursor.current = 0;
-      selected.current = { from: 0, to: 0 };
-      writeRichTextDOM(element, value, variables);
-      setRevision((current) => current + 1);
-      setHistoryState({ undo: false, redo: false });
-    }
-  }, [value, variables]);
-
+  }, [editor, variables]);
+  const block = editor?.isActive("bulletList")
+    ? "bullet"
+    : editor?.isActive("orderedList")
+      ? "numbered"
+      : editor?.isActive("heading")
+        ? "heading"
+        : "paragraph";
   return (
     <div
       data-slot="rich-text-editor"
-      className={`bg-background text-foreground overflow-hidden rounded-xl border ${className ?? ""}`}
       data-revision={revision}
+      className={`bg-background text-foreground overflow-hidden rounded-xl border ${className ?? ""}`}
     >
       <div
         role="group"
@@ -471,108 +289,111 @@ export const RichTextEditor = ({
       >
         <ToolButton
           label={copy.undo}
-          disabled={disabled || !historyState.undo}
-          onClick={() => travel(-1)}
+          disabled={disabled || !editor?.can().undo()}
+          onClick={() => {
+            editor?.chain().focus().undo().run();
+          }}
         >
           <Undo2 />
         </ToolButton>
         <ToolButton
           label={copy.redo}
-          disabled={disabled || !historyState.redo}
-          onClick={() => travel(1)}
+          disabled={disabled || !editor?.can().redo()}
+          onClick={() => {
+            editor?.chain().focus().redo().run();
+          }}
         >
           <Redo2 />
         </ToolButton>
-        {!singleLine ? (
-          <>
-            <span className="mx-1 h-5 border-l" aria-hidden />
-            <Select
-              disabled={disabled}
-              defaultValue="paragraph"
-              items={[
-                { value: "paragraph", label: copy.paragraph },
-                { value: "heading", label: copy.heading },
-                { value: "bullet", label: copy.bullet },
-                { value: "numbered", label: copy.numbered },
-              ]}
-              onOpenChange={(open) => {
-                if (open) selection();
-              }}
-              onValueChange={(value) => {
-                const type = Schema.decodeUnknownSync(RichTextBlockKind)(value);
-                const range = selection();
-                commit(setRichTextBlock(model.current, range, type), range);
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={copy.paragraph}
-                className="max-w-40 text-xs"
-                onPointerDown={selection}
-                onFocus={selection}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent
-                align="start"
-                alignItemWithTrigger={false}
-                finalFocus={focusEditor}
-              >
-                <SelectItem value="paragraph">{copy.paragraph}</SelectItem>
-                <SelectItem value="heading">{copy.heading}</SelectItem>
-                <SelectItem value="bullet">{copy.bullet}</SelectItem>
-                <SelectItem value="numbered">{copy.numbered}</SelectItem>
-              </SelectContent>
-            </Select>
-            <ToolButton
-              label={copy.bold}
-              disabled={disabled}
-              pressed={!!marks.bold}
-              onClick={() => format("bold")}
-            >
-              <Bold />
-            </ToolButton>
-            <ToolButton
-              label={copy.italic}
-              disabled={disabled}
-              pressed={!!marks.italic}
-              onClick={() => format("italic")}
-            >
-              <Italic />
-            </ToolButton>
-            <ToolButton
-              label={copy.underline}
-              disabled={disabled}
-              pressed={!!marks.underline}
-              onClick={() => format("underline")}
-            >
-              <Underline />
-            </ToolButton>
-            <ToolButton
-              label={copy.link}
-              disabled={disabled}
-              pressed={linkOpen || !!marks.href}
-              onClick={() => {
-                selection();
-                setLink(marks.href ?? "");
-                setLinkError(false);
-                setLinkOpen(!linkOpen);
-              }}
-            >
-              <Link2 />
-            </ToolButton>
-          </>
-        ) : null}
-        {variables.length ? (
-          <DropdownMenu
-            onOpenChange={(open) => {
-              if (open) selection();
-            }}
+        <Select
+          disabled={disabled || !editor}
+          value={block}
+          items={[
+            { value: "paragraph", label: copy.paragraph },
+            { value: "heading", label: copy.heading },
+            { value: "bullet", label: copy.bullet },
+            { value: "numbered", label: copy.numbered },
+          ]}
+          onValueChange={(kind) => {
+            if (disabled || !editor) return;
+            if (kind === "bullet")
+              editor.chain().focus().toggleBulletList().run();
+            else if (kind === "numbered")
+              editor.chain().focus().toggleOrderedList().run();
+            else if (kind === "heading")
+              editor
+                .chain()
+                .focus()
+                .clearNodes()
+                .setHeading({ level: 2 })
+                .run();
+            else editor.chain().focus().clearNodes().setParagraph().run();
+          }}
+        >
+          <SelectTrigger
+            size="sm"
+            aria-label={copy.paragraph}
+            className="max-w-40 text-xs"
           >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            align="start"
+            alignItemWithTrigger={false}
+            finalFocus={focusEditor}
+          >
+            <SelectItem value="paragraph">{copy.paragraph}</SelectItem>
+            <SelectItem value="heading">{copy.heading}</SelectItem>
+            <SelectItem value="bullet">{copy.bullet}</SelectItem>
+            <SelectItem value="numbered">{copy.numbered}</SelectItem>
+          </SelectContent>
+        </Select>
+        <ToolButton
+          label={copy.bold}
+          disabled={disabled || !editor}
+          pressed={editor?.isActive("bold")}
+          onClick={() => {
+            editor?.chain().focus().toggleBold().run();
+          }}
+        >
+          <Bold />
+        </ToolButton>
+        <ToolButton
+          label={copy.italic}
+          disabled={disabled || !editor}
+          pressed={editor?.isActive("italic")}
+          onClick={() => {
+            editor?.chain().focus().toggleItalic().run();
+          }}
+        >
+          <Italic />
+        </ToolButton>
+        <ToolButton
+          label={copy.underline}
+          disabled={disabled || !editor}
+          pressed={editor?.isActive("underline")}
+          onClick={() => {
+            editor?.chain().focus().toggleUnderline().run();
+          }}
+        >
+          <Underline />
+        </ToolButton>
+        <ToolButton
+          label={copy.link}
+          disabled={disabled || !editor}
+          pressed={linkOpen || editor?.isActive("link")}
+          onClick={() => {
+            setLink(editor?.getAttributes("link").href ?? "");
+            setLinkError(false);
+            setLinkOpen(!linkOpen);
+          }}
+        >
+          <Link2 />
+        </ToolButton>
+        {variables.length ? (
+          <DropdownMenu>
             <DropdownMenuTrigger
-              disabled={disabled}
-              onPointerDown={selection}
-              onFocus={selection}
+              disabled={disabled || !editor}
               render={
                 <Button
                   type="button"
@@ -582,17 +403,22 @@ export const RichTextEditor = ({
                 />
               }
             >
-              <Braces className="size-3.5" aria-hidden />
+              <Braces aria-hidden />
               {copy.variable}
-              <ChevronDown className="size-3.5" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" finalFocus={focusEditor}>
               {variables.map((variable) => (
                 <DropdownMenuItem
                   key={variable.key}
-                  onClick={() =>
-                    insert({ type: "variable", key: variable.key })
-                  }
+                  onClick={() => {
+                    if (disabled || !editor) return;
+                    editor.view.dispatch(closeHistory(editor.state.tr));
+                    editor.commands.insertContent({
+                      type: "mention",
+                      attrs: { id: variable.key, label: variable.label },
+                    });
+                    editor.view.dispatch(closeHistory(editor.state.tr));
+                  }}
                 >
                   {variable.label}
                 </DropdownMenuItem>
@@ -621,33 +447,31 @@ export const RichTextEditor = ({
                 setLinkError(true);
                 return;
               }
-              commit(
-                formatRichText(model.current, selected.current, "href", link),
-                selected.current,
-              );
+              editor
+                ?.chain()
+                .focus()
+                .extendMarkRange("link")
+                .setLink({ href: link })
+                .run();
               setLinkOpen(false);
             }}
           >
             {copy.apply}
           </Button>
-          {marks.href ? (
+          {editor?.isActive("link") ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
               disabled={disabled}
               onClick={() => {
-                commit(
-                  formatRichText(
-                    model.current,
-                    selected.current,
-                    "href",
-                    undefined,
-                  ),
-                  selected.current,
-                );
+                editor
+                  .chain()
+                  .focus()
+                  .extendMarkRange("link")
+                  .unsetLink()
+                  .run();
                 setLinkOpen(false);
-                setLinkError(false);
               }}
             >
               <Unlink aria-hidden />
@@ -669,59 +493,7 @@ export const RichTextEditor = ({
           ) : null}
         </div>
       ) : null}
-      <div
-        ref={root}
-        style={contentStyle}
-        role="textbox"
-        aria-label={label}
-        aria-multiline={!singleLine}
-        aria-disabled={disabled}
-        aria-describedby={error ? `${id}-error` : undefined}
-        contentEditable={!disabled}
-        suppressContentEditableWarning
-        className={`focus-visible:ring-ring ${singleLine ? "min-h-10" : "min-h-32"} px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-inset [&>div]:min-h-[1.5em]`}
-        onInput={syncInput}
-        onKeyUp={selection}
-        onPointerUp={selection}
-        onBlur={selection}
-        onCompositionStart={() => {
-          composing.current = true;
-        }}
-        onCompositionEnd={() => {
-          composing.current = false;
-          syncInput();
-        }}
-        onPaste={(event) => {
-          event.preventDefault();
-          const text = event.clipboardData.getData("text/plain");
-          insert({
-            type: "text",
-            text: singleLine ? text.replace(/[\r\n]+/g, " ") : text,
-          });
-        }}
-        onDrop={(event) => event.preventDefault()}
-        onClick={(event) => {
-          if (event.target instanceof HTMLElement && event.target.closest("a"))
-            event.preventDefault();
-        }}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if ((event.ctrlKey || event.metaKey) && !event.altKey) {
-            const key = event.key.toLowerCase();
-            if (["b", "i", "u", "z", "y"].includes(key)) {
-              event.preventDefault();
-              if (key === "z" || key === "y")
-                travel(key === "y" || event.shiftKey ? 1 : -1);
-              else if (!singleLine)
-                format(
-                  key === "b" ? "bold" : key === "i" ? "italic" : "underline",
-                );
-            }
-          }
-        }}
-      >
-        {initial}
-      </div>
+      <EditorContent editor={editor} style={contentStyle} />
       {error ? (
         <p
           id={`${id}-error`}

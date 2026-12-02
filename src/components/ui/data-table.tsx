@@ -2955,9 +2955,15 @@ const ViewMenu = <TData extends RowData>({
           <MenubarLabel>{store.config.labels.view}</MenubarLabel>
           <MenubarSeparator />
           <MenubarRadioGroup
-            onValueChange={(view) => {
-              if (view === "table" || view === "gallery") {
-                changeState(setStore, (state) => ({ ...state, view }));
+            onValueChange={(input) => {
+              const view = Schema.decodeUnknownOption(
+                DataTablePersistedUiStateSchema.fields.view,
+              )(input);
+              if (Option.isSome(view)) {
+                changeState(setStore, (state) => ({
+                  ...state,
+                  view: view.value,
+                }));
               }
             }}
             value={store.state.view}

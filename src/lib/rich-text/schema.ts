@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import type { JSONContent } from "@tiptap/core";
 
 export const RichTextLink = Schema.String.check(
   Schema.isMaxLength(2000),
@@ -14,67 +15,47 @@ export const RichTextLink = Schema.String.check(
   }),
 ).annotate({ identifier: "RichTextLink" });
 
-export const RichTextMarks = Schema.Struct({
-  bold: Schema.optional(Schema.Boolean),
-  italic: Schema.optional(Schema.Boolean),
-  underline: Schema.optional(Schema.Boolean),
-  href: Schema.optional(RichTextLink),
-}).annotate({ identifier: "RichTextMarks" });
+const attributes = Schema.Record(Schema.String, Schema.Json);
+const variableKey = Schema.String.check(
+  Schema.isPattern(/^[a-zA-Z][a-zA-Z0-9_.]{0,79}$/),
+);
+const mark = Schema.Struct({
+  type: Schema.String,
+  attrs: Schema.optional(attributes),
+}).check(
+  Schema.makeFilter(
+    (value) =>
+      value.type !== "link" || Schema.is(RichTextLink)(value.attrs?.href),
+  ),
+);
 
-export const RichTextInline = Schema.Union([
-  Schema.Struct({
-    type: Schema.Literal("text"),
-    text: Schema.String.check(Schema.isMaxLength(20000)),
-    marks: Schema.optional(RichTextMarks),
-  }),
-  Schema.Struct({
-    type: Schema.Literal("variable"),
-    key: Schema.String.check(Schema.isPattern(/^[a-zA-Z][a-zA-Z0-9_.]{0,79}$/)),
-    marks: Schema.optional(RichTextMarks),
-  }),
-]).annotate({ identifier: "RichTextInline" });
-
-export const RichTextBlockKind = Schema.Literals([
-  "paragraph",
-  "heading",
-  "bullet",
-  "numbered",
-]).annotate({ identifier: "RichTextBlockKind" });
-export const RichTextDocument = Schema.Struct({
-  version: Schema.Literal(1),
-  blocks: Schema.Array(
-    Schema.Struct({
-      type: RichTextBlockKind,
-      content: Schema.Array(RichTextInline).check(Schema.isMaxLength(2000)),
-    }),
-  ).check(Schema.isMinLength(1), Schema.isMaxLength(100)),
+/** Validates Tiptap's own JSON shape. No KrakStack envelope or version field. */
+export const TiptapNode: Schema.Codec<JSONContent> = Schema.Struct({
+  type: Schema.String,
+  attrs: Schema.optional(attributes),
+  content: Schema.optional(
+    Schema.mutable(Schema.Array(Schema.suspend(() => TiptapNode))),
+  ),
+  marks: Schema.optional(Schema.mutable(Schema.Array(mark))),
+  text: Schema.optional(Schema.String),
 })
   .check(
     Schema.makeFilter(
-      (value) =>
-        value.blocks.reduce(
-          (size, block) =>
-            size +
-            block.content.reduce(
-              (count, inline) =>
-                count + (inline.type === "text" ? inline.text.length : 1),
-              0,
-            ),
-          0,
-        ) <= 20000,
+      (node) =>
+        node.type !== "mention" || Schema.is(variableKey)(node.attrs?.id),
     ),
   )
-  .annotate({ identifier: "RichTextDocument" });
+  .annotate({ identifier: "TiptapNode" });
+
+export const RichTextDocument = TiptapNode.check(
+  Schema.makeFilter((node) => node.type === "doc"),
+).annotate({ identifier: "TiptapDocument" });
+export type RichTextDocument = JSONContent;
 
 export const RichTextVariable = Schema.Struct({
-  key: Schema.String.check(Schema.isPattern(/^[a-zA-Z][a-zA-Z0-9_.]{0,79}$/)),
+  key: variableKey,
   label: Schema.String,
   type: Schema.Literals(["text", "url"]),
   sample: Schema.String,
 }).annotate({ identifier: "RichTextVariable" });
-
-export type RichTextDocument = typeof RichTextDocument.Type;
-export type RichTextInline = typeof RichTextInline.Type;
-export type RichTextMarks = typeof RichTextMarks.Type;
-export type RichTextBlockKind = typeof RichTextBlockKind.Type;
 export type RichTextVariable = typeof RichTextVariable.Type;

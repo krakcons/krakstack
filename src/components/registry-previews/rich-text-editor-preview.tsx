@@ -1,23 +1,31 @@
 import { useState } from "react";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
-import { richTextPlainText } from "@/lib/rich-text/model";
+import { richTextFromString, richTextPlainText } from "@/lib/rich-text/model";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import {
-  emailExampleMessage,
-  emailExampleVariables,
-} from "./email-editor-example";
+import { editorMessages } from "./editor-messages";
+import type { RichTextVariable } from "@/lib/rich-text/schema";
 
 export const RichTextEditorPreview = () => {
   const locale = getLocale() === "fr" ? "fr" : "en";
-  const [value, setValue] = useState(() => emailExampleMessage(locale));
-  const variables = emailExampleVariables(locale);
+  const [value, setValue] = useState(() =>
+    richTextFromString(m.email_composer_demo_body({}, { locale })),
+  );
+  const variables = [
+    {
+      key: "firstName",
+      label: m.email_editor_demo_user_variable({}, { locale }),
+      type: "text",
+      sample: "Alex",
+    },
+  ] satisfies RichTextVariable[];
   const previewValues = Object.fromEntries(
     variables.map((variable) => [variable.key, variable.sample]),
   );
   return (
     <div className="space-y-4">
       <RichTextEditor
+        messages={{ [locale]: editorMessages(locale) }}
         value={value}
         onChange={setValue}
         variables={variables}

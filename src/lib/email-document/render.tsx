@@ -5,8 +5,8 @@ import {
   RichTextLink,
   type RichTextDocument,
   type RichTextInline,
-} from "@/lib/rich-text/schema";
-import { richTextPlainText } from "@/lib/rich-text/model";
+} from "./legacy-rich-text/schema";
+import { richTextPlainText } from "./legacy-rich-text/model";
 import { EmailRenderInput } from "./schema";
 import { interpolateEmailText, validateEmailDocument } from "./model";
 

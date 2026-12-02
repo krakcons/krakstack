@@ -1,21 +1,25 @@
 ---
 slug: email-editor
 path: /docs/email-editor
-title: Éditeur de courriels
+title: Éditeur de courriels (obsolète)
 description: Texte enrichi, variables typées et éléments déplaçables, sans en-tête, corps ou pied de page imposé.
 order: 4
 locale: fr
 section: components
 type: reference
 createdAt: "2026-11-16"
-updatedAt: "2026-11-16"
+updatedAt: "2026-12-01"
 ---
 
-# Éditeur de courriels
+# Éditeur de courriels (obsolète)
+
+> **Obsolète.** Utilisez [Email Composer](/fr/docs/email-composer) pour les nouvelles intégrations. Il propose une seule surface Tiptap, le JSON natif de Tiptap et l’exportation React Email, sans zone de composition à déplacer.
+
+Ce composant et ses documents en version 1 sont conservés uniquement pour les intégrations existantes. Leur compatibilité avec l’ancien texte enrichi est figée dans `email-document/legacy-rich-text` et n’est utilisée ni par le nouvel éditeur de texte enrichi ni par Email Composer. Les documents existants ne sont ni convertis ni réécrits automatiquement.
 
 Une zone de composition libre, pas un formulaire en-tête/corps/pied de page. Placez le logo, le message, le code et l’action où vous le souhaitez. Modifiez le texte sur place, insérez des variables et réglez l’alignement et l’espacement.
 
-KrakStack gère l’édition et le glissement : saisie native du navigateur et mécanismes partagés KrakMotion, sans bibliothèque d’édition ou de glissement externe.
+KrakStack utilise le moteur libre Tiptap pour le texte enrichi et les mécanismes partagés KrakMotion pour le glissement. Les documents de courriel existants en version 1 et le rendu adapté aux courriels restent inchangés.
 
 ## Installation
 

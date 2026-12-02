@@ -305,7 +305,8 @@ describe("table presentation hooks", () => {
       </>,
     );
     await waitFor(() => expect(screen.getAllByRole("table")).toHaveLength(2));
-    const root = view.container.querySelector(".custom-table")!;
+    const root = view.container.querySelector<HTMLElement>(".custom-table");
+    if (!root) throw new Error("Missing custom table");
     expect(root.querySelectorAll(".custom-cell").length).toBeGreaterThan(0);
     const otherTable = screen
       .getAllByRole("table")
@@ -314,7 +315,6 @@ describe("table presentation hooks", () => {
     fireEvent.click(within(root).getByRole("menuitem", { name: "Sort by" }));
     const name = await screen.findByRole("menuitem", {
       name: "Name",
-      exact: true,
     });
     const menu = name.closest(".custom-menu");
     expect(menu).not.toBeNull();
@@ -349,7 +349,6 @@ describe("table presentation hooks", () => {
     ).toEqual(["20", "50", "100"]);
     const option = await screen.findByRole("option", {
       name: "20",
-      exact: true,
     });
     expect(option.getAttribute("aria-selected")).toBe("false");
     expect(option.closest(".custom-page-size")).not.toBeNull();

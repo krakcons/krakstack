@@ -130,13 +130,20 @@ export const ErrorMessage = ({ text }: { text: string }) => {
   );
 };
 
-export function FieldError({ errors = [] }: { errors?: any[] }) {
+const FieldErrorValue = Schema.Struct({
+  message: Schema.String,
+}).annotate({ identifier: "FieldErrorValue" });
+
+export function FieldError({ errors = [] }: { errors?: readonly unknown[] }) {
   return errors?.length > 0 ? (
     <ErrorMessage
       text={errors
         .map((error) => {
-          return error.message
-            ?.toString()
+          return Schema.decodeUnknownOption(FieldErrorValue)(error)
+            .pipe(
+              Option.map(({ message }) => message),
+              Option.getOrElse(() => ""),
+            )
             .split(" ")
             .map((word: string) => {
               if (word.startsWith("t:")) return word.slice(2);
@@ -525,7 +532,7 @@ const SingleSearchableSelectControl = <TData,>({
       ariaLabel={ariaLabel}
       emptyLabel={emptyLabel}
       items={mergedItems}
-      locale={locale}
+      locale={useKrakstackLocale(locale)}
       {...(messages ? { messages } : {})}
       onValueChange={(option) => field.handleChange(option?.value ?? "")}
       placeholder={placeholder}
@@ -565,7 +572,7 @@ const MultipleSearchableSelectControl = <TData,>({
       ariaLabel={ariaLabel}
       emptyLabel={emptyLabel}
       items={mergedItems}
-      locale={locale}
+      locale={useKrakstackLocale(locale)}
       {...(messages ? { messages } : {})}
       multiple
       onValueChange={(options) =>
@@ -616,7 +623,7 @@ const SearchableSelectField = <TData,>({
 
 const FileField = ({
   label,
-  accept,
+  accept = "",
   filePickerMessages,
   locale: localeOverride,
   messages,
@@ -706,7 +713,7 @@ const ImageField = ({
     alt: label,
     height: size.height,
     width: size.width,
-    src: imageUrl,
+    src: imageUrl ?? "",
   };
 
   return (
@@ -868,7 +875,8 @@ export const FieldWrapper = ({
           {localized && editingLocale && locales && (
             <Badge variant="outline">
               <Languages />
-              {locales.find((l) => l.value === editingLocale)!.label}
+              {locales.find((l) => l.value === editingLocale)?.label ??
+                editingLocale}
             </Badge>
           )}
         </FieldLegend>
@@ -904,6 +912,7 @@ const RevertButton = ({
       </div>
     );
   }
+  return null;
 };
 
 const { useAppForm, withForm, withFieldGroup } = createFormHook({
