@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { ChevronDown, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { LocateFixed, MapPin, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { MapMenuMap, type GoogleMapPoint } from "@/components/ui/map-menu-map";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +35,7 @@ export enum MapMenuPresentation {
 
 export type MapMenuPoint = GoogleMapPoint;
 
-export const mapMenuRadiiKm = [1, 2, 5, 10, 20, 40, 60, 80, 100, 250, 500] as const;
+export const mapMenuRadiiKm = [1, 2, 5, 10, 20, 40, 50, 60, 80, 100, 250, 500] as const;
 
 export type MapMenuLocation = {
   id: string;
@@ -477,24 +484,31 @@ export const MapMenu = (props: MapMenuProps) => {
               <label htmlFor={`${id}-radius`} className="text-sm font-medium">
                 {labels.searchWithin}
               </label>
-              <div className="relative">
-                <select
+              <Select
+                value={radiusKm}
+                items={radiusOptions.map((radius) => ({
+                  value: radius,
+                  label: `${radius} Km`,
+                }))}
+                disabled={applying}
+                onValueChange={(value) => {
+                  if (value !== null) props.onRadiusChange(value);
+                }}
+              >
+                <SelectTrigger
                   id={`${id}-radius`}
-                  value={radiusKm}
-                  className="bg-card focus-visible:outline-ring h-11 appearance-none rounded border py-2 pr-9 pl-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-                  onChange={(event) => props.onRadiusChange(Number(event.currentTarget.value))}
+                  className="bg-card min-w-24 shadow-none data-[size=default]:h-11"
                 >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent data-map-menu-radius-popup="">
                   {radiusOptions.map((radius) => (
-                    <option key={radius} value={radius}>
-                      {radius} km
-                    </option>
+                    <SelectItem key={radius} value={radius}>
+                      {radius} Km
+                    </SelectItem>
                   ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
-                />
-              </div>
+                </SelectContent>
+              </Select>
             </div>
           ) : null}
         </fieldset>

@@ -19,13 +19,21 @@ test.beforeEach(async ({ page }) => {
       fitBounds = () => undefined;
     }
     class Overlay {
+      constructor(options?: { radius?: number }) {
+        if (options?.radius !== undefined)
+          document.documentElement.dataset.testMapRadius = String(options.radius);
+      }
       setMap = () => undefined;
       setPosition = () => undefined;
       setIcon = () => undefined;
       setCenter = () => undefined;
       setOptions = () => undefined;
-      setRadius = () => undefined;
-      getBounds = () => ({ toJSON: () => ({ north: 44, south: 43, east: -79, west: -80 }) });
+      setRadius = (radius: number) => {
+        document.documentElement.dataset.testMapRadius = String(radius);
+      };
+      getBounds = () => ({
+        toJSON: () => ({ north: 44, south: 43, east: -79, west: -80 }),
+      });
     }
     Object.assign(window, {
       google: {
@@ -57,10 +65,14 @@ for (const locale of ["en", "fr"]) {
       });
       const selectCalgary = async () => {
         await input.fill("Cal");
-        const suggestion = example.getByRole("option", { name: "Calgary, Alberta, Canada" });
+        const suggestion = example.getByRole("option", {
+          name: "Calgary, Alberta, Canada",
+        });
         await expect(suggestion.locator("svg")).toHaveCSS("color", "rgb(245, 100, 118)");
         const title = suggestion.getByText("Calgary", { exact: true });
-        const details = suggestion.getByText("Alberta, Canada", { exact: true });
+        const details = suggestion.getByText("Alberta, Canada", {
+          exact: true,
+        });
         await expect(details).toHaveClass(/text-muted-foreground/);
         const titleBounds = await title.boundingBox();
         const detailBounds = await details.boundingBox();
@@ -76,7 +88,10 @@ for (const locale of ["en", "fr"]) {
       await selectCalgary();
       await expect(example.getByRole("status")).toContainText("Toronto");
       await example
-        .getByRole("button", { name: locale === "fr" ? "Annuler" : "Cancel", exact: true })
+        .getByRole("button", {
+          name: locale === "fr" ? "Annuler" : "Cancel",
+          exact: true,
+        })
         .click();
       await expect(input).toHaveValue("Toronto, Ontario, Canada");
       await selectCalgary();
@@ -91,10 +106,15 @@ for (const locale of ["en", "fr"]) {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await input.fill("Tor");
       await example
-        .getByRole("button", { name: locale === "fr" ? "Annuler" : "Cancel", exact: true })
+        .getByRole("button", {
+          name: locale === "fr" ? "Annuler" : "Cancel",
+          exact: true,
+        })
         .click();
       await expect(input).toHaveValue("Calgary, Alberta, Canada");
-      await example.screenshot({ path: testInfo.outputPath(`inline-${locale}-${width}.png`) });
+      await example.screenshot({
+        path: testInfo.outputPath(`inline-${locale}-${width}.png`),
+      });
     });
   }
 }
@@ -155,7 +175,38 @@ for (const locale of ["en", "fr"]) {
           name: locale === "fr" ? "Rechercher dans un rayon de" : "Search within",
           exact: true,
         });
-        await expect(radius.locator("option")).toHaveCount(11);
+        await expect(radius).toContainText("100 Km");
+        await expect(radius).toHaveCSS("height", "44px");
+        await radius.click();
+        await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(12);
+        const popup = page.locator("[data-map-menu-radius-popup]");
+        await expect
+          .poll(async () => {
+            const trigger = await radius.boundingBox();
+            const menu = await popup.boundingBox();
+            return Math.abs((menu?.width ?? 0) - (trigger?.width ?? 0));
+          })
+          .toBeLessThan(2);
+        const popupBounds = await popup.boundingBox();
+        expect(popupBounds?.x).toBeGreaterThanOrEqual(0);
+        expect((popupBounds?.y ?? 0) + (popupBounds?.height ?? 0)).toBeLessThanOrEqual(
+          (height ?? 900) + 1,
+        );
+        if (width === 390 || width === 1440)
+          await page.screenshot({
+            path: testInfo.outputPath(`radius-options-${width}.png`),
+            animations: "disabled",
+          });
+        await page.getByRole("option", { name: "50 Km", exact: true }).click();
+        await expect(radius).toContainText("50 Km");
+        await expect(page.locator("html")).toHaveAttribute("data-test-map-radius", "50000");
+        await radius.focus();
+        await page.keyboard.press("ArrowDown");
+        await expect(popup).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(popup).toBeHidden();
+        await expect(radius).toBeFocused();
+        await expect(dialog).toBeVisible();
         const originalY = (await radius.boundingBox())?.y;
         await input.fill("Cal");
         const suggestions = dialog.getByRole("listbox");
@@ -166,7 +217,8 @@ for (const locale of ["en", "fr"]) {
         await input.press("Enter");
         await expect(input).toHaveValue("Calgary, Alberta, Canada");
         await expect(dialog.locator('[data-slot="map-menu-provenance"]')).toHaveCount(0);
-        await radius.selectOption("2");
+        await radius.click();
+        await page.getByRole("option", { name: "2 Km", exact: true }).click();
         await dialog
           .getByRole("button", {
             name: locale === "fr" ? "Annuler" : "Cancel",
@@ -176,7 +228,7 @@ for (const locale of ["en", "fr"]) {
         await expect(dialog).toHaveCount(0);
         await open();
         await expect(input).toHaveValue("Toronto, Ontario, Canada");
-        await expect(radius).toHaveValue("100");
+        await expect(radius).toContainText("100 Km");
         const canvas = dialog.locator('[data-slot="map-menu-canvas"]');
         await canvas.scrollIntoViewIfNeeded();
         const mapBounds = await canvas.boundingBox();
@@ -190,10 +242,11 @@ for (const locale of ["en", "fr"]) {
             path: testInfo.outputPath(`picker-${width}.png`),
             fullPage: false,
           });
-        await radius.selectOption("2");
+        await radius.click();
+        await page.getByRole("option", { name: "50 Km", exact: true }).click();
         await action.click();
         await expect(dialog).toHaveCount(0);
-        await expect(example.getByRole("status")).toContainText("2 km");
+        await expect(example.getByRole("status")).toContainText("50 km");
         await example
           .getByRole("button", {
             name: locale === "fr" ? "Choisir une épingle" : "Choose a pinpoint",

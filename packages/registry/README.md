@@ -28,6 +28,14 @@ Menus default to start alignment, trigger width, available viewport bounds and
 Update this registry item rather than bare shadcn `select`; existing consumers
 can update Select alone without upgrading tables or forms.
 
+## Map radius selection
+
+Map Menu uses the shared KrakStack Select in inline and dialog presentations.
+Default presets are 1, 2, 5, 10, 20, 40, 50, 60, 80, 100, 250 and 500 Km.
+`radiusOptions` still overrides presets; values and callbacks remain numeric.
+The radius popup exposes `data-map-menu-radius-popup` for host styling outside
+the map root. Point mode has no radius control.
+
 ## Shared integration documentation
 
 Generate API, OAuth MCP, and webhook guides in a Bun server loader:
