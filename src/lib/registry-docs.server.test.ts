@@ -81,15 +81,18 @@ describe("registry documentation assembly", () => {
 
   it("keeps platform install targets under one localized component page", async () => {
     const pages = await loadRegistryDocsPages();
-    for (const name of [
+    const dualRendererNames = [
       "danger-confirmation",
       "support-dialog",
       "krakstack-provider",
-    ]) {
+    ];
+    for (const name of [...dualRendererNames, "copy-button", "copy-value"]) {
       expect(pages.filter((page) => page.slug === name)).toHaveLength(2);
       expect(pages.some((page) => page.slug === `${name}-html`)).toBe(false);
       for (const page of pages.filter((page) => page.slug === name)) {
-        expect(page.legacySlugs).toContain(`${name}-html`);
+        if (dualRendererNames.includes(name)) {
+          expect(page.legacySlugs).toContain(`${name}-html`);
+        }
         if (name !== "krakstack-provider") {
           const directory = name === "support-dialog" ? "support" : name;
           expect(page.sourceFile).toBe(

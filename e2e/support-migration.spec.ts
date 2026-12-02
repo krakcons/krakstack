@@ -297,6 +297,7 @@ for (const { method, html } of [
                 "@krak-stack/support-dialog",
                 "@krak-stack/danger-confirmation",
                 "@krak-stack/async-action-button",
+                "@krak-stack/copy-value",
               ],
         );
       }
@@ -366,12 +367,17 @@ for (const { method, html } of [
          import { createRoot } from "react-dom/client";
          import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/react" : "./src/components/support")};
           import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
-          import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button" : "./src/components/ui/async-action-button")};
+           import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button" : "./src/components/ui/async-action-button")};
+           import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button" : "./src/components/ui/copy-button")};
+           import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value" : "./src/components/ui/copy-value")};
           ${
             packaged
               ? `
-          import { AsyncActionButton as ReactAsyncActionButton } from "@krak-stack/registry/async-action-button/react";
-          if (AsyncActionButton !== ReactAsyncActionButton) throw new Error("Async action entry points differ");
+           import { AsyncActionButton as ReactAsyncActionButton } from "@krak-stack/registry/async-action-button/react";
+           import { CopyButton as ReactCopyButton } from "@krak-stack/registry/copy-button/react";
+           import { CopyValue as ReactCopyValue } from "@krak-stack/registry/copy-value/react";
+           if (AsyncActionButton !== ReactAsyncActionButton) throw new Error("Async action entry points differ");
+           if (CopyButton !== ReactCopyButton || CopyValue !== ReactCopyValue) throw new Error("Clipboard entry points differ");
           `
               : ""
           }
@@ -384,7 +390,9 @@ for (const { method, html } of [
                if (++attempts === 1) throw new Error("Fixture delivery failure");
              }} />
               <button type="button" onClick={() => setOpen(true)}>Open confirmation</button>
-              <AsyncActionButton onAction={async () => {}}>Run installed action</AsyncActionButton>
+               <AsyncActionButton onAction={async () => {}}>Run installed action</AsyncActionButton>
+               <CopyButton value="bun run dev" valueDescription="command" />
+               <CopyValue label="fixture value" value="fixture-42" />
              <DangerConfirmation
                locale="en"
                open={open}
@@ -416,6 +424,22 @@ for (const { method, html } of [
           await expect(
             page.getByRole("button", { name: "Completed" }),
           ).toBeVisible();
+          await page
+            .context()
+            .grantPermissions(["clipboard-read", "clipboard-write"], {
+              origin: new URL(fixture.url).origin,
+            });
+          for (const [label, value] of [
+            ["command", "bun run dev"],
+            ["fixture value", "fixture-42"],
+          ]) {
+            await page
+              .getByRole("button", { name: `Copy ${label}`, exact: true })
+              .click();
+            await expect
+              .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+              .toBe(value);
+          }
         }
         await checkDangerConfirmation(page, html);
         if (html) {

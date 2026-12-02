@@ -130,8 +130,8 @@
       "import": "./dist/components/ui/app-switcher.js"
     },
     "./copy-value": {
-      "types": "./dist/components/ui/copy-value.d.ts",
-      "import": "./dist/components/ui/copy-value.js"
+      "types": "./dist/components/copy-value/react.d.ts",
+      "import": "./dist/components/copy-value/react.js"
     },
     "./bulk-list-input": {
       "types": "./dist/components/ui/bulk-list-input.d.ts",
@@ -289,8 +289,8 @@
       "import": "./dist/components/ui/code-block.js"
     },
     "./copy-button": {
-      "types": "./dist/components/ui/copy-button.d.ts",
-      "import": "./dist/components/ui/copy-button.js"
+      "types": "./dist/components/copy-button/react.d.ts",
+      "import": "./dist/components/copy-button/react.js"
     },
     "./stepper": {
       "types": "./dist/components/ui/stepper.d.ts",

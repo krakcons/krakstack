@@ -8,40 +8,14 @@ locale: en
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-30"
+updatedAt: "2026-12-02"
 ---
 
 # Copy Value
 
 A read-only input with clipboard feedback and select-on-focus, modeled on Kokobi’s CopyableInput. Values are visible by default. Set `secret` to mask the value and enable reveal/hide with optional auto-hide.
 
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/copy-value
-```
-
-## Usage
-
-```tsx
-import { CopyValue } from "@/components/ui/copy-value";
-
-<CopyValue value={url} label="URL" />;
-<CopyValue value={apiKey} label="API key" secret />;
-```
-
-Package import: `@krak-stack/registry/copy-value`.
-
 ## Examples
-
-### Contact email with a label and icon
-
-```tsx
-import { Mail } from "lucide-react";
-import { CopyValue } from "@krak-stack/registry/copy-value";
-
-<CopyValue value="support@example.com" label="Contact email" showLabel icon={Mail} />;
-```
 
 ### Borderless
 
@@ -98,3 +72,5 @@ The read-only input is labeled and selects its contents on focus. Secret mode us
 ## Security and integration
 
 Masking is not encryption, authorization, or protection from browser inspection. Only supply a value the viewer may receive. Do not place real credentials in examples, URLs, logs, analytics or error messages. The component does not fetch or persist secrets.
+
+For source installs, import from `@/components/ui/copy-value`.

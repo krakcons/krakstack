@@ -240,6 +240,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} New_Components_SimulatorInputs */
 /** @typedef {{}} New_Components_Example_KeyInputs */
 /** @typedef {{}} New_Components_Example_UrlInputs */
+/** @typedef {{}} Copy_Button_Preview_Install_CommandInputs */
+/** @typedef {{}} Copy_Button_Preview_DefaultInputs */
+/** @typedef {{}} Copy_Button_Preview_SmallInputs */
+/** @typedef {{}} Copy_Button_Preview_LargeInputs */
 /** @typedef {{}} New_Components_Example_Contact_EmailInputs */
 /** @typedef {{}} New_Components_Disabled_KeyInputs */
 /** @typedef {{}} New_Components_Secret_HelpInputs */
@@ -3958,6 +3962,62 @@ export const new_components_example_url = /** @type {((inputs?: New_Components_E
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.new_components_example_url(inputs)
 	return __fr.new_components_example_url(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "install command" |
+*
+* @param {Copy_Button_Preview_Install_CommandInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const copy_button_preview_install_command = /** @type {((inputs?: Copy_Button_Preview_Install_CommandInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copy_Button_Preview_Install_CommandInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.copy_button_preview_install_command(inputs)
+	return __fr.copy_button_preview_install_command(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Default" |
+*
+* @param {Copy_Button_Preview_DefaultInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const copy_button_preview_default = /** @type {((inputs?: Copy_Button_Preview_DefaultInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copy_Button_Preview_DefaultInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.copy_button_preview_default(inputs)
+	return __fr.copy_button_preview_default(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Small" |
+*
+* @param {Copy_Button_Preview_SmallInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const copy_button_preview_small = /** @type {((inputs?: Copy_Button_Preview_SmallInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copy_Button_Preview_SmallInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.copy_button_preview_small(inputs)
+	return __fr.copy_button_preview_small(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Large" |
+*
+* @param {Copy_Button_Preview_LargeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const copy_button_preview_large = /** @type {((inputs?: Copy_Button_Preview_LargeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Copy_Button_Preview_LargeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.copy_button_preview_large(inputs)
+	return __fr.copy_button_preview_large(inputs)
 });
 /**
 * | output |

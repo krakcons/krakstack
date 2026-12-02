@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
-import { CopyValue } from "./copy-value";
+import { CopyValue } from "./react";
 
 afterEach(() => {
   cleanup();
@@ -20,7 +20,11 @@ describe("CopyValue", () => {
   it("associates optional visible labels with their own inputs", () => {
     render(
       <>
-        <CopyValue showLabel value="support@example.com" label="Contact email" />
+        <CopyValue
+          showLabel
+          value="support@example.com"
+          label="Contact email"
+        />
         <CopyValue showLabel value="other@example.com" label="Contact email" />
       </>,
     );
@@ -76,11 +80,50 @@ describe("CopyValue", () => {
       </form>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Copier Clé API" }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith("copy-secret"));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe("Copié: Clé API"),
+    );
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("copy-secret");
     expect(
       screen.getByLabelText<HTMLInputElement>("Clé API: Valeur masquée").type,
     ).toBe("password");
     expect(submit).not.toHaveBeenCalled();
+  });
+
+  it("announces copy failures without exposing the clipboard error or secret", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("sensitive details"));
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    render(
+      <CopyValue
+        secret
+        value="copy-secret"
+        label="Token"
+        locale="en"
+        copyMessages={{ en: { copyFailed: "Clipboard unavailable" } }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy Token" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        "Clipboard unavailable: Token",
+      ),
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Token: Hidden value").type,
+    ).toBe("password");
+  });
+
+  it("still reveals and hides the value when copying is not offered", () => {
+    render(<CopyValue secret value="no-copy" label="Token" copyable={false} />);
+    expect(screen.queryByRole("button", { name: "Copy Token" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show Token" }));
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Token" }).value,
+    ).toBe("no-copy");
+    fireEvent.click(screen.getByRole("button", { name: "Hide Token" }));
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Token: Hidden value").type,
+    ).toBe("password");
   });
 
   it("auto-hides and masks on disable, disabling both actions", async () => {

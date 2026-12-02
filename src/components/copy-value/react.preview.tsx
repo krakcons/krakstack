@@ -1,9 +1,9 @@
 import { Mail } from "lucide-react";
-import { CopyValue } from "@/components/ui/copy-value";
+import { CopyValue } from "./react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
-export const CopyValuePreview = () => (
+export const Preview = () => (
   <div className="mx-auto grid max-w-md gap-6">
     <CopyValue
       showLabel

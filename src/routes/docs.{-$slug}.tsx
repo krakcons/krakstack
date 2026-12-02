@@ -215,14 +215,6 @@ const registryPreviews: Readonly<
     ),
   ],
   [
-    "copy-value",
-    lazy(() =>
-      import("@/components/registry-previews/copy-value-preview").then(
-        ({ CopyValuePreview }) => ({ default: CopyValuePreview }),
-      ),
-    ),
-  ],
-  [
     "bulk-list-input",
     lazy(() =>
       import("@/components/registry-previews/bulk-list-input-preview").then(
@@ -304,14 +296,6 @@ const registryPreviews: Readonly<
     lazy(() =>
       import("@/components/registry-previews/lint-format-preview").then(
         ({ LintFormatPreview }) => ({ default: LintFormatPreview }),
-      ),
-    ),
-  ],
-  [
-    "copy-button",
-    lazy(() =>
-      import("@/components/registry-previews/copy-button-preview").then(
-        ({ CopyButtonPreview }) => ({ default: CopyButtonPreview }),
       ),
     ),
   ],

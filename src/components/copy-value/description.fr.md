@@ -8,40 +8,14 @@ locale: fr
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-30"
+updatedAt: "2026-12-02"
 ---
 
 # Valeur à copier
 
 Un champ en lecture seule avec retour de copie et sélection au focus, inspiré du CopyableInput de Kokobi. Les valeurs sont visibles par défaut. Activez `secret` pour masquer la valeur et proposer la révélation avec masquage automatique facultatif.
 
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/copy-value
-```
-
-## Utilisation
-
-```tsx
-import { CopyValue } from "@/components/ui/copy-value";
-
-<CopyValue value={url} label="URL" />;
-<CopyValue value={apiKey} label="Clé API" secret />;
-```
-
-Import du paquet : `@krak-stack/registry/copy-value`.
-
 ## Exemples
-
-### Courriel de contact avec libellé et icône
-
-```tsx
-import { Mail } from "lucide-react";
-import { CopyValue } from "@krak-stack/registry/copy-value";
-
-<CopyValue value="support@example.com" label="Courriel de contact" showLabel icon={Mail} />;
-```
 
 ### Sans bordure
 
@@ -98,3 +72,5 @@ Le champ en lecture seule possède un libellé et sélectionne son contenu au fo
 ## Sécurité et intégration
 
 Le masquage n’est ni du chiffrement, ni une autorisation, ni une protection contre l’inspection du navigateur. Ne fournissez que des valeurs autorisées pour la personne. N’insérez jamais de vrais identifiants dans les exemples, URL, journaux, statistiques ou erreurs. Le composant ne récupère et ne conserve aucun secret.
+
+Si vous installez le code source, importez le composant depuis `@/components/ui/copy-value`.

@@ -18,5 +18,20 @@ it("derives both install paths when the registry item and npm component names di
     packagePath: "@krak-stack/registry/support/html",
   });
   expect(hasInstallationTabs(item.name)).toBe(true);
-  expect(hasInstallationTabs("copy-button")).toBe(false);
 });
+
+it.each(["copy-button", "copy-value"])(
+  "keeps the source command and uses the React package path for %s",
+  (name) => {
+    const item = getRegistryItem(name);
+    if (!item) throw new Error(`Missing ${name} registry item`);
+
+    expect(hasInstallationTabs(name)).toBe(true);
+    for (const preference of ["react", "html"] as const) {
+      expect(getRegistryInstallation(item, preference)).toMatchObject({
+        command: `bunx shadcn@latest add @krak-stack/${name}`,
+        packagePath: `@krak-stack/registry/${name}/react`,
+      });
+    }
+  },
+);
