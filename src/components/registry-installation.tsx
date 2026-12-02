@@ -10,30 +10,11 @@ const packageImports: Readonly<Record<string, readonly string[] | undefined>> =
     "support-dialog": [
       'import { SupportDialog } from "@krak-stack/registry/support";',
     ],
-    theme: ['import { theme } from "@krak-stack/registry/theme";'],
   };
 
 export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
   const { preference, select } = useRegistryTabPreference("installation");
-  const { preference: platform } = useRegistryTabPreference("platform");
-  const native = item.name === "button" && platform === "native";
-  const importPlatform = platform === "native" && !native ? "react" : platform;
-  const nativeDependency = "@effect/ui-native@^4.2.0";
-  const component =
-    item.name === "button"
-      ? "Button"
-      : item.name === "dialog"
-        ? "Dialog"
-        : item.name === "field"
-          ? "Field"
-          : undefined;
-  const imports = component
-    ? [
-        `import { ${component} } from "@krak-stack/registry/${item.name}/${importPlatform}";`,
-      ]
-    : packageImports[item.name];
-  const styleName =
-    item.name === "support-dialog" ? "support" : component && item.name;
+  const imports = packageImports[item.name];
   const { id, title } = registryDocsSections.installation;
   const workspaceOnly = item.dependencies?.some((dependency) =>
     dependency.endsWith("@workspace:*"),
@@ -61,13 +42,10 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
         <TabsContent value="package" className="grid gap-3">
           {imports ? (
             <>
-              <CodeBlock
-                code={`bun add @krak-stack/registry${native ? ` ${nativeDependency}` : ""}`}
-                language="bash"
-              />
-              {styleName && !native && (
+              <CodeBlock code="bun add @krak-stack/registry" language="bash" />
+              {item.name === "support-dialog" && (
                 <CodeBlock
-                  code={`@import "@krak-stack/registry/${styleName}/styles.css";`}
+                  code={'@import "@krak-stack/registry/tailwind.css";'}
                   language="css"
                 />
               )}
@@ -82,30 +60,22 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
           )}
         </TabsContent>
         <TabsContent value="command" className="grid gap-3">
-          {native ? (
+          <CodeBlock
+            code={`bunx shadcn@latest add @krak-stack/${item.name}`}
+            language="bash"
+          />
+          <p className="text-muted-foreground text-sm">
+            <a
+              className="underline underline-offset-4"
+              href="/docs/developer-setup"
+            >
+              {m.registry_docs_install_configure()}
+            </a>
+          </p>
+          {workspaceOnly && (
             <p className="text-muted-foreground text-sm">
-              {m.button_preview_native_package_only()}
+              {m.registry_docs_install_workspace()}
             </p>
-          ) : (
-            <>
-              <CodeBlock
-                code={`bunx shadcn@latest add @krak-stack/${item.name}`}
-                language="bash"
-              />
-              <p className="text-muted-foreground text-sm">
-                <a
-                  className="underline underline-offset-4"
-                  href="/docs/developer-setup"
-                >
-                  {m.registry_docs_install_configure()}
-                </a>
-              </p>
-              {workspaceOnly && (
-                <p className="text-muted-foreground text-sm">
-                  {m.registry_docs_install_workspace()}
-                </p>
-              )}
-            </>
           )}
         </TabsContent>
       </Tabs>

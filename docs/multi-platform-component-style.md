@@ -1,6 +1,8 @@
 # Multi-platform component style guide
 
-Use Effect 4.2's `effect/ui`, `effect/ui/html`, and `effect/ui/kit` exports for shared behavior and web primitives. The kit is headless: it supplies interaction and accessibility behavior, while KrakStack owns the markup and styling. React and Effect UI HTML can share a model without sharing a renderer. Native uses the separate `@effect/ui-native` package where supported.
+**Share behavior, not the exact look.** Use shadcn/ui for React primitives and [effectcn](https://effectcn.com/) for Effect UI HTML primitives. Each renderer should look at home in the consumer's app. Spacing, sizing, focus rings, and error styling can differ; labels, validation, and submission behavior should work consistently.
+
+Both renderers use Tailwind and the app's CSS theme. The effectcn sources in `src/components/effectcn/` use the Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages. Once the upstream registry ships compatible sources, use those for new primitives and drop local compatibility copies as they are refreshed.
 
 ## File layout
 
@@ -12,14 +14,13 @@ Keep each component in one directory under `src/components/`. Add only the files
 | `schema.ts` | Effect schemas for inputs, form state, or request payloads that need validation or reuse outside the view |
 | `react.tsx` | React markup, native DOM controls, and React-specific event wiring |
 | `html.ts` | Effect UI HTML markup and event wiring, using Kit parts where they fit |
-| `native.ts` | Native markup, event wiring, and native styles |
-| `styles.css` | Plain CSS defaults shared by the two web views |
+| `classes.ts` | Optional feature layout classes that both web views use internally |
 
-`Field` is a small presentation component and has no form model of its own. [Support](../src/components/support/index.ts) is the reference for a stateful component: both web views use the same Effect UI model, and the React adapter connects that model to JSX. Keep delivery host-owned and pass it in through the existing submit callback or command layer.
+[Support](../src/components/support/index.ts) is the reference for a stateful component: both web views use the same Effect UI model, and the React adapter connects that model to JSX. Keep delivery host-owned and pass it in through the existing submit callback or command layer.
 
 ## Forms and validation
 
-- Let `Field` render the label, optional description, and inline error. The React view uses native controls; the HTML view wraps Kit's `Field`. Both associate the error with the control and mark it `aria-invalid`.
+- Compose the upstream field parts around the control. In React, pair shadcn's `FieldError` with `aria-describedby` and `aria-invalid` on the control. In HTML, Kit's `Field` handles that wiring and effectcn styles the parts.
 - Keep validation in Effect Schema. Support validates on submit, maps schema issues to individual fields, and keeps attachment errors and delivery failures separate. Its web forms use `noValidate` so the browser doesn't block submission with a native validation popup. `Validation.make` isn't required for this submit-only flow.
 - Keep reusable validation independent of React, Effect UI renderers, and styling. Support's [multipart handler](../src/components/support/multipart.ts) reuses the [validation schemas](../src/components/support/schema.ts). Redact sensitive submitted values before sending them as Effect UI messages or command arguments.
 - Keep built-in English and French copy in shared `defaultMessages`, and accept caller overrides as `messages`. Resolve the copy once per view. Follow Support's precedence: exact locale, base language, then the built-in language defaults, with English for unsupported languages.
@@ -45,36 +46,19 @@ import { SupportDialog as ReactSupportDialog } from "@/components/support/react"
 import { SupportDialog as HtmlSupportDialog } from "@/components/support/html";
 ```
 
-Preserve existing package entry points for compatibility. Button, Field, and Dialog expose `/react` and `/html` package entry points; Button also exposes `/native`. Support's React entry point remains `@krak-stack/registry/support`, while `support/html.ts` is currently repository-only. A platform file in the repository isn't automatically an npm export or included in a shadcn install.
+Use upstream Button, Dialog, and Field rather than KrakStack wrappers. Support's React entry point is `@krak-stack/registry/support`, while `support/html.ts` is currently repository-only. The registry does not expose a separate theme or Native Button.
 
 ## Web styles
 
-Keep one plain `styles.css` in each component directory and import it from both `react.tsx` and `html.ts`. Put layout, typography, variants, and states such as focus, disabled, and invalid in namespaced CSS rules. Use theme variables with fallback values so the component works without an app theme.
+Start with each primitive library's defaults. Don't add KrakStack wrappers or shared class presets just to make shadcn and effectcn look identical. Consumers should not have to import styling helpers or undo our overrides to fit their app.
 
-Put defaults in `@layer components`, below Tailwind's `utilities` layer. Append the caller's `className` to the default class rather than replacing it. CSS layer order lets Tailwind utilities override the defaults; it doesn't depend on the order of the class names. Tailwind is optional, and the component stylesheet needs no CSS Modules, `cn`, `cva`, or `@apply`. Avoid inline defaults for properties callers should be able to override. Explicit `style` overrides still take precedence on components that support them.
+Use Tailwind utilities and semantic theme classes such as `bg-popover`, `border-input`, and `text-muted-foreground` for feature layout. Share class strings internally when they describe the same layout, as in [`support/classes.ts`](../src/components/support/classes.ts), not to force identical primitive styles. Support's optional `className` still targets its form container, page section, or dialog popup, depending on the view.
 
-| Component | Where `className` goes | Package stylesheet |
-| --- | --- | --- |
-| Button | Button element | `@krak-stack/registry/button/styles.css` |
-| Field | Input or textarea | `@krak-stack/registry/field/styles.css` |
-| Dialog | Dialog popup | `@krak-stack/registry/dialog/styles.css` |
-| Support | Form container, page section, or dialog popup, depending on the view | `@krak-stack/registry/support/styles.css` |
-
-For example, `className="rounded-full px-6"` changes Button's radius and padding without removing its keyboard focus or disabled styles:
-
-```tsx
-<Button className="rounded-full px-6">Save</Button>
-```
-
-```ts
-Button(h, { className: "rounded-full px-6" }).children("Save")
-```
-
-Without Tailwind, pass a class from your own stylesheet instead. Load the component's stylesheet via the package path above for npm installs; registry source installs include the local stylesheet imported by the renderer. The shared [theme](../src/lib/theme.ts) exposes `themeCss` for web theme variables and `getTheme` for concrete light or dark tokens. Native views use those tokens in native style objects and never import the web stylesheet.
+Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For the packaged React view, also import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
 
 ## Registry docs
 
 - Use one platform selector to switch both the live **Preview** and the matching **Usage** example.
-- Preview the real component and its meaningful states. Field shows an invalid email and a textarea with help text; Support's React preview uses the public dialog with a demo submit callback.
+- Preview the real component in each renderer with its own styles. Support's React preview uses the public dialog with a demo submit callback. Verify equivalent keyboard behavior and inline errors, not pixel parity.
 - Keep **Installation** separate, with **Package** and **Command** tabs. State which platform entry points each method provides.
 - Include **Preview**, **Usage**, and **Installation** in the table of contents wherever they appear. Put **Dependencies** at the bottom, before the footer, and list it last in the table of contents.

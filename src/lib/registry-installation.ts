@@ -1,2 +1,1 @@
-export const hasInstallationTabs = (name: string) =>
-  ["button", "dialog", "field", "support-dialog", "theme"].includes(name);
+export const hasInstallationTabs = (name: string) => name === "support-dialog";

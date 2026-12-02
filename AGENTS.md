@@ -74,8 +74,7 @@ src/components/<name>/
 ├── schema.ts  # Reusable Effect schemas, when needed
 ├── react.tsx  # React view
 ├── html.ts    # Effect UI HTML view
-├── native.ts  # Native view and native styles
-└── styles.css # Shared React and Effect UI HTML styles
+└── classes.ts # Shared Tailwind classes, when needed
 ```
 
 Keep renderer-specific rendering and event wiring in the platform files. Export the same component name from each platform module and let the import path select the renderer. If a caller needs both, alias them at the import site.

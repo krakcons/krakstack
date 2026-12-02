@@ -12,7 +12,7 @@ import {
   type ModelRuntime,
   mountModel,
   type Snapshot,
-} from "./model-runtime.js";
+} from "../../../src/lib/effect-ui-adapter/model-runtime";
 
 export const useModel = <Name extends string, Props extends object, Model, Msg>(
   component: ModelComponent<Name, Props, Model, Msg>,

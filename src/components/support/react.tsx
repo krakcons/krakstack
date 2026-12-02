@@ -1,6 +1,6 @@
 "use client";
 
-import { useModel } from "@krak-stack/effect-ui-adapter/react";
+import { useModel } from "@/lib/effect-ui-adapter/react";
 import { Component } from "effect/ui";
 import { Option, Redacted, Schema } from "effect";
 import { CheckIcon, ImageIcon, Paperclip, XIcon } from "lucide-react";
@@ -13,9 +13,20 @@ import {
   useState,
 } from "react";
 
-import { Button } from "../button/react";
-import { Dialog } from "../dialog/react";
-import { Field } from "../field/react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   type BoundSupportDialogModel,
@@ -36,7 +47,7 @@ import {
   SupportReplyEmail,
   type SupportRequest,
 } from "./schema";
-import "./styles.css";
+import { supportClasses as styles } from "./classes";
 
 export { getSupportFormMessages, type SupportFormMessages } from "./index";
 
@@ -58,7 +69,7 @@ const useSupportFormMessages = (
 ) => getSupportFormMessages(useKrakstackLocale(locale), messages);
 
 const SupportCheck = () => (
-  <span className="krak-support-check-badge">
+  <span className={styles.checkBadge}>
     <CheckIcon size={24} aria-hidden="true" />
   </span>
 );
@@ -70,10 +81,10 @@ const SupportConfirmation = ({
   title: string;
   description?: string | undefined;
 }) => (
-  <div role="status" className="krak-support-confirmation">
+  <div role="status" className={styles.confirmation}>
     <SupportCheck />
-    <h2 className="krak-dialog-title">{title}</h2>
-    {description && <p className="krak-dialog-description">{description}</p>}
+    <h2 className={styles.statusTitle}>{title}</h2>
+    {description && <p className={styles.description}>{description}</p>}
   </div>
 );
 
@@ -117,11 +128,7 @@ export const SupportFormView = ({
     : undefined;
 
   return (
-    <div
-      className={
-        className ? `krak-support-form ${className}` : "krak-support-form"
-      }
-    >
+    <div className={cn(styles.form, className)}>
       {status === "success" ? (
         <SupportConfirmation
           title={copy.success}
@@ -130,57 +137,65 @@ export const SupportFormView = ({
       ) : (
         <form
           noValidate
-          className="krak-support-form"
+          className={styles.form}
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit(new FormData(event.currentTarget));
           }}
           aria-busy={pending}
         >
-          <fieldset disabled={pending} className="krak-support-fieldset">
+          <fieldset disabled={pending} className={styles.fieldset}>
             {askForReplyEmail !== false && (
-              <Field
-                type="email"
-                name="replyEmail"
-                label={
-                  <>
-                    {copy.replyEmail}
-                    {askForReplyEmail !== true && copy.optional && (
-                      <span className="krak-support-optional">
-                        {" "}
-                        ({copy.optional})
-                      </span>
-                    )}
-                  </>
-                }
-                error={emailError}
-                autoComplete="email"
-                placeholder={copy.replyEmailPlaceholder}
-                maxLength={supportReplyEmailLimit}
-                defaultValue={defaultReplyEmail}
-                required={askForReplyEmail === true}
-              />
+              <Field>
+                <FieldLabel htmlFor={`${id}-email`}>
+                  {copy.replyEmail}
+                  {askForReplyEmail !== true && copy.optional && (
+                    <span className={styles.optional}> ({copy.optional})</span>
+                  )}
+                </FieldLabel>
+                <Input
+                  id={`${id}-email`}
+                  type="email"
+                  name="replyEmail"
+                  aria-invalid={emailError ? true : undefined}
+                  aria-describedby={
+                    emailError ? `${id}-email-error` : undefined
+                  }
+                  autoComplete="email"
+                  placeholder={copy.replyEmailPlaceholder}
+                  maxLength={supportReplyEmailLimit}
+                  defaultValue={defaultReplyEmail}
+                  required={askForReplyEmail === true}
+                />
+                <FieldError id={`${id}-email-error`}>{emailError}</FieldError>
+              </Field>
             )}
-            <div className="krak-support-message">
-              <Field
-                type="textarea"
-                label={copy.title}
-                hideLabel
-                error={messageError}
-                name="message"
-                rows={8}
-                placeholder={copy.placeholder}
-                required
-                maxLength={supportMessageLimit}
-                onPaste={(event) => {
-                  const files = Array.from(event.clipboardData.files).filter(
-                    ({ type }) => type.startsWith("image/"),
-                  );
-                  if (!files.length) return;
-                  event.preventDefault();
-                  onAddScreenshots(files);
-                }}
-              />
+            <div className={styles.message}>
+              <Field>
+                <Textarea
+                  aria-label={copy.title}
+                  aria-invalid={messageError ? true : undefined}
+                  aria-describedby={
+                    messageError ? `${id}-message-error` : undefined
+                  }
+                  name="message"
+                  rows={8}
+                  placeholder={copy.placeholder}
+                  required
+                  maxLength={supportMessageLimit}
+                  onPaste={(event) => {
+                    const files = Array.from(event.clipboardData.files).filter(
+                      ({ type }) => type.startsWith("image/"),
+                    );
+                    if (!files.length) return;
+                    event.preventDefault();
+                    onAddScreenshots(files);
+                  }}
+                />
+                <FieldError id={`${id}-message-error`}>
+                  {messageError}
+                </FieldError>
+              </Field>
               <input
                 ref={fileInput}
                 type="file"
@@ -194,19 +209,19 @@ export const SupportFormView = ({
                 }}
               />
               {attachments.length > 0 && (
-                <ul className="krak-support-attachments">
+                <ul className={styles.attachments}>
                   {attachments.map((file, index) => (
-                    <li key={index} className="krak-support-attachment">
-                      <span className="krak-support-attachment-media">
+                    <li key={index} className={styles.attachment}>
+                      <span className={styles.attachmentMedia}>
                         <ImageIcon size={14} aria-hidden="true" />
                       </span>
-                      <span className="krak-support-filename" title={file.name}>
+                      <span className={styles.filename} title={file.name}>
                         {file.name}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        className="krak-support-attachment-remove"
+                        className="size-6"
                         type="button"
                         aria-label={`${copy.removeAttachment}: ${file.name}`}
                         onClick={() => onRemoveScreenshot(index)}
@@ -218,13 +233,13 @@ export const SupportFormView = ({
                 </ul>
               )}
               {invalidAttachments && (
-                <p role="alert" className="krak-support-alert">
+                <p role="alert" className={styles.alert}>
                   {copy.invalidAttachments}
                 </p>
               )}
             </div>
             {showDetails && (
-              <div className="krak-support-details">
+              <div className={styles.details}>
                 <input
                   type="checkbox"
                   id={`${id}-include-error-details`}
@@ -240,15 +255,15 @@ export const SupportFormView = ({
           </fieldset>
           {(status === "failed" ||
             (status === "invalid" && !messageError && !emailError)) && (
-            <p role="alert" className="krak-support-alert">
+            <p role="alert" className={styles.alert}>
               {status === "invalid" ? copy.invalid : copy.failed}
             </p>
           )}
-          <div className="krak-support-actions">
+          <div className={styles.actions}>
             <Button
               type="button"
               variant="outline"
-              className="krak-support-attach"
+              className={styles.attach}
               size="sm"
               disabled={pending}
               onClick={() => fileInput.current?.click()}
@@ -263,10 +278,10 @@ export const SupportFormView = ({
         </form>
       )}
       {status !== "success" && directEmail._tag === "Some" && (
-        <p className="krak-dialog-description">
+        <p className={styles.description}>
           {copy.directEmail}{" "}
           <a
-            className="krak-support-link"
+            className={styles.link}
             href={`mailto:${encodeURIComponent(directEmail.value).replace(/%40/g, "@")}`}
           >
             {directEmail.value}
@@ -292,19 +307,12 @@ export const SupportPageView = ({
 }) => {
   const titleId = useId();
   return (
-    <section
-      aria-labelledby={titleId}
-      className={
-        className ? `krak-support-page ${className}` : "krak-support-page"
-      }
-    >
-      <header className="krak-support-page-header">
-        <h1 id={titleId} className="krak-support-page-title">
+    <section aria-labelledby={titleId} className={cn(styles.page, className)}>
+      <header className={styles.pageHeader}>
+        <h1 id={titleId} className={styles.pageTitle}>
           {title}
         </h1>
-        {description && (
-          <p className="krak-support-page-description">{description}</p>
-        )}
+        {description && <p className={styles.pageDescription}>{description}</p>}
       </header>
       {children}
     </section>
@@ -391,27 +399,41 @@ export const SupportDialogView = ({
 }) => {
   return (
     <Dialog
-      className={className}
       open={open}
-      onOpenChange={onOpenChange}
-      dismissDisabled={pending}
-      trigger={trigger}
-      triggerLabel={copy.title}
-      title={
-        sent ? (
-          <>
-            {copy.success}
-            <CheckIcon className="krak-support-check" aria-hidden="true" />
-          </>
-        ) : (
-          copy.title
-        )
-      }
-      description={sent ? copy.successDescription : copy.description}
-      headerRole={sent ? "status" : undefined}
-      closeLabel={copy.close}
+      onOpenChange={(next, event) => {
+        if ((!next && pending) || onOpenChange(next) === false) event.cancel();
+      }}
     >
-      {!sent && children}
+      <DialogTrigger
+        render={trigger ?? <Button variant="outline">{copy.title}</Button>}
+      />
+      <DialogContent className={className} showCloseButton={false}>
+        <DialogHeader role={sent ? "status" : undefined}>
+          <DialogTitle className="flex items-center gap-2">
+            {sent ? copy.success : copy.title}
+            {sent && <CheckIcon className={styles.check} aria-hidden="true" />}
+          </DialogTitle>
+          {(sent ? copy.successDescription : copy.description) && (
+            <DialogDescription>
+              {sent ? copy.successDescription : copy.description}
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogClose
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute end-4 top-4"
+              disabled={pending}
+              aria-label={copy.close}
+            />
+          }
+        >
+          <XIcon aria-hidden="true" />
+        </DialogClose>
+        {!sent && children}
+      </DialogContent>
     </Dialog>
   );
 };

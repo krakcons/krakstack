@@ -11,12 +11,6 @@
     "sourceMap": false
   },
   "files": [
-    "../../src/lib/theme.ts",
-    "../../src/components/button/react.tsx",
-    "../../src/components/button/html.ts",
-    "../../src/components/button/native.ts",
-    "../../src/components/dialog/react.tsx",
-    "../../src/components/dialog/html.ts",
     "../../src/components/support-dialog.tsx",
     "../../src/components/ui/rich-text-editor.tsx",
     "../../src/components/ui/email-editor.tsx",

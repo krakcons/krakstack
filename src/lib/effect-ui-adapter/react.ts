@@ -16,7 +16,7 @@ import {
   type ModelRuntime,
   mountModel,
   type Snapshot,
-} from "./model-runtime.js";
+} from "./model-runtime";
 
 // Proof of concept for model-driven views, not a DOM host for Html mounts.
 export const useModel = <Name extends string, Props extends object, Model, Msg>(

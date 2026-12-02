@@ -1,9 +1,17 @@
 import { Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { Dialog } from "../dialog/html";
-import { dialogCloseIcon } from "../dialog/index";
-import { Button } from "../button/html";
-import { Field } from "../field/html";
+import { Dialog, Field } from "effect/ui/kit";
+import { Button, buttonVariants } from "../effectcn/button";
+import {
+  DialogBackdrop,
+  DialogCloseIcon,
+  DialogDescription,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+  DialogViewport,
+} from "../effectcn/dialog";
+import { FieldError, FieldLabel, FieldRoot } from "../effectcn/field";
 import { Redacted, Result, Schema, Stream } from "effect";
 import {
   initialSupportModel,
@@ -18,7 +26,12 @@ import {
   supportReplyEmailLimit,
   SupportReplyEmail,
 } from "./schema";
-import "./styles.css";
+import { cn } from "@/lib/utils";
+import { supportClasses as styles } from "./classes";
+
+const dialogCloseIcon = "m18 6-12 12M6 6l12 12";
+const controlClass =
+  "w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-2 text-sm outline-ring aria-invalid:border-destructive disabled:opacity-50";
 
 export const ObserveScreenshotPaste = Mount.makeStream(
   "ObserveScreenshotPaste",
@@ -40,7 +53,7 @@ export const ObserveScreenshotPaste = Mount.makeStream(
 
 const SupportHtml = Html.component(supportOptions);
 const icon = SupportHtml.fragment(
-  (h, path: string, className: string = "krak-support-icon") =>
+  (h, path: string, className: string = styles.icon) =>
     h.svg
       .class(className)
       .attr("aria-hidden", "true")
@@ -78,19 +91,17 @@ const supportForm = SupportHtml.fragment(
       Schema.decodeUnknownOption(SupportReplyEmail)(supportEmail);
     if (status === "success") {
       return h.div
-        .class("krak-dialog-header", className)
+        .class(cn(styles.statusHeader, className))
         .attr("role", "status")
         .children(
-          h.h2.class("krak-dialog-title").children(messages.success),
+          h.h2.class(styles.statusTitle).children(messages.success),
           messages.successDescription &&
-            h.p
-              .class("krak-dialog-description")
-              .children(messages.successDescription),
+            h.p.class(styles.description).children(messages.successDescription),
         );
     }
     return h.form
       .attr("novalidate", "")
-      .class("krak-support-form", className)
+      .class(cn(styles.form, className))
       .attr("aria-busy", pending ? "true" : "false")
       .on("submit", ({ fields }) =>
         SupportMessage.SubmittedForm({
@@ -103,67 +114,84 @@ const supportForm = SupportHtml.fragment(
       )
       .children(
         h.fieldset
-          .class("krak-support-fieldset")
+          .class(styles.fieldset)
           .attr("disabled", pending ? "" : undefined)
           .children(
             h.props.askForReplyEmail !== false &&
               Field(h, {
                 key: "replyEmail",
-                error: emailError,
-                label: h.span(
-                  messages.replyEmail,
-                  h.props.askForReplyEmail !== true &&
-                    messages.optional &&
-                    h.span
-                      .class("krak-support-optional")
-                      .children(` (${messages.optional})`),
-                ),
-                control: h.input
-                  .attr("name", "replyEmail")
-                  .attr("type", "email")
-                  .attr("autocomplete", "email")
-                  .attr("placeholder", messages.replyEmailPlaceholder)
-                  .attr(
-                    "value",
-                    defaultReplyEmail ? Redacted.value(defaultReplyEmail) : "",
-                  )
-                  .attr("maxlength", String(supportReplyEmailLimit))
-                  .attr(
-                    "required",
-                    h.props.askForReplyEmail === true ? "" : undefined,
+                props: { invalid: Boolean(emailError), disabled: pending },
+                view: (field) =>
+                  FieldRoot(h, field).children(
+                    FieldLabel(h, field).children(
+                      messages.replyEmail,
+                      h.props.askForReplyEmail !== true &&
+                        messages.optional &&
+                        h.span
+                          .class(styles.optional)
+                          .children(` (${messages.optional})`),
+                    ),
+                    field.control(
+                      h.input
+                        .class(controlClass)
+                        .attr("name", "replyEmail")
+                        .attr("type", "email")
+                        .attr("autocomplete", "email")
+                        .attr("placeholder", messages.replyEmailPlaceholder)
+                        .attr(
+                          "value",
+                          defaultReplyEmail
+                            ? Redacted.value(defaultReplyEmail)
+                            : "",
+                        )
+                        .attr("maxlength", String(supportReplyEmailLimit))
+                        .attr(
+                          "required",
+                          h.props.askForReplyEmail === true ? "" : undefined,
+                        ),
+                    ),
+                    emailError && FieldError(h, field)?.children(emailError),
                   ),
               }),
             Field(h, {
               key: "message",
-              label: messages.title,
-              hideLabel: true,
-              error: messageError,
-              control: h.textarea
-                .attr("name", "message")
-                .attr("placeholder", messages.placeholder)
-                .attr("rows", "8")
-                .attr("maxlength", String(supportMessageLimit))
-                .attr("required", "")
-                .onMount(ObserveScreenshotPaste()),
+              props: { invalid: Boolean(messageError), disabled: pending },
+              view: (field) =>
+                FieldRoot(h, field).children(
+                  FieldLabel(h, field, { class: "sr-only" }).children(
+                    messages.title,
+                  ),
+                  field.control(
+                    h.textarea
+                      .class(controlClass)
+                      .attr("name", "message")
+                      .attr("placeholder", messages.placeholder)
+                      .attr("rows", "8")
+                      .attr("maxlength", String(supportMessageLimit))
+                      .attr("required", "")
+                      .onMount(ObserveScreenshotPaste()),
+                  ),
+                  messageError && FieldError(h, field)?.children(messageError),
+                ),
             }),
             attachments.length > 0 &&
-              h.ul.class("krak-support-attachments").children(
+              h.ul.class(styles.attachments).children(
                 attachments.map((file, index) =>
                   h.li
                     .key(String(index))
-                    .class("krak-support-attachment")
+                    .class(styles.attachment)
                     .children(
                       h.span
-                        .class("krak-support-attachment-media")
-                        .children(icon(h, imageIcon, "krak-support-image")),
+                        .class(styles.attachmentMedia)
+                        .children(icon(h, imageIcon, styles.image)),
                       h.span
-                        .class("krak-support-filename")
+                        .class(styles.filename)
                         .attr("title", file.name)
                         .children(file.name),
                       Button(h, {
                         variant: "ghost",
                         size: "icon-sm",
-                        className: "krak-support-attachment-remove",
+                        class: "size-6",
                         onPress: SupportMessage.RemovedScreenshot({
                           index,
                         }),
@@ -178,12 +206,12 @@ const supportForm = SupportHtml.fragment(
               ),
             invalidAttachments &&
               h.p
-                .class("krak-support-alert")
+                .class(styles.alert)
                 .attr("role", "alert")
                 .children(messages.invalidAttachments),
             showDetails &&
               h.label
-                .class("krak-support-details")
+                .class(styles.details)
                 .children(
                   h.input
                     .attr("type", "checkbox")
@@ -195,19 +223,26 @@ const supportForm = SupportHtml.fragment(
         (status === "failed" ||
           (status === "invalid" && !messageError && !emailError)) &&
           h.p
-            .class("krak-support-alert")
+            .class(styles.alert)
             .attr("role", "alert")
             .children(messages[status]),
-        h.div.class("krak-support-actions").children(
+        h.div.class(styles.actions).children(
           h.label
-            .class("krak-button", "krak-support-attach")
-            .attr("data-krak-button", "outline")
-            .attr("data-size", "sm")
+            .class(
+              buttonVariants({
+                variant: "outline",
+                size: "sm",
+                class: cn(
+                  styles.attach,
+                  "focus-within:outline-2 has-disabled:opacity-50",
+                ),
+              }),
+            )
             .children(
               icon(h, paperclipIcon),
               messages.attach,
               h.input
-                .class("krak-support-file")
+                .class(styles.file)
                 .attr("id", pickerId)
                 .attr("aria-label", messages.attach)
                 .attr("type", "file")
@@ -227,11 +262,11 @@ const supportForm = SupportHtml.fragment(
           }).children(pending ? messages.pending : messages.submit),
         ),
         directEmail._tag === "Some" &&
-          h.p.class("krak-dialog-description").children(
+          h.p.class(styles.description).children(
             messages.directEmail,
             " ",
             h.a
-              .class("krak-support-link")
+              .class(styles.link)
               .attr(
                 "href",
                 `mailto:${encodeURIComponent(directEmail.value).replace(/%40/g, "@")}`,
@@ -258,18 +293,15 @@ export const SupportPageHtml = SupportHtml.make({
     const { title, description } = h.props.messages;
     const titleId = h.id("support-title");
     return h.section
-      .class("krak-support-page", h.props.className)
+      .class(cn(styles.page, h.props.className))
       .attr("aria-labelledby", titleId)
       .children(
         h.header
-          .class("krak-support-page-header")
+          .class(styles.pageHeader)
           .children(
-            h.h1
-              .class("krak-support-page-title")
-              .attr("id", titleId)
-              .children(title),
+            h.h1.class(styles.pageTitle).attr("id", titleId).children(title),
             description &&
-              h.p.class("krak-support-page-description").children(description),
+              h.p.class(styles.pageDescription).children(description),
           ),
         supportForm(h, model),
       );
@@ -283,24 +315,49 @@ export const SupportDialog = SupportHtml.make({
     const { status } = Redacted.value(model.form);
     const success = status === "success";
     return Dialog(h, {
-      className: h.props.className,
-      open: model.open,
-      dismissDisabled: status === "pending",
-      triggerLabel: messages.title,
-      title: success
-        ? h.span
-            .class("krak-support-success-title")
-            .children(
-              messages.success,
-              icon(h, checkIcon, "krak-support-check"),
-            )
-        : messages.title,
-      description: success ? messages.successDescription : messages.description,
-      headerRole: success ? "status" : undefined,
-      closeLabel: messages.close,
-      onOpen: () => SupportMessage.RequestedOpen(),
-      onClose: () => SupportMessage.RequestedClose(),
-      children: success ? undefined : supportForm(h, model),
+      props: { open: model.open },
+      onEmit: {
+        RequestedOpen: () => SupportMessage.RequestedOpen(),
+        RequestedClose: () =>
+          status === "pending" ? undefined : SupportMessage.RequestedClose(),
+        Settled: () => undefined,
+      },
+      view: (dialog) => {
+        const description = success
+          ? messages.successDescription
+          : messages.description;
+        return h.div(
+          dialog
+            .trigger(h.button.class(buttonVariants({ variant: "outline" })))
+            .children(messages.title),
+          dialog.portal(h.div.class("relative z-50"))?.children(
+            DialogBackdrop(h, dialog),
+            DialogViewport(h, dialog).children(
+              DialogPopup(h, dialog, { class: h.props.className })
+                .class("overflow-auto")
+                .children(
+                  DialogHeader(h)
+                    .attr("role", success ? "status" : undefined)
+                    .children(
+                      DialogTitle(h, dialog)
+                        .class("flex items-center gap-2")
+                        .children(
+                          success ? messages.success : messages.title,
+                          success && icon(h, checkIcon, styles.check),
+                        ),
+                      description &&
+                        DialogDescription(h, dialog).children(description),
+                    ),
+                  DialogCloseIcon(h, dialog, {
+                    label: messages.close,
+                    disabled: status === "pending",
+                  }),
+                  !success && supportForm(h, model),
+                ),
+            ),
+          ),
+        );
+      },
     });
   },
 });

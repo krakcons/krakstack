@@ -50,13 +50,6 @@ const sourcePath = (path: string) =>
 const sourceAliasPlugin: Bun.BunPlugin = {
   name: "source-alias",
   setup(build) {
-    // Bundle the private React adapter instead of requiring it in consumers.
-    build.onResolve(
-      { filter: /^@krak-stack\/effect-ui-adapter\/react$/ },
-      () => ({
-        path: resolve(packageRoot, "../effect-ui-adapter/src/react.tsx"),
-      }),
-    );
     build.onResolve({ filter: /^@\// }, ({ path }) => {
       const resolved = sourcePath(resolve(sourceRoot, path.slice(2)));
       return resolved ? { path: resolved } : undefined;

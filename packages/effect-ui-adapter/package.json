@@ -5,21 +5,15 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./react": {
-      "types": "./dist/react.d.ts",
-      "import": "./dist/react.js"
-    },
-    "./solid": {
-      "types": "./dist/solid.d.ts",
-      "import": "./dist/solid.js"
-    }
+    "./react": "./src/react.ts",
+    "./solid": "./src/solid.ts"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.json",
     "build:crud": "bun --bun vite build --config examples/crud/vite.config.ts",
     "build:counter": "bun --bun vite build --config examples/counter/vite.config.ts",
     "build:data-table": "bun --bun vite build --config examples/data-table/vite.config.ts",
-    "check": "bun run build && bun run build:crud && bun run build:counter && bun run build:data-table && tsc -p tsconfig.json",
+    "check": "bun run build && bun run build:crud && bun run build:counter && bun run build:data-table",
     "demo": "bun run build && bun run build:crud && bun run build:counter && bun run build:data-table && bun examples/serve.tsx"
   },
   "devDependencies": {

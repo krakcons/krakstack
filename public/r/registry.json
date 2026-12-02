@@ -512,114 +512,6 @@
       "dependencies": ["react", "lucide-react"]
     },
     {
-      "name": "theme",
-      "type": "registry:lib",
-      "title": "Theme",
-      "description": "Shared design tokens typed with Theme UI, without a runtime provider.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
-      "files": [
-        {
-          "path": "src/lib/theme.ts",
-          "type": "registry:lib",
-          "target": "lib/theme.ts"
-        }
-      ],
-      "dependencies": ["@theme-ui/css", "effect@^4.2.0", "react"]
-    },
-    {
-      "name": "button",
-      "type": "registry:component",
-      "title": "Button",
-      "description": "A button with shared styles and variants for React and Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
-      "files": [
-        {
-          "path": "src/components/button/index.ts",
-          "type": "registry:lib",
-          "target": "components/button/index.ts"
-        },
-        {
-          "path": "src/components/button/react.tsx",
-          "type": "registry:component",
-          "target": "components/button/react.tsx"
-        },
-        {
-          "path": "src/components/button/html.ts",
-          "type": "registry:component",
-          "target": "components/button/html.ts"
-        },
-        {
-          "path": "src/components/button/styles.css",
-          "type": "registry:file",
-          "target": "components/button/styles.css"
-        }
-      ],
-      "registryDependencies": ["@krak-stack/theme"],
-      "dependencies": ["@base-ui/react", "effect@^4.2.0", "react"]
-    },
-    {
-      "name": "dialog",
-      "type": "registry:component",
-      "title": "Dialog",
-      "description": "A controlled dialog with shared styling, close controls, and motion for React and Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
-      "files": [
-        {
-          "path": "src/components/dialog/index.ts",
-          "type": "registry:lib",
-          "target": "components/dialog/index.ts"
-        },
-        {
-          "path": "src/components/dialog/react.tsx",
-          "type": "registry:component",
-          "target": "components/dialog/react.tsx"
-        },
-        {
-          "path": "src/components/dialog/html.ts",
-          "type": "registry:component",
-          "target": "components/dialog/html.ts"
-        },
-        {
-          "path": "src/components/dialog/styles.css",
-          "type": "registry:file",
-          "target": "components/dialog/styles.css"
-        }
-      ],
-      "registryDependencies": ["@krak-stack/button", "@krak-stack/theme"],
-      "dependencies": ["@base-ui/react", "effect@^4.2.0", "react"]
-    },
-    {
-      "name": "field",
-      "type": "registry:component",
-      "title": "Field",
-      "description": "Themed form controls with accessible labels, descriptions, and errors for React and Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
-      "files": [
-        {
-          "path": "src/components/field/index.ts",
-          "type": "registry:lib",
-          "target": "components/field/index.ts"
-        },
-        {
-          "path": "src/components/field/react.tsx",
-          "type": "registry:component",
-          "target": "components/field/react.tsx"
-        },
-        {
-          "path": "src/components/field/html.ts",
-          "type": "registry:component",
-          "target": "components/field/html.ts"
-        },
-        {
-          "path": "src/components/field/styles.css",
-          "type": "registry:file",
-          "target": "components/field/styles.css"
-        }
-      ],
-      "registryDependencies": ["@krak-stack/theme"],
-      "dependencies": ["effect@^4.2.0", "react"]
-    },
-    {
       "name": "support-dialog",
       "type": "registry:component",
       "title": "Support Dialog",
@@ -627,6 +519,16 @@
       "meta": { "createdAt": "2026-11-23", "updatedAt": "2026-12-02" },
       "docs": "Use SupportPage for a standalone support page, SupportForm for a custom layout, or SupportDialog for a popup. Supply an onSubmit callback to deliver feedback. Pass errorDetails to let users include or exclude diagnostics with a checkbox. See /docs/support-dialog for examples.",
       "files": [
+        {
+          "path": "src/lib/effect-ui-adapter/react.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/react.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
         {
           "path": "src/components/support-dialog.tsx",
           "type": "registry:component",
@@ -653,9 +555,9 @@
           "target": "components/support/react.tsx"
         },
         {
-          "path": "src/components/support/styles.css",
-          "type": "registry:file",
-          "target": "components/support/styles.css"
+          "path": "src/components/support/classes.ts",
+          "type": "registry:lib",
+          "target": "components/support/classes.ts"
         },
         {
           "path": "src/components/support/index.ts",
@@ -670,17 +572,13 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/button",
-        "@krak-stack/dialog",
-        "@krak-stack/field",
-        "@krak-stack/theme"
+        "button",
+        "dialog",
+        "field",
+        "input",
+        "textarea"
       ],
-      "dependencies": [
-        "@krak-stack/effect-ui-adapter@workspace:*",
-        "effect@^4.2.0",
-        "lucide-react",
-        "react"
-      ]
+      "dependencies": ["effect@^4.2.0", "lucide-react", "react"]
     },
     {
       "name": "bulk-list-input",
