@@ -18,6 +18,16 @@ Les composants animés nécessitent la dépendance paire facultative `motion` ; 
 champ de numéro de téléphone nécessite `libphonenumber-js`. Installez ces paquets
 uniquement pour les composants concernés. Le menu de notifications n'en a pas besoin.
 
+## Select popup positioning
+
+Use `@krak-stack/registry/select`, or install `@krak-stack/select` with shadcn
+and import from `@/components/ui/select`. This shared Base UI composition serves
+KrakStack forms/tables and consumer applications without product copy or policy.
+Menus default to start alignment, trigger width, available viewport bounds and
+`alignItemWithTrigger={false}`. Existing props can override those defaults.
+Update this registry item rather than bare shadcn `select`; existing consumers
+can update Select alone without upgrading tables or forms.
+
 ## Shared integration documentation
 
 Generate API, OAuth MCP, and webhook guides in a Bun server loader:

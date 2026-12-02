@@ -19,7 +19,7 @@
     "@krak-stack/krakstack-provider",
     "button",
     "input",
-    "select",
+    "@krak-stack/select",
     "dropdown-menu"
   ],
   "files": [
@@ -32,7 +32,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-16",
-    "updatedAt": "2026-12-01"
+    "updatedAt": "2026-12-02"
   },
   "type": "registry:component"
 }

@@ -20,7 +20,7 @@
     "input",
     "popover",
     "tabs",
-    "select",
+    "@krak-stack/select",
     "dropdown-menu"
   ],
   "files": [
@@ -45,7 +45,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-16",
-    "updatedAt": "2026-12-01",
+    "updatedAt": "2026-12-02",
     "deprecated": true,
     "replacedBy": "email-composer"
   },

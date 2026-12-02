@@ -11,7 +11,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "select",
+    "@krak-stack/select",
     "alert-dialog",
     "button",
     "badge",
@@ -31,7 +31,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-11-20"
+    "updatedAt": "2026-12-02"
   },
   "docs": "## Overview\n\n`form` creates an application form hook with reusable field components for common admin and product workflows. It standardizes labels, descriptions, validation messages, submit state, file inputs, image inputs, and dirty-navigation protection. Built-in labels are stored in the component file and can be overridden with message props on the relevant field or form component.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Typed `useAppForm` hook built on TanStack Form\n- Text, textarea, select, multi-select, checkbox, file, image, and key/value fields\n- Field wrappers for grouped form sections\n- Submit button wired to form submission state\n- Dirty-navigation confirmation through TanStack Router\n- In-file English and French defaults with override props\n\n## Usage\n\n```tsx\nconst form = useAppForm({\n  defaultValues: { name: \"Ada\" },\n  onSubmit: async ({ value }) => save(value),\n});\n\n<form.AppForm>\n  <form.AppField name=\"name\">\n    {(field) => <field.TextField label=\"Name\" />}\n  </form.AppField>\n  <form.SubmitButton locale={locale} messages={{ [locale]: { submit: \"Save\" } }} />\n</form.AppForm>\n```\n\n## File Selection Side Effects\n\n`FileField` accepts `onFileChange` when selecting a file needs to update adjacent UI, upload metadata, or derived form state before submit.\n\n```tsx\n<form.AppField name=\"attachment\">\n  {(field) => (\n    <field.FileField\n      accept=\".pdf,.txt\"\n      label=\"Attachment\"\n      onFileChange={(file) => setSelectedFile(file || null)}\n    />\n  )}\n</form.AppField>\n```",
   "type": "registry:block"

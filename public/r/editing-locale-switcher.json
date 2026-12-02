@@ -4,7 +4,11 @@
   "title": "Editing Locale Switcher",
   "description": "A compact localized select for choosing which locale is being edited in multilingual forms.",
   "dependencies": ["lucide-react", "react"],
-  "registryDependencies": ["@krak-stack/krakstack-provider", "label", "select"],
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider",
+    "label",
+    "@krak-stack/select"
+  ],
   "files": [
     {
       "path": "src/components/ui/editing-locale-switcher.tsx",
@@ -14,7 +18,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-09-28"
+    "updatedAt": "2026-12-02"
   },
   "docs": "## Overview\n\n`editing-locale-switcher` provides a small form control for switching the active editing locale in multilingual forms. It is useful for forms that store localized fields in metadata or translation maps.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Arbitrary editing locale strings with English and French defaults\n- Controlled `value` and `onValueChange` props\n- Mobile-friendly icon label with desktop text\n- In-file English and French labels with optional message overrides\n\n## Usage\n\n```tsx\nimport { EditingLocaleSwitcher, type EditingLocale } from \"@/components/ui/editing-locale-switcher\";\nimport { useState } from \"react\";\n\nconst [locale, setLocale] = useState<EditingLocale>(\"en\");\n\n<EditingLocaleSwitcher locale={uiLocale} value={locale} onValueChange={setLocale} />\n<EditingLocaleSwitcher\n  locale={uiLocale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  value={locale}\n  onValueChange={setLocale}\n  messages={{ en: { label: \"Language\", es: \"Spanish\" } }}\n/>\n```",
   "type": "registry:block"
