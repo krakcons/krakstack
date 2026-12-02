@@ -12,6 +12,8 @@ updatedAt: "2026-12-02"
 
 # Bouton de copie
 
+Dans Effect UI HTML, fournissez le texte avec `value: Redacted.make(texte)`. Le bouton utilise le presse-papiers du navigateur et annonce le résultat sans changer son nom accessible. Utilisez `valueDescription` pour un libellé court, pas pour le texte copié.
+
 Utilisez `CopyButton` pour copier une chaîne de caractères à l’activation du bouton. Les variantes `default` et `sm` n’affichent qu’une icône. La variante `large` ajoute un libellé visible.
 
 ## Référence

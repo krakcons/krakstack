@@ -1,10 +1,15 @@
 import type { Html } from "effect/ui/html";
 import {
   Check as check,
+  Copy as copy,
+  Eye as eye,
+  EyeOff as eyeOff,
   Image as image,
   LoaderCircle as loaderCircle,
+  Mail as mail,
   Paperclip as paperclip,
   RotateCcw as rotateCcw,
+  TriangleAlert as triangleAlert,
   X as x,
   type IconNode,
 } from "lucide";
@@ -69,8 +74,13 @@ export const createLucideIcon =
       );
 
 export const Check = createLucideIcon(check);
+export const Copy = createLucideIcon(copy);
+export const Eye = createLucideIcon(eye);
+export const EyeOff = createLucideIcon(eyeOff);
 export const Image = createLucideIcon(image);
 export const LoaderCircle = createLucideIcon(loaderCircle);
+export const Mail = createLucideIcon(mail);
 export const Paperclip = createLucideIcon(paperclip);
 export const RotateCcw = createLucideIcon(rotateCcw);
+export const TriangleAlert = createLucideIcon(triangleAlert);
 export const X = createLucideIcon(x);

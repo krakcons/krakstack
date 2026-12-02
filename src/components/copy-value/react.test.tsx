@@ -49,7 +49,7 @@ describe("CopyValue", () => {
     expect(screen.queryByRole("button", { name: "Show URL" })).toBeNull();
   });
 
-  it("masks secrets initially and resets reveal when the value or secret mode changes", () => {
+  it("masks secrets initially and resets reveal when the value or secret mode changes", async () => {
     const { rerender } = render(
       <CopyValue secret value="first-secret" label="API key" />,
     );
@@ -59,7 +59,7 @@ describe("CopyValue", () => {
     expect(input.type).toBe("password");
     const reveal = screen.getByRole("button", { name: "Show API key" });
     fireEvent.click(reveal);
-    expect(input.type).toBe("text");
+    await waitFor(() => expect(input.type).toBe("text"));
     expect(reveal.getAttribute("aria-pressed")).toBe("true");
     rerender(<CopyValue secret value="replacement-secret" label="API key" />);
     expect(input.type).toBe("password");
@@ -113,30 +113,35 @@ describe("CopyValue", () => {
     ).toBe("password");
   });
 
-  it("still reveals and hides the value when copying is not offered", () => {
+  it("still reveals and hides the value when copying is not offered", async () => {
     render(<CopyValue secret value="no-copy" label="Token" copyable={false} />);
     expect(screen.queryByRole("button", { name: "Copy Token" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Show Token" }));
     expect(
-      screen.getByRole<HTMLInputElement>("textbox", { name: "Token" }).value,
+      (await screen.findByRole<HTMLInputElement>("textbox", { name: "Token" }))
+        .value,
     ).toBe("no-copy");
     fireEvent.click(screen.getByRole("button", { name: "Hide Token" }));
-    expect(
-      screen.getByLabelText<HTMLInputElement>("Token: Hidden value").type,
-    ).toBe("password");
-  });
-
-  it("auto-hides and masks on disable, disabling both actions", async () => {
-    const { rerender } = render(
-      <CopyValue secret value="short-lived" label="Token" autoHideDelay={10} />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Show Token" }));
     await waitFor(() =>
       expect(
         screen.getByLabelText<HTMLInputElement>("Token: Hidden value").type,
       ).toBe("password"),
     );
+  });
+
+  it("auto-hides and masks on disable, disabling both actions", async () => {
+    const { rerender } = render(
+      <CopyValue
+        secret
+        value="short-lived"
+        label="Token"
+        autoHideDelay={200}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Show Token" }));
+    await screen.findByRole("button", { name: "Hide Token" });
+    fireEvent.click(await screen.findByRole("button", { name: "Show Token" }));
+    await screen.findByRole("button", { name: "Hide Token" });
     rerender(<CopyValue secret value="short-lived" label="Token" disabled />);
     expect(
       screen.getByLabelText<HTMLInputElement>("Token: Hidden value").type,

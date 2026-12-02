@@ -1,7 +1,8 @@
 "use client";
 
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { Redacted } from "effect";
+import { useId } from "react";
 
 import {
   InputGroup,
@@ -16,12 +17,16 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  CopyValueMessage,
+  CopyValueModel,
+  copyValueMessages,
+  isCopyValueRevealed,
+  type CopyValueMessages,
+} from "./index";
 
-export type CopyValueMessages = {
-  show: string;
-  hide: string;
-  hidden: string;
-};
+export type { CopyValueMessages } from "./index";
 export type CopyValueProps = {
   value: string;
   label: string;
@@ -36,11 +41,6 @@ export type CopyValueProps = {
   locale?: string;
   messages?: Partial<Record<string, Partial<CopyValueMessages>>>;
   copyMessages?: CopyButtonMessageTranslations;
-};
-
-const labels = {
-  en: { show: "Show", hide: "Hide", hidden: "Hidden value" },
-  fr: { show: "Afficher", hide: "Masquer", hidden: "Valeur masquée" },
 };
 
 /** Masking is presentation, not a security boundary. Never logs the value. */
@@ -61,27 +61,15 @@ export const CopyValue = ({
 }: CopyValueProps) => {
   const inputId = useId();
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
+  const copy = copyValueMessages(locale, messages);
+  const props = {
+    value: Redacted.make(value),
+    disabled: disabled ?? false,
+    secret,
+    autoHideDelay,
   };
-  const [revealedValue, setRevealedValue] = useState<string | null>(null);
-  const [previous, setPrevious] = useState({ value, disabled, secret });
-  if (
-    previous.value !== value ||
-    previous.disabled !== disabled ||
-    previous.secret !== secret
-  ) {
-    setPrevious({ value, disabled, secret });
-    setRevealedValue(null);
-  }
-  const revealed = secret && !disabled && revealedValue === value;
-  useEffect(() => {
-    if (!revealed || autoHideDelay <= 0) return;
-    const timer = setTimeout(() => setRevealedValue(null), autoHideDelay);
-    return () => clearTimeout(timer);
-  }, [revealed, autoHideDelay, value]);
+  const { model, send } = useModel(CopyValueModel, props);
+  const revealed = isCopyValueRevealed(model, props);
 
   const input = (
     <InputGroup
@@ -123,7 +111,7 @@ export const CopyValue = ({
             disabled={disabled}
             aria-label={`${revealed ? copy.hide : copy.show} ${label}`}
             aria-pressed={revealed}
-            onClick={() => setRevealedValue(revealed ? null : value)}
+            onClick={() => send(CopyValueMessage.Toggled())}
           >
             {revealed ? (
               <EyeOff aria-hidden="true" />

@@ -293,6 +293,7 @@ for (const { method, html } of [
                 "@krak-stack/danger-confirmation-html",
                 "@krak-stack/support-dialog-html",
                 "@krak-stack/async-action-button-html",
+                "@krak-stack/copy-value-html",
               ]
             : [
                 "@krak-stack/support-dialog",
@@ -310,13 +311,15 @@ for (const { method, html } of [
         join(root, "main.jsx"),
         html
           ? `
-         import { Effect, Schema } from "effect";
+         import { Effect, Redacted, Schema } from "effect";
          import { Component } from "effect/ui";
          import { BrowserHost, Html } from "effect/ui/html";
          import { DangerConfirmation, RunConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/html" : "./src/components/ui/danger-confirmation/html")};
          import { SupportDialog, SendSupport } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/html" : "./src/components/support/html")};
           import { KrakstackProvider } from ${JSON.stringify(packaged ? "@krak-stack/registry/krakstack-provider/html" : "./src/components/ui/krakstack-provider/html")};
           import { AsyncActionButton, RunAsyncAction } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button/html" : "@/components/ui/async-action-button/html")};
+          import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button/html" : "@/components/ui/copy-button/html")};
+          import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value/html" : "@/components/ui/copy-value/html")};
          import "./support.css";
          let submissions = 0;
          const support = SupportDialog.pipe(
@@ -352,6 +355,8 @@ for (const { method, html } of [
              view: () => h.div(
                 support(h, {}),
                 action(h, { props: { label: "Run installed action" } }),
+                CopyButton(h, { props: { value: Redacted.make("bun run dev"), valueDescription: "command" } }),
+                CopyValue(h, { props: { value: Redacted.make("fixture-42"), label: "fixture value", secret: true, autoHideDelay: 1000 } }),
                dialog(h, {
                  props: {
                    locale: "en",
@@ -446,24 +451,33 @@ for (const { method, html } of [
           await draft.fill("Updated fixture project");
           await draft.press("Enter");
           await expect(edit).toHaveText("Updated fixture project");
+        }
+        await page
+          .context()
+          .grantPermissions(["clipboard-read", "clipboard-write"], {
+            origin: new URL(fixture.url).origin,
+          });
+        for (const [label, value] of [
+          ["command", "bun run dev"],
+          ["fixture value", "fixture-42"],
+        ]) {
           await page
-            .context()
-            .grantPermissions(["clipboard-read", "clipboard-write"], {
-              origin: new URL(fixture.url).origin,
-            });
-          for (const [label, value] of [
-            ["command", "bun run dev"],
-            ["fixture value", "fixture-42"],
-          ]) {
-            await page
-              .getByRole("button", { name: `Copy ${label}`, exact: true })
-              .click();
-            await expect
-              .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-              .toBe(value);
-          }
+            .getByRole("button", { name: `Copy ${label}`, exact: true })
+            .click();
+          await expect
+            .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+            .toBe(value);
         }
         if (html) {
+          const masked = page.getByLabel("fixture value: Hidden value");
+          await expect(masked).toHaveAttribute("type", "password");
+          await page
+            .getByRole("button", { name: "Show fixture value" })
+            .click();
+          await expect(
+            page.getByRole("textbox", { name: "fixture value" }),
+          ).toHaveValue("fixture-42");
+          await expect(masked).toHaveAttribute("type", "password");
           await page
             .getByRole("button", { name: "Run installed action" })
             .click();

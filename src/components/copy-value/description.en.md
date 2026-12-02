@@ -13,6 +13,8 @@ updatedAt: "2026-12-02"
 
 # Copy Value
 
+In Effect UI HTML, pass the value as `Redacted.make(text)`. The `secret` prop masks the input, and `autoHideDelay` hides it again after the specified milliseconds. Copying does not reveal it. Masking does not keep the value out of the DOM or server-rendered markup; only render values the viewer is authorized to receive.
+
 A read-only input with clipboard feedback and select-on-focus, modeled on Kokobi’s CopyableInput. Values are visible by default. Set `secret` to mask the value and enable reveal/hide with optional auto-hide.
 
 ## Examples

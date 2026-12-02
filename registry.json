@@ -894,6 +894,11 @@
           "path": "src/components/copy-value/react.tsx",
           "type": "registry:component",
           "target": "@components/copy-value/react.tsx"
+        },
+        {
+          "path": "src/components/copy-value/index.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-value/index.ts"
         }
       ],
       "registryDependencies": [
@@ -902,7 +907,31 @@
         "input-group",
         "label"
       ],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "copy-value-html",
+      "type": "registry:component",
+      "title": "Copy Value (Effect UI HTML)",
+      "description": "Display and copy a read-only value, with optional masking, in Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/copy-button-html"],
+      "files": [
+        {
+          "path": "src/components/copy-value/html.ts",
+          "type": "registry:component",
+          "target": "@components/copy-value/html.ts"
+        },
+        {
+          "path": "src/components/copy-value/index.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-value/index.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
     },
     {
       "name": "support-dialog",
@@ -1263,7 +1292,7 @@
         "createdAt": "2026-09-28",
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.\n\n## Usage\n\n```tsx\nimport { KrakstackProvider } from \"@/components/ui/krakstack-provider\";\n\n<KrakstackProvider locale={getLocale()} locales={locales}>\n  <App />\n</KrakstackProvider>\n```",
+      "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
       "files": [
         {
           "path": "src/components/ui/krakstack-provider.tsx",
@@ -1325,10 +1354,59 @@
           "path": "src/components/copy-button/react.tsx",
           "type": "registry:component",
           "target": "@components/copy-button/react.tsx"
+        },
+        {
+          "path": "src/components/copy-button/index.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-button/index.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
-      "dependencies": ["lucide-react", "react"]
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
+    },
+    {
+      "name": "copy-button-html",
+      "type": "registry:component",
+      "title": "Copy Button (Effect UI HTML)",
+      "description": "Copy text with accessible clipboard feedback in Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/copy-button/html.ts",
+          "type": "registry:component",
+          "target": "@components/copy-button/html.ts"
+        },
+        {
+          "path": "src/components/copy-button/index.ts",
+          "type": "registry:lib",
+          "target": "@components/copy-button/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "loading",

@@ -28,6 +28,6 @@
     "createdAt": "2026-09-28",
     "updatedAt": "2026-12-02"
   },
-  "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.\n\n## Usage\n\n```tsx\nimport { KrakstackProvider } from \"@/components/ui/krakstack-provider\";\n\n<KrakstackProvider locale={getLocale()} locales={locales}>\n  <App />\n</KrakstackProvider>\n```",
+  "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
   "type": "registry:component"
 }

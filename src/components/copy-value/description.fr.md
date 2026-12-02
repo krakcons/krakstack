@@ -13,6 +13,8 @@ updatedAt: "2026-12-02"
 
 # Valeur à copier
 
+Dans Effect UI HTML, fournissez la valeur avec `Redacted.make(texte)`. La propriété `secret` masque le champ et `autoHideDelay` le masque de nouveau après le délai indiqué en millisecondes. La copie ne révèle pas la valeur. Le masquage ne retire pas la valeur du DOM ni du HTML généré côté serveur : affichez uniquement les valeurs que la personne est autorisée à recevoir.
+
 Un champ en lecture seule avec retour de copie et sélection au focus, inspiré du CopyableInput de Kokobi. Les valeurs sont visibles par défaut. Activez `secret` pour masquer la valeur et proposer la révélation avec masquage automatique facultatif.
 
 ## Exemples
