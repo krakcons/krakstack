@@ -2,6 +2,7 @@ import { RegistryDocsLayout } from "@/components/registry-docs-layout";
 import { AgentsPreview } from "@/components/registry-previews/agents-preview";
 import { ButtonPreview } from "@/components/registry-previews/button-preview";
 import { DialogPreview } from "@/components/registry-previews/dialog-preview";
+import { FieldPreview } from "@/components/registry-previews/field-preview";
 import { SupportDialogPreview } from "@/components/registry-previews/support-dialog-preview";
 import { RegistryExample } from "@/components/registry-example";
 import { RegistryInstallation } from "@/components/registry-installation";
@@ -440,6 +441,13 @@ export const Route = createFileRoute("/docs/{-$slug}")({
   ),
 });
 
+const platformPreviews: Partial<Record<string, typeof ButtonPreview>> = {
+  button: ButtonPreview,
+  dialog: DialogPreview,
+  field: FieldPreview,
+  "support-dialog": SupportDialogPreview,
+};
+
 function RegistryDocs() {
   const {
     agentsPreviewMarkdown,
@@ -452,14 +460,7 @@ function RegistryDocs() {
   const docs = makeRegistryDocs(pages);
   const install = item && hasInstallationTabs(item.name);
   const dependencyGroups = item ? getDependencyGroups(item) : [];
-  const PlatformPreview =
-    item?.name === "button"
-      ? ButtonPreview
-      : item?.name === "dialog"
-        ? DialogPreview
-        : item?.name === "support-dialog"
-          ? SupportDialogPreview
-          : undefined;
+  const PlatformPreview = item && platformPreviews[item.name];
   const hasPreview =
     item &&
     (registryPreviews[item.name] ||

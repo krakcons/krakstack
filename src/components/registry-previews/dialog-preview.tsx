@@ -91,8 +91,8 @@ export const Example = () => {
             <HtmlPreview />
           </div>
         ),
-        usage: `import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+        usage: `import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { Schema } from "effect";
 import { Dialog } from "@krak-stack/registry/dialog/html";
 

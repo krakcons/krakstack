@@ -1,4 +1,4 @@
-import { MessageLog } from "@effect/ui";
+import { MessageLog } from "effect/ui";
 import {
   createEffect,
   createSignal,

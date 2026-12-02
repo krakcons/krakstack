@@ -1,4 +1,4 @@
-import { HtmlHydrate } from "@effect/ui/html";
+import { HtmlHydrate } from "effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { DataTable } from "../components/data-table/index.html.ts";
 import { getDataTableCellText } from "../components/data-table/index.ts";

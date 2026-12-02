@@ -1,15 +1,9 @@
-import type { View } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
-import { Dialog as KitDialog } from "@effect/ui-kit";
-import { webButtonStyles } from "../button/index";
-import "../button/states.css";
-import {
-  defaultDialogStyles,
-  dialogCloseIcon,
-  dialogCloseStyle,
-  type DialogProps,
-} from "./index";
-import "./motion.css";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
+import { Dialog as KitDialog } from "effect/ui/kit";
+import "../button/styles.css";
+import { dialogCloseIcon, type DialogProps } from "./index";
+import "./styles.css";
 
 export const Dialog = <Msg, R = never>(
   h: View.WithTags<Msg, unknown, Html.Elements>,
@@ -17,6 +11,7 @@ export const Dialog = <Msg, R = never>(
     open,
     closeLabel,
     dismissDisabled,
+    className,
     style,
     triggerLabel,
     title,
@@ -35,7 +30,6 @@ export const Dialog = <Msg, R = never>(
     children?: View.Content<NoInfer<Msg>, R> | undefined;
   },
 ) => {
-  const styles = defaultDialogStyles;
   return KitDialog(h, {
     props: { open },
     onEmit: {
@@ -47,14 +41,9 @@ export const Dialog = <Msg, R = never>(
       const close = dialog
         .close(
           h.button
+            .class("krak-button", "krak-dialog-close")
             .attr("data-krak-button", "ghost")
-            .style(
-              webButtonStyles({
-                variant: "ghost",
-                size: "icon-sm",
-                style: dialogCloseStyle,
-              }),
-            )
+            .attr("data-size", "icon-sm")
             .attr("aria-label", closeLabel)
             .disabled(dismissDisabled === true),
         )
@@ -73,30 +62,36 @@ export const Dialog = <Msg, R = never>(
         dialog
           .trigger(
             h.button
+              .class("krak-button")
               .attr("data-krak-button", "outline")
-              .style(webButtonStyles({ variant: "outline" })),
+              .attr("data-size", "default"),
           )
           .children(triggerLabel),
         dialog.portal(h.div)?.children(
           dialog.backdrop(
-            h.div.attr("data-krak-dialog", "backdrop").style(styles.backdrop),
+            h.div
+              .class("krak-dialog-backdrop")
+              .attr("data-krak-dialog", "backdrop"),
           ),
-          dialog.viewport(h.div.style(styles.viewport)).children(
+          dialog.viewport(h.div.class("krak-dialog-viewport")).children(
             dialog
               .popup(
                 h.div
+                  .class("krak-dialog-popup", className)
                   .attr("data-krak-dialog", "popup")
-                  .style({ ...styles.popup, ...style }),
+                  .style(style ?? {}),
               )
               .children(
                 h.div
-                  .style(styles.header)
+                  .class("krak-dialog-header")
                   .attr("role", headerRole)
                   .children(
-                    dialog.title(h.h2.style(styles.title)).children(title),
+                    dialog
+                      .title(h.h2.class("krak-dialog-title"))
+                      .children(title),
                     description &&
                       dialog
-                        .description(h.p.style(styles.description))
+                        .description(h.p.class("krak-dialog-description"))
                         .children(description),
                   ),
                 close,

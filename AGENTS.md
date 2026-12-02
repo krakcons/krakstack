@@ -23,7 +23,7 @@ The application is divided into two areas: frontend and backend.
 ### Frontend
 
 - React with TanStack Start and TanStack Router.
-- shadcn UI primitives and installed registry components.
+- shadcn UI primitives, installed registry components, and KrakStack-owned multi-platform components built on Effect UI Kit where appropriate.
 - Effect service state for data loading and mutations.
 - Prefer existing app form, table, dialog, and data-fetching patterns before adding new abstractions.
 
@@ -66,16 +66,21 @@ The application is divided into two areas: frontend and backend.
 
 ### Multi-platform Components
 
-Keep shared code and platform views in one component directory. Add only the platform files the component supports.
+Keep shared code and platform views in one component directory. Add only the files the component needs.
 
 ```text
 src/components/<name>/
-├── index.ts   # Shared model, behavior, and styles
+├── index.ts    # Shared types, model, behavior, and localized defaults
+├── schema.ts  # Reusable Effect schemas, when needed
+├── react.tsx  # React view
 ├── html.ts    # Effect UI HTML view
-└── native.ts  # Native view
+├── native.ts  # Native view and native styles
+└── styles.css # Shared React and Effect UI HTML styles
 ```
 
 Keep renderer-specific rendering and event wiring in the platform files. Export the same component name from each platform module and let the import path select the renderer. If a caller needs both, alias them at the import site.
+
+Follow the [multi-platform component style guide](docs/multi-platform-component-style.md) for web style overrides, shared form validation, package exports, and registry previews.
 
 ## Code Practices
 

@@ -1,5 +1,5 @@
 import { Button } from "@base-ui/react/button";
-import type { MessageLog } from "@effect/ui";
+import type { MessageLog } from "effect/ui";
 import { useModel } from "@krak-stack/effect-ui-adapter/react";
 import { CounterMessage, type CounterProps } from "./index.ts";
 import { Counter } from "./model.ts";

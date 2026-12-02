@@ -1,64 +1,50 @@
 "use client";
 
 import { useModel } from "@krak-stack/effect-ui-adapter/react";
-import { theme, themeColor } from "@/lib/theme";
-import { Redacted, Schema } from "effect";
+import { Component } from "effect/ui";
+import { Option, Redacted, Schema } from "effect";
 import { CheckIcon, ImageIcon, Paperclip, XIcon } from "lucide-react";
 import {
   type ReactElement,
   type ReactNode,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
 import { Button } from "../button/react";
 import { Dialog } from "../dialog/react";
+import { Field } from "../field/react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { type BoundSupportDialogModel, SupportMessage } from "./index";
 import {
-  addSupportAttachments,
-  beginSupportSubmission,
-  emptySupportForm,
-  finishSupportSubmission,
-  removeSupportAttachment,
-  supportDiagnostics,
-} from "./form";
+  type BoundSupportDialogModel,
+  getSupportFormMessages,
+  SendSupport,
+  SupportDialogModel,
+  type SupportFormMessageOverrides,
+  type SupportFormMessages,
+  SupportMessage,
+} from "./index";
+import { supportDiagnostics } from "./form";
 import {
   screenshotAccept,
-  defaultSupportStyles as styles,
   supportMessageLimit,
   supportReplyEmailLimit,
   type SupportFormState,
-  type SupportProps,
+  SupportProps,
   SupportReplyEmail,
   type SupportRequest,
 } from "./schema";
+import "./styles.css";
 
-export type SupportFormMessages = {
-  title: string;
-  description?: string | undefined;
-  placeholder?: string | undefined;
-  replyEmail: string;
-  replyEmailPlaceholder?: string | undefined;
-  attach: string;
-  invalidAttachments: string;
-  removeAttachment: string;
-  submit: string;
-  pending: string;
-  success: string;
-  successDescription?: string | undefined;
-  close: string;
-  invalid: string;
-  failed: string;
-  includeErrorDetails?: string | undefined;
-  optional?: string | undefined;
-  directEmail?: string | undefined;
-};
+export { getSupportFormMessages, type SupportFormMessages } from "./index";
 
 export type SupportFormProps = {
+  /** Extra classes for the form wrapper, page, or dialog popup. */
+  className?: string | undefined;
   locale?: string;
-  messages?: Partial<Record<string, Partial<SupportFormMessages>>>;
+  messages?: SupportFormMessageOverrides;
   askForReplyEmail?: boolean;
   defaultReplyEmail?: string;
   supportEmail?: string;
@@ -66,103 +52,13 @@ export type SupportFormProps = {
   onSubmit: (request: SupportRequest) => void | Promise<void>;
 };
 
-const labels = {
-  en: {
-    title: "Tell us how we can help",
-    description:
-      "Share any details that will help us answer your question or understand what went wrong.",
-    placeholder: "I need help with…",
-    replyEmail: "Reply email",
-    replyEmailPlaceholder: "you@example.com",
-    attach: "Attach screenshots",
-    invalidAttachments:
-      "Screenshots weren’t added. Choose up to 3 PNG, JPEG or WebP images, 5 MB each.",
-    removeAttachment: "Remove screenshot",
-    submit: "Send message",
-    pending: "Sending…",
-    success: "Message sent",
-    successDescription: "We will get back to you as soon as possible.",
-    close: "Close",
-    invalid: "Check your message and reply email if requested.",
-    failed: "Could not send your message. Try again.",
-    includeErrorDetails: "Include error details",
-    optional: "optional",
-    directEmail: "Or email us directly at",
-  },
-  fr: {
-    title: "Dites-nous comment nous pouvons vous aider",
-    description:
-      "Donnez-nous les détails qui nous aideront à répondre à votre question ou à comprendre le problème.",
-    placeholder: "J’ai besoin d’aide pour…",
-    replyEmail: "Adresse courriel pour la réponse",
-    replyEmailPlaceholder: "vous@example.com",
-    attach: "Joindre des captures d’écran",
-    invalidAttachments:
-      "Les captures d’écran n’ont pas été ajoutées. Choisissez jusqu’à 3 images PNG, JPEG ou WebP de 5 Mo chacune.",
-    removeAttachment: "Retirer la capture d’écran",
-    submit: "Envoyer le message",
-    pending: "Envoi en cours…",
-    success: "Message envoyé",
-    successDescription: "Nous vous répondrons dès que possible.",
-    close: "Fermer",
-    invalid:
-      "Vérifiez le message et, si elle est demandée, l’adresse courriel.",
-    failed: "Impossible d’envoyer votre message. Réessayez.",
-    includeErrorDetails: "Inclure les détails de l’erreur",
-    optional: "facultatif",
-    directEmail: "Ou écrivez-nous directement à",
-  },
-} satisfies Record<"en" | "fr", SupportFormMessages>;
-
-export const getSupportFormMessages = (
-  locale: string,
-  messages: SupportFormProps["messages"],
-) => {
-  const language = locale.split("-")[0] ?? locale;
-  return {
-    ...(language === "fr" ? labels.fr : labels.en),
-    ...messages?.[language],
-    ...messages?.[locale],
-  };
-};
-
 const useSupportFormMessages = (
   locale: SupportFormProps["locale"],
   messages: SupportFormProps["messages"],
 ) => getSupportFormMessages(useKrakstackLocale(locale), messages);
 
-const FieldLabel = ({
-  htmlFor,
-  children,
-  optional,
-  optionalText,
-}: {
-  htmlFor: string;
-  children: string;
-  optional?: boolean;
-  optionalText?: string | undefined;
-}) => (
-  <label htmlFor={htmlFor}>
-    {children}
-    {optional && optionalText && (
-      <span style={styles.optional}> ({optionalText})</span>
-    )}
-  </label>
-);
-
 const SupportCheck = () => (
-  <span
-    style={{
-      backgroundColor: `color-mix(in srgb, ${themeColor("primary")} 10%, transparent)`,
-      color: themeColor("primary"),
-      marginBottom: "0.25rem",
-      display: "grid",
-      width: "3rem",
-      height: "3rem",
-      placeItems: "center",
-      borderRadius: "50%",
-    }}
-  >
+  <span className="krak-support-check-badge">
     <CheckIcon size={24} aria-hidden="true" />
   </span>
 );
@@ -174,86 +70,21 @@ const SupportConfirmation = ({
   title: string;
   description?: string | undefined;
 }) => (
-  <div
-    role="status"
-    style={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: "0.75rem",
-      padding: "2rem 1.5rem",
-      border: `1px solid ${themeColor("border")}`,
-      borderRadius: theme.radii.control,
-      textAlign: "center",
-    }}
-  >
+  <div role="status" className="krak-support-confirmation">
     <SupportCheck />
-    <h2 style={styles.title}>{title}</h2>
-    {description && <p style={styles.description}>{description}</p>}
+    <h2 className="krak-dialog-title">{title}</h2>
+    {description && <p className="krak-dialog-description">{description}</p>}
   </div>
 );
 
-export const SupportForm = ({
-  locale,
-  messages,
-  askForReplyEmail,
-  defaultReplyEmail,
-  supportEmail,
-  errorDetails,
-  onSubmit,
-}: SupportFormProps) => {
-  const copy = useSupportFormMessages(locale, messages);
-  const details = supportDiagnostics(errorDetails);
-  const [formState, setFormState] = useState(emptySupportForm);
-  const submitting = useRef(false);
-  const addAttachments = (files: readonly File[]) => {
-    if (!submitting.current)
-      setFormState((current) => addSupportAttachments(current, files));
-  };
-
-  const submit = async (form: FormData) => {
-    if (submitting.current) return;
-    const { state, request } = beginSupportSubmission(formState, {
-      message: form.get("message"),
-      replyEmail: form.get("replyEmail"),
-      askForReplyEmail,
-      errorDetails: details,
-      includeErrorDetails: form.has("includeErrorDetails"),
-    });
-    setFormState(state);
-    if (!request) return;
-
-    submitting.current = true;
-    try {
-      await onSubmit(request);
-      setFormState((current) => finishSupportSubmission(current, true));
-    } catch {
-      setFormState((current) => finishSupportSubmission(current, false));
-    } finally {
-      submitting.current = false;
-    }
-  };
-
-  return (
-    <SupportFormView
-      messages={copy}
-      state={formState}
-      askForReplyEmail={askForReplyEmail}
-      defaultReplyEmail={defaultReplyEmail}
-      supportEmail={supportEmail}
-      showDetails={Boolean(details)}
-      onSubmit={submit}
-      onAddScreenshots={addAttachments}
-      onRemoveScreenshot={(index) =>
-        setFormState((current) => removeSupportAttachment(current, index))
-      }
-    />
-  );
-};
+export const SupportForm = (props: SupportFormProps) => (
+  <SupportWithSubmit {...props} view="form" />
+);
 
 export const SupportFormView = ({
+  className,
   messages: copy,
-  state: { attachments, invalidAttachments, status },
+  state: { attachments, invalidAttachments, invalidFields, status },
   askForReplyEmail,
   defaultReplyEmail,
   supportEmail,
@@ -262,6 +93,7 @@ export const SupportFormView = ({
   onAddScreenshots,
   onRemoveScreenshot,
 }: {
+  className?: string | undefined;
   messages: SupportFormMessages;
   state: SupportFormState;
   askForReplyEmail?: boolean | undefined;
@@ -277,9 +109,19 @@ export const SupportFormView = ({
   const directEmail =
     Schema.decodeUnknownOption(SupportReplyEmail)(supportEmail);
   const pending = status === "pending";
+  const messageError = invalidFields?.includes("message")
+    ? (copy.invalidMessage ?? copy.invalid)
+    : undefined;
+  const emailError = invalidFields?.includes("replyEmail")
+    ? (copy.invalidReplyEmail ?? copy.invalid)
+    : undefined;
 
   return (
-    <div style={styles.form}>
+    <div
+      className={
+        className ? `krak-support-form ${className}` : "krak-support-form"
+      }
+    >
       {status === "success" ? (
         <SupportConfirmation
           title={copy.success}
@@ -287,43 +129,46 @@ export const SupportFormView = ({
         />
       ) : (
         <form
-          style={styles.form}
+          noValidate
+          className="krak-support-form"
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit(new FormData(event.currentTarget));
           }}
           aria-busy={pending}
         >
-          <fieldset disabled={pending} style={styles.fieldset}>
+          <fieldset disabled={pending} className="krak-support-fieldset">
             {askForReplyEmail !== false && (
-              <div style={styles.label}>
-                <FieldLabel
-                  htmlFor={`${id}-email`}
-                  optional={askForReplyEmail !== true}
-                  optionalText={copy.optional}
-                >
-                  {copy.replyEmail}
-                </FieldLabel>
-                <input
-                  style={styles.input}
-                  id={`${id}-email`}
-                  name="replyEmail"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={copy.replyEmailPlaceholder}
-                  maxLength={supportReplyEmailLimit}
-                  defaultValue={defaultReplyEmail}
-                  required={askForReplyEmail === true}
-                />
-              </div>
+              <Field
+                type="email"
+                name="replyEmail"
+                label={
+                  <>
+                    {copy.replyEmail}
+                    {askForReplyEmail !== true && copy.optional && (
+                      <span className="krak-support-optional">
+                        {" "}
+                        ({copy.optional})
+                      </span>
+                    )}
+                  </>
+                }
+                error={emailError}
+                autoComplete="email"
+                placeholder={copy.replyEmailPlaceholder}
+                maxLength={supportReplyEmailLimit}
+                defaultValue={defaultReplyEmail}
+                required={askForReplyEmail === true}
+              />
             )}
-            <div style={{ display: "grid", gap: "0.5rem" }}>
-              <textarea
-                id={`${id}-message`}
-                aria-label={copy.title}
+            <div className="krak-support-message">
+              <Field
+                type="textarea"
+                label={copy.title}
+                hideLabel
+                error={messageError}
                 name="message"
                 rows={8}
-                style={styles.textarea}
                 placeholder={copy.placeholder}
                 required
                 maxLength={supportMessageLimit}
@@ -337,7 +182,6 @@ export const SupportFormView = ({
                 }}
               />
               <input
-                style={styles.file}
                 ref={fileInput}
                 type="file"
                 aria-label={copy.attach}
@@ -350,19 +194,19 @@ export const SupportFormView = ({
                 }}
               />
               {attachments.length > 0 && (
-                <ul style={styles.attachments}>
+                <ul className="krak-support-attachments">
                   {attachments.map((file, index) => (
-                    <li key={index} style={styles.attachment}>
-                      <span style={styles.attachmentMedia}>
+                    <li key={index} className="krak-support-attachment">
+                      <span className="krak-support-attachment-media">
                         <ImageIcon size={14} aria-hidden="true" />
                       </span>
-                      <span style={styles.filename} title={file.name}>
+                      <span className="krak-support-filename" title={file.name}>
                         {file.name}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        style={styles.attachmentRemove}
+                        className="krak-support-attachment-remove"
                         type="button"
                         aria-label={`${copy.removeAttachment}: ${file.name}`}
                         onClick={() => onRemoveScreenshot(index)}
@@ -374,13 +218,13 @@ export const SupportFormView = ({
                 </ul>
               )}
               {invalidAttachments && (
-                <p role="alert" style={styles.alert}>
+                <p role="alert" className="krak-support-alert">
                   {copy.invalidAttachments}
                 </p>
               )}
             </div>
             {showDetails && (
-              <div style={styles.details}>
+              <div className="krak-support-details">
                 <input
                   type="checkbox"
                   id={`${id}-include-error-details`}
@@ -394,16 +238,17 @@ export const SupportFormView = ({
               </div>
             )}
           </fieldset>
-          {(status === "failed" || status === "invalid") && (
-            <p role="alert" style={styles.alert}>
+          {(status === "failed" ||
+            (status === "invalid" && !messageError && !emailError)) && (
+            <p role="alert" className="krak-support-alert">
               {status === "invalid" ? copy.invalid : copy.failed}
             </p>
           )}
-          <div style={styles.actions}>
+          <div className="krak-support-actions">
             <Button
               type="button"
               variant="outline"
-              style={styles.attach}
+              className="krak-support-attach"
               size="sm"
               disabled={pending}
               onClick={() => fileInput.current?.click()}
@@ -418,10 +263,10 @@ export const SupportFormView = ({
         </form>
       )}
       {status !== "success" && directEmail._tag === "Some" && (
-        <p style={styles.description}>
+        <p className="krak-dialog-description">
           {copy.directEmail}{" "}
           <a
-            style={styles.link}
+            className="krak-support-link"
             href={`mailto:${encodeURIComponent(directEmail.value).replace(/%40/g, "@")}`}
           >
             {directEmail.value}
@@ -432,30 +277,34 @@ export const SupportFormView = ({
   );
 };
 
-export const SupportPage = (props: SupportFormProps) => {
-  const messages = useSupportFormMessages(props.locale, props.messages);
-  return (
-    <SupportPageView messages={messages}>
-      <SupportForm {...props} />
-    </SupportPageView>
-  );
-};
+export const SupportPage = (props: SupportFormProps) => (
+  <SupportWithSubmit {...props} view="page" />
+);
 
 export const SupportPageView = ({
+  className,
   messages: { title, description },
   children,
 }: {
+  className?: string | undefined;
   messages: Pick<SupportFormMessages, "title" | "description">;
   children: ReactNode;
 }) => {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} style={styles.page}>
-      <header style={styles.pageHeader}>
-        <h1 id={titleId} style={styles.pageTitle}>
+    <section
+      aria-labelledby={titleId}
+      className={
+        className ? `krak-support-page ${className}` : "krak-support-page"
+      }
+    >
+      <header className="krak-support-page-header">
+        <h1 id={titleId} className="krak-support-page-title">
           {title}
         </h1>
-        {description && <p style={styles.pageDescription}>{description}</p>}
+        {description && (
+          <p className="krak-support-page-description">{description}</p>
+        )}
       </header>
       {children}
     </section>
@@ -465,49 +314,64 @@ export const SupportPageView = ({
 export type SupportDialogMessages = SupportFormMessages;
 export type SupportDialogProps = SupportFormProps & { trigger?: ReactElement };
 
-export const SupportDialog = ({ trigger, ...props }: SupportDialogProps) => {
-  const copy = useSupportFormMessages(props.locale, props.messages);
-  const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const submitting = useRef(false);
-  const [formKey, setFormKey] = useState(0);
+export const SupportDialog = (props: SupportDialogProps) => (
+  <SupportWithSubmit {...props} view="dialog" />
+);
+
+const SupportWithSubmit = ({
+  className,
+  view,
+  trigger,
+  locale,
+  messages,
+  askForReplyEmail,
+  supportEmail,
+  defaultReplyEmail,
+  errorDetails,
+  onSubmit,
+}: SupportDialogProps & { view: "dialog" | "page" | "form" }) => {
+  const copy = useSupportFormMessages(locale, messages);
+  const [submission] = useState(() => {
+    let submit = onSubmit;
+    const component = SupportDialogModel.pipe(
+      Component.provide(
+        SendSupport.layerFromSubmit((request) => submit(request)),
+      ),
+    );
+    return {
+      component,
+      setSubmit: (next: SupportFormProps["onSubmit"]) => {
+        submit = next;
+      },
+    };
+  });
+  useLayoutEffect(() => {
+    submission.setSubmit(onSubmit);
+  }, [onSubmit, submission]);
   return (
-    <SupportDialogView
-      messages={copy}
+    <SupportModelView
+      config={SupportProps.make({
+        className,
+        messages: copy,
+        inline: view !== "dialog",
+        askForReplyEmail,
+        supportEmail,
+        defaultReplyEmail:
+          defaultReplyEmail === undefined
+            ? undefined
+            : Redacted.make(defaultReplyEmail),
+        errorDetails:
+          errorDetails === undefined ? undefined : Redacted.make(errorDetails),
+      })}
+      component={submission.component}
+      view={view}
       trigger={trigger}
-      open={open}
-      pending={pending}
-      sent={sent}
-      onOpenChange={(next) => {
-        if (submitting.current) return false;
-        if (next) {
-          setSent(false);
-          setFormKey((version) => version + 1);
-        }
-        setOpen(next);
-      }}
-    >
-      <SupportForm
-        key={formKey}
-        {...props}
-        onSubmit={async (request) => {
-          submitting.current = true;
-          setPending(true);
-          try {
-            await props.onSubmit(request);
-            setSent(true);
-          } finally {
-            submitting.current = false;
-            setPending(false);
-          }
-        }}
-      />
-    </SupportDialogView>
+    />
   );
 };
 
 export const SupportDialogView = ({
+  className,
   messages: copy,
   trigger,
   open,
@@ -516,6 +380,7 @@ export const SupportDialogView = ({
   onOpenChange,
   children,
 }: {
+  className?: string | undefined;
   messages: SupportFormMessages;
   trigger?: ReactElement | undefined;
   open: boolean;
@@ -526,6 +391,7 @@ export const SupportDialogView = ({
 }) => {
   return (
     <Dialog
+      className={className}
       open={open}
       onOpenChange={onOpenChange}
       dismissDisabled={pending}
@@ -535,7 +401,7 @@ export const SupportDialogView = ({
         sent ? (
           <>
             {copy.success}
-            <CheckIcon style={styles.check} aria-hidden="true" />
+            <CheckIcon className="krak-support-check" aria-hidden="true" />
           </>
         ) : (
           copy.title
@@ -556,24 +422,45 @@ export const SupportDialogReact = ({
 }: {
   config: SupportProps;
   component: BoundSupportDialogModel;
+}) => (
+  <SupportModelView
+    config={config}
+    component={component}
+    view={config.inline ? "page" : "dialog"}
+  />
+);
+
+const SupportModelView = ({
+  config,
+  component,
+  view,
+  trigger,
+}: {
+  config: SupportProps;
+  component: BoundSupportDialogModel;
+  view: "dialog" | "page" | "form";
+  trigger?: ReactElement | undefined;
 }) => {
   const { model, send } = useModel(component, config);
   const { defaultReplyEmail, errorDetails, messages } = config;
   const state = Redacted.value(model.form);
   const form = (
     <SupportFormView
+      className={view === "form" ? config.className : undefined}
       messages={messages}
       state={state}
       askForReplyEmail={config.askForReplyEmail}
       defaultReplyEmail={defaultReplyEmail && Redacted.value(defaultReplyEmail)}
       supportEmail={config.supportEmail}
-      showDetails={Boolean(errorDetails && Redacted.value(errorDetails).trim())}
+      showDetails={Boolean(
+        supportDiagnostics(errorDetails && Redacted.value(errorDetails)),
+      )}
       onSubmit={(fields) =>
         send(
           SupportMessage.SubmittedForm({
             fields: Redacted.make({
-              message: String(fields.get("message") ?? ""),
-              replyEmail: String(fields.get("replyEmail") ?? ""),
+              message: readTextField(fields, "message") ?? "",
+              replyEmail: readTextField(fields, "replyEmail"),
               includeErrorDetails: fields.has("includeErrorDetails"),
             }),
           }),
@@ -588,12 +475,19 @@ export const SupportDialogReact = ({
     />
   );
 
-  if (config.inline)
-    return <SupportPageView messages={messages}>{form}</SupportPageView>;
+  if (view === "form") return form;
+  if (view === "page")
+    return (
+      <SupportPageView className={config.className} messages={messages}>
+        {form}
+      </SupportPageView>
+    );
 
   return (
     <SupportDialogView
+      className={config.className}
       messages={messages}
+      trigger={trigger}
       open={model.open}
       pending={state.status === "pending"}
       sent={state.status === "success"}
@@ -609,3 +503,7 @@ export const SupportDialogReact = ({
     </SupportDialogView>
   );
 };
+
+const decodeTextField = Schema.decodeUnknownOption(Schema.String);
+const readTextField = (fields: FormData, name: string) =>
+  Option.getOrUndefined(decodeTextField(fields.get(name)));

@@ -1,7 +1,4 @@
 import { Schema } from "effect";
-import type { Html } from "@effect/ui/html";
-import { theme, themeColor } from "@/lib/theme";
-import { defaultDialogStyles } from "../dialog/index";
 
 export const supportMessageLimit = 5000;
 export const supportReplyEmailLimit = 254;
@@ -73,167 +70,39 @@ export type SupportRequest = typeof SupportRequestSchema.Type;
 export const SupportFormState = Schema.Struct({
   attachments: Schema.Array(Schema.File),
   invalidAttachments: Schema.Boolean,
+  invalidFields: Schema.optional(
+    Schema.Array(Schema.Literals(["message", "replyEmail"])),
+  ),
   status: Schema.Literals(["idle", "pending", "invalid", "failed", "success"]),
 }).annotate({ identifier: "SupportFormState" });
 export type SupportFormState = typeof SupportFormState.Type;
 
-const field = {
-  width: "100%",
-  boxSizing: "border-box",
-  borderRadius: theme.radii.control,
-  border: `1px solid ${themeColor("input")}`,
-  backgroundColor: "transparent",
-  padding: `${theme.space.sm} ${theme.space.md}`,
-  fontFamily: "inherit",
-  fontSize: theme.fontSizes.small,
-} as const satisfies Html.Style;
-
-export const defaultSupportStyles = {
-  header: defaultDialogStyles.header,
-  title: defaultDialogStyles.title,
-  description: defaultDialogStyles.description,
-  page: {
-    marginInline: "auto",
-    display: "grid",
-    width: "100%",
-    maxWidth: "36rem",
-    gap: "2rem",
-    alignSelf: "start",
-  },
-  pageHeader: { display: "grid", gap: "0.75rem" },
-  pageTitle: {
-    fontSize: "2rem",
-    fontWeight: "600",
-    letterSpacing: "-0.025em",
-    margin: "0",
-  },
-  pageDescription: { color: themeColor("muted-foreground"), margin: "0" },
-  form: { display: "grid", gap: theme.space.lg, minWidth: "0" },
-  fieldset: {
-    display: "grid",
-    gap: "1rem",
-    minWidth: "0",
-    margin: "0",
-    padding: "0",
-    border: "0",
-  },
-  label: {
-    display: "grid",
-    gap: "0.5rem",
-    fontSize: "0.875rem",
-    fontWeight: "500",
-  },
-  optional: { fontWeight: "400", color: themeColor("muted-foreground") },
-  actions: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: "0.5rem",
-  },
-  attachments: {
-    display: "flex",
-    minWidth: "0",
-    flexWrap: "wrap",
-    gap: "0.5rem",
-    listStyle: "none",
-    padding: "0",
-    margin: "0",
-  },
-  attachment: {
-    display: "inline-flex",
-    maxWidth: "100%",
-    minWidth: "0",
-    alignItems: "center",
-    gap: "0.375rem",
-    borderRadius: theme.radii.control,
-    border: `1px solid ${themeColor("border")}`,
-    backgroundColor: themeColor("card"),
-    color: themeColor("card-foreground"),
-    padding: "0.25rem 0.25rem 0.25rem 0.375rem",
-    fontSize: "0.75rem",
-    lineHeight: "1",
-  },
-  attachmentMedia: {
-    display: "grid",
-    placeItems: "center",
-    flexShrink: "0",
-    width: "1.75rem",
-    height: "1.75rem",
-    borderRadius: `calc(${theme.radii.control} - 2px)`,
-    backgroundColor: themeColor("muted"),
-    color: themeColor("foreground"),
-  },
-  attachmentRemove: {
-    width: "1.5rem",
-    height: "1.5rem",
-  },
-  filename: {
-    minWidth: "0",
-    fontWeight: "500",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  attach: {
-    position: "relative",
-    width: "fit-content",
-    marginInlineEnd: "auto",
-  },
-  file: {
-    position: "absolute",
-    inset: "0",
-    width: "100%",
-    height: "100%",
-    cursor: "pointer",
-    opacity: "0",
-  },
-  alert: {
-    fontSize: "0.875rem",
-    color: themeColor("destructive"),
-    margin: "0",
-  },
-  details: {
-    display: "flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    fontSize: "0.875rem",
-    fontWeight: "500",
-  },
-  link: {
-    overflowWrap: "anywhere",
-    textDecoration: "underline",
-    textUnderlineOffset: "0.25rem",
-  },
-  check: {
-    color: themeColor("primary"),
-    width: "1rem",
-    height: "1rem",
-  },
-  input: field,
-  textarea: { ...field, minHeight: "11rem", resize: "vertical" },
-} as const satisfies Record<string, Html.Style>;
+const SupportFormMessages = Schema.Struct({
+  title: Schema.String,
+  description: Schema.optional(Schema.String),
+  placeholder: Schema.optional(Schema.String),
+  replyEmail: Schema.String,
+  replyEmailPlaceholder: Schema.optional(Schema.String),
+  attach: Schema.String,
+  invalidAttachments: Schema.String,
+  removeAttachment: Schema.String,
+  submit: Schema.String,
+  pending: Schema.String,
+  success: Schema.String,
+  successDescription: Schema.optional(Schema.String),
+  close: Schema.String,
+  invalid: Schema.String,
+  invalidMessage: Schema.optional(Schema.String),
+  invalidReplyEmail: Schema.optional(Schema.String),
+  failed: Schema.String,
+  includeErrorDetails: Schema.optional(Schema.String),
+  optional: Schema.optional(Schema.String),
+  directEmail: Schema.optional(Schema.String),
+}).annotate({ identifier: "SupportFormMessages" });
 
 export const SupportProps = Schema.Struct({
-  messages: Schema.Struct({
-    title: Schema.String,
-    description: Schema.optional(Schema.String),
-    placeholder: Schema.optional(Schema.String),
-    replyEmail: Schema.String,
-    replyEmailPlaceholder: Schema.optional(Schema.String),
-    attach: Schema.String,
-    invalidAttachments: Schema.String,
-    removeAttachment: Schema.String,
-    submit: Schema.String,
-    pending: Schema.String,
-    success: Schema.String,
-    successDescription: Schema.optional(Schema.String),
-    close: Schema.String,
-    invalid: Schema.String,
-    failed: Schema.String,
-    includeErrorDetails: Schema.optional(Schema.String),
-    optional: Schema.optional(Schema.String),
-    directEmail: Schema.optional(Schema.String),
-  }),
+  messages: SupportFormMessages,
+  className: Schema.optional(Schema.String),
   inline: Schema.optional(Schema.Boolean),
   supportEmail: Schema.optional(Schema.String),
   askForReplyEmail: Schema.optional(Schema.Boolean),

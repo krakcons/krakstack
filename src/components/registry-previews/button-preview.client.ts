@@ -1,5 +1,5 @@
-import { UiSchema } from "@effect/ui";
-import { BrowserHost, Html } from "@effect/ui/html";
+import { UiSchema } from "effect/ui";
+import { BrowserHost, Html } from "effect/ui/html";
 import { Effect, Fiber, Schema } from "effect";
 import { Button } from "../button/html";
 

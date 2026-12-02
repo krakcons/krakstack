@@ -1,5 +1,5 @@
 import { Button } from "@base-ui/react/button";
-import { type MessageLog, View } from "@effect/ui";
+import { type MessageLog, View } from "effect/ui";
 import { useModel } from "@krak-stack/effect-ui-adapter/react";
 import { taskCopy } from "../../crud/copy.ts";
 import { taskTitleMaxLength } from "../../crud/schema.ts";

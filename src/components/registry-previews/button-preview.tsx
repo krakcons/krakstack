@@ -87,7 +87,7 @@ export const SaveButton = ({ onSave }: { onSave: () => void }) => (
       {
         id: "html",
         label: m.support_preview_platform_html(),
-        usage: `import type { Html } from "@effect/ui/html";
+        usage: `import type { Html } from "effect/ui/html";
 import { Button } from "@/components/button/html";
 
 type Message = { readonly _tag: "ClickedSave" };
@@ -104,7 +104,7 @@ export const SaveButton = (h: Html.H<Message>) =>
         id: "native",
         label: m.button_preview_native_platform(),
         language: "ts",
-        usage: `import { UiSchema } from "@effect/ui";
+        usage: `import { UiSchema } from "effect/ui";
 import { Native } from "@effect/ui-native";
 import * as Appearance from "@effect/ui-native/kit/Appearance";
 import { Button } from "@krak-stack/registry/button/native";

@@ -1,5 +1,5 @@
-import type { View } from "@effect/ui";
-import { Html } from "@effect/ui/html";
+import type { View } from "effect/ui";
+import { Html } from "effect/ui/html";
 import {
   Avatar,
   Button,
@@ -8,7 +8,7 @@ import {
   Menu,
   Popover,
   VirtualList,
-} from "@effect/ui-kit";
+} from "effect/ui/kit";
 import {
   dataTableBehavior,
   dataTableOptions,

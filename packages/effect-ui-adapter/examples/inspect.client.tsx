@@ -1,4 +1,4 @@
-import { MessageLog } from "@effect/ui";
+import { MessageLog } from "effect/ui";
 import { DevTools } from "@effect/ui-devtools";
 import { Context, Effect, Layer, type Scope } from "effect";
 import type { ReactNode } from "react";

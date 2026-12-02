@@ -1,4 +1,4 @@
-import { BrowserHost } from "@effect/ui/html";
+import { BrowserHost } from "effect/ui/html";
 import { counterDemoProps } from "../components/counter/index.ts";
 import { Counter } from "../components/counter/index.html.ts";
 import { mountComparedViews } from "../inspect.client.tsx";

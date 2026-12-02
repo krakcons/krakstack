@@ -1,17 +1,20 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { webButtonStyles, type ButtonProps } from "./index";
-import "./states.css";
+import type { ButtonProps } from "./index";
+import "./styles.css";
 
 export const Button = ({
   variant = "primary",
-  size,
+  size = "default",
+  className,
   style,
   ...props
 }: Omit<ButtonPrimitive.Props, "className" | "style"> & ButtonProps) => (
   <ButtonPrimitive
     data-slot="button"
     data-krak-button={variant}
-    style={webButtonStyles({ variant, size, style })}
+    data-size={size}
+    className={className ? `krak-button ${className}` : "krak-button"}
+    style={style}
     {...props}
   />
 );

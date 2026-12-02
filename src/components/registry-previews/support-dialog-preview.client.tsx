@@ -1,30 +1,46 @@
-import { Component } from "@effect/ui";
-import { BrowserHost } from "@effect/ui/html";
+import { Component } from "effect/ui";
+import { BrowserHost } from "effect/ui/html";
 import { Effect, Fiber } from "effect";
 import { createRoot } from "react-dom/client";
-import { SendSupport, SupportDialogModel } from "../support/index";
-import { SupportDialog } from "../support/html";
-import { SupportDialogReact } from "../support/react";
+import {
+  getSupportFormMessages,
+  SendSupport,
+  type SupportFormMessages,
+} from "../support/index";
+import { SupportDialog as HtmlSupportDialog } from "../support/html";
+import { SupportDialog as ReactSupportDialog } from "../support/react";
 import { SupportProps } from "../support/schema";
 
 const onSubmit = () => Effect.runPromise(Effect.sleep("600 millis"));
 const withSendSupport = Component.provide(
   SendSupport.layerFromSubmit(onSubmit),
 );
-const ReactModel = SupportDialogModel.pipe(withSendSupport);
-const HtmlDialog = SupportDialog.pipe(withSendSupport);
+const HtmlDialog = HtmlSupportDialog.pipe(withSendSupport);
 
 export const mountSupportPreview = (
   platform: "react" | "html",
   container: HTMLElement,
-  props: Parameters<typeof SupportProps.make>[0],
+  locale: string,
+  supportEmail: string,
+  copy: Partial<SupportFormMessages>,
 ) => {
-  const config = SupportProps.make(props);
+  const messages = { [locale]: copy };
   if (platform === "react") {
     const react = createRoot(container);
-    react.render(<SupportDialogReact config={config} component={ReactModel} />);
+    react.render(
+      <ReactSupportDialog
+        locale={locale}
+        supportEmail={supportEmail}
+        messages={messages}
+        onSubmit={onSubmit}
+      />,
+    );
     return () => react.unmount();
   }
+  const config = SupportProps.make({
+    messages: getSupportFormMessages(locale, messages),
+    supportEmail,
+  });
   const html = Effect.runFork(
     BrowserHost.mountEffect(HtmlDialog, config, container, {
       head: false,

@@ -1,5 +1,5 @@
 /** @jsxImportSource solid-js */
-import type { MessageLog } from "@effect/ui";
+import type { MessageLog } from "effect/ui";
 import { createSignal, Show } from "solid-js";
 import { render } from "solid-js/web";
 import { m } from "../../dist/paraglide/messages.js";

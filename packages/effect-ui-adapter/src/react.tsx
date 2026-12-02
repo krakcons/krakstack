@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageLog } from "@effect/ui";
+import { MessageLog } from "effect/ui";
 import {
   useCallback,
   useEffect,

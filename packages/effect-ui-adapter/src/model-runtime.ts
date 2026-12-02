@@ -1,5 +1,5 @@
-import { type Component, MessageLog, Renderer, View } from "@effect/ui";
-import { BrowserHost, Html } from "@effect/ui/html";
+import { type Component, MessageLog, Renderer, View } from "effect/ui";
+import { BrowserHost, Html } from "effect/ui/html";
 import { Cause, Effect, Fiber } from "effect";
 
 interface Node {
@@ -33,7 +33,6 @@ const modelHost = (commit: () => void): Renderer.Host<Node> => {
   return {
     createElement: node,
     createText: node,
-    createContainer: node,
     setText: () => {},
     setAttr: () => {},
     setProp: () => {},

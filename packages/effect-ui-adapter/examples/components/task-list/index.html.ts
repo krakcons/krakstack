@@ -1,4 +1,4 @@
-import { Button } from "@effect/ui-kit";
+import { Button } from "effect/ui/kit";
 import { taskCopy } from "../../crud/copy.ts";
 import { taskTitleMaxLength } from "../../crud/schema.ts";
 import {

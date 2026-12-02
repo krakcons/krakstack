@@ -1,5 +1,5 @@
 import { PgClient } from "@effect/sql-pg";
-import { SqliteClient } from "@effect/sql-sqlite-node";
+import { SqliteClient } from "@effect/sql-sqlite-bun";
 import { describe, expect, it } from "@effect/vitest";
 import { BrowserCrypto } from "@effect/platform-browser";
 import { Config, DateTime, Effect, Layer, Redacted, Schema } from "effect";

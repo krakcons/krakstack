@@ -1,4 +1,4 @@
-import { Result, Schema } from "effect";
+import { Result, Schema, SchemaIssue } from "effect";
 import {
   supportErrorDetailsLimit,
   type SupportFormState,
@@ -8,7 +8,10 @@ import {
 } from "./schema";
 
 const decodeScreenshots = Schema.decodeResult(SupportScreenshots);
-const decodeRequest = Schema.decodeUnknownResult(SupportRequestSchema);
+const decodeRequest = Schema.decodeUnknownResult(SupportRequestSchema, {
+  errors: "all",
+});
+const formatIssue = SchemaIssue.makeFormatterStandardSchemaV1();
 
 export const emptySupportForm: SupportFormState = {
   attachments: [],
@@ -49,10 +52,22 @@ type SubmissionFields = {
   readonly includeErrorDetails: boolean;
 };
 
+type SupportSubmission = {
+  readonly state: SupportFormState;
+  readonly request?: SupportRequest;
+};
+
+type SupportDraft = {
+  message: unknown;
+  attachments: SupportFormState["attachments"];
+  replyEmail?: unknown;
+  errorDetails?: string;
+};
+
 export const beginSupportSubmission = (
   state: SupportFormState,
   fields: SubmissionFields,
-): { readonly state: SupportFormState; readonly request?: SupportRequest } => {
+): SupportSubmission => {
   if (state.status === "pending" || state.status === "success")
     return { state };
 
@@ -62,16 +77,25 @@ export const beginSupportSubmission = (
   const details = fields.includeErrorDetails
     ? supportDiagnostics(fields.errorDetails)
     : undefined;
-  const result = decodeRequest({
+  const draft: SupportDraft = {
     message: fields.message,
     attachments: state.attachments,
-    ...(includeReplyEmail ? { replyEmail: fields.replyEmail } : {}),
-    ...(details ? { errorDetails: details } : {}),
-  });
+  };
+  if (includeReplyEmail) draft.replyEmail = fields.replyEmail;
+  if (details) draft.errorDetails = details;
+  const result = decodeRequest(draft);
 
-  if (Result.isFailure(result))
-    return { state: { ...state, status: "invalid" } };
-  return { state: { ...state, status: "pending" }, request: result.success };
+  if (Result.isFailure(result)) {
+    const issues = formatIssue(result.failure.issue).issues;
+    const invalidFields = (["message", "replyEmail"] as const).filter((field) =>
+      issues.some((issue) => issue.path?.[0] === field),
+    );
+    return { state: { ...state, status: "invalid", invalidFields } };
+  }
+  return {
+    state: { ...state, status: "pending", invalidFields: undefined },
+    request: result.success,
+  };
 };
 
 export const finishSupportSubmission = (

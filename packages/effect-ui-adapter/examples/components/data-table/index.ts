@@ -1,4 +1,4 @@
-import { Component, UiSchema } from "@effect/ui";
+import { Component, UiSchema } from "effect/ui";
 import { Schema } from "effect";
 
 const Column = Schema.Struct({

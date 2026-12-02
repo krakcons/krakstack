@@ -1,8 +1,10 @@
-import { Locator, Scene } from "@effect/ui/testing";
-import { it } from "@effect/vitest";
+import { Locator, Scene } from "effect/ui/testing";
+import { makeMethods, test } from "@effect/vitest";
 import { Effect } from "effect";
 import { NativeCounter } from "./index.native.ts";
 import { CounterMessage } from "./index.ts";
+
+const it = makeMethods(test);
 
 it.effect("updates the native counter on presses and timer ticks", () =>
   Effect.gen(function* () {

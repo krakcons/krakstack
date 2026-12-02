@@ -155,9 +155,15 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Dialog_Preview_TitleInputs */
 /** @typedef {{}} Dialog_Preview_DescriptionInputs */
 /** @typedef {{}} Dialog_Preview_Load_FailedInputs */
+/** @typedef {{}} Field_Preview_EmailInputs */
+/** @typedef {{}} Field_Preview_MessageInputs */
+/** @typedef {{}} Field_Preview_DescriptionInputs */
+/** @typedef {{}} Field_Preview_Load_FailedInputs */
 /** @typedef {{}} Support_Preview_Platform_HtmlInputs */
 /** @typedef {{}} Support_Preview_Local_OnlyInputs */
 /** @typedef {{}} Support_FeedbackInputs */
+/** @typedef {{}} Support_Invalid_MessageInputs */
+/** @typedef {{}} Support_Invalid_Reply_EmailInputs */
 /** @typedef {{}} Interactions_Delete_ExampleInputs */
 /** @typedef {{}} Interactions_Delete_TitleInputs */
 /** @typedef {{}} Interactions_Delete_DescriptionInputs */
@@ -2740,6 +2746,62 @@ export const dialog_preview_load_failed = /** @type {((inputs?: Dialog_Preview_L
 /**
 * | output |
 * | --- |
+* | "Email address" |
+*
+* @param {Field_Preview_EmailInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const field_preview_email = /** @type {((inputs?: Field_Preview_EmailInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Preview_EmailInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.field_preview_email(inputs)
+	return __fr.field_preview_email(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Message" |
+*
+* @param {Field_Preview_MessageInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const field_preview_message = /** @type {((inputs?: Field_Preview_MessageInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Preview_MessageInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.field_preview_message(inputs)
+	return __fr.field_preview_message(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Tell us what you’d like help with." |
+*
+* @param {Field_Preview_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const field_preview_description = /** @type {((inputs?: Field_Preview_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Preview_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.field_preview_description(inputs)
+	return __fr.field_preview_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not load the field preview." |
+*
+* @param {Field_Preview_Load_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const field_preview_load_failed = /** @type {((inputs?: Field_Preview_Load_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Field_Preview_Load_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.field_preview_load_failed(inputs)
+	return __fr.field_preview_load_failed(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Effect UI · HTML" |
 *
 * @param {Support_Preview_Platform_HtmlInputs} inputs
@@ -2778,6 +2840,34 @@ export const support_feedback = /** @type {((inputs?: Support_FeedbackInputs, op
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.support_feedback(inputs)
 	return __fr.support_feedback(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter a message of 5,000 characters or fewer." |
+*
+* @param {Support_Invalid_MessageInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_invalid_message = /** @type {((inputs?: Support_Invalid_MessageInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Invalid_MessageInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_invalid_message(inputs)
+	return __fr.support_invalid_message(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Enter a valid reply email address." |
+*
+* @param {Support_Invalid_Reply_EmailInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const support_invalid_reply_email = /** @type {((inputs?: Support_Invalid_Reply_EmailInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Invalid_Reply_EmailInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.support_invalid_reply_email(inputs)
+	return __fr.support_invalid_reply_email(inputs)
 });
 /**
 * | output |

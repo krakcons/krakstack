@@ -516,7 +516,7 @@
       "type": "registry:lib",
       "title": "Theme",
       "description": "Shared design tokens typed with Theme UI, without a runtime provider.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-01" },
+      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
       "files": [
         {
           "path": "src/lib/theme.ts",
@@ -524,18 +524,14 @@
           "target": "lib/theme.ts"
         }
       ],
-      "dependencies": [
-        "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
-        "@theme-ui/css",
-        "react"
-      ]
+      "dependencies": ["@theme-ui/css", "effect@^4.2.0", "react"]
     },
     {
       "name": "button",
       "type": "registry:component",
       "title": "Button",
-      "description": "A button with shared Tailwind variants for React and Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-01" },
+      "description": "A button with shared styles and variants for React and Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
       "files": [
         {
           "path": "src/components/button/index.ts",
@@ -553,26 +549,20 @@
           "target": "components/button/html.ts"
         },
         {
-          "path": "src/components/button/states.css",
+          "path": "src/components/button/styles.css",
           "type": "registry:file",
-          "target": "components/button/states.css"
+          "target": "components/button/styles.css"
         }
       ],
       "registryDependencies": ["@krak-stack/theme"],
-      "dependencies": [
-        "@base-ui/react",
-        "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
-        "@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main",
-        "effect@^4.1.6",
-        "react"
-      ]
+      "dependencies": ["@base-ui/react", "effect@^4.2.0", "react"]
     },
     {
       "name": "dialog",
       "type": "registry:component",
       "title": "Dialog",
       "description": "A controlled dialog with shared styling, close controls, and motion for React and Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-01" },
+      "meta": { "createdAt": "2026-12-01", "updatedAt": "2026-12-02" },
       "files": [
         {
           "path": "src/components/dialog/index.ts",
@@ -590,25 +580,51 @@
           "target": "components/dialog/html.ts"
         },
         {
-          "path": "src/components/dialog/motion.css",
+          "path": "src/components/dialog/styles.css",
           "type": "registry:file",
-          "target": "components/dialog/motion.css"
+          "target": "components/dialog/styles.css"
         }
       ],
       "registryDependencies": ["@krak-stack/button", "@krak-stack/theme"],
-      "dependencies": [
-        "@base-ui/react",
-        "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
-        "@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main",
-        "react"
-      ]
+      "dependencies": ["@base-ui/react", "effect@^4.2.0", "react"]
+    },
+    {
+      "name": "field",
+      "type": "registry:component",
+      "title": "Field",
+      "description": "Themed form controls with accessible labels, descriptions, and errors for React and Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "files": [
+        {
+          "path": "src/components/field/index.ts",
+          "type": "registry:lib",
+          "target": "components/field/index.ts"
+        },
+        {
+          "path": "src/components/field/react.tsx",
+          "type": "registry:component",
+          "target": "components/field/react.tsx"
+        },
+        {
+          "path": "src/components/field/html.ts",
+          "type": "registry:component",
+          "target": "components/field/html.ts"
+        },
+        {
+          "path": "src/components/field/styles.css",
+          "type": "registry:file",
+          "target": "components/field/styles.css"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/theme"],
+      "dependencies": ["effect@^4.2.0", "react"]
     },
     {
       "name": "support-dialog",
       "type": "registry:component",
       "title": "Support Dialog",
       "description": "A localized form for bug reports and support requests with host-owned delivery.",
-      "meta": { "createdAt": "2026-11-23", "updatedAt": "2026-12-01" },
+      "meta": { "createdAt": "2026-11-23", "updatedAt": "2026-12-02" },
       "docs": "Use SupportPage for a standalone support page, SupportForm for a custom layout, or SupportDialog for a popup. Supply an onSubmit callback to deliver feedback. Pass errorDetails to let users include or exclude diagnostics with a checkbox. See /docs/support-dialog for examples.",
       "files": [
         {
@@ -637,6 +653,11 @@
           "target": "components/support/react.tsx"
         },
         {
+          "path": "src/components/support/styles.css",
+          "type": "registry:file",
+          "target": "components/support/styles.css"
+        },
+        {
           "path": "src/components/support/index.ts",
           "type": "registry:lib",
           "target": "components/support/index.ts"
@@ -651,12 +672,12 @@
         "@krak-stack/krakstack-provider",
         "@krak-stack/button",
         "@krak-stack/dialog",
+        "@krak-stack/field",
         "@krak-stack/theme"
       ],
       "dependencies": [
-        "@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
         "@krak-stack/effect-ui-adapter@workspace:*",
-        "effect@^4.1.5",
+        "effect@^4.2.0",
         "lucide-react",
         "react"
       ]
@@ -1844,7 +1865,7 @@
       "type": "registry:lib",
       "docs": "## Setup\n\nServer/browser telemetry infrastructure for errors, traces, metrics, logs and named events. [Events](./service-events) adds consent UI, page tracking and optional SQL audit history.\n\n```bash\nbunx shadcn@latest add @krak-stack/service-opentelemetry\n```\n\n### Server\n\n```dotenv\nOTEL_SERVICE_NAME=my-app-api\nOTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318\nOTEL_TRACES_EXPORTER=otlp\nOTEL_METRICS_EXPORTER=otlp\nOTEL_LOGS_EXPORTER=otlp\n```\n\n```ts\nimport { Layer } from 'effect';\nimport { Otlp } from '@/services/opentelemetry';\nimport { HttpApiOtlp } from '@/services/opentelemetry/api';\n\nconst server = HttpApiOtlp.layer.pipe(Layer.provideMerge(Otlp.layer));\n```\n\n`Otlp.layer` owns server exporters and works without HTTP in workers/CLIs. `HttpApiOtlp.layer` adds browser ingestion endpoints; it does not construct its own Otlp foundation. Provide `Events.ingestionLayer` for application-event enrichment/persistence as shown in [Events setup](./service-events#setup).\n\n### Browser\n\nMount in your browser runtime, not during SSR:\n\n```ts\nimport { BrowserOtlp } from '@/services/opentelemetry/browser';\n\nconst telemetry = BrowserOtlp.layer({ serviceName: 'my-app-web' });\n```\n\n| Browser option | Default / behavior |\n| --- | --- |\n| `serviceName` | Required |\n| `traces` | `{}`; automatic browser errors included; false disables both |\n| `events` | `{}`; false disables all event export |\n| `logs`, `metrics` | false; enable independently with `{}` |\n| `urls` | Exact per-signal URLs (`logs`, `traces`, `metrics`); events use `logs` |\n| `baseUrl` | Optional OTLP base URL. When set, signals without explicit `urls` append `/v1/<signal>` |\n| `attributes`, `serviceVersion`, `headers` | Optional resource/transport metadata |\n\nBrowserOtlp creates no automatic page tracking or visitor/session identity. Automatic errors use generic messages and sanitized source locations. Do not attach sensitive identity/resource annotations to essential diagnostics.\n\n### Add analytics and consent\n\n```tsx\nimport { Layer } from 'effect';\nimport { BrowserEvents } from '@/services/events/browser';\nimport { TrackingNotice } from '@/services/events/client/tracking-notice';\nimport { BrowserWebVitals } from '@/services/opentelemetry/web-vitals';\n\nconst browser = Layer.mergeAll(\n  BrowserEvents.layer(),\n  BrowserWebVitals.layer(),\n).pipe(Layer.provideMerge(telemetry));\n\n// Mount once in a persistent footer. English/French defaults are included.\n<TrackingNotice privacyHref=\"/privacy-policy\" />\n```\n\nBrowserEvents and Web Vitals require shared acceptance by default and honor DNT/GPC. Web Vitals requires consent before navigation begins and does not resume within a document after withdrawal. Essential automatic error reporting is independent of that choice. Generic events, custom spans, metrics/logs and third-party scripts are application-owned; do not use them to bypass preferences. See [tracking consent](./service-events#tracking-consent) for the policy and overrides.\n\n## Named events\n\nRun these Effects inside the appropriate runtime:\n\n```ts\nyield* Otlp.event('order.completed', { total: 42 });\nyield* BrowserOtlp.event('diagnostic.ready', { component: 'editor' });\n```\n\nEvents are INFO OTLP logs; they do not create spans or SQL history. Invalid inputs fail schema validation.\n\n| Event option | Meaning |\n| --- | --- |\n| `userId`, `anonymousId`, `sessionId` | Explicit identity attributes; never proof of authentication |\n| `messageId` | Correlation ID, not guaranteed collector deduplication |\n| `context` | Flat attributes |\n| `timestamp` | Effect DateTime.Utc occurrence time |\n\nAttribute precedence: context, properties, explicit identity options, scoped log annotations. Values support strings, finite numbers, booleans and homogeneous arrays. Keep sensitive data out of telemetry.\n\n## Web Vitals\n\nThe optional BrowserWebVitals layer reports document-level LCP, INP, CLS, FCP and TTFB through the shared BrowserOtlp exporter. No SQL is required; these are not SPA navigation timings.\n\nIf using Web Vitals without Events UI, you must still integrate the shared consent preference or explicitly assess a deployment override:\n\n```ts\nconst browser = BrowserWebVitals.layer({\n  requireConsent: false,\n  respectDoNotTrack: true,\n}).pipe(Layer.provideMerge(telemetry));\n```\n\nThis override is not a claim of legal exemption. With `requireConsent: true`, shared consent honors DNT/GPC even if `respectDoNotTrack` is false.\n\nEvents use name `browser.web_vital`, scope `krakstack.events` and these attributes:\n\n| Attribute suffix under `browser.web_vital.*` | Meaning |\n| --- | --- |\n| `name`, `id` | Metric name and instance ID |\n| `value`, `delta` | Cumulative value and change since the previous report |\n| `rating` | good / needs-improvement / poor |\n| `navigation_type` | Library navigation type |\n\nValues are milliseconds except unitless CLS. Use the latest cumulative value or sum deduplicated deltas, not cumulative values. Unsupported metrics may be absent. Closing the layer releases its subscriber; library observers are document-scoped. No URLs, DOM attribution, performance entries or analytics identity are exported automatically.\n\n## Transport\n\n```ts\nconst telemetry = BrowserOtlp.layer({\n  serviceName: 'my-app-web',\n  events: { exportInterval: '5 seconds', maxBatchSize: 20 },\n});\n```\n\nDefault event batching is 30 seconds / 100 records. `shutdownTimeout` is also configurable. Page-hidden/shutdown flushing is best effort and uses browser keepalive. Consent is checked before batch serialization; already-started exports and their retries are not cancelled by withdrawal.\n\n| Concern | Behavior |\n| --- | --- |\n| Default browser endpoints | `/api/diagnostics/events` (logs and events), `/api/diagnostics/spans` (traces), `/api/diagnostics/measurements` (metrics) |\n| Server overrides | `OTEL_EXPORTER_OTLP_{LOGS,METRICS,TRACES}_{ENDPOINT,HEADERS}` |\n| `OTEL_SDK_DISABLED=true` | Disables server export, not browser collection |\n| Storage/credentials | Collector-owned; credentials remain server-side |\n\nTo customize the browser-facing paths, set `BrowserOtlp.layer({ serviceName, urls })` and mount the same paths with `HttpApiOtlp.layerWith(urls)`. Collector URLs are unchanged. Deploy browser and server together when changing paths.\n\nApply edge limits, collector retention and access controls. Package imports: `@krak-stack/registry/opentelemetry`, `/opentelemetry/api`, `/opentelemetry/browser` and `/opentelemetry/web-vitals`.",
       "meta": {
-        "updatedAt": "2026-11-27"
+        "updatedAt": "2026-12-02"
       },
       "dependencies": ["effect@latest", "web-vitals@^5.1.0"],
       "files": [

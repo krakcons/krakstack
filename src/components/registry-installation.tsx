@@ -18,19 +18,22 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
   const { preference: platform } = useRegistryTabPreference("platform");
   const native = item.name === "button" && platform === "native";
   const importPlatform = platform === "native" && !native ? "react" : platform;
-  const nativeDependency =
-    "@effect/ui-native@https://pkg.pr.new/Effect-TS/ui/@effect/ui-native@main";
+  const nativeDependency = "@effect/ui-native@^4.2.0";
   const component =
     item.name === "button"
       ? "Button"
       : item.name === "dialog"
         ? "Dialog"
-        : undefined;
+        : item.name === "field"
+          ? "Field"
+          : undefined;
   const imports = component
     ? [
         `import { ${component} } from "@krak-stack/registry/${item.name}/${importPlatform}";`,
       ]
     : packageImports[item.name];
+  const styleName =
+    item.name === "support-dialog" ? "support" : component && item.name;
   const { id, title } = registryDocsSections.installation;
   const workspaceOnly = item.dependencies?.some((dependency) =>
     dependency.endsWith("@workspace:*"),
@@ -62,9 +65,9 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
                 code={`bun add @krak-stack/registry${native ? ` ${nativeDependency}` : ""}`}
                 language="bash"
               />
-              {component && !native && (
+              {styleName && !native && (
                 <CodeBlock
-                  code={'@import "@krak-stack/registry/tailwind.css";'}
+                  code={`@import "@krak-stack/registry/${styleName}/styles.css";`}
                   language="css"
                 />
               )}

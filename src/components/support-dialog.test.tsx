@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "@effect/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { SupportDialog, SupportForm } from "./support";
 
@@ -17,7 +23,9 @@ const messages = {
   pending: "Sending…",
   success: "Request received.",
   close: "Close",
-  invalid: "Enter a message.",
+  invalid: "Check the form.",
+  invalidMessage: "Enter a message.",
+  invalidReplyEmail: "Enter a valid email address.",
   failed: "Could not send your request. Try again.",
 };
 
@@ -36,27 +44,27 @@ describe("SupportDialog", () => {
     );
     const trigger = screen.getByRole("button", { name: messages.title });
     fireEvent.click(trigger);
-    const message = screen.getByRole<HTMLTextAreaElement>("textbox", {
+    const message = await screen.findByRole<HTMLTextAreaElement>("textbox", {
       name: messages.title,
     });
     const send = screen.getByRole("button", { name: messages.submit });
     expect(screen.queryByLabelText(messages.replyEmail)).toBeNull();
-    fireEvent.change(message, { target: { value: "   " } });
     fireEvent.click(send);
-    expect(screen.getByRole("alert").textContent).toBe(messages.invalid);
+    const error = await screen.findByRole("alert");
+    expect(error.textContent).toBe(messages.invalidMessage);
+    expect(message.getAttribute("aria-invalid")).toBe("true");
+    expect(message.getAttribute("aria-describedby")).toBe(error.id);
     expect(onSubmit).not.toHaveBeenCalled();
 
     fireEvent.change(message, { target: { value: " Steps to reproduce " } });
     const screenshot = new File(["png"], "screen.png", { type: "image/png" });
     fireEvent.paste(message, { clipboardData: { files: [screenshot] } });
     fireEvent.click(send);
+    expect(await screen.findByText(messages.failed)).toBeTruthy();
     expect(onSubmit).toHaveBeenCalledWith({
       message: "Steps to reproduce",
       attachments: [screenshot],
     });
-    expect((await screen.findByRole("alert")).textContent).toBe(
-      messages.failed,
-    );
     expect(message.value).toBe(" Steps to reproduce ");
     expect(screen.getByText(screenshot.name)).toBeTruthy();
 
@@ -69,12 +77,41 @@ describe("SupportDialog", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: messages.close }));
+    await waitFor(() =>
+      expect(trigger.getAttribute("aria-expanded")).toBe("false"),
+    );
     fireEvent.click(trigger);
     expect(
-      screen.getByRole<HTMLTextAreaElement>("textbox", { name: messages.title })
-        .value,
+      (
+        await screen.findByRole<HTMLTextAreaElement>("textbox", {
+          name: messages.title,
+        })
+      ).value,
     ).toBe("");
     expect(screen.queryByText(screenshot.name)).toBeNull();
+  });
+
+  it("shows the inline schema error for an invalid reply email", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <SupportForm
+        locale="en"
+        messages={{ en: messages }}
+        askForReplyEmail
+        onSubmit={onSubmit}
+      />,
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: messages.title }), {
+      target: { value: "Help please" },
+    });
+    const email = screen.getByRole("textbox", { name: messages.replyEmail });
+    fireEvent.change(email, { target: { value: "not-an-email" } });
+    fireEvent.click(screen.getByRole("button", { name: messages.submit }));
+    const error = await screen.findByRole("alert");
+    expect(error.textContent).toBe(messages.invalidReplyEmail);
+    expect(email.getAttribute("aria-invalid")).toBe("true");
+    expect(email.getAttribute("aria-describedby")).toBe(error.id);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("collects a reply address when requested and lets users remove screenshots", async () => {
@@ -87,33 +124,34 @@ describe("SupportDialog", () => {
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: messages.title }));
-    const message = screen.getByRole("textbox", { name: messages.title });
+    const message = await screen.findByRole("textbox", {
+      name: messages.title,
+    });
     fireEvent.change(message, { target: { value: "Help please" } });
     const picker = screen.getByLabelText(messages.attach);
     const screenshot = new File(["png"], "screen.png", { type: "image/png" });
     const unsupported = new File(["gif"], "screen.gif", { type: "image/gif" });
     fireEvent.change(picker, { target: { files: [screenshot] } });
+    const remove = await screen.findByRole("button", {
+      name: `${messages.removeAttachment}: screen.png`,
+    });
     fireEvent.paste(message, { clipboardData: { files: [unsupported] } });
-    expect(screen.getByRole("alert").textContent).toBe(
+    expect((await screen.findByRole("alert")).textContent).toBe(
       messages.invalidAttachments,
     );
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: `${messages.removeAttachment}: screen.png`,
-      }),
-    );
+    fireEvent.click(remove);
     fireEvent.change(screen.getByLabelText(messages.replyEmail), {
       target: { value: "learner@example.com" },
     });
     fireEvent.click(screen.getByRole("button", { name: messages.submit }));
+    expect((await screen.findByRole("status")).textContent).toContain(
+      messages.success,
+    );
     expect(onSubmit).toHaveBeenCalledWith({
       message: "Help please",
       replyEmail: "learner@example.com",
       attachments: [],
     });
-    expect((await screen.findByRole("status")).textContent).toContain(
-      messages.success,
-    );
   });
 });
 

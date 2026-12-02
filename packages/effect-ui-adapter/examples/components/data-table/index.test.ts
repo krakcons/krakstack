@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { HtmlLocator, HtmlScene, Ssr } from "@effect/ui/html/testing";
-import { Locator, Story, TestHost } from "@effect/ui/testing";
-import { expect, it } from "@effect/vitest";
+import { HtmlLocator, HtmlScene, Ssr } from "effect/ui/html/testing";
+import { Locator, Story, TestHost } from "effect/ui/testing";
+import { expect, makeMethods, test } from "@effect/vitest";
 import { Effect } from "effect";
 import { DataTable } from "./index.html.ts";
 import {
@@ -70,6 +70,8 @@ const kitchenSink = {
     controls: {},
   },
 } satisfies DataTableProps;
+
+const it = makeMethods(test);
 
 it.effect(
   "groups rows, keeps empty groups and requests valid cross-group moves",

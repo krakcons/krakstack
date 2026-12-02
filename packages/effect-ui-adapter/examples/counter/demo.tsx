@@ -1,5 +1,5 @@
 import { Button } from "@base-ui/react/button";
-import type { MessageLog } from "@effect/ui";
+import type { MessageLog } from "effect/ui";
 import { useState } from "react";
 import { counterDemoProps } from "../components/counter/index.ts";
 import { ReactCounter } from "../components/counter/index.react.tsx";

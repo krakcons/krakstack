@@ -1,4 +1,4 @@
-import { Component, Subscription, UiSchema } from "@effect/ui";
+import { Component, Subscription, UiSchema } from "effect/ui";
 import { Schema, Stream } from "effect";
 
 export const CounterProps = Schema.Struct({

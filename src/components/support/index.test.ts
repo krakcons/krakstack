@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
-import { Component } from "@effect/ui";
-import { Story } from "@effect/ui/testing";
+import { Component } from "effect/ui";
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
+import { Locator, Story } from "effect/ui/testing";
 import { expect, it } from "@effect/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Effect, Hash, Redacted } from "effect";
 import { createElement } from "react";
 import { afterEach, vi } from "vitest";
-import { SupportDialog, SupportPageHtml } from "./html";
-import { SupportDialogReact } from "./react";
+import { ObserveScreenshotPaste, SupportDialog, SupportPageHtml } from "./html";
+import {
+  SupportDialog as ReactSupportDialog,
+  SupportDialogReact,
+} from "./react";
 import { SendSupport, SupportDialogModel, SupportMessage } from "./index";
 import { SupportProps } from "./schema";
 
@@ -29,10 +33,25 @@ const messages = {
   pending: "Sending",
   success: "Sent",
   close: "Close",
-  invalid: "Enter a message",
+  invalid: "Check the form",
+  invalidMessage: "Enter a message",
   failed: "Try again",
 };
 const config = SupportProps.make({ messages, askForReplyEmail: false });
+
+it.effect("submits the labeled HTML field and shows its validation error", () =>
+  Effect.gen(function* () {
+    const scene = yield* HtmlScene.make(SupportPageHtml, config);
+    const field = HtmlLocator.role("textbox", { name: messages.title });
+    scene
+      .expectMount(field, ObserveScreenshotPaste())
+      .submit(field)
+      .expect(Locator.attr("aria-invalid", "true"))
+      .toExist()
+      .expect(Locator.text(messages.invalidMessage))
+      .toExist();
+  }),
+);
 
 it.effect(
   "runs the command from an inline HTML page without opening a dialog",
@@ -119,10 +138,14 @@ it("keeps the form open and retries through the host-bound command", async () =>
     .fn()
     .mockRejectedValueOnce(new Error("Send failed"))
     .mockResolvedValueOnce(undefined);
-  const component = SupportDialogModel.pipe(
-    Component.provide(SendSupport.layerFromSubmit(onSubmit)),
+  render(
+    createElement(ReactSupportDialog, {
+      locale: "en",
+      messages: { en: messages },
+      askForReplyEmail: false,
+      onSubmit,
+    }),
   );
-  render(createElement(SupportDialogReact, { config, component }));
   fireEvent.click(screen.getByRole("button", { name: messages.title }));
   const message = await screen.findByRole<HTMLTextAreaElement>("textbox", {
     name: messages.title,

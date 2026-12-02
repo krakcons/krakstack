@@ -25,6 +25,7 @@
       "types": "./dist/components/button/html.d.ts",
       "import": "./dist/components/button/html.js"
     },
+    "./button/styles.css": "./dist/components/button/react.css",
     "./button/native": {
       "types": "./dist/components/button/native.d.ts",
       "import": "./dist/components/button/native.js"
@@ -37,6 +38,16 @@
       "types": "./dist/components/dialog/html.d.ts",
       "import": "./dist/components/dialog/html.js"
     },
+    "./dialog/styles.css": "./dist/components/dialog/react.css",
+    "./field/react": {
+      "types": "./dist/components/field/react.d.ts",
+      "import": "./dist/components/field/react.js"
+    },
+    "./field/html": {
+      "types": "./dist/components/field/html.d.ts",
+      "import": "./dist/components/field/html.js"
+    },
+    "./field/styles.css": "./dist/components/field/react.css",
     "./theme": {
       "types": "./dist/lib/theme.d.ts",
       "import": "./dist/lib/theme.js"
@@ -45,6 +56,7 @@
       "types": "./dist/components/support.d.ts",
       "import": "./dist/components/support.js"
     },
+    "./support/styles.css": "./dist/components/support.css",
     "./support-dialog": {
       "types": "./dist/components/support-dialog.d.ts",
       "import": "./dist/components/support-dialog.js"
@@ -460,8 +472,6 @@
     "prepack": "bun run check:release"
   },
   "dependencies": {
-    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@main",
-    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@main",
     "@oxlint/plugins": "1.78.0",
     "@theme-ui/css": "^0.17.4",
     "bowser": "^2.14.1",
@@ -477,7 +487,7 @@
     "@effect/atom-react": "^4.1.0",
     "@effect/platform-browser": "^4.1.0",
     "@effect/sql-pg": "^4.1.0",
-    "@effect/ui-native": "^0.0.0",
+    "@effect/ui-native": "^4.2.0",
     "@iconify/react": "^6.0.2",
     "@inlang/paraglide-js": "^2.19.0",
     "@lucas-barake/effect-form": "1.1.1",
@@ -491,7 +501,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",
     "drizzle-orm": "^1.0.0-rc.4-5d5b77c",
-    "effect": "^4.1.6",
+    "effect": "^4.2.0",
     "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.18.0",
     "react": "^19.2.0",

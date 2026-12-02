@@ -74,7 +74,7 @@ bun run --cwd packages/effect-ui-adapter demo
 ```
 
 Open <http://127.0.0.1:4175/counter>. The [example](examples/counter) compares
-React TSX with Base UI, SolidJS, and native Effect UI with `@effect/ui-kit`,
+React TSX with Base UI, SolidJS, and Effect UI HTML with `effect/ui/kit`,
 sharing Basecoat CSS. All three counters have **− / +** controls and increment
 once every five seconds. React hydrates server-rendered HTML; Solid and native
 Effect UI mount in the browser. All timers start on the client.

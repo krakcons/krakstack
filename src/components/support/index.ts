@@ -1,5 +1,5 @@
-import { Command, Component, UiSchema, View } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
+import { Command, Component, UiSchema, View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { Effect, Redacted, Schema } from "effect";
 import {
   addSupportAttachments,
@@ -15,6 +15,75 @@ import {
   type SupportRequest,
   SupportRequestSchema,
 } from "./schema";
+
+export type SupportFormMessages = SupportProps["messages"];
+export type SupportFormMessageOverrides = Partial<
+  Record<string, Partial<SupportFormMessages>>
+>;
+
+const defaultMessages = {
+  en: {
+    title: "Tell us how we can help",
+    description:
+      "Share any details that will help us answer your question or understand what went wrong.",
+    placeholder: "I need help with…",
+    replyEmail: "Reply email",
+    replyEmailPlaceholder: "you@example.com",
+    attach: "Attach screenshots",
+    invalidAttachments:
+      "Screenshots weren’t added. Choose up to 3 PNG, JPEG or WebP images, 5 MB each.",
+    removeAttachment: "Remove screenshot",
+    submit: "Send message",
+    pending: "Sending…",
+    success: "Message sent",
+    successDescription: "We will get back to you as soon as possible.",
+    close: "Close",
+    invalid: "Check your message and reply email if requested.",
+    invalidMessage: "Enter a message of 5,000 characters or fewer.",
+    invalidReplyEmail: "Enter a valid reply email address.",
+    failed: "Could not send your message. Try again.",
+    includeErrorDetails: "Include error details",
+    optional: "optional",
+    directEmail: "Or email us directly at",
+  },
+  fr: {
+    title: "Dites-nous comment nous pouvons vous aider",
+    description:
+      "Donnez-nous les détails qui nous aideront à répondre à votre question ou à comprendre le problème.",
+    placeholder: "J’ai besoin d’aide pour…",
+    replyEmail: "Adresse courriel pour la réponse",
+    replyEmailPlaceholder: "vous@example.com",
+    attach: "Joindre des captures d’écran",
+    invalidAttachments:
+      "Les captures d’écran n’ont pas été ajoutées. Choisissez jusqu’à 3 images PNG, JPEG ou WebP de 5 Mo chacune.",
+    removeAttachment: "Retirer la capture d’écran",
+    submit: "Envoyer le message",
+    pending: "Envoi en cours…",
+    success: "Message envoyé",
+    successDescription: "Nous vous répondrons dès que possible.",
+    close: "Fermer",
+    invalid:
+      "Vérifiez le message et, si elle est demandée, l’adresse courriel.",
+    invalidMessage: "Saisissez un message d’au plus 5 000 caractères.",
+    invalidReplyEmail: "Saisissez une adresse courriel de réponse valide.",
+    failed: "Impossible d’envoyer votre message. Réessayez.",
+    includeErrorDetails: "Inclure les détails de l’erreur",
+    optional: "facultatif",
+    directEmail: "Ou écrivez-nous directement à",
+  },
+} satisfies Record<"en" | "fr", SupportFormMessages>;
+
+export const getSupportFormMessages = (
+  locale: string,
+  messages?: SupportFormMessageOverrides,
+): SupportFormMessages => {
+  const language = locale.split("-")[0] ?? locale;
+  return {
+    ...(language === "fr" ? defaultMessages.fr : defaultMessages.en),
+    ...messages?.[language],
+    ...messages?.[locale],
+  };
+};
 
 const SupportModel = Schema.Struct({
   open: Schema.Boolean,

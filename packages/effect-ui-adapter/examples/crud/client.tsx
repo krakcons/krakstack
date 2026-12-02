@@ -1,4 +1,4 @@
-import { BrowserHost } from "@effect/ui/html";
+import { BrowserHost } from "effect/ui/html";
 import { TaskList } from "../components/task-list/index.html.ts";
 import { ReactTaskList } from "../components/task-list/index.react.tsx";
 import { mountComparedViews } from "../inspect.client.tsx";

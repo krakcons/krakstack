@@ -4,16 +4,6 @@
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "exactOptionalPropertyTypes": true,
-    "paths": {
-      "effect": ["./node_modules/effect/dist/index.d.ts"],
-      "@effect/ui": ["./node_modules/@effect/ui/dist/index.d.ts"],
-      "@effect/ui/html": ["./node_modules/@effect/ui/dist/html/index.d.ts"],
-      "@effect/ui/testing": [
-        "./node_modules/@effect/ui/dist/testing/index.d.ts"
-      ],
-      "@effect/ui-kit": ["./node_modules/@effect/ui-kit/dist/index.d.ts"],
-      "@effect/vitest": ["./node_modules/@effect/vitest/dist/index.d.ts"]
-    },
     "types": ["bun", "vite/client"]
   }
 }

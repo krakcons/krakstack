@@ -1,18 +1,14 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { type ReactElement, type ReactNode } from "react";
 import { Button } from "../button/react";
-import {
-  defaultDialogStyles,
-  dialogCloseIcon,
-  dialogCloseStyle,
-  type DialogProps,
-} from "./index";
-import "./motion.css";
+import { dialogCloseIcon, type DialogProps } from "./index";
+import "./styles.css";
 
 export const Dialog = ({
   open,
   closeLabel,
   dismissDisabled,
+  className,
   style,
   trigger,
   triggerLabel,
@@ -30,14 +26,13 @@ export const Dialog = ({
   onOpenChange: (open: boolean) => false | void;
   children?: ReactNode;
 }) => {
-  const styles = defaultDialogStyles;
   const close = (
     <BaseDialog.Close
       render={
         <Button
           variant="ghost"
           size="icon-sm"
-          style={dialogCloseStyle}
+          className="krak-dialog-close"
           aria-label={closeLabel}
           disabled={dismissDisabled}
         />
@@ -71,17 +66,22 @@ export const Dialog = ({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop
           data-krak-dialog="backdrop"
-          style={styles.backdrop}
+          className="krak-dialog-backdrop"
         />
-        <div style={styles.viewport}>
+        <div className="krak-dialog-viewport">
           <BaseDialog.Popup
             data-krak-dialog="popup"
-            style={{ ...styles.popup, ...style }}
+            className={
+              className ? `krak-dialog-popup ${className}` : "krak-dialog-popup"
+            }
+            style={style}
           >
-            <div role={headerRole} style={styles.header}>
-              <BaseDialog.Title style={styles.title}>{title}</BaseDialog.Title>
+            <div role={headerRole} className="krak-dialog-header">
+              <BaseDialog.Title className="krak-dialog-title">
+                {title}
+              </BaseDialog.Title>
               {description && (
-                <BaseDialog.Description style={styles.description}>
+                <BaseDialog.Description className="krak-dialog-description">
                   {description}
                 </BaseDialog.Description>
               )}

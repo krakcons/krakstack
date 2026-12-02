@@ -1,8 +1,5 @@
 import { Effect } from "effect";
-import {
-  getSupportFormMessages,
-  type SupportFormProps,
-} from "@/components/support";
+import type { SupportFormProps } from "@/components/support";
 import { PlatformExample } from "@/components/registry-example";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -10,12 +7,17 @@ import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
 const supportEmail = "support@krakconsultants.com";
+const supportValidationMessages = () => ({
+  invalidMessage: m.support_invalid_message(),
+  invalidReplyEmail: m.support_invalid_reply_email(),
+});
 
 export const getSupportPreviewProps = (): SupportFormProps => {
   const locale = getLocale();
   return {
     locale,
     supportEmail,
+    messages: { [locale]: supportValidationMessages() },
     onSubmit: () => Effect.runPromise(Effect.sleep("600 millis")),
   };
 };
@@ -38,17 +40,13 @@ const PlatformPreview = ({ platform }: { platform: Platform }) => {
     let active = true;
     let dispose: (() => void) | undefined;
     setStatus("loading");
-    const messages = getSupportFormMessages(locale, undefined);
     void loadSupportPreview()
       .then(({ mountSupportPreview }) => {
         if (!active) return;
-        dispose = mountSupportPreview(platform, target, {
-          supportEmail,
-          messages: {
-            ...messages,
-            title: m.support_feedback(),
-            success: m.support_preview_success(),
-          },
+        dispose = mountSupportPreview(platform, target, locale, supportEmail, {
+          ...supportValidationMessages(),
+          title: m.support_feedback(),
+          success: m.support_preview_success(),
         });
         setStatus("ready");
       })
@@ -93,10 +91,10 @@ export const SupportDialogPreview = () => (
       {
         id: "html",
         label: m.support_preview_platform_html(),
-        usage: `import { Component } from "@effect/ui";
-import { BrowserHost } from "@effect/ui/html";
+        usage: `import { Component } from "effect/ui";
+import { BrowserHost } from "effect/ui/html";
 import { Effect } from "effect";
-import { SendSupport } from "@/components/support/index";
+import { getSupportFormMessages, SendSupport } from "@/components/support/index";
 import { SupportDialog } from "@/components/support/html";
 import { SupportProps } from "@/components/support/schema";
 
@@ -107,7 +105,7 @@ const dialog = SupportDialog.pipe(
 Effect.runFork(Effect.scoped(Effect.gen(function* () {
   yield* BrowserHost.mountEffect(
     dialog,
-    SupportProps.make({ messages: supportMessages }),
+    SupportProps.make({ messages: getSupportFormMessages(locale) }),
     container,
   );
   yield* Effect.never;

@@ -1,5 +1,5 @@
 /** @jsxImportSource solid-js */
-import type { MessageLog } from "@effect/ui";
+import type { MessageLog } from "effect/ui";
 import { useModel } from "@krak-stack/effect-ui-adapter/solid";
 import { CounterMessage, type CounterProps } from "./index.ts";
 import { Counter } from "./model.ts";

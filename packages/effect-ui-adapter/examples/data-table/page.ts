@@ -1,4 +1,4 @@
-import { HtmlServer } from "@effect/ui/html";
+import { HtmlServer } from "effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { m } from "../../dist/paraglide/messages.js";
 import { DataTable } from "../components/data-table/index.html.ts";
