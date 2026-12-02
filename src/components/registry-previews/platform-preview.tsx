@@ -9,6 +9,11 @@ import {
   type LazyExoticComponent,
 } from "react";
 import { PlatformExample } from "@/components/registry-example";
+import { getHtmlInstallItem } from "@/lib/registry-installation";
+import {
+  getRegistryRendererDirectory,
+  type RegistryItem,
+} from "@/lib/registry";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { HtmlPreview } from "./html-preview";
@@ -55,28 +60,26 @@ const usage = import.meta.glob<string>(
   },
 );
 
-export const getPlatformPreview = (item: {
-  files?: readonly { path: string }[];
-}): PreviewModule | undefined => {
-  for (const { path } of item.files ?? []) {
-    if (!path.startsWith("src/components/")) continue;
-    const directory = path
-      .replace(/^src\/components\//, "../")
-      .replace(/\/[^/]+$/, "");
-    const ReactPreview = reactPreviews.get(`${directory}/react.preview.tsx`);
-    const loadHtmlPreview = htmlPreviews[`${directory}/html.preview.ts`];
-    const reactUsage = usage[`${directory}/react.usage.tsx`];
-    const htmlUsage = usage[`${directory}/html.usage.ts`];
-    if (ReactPreview && reactUsage) {
-      return {
-        ReactPreview,
-        reactUsage,
-        ...(loadHtmlPreview && htmlUsage
-          ? { html: { load: loadHtmlPreview, usage: htmlUsage } }
-          : {}),
-      };
-    }
-  }
+export const getPlatformPreview = (
+  item: RegistryItem,
+): PreviewModule | undefined => {
+  const react = getRegistryRendererDirectory(item, "react");
+  if (!react) return;
+  const ReactPreview = reactPreviews.get(`../${react}/react.preview.tsx`);
+  const reactUsage = usage[`../${react}/react.usage.tsx`];
+  if (!ReactPreview || !reactUsage) return;
+
+  const html = getRegistryRendererDirectory(
+    getHtmlInstallItem(item.name),
+    "html",
+  );
+  const load = html && htmlPreviews[`../${html}/html.preview.ts`];
+  const htmlUsage = html && usage[`../${html}/html.usage.ts`];
+  return {
+    ReactPreview,
+    reactUsage,
+    html: load && htmlUsage ? { load, usage: htmlUsage } : undefined,
+  };
 };
 
 const loadHost = createClientOnlyFn(() => import("./html-preview.client"));
@@ -111,7 +114,7 @@ export const RegistryPlatformPreview = ({
       platforms={[
         {
           id: "react",
-          label: m.support_preview_platform_react(),
+          label: m.registry_docs_platform_react(),
           preview: (
             <Suspense
               fallback={<div className="min-h-24" aria-hidden="true" />}
@@ -126,7 +129,7 @@ export const RegistryPlatformPreview = ({
           ? [
               {
                 id: "html",
-                label: m.support_preview_platform_html(),
+                label: m.registry_docs_platform_html(),
                 preview: <HtmlPlatformPreview load={html.load} />,
                 usage: html.usage,
                 language: "ts",

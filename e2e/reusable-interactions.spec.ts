@@ -72,8 +72,14 @@ for (const locale of ["en", "fr"]) {
   test(`typed confirmation on both platforms in ${locale}`, async ({
     page,
   }) => {
+    await page
+      .context()
+      .addCookies([
+        { name: "krakstack_docs_platform", value: "native", url: origin },
+      ]);
     await page.goto(`${origin}/${locale}/docs/danger-confirmation`);
     const react = page.getByRole("tab", { name: "React", exact: true });
+    await expect(react).toHaveAttribute("aria-selected", "true");
     const html = page.getByRole("tab", {
       name: "Effect UI · HTML",
       exact: true,

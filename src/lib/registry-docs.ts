@@ -166,20 +166,3 @@ export const getRegistryDocsPage = async (
     await import("./registry-docs.compiled");
   return loadCompiledRegistryDocsPage(data.slug, data.locale);
 };
-
-const fetchAgentsPreviewMarkdown = createServerFn({
-  method: "GET",
-}).handler(async () => {
-  if (import.meta.env.PROD) {
-    return (
-      await import("./registry-docs.compiled")
-    ).loadCompiledAgentsPreview();
-  }
-  const { loadAgentsPreviewMarkdown } = await import("./registry-docs.server");
-  return loadAgentsPreviewMarkdown();
-});
-
-export const getAgentsPreviewMarkdown = async () => {
-  if (import.meta.env.DEV) return fetchAgentsPreviewMarkdown();
-  return (await import("./registry-docs.compiled")).loadCompiledAgentsPreview();
-};

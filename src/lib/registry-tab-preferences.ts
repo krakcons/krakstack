@@ -8,11 +8,7 @@ export const registryTabCookies = {
   installation: "krakstack_docs_installation",
 };
 
-export const RegistryPlatformTab = Schema.Literals([
-  "react",
-  "html",
-  "native",
-]).annotate({
+const RegistryPlatformTab = Schema.Literals(["react", "html"]).annotate({
   identifier: "RegistryPlatformTab",
 });
 export const RegistryInstallationTab = Schema.Literals([

@@ -35,10 +35,10 @@ export const RegistryInstallation = ({
         >
           <TabsList variant="line" aria-label={m.registry_docs_platform()}>
             <TabsTrigger value="react">
-              {m.support_preview_platform_react()}
+              {m.registry_docs_platform_react()}
             </TabsTrigger>
             <TabsTrigger value="html">
-              {m.support_preview_platform_html()}
+              {m.registry_docs_platform_html()}
             </TabsTrigger>
           </TabsList>
         </Tabs>

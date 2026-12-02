@@ -10,7 +10,6 @@ import {
   type DocsPage,
   type DocsSection,
 } from "@krak-stack/registry/docs";
-import { compileMarkdown } from "@/lib/markdown/server";
 import {
   getHtmlInstallItem,
   hasInstallationTabs,
@@ -23,6 +22,24 @@ import {
 
 const locales = ["en", "fr"] as const;
 const firstRegistryPageOrder = 4;
+
+const loadConfigurationExamples = async () => {
+  const [agents, bunfig, oxlint] = await Promise.all(
+    ["AGENTS.md", "bunfig.toml", ".oxlintrc.json"].map((path) =>
+      Bun.file(path).text(),
+    ),
+  );
+  return new Map([
+    ["agents", agents.replace(/^# AGENTS\s*$/m, "## AGENTS.md")],
+    [
+      "lint-format",
+      [
+        `## bunfig.toml\n\n\`\`\`\`toml\n${bunfig.trimEnd()}\n\`\`\`\``,
+        `## .oxlintrc.json\n\n\`\`\`\`json\n${oxlint.trimEnd()}\n\`\`\`\``,
+      ].join("\n\n"),
+    ],
+  ]);
+};
 
 const loadComponentDescriptions = async () => {
   const root = "src/components";
@@ -72,6 +89,7 @@ const withInstallSection = (source: string, name: string) => {
 const registryPages = (
   contentPages: ReadonlyArray<DocsPage>,
   registryGuides: ReadonlyArray<DocsPage>,
+  configurationExamples: ReadonlyMap<string, string>,
 ): DocsPage[] => {
   const reservedOrders = new Set(contentPages.map((page) => page.order));
   let nextOrder = firstRegistryPageOrder;
@@ -89,11 +107,13 @@ const registryPages = (
         (page) => page.slug === item.name && page.locale === locale,
       );
       const htmlItem = getHtmlInstallItem(item.name);
+      const source = withInstallSection(
+        guide?.source ?? item.docs ?? `## Overview\n\n${item.description}`,
+        item.name,
+      );
+      const example = configurationExamples.get(item.name);
       const compiled = compileDocsMarkdown(
-        withInstallSection(
-          guide?.source ?? item.docs ?? `## Overview\n\n${item.description}`,
-          item.name,
-        ),
+        example ? `${source}\n\n${example}` : source,
       );
 
       return Schema.decodeSync(DocsPageSchema)({
@@ -112,7 +132,8 @@ const registryPages = (
         createdAt: meta?.createdAt?.toISOString(),
         updatedAt: guide?.updatedAt ?? meta?.updatedAt?.toISOString(),
         sourceFile:
-          guide?.sourceFile ?? `src/content/docs/${locale}/registry/${item.name}.mdx`,
+          guide?.sourceFile ??
+          `src/content/docs/${locale}/registry/${item.name}.mdx`,
         ...compiled,
       });
     }),
@@ -120,10 +141,12 @@ const registryPages = (
 };
 
 export const loadRegistryDocsPages = async () => {
-  const [contentPages, componentDescriptions] = await Promise.all([
-    loadMdxDocsDirectory("src/content/docs"),
-    loadComponentDescriptions(),
-  ]);
+  const [contentPages, componentDescriptions, configurationExamples] =
+    await Promise.all([
+      loadMdxDocsDirectory("src/content/docs"),
+      loadComponentDescriptions(),
+      loadConfigurationExamples(),
+    ]);
   const registryGuides = [
     ...componentDescriptions,
     ...contentPages.filter((page) => page.sourceFile.includes("/registry/")),
@@ -133,9 +156,6 @@ export const loadRegistryDocsPages = async () => {
   );
   return [
     ...standalonePages,
-    ...registryPages(standalonePages, registryGuides),
+    ...registryPages(standalonePages, registryGuides, configurationExamples),
   ];
 };
-
-export const loadAgentsPreviewMarkdown = async () =>
-  compileMarkdown(await Bun.file("AGENTS.md").text());
