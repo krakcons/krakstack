@@ -98,8 +98,8 @@
       "import": "./dist/components/ui/timezone-select.js"
     },
     "./async-action-button": {
-      "types": "./dist/components/ui/async-action-button.d.ts",
-      "import": "./dist/components/ui/async-action-button.js"
+      "types": "./dist/components/async-action-button/react.d.ts",
+      "import": "./dist/components/async-action-button/react.js"
     },
     "./unsaved-changes-guard": {
       "types": "./dist/components/ui/unsaved-changes-guard.d.ts",

@@ -293,7 +293,11 @@ for (const { method, html } of [
                 "@krak-stack/danger-confirmation-html",
                 "@krak-stack/support-dialog-html",
               ]
-            : ["@krak-stack/support-dialog", "@krak-stack/danger-confirmation"],
+            : [
+                "@krak-stack/support-dialog",
+                "@krak-stack/danger-confirmation",
+                "@krak-stack/async-action-button",
+              ],
         );
       }
       await writeFile(
@@ -361,7 +365,16 @@ for (const { method, html } of [
          import { useState } from "react";
          import { createRoot } from "react-dom/client";
          import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/react" : "./src/components/support")};
-         import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
+          import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
+          import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button" : "./src/components/ui/async-action-button")};
+          ${
+            packaged
+              ? `
+          import { AsyncActionButton as ReactAsyncActionButton } from "@krak-stack/registry/async-action-button/react";
+          if (AsyncActionButton !== ReactAsyncActionButton) throw new Error("Async action entry points differ");
+          `
+              : ""
+          }
          import "./support.css";
          let attempts = 0;
          const App = () => {
@@ -370,7 +383,8 @@ for (const { method, html } of [
              <SupportDialog locale="en" onSubmit={() => {
                if (++attempts === 1) throw new Error("Fixture delivery failure");
              }} />
-             <button type="button" onClick={() => setOpen(true)}>Open confirmation</button>
+              <button type="button" onClick={() => setOpen(true)}>Open confirmation</button>
+              <AsyncActionButton onAction={async () => {}}>Run installed action</AsyncActionButton>
              <DangerConfirmation
                locale="en"
                open={open}
@@ -395,6 +409,14 @@ for (const { method, html } of [
           .getByRole("button", { name: "Close", exact: true })
           .click();
         await expect(supportDialog).toBeHidden();
+        if (!html) {
+          await page
+            .getByRole("button", { name: "Run installed action" })
+            .click();
+          await expect(
+            page.getByRole("button", { name: "Completed" }),
+          ).toBeVisible();
+        }
         await checkDangerConfirmation(page, html);
         if (html) {
           await page.goto(new URL("?locale=fr", fixture.url).href, {

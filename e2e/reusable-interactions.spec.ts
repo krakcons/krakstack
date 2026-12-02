@@ -27,7 +27,21 @@ const visitExample = async (page: Page, locale: string, slug: string) => {
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
   test(`async actions and editable drafts in ${locale}`, async ({ page }) => {
-    let demo = await visitExample(page, locale, "async-action-button");
+    await page.goto(`${origin}/${locale}/docs/async-action-button`);
+    const asyncPreview = page.getByRole("region", {
+      name: french ? "Aperçu" : "Preview",
+      exact: true,
+    });
+    const platforms = asyncPreview.getByRole("tablist", {
+      name: french ? "Plateforme" : "Platform",
+      exact: true,
+    });
+    await expect(platforms.getByRole("tab")).toHaveCount(1);
+    await expect(platforms.getByRole("tab", { name: "React" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    let demo = asyncPreview.getByRole("tabpanel", { name: "React" });
     await demo.getByRole("checkbox").check();
     await demo
       .getByRole("button", {

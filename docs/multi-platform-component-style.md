@@ -20,7 +20,7 @@ Keep each component in one directory under `src/components/`. Add only the files
 | `index.test.ts` | Shared model tests without renderer imports |
 | `react.test.tsx`, `html.test.ts` | Renderer-specific tests, when needed |
 
-Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs show React directly when it is the only platform.
+Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
 
 ## Shared models
 

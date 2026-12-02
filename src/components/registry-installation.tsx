@@ -62,10 +62,6 @@ export const RegistryInstallation = ({
           {packagePath ? (
             <>
               <CodeBlock code="bun add @krak-stack/registry" language="bash" />
-              <CodeBlock
-                code={'@import "@krak-stack/registry/tailwind.css";'}
-                language="css"
-              />
               <CodeBlock code={packagePath} language="text" />
             </>
           ) : (

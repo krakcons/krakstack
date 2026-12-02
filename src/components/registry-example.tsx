@@ -60,41 +60,47 @@ export const PlatformExample = ({
   const { preview, usage } = registryDocsSections;
 
   return (
-    <div className="registry-example grid min-w-0 gap-6">
-      <section className="grid min-w-0 gap-2">
-        <h2 id={preview.id} className="text-xl font-semibold tracking-tight">
-          {preview.title()}
-        </h2>
-        {platforms.length === 1 ? (
-          <div className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8">
-            {selected?.preview}
-          </div>
-        ) : (
-          <Tabs
-            value={selected?.id}
-            onValueChange={(value) => {
-              const next = platforms.find(({ id }) => id === value);
-              if (next) select(next.id);
-            }}
+    <div className="registry-example grid min-w-0 gap-8 sm:gap-10">
+      <section
+        id={preview.id}
+        className="min-w-0 scroll-mt-24"
+        aria-labelledby={`${preview.id}-heading`}
+      >
+        <Tabs
+          className="gap-3"
+          value={selected?.id}
+          onValueChange={(value) => {
+            const next = platforms.find(({ id }) => id === value);
+            if (next) select(next.id);
+          }}
+        >
+          <TabsList
+            variant="line"
+            className="border-border mb-3 w-full justify-start border-b sm:mb-5"
+            aria-label={m.registry_docs_platform()}
           >
-            <TabsList variant="line" aria-label={m.registry_docs_platform()}>
-              {platforms.map(({ id, label }) => (
-                <TabsTrigger key={id} value={id}>
-                  {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            {platforms.map(({ id, preview }) => (
-              <TabsContent
-                key={id}
-                value={id}
-                className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
-              >
-                {preview}
-              </TabsContent>
+            {platforms.map(({ id, label }) => (
+              <TabsTrigger key={id} value={id} className="flex-none">
+                {label}
+              </TabsTrigger>
             ))}
-          </Tabs>
-        )}
+          </TabsList>
+          <h2
+            id={`${preview.id}-heading`}
+            className="text-xl font-semibold tracking-tight"
+          >
+            {preview.title()}
+          </h2>
+          {platforms.map(({ id, preview }) => (
+            <TabsContent
+              key={id}
+              value={id}
+              className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
+            >
+              {preview}
+            </TabsContent>
+          ))}
+        </Tabs>
       </section>
       <section className="grid min-w-0 gap-3">
         <h2 id={usage.id} className="text-xl font-semibold tracking-tight">

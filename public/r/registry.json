@@ -388,13 +388,18 @@
       "type": "registry:component",
       "title": "Async Action Button",
       "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
-      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-11-11" },
+      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-12-02" },
       "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
       "files": [
         {
           "path": "src/components/ui/async-action-button.tsx",
           "type": "registry:component",
           "target": "components/ui/async-action-button.tsx"
+        },
+        {
+          "path": "src/components/async-action-button/react.tsx",
+          "type": "registry:component",
+          "target": "@components/async-action-button/react.tsx"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider", "button"],

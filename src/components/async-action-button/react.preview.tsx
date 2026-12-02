@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import { useId, useState } from "react";
-import { AsyncActionButton } from "@/components/ui/async-action-button";
+import { AsyncActionButton } from "./react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
-export const AsyncActionButtonPreview = () => {
+export const Preview = () => {
   const id = useId();
   const [fail, setFail] = useState(false);
   return (

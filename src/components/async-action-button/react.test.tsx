@@ -9,7 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
-import { AsyncActionButton } from "./async-action-button";
+import { AsyncActionButton } from "./react";
 
 afterEach(cleanup);
 

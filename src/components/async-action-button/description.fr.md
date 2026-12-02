@@ -8,30 +8,12 @@ locale: fr
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Bouton d’action asynchrone
 
 Un bouton avec états en cours, réussi et échoué. Le rendu ne lance aucun travail. Un verrou synchrone empêche une seconde activation avant la mise à jour de React.
-
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/async-action-button
-```
-
-## Utilisation
-
-```tsx
-import { AsyncActionButton } from "@/components/ui/async-action-button";
-
-<AsyncActionButton onAction={saveChanges}>
-  Enregistrer les modifications
-</AsyncActionButton>;
-```
-
-Import du paquet : `@krak-stack/registry/async-action-button`. `saveChanges` retourne `Promise<void>` et rejette en cas d’échec. Pour Effect, utilisez `Effect.runPromise` à la frontière de l’application.
 
 ## Référence
 
@@ -51,5 +33,7 @@ Clés : `pending`, `success`, `retry`, `error`. La langue exacte est prioritaire
 Bouton natif ne soumettant pas les formulaires. L’état en cours désactive l’activation et expose `aria-busy`. Une région de statut persistante annonce les résultats. L’animation respecte la réduction des mouvements. Les erreurs utilisent un texte sûr, jamais les détails bruts d’une exception.
 
 ## Intégration
+
+Retournez une `Promise<void>` depuis `onAction` et rejetez-la en cas d’échec. Pour Effect, utilisez `Effect.runPromise` à la frontière de l’application. Si vous installez le code source, importez le composant depuis `@/components/ui/async-action-button`.
 
 L’application gère validation, persistance, annulation et idempotence. Le verrou couvre cette instance montée, pas les autres onglets ou remontages. Le démontage n’annule pas le travail. Les notifications de début et fin restent appariées, même après démontage. Vérifiez le résultat serveur avant de reprendre une action non idempotente. Conservez le bouton de soumission existant pour les formulaires qui gèrent déjà cet état.

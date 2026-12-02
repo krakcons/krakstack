@@ -131,16 +131,6 @@ const registryPreviews: Readonly<
     ),
   ],
   [
-    "async-action-button",
-    lazy(() =>
-      import("@/components/registry-previews/async-action-button-preview").then(
-        ({ AsyncActionButtonPreview }) => ({
-          default: AsyncActionButtonPreview,
-        }),
-      ),
-    ),
-  ],
-  [
     "unsaved-changes-guard",
     lazy(() =>
       import("@/components/registry-previews/unsaved-changes-guard-preview").then(

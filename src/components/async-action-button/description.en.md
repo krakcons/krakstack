@@ -8,28 +8,12 @@ locale: en
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Async Action Button
 
 An action button with pending, success and failure states. Rendering never starts work. A synchronous lock prevents repeat activation before React updates the button.
-
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/async-action-button
-```
-
-## Usage
-
-```tsx
-import { AsyncActionButton } from "@/components/ui/async-action-button";
-
-<AsyncActionButton onAction={saveChanges}>Save changes</AsyncActionButton>;
-```
-
-Package import: `@krak-stack/registry/async-action-button`. `saveChanges` returns `Promise<void>` and rejects on failure. For Effect programs, bridge with `Effect.runPromise` at the application boundary.
 
 ## API reference
 
@@ -49,5 +33,7 @@ Message keys: `pending`, `success`, `retry`, `error`. Exact-locale overrides tak
 Always a non-submit native button. Pending disables activation and sets `aria-busy`. A persistent status region announces progress and results. The spinner respects reduced motion. Errors render safe application-owned copy, never raw exception details.
 
 ## Integration
+
+Return a `Promise<void>` from `onAction` and reject on failure. For Effect programs, use `Effect.runPromise` at the application boundary. For source installs, import from `@/components/ui/async-action-button`.
 
 The host owns validation, persistence, cancellation and idempotency. The lock covers this mounted instance, not multiple tabs, other buttons or remounts. Unmounting does not cancel work. Pending notifications are paired when work settles, even after unmounting. Never retry a non-idempotent action without checking its server outcome. For forms that already own submission state, keep using their existing submit button instead of nesting a second state machine.
