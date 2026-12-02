@@ -20,12 +20,16 @@ import { createServer as createViteServer } from "vite";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 
-const openFixture = async (root: string, cacheDir?: string) => {
+const openFixture = async (
+  root: string,
+  cacheDir?: string,
+  htmlOnly = false,
+) => {
   const server = await createViteServer({
     root,
     cacheDir,
     configFile: false,
-    plugins: [tailwind(), react()],
+    plugins: htmlOnly ? [tailwind()] : [tailwind(), react()],
     resolve: { alias: { "@": join(root, "src") } },
     optimizeDeps: {
       entries: [
@@ -45,7 +49,7 @@ const openFixture = async (root: string, cacheDir?: string) => {
   }
 };
 
-const installSource = async (root: string) => {
+const installSource = async (root: string, items: readonly string[]) => {
   const registry = createServer(async (request, response) => {
     const file = /^\/r\/([\w-]+\.json)$/.exec(request.url ?? "")?.[1];
     if (!file) {
@@ -90,7 +94,7 @@ const installSource = async (root: string) => {
       [
         join(repo, "node_modules/shadcn/dist/index.js"),
         "add",
-        "@krak-stack/support-dialog",
+        ...items,
         "--yes",
       ],
       { cwd: root, timeout: 90_000 },
@@ -141,6 +145,45 @@ const checkSupport = async (page: Page, url: string) => {
   ).toBeVisible();
 };
 
+const checkDangerConfirmation = async (page: Page, retry = false) => {
+  const trigger = page.getByRole("button", { name: "Open confirmation" });
+  const dialog = page.getByRole("alertdialog");
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  const confirm = dialog.getByRole("button", { name: "Confirm deletion" });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill("DELETE ");
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill("DELETE");
+  await confirm.click();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("finish-confirmation")),
+  );
+  if (retry) {
+    await expect(dialog.getByRole("status")).toContainText(
+      "Could not complete",
+    );
+    await expect(dialog.getByRole("textbox")).toHaveValue("DELETE");
+    await confirm.click();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("finish-confirmation")),
+    );
+  }
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(dialog.getByRole("textbox")).toHaveValue("");
+};
+
 test("the Effect UI HTML preview can dismiss, validate and retry", async ({
   page,
 }, testInfo) => {
@@ -150,13 +193,26 @@ test("the Effect UI HTML preview can dismiss, validate and retry", async ({
       page,
       new URL("e2e/fixtures/support-html.html", fixture.url).href,
     );
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close", exact: true })
+      .click();
+    await checkDangerConfirmation(page, true);
   } finally {
     await fixture.close();
   }
 });
 
-for (const method of ["npm tarball", "shadcn source"] as const) {
-  test(`Support works in a standalone app installed from the ${method}`, async ({
+for (const { method, html } of [
+  { method: "npm tarball", html: false },
+  { method: "shadcn source", html: false },
+  { method: "npm tarball", html: true },
+  { method: "shadcn source", html: true },
+] as const) {
+  const description = html
+    ? "Support and DangerConfirmation HTML"
+    : "Support and DangerConfirmation React";
+  test(`${description} works in a standalone app installed from the ${method}`, async ({
     page,
   }) => {
     test.skip(
@@ -174,15 +230,17 @@ for (const method of ["npm tarball", "shadcn source"] as const) {
           private: true,
           type: "module",
           dependencies: {
-            "@base-ui/react": "1.5.0",
-            "class-variance-authority": "0.7.1",
             cn: "0.3.0",
             effect: "4.2.0",
-            "lucide-react": "^1.18.0",
-            react: "19.2.7",
-            "react-dom": "19.2.7",
             tailwindcss: "^4.3.1",
             "tw-animate-css": "1.4.0",
+            ...(!html && {
+              "@base-ui/react": "1.5.0",
+              "class-variance-authority": "0.7.1",
+              "lucide-react": "^1.18.0",
+              react: "19.2.7",
+              "react-dom": "19.2.7",
+            }),
           },
         }),
       );
@@ -228,29 +286,132 @@ for (const method of ["npm tarball", "shadcn source"] as const) {
           join(root, "src/lib/utils.ts"),
           'export { cn } from "cn";\n',
         );
-        await installSource(root);
+        await installSource(
+          root,
+          html
+            ? [
+                "@krak-stack/danger-confirmation-html",
+                "@krak-stack/support-dialog-html",
+              ]
+            : ["@krak-stack/support-dialog", "@krak-stack/danger-confirmation"],
+        );
       }
       await writeFile(
         join(root, "index.html"),
-        '<!doctype html><html lang="en"><body><div id="root"></div><script type="module" src="/main.jsx"></script></body></html>',
+        '<!doctype html><html lang="en"><body><div id="root"></div><div id="support"></div><script type="module" src="/main.jsx"></script></body></html>',
       );
       await writeFile(
         join(root, "main.jsx"),
+        html
+          ? `
+         import { Effect, Schema } from "effect";
+         import { Component } from "effect/ui";
+         import { BrowserHost, Html } from "effect/ui/html";
+         import { DangerConfirmation, RunConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/html" : "./src/components/ui/danger-confirmation/html")};
+         import { SupportDialog, SendSupport } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/html" : "./src/components/support/html")};
+         import { KrakstackProvider } from ${JSON.stringify(packaged ? "@krak-stack/registry/krakstack-provider/html" : "./src/components/ui/krakstack-provider/html")};
+         import "./support.css";
+         let submissions = 0;
+         const support = SupportDialog.pipe(
+           Component.provide(SendSupport.layerFromSubmit(async () => {
+             if (++submissions === 1) throw new Error("Fixture delivery failure");
+           })),
+         );
+         let attempts = 0;
+         const dialog = DangerConfirmation.pipe(
+           Component.provide(RunConfirmation.layerFromConfirm(async () => {
+             await new Promise((resolve) => {
+               window.addEventListener("finish-confirmation", resolve, { once: true });
+             });
+             if (++attempts === 1) throw new Error("Fixture confirmation failure");
+           })),
+         );
+         const locale = new URLSearchParams(location.search).get("locale") ?? "en";
+         const app = Html.component({
+           name: "Fixture",
+           model: Schema.Null,
+           message: Schema.Never,
+         }).make({
+           init: () => null,
+           update: () => null,
+           view: (h) => KrakstackProvider(h, {
+             props: { locale },
+             view: () => h.div(
+               support(h, {}),
+               dialog(h, {
+                 props: {
+                   locale: "en",
+                   title: "Delete workspace",
+                   description: "This cannot be undone.",
+                   triggerLabel: "Open confirmation",
+                   confirmation: "DELETE",
+                 },
+               }),
+             ),
+           }),
+         });
+         Effect.runFork(
+           BrowserHost.mountEffect(app, {}, document.getElementById("root"), { head: false }).pipe(
+             Effect.andThen(Effect.never),
+             Effect.scoped,
+           ),
+         );
         `
-        import { createRoot } from "react-dom/client";
-        import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support" : "./src/components/support")};
-        import "./support.css";
-        let attempts = 0;
-        createRoot(document.getElementById("root")).render(
-          <SupportDialog locale="en" onSubmit={() => {
-            if (++attempts === 1) throw new Error("Fixture delivery failure");
-          }} />
-        );
+          : `
+         import { useState } from "react";
+         import { createRoot } from "react-dom/client";
+         import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/react" : "./src/components/support")};
+         import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
+         import "./support.css";
+         let attempts = 0;
+         const App = () => {
+           const [open, setOpen] = useState(false);
+           return <>
+             <SupportDialog locale="en" onSubmit={() => {
+               if (++attempts === 1) throw new Error("Fixture delivery failure");
+             }} />
+             <button type="button" onClick={() => setOpen(true)}>Open confirmation</button>
+             <DangerConfirmation
+               locale="en"
+               open={open}
+               onOpenChange={setOpen}
+               title="Delete workspace"
+               description="This cannot be undone."
+               confirmation="DELETE"
+               onConfirm={() => new Promise((resolve) => {
+                 window.addEventListener("finish-confirmation", () => resolve(), { once: true });
+               })}
+             />
+           </>;
+         };
+         createRoot(document.getElementById("root")).render(<App />);
       `,
       );
-      const fixture = await openFixture(root);
+      const fixture = await openFixture(root, undefined, html);
       try {
         await checkSupport(page, fixture.url);
+        const supportDialog = page.getByRole("dialog");
+        await supportDialog
+          .getByRole("button", { name: "Close", exact: true })
+          .click();
+        await expect(supportDialog).toBeHidden();
+        await checkDangerConfirmation(page, html);
+        if (html) {
+          await page.goto(new URL("?locale=fr", fixture.url).href, {
+            waitUntil: "commit",
+          });
+          await expect(
+            page.getByRole("button", {
+              name: "Dites-nous comment nous pouvons vous aider",
+            }),
+          ).toBeVisible();
+          await page.getByRole("button", { name: "Open confirmation" }).click();
+          await expect(
+            page
+              .getByRole("alertdialog")
+              .getByRole("button", { name: "Confirm deletion" }),
+          ).toBeVisible();
+        }
       } finally {
         await fixture.close();
       }

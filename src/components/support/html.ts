@@ -2,6 +2,7 @@ import { Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog, Field } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
+import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   DialogBackdrop,
   DialogCloseIcon,
@@ -14,8 +15,9 @@ import {
 import { FieldError, FieldLabel, FieldRoot } from "@/components/effectcn/field";
 import { Redacted, Result, Schema, Stream } from "effect";
 import {
+  getSupportFormMessages,
   initialSupportModel,
-  supportBehavior,
+  supportBehaviours,
   SupportMessage,
   type SupportModel,
   supportOptions,
@@ -29,6 +31,8 @@ import {
 import { cn } from "@/lib/utils";
 import { Check, Image, Paperclip, X } from "@/lib/lucide-effect";
 import { resolveSupportClasses } from "./classes";
+
+export { getSupportFormMessages, SendSupport } from "./index";
 
 const controlClass =
   "w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-2 text-sm outline-ring aria-invalid:border-destructive disabled:opacity-50";
@@ -51,12 +55,18 @@ export const ObserveScreenshotPaste = Mount.makeStream(
     ),
 );
 
-const SupportHtml = Html.component(supportOptions);
+const SupportHtml = Html.component({
+  ...supportOptions,
+  reads: { localeConfig: krakstackLocaleRead },
+});
 
 const supportForm = SupportHtml.fragment(
   (h, model: SupportModel, className?: string) => {
     const classes = resolveSupportClasses(h.props.classes);
-    const { messages, defaultReplyEmail, errorDetails, supportEmail } = h.props;
+    const { defaultReplyEmail, errorDetails, supportEmail } = h.props;
+    const messages =
+      h.props.messages ??
+      getSupportFormMessages(h.props.locale ?? h.reads.localeConfig?.locale);
     const { status, attachments, invalidAttachments, invalidFields } =
       Redacted.value(model.form);
     const messageError = invalidFields?.includes("message")
@@ -264,20 +274,22 @@ const supportForm = SupportHtml.fragment(
   },
 );
 
-const inlineBehavior = {
-  ...supportBehavior,
+const inlineBehaviours = {
+  ...supportBehaviours,
   init: SupportHtml.init(() => initialSupportModel(true)),
 };
 
-export const SupportFormHtml = SupportHtml.make({
-  ...inlineBehavior,
+export const SupportForm = SupportHtml.make({
+  ...inlineBehaviours,
   view: (h, model) => supportForm(h, model, h.props.className),
 });
 
-export const SupportPageHtml = SupportHtml.make({
-  ...inlineBehavior,
+export const SupportPage = SupportHtml.make({
+  ...inlineBehaviours,
   view: (h, model) => {
-    const { title, description } = h.props.messages;
+    const { title, description } =
+      h.props.messages ??
+      getSupportFormMessages(h.props.locale ?? h.reads.localeConfig?.locale);
     const classes = resolveSupportClasses(h.props.classes);
     const titleId = h.id("support-title");
     return h.section
@@ -297,10 +309,11 @@ export const SupportPageHtml = SupportHtml.make({
 });
 
 export const SupportDialog = SupportHtml.make({
-  ...supportBehavior,
+  ...supportBehaviours,
   view: (h, model) => {
-    const { messages } = h.props;
-    const classes = resolveSupportClasses(h.props.classes);
+    const messages =
+      h.props.messages ??
+      getSupportFormMessages(h.props.locale ?? h.reads.localeConfig?.locale);
     const { status } = Redacted.value(model.form);
     const success = status === "success";
     return Dialog(h, {

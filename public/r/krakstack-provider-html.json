@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "krakstack-provider-html",
+  "title": "KrakStack Provider (Effect UI HTML)",
+  "description": "Shares locale configuration with descendant Effect UI HTML components.",
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/krakstack-provider/html.ts",
+      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { resolveKrakstackLocaleConfig } from \"./index\";\n\nexport const KrakstackProvider = Html.component({\n  name: \"KrakstackProvider\",\n  props: Schema.Struct({\n    locale: Schema.String,\n    locales: Schema.optional(Schema.Array(Schema.String)),\n  }).annotate({ identifier: \"KrakstackLocaleConfig\" }),\n  model: Schema.Null,\n  message: Schema.Never,\n  shares: { value: ({ props }) => resolveKrakstackLocaleConfig(props) },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n});\n\nexport const krakstackLocaleRead = {\n  owner: KrakstackProvider,\n  optional: true,\n} as const;\n",
+      "type": "registry:component",
+      "target": "@components/krakstack-provider/html.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/index.ts",
+      "content": "export type KrakstackLocaleConfig = {\n  readonly locale: string;\n  readonly locales?: readonly string[] | undefined;\n};\n\nexport const defaultKrakstackLocale = \"en\";\n\nexport const resolveKrakstackLocaleConfig = ({\n  locale,\n  locales = [locale],\n}: KrakstackLocaleConfig) => ({ locale, locales });\n",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/index.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "type": "registry:component"
+}

@@ -8,7 +8,9 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
-import { SupportDialog, SupportForm } from "./support";
+import { Component } from "effect/ui";
+import { SendSupport, SupportDialogModel } from "./index";
+import { SupportDialog, SupportDialogReact, SupportForm } from "./react";
 
 afterEach(cleanup);
 
@@ -30,6 +32,27 @@ const messages = {
 };
 
 describe("SupportDialog", () => {
+  it("submits from an inline React page through a host-provided command", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const component = SupportDialogModel.pipe(
+      Component.provide(SendSupport.layerFromSubmit(onSubmit)),
+    );
+    render(
+      <SupportDialogReact
+        config={{ messages, inline: true, askForReplyEmail: false }}
+        component={component}
+      />,
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: messages.title }), {
+      target: { value: "Help" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: messages.submit }));
+    expect((await screen.findByRole("status")).textContent).toContain(
+      messages.success,
+    );
+    expect(onSubmit).toHaveBeenCalledWith({ message: "Help", attachments: [] });
+  });
+
   it("validates the draft, sends only the request fields, and preserves the draft on failure", async () => {
     const onSubmit = vi
       .fn()

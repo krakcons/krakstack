@@ -1,11 +1,17 @@
 import { RegistryDocsLayout } from "@/components/registry-docs-layout";
 import { AgentsPreview } from "@/components/registry-previews/agents-preview";
-import { SupportDialogPreview } from "@/components/registry-previews/support-dialog-preview";
+import {
+  getPlatformPreview,
+  RegistryPlatformPreview,
+} from "@/components/registry-previews/platform-preview";
 import { RegistryExample } from "@/components/registry-example";
 import { RegistryInstallation } from "@/components/registry-installation";
 import { RegistryTabPreferencesProvider } from "@/hooks/use-registry-tab-preference";
 import { registryDocsSections } from "@/lib/registry-docs-sections";
-import { hasInstallationTabs } from "@/lib/registry-installation";
+import {
+  getHtmlInstallItem,
+  hasInstallationTabs,
+} from "@/lib/registry-installation";
 import { getRegistryPreviewSource } from "@/lib/registry-preview";
 import {
   defaultRegistryTabPreferences,
@@ -140,16 +146,6 @@ const registryPreviews: Readonly<
       import("@/components/registry-previews/unsaved-changes-guard-preview").then(
         ({ UnsavedChangesGuardPreview }) => ({
           default: UnsavedChangesGuardPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "danger-confirmation",
-    lazy(() =>
-      import("@/components/registry-previews/danger-confirmation-preview").then(
-        ({ DangerConfirmationPreview }) => ({
-          default: DangerConfirmationPreview,
         }),
       ),
     ),
@@ -458,8 +454,7 @@ function RegistryDocs() {
   const docs = makeRegistryDocs(pages);
   const install = item && hasInstallationTabs(item.name);
   const dependencyGroups = item ? getDependencyGroups(item) : [];
-  const PlatformPreview =
-    item?.name === "support-dialog" ? SupportDialogPreview : undefined;
+  const platformPreview = item && getPlatformPreview(item);
   const hasPreview =
     item &&
     (registryPreviews[item.name] ||
@@ -473,8 +468,8 @@ function RegistryDocs() {
     depth: 2,
   });
   const sectionHeadings = [
-    ...(PlatformPreview || hasPreview ? [registryDocsSections.preview] : []),
-    ...(PlatformPreview ? [registryDocsSections.usage] : []),
+    ...(platformPreview || hasPreview ? [registryDocsSections.preview] : []),
+    ...(platformPreview ? [registryDocsSections.usage] : []),
     ...(install ? [registryDocsSections.installation] : []),
   ].map(toHeading);
   const pageResolution =
@@ -503,8 +498,8 @@ function RegistryDocs() {
         <DocsPage docs={docs} resolution={pageResolution}>
           <DocsHeader docs={docs} resolution={resolution} />
           <DocsContent docs={docs} resolution={pageResolution}>
-            {PlatformPreview ? (
-              <PlatformPreview />
+            {platformPreview ? (
+              <RegistryPlatformPreview preview={platformPreview} />
             ) : hasPreview ? (
               <Suspense
                 fallback={
@@ -525,7 +520,15 @@ function RegistryDocs() {
                 </Await>
               </Suspense>
             ) : null}
-            {install && <RegistryInstallation item={item} />}
+            {install && (
+              <RegistryInstallation
+                item={item}
+                showPlatformSelector={
+                  !platformPreview?.html &&
+                  getHtmlInstallItem(item.name) !== undefined
+                }
+              />
+            )}
           </DocsContent>
           {dependencyGroups.length > 0 && (
             <Dependencies groups={dependencyGroups} />

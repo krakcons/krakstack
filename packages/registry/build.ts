@@ -60,10 +60,15 @@ const providerExternalPlugin: Bun.BunPlugin = {
   name: "provider-external",
   setup(build) {
     build.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path }) => {
-      const contents = readFileSync(path, "utf8").replaceAll(
-        '"@/components/ui/krakstack-provider"',
-        '"@krak-stack/registry/krakstack-provider"',
-      );
+      const contents = readFileSync(path, "utf8")
+        .replaceAll(
+          '"@/components/ui/krakstack-provider"',
+          '"@krak-stack/registry/krakstack-provider/react"',
+        )
+        .replaceAll(
+          '"@/components/krakstack-provider/html"',
+          '"@krak-stack/registry/krakstack-provider/html"',
+        );
       const extension = extname(path);
       const loader =
         extension === ".tsx"
@@ -79,7 +84,26 @@ const providerExternalPlugin: Bun.BunPlugin = {
 };
 const entries = Object.values(packageJson.exports)
   .filter(Schema.is(RegistryPackageExport))
-  .map(({ import: output }) => {
+  .flatMap(({ import: output }) => {
+    if (output.includes("*")) {
+      // TypeScript already emitted declarations for the platform modules.
+      return readdirSync(resolve(outputRoot, "components"), {
+        withFileTypes: true,
+      })
+        .filter((entry) => entry.isDirectory())
+        .flatMap(({ name }) => {
+          const target = output.replace("*", name);
+          const source = sourcePath(
+            resolve(
+              sourceRoot,
+              target.replace(/^\.\/dist\//, "").replace(/\.js$/, ""),
+            ),
+          );
+          return source
+            ? [{ output: resolve(packageRoot, target), source }]
+            : [];
+        });
+    }
     const relativeOutput = output.replace(/^\.\/dist\//, "");
     const sourceWithoutExtension =
       relativeOutput === "oxlint/anti-slop/index.js"
@@ -91,10 +115,12 @@ const entries = Object.values(packageJson.exports)
     ].find(existsSync);
 
     if (!source) throw new Error(`Source not found for ${output}`);
-    return { output: resolve(packageRoot, output), source };
+    return [{ output: resolve(packageRoot, output), source }];
   });
 
-for (const entry of entries) {
+for (const entry of new Map(
+  entries.map((entry) => [entry.output, entry]),
+).values()) {
   const result = await Bun.build({
     entrypoints: [entry.source],
     jsx: { development: false },

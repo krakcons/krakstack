@@ -26,9 +26,7 @@ const visitExample = async (page: Page, locale: string, slug: string) => {
 
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
-  test(`async actions, editable drafts and typed confirmation in ${locale}`, async ({
-    page,
-  }) => {
+  test(`async actions and editable drafts in ${locale}`, async ({ page }) => {
     let demo = await visitExample(page, locale, "async-action-button");
     await demo.getByRole("checkbox").check();
     await demo
@@ -72,8 +70,54 @@ for (const locale of ["en", "fr"]) {
     await expect(demo.getByRole("textbox")).toHaveCount(0);
     await expect(demo.getByRole("button")).toHaveText("Updated project");
     await expect(demo.getByRole("button")).toBeFocused();
+  });
 
-    demo = await visitExample(page, locale, "danger-confirmation");
+  test(`typed confirmation on both platforms in ${locale}`, async ({
+    page,
+  }) => {
+    await page.goto(`${origin}/${locale}/docs/danger-confirmation`);
+    const react = page.getByRole("tab", { name: "React", exact: true });
+    const html = page.getByRole("tab", {
+      name: "Effect UI · HTML",
+      exact: true,
+    });
+    await expect
+      .poll(async () => {
+        await html.click();
+        return html.getAttribute("aria-selected");
+      })
+      .toBe("true");
+    await expect(
+      page
+        .getByText("RunConfirmation.layerFromConfirm", { exact: false })
+        .first(),
+    ).toBeVisible();
+    const commandLabel = french ? "Commande" : "Command";
+    await page.getByRole("tab", { name: commandLabel, exact: true }).click();
+    const command = page.getByRole("tabpanel", {
+      name: commandLabel,
+      exact: true,
+    });
+    await expect(command).toContainText(
+      "add @krak-stack/danger-confirmation-html",
+    );
+    const htmlTrigger = page
+      .getByRole("tabpanel", { name: "Effect UI · HTML" })
+      .getByRole("button", {
+        name: french
+          ? "Supprimer l’espace d’exemple"
+          : "Delete example workspace",
+        exact: true,
+      });
+    await htmlTrigger.click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("alertdialog")).toBeHidden();
+    await expect(htmlTrigger).toBeFocused();
+    await react.click();
+    await expect(command).toContainText("add @krak-stack/danger-confirmation");
+    await expect(command).not.toContainText("danger-confirmation-html");
+    const demo = page.getByRole("tabpanel", { name: "React", exact: true });
     const trigger = demo.getByRole("button");
     await trigger.click();
     const dialog = page.getByRole("alertdialog");

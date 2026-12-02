@@ -1,13 +1,20 @@
 import { Schema } from "effect";
 
-import { compileDocsMarkdown, loadMdxDocsDirectory } from "@/lib/docs.server";
+import {
+  compileDocsMarkdown,
+  compileMdxDocsPage,
+  loadMdxDocsDirectory,
+} from "@/lib/docs.server";
 import {
   DocsPageSchema,
   type DocsPage,
   type DocsSection,
 } from "@krak-stack/registry/docs";
 import { compileMarkdown } from "@/lib/markdown/server";
-import { hasInstallationTabs } from "@/lib/registry-installation";
+import {
+  getHtmlInstallItem,
+  hasInstallationTabs,
+} from "@/lib/registry-installation";
 import {
   getRegistryGroup,
   getRegistryItemMeta,
@@ -16,6 +23,22 @@ import {
 
 const locales = ["en", "fr"] as const;
 const firstRegistryPageOrder = 4;
+
+const loadComponentDescriptions = async () => {
+  const root = "src/components";
+  const pages: DocsPage[] = [];
+  for (const locale of locales) {
+    const glob = new Bun.Glob(`*/description.${locale}.md`);
+    for await (const file of glob.scan({ cwd: root, onlyFiles: true })) {
+      const path = `${root}/${file}`;
+      const page = compileMdxDocsPage(path, await Bun.file(path).text());
+      if (page.locale !== locale)
+        throw new Error(`${path} does not match locale ${locale}`);
+      pages.push(page);
+    }
+  }
+  return pages;
+};
 
 // These registry items remain installable, but their documentation is superseded
 // by the Notifications and Administration guides.
@@ -65,6 +88,7 @@ const registryPages = (
       const guide = registryGuides.find(
         (page) => page.slug === item.name && page.locale === locale,
       );
+      const htmlItem = getHtmlInstallItem(item.name);
       const compiled = compileDocsMarkdown(
         withInstallSection(
           guide?.source ?? item.docs ?? `## Overview\n\n${item.description}`,
@@ -75,6 +99,7 @@ const registryPages = (
       return Schema.decodeSync(DocsPageSchema)({
         slug: item.name,
         path: `/docs/${item.name}`,
+        legacySlugs: htmlItem ? [htmlItem.name] : undefined,
         title: guide?.title ?? title,
         description: guide?.description ?? item.description,
         order,
@@ -86,7 +111,8 @@ const registryPages = (
         type: "reference",
         createdAt: meta?.createdAt?.toISOString(),
         updatedAt: guide?.updatedAt ?? meta?.updatedAt?.toISOString(),
-        sourceFile: `src/content/docs/${locale}/registry/${item.name}.mdx`,
+        sourceFile:
+          guide?.sourceFile ?? `src/content/docs/${locale}/registry/${item.name}.mdx`,
         ...compiled,
       });
     }),
@@ -94,10 +120,14 @@ const registryPages = (
 };
 
 export const loadRegistryDocsPages = async () => {
-  const contentPages = await loadMdxDocsDirectory("src/content/docs");
-  const registryGuides = contentPages.filter((page) =>
-    page.sourceFile.includes("/registry/"),
-  );
+  const [contentPages, componentDescriptions] = await Promise.all([
+    loadMdxDocsDirectory("src/content/docs"),
+    loadComponentDescriptions(),
+  ]);
+  const registryGuides = [
+    ...componentDescriptions,
+    ...contentPages.filter((page) => page.sourceFile.includes("/registry/")),
+  ];
   const standalonePages = contentPages.filter(
     (page) => !page.sourceFile.includes("/registry/"),
   );

@@ -425,23 +425,85 @@
       "type": "registry:component",
       "title": "Danger Confirmation",
       "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
-      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-11-11" },
+      "meta": { "createdAt": "2026-11-10", "updatedAt": "2026-12-02" },
       "docs": "## Overview\n\nConfirm a host-owned destructive action, optionally requiring an exact phrase. Keeps failures visible and blocks dismissal while pending. Confirmation is not authorization. See /docs/danger-confirmation.",
       "files": [
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
         {
           "path": "src/components/ui/danger-confirmation.tsx",
           "type": "registry:component",
           "target": "components/ui/danger-confirmation.tsx"
+        },
+        {
+          "path": "src/components/danger-confirmation/react.tsx",
+          "type": "registry:component",
+          "target": "@components/danger-confirmation/react.tsx"
+        },
+        {
+          "path": "src/components/danger-confirmation/index.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/index.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/schema.ts"
         }
       ],
       "registryDependencies": [
-        "@krak-stack/async-action-button",
         "@krak-stack/krakstack-provider",
         "alert-dialog",
+        "button",
         "input",
         "label"
       ],
-      "dependencies": ["react"]
+      "dependencies": ["effect@^4.2.0", "react"]
+    },
+    {
+      "name": "danger-confirmation-html",
+      "type": "registry:component",
+      "title": "Danger Confirmation (Effect UI HTML)",
+      "description": "Confirm a host-owned destructive action in Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "docs": "Compose DangerConfirmation in an Effect UI HTML view and provide the host action with RunConfirmation.layerFromConfirm. See /docs/danger-confirmation and select Effect UI · HTML.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/danger-confirmation/html.ts",
+          "type": "registry:component",
+          "target": "@components/danger-confirmation/html.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/index.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/index.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
     },
     {
       "name": "editable-text",
@@ -668,6 +730,63 @@
       "dependencies": ["effect@^4.2.0", "lucide-react", "react"]
     },
     {
+      "name": "support-dialog-html",
+      "type": "registry:component",
+      "title": "Support Dialog (Effect UI HTML)",
+      "description": "Localized support forms and dialogs for Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/support/html.ts",
+          "type": "registry:component",
+          "target": "components/support/html.ts"
+        },
+        {
+          "path": "src/components/support/index.ts",
+          "type": "registry:lib",
+          "target": "components/support/index.ts"
+        },
+        {
+          "path": "src/components/support/schema.ts",
+          "type": "registry:lib",
+          "target": "components/support/schema.ts"
+        },
+        {
+          "path": "src/components/support/form.ts",
+          "type": "registry:lib",
+          "target": "components/support/form.ts"
+        },
+        {
+          "path": "src/components/support/classes.ts",
+          "type": "registry:lib",
+          "target": "components/support/classes.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/components/effectcn/field.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/field.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    },
+    {
       "name": "bulk-list-input",
       "type": "registry:component",
       "title": "Bulk List Input",
@@ -843,7 +962,7 @@
       "description": "Provides shared KrakStack component configuration, including the active locale.",
       "meta": {
         "createdAt": "2026-09-28",
-        "updatedAt": "2026-09-28"
+        "updatedAt": "2026-12-02"
       },
       "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.\n\n## Usage\n\n```tsx\nimport { KrakstackProvider } from \"@/components/ui/krakstack-provider\";\n\n<KrakstackProvider locale={getLocale()} locales={locales}>\n  <App />\n</KrakstackProvider>\n```",
       "files": [
@@ -851,9 +970,39 @@
           "path": "src/components/ui/krakstack-provider.tsx",
           "type": "registry:component",
           "target": "components/ui/krakstack-provider.tsx"
+        },
+        {
+          "path": "src/components/krakstack-provider/react.tsx",
+          "type": "registry:component",
+          "target": "@components/krakstack-provider/react.tsx"
+        },
+        {
+          "path": "src/components/krakstack-provider/index.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/index.ts"
         }
       ],
       "dependencies": ["react"]
+    },
+    {
+      "name": "krakstack-provider-html",
+      "type": "registry:component",
+      "title": "KrakStack Provider (Effect UI HTML)",
+      "description": "Shares locale configuration with descendant Effect UI HTML components.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "files": [
+        {
+          "path": "src/components/krakstack-provider/html.ts",
+          "type": "registry:component",
+          "target": "@components/krakstack-provider/html.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/index.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/index.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
     },
     {
       "name": "copy-button",

@@ -17,13 +17,29 @@ Migrate the registry in batches, starting with [Support](../src/components/suppo
 - [x] Verify the packed npm and shadcn source installs in clean React apps. Both passed manual browser checks for opening, Escape dismissal, inline validation, failed submission, and successful retry.
 - [x] Automate both consumer installs with `bun run test:support-migration`. The Playwright suite packs the npm package, serves the generated registry locally for the shadcn CLI, and installs each into a separate temporary app. Run it with Node, npm, Bun, Playwright Chromium, and npm registry access.
 - [x] Exercise the HTML preview mount in the same suite with a submit callback that fails once. Cover Escape dismissal and focus return, accessible inline errors, and retry without losing the draft. Run just this browser check with `bun run test:e2e -- e2e/support-migration.spec.ts` when clean installs aren't needed.
-- [ ] Snapshot the current package export paths and registry item names. Record the current suite baseline; fix or track existing failures separately so migrations don't hide regressions.
+- [x] Record the pre-pilot package exports, source registry items, and test results in the [migration baseline](./component-migration-baseline.md).
 
 ### 1. Pilot DangerConfirmation
 
+DangerConfirmation shares its prop schema, translations, and Effect UI model between React and Effect UI HTML. React mounts that model with `useModel` and keeps the existing shadcn Alert Dialog and source import. Its npm entry points are `@krak-stack/registry/danger-confirmation/react` and `@krak-stack/registry/danger-confirmation/html`. The HTML source item is `@krak-stack/danger-confirmation-html`. Provide the host action and compose it inside an Effect UI HTML view:
+
+```ts
+import { Component } from "effect/ui";
+import { DangerConfirmation, RunConfirmation } from "@/components/danger-confirmation/html";
+
+const Confirmation = DangerConfirmation.pipe(
+  Component.provide(RunConfirmation.layerFromConfirm(deleteWorkspace)),
+);
+
+// Inside an Effect UI HTML view:
+Confirmation(h, { props: { title, description, triggerLabel, confirmation } });
+```
+
+Pass `title`, `description`, `triggerLabel`, and optionally `confirmation`, `locale`, `messages`, or `className` as props. React takes JSX title/description and controlled callbacks; HTML takes text and owns the trigger and dialog state.
+
 - Document the current public props, export path, registry target, and async confirmation behavior before moving code.
 - Use the appropriate upstream dialog primitive without changing the React API. Keep confirmation host-owned: the wrapper can manage pending and failure states, but must not own the caller's mutation or retry policy.
-- Add a source-only HTML view if there is a consumer or preview use case. Share only the state transitions both renderers need.
+- Verify that the HTML entry point and source installer work without React.
 - Verify keyboard cancellation and focus return, dismissal while confirmation is pending according to the existing contract, duplicate-submit prevention, failure handling, and success. Run the same install checks as Support before using this pattern for more dialogs.
 
 ### 2. Roll out by interaction family

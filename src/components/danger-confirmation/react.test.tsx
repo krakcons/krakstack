@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { useState } from "react";
-import { DangerConfirmation } from "./danger-confirmation";
+import { DangerConfirmation } from "./react";
 
 afterEach(cleanup);
 
@@ -50,13 +50,23 @@ describe("DangerConfirmation", () => {
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "Workspace" },
     });
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: "Confirm deletion" })
+          .hasAttribute("disabled"),
+      ).toBe(false),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Confirm deletion" }));
+    await screen.findByRole("button", { name: "Deleting…" });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     fireEvent.keyDown(screen.getByRole("alertdialog"), { key: "Escape" });
     expect(openChange).not.toHaveBeenCalled();
     expect(confirm).toHaveBeenCalledOnce();
     await act(async () => task.resolve());
-    expect(openChange).toHaveBeenCalledWith(false);
+    await waitFor(() =>
+      expect(openChange).toHaveBeenCalledExactlyOnceWith(false),
+    );
   });
 
   it("retains the dialog after failure and clears confirmation when reopened", async () => {
@@ -84,6 +94,13 @@ describe("DangerConfirmation", () => {
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "delete" },
     });
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: "Confirm deletion" })
+          .hasAttribute("disabled"),
+      ).toBe(false),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Confirm deletion" }));
     await waitFor(() =>
       expect(screen.getByRole("status").textContent).toContain(

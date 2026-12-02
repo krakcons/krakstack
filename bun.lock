@@ -179,6 +179,7 @@
         "bowser": "^2.14.1",
         "cron-parser": "^5.10.4",
         "date-fns": "^4.4.0",
+        "lucide": "^1.83.0",
         "react-colorful": "^5.8.1",
         "react-day-picker": "^10.0.2",
         "web-vitals": "^5.1.0",

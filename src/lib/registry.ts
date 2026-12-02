@@ -21,7 +21,16 @@ export type RegistryItem = (typeof registry.items)[number] & {
   docs?: string;
 };
 
-export const registryItems: readonly RegistryItem[] = registry.items;
+const installItems: readonly RegistryItem[] = registry.items;
+const installItemsByName = new Map(
+  installItems.map((item) => [item.name, item]),
+);
+
+// Platform variants are install targets, not separate catalog entries.
+export const registryItems = installItems.filter(
+  ({ name }) =>
+    !name.endsWith("-html") || !installItemsByName.has(name.slice(0, -5)),
+);
 
 export const isRegistryItemNew = (
   item: { meta?: unknown },
@@ -38,7 +47,7 @@ export const getRegistryItemMeta = (item: { meta?: unknown }) =>
   Option.getOrUndefined(decodeRegistryItemMeta(item.meta));
 
 export function getRegistryItem(slug: string) {
-  return registryItems.find((item) => item.name === slug);
+  return installItemsByName.get(slug);
 }
 
 export function getRegistryGroup(item: RegistryItem) {

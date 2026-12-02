@@ -228,7 +228,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Registry_Docs_Install_Source_OnlyInputs */
 /** @typedef {{}} Registry_Docs_Install_ConfigureInputs */
 /** @typedef {{}} Registry_Docs_Install_WorkspaceInputs */
-/** @typedef {{}} Support_Preview_Html_Source_OnlyInputs */
 /** @typedef {{}} Registry_Docs_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Dev_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Registry_DependenciesInputs */
@@ -3791,20 +3790,6 @@ export const registry_docs_install_workspace = /** @type {((inputs?: Registry_Do
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.registry_docs_install_workspace(inputs)
 	return __fr.registry_docs_install_workspace(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "The Effect UI HTML example uses repository source that is not included in the Support Dialog install." |
-*
-* @param {Support_Preview_Html_Source_OnlyInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const support_preview_html_source_only = /** @type {((inputs?: Support_Preview_Html_Source_OnlyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_Html_Source_OnlyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.support_preview_html_source_only(inputs)
-	return __fr.support_preview_html_source_only(inputs)
 });
 /**
 * | output |

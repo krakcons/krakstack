@@ -8,37 +8,18 @@ locale: fr
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Confirmation destructive
 
 Une boîte d’alerte contrôlée composant la primitive existante et le bouton d’action asynchrone. Elle ne ferme qu’après une réussite et conserve les erreurs visibles.
 
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/danger-confirmation
-```
-
-## Utilisation
-
-```tsx
-import { DangerConfirmation } from "@/components/ui/danger-confirmation";
-
-<DangerConfirmation
-  open={open}
-  onOpenChange={setOpen}
-  title="Supprimer l’espace ?"
-  description="Cette action est irréversible."
-  confirmation={workspace.name}
-  onConfirm={deleteWorkspace}
-/>;
-```
-
-Import du paquet : `@krak-stack/registry/danger-confirmation`. Omettez `confirmation` pour confirmer sans saisie.
-
 ## Référence
+
+Les deux plateformes acceptent `confirmation`, `locale`, `messages` et `className`. Omettez `confirmation` pour confirmer sans saisie.
+
+React utilise les propriétés contrôlées ci-dessous. Effect UI HTML accepte du texte pour `title`, `description` et `triggerLabel`, gère l’ouverture et la fermeture, et exécute l’action de l’application via `RunConfirmation`. L’exemple HTML utilise l’alias par défaut `@/components/ui` ; utilisez votre alias `components` pour une installation du code source, ou l’import affiché dans l’onglet Paquet.
 
 | Propriété              | Type                                   | Valeur par défaut              |
 | ---------------------- | -------------------------------------- | ------------------------------ |
@@ -52,7 +33,7 @@ Clés : `confirm`, `cancel`, `typeToConfirm`, `pending`, `error`. Le texte n’e
 
 ## Accessibilité
 
-La boîte fournit titre, description, confinement du focus et libellé de saisie. Gardez le titre et la description non interactifs. Le déclencheur appartient à l’application : restituez-lui le focus dans `onOpenChange` ou choisissez une destination logique s’il a lui-même été supprimé.
+La boîte fournit titre, description, confinement du focus et libellé de saisie. Gardez le titre et la description non interactifs. En React, le déclencheur appartient à l’application : restituez-lui le focus dans `onOpenChange` ou choisissez une destination logique s’il a été supprimé. La version HTML restitue le focus à son propre déclencheur.
 
 ## Intégration
 

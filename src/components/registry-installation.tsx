@@ -2,28 +2,47 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
 import type { RegistryItem } from "@/lib/registry";
+import { getRegistryInstallation } from "@/lib/registry-installation";
 import { registryDocsSections } from "@/lib/registry-docs-sections";
 import { m } from "@/paraglide/messages";
 
-const packageImports: Readonly<Record<string, readonly string[] | undefined>> =
-  {
-    "support-dialog": [
-      'import { SupportDialog } from "@krak-stack/registry/support";',
-    ],
-  };
-
-export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
+export const RegistryInstallation = ({
+  item,
+  showPlatformSelector,
+}: {
+  item: RegistryItem;
+  showPlatformSelector: boolean;
+}) => {
   const { preference, select } = useRegistryTabPreference("installation");
-  const imports = packageImports[item.name];
-  const { id, title } = registryDocsSections.installation;
-  const workspaceOnly = item.dependencies?.some((dependency) =>
-    dependency.endsWith("@workspace:*"),
+  const { preference: platform, select: selectPlatform } =
+    useRegistryTabPreference("platform");
+  const { command, packagePath, workspaceOnly } = getRegistryInstallation(
+    item,
+    platform,
   );
+  const { id, title } = registryDocsSections.installation;
   return (
     <section className="mb-12 grid gap-4" aria-labelledby={id}>
       <h2 id={id} className="text-xl font-semibold tracking-tight">
         {title()}
       </h2>
+      {showPlatformSelector && (
+        <Tabs
+          value={platform}
+          onValueChange={(value) => {
+            if (value === "react" || value === "html") selectPlatform(value);
+          }}
+        >
+          <TabsList variant="line" aria-label={m.registry_docs_platform()}>
+            <TabsTrigger value="react">
+              {m.support_preview_platform_react()}
+            </TabsTrigger>
+            <TabsTrigger value="html">
+              {m.support_preview_platform_html()}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
       <Tabs
         value={preference}
         onValueChange={(value) => {
@@ -40,18 +59,14 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="package" className="grid gap-3">
-          {imports ? (
+          {packagePath ? (
             <>
               <CodeBlock code="bun add @krak-stack/registry" language="bash" />
-              {item.name === "support-dialog" && (
-                <CodeBlock
-                  code={'@import "@krak-stack/registry/tailwind.css";'}
-                  language="css"
-                />
-              )}
-              {imports.map((code) => (
-                <CodeBlock key={code} code={code} language="ts" />
-              ))}
+              <CodeBlock
+                code={'@import "@krak-stack/registry/tailwind.css";'}
+                language="css"
+              />
+              <CodeBlock code={packagePath} language="text" />
             </>
           ) : (
             <p className="text-muted-foreground text-sm">
@@ -60,10 +75,7 @@ export const RegistryInstallation = ({ item }: { item: RegistryItem }) => {
           )}
         </TabsContent>
         <TabsContent value="command" className="grid gap-3">
-          <CodeBlock
-            code={`bunx shadcn@latest add @krak-stack/${item.name}`}
-            language="bash"
-          />
+          <CodeBlock code={command} language="bash" />
           <p className="text-muted-foreground text-sm">
             <a
               className="underline underline-offset-4"

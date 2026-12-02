@@ -17,13 +17,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./support": {
-      "types": "./dist/components/support.d.ts",
-      "import": "./dist/components/support.js"
+    "./*/react": {
+      "types": "./dist/components/*/react.d.ts",
+      "import": "./dist/components/*/react.js"
     },
-    "./support-dialog": {
-      "types": "./dist/components/support-dialog.d.ts",
-      "import": "./dist/components/support-dialog.js"
+    "./*/html": {
+      "types": "./dist/components/*/html.d.ts",
+      "import": "./dist/components/*/html.js"
     },
     "./rich-text-editor": {
       "types": "./dist/components/ui/rich-text-editor.d.ts",
@@ -104,10 +104,6 @@
     "./unsaved-changes-guard": {
       "types": "./dist/components/ui/unsaved-changes-guard.d.ts",
       "import": "./dist/components/ui/unsaved-changes-guard.js"
-    },
-    "./danger-confirmation": {
-      "types": "./dist/components/ui/danger-confirmation.d.ts",
-      "import": "./dist/components/ui/danger-confirmation.js"
     },
     "./editable-text": {
       "types": "./dist/components/ui/editable-text.d.ts",
@@ -337,8 +333,8 @@
       "import": "./dist/components/ui/icon-input.js"
     },
     "./krakstack-provider": {
-      "types": "./dist/components/ui/krakstack-provider.d.ts",
-      "import": "./dist/components/ui/krakstack-provider.js"
+      "types": "./dist/components/krakstack-provider/react.d.ts",
+      "import": "./dist/components/krakstack-provider/react.js"
     },
     "./loading": {
       "types": "./dist/components/ui/loading.d.ts",
@@ -459,6 +455,7 @@
     "bowser": "^2.14.1",
     "cron-parser": "^5.10.4",
     "date-fns": "^4.4.0",
+    "lucide": "^1.83.0",
     "react-colorful": "^5.8.1",
     "react-day-picker": "^10.0.2",
     "web-vitals": "^5.1.0"

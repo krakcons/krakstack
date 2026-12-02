@@ -16,7 +16,7 @@ import {
   SupportRequestSchema,
 } from "./schema";
 
-export type SupportFormMessages = SupportProps["messages"];
+export type SupportFormMessages = NonNullable<SupportProps["messages"]>;
 export type SupportFormMessageOverrides = Partial<
   Record<string, Partial<SupportFormMessages>>
 >;
@@ -74,7 +74,7 @@ const defaultMessages = {
 } satisfies Record<"en" | "fr", SupportFormMessages>;
 
 export const getSupportFormMessages = (
-  locale: string,
+  locale = "en",
   messages?: SupportFormMessageOverrides,
 ): SupportFormMessages => {
   const language = locale.split("-")[0] ?? locale;
@@ -142,7 +142,7 @@ const SupportDefinition = Component.define(supportOptions);
 
 type Message = typeof SupportMessage.Type;
 
-export const supportBehavior: {
+export const supportBehaviours: {
   init: (
     context: Component.Init<SupportModel, Message, never, SupportProps>,
   ) => SupportModel;
@@ -204,7 +204,7 @@ export const supportBehavior: {
 
 // The adapter mounts the model; React owns the actual view.
 export const SupportDialogModel = SupportDefinition.make({
-  ...supportBehavior,
+  ...supportBehaviours,
   view: () => View.text(""),
 });
 

@@ -52,6 +52,12 @@ import { resolveSupportClasses } from "./classes";
 
 export { getSupportFormMessages, type SupportFormMessages } from "./index";
 export type { SupportClassOverrides } from "./schema";
+export * from "./multipart";
+export {
+  SupportReplyEmail,
+  SupportRequestSchema,
+  type SupportRequest,
+} from "./schema";
 
 export type SupportFormProps = {
   /** Extra classes for the form wrapper, page, or dialog popup. */
@@ -477,7 +483,8 @@ const SupportModelView = ({
   trigger?: ReactElement | undefined;
 }) => {
   const { model, send } = useModel(component, config);
-  const { defaultReplyEmail, errorDetails, messages } = config;
+  const { defaultReplyEmail, errorDetails } = config;
+  const messages = config.messages ?? getSupportFormMessages(config.locale);
   const state = Redacted.value(model.form);
   const form = (
     <SupportFormView

@@ -9,7 +9,7 @@ import {
 import { m } from "@/paraglide/messages";
 import { Button } from "@/components/ui/button";
 import { SupportDialog } from "@/components/support";
-import { getSupportPreviewProps } from "./support-dialog-preview";
+import { getSupportPreviewProps } from "@/components/support/index.preview";
 
 export const ErrorComponentPreview = () => {
   const support = getSupportPreviewProps();

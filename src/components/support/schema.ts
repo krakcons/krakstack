@@ -108,7 +108,8 @@ export const SupportClassOverrides = Schema.Record(
 export type SupportClassOverrides = typeof SupportClassOverrides.Type;
 
 export const SupportProps = Schema.Struct({
-  messages: SupportFormMessages,
+  messages: Schema.optional(SupportFormMessages),
+  locale: Schema.optional(Schema.String),
   className: Schema.optional(Schema.String),
   classes: Schema.optional(SupportClassOverrides),
   inline: Schema.optional(Schema.Boolean),

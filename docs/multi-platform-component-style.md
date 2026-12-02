@@ -12,15 +12,30 @@ Keep each component in one directory under `src/components/`. Add only the files
 
 | File | What belongs there |
 | --- | --- |
-| `index.ts` | Shared props and types, model, messages and update logic, localized defaults and override resolution |
+| `index.ts` | Shared model options and behaviours, props and types, and localized defaults and override resolution |
 | `schema.ts` | Effect schemas for inputs, form state, or request payloads that need validation or reuse outside the view |
-| `react.tsx` | React markup, native DOM controls, and React-specific event wiring |
+| `react.tsx` or `react.ts` | React view and event wiring; use `.ts` when there is no JSX |
 | `html.ts` | Effect UI HTML markup and event wiring, using Kit parts where they fit |
 | `classes.ts` | Optional feature layout classes that both web views use internally |
+| `index.test.ts` | Shared model tests without renderer imports |
+| `react.test.tsx`, `html.test.ts` | Renderer-specific tests, when needed |
 
-[Support](../src/components/support/index.ts) is the reference for a stateful component: both web views use the same Effect UI model, and the React adapter connects that model to JSX. Keep delivery host-owned and pass it in through the existing submit callback or command layer.
+Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs show React directly when it is the only platform.
+
+## Shared models
+
+For stateful multi-platform components, define one Effect UI model in `index.ts` and export two camelCase values named after the component:
+
+- `{component}Options` declares the component name and its shared props, model, and message schemas.
+- `{component}Behaviours` contains the shared `init` and `update` functions, including transitions that run Effect commands.
+
+Both renderers use those exports. For `Example`, build the React model with `Component.define(exampleOptions).make({ ...exampleBehaviours, view: () => View.text("") })` and consume it through `useModel` in `react.tsx`. In `html.ts`, use `Html.component(exampleOptions).make({ ...exampleBehaviours, view })`. A renderer can extend the shared props at its boundary, but it should not reimplement the model or its transitions.
+
+Keep markup and event wiring in the platform files: translate UI events into model messages and render the resulting state. Keep side effects such as sending a support request or deleting a workspace host-owned, supplied through a callback or command layer.
 
 ## Forms and validation
+
+Set the app locale once with `KrakstackProvider`. Import it from `@krak-stack/registry/krakstack-provider/react` for React or `@krak-stack/registry/krakstack-provider/html` for Effect UI HTML. In an HTML view, wrap descendants with `KrakstackProvider(h, { props: { locale, locales }, view: () => content })`. The HTML provider uses Effect UI shared reads, not React context. Support and DangerConfirmation use an explicit `locale` first, then the nearest provider, then English. Support also accepts a complete `messages` object when the caller wants to bypass locale-based copy.
 
 - Compose the upstream field parts around the control. In React, pair shadcn's `FieldError` with `aria-describedby` and `aria-invalid` on the control. In HTML, Kit's `Field` handles that wiring and effectcn styles the parts.
 - Keep validation in Effect Schema. Support validates on submit, maps schema issues to individual fields, and keeps attachment errors and delivery failures separate. Its web forms use `noValidate` so the browser doesn't block submission with a native validation popup. `Validation.make` isn't required for this submit-only flow.
@@ -48,7 +63,7 @@ import { SupportDialog as ReactSupportDialog } from "@/components/support/react"
 import { SupportDialog as HtmlSupportDialog } from "@/components/support/html";
 ```
 
-Use upstream Button, Dialog, and Field rather than KrakStack wrappers. Support's React entry point is `@krak-stack/registry/support`, while `support/html.ts` is currently repository-only. The registry does not expose a separate theme or Native Button.
+Use upstream Button, Dialog, and Field rather than KrakStack wrappers. The npm build discovers `src/components/<name>/react.tsx` (or `react.ts`) and `html.ts` automatically and exposes them as `@krak-stack/registry/<name>/react` and `/html`. Source installs use separate registry items so each renderer can declare its own dependencies. The registry does not expose a separate theme or Native Button.
 
 ## Web styles
 
@@ -62,7 +77,11 @@ Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidd
 
 ## Registry docs
 
+- The docs discover `react.preview.tsx` and `html.preview.ts` beside the registry item's component files. Each exports a runnable `Preview`. The shared docs host mounts the HTML preview, which must be self-contained. Use `index.preview.ts` only for shared demo props or helpers.
+- Write the snippets in `react.usage.tsx` and `html.usage.ts`. The docs display these files as raw source in Usage, separately from the live demos.
+- Keep component prose beside the renderers in `description.en.md` and `description.fr.md`. Use the standard docs frontmatter with the canonical registry item name as `slug`. Older guides can stay in `src/content/docs/{en,fr}/registry/` until migrated. Leave descriptions, previews, and usage files out of npm exports and source installs.
 - Use one platform selector to switch both the live **Preview** and the matching **Usage** example.
+- Show how to compose the component in the selected platform: JSX in React and `ComponentName(h, { props })` inside an Effect UI HTML view. Include any required command layer, but leave `BrowserHost` setup to app-level guides.
 - Preview the real component in each renderer with its own styles. Support's React preview uses the public dialog with a demo submit callback. Verify equivalent keyboard behavior and inline errors, not pixel parity.
-- Keep **Installation** separate, with **Package** and **Command** tabs. State which platform entry points each method provides.
+- Keep **Installation** separate, with **Package** and **Command** tabs. The selected platform determines the install target: the base registry item for React and its `-html` companion for Effect UI HTML. The docs derive the npm subpath from the renderer file’s directory and the shadcn command from the registry item name.
 - Include **Preview**, **Usage**, and **Installation** in the table of contents wherever they appear. Put **Dependencies** at the bottom, before the footer, and list it last in the table of contents.

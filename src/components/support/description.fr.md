@@ -25,7 +25,7 @@ import { SupportPage } from "@/components/support";
 />;
 ```
 
-Le composant est aussi exporté par `@krak-stack/registry/support`. L’adresse de réponse est facultative : on peut la saisir, la modifier ou l’effacer. Utilisez `askForReplyEmail` pour la rendre obligatoire ou `askForReplyEmail={false}` pour masquer le champ. `supportEmail` ajoute un lien courriel sous le formulaire sans définir la destination des demandes.
+Les points d’entrée npm sont `@krak-stack/registry/support/react` et `@krak-stack/registry/support/html`. L’adresse de réponse est facultative : on peut la saisir, la modifier ou l’effacer. Utilisez `askForReplyEmail` pour la rendre obligatoire ou `askForReplyEmail={false}` pour masquer le champ. `supportEmail` ajoute un lien courriel sous le formulaire sans définir la destination des demandes.
 
 Les textes sont fournis en français et en anglais. Le formulaire suit la langue de `KrakstackProvider`, sauf si vous précisez `locale`. Pour personnaliser certains textes, utilisez par exemple `messages={{ fr: { title: "Contacter le soutien" } }}`.
 
@@ -39,7 +39,7 @@ import {
   SupportForm,
   SupportPage,
   type SupportFormProps,
-} from "@krak-stack/registry/support";
+} from "@krak-stack/registry/support/react";
 
 const supportProps = {
   supportEmail: "support@krakconsultants.com",

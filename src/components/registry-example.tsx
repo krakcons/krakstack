@@ -65,30 +65,36 @@ export const PlatformExample = ({
         <h2 id={preview.id} className="text-xl font-semibold tracking-tight">
           {preview.title()}
         </h2>
-        <Tabs
-          value={selected?.id}
-          onValueChange={(value) => {
-            const next = platforms.find(({ id }) => id === value);
-            if (next) select(next.id);
-          }}
-        >
-          <TabsList variant="line" aria-label={m.registry_docs_platform()}>
-            {platforms.map(({ id, label }) => (
-              <TabsTrigger key={id} value={id}>
-                {label}
-              </TabsTrigger>
+        {platforms.length === 1 ? (
+          <div className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8">
+            {selected?.preview}
+          </div>
+        ) : (
+          <Tabs
+            value={selected?.id}
+            onValueChange={(value) => {
+              const next = platforms.find(({ id }) => id === value);
+              if (next) select(next.id);
+            }}
+          >
+            <TabsList variant="line" aria-label={m.registry_docs_platform()}>
+              {platforms.map(({ id, label }) => (
+                <TabsTrigger key={id} value={id}>
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {platforms.map(({ id, preview }) => (
+              <TabsContent
+                key={id}
+                value={id}
+                className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
+              >
+                {preview}
+              </TabsContent>
             ))}
-          </TabsList>
-          {platforms.map(({ id, preview }) => (
-            <TabsContent
-              key={id}
-              value={id}
-              className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
-            >
-              {preview}
-            </TabsContent>
-          ))}
-        </Tabs>
+          </Tabs>
+        )}
       </section>
       <section className="grid min-w-0 gap-3">
         <h2 id={usage.id} className="text-xl font-semibold tracking-tight">

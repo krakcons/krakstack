@@ -25,7 +25,7 @@ import { SupportPage } from "@/components/support";
 />;
 ```
 
-The package export is `@krak-stack/registry/support`. The reply email is optional: users can add, edit, or clear it. Set `askForReplyEmail` to require it or `askForReplyEmail={false}` to hide it. `supportEmail` adds a direct email link below the form; it does not set the submission destination.
+The npm entry points are `@krak-stack/registry/support/react` and `@krak-stack/registry/support/html`. The reply email is optional: users can add, edit, or clear it. Set `askForReplyEmail` to require it or `askForReplyEmail={false}` to hide it. `supportEmail` adds a direct email link below the form; it does not set the submission destination.
 
 English and French messages are built in. The form follows `KrakstackProvider` unless you pass `locale`. To customize strings, pass overrides keyed by locale, for example `messages={{ en: { title: "Contact support" } }}`.
 
@@ -39,7 +39,7 @@ import {
   SupportForm,
   SupportPage,
   type SupportFormProps,
-} from "@krak-stack/registry/support";
+} from "@krak-stack/registry/support/react";
 
 const supportProps = {
   supportEmail: "support@krakconsultants.com",

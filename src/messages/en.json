@@ -225,7 +225,6 @@
   "registry_docs_install_source_only": "This component is available as source only. Use the Command tab to install it.",
   "registry_docs_install_configure": "Configure the KrakStack registry before running this command.",
   "registry_docs_install_workspace": "This item requires a workspace that provides its private adapter dependency.",
-  "support_preview_html_source_only": "The Effect UI HTML example uses repository source that is not included in the Support Dialog install.",
   "registry_docs_dependencies": "Dependencies",
   "registry_docs_dev_dependencies": "Development dependencies",
   "registry_docs_registry_dependencies": "Registry dependencies",

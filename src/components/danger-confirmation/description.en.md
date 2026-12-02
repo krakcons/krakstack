@@ -8,37 +8,18 @@ locale: en
 section: components
 type: reference
 createdAt: "2026-11-10"
-updatedAt: "2026-11-10"
+updatedAt: "2026-12-02"
 ---
 
 # Danger Confirmation
 
 A controlled alert dialog built on the existing primitive and Async Action Button. It closes only after successful confirmation and keeps failures visible.
 
-## Installation
-
-```bash
-bunx shadcn@latest add @krak-stack/danger-confirmation
-```
-
-## Usage
-
-```tsx
-import { DangerConfirmation } from "@/components/ui/danger-confirmation";
-
-<DangerConfirmation
-  open={open}
-  onOpenChange={setOpen}
-  title="Delete workspace?"
-  description="This action cannot be undone."
-  confirmation={workspace.name}
-  onConfirm={deleteWorkspace}
-/>;
-```
-
-Package import: `@krak-stack/registry/danger-confirmation`. Omit `confirmation` for a standard confirmation without typing.
-
 ## API reference
+
+Both platforms accept `confirmation`, `locale`, `messages`, and `className`. Omit `confirmation` to confirm without typing.
+
+React uses the controlled props below. Effect UI HTML accepts text for `title`, `description`, and `triggerLabel`, manages opening and closing itself, and runs the host action through `RunConfirmation`. The HTML usage example assumes the default `@/components/ui` alias; use your configured `components` alias for a source install, or the import shown in the Package tab.
 
 | Prop                   | Type                                   | Default                  |
 | ---------------------- | -------------------------------------- | ------------------------ |
@@ -52,7 +33,7 @@ Message keys: `confirm`, `cancel`, `typeToConfirm`, `pending`, `error`. Confirma
 
 ## Accessibility
 
-The dialog supplies a title, description, focus containment and an associated input label. Keep title and description noninteractive. The external trigger belongs to the host: restore focus to it from your `onOpenChange` handler when closing, or move focus to the next logical place if the deleted entity included that trigger.
+The dialog supplies a title, description, focus containment and an associated input label. Keep title and description noninteractive. In React, the external trigger belongs to the host: restore focus to it from `onOpenChange`, or move focus to the next logical place if the trigger was deleted. The HTML dialog returns focus to its own trigger.
 
 ## Integration
 

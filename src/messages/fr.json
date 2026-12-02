@@ -225,7 +225,6 @@
   "registry_docs_install_source_only": "Ce composant est offert uniquement sous forme de code source. Utilisez l’onglet Commande pour l’installer.",
   "registry_docs_install_configure": "Configurez le registre KrakStack avant d’exécuter cette commande.",
   "registry_docs_install_workspace": "Cet élément nécessite un espace de travail qui fournit sa dépendance privée à l’adaptateur.",
-  "support_preview_html_source_only": "L’exemple Effect UI HTML utilise du code source du dépôt qui n’est pas inclus dans l’installation de la boîte de dialogue de soutien.",
   "registry_docs_dependencies": "Dépendances",
   "registry_docs_dev_dependencies": "Dépendances de développement",
   "registry_docs_registry_dependencies": "Dépendances du registre",

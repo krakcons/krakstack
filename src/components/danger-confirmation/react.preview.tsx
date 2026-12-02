@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 import { useRef, useState } from "react";
-import { DangerConfirmation } from "@/components/ui/danger-confirmation";
+import { DangerConfirmation } from "./react";
 import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
-export const DangerConfirmationPreview = () => {
+export const Preview = () => {
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);

@@ -97,5 +97,9 @@
     "../../src/services/opentelemetry/web-vitals.ts",
     "../../src/services/opentelemetry/index.ts"
   ],
-  "include": []
+  "include": [
+    "../../src/components/*/react.tsx",
+    "../../src/components/*/react.ts",
+    "../../src/components/*/html.ts"
+  ]
 }
