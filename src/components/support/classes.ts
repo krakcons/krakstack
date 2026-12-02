@@ -1,4 +1,6 @@
-export const supportClasses = {
+import type { SupportClassOverrides } from "./schema";
+
+export const defaultSupportClasses = {
   page: "mx-auto grid w-full max-w-xl gap-8 self-start",
   pageHeader: "grid gap-3",
   pageTitle: "m-0 text-[2rem] font-semibold tracking-tight",
@@ -19,9 +21,6 @@ export const supportClasses = {
   alert: "m-0 text-sm text-destructive",
   details: "flex items-center gap-2 text-sm font-medium",
   link: "[overflow-wrap:anywhere] underline underline-offset-4",
-  icon: "size-4",
-  image: "size-3.5",
-  check: "size-4 text-primary",
   statusHeader: "grid gap-1.5",
   statusTitle: "m-0 text-base font-semibold",
   description: "m-0 text-sm leading-normal text-muted-foreground",
@@ -30,3 +29,8 @@ export const supportClasses = {
   checkBadge:
     "mb-1 grid size-12 place-items-center rounded-full bg-primary/10 text-primary",
 } as const;
+
+export const resolveSupportClasses = (classes?: SupportClassOverrides) => ({
+  ...defaultSupportClasses,
+  ...classes,
+});

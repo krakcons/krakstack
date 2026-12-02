@@ -1,5 +1,5 @@
 // From https://effectcn.com/r/dialog.json, with Effect 4.2 imports.
-import type { Component } from "effect/ui";
+import type { Component, View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import type { Dialog } from "effect/ui/kit";
 import { cn } from "@/lib/utils";
@@ -82,7 +82,11 @@ export const DialogDescription = <Msg>(
 export const DialogCloseIcon = <Msg>(
   h: Html.H<Msg>,
   dialog: Parts,
-  options: ClassOption & { label: string; disabled?: boolean | undefined },
+  options: ClassOption & {
+    label: string;
+    disabled?: boolean | undefined;
+    icon?: View.Input<Msg, never>;
+  },
 ) =>
   dialog
     .close(
@@ -97,15 +101,16 @@ export const DialogCloseIcon = <Msg>(
         .disabled(options.disabled === true),
     )
     .children(
-      h.svg
-        .class("size-[15px]")
-        .attrs({
-          viewBox: "0 0 24 24",
-          fill: "none",
-          stroke: "currentColor",
-          "stroke-width": "2",
-          "stroke-linecap": "round",
-          "aria-hidden": "true",
-        })
-        .children(h.path.attr("d", "M6 6l12 12M18 6L6 18")),
+      options.icon ??
+        h.svg
+          .class("size-[15px]")
+          .attrs({
+            viewBox: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "2",
+            "stroke-linecap": "round",
+            "aria-hidden": "true",
+          })
+          .children(h.path.attr("d", "M6 6l12 12M18 6L6 18")),
     );

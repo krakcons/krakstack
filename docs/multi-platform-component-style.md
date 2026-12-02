@@ -1,5 +1,7 @@
 # Multi-platform component style guide
 
+For rollout order and release checks, see the [component migration plan](./component-migration-plan.md).
+
 **Share behavior, not the exact look.** Use shadcn/ui for React primitives and [effectcn](https://effectcn.com/) for Effect UI HTML primitives. Each renderer should look at home in the consumer's app. Spacing, sizing, focus rings, and error styling can differ; labels, validation, and submission behavior should work consistently.
 
 Both renderers use Tailwind and the app's CSS theme. The effectcn sources in `src/components/effectcn/` use the Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages. Once the upstream registry ships compatible sources, use those for new primitives and drop local compatibility copies as they are refreshed.
@@ -54,7 +56,9 @@ Start with each primitive library's defaults. Don't add KrakStack wrappers or sh
 
 Use Tailwind utilities and semantic theme classes such as `bg-popover`, `border-input`, and `text-muted-foreground` for feature layout. Share class strings internally when they describe the same layout, as in [`support/classes.ts`](../src/components/support/classes.ts), not to force identical primitive styles. Support's optional `className` still targets its form container, page section, or dialog popup, depending on the view.
 
-Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For the packaged React view, also import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
+Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For packaged React views, import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
+
+Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidden="true" />` from `lucide-react` in React and `Check(h, { size: 16 })` from `@/lib/lucide-effect` in Effect UI HTML. Add named Effect icon exports as needed; reuse them rather than copying paths. Icons inherit the text color by default and don't need class overrides. Hide decorative SVGs from assistive technology and label icon-only controls on the control itself. Leave upstream primitive defaults unchanged.
 
 ## Registry docs
 

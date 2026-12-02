@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { defaultSupportClasses } from "./classes";
 
 export const supportMessageLimit = 5000;
 export const supportReplyEmailLimit = 254;
@@ -100,9 +101,16 @@ const SupportFormMessages = Schema.Struct({
   directEmail: Schema.optional(Schema.String),
 }).annotate({ identifier: "SupportFormMessages" });
 
+export const SupportClassOverrides = Schema.Record(
+  Schema.Literals(Struct.keys(defaultSupportClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "SupportClassOverrides" });
+export type SupportClassOverrides = typeof SupportClassOverrides.Type;
+
 export const SupportProps = Schema.Struct({
   messages: SupportFormMessages,
   className: Schema.optional(Schema.String),
+  classes: Schema.optional(SupportClassOverrides),
   inline: Schema.optional(Schema.Boolean),
   supportEmail: Schema.optional(Schema.String),
   askForReplyEmail: Schema.optional(Schema.Boolean),

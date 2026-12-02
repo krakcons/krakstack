@@ -1,7 +1,7 @@
 import { Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog, Field } from "effect/ui/kit";
-import { Button, buttonVariants } from "../effectcn/button";
+import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   DialogBackdrop,
   DialogCloseIcon,
@@ -10,8 +10,8 @@ import {
   DialogPopup,
   DialogTitle,
   DialogViewport,
-} from "../effectcn/dialog";
-import { FieldError, FieldLabel, FieldRoot } from "../effectcn/field";
+} from "@/components/effectcn/dialog";
+import { FieldError, FieldLabel, FieldRoot } from "@/components/effectcn/field";
 import { Redacted, Result, Schema, Stream } from "effect";
 import {
   initialSupportModel,
@@ -27,9 +27,9 @@ import {
   SupportReplyEmail,
 } from "./schema";
 import { cn } from "@/lib/utils";
-import { supportClasses as styles } from "./classes";
+import { Check, Image, Paperclip, X } from "@/lib/lucide-effect";
+import { resolveSupportClasses } from "./classes";
 
-const dialogCloseIcon = "m18 6-12 12M6 6l12 12";
 const controlClass =
   "w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-2 text-sm outline-ring aria-invalid:border-destructive disabled:opacity-50";
 
@@ -52,27 +52,10 @@ export const ObserveScreenshotPaste = Mount.makeStream(
 );
 
 const SupportHtml = Html.component(supportOptions);
-const icon = SupportHtml.fragment(
-  (h, path: string, className: string = styles.icon) =>
-    h.svg
-      .class(className)
-      .attr("aria-hidden", "true")
-      .attr("viewBox", "0 0 24 24")
-      .attr("fill", "none")
-      .attr("stroke", "currentColor")
-      .attr("stroke-width", "2")
-      .attr("stroke-linecap", "round")
-      .attr("stroke-linejoin", "round")
-      .children(h.path.attr("d", path)),
-);
-const checkIcon = "m20 6-11 11-5-5";
-const imageIcon =
-  "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM10 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM21 15l-4-4-9 10";
-const paperclipIcon =
-  "M13.234 20.252 21 12.3a5 5 0 0 0-7.071-7.071l-8.808 8.994a3 3 0 0 0 4.243 4.243l8.808-8.994a1 1 0 0 0-1.414-1.414l-8.808 8.994";
 
 const supportForm = SupportHtml.fragment(
   (h, model: SupportModel, className?: string) => {
+    const classes = resolveSupportClasses(h.props.classes);
     const { messages, defaultReplyEmail, errorDetails, supportEmail } = h.props;
     const { status, attachments, invalidAttachments, invalidFields } =
       Redacted.value(model.form);
@@ -91,17 +74,21 @@ const supportForm = SupportHtml.fragment(
       Schema.decodeUnknownOption(SupportReplyEmail)(supportEmail);
     if (status === "success") {
       return h.div
-        .class(cn(styles.statusHeader, className))
+        .class(cn(classes.statusHeader, className))
         .attr("role", "status")
         .children(
-          h.h2.class(styles.statusTitle).children(messages.success),
+          h.h2
+            .class(classes.statusTitle)
+            .children(messages.success, " ", Check(h, { size: 16 })),
           messages.successDescription &&
-            h.p.class(styles.description).children(messages.successDescription),
+            h.p
+              .class(classes.description)
+              .children(messages.successDescription),
         );
     }
     return h.form
       .attr("novalidate", "")
-      .class(cn(styles.form, className))
+      .class(cn(classes.form, className))
       .attr("aria-busy", pending ? "true" : "false")
       .on("submit", ({ fields }) =>
         SupportMessage.SubmittedForm({
@@ -114,7 +101,7 @@ const supportForm = SupportHtml.fragment(
       )
       .children(
         h.fieldset
-          .class(styles.fieldset)
+          .class(classes.fieldset)
           .attr("disabled", pending ? "" : undefined)
           .children(
             h.props.askForReplyEmail !== false &&
@@ -128,7 +115,7 @@ const supportForm = SupportHtml.fragment(
                       h.props.askForReplyEmail !== true &&
                         messages.optional &&
                         h.span
-                          .class(styles.optional)
+                          .class(classes.optional)
                           .children(` (${messages.optional})`),
                     ),
                     field.control(
@@ -175,17 +162,17 @@ const supportForm = SupportHtml.fragment(
                 ),
             }),
             attachments.length > 0 &&
-              h.ul.class(styles.attachments).children(
+              h.ul.class(classes.attachments).children(
                 attachments.map((file, index) =>
                   h.li
                     .key(String(index))
-                    .class(styles.attachment)
+                    .class(classes.attachment)
                     .children(
                       h.span
-                        .class(styles.attachmentMedia)
-                        .children(icon(h, imageIcon, styles.image)),
+                        .class(classes.attachmentMedia)
+                        .children(Image(h, { size: 14 })),
                       h.span
-                        .class(styles.filename)
+                        .class(classes.filename)
                         .attr("title", file.name)
                         .children(file.name),
                       Button(h, {
@@ -200,18 +187,18 @@ const supportForm = SupportHtml.fragment(
                           "aria-label",
                           `${messages.removeAttachment}: ${file.name}`,
                         )
-                        .children(icon(h, dialogCloseIcon)),
+                        .children(X(h, { size: 16 })),
                     ),
                 ),
               ),
             invalidAttachments &&
               h.p
-                .class(styles.alert)
+                .class(classes.alert)
                 .attr("role", "alert")
                 .children(messages.invalidAttachments),
             showDetails &&
               h.label
-                .class(styles.details)
+                .class(classes.details)
                 .children(
                   h.input
                     .attr("type", "checkbox")
@@ -223,26 +210,26 @@ const supportForm = SupportHtml.fragment(
         (status === "failed" ||
           (status === "invalid" && !messageError && !emailError)) &&
           h.p
-            .class(styles.alert)
+            .class(classes.alert)
             .attr("role", "alert")
             .children(messages[status]),
-        h.div.class(styles.actions).children(
+        h.div.class(classes.actions).children(
           h.label
             .class(
               buttonVariants({
                 variant: "outline",
                 size: "sm",
                 class: cn(
-                  styles.attach,
+                  classes.attach,
                   "focus-within:outline-2 has-disabled:opacity-50",
                 ),
               }),
             )
             .children(
-              icon(h, paperclipIcon),
+              Paperclip(h, { size: 16 }),
               messages.attach,
               h.input
-                .class(styles.file)
+                .class(classes.file)
                 .attr("id", pickerId)
                 .attr("aria-label", messages.attach)
                 .attr("type", "file")
@@ -262,11 +249,11 @@ const supportForm = SupportHtml.fragment(
           }).children(pending ? messages.pending : messages.submit),
         ),
         directEmail._tag === "Some" &&
-          h.p.class(styles.description).children(
+          h.p.class(classes.description).children(
             messages.directEmail,
             " ",
             h.a
-              .class(styles.link)
+              .class(classes.link)
               .attr(
                 "href",
                 `mailto:${encodeURIComponent(directEmail.value).replace(/%40/g, "@")}`,
@@ -291,17 +278,18 @@ export const SupportPageHtml = SupportHtml.make({
   ...inlineBehavior,
   view: (h, model) => {
     const { title, description } = h.props.messages;
+    const classes = resolveSupportClasses(h.props.classes);
     const titleId = h.id("support-title");
     return h.section
-      .class(cn(styles.page, h.props.className))
+      .class(cn(classes.page, h.props.className))
       .attr("aria-labelledby", titleId)
       .children(
         h.header
-          .class(styles.pageHeader)
+          .class(classes.pageHeader)
           .children(
-            h.h1.class(styles.pageTitle).attr("id", titleId).children(title),
+            h.h1.class(classes.pageTitle).attr("id", titleId).children(title),
             description &&
-              h.p.class(styles.pageDescription).children(description),
+              h.p.class(classes.pageDescription).children(description),
           ),
         supportForm(h, model),
       );
@@ -312,6 +300,7 @@ export const SupportDialog = SupportHtml.make({
   ...supportBehavior,
   view: (h, model) => {
     const { messages } = h.props;
+    const classes = resolveSupportClasses(h.props.classes);
     const { status } = Redacted.value(model.form);
     const success = status === "success";
     return Dialog(h, {
@@ -343,7 +332,7 @@ export const SupportDialog = SupportHtml.make({
                         .class("flex items-center gap-2")
                         .children(
                           success ? messages.success : messages.title,
-                          success && icon(h, checkIcon, styles.check),
+                          success && Check(h, { size: 16 }),
                         ),
                       description &&
                         DialogDescription(h, dialog).children(description),
@@ -351,6 +340,7 @@ export const SupportDialog = SupportHtml.make({
                   DialogCloseIcon(h, dialog, {
                     label: messages.close,
                     disabled: status === "pending",
+                    icon: X(h, { size: 16 }),
                   }),
                   !success && supportForm(h, model),
                 ),

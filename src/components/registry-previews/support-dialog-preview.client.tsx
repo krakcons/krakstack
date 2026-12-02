@@ -6,16 +6,16 @@ import {
   getSupportFormMessages,
   SendSupport,
   type SupportFormMessages,
-} from "../support/index";
-import { SupportDialog as HtmlSupportDialog } from "../support/html";
-import { SupportDialog as ReactSupportDialog } from "../support/react";
-import { SupportProps } from "../support/schema";
+} from "@/components/support/index";
+import { SupportDialog as HtmlSupportDialog } from "@/components/support/html";
+import { SupportDialog as ReactSupportDialog } from "@/components/support/react";
+import {
+  type SupportClassOverrides,
+  SupportProps,
+  type SupportRequest,
+} from "@/components/support/schema";
 
-const onSubmit = () => Effect.runPromise(Effect.sleep("600 millis"));
-const withSendSupport = Component.provide(
-  SendSupport.layerFromSubmit(onSubmit),
-);
-const HtmlDialog = HtmlSupportDialog.pipe(withSendSupport);
+const demoSubmit = () => Effect.runPromise(Effect.sleep("600 millis"));
 
 export const mountSupportPreview = (
   platform: "react" | "html",
@@ -23,6 +23,8 @@ export const mountSupportPreview = (
   locale: string,
   supportEmail: string,
   copy: Partial<SupportFormMessages>,
+  onSubmit: (request: SupportRequest) => void | Promise<void> = demoSubmit,
+  classes?: SupportClassOverrides,
 ) => {
   const messages = { [locale]: copy };
   if (platform === "react") {
@@ -32,6 +34,7 @@ export const mountSupportPreview = (
         locale={locale}
         supportEmail={supportEmail}
         messages={messages}
+        classes={classes}
         onSubmit={onSubmit}
       />,
     );
@@ -40,11 +43,19 @@ export const mountSupportPreview = (
   const config = SupportProps.make({
     messages: getSupportFormMessages(locale, messages),
     supportEmail,
+    classes,
   });
   const html = Effect.runFork(
-    BrowserHost.mountEffect(HtmlDialog, config, container, {
-      head: false,
-    }).pipe(Effect.andThen(Effect.never), Effect.scoped),
+    BrowserHost.mountEffect(
+      HtmlSupportDialog.pipe(
+        Component.provide(SendSupport.layerFromSubmit(onSubmit)),
+      ),
+      config,
+      container,
+      {
+        head: false,
+      },
+    ).pipe(Effect.andThen(Effect.never), Effect.scoped),
   );
   return () => {
     Effect.runFork(Fiber.interrupt(html));

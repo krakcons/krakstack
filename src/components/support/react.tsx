@@ -1,9 +1,9 @@
 "use client";
 
-import { useModel } from "@/lib/effect-ui-adapter/react";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
 import { Component } from "effect/ui";
 import { Option, Redacted, Schema } from "effect";
-import { CheckIcon, ImageIcon, Paperclip, XIcon } from "lucide-react";
+import { Check, Image, Paperclip, X } from "lucide-react";
 import {
   type ReactElement,
   type ReactNode,
@@ -42,18 +42,22 @@ import {
   screenshotAccept,
   supportMessageLimit,
   supportReplyEmailLimit,
+  type SupportClassOverrides,
   type SupportFormState,
   SupportProps,
   SupportReplyEmail,
   type SupportRequest,
 } from "./schema";
-import { supportClasses as styles } from "./classes";
+import { resolveSupportClasses } from "./classes";
 
 export { getSupportFormMessages, type SupportFormMessages } from "./index";
+export type { SupportClassOverrides } from "./schema";
 
 export type SupportFormProps = {
   /** Extra classes for the form wrapper, page, or dialog popup. */
   className?: string | undefined;
+  /** Replace individual class slots. */
+  classes?: SupportClassOverrides | undefined;
   locale?: string;
   messages?: SupportFormMessageOverrides;
   askForReplyEmail?: boolean;
@@ -68,23 +72,21 @@ const useSupportFormMessages = (
   messages: SupportFormProps["messages"],
 ) => getSupportFormMessages(useKrakstackLocale(locale), messages);
 
-const SupportCheck = () => (
-  <span className={styles.checkBadge}>
-    <CheckIcon size={24} aria-hidden="true" />
-  </span>
-);
-
 const SupportConfirmation = ({
   title,
   description,
+  classes,
 }: {
   title: string;
   description?: string | undefined;
+  classes: ReturnType<typeof resolveSupportClasses>;
 }) => (
-  <div role="status" className={styles.confirmation}>
-    <SupportCheck />
-    <h2 className={styles.statusTitle}>{title}</h2>
-    {description && <p className={styles.description}>{description}</p>}
+  <div role="status" className={classes.confirmation}>
+    <span className={classes.checkBadge}>
+      <Check size={24} aria-hidden="true" />
+    </span>
+    <h2 className={classes.statusTitle}>{title}</h2>
+    {description && <p className={classes.description}>{description}</p>}
   </div>
 );
 
@@ -94,6 +96,7 @@ export const SupportForm = (props: SupportFormProps) => (
 
 export const SupportFormView = ({
   className,
+  classes: classOverrides,
   messages: copy,
   state: { attachments, invalidAttachments, invalidFields, status },
   askForReplyEmail,
@@ -105,6 +108,7 @@ export const SupportFormView = ({
   onRemoveScreenshot,
 }: {
   className?: string | undefined;
+  classes?: SupportClassOverrides | undefined;
   messages: SupportFormMessages;
   state: SupportFormState;
   askForReplyEmail?: boolean | undefined;
@@ -115,6 +119,7 @@ export const SupportFormView = ({
   onAddScreenshots: (files: readonly File[]) => void;
   onRemoveScreenshot: (index: number) => void;
 }) => {
+  const classes = resolveSupportClasses(classOverrides);
   const id = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const directEmail =
@@ -128,29 +133,30 @@ export const SupportFormView = ({
     : undefined;
 
   return (
-    <div className={cn(styles.form, className)}>
+    <div className={cn(classes.form, className)}>
       {status === "success" ? (
         <SupportConfirmation
           title={copy.success}
           description={copy.successDescription}
+          classes={classes}
         />
       ) : (
         <form
           noValidate
-          className={styles.form}
+          className={classes.form}
           onSubmit={(event) => {
             event.preventDefault();
             onSubmit(new FormData(event.currentTarget));
           }}
           aria-busy={pending}
         >
-          <fieldset disabled={pending} className={styles.fieldset}>
+          <fieldset disabled={pending} className={classes.fieldset}>
             {askForReplyEmail !== false && (
               <Field>
                 <FieldLabel htmlFor={`${id}-email`}>
                   {copy.replyEmail}
                   {askForReplyEmail !== true && copy.optional && (
-                    <span className={styles.optional}> ({copy.optional})</span>
+                    <span className={classes.optional}> ({copy.optional})</span>
                   )}
                 </FieldLabel>
                 <Input
@@ -170,7 +176,7 @@ export const SupportFormView = ({
                 <FieldError id={`${id}-email-error`}>{emailError}</FieldError>
               </Field>
             )}
-            <div className={styles.message}>
+            <div className={classes.message}>
               <Field>
                 <Textarea
                   aria-label={copy.title}
@@ -209,13 +215,13 @@ export const SupportFormView = ({
                 }}
               />
               {attachments.length > 0 && (
-                <ul className={styles.attachments}>
+                <ul className={classes.attachments}>
                   {attachments.map((file, index) => (
-                    <li key={index} className={styles.attachment}>
-                      <span className={styles.attachmentMedia}>
-                        <ImageIcon size={14} aria-hidden="true" />
+                    <li key={index} className={classes.attachment}>
+                      <span className={classes.attachmentMedia}>
+                        <Image size={14} aria-hidden="true" />
                       </span>
-                      <span className={styles.filename} title={file.name}>
+                      <span className={classes.filename} title={file.name}>
                         {file.name}
                       </span>
                       <Button
@@ -226,20 +232,20 @@ export const SupportFormView = ({
                         aria-label={`${copy.removeAttachment}: ${file.name}`}
                         onClick={() => onRemoveScreenshot(index)}
                       >
-                        <XIcon aria-hidden="true" />
+                        <X size={16} aria-hidden="true" />
                       </Button>
                     </li>
                   ))}
                 </ul>
               )}
               {invalidAttachments && (
-                <p role="alert" className={styles.alert}>
+                <p role="alert" className={classes.alert}>
                   {copy.invalidAttachments}
                 </p>
               )}
             </div>
             {showDetails && (
-              <div className={styles.details}>
+              <div className={classes.details}>
                 <input
                   type="checkbox"
                   id={`${id}-include-error-details`}
@@ -255,20 +261,20 @@ export const SupportFormView = ({
           </fieldset>
           {(status === "failed" ||
             (status === "invalid" && !messageError && !emailError)) && (
-            <p role="alert" className={styles.alert}>
+            <p role="alert" className={classes.alert}>
               {status === "invalid" ? copy.invalid : copy.failed}
             </p>
           )}
-          <div className={styles.actions}>
+          <div className={classes.actions}>
             <Button
               type="button"
               variant="outline"
-              className={styles.attach}
+              className={classes.attach}
               size="sm"
               disabled={pending}
               onClick={() => fileInput.current?.click()}
             >
-              <Paperclip aria-hidden="true" />
+              <Paperclip size={16} aria-hidden="true" />
               {copy.attach}
             </Button>
             <Button type="submit" size="sm" disabled={pending}>
@@ -278,10 +284,10 @@ export const SupportFormView = ({
         </form>
       )}
       {status !== "success" && directEmail._tag === "Some" && (
-        <p className={styles.description}>
+        <p className={classes.description}>
           {copy.directEmail}{" "}
           <a
-            className={styles.link}
+            className={classes.link}
             href={`mailto:${encodeURIComponent(directEmail.value).replace(/%40/g, "@")}`}
           >
             {directEmail.value}
@@ -298,21 +304,26 @@ export const SupportPage = (props: SupportFormProps) => (
 
 export const SupportPageView = ({
   className,
+  classes: classOverrides,
   messages: { title, description },
   children,
 }: {
   className?: string | undefined;
+  classes?: SupportClassOverrides | undefined;
   messages: Pick<SupportFormMessages, "title" | "description">;
   children: ReactNode;
 }) => {
+  const classes = resolveSupportClasses(classOverrides);
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className={cn(styles.page, className)}>
-      <header className={styles.pageHeader}>
-        <h1 id={titleId} className={styles.pageTitle}>
+    <section aria-labelledby={titleId} className={cn(classes.page, className)}>
+      <header className={classes.pageHeader}>
+        <h1 id={titleId} className={classes.pageTitle}>
           {title}
         </h1>
-        {description && <p className={styles.pageDescription}>{description}</p>}
+        {description && (
+          <p className={classes.pageDescription}>{description}</p>
+        )}
       </header>
       {children}
     </section>
@@ -328,6 +339,7 @@ export const SupportDialog = (props: SupportDialogProps) => (
 
 const SupportWithSubmit = ({
   className,
+  classes,
   view,
   trigger,
   locale,
@@ -360,6 +372,7 @@ const SupportWithSubmit = ({
     <SupportModelView
       config={SupportProps.make({
         className,
+        classes,
         messages: copy,
         inline: view !== "dialog",
         askForReplyEmail,
@@ -411,7 +424,7 @@ export const SupportDialogView = ({
         <DialogHeader role={sent ? "status" : undefined}>
           <DialogTitle className="flex items-center gap-2">
             {sent ? copy.success : copy.title}
-            {sent && <CheckIcon className={styles.check} aria-hidden="true" />}
+            {sent && <Check size={16} aria-hidden="true" />}
           </DialogTitle>
           {(sent ? copy.successDescription : copy.description) && (
             <DialogDescription>
@@ -430,7 +443,7 @@ export const SupportDialogView = ({
             />
           }
         >
-          <XIcon aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </DialogClose>
         {!sent && children}
       </DialogContent>
@@ -469,6 +482,7 @@ const SupportModelView = ({
   const form = (
     <SupportFormView
       className={view === "form" ? config.className : undefined}
+      classes={config.classes}
       messages={messages}
       state={state}
       askForReplyEmail={config.askForReplyEmail}
@@ -500,7 +514,11 @@ const SupportModelView = ({
   if (view === "form") return form;
   if (view === "page")
     return (
-      <SupportPageView className={config.className} messages={messages}>
+      <SupportPageView
+        className={config.className}
+        classes={config.classes}
+        messages={messages}
+      >
         {form}
       </SupportPageView>
     );
