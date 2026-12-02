@@ -1,13 +1,7 @@
-import { createClientOnlyFn } from "@tanstack/react-start";
+import { createClientOnlyFn, createIsomorphicFn } from "@tanstack/react-start";
 import type { Component } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  type ComponentType,
-  type LazyExoticComponent,
-} from "react";
+import { Suspense, use, useCallback, type ComponentType } from "react";
 import { PlatformExample } from "@/components/registry-example";
 import { getHtmlInstallItem } from "@/lib/registry-installation";
 import {
@@ -16,10 +10,10 @@ import {
 } from "@/lib/registry";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { HtmlPreview } from "./html-preview";
+import { HtmlPreview, type RenderedHtmlPreview } from "./html-preview";
 
 type PreviewModule = {
-  ReactPreview: LazyExoticComponent<ComponentType>;
+  ReactPreview: ComponentType;
   reactUsage: string;
   html?: {
     usage: string;
@@ -44,10 +38,17 @@ const reactPreviews = new Map(
     import.meta.glob<ComponentType>("../*/react.preview.tsx", {
       import: "Preview",
     }),
-  ).map(([path, load]) => [
-    path,
-    lazy(async () => ({ default: await load() })),
-  ]),
+  ).map(([path, load]) => {
+    let loaded: ComponentType | undefined;
+    let pending: Promise<ComponentType> | undefined;
+    const preload = () =>
+      (pending ??= load().then((Preview) => (loaded = Preview)));
+    const Preview = () => {
+      const Render = loaded ?? use(preload());
+      return <Render />;
+    };
+    return [path, { preload, Preview }];
+  }),
 );
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
   import.meta.glob<HtmlPreviewModule>("../*/html.preview.ts");
@@ -60,13 +61,26 @@ const usage = import.meta.glob<string>(
   },
 );
 
+const getReactPreview = (item: RegistryItem) => {
+  const directory = getRegistryRendererDirectory(item, "react");
+  return directory
+    ? {
+        module: reactPreviews.get(`../${directory}/react.preview.tsx`),
+        usage: usage[`../${directory}/react.usage.tsx`],
+      }
+    : undefined;
+};
+
+export const preloadReactPreview = (item: RegistryItem) =>
+  getReactPreview(item)?.module?.preload();
+
 export const getPlatformPreview = (
   item: RegistryItem,
 ): PreviewModule | undefined => {
-  const react = getRegistryRendererDirectory(item, "react");
+  const react = getReactPreview(item);
   if (!react) return;
-  const ReactPreview = reactPreviews.get(`../${react}/react.preview.tsx`);
-  const reactUsage = usage[`../${react}/react.usage.tsx`];
+  const ReactPreview = react.module?.Preview;
+  const reactUsage = react.usage;
   if (!ReactPreview || !reactUsage) return;
 
   const html = getRegistryRendererDirectory(
@@ -84,30 +98,50 @@ export const getPlatformPreview = (
 
 const loadHost = createClientOnlyFn(() => import("./html-preview.client"));
 
+export const getRenderedHtmlPreview = createIsomorphicFn()
+  .server(async (item: RegistryItem) => {
+    const load = getPlatformPreview(item)?.html?.load;
+    if (!load) return;
+    const [{ renderHtmlPreview }, { Preview }] = await Promise.all([
+      import("./html-preview.server"),
+      load(),
+    ]);
+    return renderHtmlPreview(Preview);
+  })
+  .client((): undefined => undefined);
+
 const HtmlPlatformPreview = ({
   load,
+  rendered,
 }: {
   load: NonNullable<PreviewModule["html"]>["load"];
+  rendered?: RenderedHtmlPreview | undefined;
 }) => {
   const locale = getLocale();
   const mount = useCallback(
-    async (target: HTMLElement, signal: AbortSignal) => {
+    async (
+      target: HTMLElement,
+      signal: AbortSignal,
+      state?: RenderedHtmlPreview["state"],
+    ) => {
       const [{ mountHtmlPreview }, { Preview }] = await Promise.all([
         loadHost(),
         load(),
       ]);
       signal.throwIfAborted();
-      return mountHtmlPreview(Preview, target);
+      return mountHtmlPreview(Preview, target, signal, state);
     },
     [load],
   );
-  return <HtmlPreview key={locale} mount={mount} />;
+  return <HtmlPreview key={locale} mount={mount} rendered={rendered} />;
 };
 
 export const RegistryPlatformPreview = ({
   preview: { ReactPreview, reactUsage, html },
+  renderedHtml,
 }: {
   preview: PreviewModule;
+  renderedHtml?: RenderedHtmlPreview | undefined;
 }) => {
   return (
     <PlatformExample
@@ -130,7 +164,12 @@ export const RegistryPlatformPreview = ({
               {
                 id: "html",
                 label: m.registry_docs_platform_html(),
-                preview: <HtmlPlatformPreview load={html.load} />,
+                preview: (
+                  <HtmlPlatformPreview
+                    load={html.load}
+                    rendered={renderedHtml}
+                  />
+                ),
                 usage: html.usage,
                 language: "ts",
               } as const,

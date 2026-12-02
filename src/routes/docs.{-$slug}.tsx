@@ -1,13 +1,21 @@
 import { RegistryDocsLayout } from "@/components/registry-docs-layout";
 import {
   getPlatformPreview,
+  getRenderedHtmlPreview,
+  preloadReactPreview,
   RegistryPlatformPreview,
 } from "@/components/registry-previews/platform-preview";
 import { RegistryInstallation } from "@/components/registry-installation";
-import { RegistryTabPreferencesProvider } from "@/hooks/use-registry-tab-preference";
+import { registryPlatformIcons } from "@/components/registry-platform-icons";
+import { Card } from "@/components/ui/card";
+import {
+  RegistryTabPreferencesProvider,
+  useRegistryTabPreference,
+} from "@/hooks/use-registry-tab-preference";
 import { registryDocsSections } from "@/lib/registry-docs-sections";
 import {
   getHtmlInstallItem,
+  getRegistryInstallItem,
   hasInstallationTabs,
 } from "@/lib/registry-installation";
 import {
@@ -16,8 +24,11 @@ import {
 } from "@/lib/registry-tab-preferences";
 import { m } from "@/paraglide/messages";
 import { QueryStandard } from "@/lib/query";
-import type { RegistryItem } from "@/lib/registry";
-import { getRegistryItem } from "@/lib/registry";
+import {
+  getRegistryItem,
+  getRegistryRendererDirectory,
+  type RegistryItem,
+} from "@/lib/registry";
 import {
   DocsContent,
   DocsFooter,
@@ -35,6 +46,7 @@ import {
 import { getLocale } from "@/paraglide/runtime";
 import { TrackingNotice } from "@/services/events/client/tracking-notice";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { ArrowUpRight, Blocks, Package, PanelsTopLeft } from "lucide-react";
 
 export const Route = createFileRoute("/docs/{-$slug}")({
   validateSearch: QueryStandard,
@@ -53,14 +65,22 @@ export const Route = createFileRoute("/docs/{-$slug}")({
     });
     if (!page) throw notFound();
     const item = getRegistryItem(resolution.page.slug);
+    const tabPreferences =
+      item && hasInstallationTabs(item.name)
+        ? getRegistryTabPreferences()
+        : undefined;
+    const [, renderedHtml] = await Promise.all([
+      item && preloadReactPreview(item),
+      item && tabPreferences?.platform === "html"
+        ? getRenderedHtmlPreview(item)
+        : undefined,
+    ]);
     return {
       item,
       pages,
       resolution: { ...resolution, page },
-      tabPreferences:
-        item && hasInstallationTabs(item.name)
-          ? getRegistryTabPreferences()
-          : undefined,
+      tabPreferences,
+      renderedHtml,
     };
   },
   headers: ({ loaderData }) =>
@@ -82,10 +102,25 @@ export const Route = createFileRoute("/docs/{-$slug}")({
 });
 
 function RegistryDocs() {
-  const { item, pages, resolution, tabPreferences } = Route.useLoaderData();
+  const { tabPreferences } = Route.useLoaderData();
+  return (
+    <RegistryTabPreferencesProvider
+      key={tabPreferences ? "preferences" : "default"}
+      initial={tabPreferences ?? defaultRegistryTabPreferences}
+    >
+      <RegistryDocsBody />
+    </RegistryTabPreferencesProvider>
+  );
+}
+
+function RegistryDocsBody() {
+  const { item, pages, resolution, renderedHtml } = Route.useLoaderData();
+  const { preference: platform } = useRegistryTabPreference("platform");
   const docs = makeRegistryDocs(pages);
   const install = item && hasInstallationTabs(item.name);
-  const dependencyGroups = item ? getDependencyGroups(item) : [];
+  const dependencyGroups = item
+    ? getDependencyGroups(getRegistryInstallItem(item, platform))
+    : [];
   const platformPreview = item && getPlatformPreview(item);
   const toHeading = ({
     id,
@@ -118,56 +153,55 @@ function RegistryDocs() {
       : resolution;
 
   return (
-    <RegistryTabPreferencesProvider
-      key={tabPreferences ? "preferences" : "default"}
-      initial={tabPreferences ?? defaultRegistryTabPreferences}
-    >
-      <RegistryDocsLayout docs={docs}>
-        <DocsPage docs={docs} resolution={pageResolution}>
-          <DocsHeader docs={docs} resolution={resolution} />
-          <DocsContent docs={docs} resolution={pageResolution}>
-            {platformPreview && (
-              <RegistryPlatformPreview preview={platformPreview} />
-            )}
-            {install && (
-              <RegistryInstallation
-                item={item}
-                showPlatformSelector={
-                  !platformPreview?.html &&
-                  getHtmlInstallItem(item.name) !== undefined
-                }
-              />
-            )}
-          </DocsContent>
-          {dependencyGroups.length > 0 && (
-            <Dependencies groups={dependencyGroups} />
+    <RegistryDocsLayout docs={docs}>
+      <DocsPage docs={docs} resolution={pageResolution}>
+        <DocsHeader docs={docs} resolution={resolution} />
+        <DocsContent docs={docs} resolution={pageResolution}>
+          {platformPreview && (
+            <RegistryPlatformPreview
+              key={resolution.page.slug}
+              preview={platformPreview}
+              renderedHtml={renderedHtml}
+            />
           )}
-          <DocsFooter docs={docs} resolution={resolution} />
-          {item?.name === "service-events" ? (
-            <TrackingNotice locale={getLocale()} />
-          ) : null}
-        </DocsPage>
-      </RegistryDocsLayout>
-    </RegistryTabPreferencesProvider>
+          {install && (
+            <RegistryInstallation
+              item={item}
+              showPlatformSelector={
+                !platformPreview?.html &&
+                getHtmlInstallItem(item.name) !== undefined
+              }
+            />
+          )}
+        </DocsContent>
+        {dependencyGroups.length > 0 && (
+          <Dependencies groups={dependencyGroups} />
+        )}
+        <DocsFooter docs={docs} resolution={resolution} />
+        {item?.name === "service-events" ? (
+          <TrackingNotice locale={getLocale()} />
+        ) : null}
+      </DocsPage>
+    </RegistryDocsLayout>
   );
 }
 
 const getDependencyGroups = (item: RegistryItem) =>
   [
     {
-      title: m.registry_docs_dependencies(),
+      title: m.registry_docs_packages(),
       items: item.dependencies,
-      getHref: getNpmHref,
+      describe: describePackage,
     },
     {
       title: m.registry_docs_dev_dependencies(),
       items: item.devDependencies,
-      getHref: getNpmHref,
+      describe: describePackage,
     },
     {
       title: m.registry_docs_registry_dependencies(),
       items: item.registryDependencies,
-      getHref: getRegistryDependencyHref,
+      describe: describeRegistryDependency,
     },
   ].filter((section) => section.items?.length);
 
@@ -177,13 +211,6 @@ function Dependencies({
   groups: ReturnType<typeof getDependencyGroups>;
 }) {
   const { id, title } = registryDocsSections.dependencies;
-  const columnsClass =
-    groups.length === 1
-      ? "md:grid-cols-1"
-      : groups.length === 2
-        ? "md:grid-cols-2"
-        : "md:grid-cols-3";
-
   return (
     <section className="mt-12 border-t pt-8" aria-labelledby={id}>
       <h2 id={id} className="text-xl font-semibold tracking-tight">
@@ -192,24 +219,70 @@ function Dependencies({
       <p className="text-muted-foreground mt-2 text-sm">
         {m.registry_docs_dependencies_description()}
       </p>
-      <div className={`mt-5 grid gap-6 ${columnsClass}`}>
+      <div className="mt-5 grid gap-6 sm:grid-cols-2">
         {groups.map((section) => (
-          <section className="grid content-start gap-2" key={section.title}>
+          <section
+            className={
+              groups.length === 1
+                ? "grid min-w-0 content-start gap-3 sm:col-span-2"
+                : "grid min-w-0 content-start gap-3"
+            }
+            key={section.title}
+          >
             <h3 className="text-sm font-medium">{section.title}</h3>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul
+              className={
+                groups.length === 1 ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"
+              }
+            >
               {section.items?.map((dependency) => {
-                const href = section.getHref(dependency);
+                const {
+                  href,
+                  title,
+                  description,
+                  detail,
+                  icon: Icon,
+                } = section.describe(dependency);
                 const external = !href.startsWith("/");
 
                 return (
-                  <li key={dependency}>
+                  <li className="min-w-0" key={dependency}>
                     <a
-                      className="bg-background text-foreground hover:border-primary hover:text-primary inline-flex rounded-md border px-2 py-1 font-mono text-xs transition-colors"
+                      className="group focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
                       href={href}
                       rel={external ? "noreferrer" : undefined}
                       target={external ? "_blank" : undefined}
                     >
-                      {dependency}
+                      <Card
+                        size="sm"
+                        className="group-hover:bg-accent/50 h-full gap-2 px-4 transition-colors"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-md">
+                            <Icon aria-hidden="true" className="size-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium wrap-anywhere">
+                              {title}
+                            </div>
+                            {description ? (
+                              <p className="text-muted-foreground mt-1 text-xs">
+                                {description}
+                              </p>
+                            ) : (
+                              detail && (
+                                <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
+                                  {detail}
+                                </div>
+                              )
+                            )}
+                          </div>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className="text-muted-foreground size-4 shrink-0"
+                          />
+                        </div>
+                      </Card>
                     </a>
                   </li>
                 );
@@ -222,25 +295,57 @@ function Dependencies({
   );
 }
 
-function getNpmHref(dependency: string) {
-  return `https://www.npmjs.com/package/${encodeURIComponent(getPackageName(dependency))}`;
-}
-
-function getPackageName(dependency: string) {
+function describePackage(dependency: string) {
   const versionSeparator = dependency.indexOf(
     "@",
     dependency.startsWith("@") ? 1 : 0,
   );
-  return versionSeparator === -1
-    ? dependency
-    : dependency.slice(0, versionSeparator);
+  const title =
+    versionSeparator === -1
+      ? dependency
+      : dependency.slice(0, versionSeparator);
+  const version =
+    versionSeparator === -1
+      ? undefined
+      : dependency.slice(versionSeparator + 1);
+  return {
+    href: `https://www.npmjs.com/package/${encodeURIComponent(title)}`,
+    title,
+    detail: version ? `npm · ${version}` : "npm",
+    description: undefined,
+    icon: Package,
+  };
 }
 
-function getRegistryDependencyHref(dependency: string) {
+function describeRegistryDependency(dependency: string) {
   const registryPrefix = "@krak-stack/";
   if (dependency.startsWith(registryPrefix)) {
-    return `/docs/${encodeURIComponent(dependency.slice(registryPrefix.length))}`;
+    const name = dependency.slice(registryPrefix.length);
+    const item = getRegistryItem(name);
+    const platform = getRegistryRendererDirectory(item, "html")
+      ? "html"
+      : getRegistryRendererDirectory(item, "react")
+        ? "react"
+        : undefined;
+    return {
+      href: `/docs/${encodeURIComponent(name)}`,
+      title: platform
+        ? (item?.title ?? name).replace(
+            / \((?:Effect UI HTML|HTML|React)\)$/,
+            "",
+          )
+        : (item?.title ?? name),
+      detail: undefined,
+      description: item?.description,
+      icon: platform ? registryPlatformIcons[`platform-${platform}`] : Blocks,
+    };
   }
 
-  return `https://ui.shadcn.com/docs/components/${dependency}`;
+  return {
+    href: `https://ui.shadcn.com/docs/components/${dependency}`,
+    title: dependency,
+    detail: "shadcn/ui",
+    description: undefined,
+    icon: PanelsTopLeft,
+  };
 }

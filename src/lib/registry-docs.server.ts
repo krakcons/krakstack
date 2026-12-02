@@ -17,6 +17,7 @@ import {
 import {
   getRegistryGroup,
   getRegistryItemMeta,
+  getRegistryRendererDirectory,
   registryItems,
 } from "@/lib/registry";
 
@@ -107,6 +108,8 @@ const registryPages = (
         (page) => page.slug === item.name && page.locale === locale,
       );
       const htmlItem = getHtmlInstallItem(item.name);
+      const react = getRegistryRendererDirectory(item, "react");
+      const html = getRegistryRendererDirectory(htmlItem ?? item, "html");
       const source = withInstallSection(
         guide?.source ?? item.docs ?? `## Overview\n\n${item.description}`,
         item.name,
@@ -122,6 +125,14 @@ const registryPages = (
         legacySlugs: htmlItem ? [htmlItem.name] : undefined,
         title: guide?.title ?? title,
         description: guide?.description ?? item.description,
+        icon:
+          react && html
+            ? "platform-react-html"
+            : react
+              ? "platform-react"
+              : html
+                ? "platform-html"
+                : guide?.icon,
         order,
         locale,
         section:

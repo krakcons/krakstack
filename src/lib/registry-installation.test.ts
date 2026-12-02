@@ -20,17 +20,22 @@ it("derives both install paths when the registry item and npm component names di
   expect(hasInstallationTabs(item.name)).toBe(true);
 });
 
-it.each(["copy-button", "copy-value", "editable-text"])(
-  "keeps the source command and uses the React package path for %s",
-  (name) => {
+it.each([
+  { name: "copy-button", html: true },
+  { name: "copy-value", html: true },
+  { name: "editable-text", html: false },
+])(
+  "keeps the source command and resolves renderer package paths for $name",
+  ({ name, html }) => {
     const item = getRegistryItem(name);
     if (!item) throw new Error(`Missing ${name} registry item`);
 
     expect(hasInstallationTabs(name)).toBe(true);
     for (const preference of ["react", "html"] as const) {
+      const renderer = html ? preference : "react";
       expect(getRegistryInstallation(item, preference)).toMatchObject({
-        command: `bunx shadcn@latest add @krak-stack/${name}`,
-        packagePath: `@krak-stack/registry/${name}/react`,
+        command: `bunx shadcn@latest add @krak-stack/${name}${renderer === "html" ? "-html" : ""}`,
+        packagePath: `@krak-stack/registry/${name}/${renderer}`,
       });
     }
   },

@@ -11,14 +11,17 @@ export const hasInstallationTabs = (name: string) =>
   getHtmlInstallItem(name) !== undefined ||
   getRegistryRendererDirectory(getRegistryItem(name), "react") !== undefined;
 
+export const getRegistryInstallItem = (
+  item: RegistryItem,
+  platform: "react" | "html",
+) => (platform === "html" ? (getHtmlInstallItem(item.name) ?? item) : item);
+
 export const getRegistryInstallation = (
   item: RegistryItem,
   platform: "react" | "html",
 ) => {
-  const htmlItem =
-    platform === "html" ? getHtmlInstallItem(item.name) : undefined;
-  const installItem = htmlItem ?? item;
-  const renderer = htmlItem ? "html" : "react";
+  const installItem = getRegistryInstallItem(item, platform);
+  const renderer = installItem === item ? "react" : "html";
   const component = getRegistryRendererDirectory(installItem, renderer);
 
   return {

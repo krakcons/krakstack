@@ -92,46 +92,6 @@ export function getRegistryGroup(item: RegistryItem) {
   }
   if (
     [
-      "copy-button",
-      "date-picker",
-      "time-picker",
-      "select-with-custom-input",
-      "toast",
-      "cron-expression-editor",
-      "phone-number-input",
-      "image-crop-editor",
-      "timezone-select",
-      "async-action-button",
-      "unsaved-changes-guard",
-      "danger-confirmation",
-      "editable-text",
-      "rich-text-editor",
-      "email-editor",
-      "email-composer",
-      "presence-transition",
-      "auto-height",
-      "animated-list",
-      "animated-number",
-      "app-switcher",
-      "copy-value",
-      "bulk-list-input",
-      "choice-cards",
-      "upload-attachment",
-      "color-picker",
-      "error-component",
-      "file-picker",
-      "map-menu",
-      "icon-input",
-      "loading",
-      "pagination",
-      "stepper",
-      "virtualized-combobox",
-    ].includes(item.name)
-  ) {
-    return "Components";
-  }
-  if (
-    [
       "notification-menu",
       "service-notification",
       "notification-channel-email-ses",
@@ -141,7 +101,9 @@ export function getRegistryGroup(item: RegistryItem) {
     return "Notifications";
   }
   if (["agents", "lint-format"].includes(item.name)) return "Configuration";
-  if (item.type === "registry:block") return "Components";
+  if (item.type === "registry:block" || item.type === "registry:component") {
+    return "Components";
+  }
   if (item.type === "registry:lib") return "Services";
   return "Registry";
 }

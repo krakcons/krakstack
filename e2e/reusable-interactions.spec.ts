@@ -3,7 +3,12 @@ import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
-const visitReactExample = async (page: Page, locale: string, slug: string) => {
+const visitReactExample = async (
+  page: Page,
+  locale: string,
+  slug: string,
+  platformCount = 1,
+) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
   const preview = page.getByRole("region", {
     name: locale === "fr" ? "Aperçu" : "Preview",
@@ -13,7 +18,7 @@ const visitReactExample = async (page: Page, locale: string, slug: string) => {
     name: locale === "fr" ? "Plateforme" : "Platform",
     exact: true,
   });
-  await expect(platforms.getByRole("tab")).toHaveCount(1);
+  await expect(platforms.getByRole("tab")).toHaveCount(platformCount);
   await expect(platforms.getByRole("tab", { name: "React" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -24,7 +29,7 @@ const visitReactExample = async (page: Page, locale: string, slug: string) => {
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
   test(`async actions and editable drafts in ${locale}`, async ({ page }) => {
-    let demo = await visitReactExample(page, locale, "async-action-button");
+    let demo = await visitReactExample(page, locale, "async-action-button", 2);
     await demo.getByRole("checkbox").check();
     await demo
       .getByRole("button", {
@@ -69,6 +74,31 @@ for (const locale of ["en", "fr"]) {
     await expect(demo.getByRole("button")).toBeFocused();
   });
 
+  test(`server renders both preview platforms in ${locale}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      for (const [value, name] of [
+        ["react", "React"],
+        ["html", "Effect UI · HTML"],
+      ]) {
+        await context.addCookies([
+          { name: "krakstack_docs_platform", value, url: origin },
+        ]);
+        await page.goto(`${origin}/${locale}/docs/async-action-button`);
+        await expect(
+          page.getByRole("tabpanel", { name }).getByRole("button", {
+            name: french ? "Lancer l’action d’exemple" : "Run example action",
+          }),
+        ).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
   test(`typed confirmation on both platforms in ${locale}`, async ({
     page,
   }) => {
@@ -104,6 +134,7 @@ for (const locale of ["en", "fr"]) {
     await expect(command).toContainText(
       "add @krak-stack/danger-confirmation-html",
     );
+    await page.reload();
     const htmlTrigger = page
       .getByRole("tabpanel", { name: "Effect UI · HTML" })
       .getByRole("button", {

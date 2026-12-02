@@ -1,5 +1,40 @@
 /* Site presentation only: do not change distributed docs or preview components. */
 .registry-docs {
+  & [data-sidebar="menu-button"] > svg[data-platform-icon] {
+    order: 1;
+    margin-inline-start: auto;
+    box-sizing: content-box;
+    width: 0.75rem;
+    height: 0.75rem;
+    padding: 0.1875rem 0.3125rem;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 9999px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  & [data-sidebar="menu-button"] > svg[data-platform-icon="dual"] {
+    width: 1.625rem;
+
+    & > svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  &
+    [data-sidebar="menu-button"]
+    > svg[data-platform-icon]:has(~ [data-slot="badge"]) {
+    margin-inline-start: 0;
+  }
+
+  & [data-sidebar="menu-button"] > svg[data-platform-icon] + span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   & #docs-content > header {
     border-bottom: 0;
     padding-bottom: 0;

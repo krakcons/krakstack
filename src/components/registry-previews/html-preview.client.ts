@@ -1,19 +1,8 @@
-import { Effect, Fiber, type Scope } from "effect";
-import type { Component } from "effect/ui";
-import { BrowserHost, type Html } from "effect/ui/html";
+import { Effect, Exit, Scope } from "effect";
+import type { Component, Renderer } from "effect/ui";
+import { BrowserHost, HtmlHydrate, type Html } from "effect/ui/html";
 
-export const runHtmlPreview = <A>(
-  mount: Effect.Effect<A, never, Scope.Scope>,
-) => {
-  const fiber = Effect.runFork(
-    mount.pipe(Effect.andThen(Effect.never), Effect.scoped),
-  );
-  return () => {
-    Effect.runFork(Fiber.interrupt(fiber));
-  };
-};
-
-export const mountHtmlPreview = <Model, Msg>(
+export const mountHtmlPreview = async <Model, Msg>(
   preview: Component.Members<
     string,
     {},
@@ -24,5 +13,31 @@ export const mountHtmlPreview = <Model, Msg>(
     Html.Elements
   >,
   target: HTMLElement,
-) =>
-  runHtmlPreview(BrowserHost.mountEffect(preview, {}, target, { head: false }));
+  signal: AbortSignal,
+  state?: Renderer.State,
+) => {
+  const scope = Scope.makeUnsafe();
+  const mount = state
+    ? HtmlHydrate.hydrateEffect(preview, {}, target, state, { head: false })
+    : Effect.sync(() => target.replaceChildren()).pipe(
+        Effect.andThen(
+          BrowserHost.mountEffect(preview, {}, target, { head: false }),
+        ),
+      );
+  const close = () => Effect.runPromise(Scope.close(scope, Exit.void));
+  try {
+    await Effect.runPromise(
+      mount.pipe(
+        Effect.flatMap((root) => root.adopted),
+        Scope.provide(scope),
+      ),
+      { signal },
+    );
+    return () => {
+      void close();
+    };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+};

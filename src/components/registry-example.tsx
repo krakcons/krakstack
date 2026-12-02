@@ -5,6 +5,7 @@ import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
 import { registryDocsSections } from "@/lib/registry-docs-sections";
 import type { RegistryTabPreferences } from "@/lib/registry-tab-preferences";
 import { m } from "@/paraglide/messages";
+import { RegistryPlatformTabIcon } from "./registry-platform-icons";
 
 export const PlatformExample = ({
   platforms,
@@ -44,6 +45,7 @@ export const PlatformExample = ({
           >
             {platforms.map(({ id, label }) => (
               <TabsTrigger key={id} value={id} className="flex-none">
+                <RegistryPlatformTabIcon platform={id} />
                 {label}
               </TabsTrigger>
             ))}
@@ -54,10 +56,11 @@ export const PlatformExample = ({
           >
             {preview.title()}
           </h2>
-          {platforms.map(({ id, preview }) => (
+          {platforms.map(({ id, label, preview }) => (
             <TabsContent
               key={id}
               value={id}
+              aria-label={label}
               className="registry-example-preview bg-background rounded-lg border p-5 sm:p-8"
             >
               {preview}

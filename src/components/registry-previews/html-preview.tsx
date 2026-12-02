@@ -1,13 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Renderer } from "effect/ui";
 import { m } from "@/paraglide/messages";
+
+export type RenderedHtmlPreview = {
+  html: string;
+  state: Renderer.State;
+};
 
 type MountPreview = (
   container: HTMLElement,
   signal: AbortSignal,
+  state?: Renderer.State,
 ) => Promise<() => void>;
 
-export const HtmlPreview = ({ mount }: { mount: MountPreview }) => {
+export const HtmlPreview = ({
+  mount,
+  rendered,
+}: {
+  mount: MountPreview;
+  rendered?: RenderedHtmlPreview | undefined;
+}) => {
   const container = useRef<HTMLDivElement>(null);
+  const adopted = useRef(false);
+  // React owns the container; Effect UI owns its contents after hydration.
+  const markup = useMemo(
+    () => (rendered ? { __html: rendered.html } : undefined),
+    [rendered?.html],
+  );
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
@@ -18,7 +37,9 @@ export const HtmlPreview = ({ mount }: { mount: MountPreview }) => {
     const controller = new AbortController();
     let dispose: (() => void) | undefined;
     setStatus("loading");
-    void mount(target, controller.signal)
+    const state = adopted.current ? undefined : rendered?.state;
+    adopted.current = true;
+    void mount(target, controller.signal, state)
       .then((cleanup) => {
         if (controller.signal.aborted) {
           cleanup();
@@ -34,12 +55,16 @@ export const HtmlPreview = ({ mount }: { mount: MountPreview }) => {
       controller.abort();
       dispose?.();
     };
-  }, [mount]);
+  }, [mount, rendered]);
 
   return (
     <>
-      <div ref={container} aria-busy={status === "loading"} />
-      {status === "loading" && (
+      <div
+        ref={container}
+        aria-busy={status === "loading"}
+        dangerouslySetInnerHTML={markup}
+      />
+      {!rendered && status === "loading" && (
         <p role="status" className="text-muted-foreground text-sm">
           {m.page_loading()}
         </p>

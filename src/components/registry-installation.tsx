@@ -5,6 +5,7 @@ import type { RegistryItem } from "@/lib/registry";
 import { getRegistryInstallation } from "@/lib/registry-installation";
 import { registryDocsSections } from "@/lib/registry-docs-sections";
 import { m } from "@/paraglide/messages";
+import { RegistryPlatformTabIcon } from "./registry-platform-icons";
 
 export const RegistryInstallation = ({
   item,
@@ -35,9 +36,11 @@ export const RegistryInstallation = ({
         >
           <TabsList variant="line" aria-label={m.registry_docs_platform()}>
             <TabsTrigger value="react">
+              <RegistryPlatformTabIcon platform="react" />
               {m.registry_docs_platform_react()}
             </TabsTrigger>
             <TabsTrigger value="html">
+              <RegistryPlatformTabIcon platform="html" />
               {m.registry_docs_platform_html()}
             </TabsTrigger>
           </TabsList>

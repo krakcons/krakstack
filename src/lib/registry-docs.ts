@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { Schema } from "effect";
 
 import { createDocsSource, makeDocs } from "@krak-stack/registry/docs";
+import { registryPlatformIcons } from "@/components/registry-platform-icons";
 import { krakstackRepositories } from "@/lib/krakstack-repositories";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -45,6 +46,7 @@ export const makeRegistryDocs = (pages: ReadonlyArray<unknown>) =>
     defaultLocale: "en",
     origin: "https://krakstack.net",
     siteName: "KrakStack Registry",
+    icons: registryPlatformIcons,
     github: {
       url: "https://github.com/krakcons/krakstack-site",
     },

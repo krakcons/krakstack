@@ -79,11 +79,18 @@ Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidd
 
 Keep each feature's registry entries in its `registry.json`, including the `-html` item when present. Each entry has a unique numeric `order` (preserving catalog order) and an `item` with explicit install files, targets, and dependencies. Do not edit the generated root manifest or infer install files from the directory. Run `bun run registry:build` after changes, or `bun run registry:generate --check` to verify the root manifest is current.
 
-- The docs discover `react.preview.tsx` and `html.preview.ts` beside the registry item's component files. Each exports a runnable `Preview`. The shared docs host mounts the HTML preview, which must be self-contained. Use `index.preview.ts` only for shared demo props or helpers.
+- The docs discover `react.preview.tsx` and `html.preview.ts` beside the registry item's component files. Each exports a runnable `Preview`. The shared docs host mounts the HTML preview, which must be self-contained.
 - Write the snippets in `react.usage.tsx` and `html.usage.ts`. The docs display these files as raw source in Usage, separately from the live demos.
 - Keep component prose beside the renderers in `description.en.md` and `description.fr.md`. Use the standard docs frontmatter with the canonical registry item name as `slug`. Older guides can stay in `src/content/docs/{en,fr}/registry/` until migrated. Leave descriptions, previews, and usage files out of npm exports and source installs.
 - Use one platform selector to switch both the live **Preview** and the matching **Usage** example.
 - Show how to compose the component in the selected platform: JSX in React and `ComponentName(h, { props })` inside an Effect UI HTML view. Include any required command layer, but leave `BrowserHost` setup to app-level guides.
-- Preview the real component in each renderer with its own styles. Support's React preview uses the public dialog with a demo submit callback. Verify equivalent keyboard behavior and inline errors, not pixel parity.
 - Keep **Installation** separate, with **Package** and **Command** tabs. The selected platform determines the install target: the base registry item for React and its `-html` companion for Effect UI HTML. The docs derive the npm subpath from the renderer file’s directory and the shadcn command from the registry item name.
 - Include **Preview**, **Usage**, and **Installation** in the table of contents wherever they appear. Put **Dependencies** at the bottom, before the footer, and list it last in the table of contents.
+
+### Preview parity
+
+React and Effect UI HTML previews must match one-to-one: show the same examples in the same order, with equivalent localized labels, values, icons and their placement, semantic variants, and states. Compare interactions and feedback too, including keyboard behavior and inline errors where relevant. Render the real component in both previews. Native primitive styling can differ; don't override it just to match pixels.
+
+Default to a shared, ordered array of examples in `index.preview.ts`. Give each example a stable `key` and a `props` object. Describe icons or other renderer-specific content with a neutral identifier, such as `icon: "mail"`. Have both preview files map the same array and adapt only what their renderer needs, such as resolving the icon, redacting a value, or using the correct install command. Build the array in a function if labels depend on the active locale. [CopyValue's preview fixture](../src/components/copy-value/index.preview.ts) shows this pattern.
+
+For demos that need custom composition or behavior, share the inputs and scenarios rather than forcing everything into a props array. Keep the separate `Preview` exports; the docs host does not need a new API.
