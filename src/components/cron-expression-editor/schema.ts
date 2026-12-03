@@ -1,6 +1,21 @@
 import { Effect, Option, Schema } from "effect";
 import { CronExpressionParser } from "cron-parser";
 
+export const CronExpressionEditorPropsSchema = Schema.Struct({
+  value: Schema.String,
+  timeZone: Schema.String,
+  referenceTime: Schema.Date,
+  locale: Schema.optional(Schema.String),
+  label: Schema.optional(Schema.String),
+  name: Schema.optional(Schema.String),
+  disabled: Schema.optional(Schema.Boolean),
+  className: Schema.optional(Schema.String),
+  inputClassName: Schema.optional(Schema.String),
+}).annotate({ identifier: "CronExpressionEditorProps" });
+
+export type CronExpressionEditorSharedProps =
+  typeof CronExpressionEditorPropsSchema.Type;
+
 const acceptsField = (token: string, index: number) => {
   const fields = ["*", "*", "*", "*", "*"];
   fields[index] = token;
@@ -41,15 +56,15 @@ export const CronDraftSchema = Schema.Struct({
   )
   .annotate({ identifier: "CronDraft" });
 
+export const normalizeCronSpacing = (text: string) =>
+  text.replace(/\s+/g, " ").trimStart();
+
 export const formatCronDraft = (
   text: string,
   cursor = text.length,
 ): string | null => {
-  const normalized = text.replace(/\s+/g, " ").trimStart();
-  const normalizedCursor = text
-    .slice(0, cursor)
-    .replace(/\s+/g, " ")
-    .trimStart().length;
+  const normalized = normalizeCronSpacing(text);
+  const normalizedCursor = normalizeCronSpacing(text.slice(0, cursor)).length;
   return Schema.is(CronDraftSchema)({
     text: normalized,
     cursor: normalizedCursor,

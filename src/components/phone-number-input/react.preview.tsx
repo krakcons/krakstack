@@ -3,9 +3,11 @@ import type { CountryCode } from "libphonenumber-js";
 import { PhoneNumberInput } from "./react";
 import { getLocale } from "@/paraglide/runtime";
 
+import { initialPhone } from "./index.preview";
+
 export const Preview = () => {
-  const [value, setValue] = useState("4165550123");
-  const [country, setCountry] = useState<CountryCode>("CA");
+  const [value, setValue] = useState<string>(initialPhone.value);
+  const [country, setCountry] = useState<CountryCode>(initialPhone.country);
   return (
     <PhoneNumberInput
       value={value}

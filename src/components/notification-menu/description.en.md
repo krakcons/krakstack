@@ -18,3 +18,5 @@ updatedAt: "2026-12-02"
 Opening the menu marks unread inbox items as read by default; use `markReadOnOpen={false}` to opt out. Set `renderItem` or `renderTrigger` to customize how items or the trigger appear. The menu follows `KrakstackProvider` unless you pass `locale`. English and French are built in, and `messages` accepts overrides keyed by locale.
 
 For a source install, import from `@/components/notification-menu/react`. The older `@/services/notification/client` source import and `@krak-stack/registry/service-notification/client` package import still work.
+
+In Effect UI HTML, pass plain-text items and host-owned navigation URLs. Handle `MarkRead` and `Archive` events in the host, then refresh the records. Set `canArchive` to expose archive buttons and pass `archivingIds` while a mutation is pending.

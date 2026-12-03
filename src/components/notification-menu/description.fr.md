@@ -18,3 +18,5 @@ updatedAt: "2026-12-02"
 À l’ouverture, le menu marque par défaut les notifications non lues de la boîte de réception comme lues. Pour désactiver ce comportement, utilisez `markReadOnOpen={false}`. Personnalisez les éléments ou le bouton d’ouverture avec `renderItem` ou `renderTrigger`. Le menu suit la langue de `KrakstackProvider`, sauf si vous précisez `locale`. Les libellés français et anglais sont intégrés ; `messages` accepte des remplacements par langue.
 
 Après une installation du code source, importez le composant depuis `@/components/notification-menu/react`. Les anciens imports `@/services/notification/client` (source) et `@krak-stack/registry/service-notification/client` (paquet) restent disponibles.
+
+Avec Effect UI HTML, fournissez des éléments en texte brut et les liens de l’application. Traitez les événements `MarkRead` et `Archive`, puis actualisez les notifications. Activez `canArchive` pour afficher les boutons d’archivage et renseignez `archivingIds` pendant une opération.

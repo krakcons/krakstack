@@ -21,6 +21,8 @@ For source installs, import from `@/components/unsaved-changes-guard/react`. The
 
 ## API reference
 
+With Effect UI HTML, the router adapter calls `shouldBlockNavigation` before leaving. If it suspends a transition, pass a unique `transitionId` to the guard. Handle `Stay` or `Proceed` once for that ID, clear the pending ID, and cancel or resume without running the same blocker again. The guard installs its own native unload listener only while protection is active.
+
 | Prop                  | Type                                   | Default                  |
 | --------------------- | -------------------------------------- | ------------------------ |
 | `dirty`               | `boolean`                              | Required                 |

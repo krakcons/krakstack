@@ -15,9 +15,9 @@ updatedAt: "2026-12-02"
 
 Animate a container when its content grows or shrinks. ResizeObserver measures an inner flow-root, avoiding an observation loop on the animated outer container.
 
-Shared KrakMotion internals use the browser’s Web Animations API. No external animation library, stylesheet or provider is needed.
+Both renderers use the browser’s Web Animations API. No external animation library, stylesheet or provider is needed.
 
-For source installs, import from `@/components/auto-height/react`. The legacy `@/components/ui/auto-height` path remains available.
+For source installs, import from `@/components/auto-height/react` or `@/components/auto-height/html`. The legacy `@/components/ui/auto-height` path remains available for React. In Effect UI HTML, pass the contents through `slots.content` instead of React `children`.
 
 ## API reference
 

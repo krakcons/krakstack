@@ -119,6 +119,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { compareTableText, defaultMessages } from "./index";
+import type { DataTableCommonProps } from "./schema";
 
 /** Presentation only. Popup classes are applied inside portals, not to their triggers. */
 export type DataTableClassNames = {
@@ -808,10 +810,7 @@ export type DataTableMessageTranslations = Partial<
 const messages = {
   en: {
     ...paginationMessages("en"),
-    actions: "Actions",
-    addItem: "Add item...",
-    empty: "No results.",
-    loading: "Loading...",
+    ...defaultMessages.en,
     filter: "Filter results...",
     filters: "Filters",
     filtersClear: "Clear all filters",
@@ -840,27 +839,17 @@ const messages = {
     galleryView: "Gallery",
     columns: "Columns",
     groupBy: "Group by",
-    sortAsc: "Ascending",
-    sortDesc: "Descending",
-    sortClear: "Clear sorting",
     sortBy: "Sort by",
     hideColumn: "Hide column",
     reorder: "Drag to reorder",
-    removeItem: "Remove",
     moveUp: "Move up",
     moveDown: "Move down",
     resizeColumn: (column: string) => `Resize ${column} column`,
     listDetails: "View all items",
-    selectAllRows: "Select all rows on this page",
-    selectRow: "Select row",
-    selected: "Selected",
   },
   fr: {
     ...paginationMessages("fr"),
-    actions: "Actions",
-    addItem: "Ajouter un élément...",
-    empty: "Aucun résultat.",
-    loading: "Chargement...",
+    ...defaultMessages.fr,
     filter: "Filtrer les résultats...",
     filters: "Filtres",
     filtersClear: "Effacer tous les filtres",
@@ -890,20 +879,13 @@ const messages = {
     galleryView: "Galerie",
     columns: "Colonnes",
     groupBy: "Grouper par",
-    sortAsc: "Croissant",
-    sortDesc: "Décroissant",
-    sortClear: "Effacer le tri",
     sortBy: "Trier par",
     hideColumn: "Masquer la colonne",
     reorder: "Glisser pour réordonner",
-    removeItem: "Retirer",
     moveUp: "Déplacer vers le haut",
     moveDown: "Déplacer vers le bas",
     resizeColumn: (column: string) => `Redimensionner la colonne ${column}`,
     listDetails: "Afficher tous les éléments",
-    selectAllRows: "Sélectionner toutes les lignes de cette page",
-    selectRow: "Sélectionner la ligne",
-    selected: "Sélectionnés",
   },
 } as const satisfies Record<"en" | "fr", DataTableMessages>;
 
@@ -916,8 +898,13 @@ export const dataTableMessages = (
   ...translations?.[locale],
 });
 
-export interface DataTableProps<TData extends RowData> {
-  className?: string;
+type ReactCommonProps = {
+  -readonly [Key in keyof DataTableCommonProps]: DataTableCommonProps[Key];
+};
+
+export interface DataTableProps<
+  TData extends RowData,
+> extends ReactCommonProps {
   classNames?: DataTableClassNames;
   rowData: readonly TData[];
   columnDefs: readonly DataTableColDef<TData>[];
@@ -929,7 +916,6 @@ export interface DataTableProps<TData extends RowData> {
     /** Initial view only; a saved user preference takes precedence. */
     view?: DataTableView;
   };
-  locale?: string;
   onStateChange?: (state: DataTablePublicState) => void;
   status?: DataTableStatus;
   features?: DataTableFeatures<TData>;
@@ -1506,10 +1492,9 @@ export const sortDataTableRows = <TData extends RowData>(
                 : Schema.is(Schema.Finite)(leftValue) &&
                     Schema.is(Schema.Finite)(rightValue)
                   ? leftValue - rightValue
-                  : dataTableValueText(leftValue).localeCompare(
+                  : compareTableText(
+                      dataTableValueText(leftValue),
                       dataTableValueText(rightValue),
-                      undefined,
-                      { numeric: true, sensitivity: "base" },
                     );
         if (comparison !== 0)
           return sort.direction === "desc" ? -comparison : comparison;

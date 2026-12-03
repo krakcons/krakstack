@@ -23,41 +23,22 @@ import {
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
-const messages = {
-  en: {
-    title: "Switch theme",
-    light: "Light",
-    dark: "Dark",
-    system: "System",
-  },
-  fr: {
-    title: "Changer de thème",
-    light: "Clair",
-    dark: "Sombre",
-    system: "Système",
-  },
-} as const satisfies Record<"en" | "fr", Record<Theme | "title", string>>;
-
-export type ThemeSwitcherMessages = Partial<Record<Theme | "title", string>>;
-export type ThemeSwitcherMessageTranslations = Partial<
-  Record<string, ThemeSwitcherMessages>
->;
-
-const themeMessages = (
-  locale: string,
-  translations?: ThemeSwitcherMessageTranslations,
-) => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
+import { themeMessages } from "./index";
+import {
+  themes,
+  type Theme,
+  type ThemeSwitcherProps as SharedProps,
+} from "./schema";
+export { themes } from "./schema";
+export type {
+  Theme,
+  ThemeSwitcherMessages,
+  ThemeSwitcherMessageTranslations,
+} from "./schema";
 
 const DEFAULT_THEME: Theme = "system";
 const DEFAULT_SYSTEM_THEME: SystemTheme = "light";
 
-export const themes = ["light", "dark", "system"] as const;
-
-export type Theme = "light" | "dark" | "system";
 export type SystemTheme = "dark" | "light";
 
 type ThemeProviderState = {
@@ -77,13 +58,7 @@ type ThemeProviderProps = {
   scriptDisabled?: boolean;
 };
 
-export type ThemeSwitcherProps = {
-  className?: string;
-  contentClassName?: string;
-  locale?: string;
-  messages?: ThemeSwitcherMessageTranslations;
-  options?: ReadonlyArray<Theme>;
-  value: Theme;
+export type ThemeSwitcherProps = SharedProps & {
   onChange: (value: Theme) => void;
 };
 

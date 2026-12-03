@@ -12,6 +12,11 @@
       },
       "files": [
         {
+          "path": "src/components/cron-expression-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-expression-editor/index.ts"
+        },
+        {
           "path": "src/components/cron-expression-editor/react.tsx",
           "type": "registry:component",
           "target": "components/cron-expression-editor/react.tsx"
@@ -33,7 +38,41 @@
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
-      "dependencies": ["react", "effect", "cron-parser@^5.10.4"]
+      "dependencies": ["react", "effect@^4.2.0", "cron-parser@^5.10.4"]
+    }
+  },
+  {
+    "order": 101,
+    "item": {
+      "name": "cron-expression-editor-html",
+      "type": "registry:component",
+      "title": "Cron Expression Editor (Effect UI HTML)",
+      "description": "Controlled five-field cron editing with timezone-aware previews.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "files": [
+        {
+          "path": "src/components/cron-expression-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/cron-expression-editor/html.ts"
+        },
+        {
+          "path": "src/components/cron-expression-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-expression-editor/index.ts"
+        },
+        {
+          "path": "src/components/cron-expression-editor/schema.ts",
+          "type": "registry:file",
+          "target": "components/cron-expression-editor/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "cron-parser@^5.10.4"]
     }
   }
 ]

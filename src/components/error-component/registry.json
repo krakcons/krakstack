@@ -21,6 +21,16 @@
           "path": "src/components/error-component/react.tsx",
           "type": "registry:component",
           "target": "components/error-component/react.tsx"
+        },
+        {
+          "path": "src/components/error-component/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/schema.ts"
+        },
+        {
+          "path": "src/components/error-component/index.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/index.ts"
         }
       ],
       "registryDependencies": [
@@ -32,8 +42,52 @@
       ],
       "dependencies": [
         "@tanstack/react-router",
-        "effect@^4.0.0",
+        "effect@^4.2.0",
         "lucide-react"
+      ]
+    }
+  },
+  {
+    "order": 341,
+    "item": {
+      "name": "error-component-html",
+      "type": "registry:component",
+      "title": "Error Component (Effect UI HTML)",
+      "description": "Localized error view with router-owned retry and copyable diagnostics.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/error-component/html.ts",
+          "type": "registry:component",
+          "target": "@components/error-component/html.ts"
+        },
+        {
+          "path": "src/components/error-component/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/schema.ts"
+        },
+        {
+          "path": "src/components/error-component/index.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
       ]
     }
   }

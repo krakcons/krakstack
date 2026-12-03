@@ -82,6 +82,7 @@
     "libphonenumber-js": "^1.13.16",
     "lucide": "^1.83.0",
     "lucide-react": "^1.18.0",
+    "parse5": "^8.0.1",
     "react": "^19.2.7",
     "react-colorful": "^5.8.1",
     "react-day-picker": "^10.0.2",

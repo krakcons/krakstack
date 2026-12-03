@@ -15,6 +15,16 @@ type: reference
 
 `DataTable` is a typed React table with search, sorting, pagination, selection, actions, grouping, gallery view, export, column sizing, and row reordering.
 
+### Effect UI HTML
+
+HTML takes schema-backed columns and rows: use stable column and row IDs, a readable row `label`, and a `cells` record keyed by column ID. It renders text, numbers, references with optional secondary text, booleans, and lists. Mark a boolean column `editable` to toggle it. Supply list `options` to add items and `allowRemove` to remove them; use `disabledColumnIds` on individual rows to disable edits.
+
+The host owns rows and selection. Apply `SelectionChanged` to `selection.selectedRowIds`; the header checkbox affects only selectable rows supplied to this render and preserves IDs from other pages. `CellEditRequested` includes the row ID, column ID, and `SetBoolean`, `AddItem`, or `RemoveItem` payload. `RowActionRequested` and `BulkActionRequested` carry action IDs and the targeted row IDs. Handle persistence, confirmation, authorization, and failures in your app, then pass updated rows. Omit a row action to hide it or set `disabled` to prevent it from being picked.
+
+Omit `sort` for local sorting. Pass `sort` and handle `SortChanged` when the host owns the order; set `sortMode: "server"` to render rows in the order supplied by the host. A controlled sort can have multiple keys; the header menu replaces it with one key or clears it.
+
+The **Manage projects** demo is shared by both platforms. The advanced demo is React-only. HTML does not provide built-in search, column filters, a paginator, virtualization, grouping, gallery, export, persisted column preferences, sizing, or reordering. It also does not expose React render callbacks, date/date-time formatting presets, row click callbacks, or nested list item actions.
+
 Set the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.
 
 Its public state is `QueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. Column visibility, sizing, and view preferences remain internal and persist with `Atom.kvs`.
@@ -149,7 +159,7 @@ const rowActions = [
   features={{ rowActions: { items: rowActions } }}
   getRowId={(row) => row.id}
   rowData={assets}
-/>
+/>;
 ```
 
 List `itemActions` use the same action shape and receive `{ item, row }`. Table-level row actions remain in the sticky actions column. Confirm destructive or sensitive operations in the action handler.
@@ -163,9 +173,7 @@ Pass decoded `QueryStandard` route search to `state`, then navigate with `onStat
   columnDefs={columns}
   rowData={rows}
   state={Route.useSearch()}
-  onStateChange={(next) =>
-    void navigate({ replace: true, search: next })
-  }
+  onStateChange={(next) => void navigate({ replace: true, search: next })}
 />
 ```
 
@@ -188,11 +196,13 @@ Use optional `actions` for full-result server exports or other application-owned
     export: {
       baseName: "assets",
       builtIn: false,
-      actions: [{
-        id: "all-filtered-csv",
-        label: labels.exportAllFiltered,
-        onExport: () => exportAllMatching(search),
-      }],
+      actions: [
+        {
+          id: "all-filtered-csv",
+          label: labels.exportAllFiltered,
+          onExport: () => exportAllMatching(search),
+        },
+      ],
       onError: (error, action) => reportExportError(error, action.id),
     },
   }}

@@ -20,10 +20,63 @@
           "path": "src/components/toast/react.tsx",
           "type": "registry:component",
           "target": "components/toast/react.tsx"
+        },
+        {
+          "path": "src/components/toast/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/schema.ts"
+        },
+        {
+          "path": "src/components/toast/index.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/index.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider"],
-      "dependencies": ["@base-ui/react@^1.5.0", "react", "lucide-react"]
+      "dependencies": [
+        "@base-ui/react@^1.5.0",
+        "react",
+        "lucide-react",
+        "effect@^4.2.0"
+      ]
+    }
+  },
+  {
+    "order": 91,
+    "item": {
+      "name": "toast-html",
+      "type": "registry:component",
+      "title": "Toast (Effect UI HTML)",
+      "description": "Accessible timeout, dismiss, placement, and actions on Effect Kit Toast.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/toast/html.ts",
+          "type": "registry:component",
+          "target": "@components/toast/html.ts"
+        },
+        {
+          "path": "src/components/toast/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/schema.ts"
+        },
+        {
+          "path": "src/components/toast/index.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/toast.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/toast.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     }
   }
 ]

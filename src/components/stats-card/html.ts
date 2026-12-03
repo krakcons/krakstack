@@ -1,0 +1,59 @@
+import { Schema } from "effect";
+import { Html } from "effect/ui/html";
+import { statsCardClass, statsCardValueClass } from "./classes";
+import { StatsCardPropsSchema } from "./schema";
+
+export type { StatsCardProps } from "./schema";
+
+export const StatsCard = Html.component({
+  name: "StatsCard",
+  props: StatsCardPropsSchema,
+  model: Schema.Null,
+  message: Schema.Never,
+  slots: ["icon", "content"],
+  restore: false,
+}).make({
+  init: () => null,
+  update: () => null,
+  view: (h) => {
+    const {
+      title,
+      value,
+      description,
+      className,
+      size = "default",
+      valueClassName,
+    } = h.props;
+    return h.div
+      .attrs({ "data-slot": "card", "data-size": size })
+      .class(
+        "bg-card text-card-foreground ring-foreground/10 flex flex-col rounded-xl py-4 ring-1",
+        size === "sm" && "py-3",
+        statsCardClass,
+        className,
+      )
+      .children(
+        h.div
+          .class(size === "sm" ? "px-3" : "px-4")
+          .children(
+            h.div
+              .class(
+                "text-muted-foreground flex items-center justify-between gap-2 text-sm [&_svg]:size-4",
+              )
+              .children(title, h.slots.icon),
+            h.div
+              .class(statsCardValueClass, valueClassName)
+              .children(String(value)),
+          ),
+        h.div
+          .class("empty:hidden", size === "sm" ? "px-3" : "px-4")
+          .children(h.slots.content),
+        h.div
+          .class(
+            "text-muted-foreground text-xs",
+            size === "sm" ? "px-3" : "px-4",
+          )
+          .children(description),
+      );
+  },
+});

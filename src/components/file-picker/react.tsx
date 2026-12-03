@@ -25,104 +25,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-export type FilePickerMessages = {
-  accepts: (accepts: string) => string;
-  chooseFile: string;
-  chooseFiles: string;
-  deleteFile: string;
-  dropFile: string;
-  dropFiles: string;
-  replaceFile: string;
-};
+import {
+  fileDescription,
+  filePickerKey,
+  filePickerMessages,
+  mergePickedFiles,
+} from "./index";
+import type { FilePickerSharedProps } from "./schema";
+export type {
+  FilePickerMessages,
+  FilePickerMessageOverrides,
+  FilePickerMessageTranslations,
+} from "./schema";
 
-export type FilePickerMessageOverrides = Partial<FilePickerMessages>;
-export type FilePickerMessageTranslations = Partial<
-  Record<string, FilePickerMessageOverrides>
->;
-
-const messages = {
-  en: {
-    accepts: (accepts: string) => `Accepts: ${accepts}`,
-    chooseFile: "Choose file",
-    chooseFiles: "Choose files",
-    deleteFile: "Delete",
-    dropFile: "Drag and drop a file here",
-    dropFiles: "Drag and drop files here",
-    replaceFile: "Replace file",
-  },
-  fr: {
-    accepts: (accepts: string) => `Accepte : ${accepts}`,
-    chooseFile: "Choisir un fichier",
-    chooseFiles: "Choisir des fichiers",
-    deleteFile: "Supprimer",
-    dropFile: "Glissez-déposez un fichier ici",
-    dropFiles: "Glissez-déposez des fichiers ici",
-    replaceFile: "Remplacer le fichier",
-  },
-} as const satisfies Record<"en" | "fr", FilePickerMessages>;
-
-const filePickerMessages = (
-  locale: string,
-  translations?: FilePickerMessageTranslations,
-): FilePickerMessages => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
-
-const formatBytes = (bytes: number, locale: string) => {
-  const units = [
-    "byte",
-    "kilobyte",
-    "megabyte",
-    "gigabyte",
-    "terabyte",
-  ] as const;
-  const index = Math.min(
-    bytes === 0 ? 0 : Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1,
-  );
-  const value =
-    index === 0 ? bytes : Number((bytes / 1024 ** index).toFixed(1));
-  return new Intl.NumberFormat(locale, {
-    style: "unit",
-    unit: units[index],
-    unitDisplay: "short",
-  }).format(value);
-};
-
-const fileDescription = (file: File, locale: string) =>
-  [
-    (file.name.includes(".")
-      ? file.name.split(".").pop()?.toUpperCase()
-      : "") || file.type.split("/").pop()?.toUpperCase(),
-    formatBytes(file.size, locale),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-export type FilePickerProps = {
-  accept?: string;
-  canClear?: boolean;
-  file?: File;
-  files?: readonly File[];
-  id: string;
-  image?: {
-    alt: string;
-    height: number;
-    src?: string;
-    width: number;
-  };
-  invalid?: boolean;
-  locale?: string;
-  messages?: FilePickerMessageTranslations;
-  multiple?: boolean;
-  name: string;
+export type FilePickerProps = FilePickerSharedProps & {
   onBlur?: () => void;
   onChange?: (file: File) => void;
   onClear: () => void;
   onFilesChange?: (files: File[]) => void;
-  required?: boolean;
   title: ReactNode;
 };
 
@@ -169,13 +89,7 @@ export const FilePicker = ({
   const selectFiles = (nextFiles: FileList | readonly File[]) => {
     const selectedFiles = Array.from(nextFiles);
     if (multiple) {
-      const uniqueFiles = new Map(
-        [...files, ...selectedFiles].map((selectedFile) => [
-          `${selectedFile.name}:${selectedFile.size}:${selectedFile.lastModified}`,
-          selectedFile,
-        ]),
-      );
-      onFilesChange?.(Array.from(uniqueFiles.values()));
+      onFilesChange?.(mergePickedFiles(files, selectedFiles));
     } else if (selectedFiles[0]) {
       onChange?.(selectedFiles[0]);
     }
@@ -256,7 +170,7 @@ export const FilePicker = ({
           <AttachmentGroup>
             {files.map((selectedFile) => (
               <Attachment
-                key={`${selectedFile.name}:${selectedFile.size}:${selectedFile.lastModified}`}
+                key={filePickerKey(selectedFile)}
                 state={invalid ? "error" : "idle"}
               >
                 <AttachmentMedia>

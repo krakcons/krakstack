@@ -23,6 +23,8 @@ KrakStack uses the open-source Tiptap engine for rich-text editing and shared Kr
 
 The host supplies an initial `EmailDocument`, owns all changes and provides the preview. Document helpers are available from `@krak-stack/registry/email-document/{schema,model,render}`.
 
+In Effect UI HTML, handle `onEmit.Changed` and supply the delivery preview through `slots.preview`. The HTML settings panel is inline and reordering uses native browser drag-and-drop or the keyboard.
+
 ## What you can edit
 
 - Add, duplicate, remove and reorder text, logo, image, button, code, divider and spacer elements.
@@ -32,7 +34,7 @@ The host supplies an initial `EmailDocument`, owns all changes and provides the 
 - Edit subject and preview text; `{{appName}}`-style variables are supported there.
 - Switch to the host-provided delivery preview and inspect plain text.
 
-Drag handles support mouse, touch and pen. Arrow Up/Down and Home/End reorder with the keyboard. There are no mandatory regions or fixed authentication-element positions. This is a responsive vertical email layout, not an absolute-positioned design tool.
+React drag handles support mouse, touch and pen. Arrow Up/Down and Home/End reorder with the keyboard in both renderers. There are no mandatory regions or fixed authentication-element positions. This is a responsive vertical email layout, not an absolute-positioned design tool.
 
 ## Documents and variables
 

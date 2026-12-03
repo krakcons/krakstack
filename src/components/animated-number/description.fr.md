@@ -15,9 +15,9 @@ updatedAt: "2026-12-02"
 
 Une transition numérique formatée avec Intl.NumberFormat. Le premier rendu serveur affiche la vraie valeur cible, pas zéro ; les changements suivants partent de la valeur affichée.
 
-Les mécanismes internes partagés de KrakMotion interpolent les valeurs avec les images d’animation du navigateur. Aucune bibliothèque d’animation externe, feuille de style ou fournisseur n’est nécessaire pour l’animation ; la langue suit KrakstackProvider lorsqu’il est présent.
+Les deux moteurs de rendu interpolent les valeurs à chaque image d’animation du navigateur. Aucune bibliothèque d’animation externe, feuille de style ou fournisseur n’est nécessaire pour l’animation ; la langue suit KrakstackProvider lorsqu’il est présent.
 
-Pour une installation par copie des sources, importez depuis `@/components/animated-number/react`. L’ancien chemin `@/components/ui/animated-number` reste disponible.
+Pour une installation par copie des sources, importez depuis `@/components/animated-number/react` ou `@/components/animated-number/html`. L’ancien chemin `@/components/ui/animated-number` reste disponible pour React.
 
 ## Référence
 

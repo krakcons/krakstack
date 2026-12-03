@@ -11,52 +11,28 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
-export type StepperStep = {
-  id: string;
-  label: string;
-  description?: string;
+import {
+  canSelectStep,
+  stepperMessages,
+  type StepperMessageTranslations,
+} from "./index";
+import type {
+  StepperProps as SharedProps,
+  StepperStep as SharedStep,
+  StepperContentProps as SharedContent,
+} from "./schema";
+export type { StepperMessages, StepperMessageTranslations } from "./index";
+
+export type StepperStep = SharedStep & {
   icon?: ReactNode;
-  state?: "upcoming" | "completed" | "error";
-  disabled?: boolean;
-  disabledReason?: string;
 };
 
-export type StepperMessages = {
-  label: string;
-  progress: (current: number, total: number) => string;
-  completed: string;
-  error: string;
-};
-
-export type StepperMessageTranslations = Partial<
-  Record<string, Partial<StepperMessages>>
->;
-
-const defaults = {
-  en: {
-    label: "Progress",
-    progress: (current: number, total: number) => `Step ${current} of ${total}`,
-    completed: "Completed",
-    error: "Needs attention",
-  },
-  fr: {
-    label: "Progression",
-    progress: (current: number, total: number) =>
-      `Étape ${current} sur ${total}`,
-    completed: "Terminée",
-    error: "À vérifier",
-  },
-} satisfies Record<string, StepperMessages>;
-
-export type StepperProps = Omit<ComponentProps<"nav">, "children"> & {
-  steps: readonly StepperStep[];
-  currentStep: string;
-  onStepSelect?: (step: StepperStep) => void;
-  variant?: "labelled" | "segmented" | "underline";
-  orientation?: "horizontal" | "vertical" | "responsive";
-  locale?: string;
-  messages?: StepperMessageTranslations;
-};
+export type StepperProps = Omit<ComponentProps<"nav">, "children"> &
+  Omit<SharedProps, "steps" | "messages"> & {
+    steps: readonly StepperStep[];
+    onStepSelect?: (step: StepperStep) => void;
+    messages?: StepperMessageTranslations;
+  };
 
 /** Controlled progress navigation, not a form or workflow engine. */
 export const Stepper = ({
@@ -72,12 +48,7 @@ export const Stepper = ({
   ...props
 }: StepperProps) => {
   const locale = useKrakstackLocale(localeOverride);
-  const base = locale.split("-")[0] ?? locale;
-  const labels = {
-    ...(base === "fr" ? defaults.fr : defaults.en),
-    ...messages?.[base],
-    ...messages?.[locale],
-  };
+  const labels = stepperMessages(locale, messages);
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
   if (steps.length === 0 || currentIndex < 0) return null;
 
@@ -206,7 +177,7 @@ export const Stepper = ({
                     "focus-visible:ring-ring hover:bg-muted/50 focus-visible:ring-2 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
                   )}
                   onClick={() => {
-                    if (!step.disabled && !active) onStepSelect(step);
+                    if (canSelectStep(step, currentStep)) onStepSelect(step);
                   }}
                 >
                   {content}
@@ -228,13 +199,7 @@ export const Stepper = ({
   );
 };
 
-export type StepperContentProps = ComponentProps<"div"> & {
-  step: string;
-  direction?: "forward" | "backward" | "none";
-  animate?: boolean;
-  /** Opt in only when the router does not already manage content focus. */
-  focusTarget?: string;
-};
+export type StepperContentProps = ComponentProps<"div"> & SharedContent;
 
 type StepperPanelProps = {
   step: string;

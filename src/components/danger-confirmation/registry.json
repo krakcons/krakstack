@@ -88,9 +88,14 @@
           "target": "@components/effectcn/button.ts"
         },
         {
-          "path": "src/components/effectcn/dialog.ts",
+          "path": "src/components/effectcn/input.ts",
           "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/alert-dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/alert-dialog.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

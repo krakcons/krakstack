@@ -58,7 +58,7 @@ describe("native Tiptap controlled editor", () => {
     editor!.view.setProps({ handleScrollToSelection: () => true });
     editor!.commands.setTextSelection(3);
     fireEvent.click(screen.getByRole("button", { name: "Link" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Link URL" }), {
+    fireEvent.change(await screen.findByRole("textbox", { name: "Link URL" }), {
       target: { value: "https://example.com/new" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply link" }));
@@ -69,8 +69,10 @@ describe("native Tiptap controlled editor", () => {
     );
     editor!.commands.setTextSelection(3);
     fireEvent.click(screen.getByRole("button", { name: "Link" }));
-    fireEvent.click(screen.getByRole("button", { name: "Remove link" }));
-    expect(screen.queryByRole("link", { name: "Account" })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove link" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("link", { name: "Account" })).toBeNull(),
+    );
     expect(screen.getByRole("textbox", { name: "Message" }).textContent).toBe(
       "Account",
     );

@@ -21,6 +21,8 @@ Pour une installation par copie des sources, importez depuis `@/components/unsav
 
 ## Référence
 
+Avec Effect UI HTML, l’adaptateur du routeur appelle `shouldBlockNavigation` avant de quitter la page. S’il suspend une transition, transmettez un `transitionId` unique. Traitez `Stay` ou `Proceed` une seule fois pour cet identifiant, puis effacez-le et annulez ou reprenez la transition sans relancer le même blocage. La protection native n’est active que lorsque nécessaire.
+
 | Propriété             | Type                                   | Valeur par défaut              |
 | --------------------- | -------------------------------------- | ------------------------------ |
 | `dirty`               | `boolean`                              | Obligatoire                    |

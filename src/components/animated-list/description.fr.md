@@ -17,7 +17,9 @@ Une liste sémantique non ordonnée animée par KrakMotion : des mécanismes nat
 
 Le registre installe automatiquement les mécanismes internes partagés de KrakMotion ; les imports du paquet les intègrent. Aucune bibliothèque d’animation externe, feuille de style ou fournisseur n’est nécessaire.
 
-Pour une installation par copie des sources, importez depuis `@/components/animated-list/react`. L’ancien chemin `@/components/ui/animated-list` reste disponible.
+Pour une installation par copie des sources, importez depuis `@/components/animated-list/react` ou `@/components/animated-list/html`. L’ancien chemin `@/components/ui/animated-list` reste disponible pour React.
+
+Dans Effect UI HTML, fournissez les descripteurs `{ key, label? }` dans `props.items` et affichez chaque ligne avec `renderItem`. Renvoyez un message à l’application via `onReorder` pour accepter ou enregistrer l’ordre proposé. `renderItem` reçoit encore les descripteurs supprimés pendant leur animation de sortie.
 
 ## Réordonnancement à la souris et au clavier
 

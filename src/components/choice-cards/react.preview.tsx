@@ -3,23 +3,15 @@ import { Mail, MessageSquare } from "lucide-react";
 import { ChoiceCards } from "./react";
 import { m } from "@/paraglide/messages";
 
+import { channelOptions, initialChannel } from "./index.preview";
+
 export const Preview = () => {
-  const [single, setSingle] = useState<string | null>("email");
-  const [multiple, setMultiple] = useState<string[]>(["email"]);
-  const options = [
-    {
-      value: "email",
-      label: m.new_components_email(),
-      description: m.new_components_email_description(),
-      icon: <Mail />,
-    },
-    {
-      value: "message",
-      label: m.new_components_message(),
-      description: m.new_components_message_description(),
-      icon: <MessageSquare />,
-    },
-  ];
+  const [single, setSingle] = useState<string | null>(initialChannel);
+  const [multiple, setMultiple] = useState<string[]>([initialChannel]);
+  const options = channelOptions().map((option) => ({
+    ...option,
+    icon: option.icon === "mail" ? <Mail /> : <MessageSquare />,
+  }));
   return (
     <div className="grid gap-8">
       <ChoiceCards

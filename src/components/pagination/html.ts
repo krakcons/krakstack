@@ -10,6 +10,8 @@ import {
   SelectList,
   SelectPopup,
   SelectPositioner,
+  SelectScrollDownArrow,
+  SelectScrollUpArrow,
   SelectTrigger,
   SelectValue,
 } from "@/components/effectcn/select";
@@ -132,6 +134,7 @@ export const Pagination = Html.component({
                       size: "sm",
                       class: h.props.pageSizeContentClassName,
                     }).children(
+                      SelectScrollUpArrow(h, select),
                       SelectList(h, select).children(
                         ...items.map(({ value, label }) =>
                           SelectItem(h, select, { value }).children(
@@ -140,6 +143,7 @@ export const Pagination = Html.component({
                           ),
                         ),
                       ),
+                      SelectScrollDownArrow(h, select),
                     ),
                   ),
                 ),

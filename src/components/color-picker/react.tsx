@@ -1,4 +1,3 @@
-import { Schema } from "effect";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { HexColorPicker } from "react-colorful";
 
@@ -16,61 +15,29 @@ import {
 } from "@/components/ui/popover";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
-
-const HexColor = Schema.String.check(
-  Schema.isPattern(/^#?(?:[\da-f]{3}|[\da-f]{6})$/i),
-).annotate({
-  identifier: "HexColor",
-});
-
-const normalizeHex = (value: string) => {
-  const trimmed = value.trim();
-  if (!Schema.is(HexColor)(trimmed)) return undefined;
-  const hex = trimmed.replace(/^#/, "");
-  return `#${(hex.length === 3
-    ? hex
-        .split("")
-        .map((digit) => digit + digit)
-        .join("")
-    : hex
-  ).toUpperCase()}`;
-};
-
-const labels = {
-  en: {
-    input: "HEX color",
-    open: "Choose color",
-    saturation: "Saturation and brightness",
-    hue: "Hue",
-    saturationValue: "Saturation",
-    brightnessValue: "Brightness",
-  },
-  fr: {
-    input: "Couleur HEX",
-    open: "Choisir une couleur",
-    saturation: "Saturation et luminosité",
-    hue: "Teinte",
-    saturationValue: "Saturation",
-    brightnessValue: "Luminosité",
-  },
-};
-
-export type ColorPickerMessages = Record<keyof typeof labels.en, string>;
-export type ColorPickerMessageTranslations = Partial<
-  Record<string, Partial<ColorPickerMessages>>
->;
+import { defaultColor, getColorPickerMessages, normalizeHex } from "./index";
+import type { ColorPickerMessages, ColorPickerSharedProps } from "./schema";
+export type {
+  ColorPickerMessages,
+  ColorPickerMessageTranslations,
+} from "./schema";
 
 export type ColorPickerProps = Omit<
   ComponentProps<"input">,
-  "value" | "defaultValue" | "onChange" | "type" | "size"
-> & {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  locale?: string;
-  messages?: ColorPickerMessageTranslations;
-  contentClassName?: string;
-};
+  | Exclude<
+      keyof ColorPickerSharedProps,
+      "aria-label" | "aria-invalid" | "aria-describedby"
+    >
+  | "onChange"
+  | "type"
+  | "size"
+> &
+  Omit<
+    ColorPickerSharedProps,
+    "aria-label" | "aria-invalid" | "aria-describedby"
+  > & {
+    onValueChange?: (value: string) => void;
+  };
 
 // react-colorful does not expose its internal slider labels as props. Keep this
 // localization adapter scoped to the popup, including changing value text.
@@ -133,7 +100,7 @@ const ColorPanel = ({
 
 export const ColorPicker = ({
   value,
-  defaultValue = "#2563EB",
+  defaultValue = defaultColor,
   onValueChange,
   locale: localeOverride,
   messages,
@@ -148,15 +115,11 @@ export const ColorPicker = ({
   ...inputProps
 }: ColorPickerProps) => {
   const locale = useKrakstackLocale(localeOverride);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
+  const copy = getColorPickerMessages(locale, messages);
   const [internalValue, setInternalValue] = useState(
-    normalizeHex(defaultValue) ?? "#2563EB",
+    normalizeHex(defaultValue) ?? defaultColor,
   );
-  const color = normalizeHex(value ?? internalValue) ?? "#2563EB";
+  const color = normalizeHex(value ?? internalValue) ?? defaultColor;
   const [draft, setDraft] = useState<string | null>(null);
   const [previousValue, setPreviousValue] = useState(value);
   const [open, setOpen] = useState(false);

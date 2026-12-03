@@ -45,10 +45,7 @@ import {
 } from "@/lib/email-document/legacy-rich-text/editor";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import {
-  RichTextLink,
-  type RichTextVariable,
-} from "@/lib/email-document/legacy-rich-text/schema";
+import { RichTextLink } from "@/lib/email-document/legacy-rich-text/schema";
 import {
   EmailAlignment,
   EmailColor,
@@ -58,7 +55,6 @@ import {
 } from "@/lib/email-document/schema";
 import {
   emailElementTypes,
-  newEmailElement,
   validateEmailDocument,
   richTextFromEmailText,
 } from "@/lib/email-document/model";
@@ -98,127 +94,21 @@ const EmailEditorSelect = ({
   </Select>
 );
 
-const labels = {
-  en: {
-    edit: "Design",
-    preview: "Preview",
-    subject: "Subject",
-    preheader: "Preview text",
-    add: "Add element",
-    text: "Text",
-    button: "Button",
-    code: "Verification code",
-    logo: "Logo",
-    image: "Image",
-    divider: "Divider",
-    spacer: "Spacer",
-    content: "Email content",
-    properties: "Element settings",
-    select: "Select an element to edit its settings.",
-    alignment: "Alignment",
-    left: "Left",
-    center: "Center",
-    right: "Right",
-    paddingTop: "Space above",
-    paddingBottom: "Space below",
-    width: "Width",
-    height: "Height",
-    src: "Image URL",
-    alt: "Alternative text",
-    label: "Button label",
-    destination: "Destination",
-    url: "Custom URL",
-    variable: "Variable",
-    insertVariable: "Insert variable",
-    close: "Close settings",
-    duplicate: "Duplicate element",
-    remove: "Remove element",
-    background: "Canvas",
-    surface: "Paper",
-    primary: "Accent",
-    primaryText: "Button text",
-    foreground: "Text color",
-    font: "Font",
-    sans: "Sans serif",
-    serif: "Serif",
-    mono: "Monospace",
-    branding: "Branding",
-    invalid:
-      "Fix invalid settings or missing variables before using this email.",
-    newText: "Write your message here.",
-    newButton: "Continue",
-    newImage: "Your image",
-    empty: "Start with an element. Everything can be moved.",
-    editElement: "Edit element",
-    local:
-      "Drag by the grip or use the arrow keys on it. Your changes stay in this editor.",
-  },
-  fr: {
-    edit: "Création",
-    preview: "Aperçu",
-    subject: "Objet",
-    preheader: "Texte d’aperçu",
-    add: "Ajouter un élément",
-    text: "Texte",
-    button: "Bouton",
-    code: "Code de vérification",
-    logo: "Logo",
-    image: "Image",
-    divider: "Séparateur",
-    spacer: "Espacement",
-    content: "Contenu du courriel",
-    properties: "Réglages de l’élément",
-    select: "Sélectionnez un élément pour modifier ses réglages.",
-    alignment: "Alignement",
-    left: "Gauche",
-    center: "Centre",
-    right: "Droite",
-    paddingTop: "Espace au-dessus",
-    paddingBottom: "Espace en dessous",
-    width: "Largeur",
-    height: "Hauteur",
-    src: "URL de l’image",
-    alt: "Texte de remplacement",
-    label: "Libellé du bouton",
-    destination: "Destination",
-    url: "URL personnalisée",
-    variable: "Variable",
-    insertVariable: "Insérer une variable",
-    close: "Fermer les réglages",
-    duplicate: "Dupliquer l’élément",
-    remove: "Retirer l’élément",
-    background: "Fond",
-    surface: "Papier",
-    primary: "Accent",
-    primaryText: "Texte du bouton",
-    foreground: "Couleur du texte",
-    font: "Police",
-    sans: "Sans empattement",
-    serif: "Avec empattement",
-    mono: "Chasse fixe",
-    branding: "Identité visuelle",
-    invalid:
-      "Corrigez les réglages invalides ou les variables manquantes avant d’utiliser ce courriel.",
-    newText: "Rédigez votre message ici.",
-    newButton: "Continuer",
-    newImage: "Votre image",
-    empty: "Commencez par un élément. Tout peut être déplacé.",
-    editElement: "Modifier l’élément",
-    local:
-      "Glissez avec la poignée ou utilisez ses touches fléchées. Vos modifications restent dans cet éditeur.",
-  },
-};
-export type EmailEditorMessages = { [K in keyof typeof labels.en]: string };
+export type { EmailEditorMessages } from "./schema";
+import type { EmailEditorSharedProps } from "./schema";
+import {
+  createElement,
+  duplicateElement,
+  emailEditorMessages,
+  fonts,
+  initialActive,
+  removeElement,
+  replaceElement,
+} from "./index";
 /** @deprecated Use EmailComposer with native Tiptap JSON for new integrations. */
-export type EmailEditorProps = {
-  value: EmailDocument;
+export type EmailEditorProps = EmailEditorSharedProps & {
   onChange: (value: EmailDocument) => void;
-  variables?: readonly RichTextVariable[];
-  requiredVariables?: readonly string[];
   preview?: ReactNode;
-  disabled?: boolean;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<EmailEditorMessages>>>;
 };
 const icons = {
   text: Type,
@@ -229,12 +119,6 @@ const icons = {
   divider: Minus,
   spacer: Space,
 };
-const fonts = {
-  sans: "Arial, sans-serif",
-  serif: "Georgia, serif",
-  mono: "'Courier New', monospace",
-};
-
 /** @deprecated Use EmailComposer. This canvas is retained only for legacy documents. */
 export const EmailEditor = ({
   value,
@@ -247,13 +131,9 @@ export const EmailEditor = ({
   messages,
 }: EmailEditorProps) => {
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
-  const [active, setActive] = useState<string | null>(
-    value.elements.find((element) => element.type === "text")?.id ?? null,
+  const copy = emailEditorMessages(locale, messages);
+  const [active, setActive] = useState<string | null>(() =>
+    initialActive(value),
   );
   const selected = value.elements.find((element) => element.id === active);
   const [view, setView] = useState("design");
@@ -286,25 +166,10 @@ export const EmailEditor = ({
   const id = useId();
   const [insertOpen, setInsertOpen] = useState(false);
   const update = (element: EmailElement) => {
-    if (!disabled)
-      onChange({
-        ...value,
-        elements: value.elements.map((item) =>
-          item.id === element.id ? element : item,
-        ),
-      });
+    if (!disabled) onChange(replaceElement(value, element));
   };
   const add = (type: (typeof emailElementTypes)[number]) => {
-    const element = newEmailElement(type, {
-      id: crypto.randomUUID(),
-      text: copy.newText,
-      button: copy.newButton,
-      imageAlt: copy.newImage,
-      codeVariable:
-        variables.find((variable) => variable.key === "code")?.key ??
-        variables.find((variable) => variable.type === "text")?.key,
-      urlVariable: variables.find((variable) => variable.type === "url")?.key,
-    });
+    const element = createElement(type, crypto.randomUUID(), copy, variables);
     onChange({ ...value, elements: [...value.elements, element] });
     setActive(element.id);
   };
@@ -920,22 +785,11 @@ export const EmailEditor = ({
                             variant="outline"
                             disabled={disabled || value.elements.length >= 40}
                             onClick={() => {
-                              const duplicate = {
-                                ...selected,
-                                id: crypto.randomUUID(),
-                              };
-                              const index = value.elements.findIndex(
-                                (element) => element.id === selected.id,
+                              const id = crypto.randomUUID();
+                              onChange(
+                                duplicateElement(value, selected.id, id),
                               );
-                              onChange({
-                                ...value,
-                                elements: [
-                                  ...value.elements.slice(0, index + 1),
-                                  duplicate,
-                                  ...value.elements.slice(index + 1),
-                                ],
-                              });
-                              setActive(duplicate.id);
+                              setActive(id);
                             }}
                           >
                             <Copy className="size-3.5" />
@@ -949,12 +803,7 @@ export const EmailEditor = ({
                             disabled={disabled}
                             onClick={() => {
                               document.getElementById(`${id}-add`)?.focus();
-                              onChange({
-                                ...value,
-                                elements: value.elements.filter(
-                                  (element) => element.id !== selected.id,
-                                ),
-                              });
+                              onChange(removeElement(value, selected.id));
                               setActive(null);
                               setSettingsOpen(false);
                             }}

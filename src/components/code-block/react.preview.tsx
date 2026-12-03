@@ -1,8 +1,4 @@
 import { CodeBlock } from "./react";
+import { codeBlockPreviewProps } from "./index.preview";
 
-export const Preview = () => (
-  <CodeBlock
-    code="const total = [20, 15, 7].reduce((sum, n) => sum + n, 0);"
-    language="ts"
-  />
-);
+export const Preview = () => <CodeBlock {...codeBlockPreviewProps} />;

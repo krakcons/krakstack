@@ -4,44 +4,21 @@ import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import type { BulkListInputSharedProps } from "./schema";
 
-export type BulkListResult = { items: string[]; duplicates: number };
-
-/** Text tokenization, not CSV parsing or domain validation. */
-export const parseBulkList = (
-  text: string,
-  options: { separator?: RegExp; normalize?: (value: string) => string } = {},
-): BulkListResult => {
-  const values = text
-    .split(options.separator ?? /[,\r\n]+/)
-    .map((value) => value.trim())
-    .filter(Boolean);
-  const seen = new Set<string>();
-  const items = values.filter((value) => {
-    const key = options.normalize?.(value) ?? value;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  return { items, duplicates: values.length - items.length };
-};
+export { parseBulkList, type BulkListResult } from "./index";
 
 export type BulkListInputProps = Omit<
   ComponentProps<typeof Textarea>,
-  "value" | "defaultValue" | "onChange" | "children"
-> & {
-  value: string;
-  onValueChange: (value: string) => void;
-  label?: ReactNode;
-  containerClassName?: string;
-  files?: {
-    accept: string;
-    label: string;
-    multiple?: boolean;
-    disabled?: boolean;
-    onSelect: (files: readonly File[]) => void;
+  keyof BulkListInputSharedProps | "defaultValue" | "onChange" | "children"
+> &
+  Omit<BulkListInputSharedProps, "files" | "label"> & {
+    onValueChange: (value: string) => void;
+    label?: ReactNode;
+    files?: NonNullable<BulkListInputSharedProps["files"]> & {
+      onSelect: (files: readonly File[]) => void;
+    };
   };
-};
 
 export const BulkListInput = ({
   value,

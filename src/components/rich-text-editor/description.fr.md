@@ -21,6 +21,8 @@ Les utilitaires de modèle et de schéma sont disponibles dans `@krak-stack/regi
 
 ## Interface
 
+Avec Effect UI HTML, traitez `onEmit.Changed` et transmettez la nouvelle `value` à l’éditeur. `contentStyle`, les `extensions` personnalisées, `onReady` et l’utilitaire de rendu statique `RichTextContent` restent propres à React.
+
 | Propriété            | Rôle                                                             |
 | -------------------- | ---------------------------------------------------------------- |
 | `value`, `onChange`  | `JSONContent` natif Tiptap contrôlé ; mise à jour immédiate      |

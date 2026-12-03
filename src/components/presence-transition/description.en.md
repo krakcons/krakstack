@@ -13,11 +13,11 @@ updatedAt: "2026-12-02"
 
 # Presence Transition
 
-A native enter/exit transition powered by shared KrakMotion internals. Closed content unmounts after its exit; it becomes inert and hidden from assistive technology immediately.
+A native enter/exit transition. Closed content unmounts after its exit; it becomes inert and hidden from assistive technology immediately.
 
-KrakMotion uses the browser’s Web Animations API, with immediate changes when unavailable. No external animation library, CSS import or animation provider is needed.
+Both renderers use the browser’s Web Animations API, with immediate changes when unavailable. No external animation library, CSS import or animation provider is needed.
 
-For source installs, import from `@/components/presence-transition/react`. The legacy `@/components/ui/presence-transition` path remains available.
+For source installs, import from `@/components/presence-transition/react` or `@/components/presence-transition/html`. The legacy `@/components/ui/presence-transition` path remains available for React. In Effect UI HTML, supply the contents in `slots.content`.
 
 ## API reference
 

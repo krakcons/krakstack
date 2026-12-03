@@ -20,10 +20,53 @@
           "path": "src/components/ui/stats-card.tsx",
           "type": "registry:component",
           "target": "components/ui/stats-card.tsx"
+        },
+        {
+          "path": "src/components/stats-card/classes.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/classes.ts"
+        },
+        {
+          "path": "src/components/stats-card/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/schema.ts"
         }
       ],
       "registryDependencies": ["card"],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 821,
+    "item": {
+      "name": "stats-card-html",
+      "title": "Stats Card (Effect UI HTML)",
+      "type": "registry:block",
+      "description": "Display a metric, title, and description with optional icon and content slots.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/stats-card/html.ts",
+          "type": "registry:component",
+          "target": "components/stats-card/html.ts"
+        },
+        {
+          "path": "src/components/stats-card/classes.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/classes.ts"
+        },
+        {
+          "path": "src/components/stats-card/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/schema.ts"
+        }
+      ]
     }
   }
 ]

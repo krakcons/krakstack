@@ -23,6 +23,8 @@ KrakStack utilise le moteur libre Tiptap pour le texte enrichi et les mécanisme
 
 L’application fournit un `EmailDocument`, gère les modifications et fournit l’aperçu. Les utilitaires de document sont disponibles dans `@krak-stack/registry/email-document/{schema,model,render}`.
 
+Avec Effect UI HTML, traitez `onEmit.Changed` et fournissez l’aperçu de livraison via `slots.preview`. Les réglages apparaissent sous le canevas. Réorganisez les éléments avec le glisser-déposer natif du navigateur ou au clavier.
+
 ## Personnalisation
 
 - Ajouter, dupliquer, retirer et déplacer texte, logo, image, bouton, code, séparateur et espace.
@@ -32,7 +34,7 @@ L’application fournit un `EmailDocument`, gère les modifications et fournit l
 - Modifier l’objet et le texte d’aperçu, avec des variables comme `{{appName}}`.
 - Ouvrir l’aperçu de livraison fourni par l’application et consulter le texte brut.
 
-Les poignées prennent en charge souris, toucher et stylet. Les flèches haut/bas et Début/Fin permettent le réordonnancement au clavier. Aucune région ni position d’authentification n’est imposée. La disposition est verticale et adaptative, pas à positionnement absolu.
+Les poignées React prennent en charge la souris, le toucher et le stylet. Les flèches haut/bas et Début/Fin permettent le réordonnancement au clavier dans les deux versions. Aucune région ni position d’authentification n’est imposée. La disposition est verticale et adaptative, pas à positionnement absolu.
 
 ## Documents et variables
 

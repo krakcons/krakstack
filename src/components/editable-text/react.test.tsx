@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "@effect/vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -14,10 +15,12 @@ import { EditableText } from "./react";
 afterEach(cleanup);
 
 describe("EditableText", () => {
-  it("does not interpret IME composition keys as save or cancel", () => {
+  it("does not interpret IME composition keys as save or cancel", async () => {
     const save = vi.fn();
     render(<EditableText value="Original" label="Name" onSave={save} />);
-    fireEvent.click(screen.getByRole("button"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+    });
     const input = screen.getByRole("textbox");
     fireEvent.change(input, { target: { value: "Composing" } });
     fireEvent.keyDown(input, { key: "Enter", isComposing: true });
@@ -25,14 +28,18 @@ describe("EditableText", () => {
     expect(save).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toBe(input);
   });
-  it("focuses the draft, discards on Escape, and restores trigger focus", () => {
+  it("focuses the draft, discards on Escape, and restores trigger focus", async () => {
     const save = vi.fn();
     render(<EditableText value="Original" label="Name" onSave={save} />);
-    fireEvent.click(screen.getByRole("button"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+    });
     const input = screen.getByRole("textbox", { name: "Name" });
     expect(document.activeElement).toBe(input);
     fireEvent.change(input, { target: { value: "Uncommitted" } });
-    fireEvent.keyDown(input, { key: "Escape" });
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Escape" });
+    });
     expect(screen.getByRole("button").textContent).toBe("Original");
     expect(document.activeElement).toBe(screen.getByRole("button"));
     expect(save).not.toHaveBeenCalled();
@@ -60,7 +67,9 @@ describe("EditableText", () => {
       );
     };
     render(<Example />);
-    fireEvent.click(screen.getByRole("button"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button"));
+    });
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "Updated" },
     });
@@ -81,7 +90,9 @@ describe("EditableText", () => {
     const { promise, resolve } = Promise.withResolvers<void>();
     const save = vi.fn(() => promise);
     render(<EditableText value="Original" label="Name" onSave={save} />);
-    fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+    });
     const input = screen.getByRole("textbox", { name: "Name" });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(save).not.toHaveBeenCalled();
@@ -89,7 +100,9 @@ describe("EditableText", () => {
     fireEvent.change(input, { target: { value: "  Updated  " } });
     fireEvent.blur(input);
     expect(save).not.toHaveBeenCalled();
-    fireEvent.keyDown(input, { key: "Enter" });
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Enter" });
+    });
     expect(save).toHaveBeenCalledExactlyOnceWith("  Updated  ");
     expect(input).toHaveProperty("disabled", true);
 

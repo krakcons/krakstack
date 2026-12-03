@@ -32,86 +32,25 @@ import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 
+import {
+  formatNotificationDate,
+  groupNotifications,
+  notificationMenuMessages,
+  type NotificationMenuMessages,
+  type NotificationMenuMessageTranslations,
+} from "./index";
+import type { NotificationMenuSharedProps, NotificationRecord } from "./schema";
+export { notificationMenuMessages } from "./index";
+export type {
+  NotificationMenuMessages,
+  NotificationMenuMessageTranslations,
+} from "./index";
 export type NotificationMenuTab = "inbox" | "archive";
 
-export type NotificationItem = {
-  archivedAt?: Date | null | string | undefined;
-  createdAt?: Date | string | undefined;
+export type NotificationItem = NotificationRecord & {
   description?: ReactNode | undefined;
-  href?: string | undefined;
-  id: string;
-  readAt?: Date | null | string | undefined;
-  timestampLabel?: string | undefined;
   title: ReactNode;
 };
-
-export type NotificationMenuMessages = {
-  archive: string;
-  archiveAll: string;
-  archiveItem: (title: string) => string;
-  archived: string;
-  emptyArchiveDescription: string;
-  emptyArchiveTitle: string;
-  emptyInboxDescription: string;
-  emptyInboxTitle: string;
-  errorDescription: string;
-  errorTitle: string;
-  inbox: string;
-  loading: string;
-  notifications: string;
-  unread: (count: number) => string;
-};
-
-const defaultMessages = {
-  en: {
-    archive: "Archive",
-    archiveAll: "Archive all",
-    archiveItem: (title: string) => `Archive ${title}`,
-    archived: "Archived",
-    emptyArchiveDescription: "Notifications you archive will appear here.",
-    emptyArchiveTitle: "No archived notifications",
-    emptyInboxDescription: "You are all caught up.",
-    emptyInboxTitle: "No new notifications",
-    errorDescription: "Refresh the page and try again.",
-    errorTitle: "Notifications could not be loaded",
-    inbox: "Inbox",
-    loading: "Loading notifications",
-    notifications: "Notifications",
-    unread: (count: number) =>
-      `${count} unread ${count === 1 ? "notification" : "notifications"}`,
-  },
-  fr: {
-    archive: "Archiver",
-    archiveAll: "Tout archiver",
-    archiveItem: (title: string) => `Archiver ${title}`,
-    archived: "Archivées",
-    emptyArchiveDescription:
-      "Les notifications que vous archivez apparaîtront ici.",
-    emptyArchiveTitle: "Aucune notification archivée",
-    emptyInboxDescription: "Vous êtes à jour.",
-    emptyInboxTitle: "Aucune nouvelle notification",
-    errorDescription: "Actualisez la page et réessayez.",
-    errorTitle: "Impossible de charger les notifications",
-    inbox: "Boîte de réception",
-    loading: "Chargement des notifications",
-    notifications: "Notifications",
-    unread: (count: number) =>
-      `${count} notification${count === 1 ? "" : "s"} non lue${count === 1 ? "" : "s"}`,
-  },
-} as const satisfies Record<"en" | "fr", NotificationMenuMessages>;
-
-export type NotificationMenuMessageTranslations = Partial<
-  Record<string, Partial<NotificationMenuMessages>>
->;
-
-export const notificationMenuMessages = (
-  locale = "en",
-  translations?: NotificationMenuMessageTranslations,
-): NotificationMenuMessages => ({
-  ...(locale.startsWith("fr") ? defaultMessages.fr : defaultMessages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
 
 export type NotificationMenuState = {
   archivedCount: number;
@@ -123,23 +62,18 @@ type NotificationAction<Result = ErrorOptions["cause"]> = (
   notificationIds: readonly string[],
 ) => Promise<Result> | Result | void;
 
-export type NotificationMenuProps<ActionResult = ErrorOptions["cause"]> = {
-  className?: string | undefined;
-  defaultOpen?: boolean | undefined;
-  error?: boolean | undefined;
-  isLoading?: boolean | undefined;
-  locale?: string | undefined;
-  markReadOnOpen?: boolean | undefined;
-  messages?: NotificationMenuMessageTranslations | undefined;
-  notifications: readonly NotificationItem[];
-  onArchive?: NotificationAction<ActionResult> | undefined;
-  onMarkRead?: NotificationAction<ActionResult> | undefined;
-  onNavigate?: ((notification: NotificationItem) => void) | undefined;
-  onOpenChange?: ((open: boolean) => void) | undefined;
-  open?: boolean | undefined;
-  renderItem?: ((notification: NotificationItem) => ReactNode) | undefined;
-  renderTrigger?: ((state: NotificationMenuState) => ReactElement) | undefined;
-};
+export type NotificationMenuProps<ActionResult = ErrorOptions["cause"]> =
+  NotificationMenuSharedProps & {
+    messages?: NotificationMenuMessageTranslations | undefined;
+    notifications: readonly NotificationItem[];
+    onArchive?: NotificationAction<ActionResult> | undefined;
+    onMarkRead?: NotificationAction<ActionResult> | undefined;
+    onNavigate?: ((notification: NotificationItem) => void) | undefined;
+    onOpenChange?: ((open: boolean) => void) | undefined;
+    renderItem?: ((notification: NotificationItem) => ReactNode) | undefined;
+    renderTrigger?:
+      ((state: NotificationMenuState) => ReactElement) | undefined;
+  };
 
 export function NotificationMenu<ActionResult = ErrorOptions["cause"]>({
   className,
@@ -163,15 +97,7 @@ export function NotificationMenu<ActionResult = ErrorOptions["cause"]>({
   const [tab, setTab] = useState<NotificationMenuTab>("inbox");
   const open = controlledOpen ?? uncontrolledOpen;
   const labels = notificationMenuMessages(locale, messageOverrides);
-  const inbox = notifications.filter(
-    (notification) => !notification.archivedAt,
-  );
-  const archive = notifications.filter(
-    (notification) => notification.archivedAt,
-  );
-  const unreadIds = inbox
-    .filter((notification) => !notification.readAt)
-    .map((notification) => notification.id);
+  const { inbox, archive, unreadIds } = groupNotifications(notifications);
   const triggerState = {
     archivedCount: archive.length,
     open,
@@ -548,21 +474,7 @@ function NotificationListLoading({ label }: { label: string }) {
   );
 }
 
-const formatNotificationDate = (
-  value: Date | string | undefined,
-  locale: string,
-) => {
-  if (!value) return undefined;
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return undefined;
-
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-};
-
 const notificationTitle = (notification: NotificationItem) =>
   Schema.is(Schema.String)(notification.title)
     ? notification.title
-    : defaultMessages.en.notifications;
+    : notificationMenuMessages().notifications;

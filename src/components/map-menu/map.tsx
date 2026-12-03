@@ -1,10 +1,23 @@
 import { LocateFixed, Minus, Plus } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Schema } from "effect";
 
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import {
+  clampZoom,
+  loadGoogleMaps,
+  mapOptions,
+  type GoogleMapsApi,
+} from "./google-maps";
+export type { GoogleMapsApi } from "./google-maps";
 export type GoogleMapPoint = {
   lat: number;
   lng: number;
@@ -35,7 +48,9 @@ export type GoogleMapMessages = {
   showArea: string;
 };
 
-export type GoogleMapMessageTranslations = Partial<Record<string, Partial<GoogleMapMessages>>>;
+export type GoogleMapMessageTranslations = Partial<
+  Record<string, Partial<GoogleMapMessages>>
+>;
 
 export type GoogleMapProps = {
   apiKey: string;
@@ -55,97 +70,14 @@ export type GoogleMapProps = {
   locale?: string | undefined;
 };
 
-type GoogleMapOptions = {
-  center: GoogleMapPoint;
-  zoom: number;
-  clickableIcons: boolean;
-  disableDefaultUI: boolean;
-  draggable: boolean;
-  fullscreenControl: boolean;
-  gestureHandling: "auto" | "none";
-  keyboardShortcuts: boolean;
-  mapTypeControl: boolean;
-  maxZoom: number;
-  minZoom: number;
-  scrollwheel: boolean;
-  streetViewControl: boolean;
-  zoomControl: boolean;
-};
-
-type GoogleMapInstance = {
-  fitBounds: (bounds: GoogleMapBounds, padding: number) => void;
-  getZoom: () => number | undefined;
-  setCenter: (center: GoogleMapPoint) => void;
-  setOptions: (options: Partial<GoogleMapOptions>) => void;
-  setZoom: (zoom: number) => void;
-};
-
-type GoogleMapBounds = {
-  north: number;
-  south: number;
-  east: number;
-  west: number;
-};
-
-type GoogleMarkerInstance = {
-  setIcon: (icon?: string) => void;
-  setMap: (map: GoogleMapInstance | null) => void;
-  setPosition: (position: GoogleMapPoint) => void;
-};
-
-type GoogleCircleStyleOptions = Omit<GoogleMapRadiusOptions, "radiusMeters">;
-
-type GoogleCircleInstance = {
-  getBounds: () => { toJSON: () => GoogleMapBounds } | undefined;
-  setCenter: (center: GoogleMapPoint) => void;
-  setMap: (map: GoogleMapInstance | null) => void;
-  setOptions: (options: GoogleCircleStyleOptions) => void;
-  setRadius: (radiusMeters: number) => void;
-};
-
-type GoogleMapsEventListener = {
-  remove: () => void;
-};
-
-type GoogleMapsEventTarget = GoogleMapInstance | GoogleMarkerInstance | GoogleCircleInstance;
-
-export type GoogleMapsApi = {
-  maps: {
-    Map: new (element: HTMLElement, options: GoogleMapOptions) => GoogleMapInstance;
-    Marker: new (options: {
-      icon?: string | undefined;
-      map: GoogleMapInstance;
-      position: GoogleMapPoint;
-    }) => GoogleMarkerInstance;
-    Circle: new (
-      options: GoogleCircleStyleOptions & {
-        center: GoogleMapPoint;
-        clickable: boolean;
-        map: GoogleMapInstance;
-        radius: number;
-      },
-    ) => GoogleCircleInstance;
-    event: {
-      addListener: (
-        instance: GoogleMapsEventTarget,
-        eventName: string,
-        handler: () => void,
-      ) => GoogleMapsEventListener;
-      clearInstanceListeners: (instance: GoogleMapsEventTarget) => void;
-    };
-  };
-};
-
-type GoogleMapsWindow = Window & {
-  google?: GoogleMapsApi | undefined;
-  __krakStackGoogleMapsInit?: (() => void) | undefined;
-};
+type GoogleMapInstance = InstanceType<GoogleMapsApi["maps"]["Map"]>;
+type GoogleMarkerInstance = InstanceType<GoogleMapsApi["maps"]["Marker"]>;
+type GoogleCircleInstance = InstanceType<GoogleMapsApi["maps"]["Circle"]>;
+type GoogleMapsEventListener = ReturnType<
+  GoogleMapsApi["maps"]["event"]["addListener"]
+>;
 
 type LoadState = "loading" | "ready" | "missing-key" | "error";
-
-const googleMapsScriptId = "krak-stack-google-maps-script";
-const googleMapsCallbackName = "__krakStackGoogleMapsInit";
-let googleMapsPromise: Promise<GoogleMapsApi> | undefined;
 
 const defaultMessages = {
   en: {
@@ -163,7 +95,8 @@ const defaultMessages = {
     mapLabel: "Carte Google",
     loading: "Chargement de la carte...",
     missingKeyTitle: "Carte indisponible",
-    missingKeyBody: "Fournissez une clé d’API Google Maps pour afficher la carte.",
+    missingKeyBody:
+      "Fournissez une clé d’API Google Maps pour afficher la carte.",
     errorTitle: "Carte indisponible",
     errorBody: "Impossible de charger Google Maps. Réessayez plus tard.",
     zoomIn: "Zoom avant",
@@ -172,82 +105,13 @@ const defaultMessages = {
   },
 } as const satisfies Record<"en" | "fr", GoogleMapMessages>;
 
-const googleMapMessages = (locale: string, translations?: GoogleMapMessageTranslations) => ({
+const googleMapMessages = (
+  locale: string,
+  translations?: GoogleMapMessageTranslations,
+) => ({
   ...(locale.startsWith("fr") ? defaultMessages.fr : defaultMessages.en),
   ...translations?.[locale.split("-")[0] ?? locale],
   ...translations?.[locale],
-});
-
-const isGoogleMapsReady = (api: GoogleMapsApi | undefined): api is GoogleMapsApi =>
-  Boolean(api?.maps.Map && api.maps.Marker && api.maps.Circle && api.maps.event);
-
-const loadGoogleMaps = (apiKey: string) => {
-  if (!globalThis.window || !globalThis.document) {
-    return Promise.reject(new Error("Google Maps requires a browser."));
-  }
-  const browserWindow: GoogleMapsWindow = window;
-  if (isGoogleMapsReady(browserWindow.google)) {
-    return Promise.resolve(browserWindow.google);
-  }
-  if (googleMapsPromise) return googleMapsPromise;
-
-  googleMapsPromise = new Promise<GoogleMapsApi>((resolve, reject) => {
-    const resolveApi = () => {
-      if (isGoogleMapsReady(browserWindow.google)) {
-        resolve(browserWindow.google);
-      } else reject(new Error("Google Maps failed to initialize."));
-    };
-    const rejectLoad = () => reject(new Error("Google Maps failed to load."));
-
-    browserWindow.__krakStackGoogleMapsInit = resolveApi;
-
-    const existingScript = document.getElementById(googleMapsScriptId);
-    if (existingScript) {
-      existingScript.addEventListener("error", rejectLoad, { once: true });
-      existingScript.addEventListener("load", resolveApi, { once: true });
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.id = googleMapsScriptId;
-    script.async = true;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&loading=async&callback=${googleMapsCallbackName}`;
-    script.addEventListener("error", rejectLoad, { once: true });
-    document.head.append(script);
-  }).catch((error) => {
-    googleMapsPromise = undefined;
-    browserWindow.__krakStackGoogleMapsInit = undefined;
-    document.getElementById(googleMapsScriptId)?.remove();
-    throw error;
-  });
-
-  return googleMapsPromise;
-};
-
-const clampZoom = (zoom: number, minZoom: number, maxZoom: number) =>
-  Math.min(maxZoom, Math.max(minZoom, zoom));
-
-const mapOptions = (
-  center: GoogleMapPoint,
-  zoom: number,
-  interactive: boolean,
-  minZoom: number,
-  maxZoom: number,
-): GoogleMapOptions => ({
-  center,
-  zoom: clampZoom(zoom, minZoom, maxZoom),
-  clickableIcons: interactive,
-  disableDefaultUI: true,
-  draggable: interactive,
-  fullscreenControl: false,
-  gestureHandling: interactive ? "auto" : "none",
-  keyboardShortcuts: interactive,
-  mapTypeControl: false,
-  maxZoom,
-  minZoom,
-  scrollwheel: interactive,
-  streetViewControl: false,
-  zoomControl: false,
 });
 
 // Google Maps owns this state; React reads a cached snapshot and subscribes to changes.
@@ -255,7 +119,11 @@ const createMapState = (loadState: LoadState, currentZoom: number) => {
   let snapshot = { loadState, currentZoom };
   const listeners = new Set<() => void>();
   const update = (next: typeof snapshot) => {
-    if (next.loadState === snapshot.loadState && next.currentZoom === snapshot.currentZoom) return;
+    if (
+      next.loadState === snapshot.loadState &&
+      next.currentZoom === snapshot.currentZoom
+    )
+      return;
     snapshot = next;
     for (const listener of listeners) listener();
   };
@@ -268,7 +136,8 @@ const createMapState = (loadState: LoadState, currentZoom: number) => {
       };
     },
     setLoadState: (loadState: LoadState) => update({ ...snapshot, loadState }),
-    setCurrentZoom: (currentZoom: number) => update({ ...snapshot, currentZoom }),
+    setCurrentZoom: (currentZoom: number) =>
+      update({ ...snapshot, currentZoom }),
   };
 };
 
@@ -311,7 +180,9 @@ export const MapMenuMap = ({
   );
   const { setLoadState, setCurrentZoom } = mapState;
   const labels = googleMapMessages(locale, messageOverrides);
-  const markerOptions = Schema.is(Schema.Struct({ icon: Schema.optional(Schema.String) }))(marker)
+  const markerOptions = Schema.is(
+    Schema.Struct({ icon: Schema.optional(Schema.String) }),
+  )(marker)
     ? marker
     : undefined;
   const markerEnabled = marker === true || markerOptions !== undefined;
@@ -337,19 +208,29 @@ export const MapMenuMap = ({
   };
   const fitSelection = useEffectEvent(showSelectedArea);
 
-  const initializeMap = useEffectEvent((api: GoogleMapsApi, element: HTMLElement) => {
-    const map = new api.maps.Map(
-      element,
-      mapOptions(center, zoom, interactive, normalizedMinZoom, normalizedMaxZoom),
-    );
-    apiRef.current = api;
-    mapRef.current = map;
-    zoomListenerRef.current = api.maps.event.addListener(map, "zoom_changed", () =>
-      setCurrentZoom(map.getZoom() ?? zoom),
-    );
-    setCurrentZoom(clampZoom(zoom, normalizedMinZoom, normalizedMaxZoom));
-    setLoadState("ready");
-  });
+  const initializeMap = useEffectEvent(
+    (api: GoogleMapsApi, element: HTMLElement) => {
+      const map = new api.maps.Map(
+        element,
+        mapOptions(
+          center,
+          zoom,
+          interactive,
+          normalizedMinZoom,
+          normalizedMaxZoom,
+        ),
+      );
+      apiRef.current = api;
+      mapRef.current = map;
+      zoomListenerRef.current = api.maps.event.addListener(
+        map,
+        "zoom_changed",
+        () => setCurrentZoom(map.getZoom() ?? zoom),
+      );
+      setCurrentZoom(clampZoom(zoom, normalizedMinZoom, normalizedMaxZoom));
+      setLoadState("ready");
+    },
+  );
 
   useEffect(() => {
     if (!normalizedApiKey) {
@@ -363,7 +244,7 @@ export const MapMenuMap = ({
     let mounted = true;
     setLoadState("loading");
 
-    void loadGoogleMaps(normalizedApiKey)
+    void loadGoogleMaps(element.ownerDocument, normalizedApiKey)
       .then((api) => {
         if (!mounted) return;
 
@@ -401,7 +282,13 @@ export const MapMenuMap = ({
     const nextZoom = clampZoom(zoom, normalizedMinZoom, normalizedMaxZoom);
     try {
       map.setOptions(
-        mapOptions(nextCenter, nextZoom, interactive, normalizedMinZoom, normalizedMaxZoom),
+        mapOptions(
+          nextCenter,
+          nextZoom,
+          interactive,
+          normalizedMinZoom,
+          normalizedMaxZoom,
+        ),
       );
       map.setCenter(nextCenter);
       map.setZoom(nextZoom);
@@ -493,7 +380,13 @@ export const MapMenuMap = ({
 
   useEffect(() => {
     const element = mapElementRef.current;
-    if (loadState !== "ready" || !fitRadius || radiusMeters === undefined || !element) return;
+    if (
+      loadState !== "ready" ||
+      !fitRadius ||
+      radiusMeters === undefined ||
+      !element
+    )
+      return;
     let frame = 0;
     const scheduleFit = () => {
       cancelAnimationFrame(frame);
@@ -621,10 +514,14 @@ export const MapMenuMap = ({
             role="alert"
           >
             <p className="text-sm font-semibold">
-              {loadState === "missing-key" ? labels.missingKeyTitle : labels.errorTitle}
+              {loadState === "missing-key"
+                ? labels.missingKeyTitle
+                : labels.errorTitle}
             </p>
             <p className="text-muted-foreground mt-2 text-xs">
-              {loadState === "missing-key" ? labels.missingKeyBody : labels.errorBody}
+              {loadState === "missing-key"
+                ? labels.missingKeyBody
+                : labels.errorBody}
             </p>
           </div>
         </div>

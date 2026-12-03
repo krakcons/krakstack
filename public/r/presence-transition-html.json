@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "presence-transition-html",
+  "title": "Presence Transition (Effect UI HTML)",
+  "description": "Animate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately.",
+  "dependencies": ["effect@^4.2.0"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/presence-transition/html.ts",
+      "content": "import { Effect, Queue, Schema, Stream } from \"effect\";\nimport { Mount, View } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport {\n  PresenceMessage,\n  presenceMotion,\n  presenceTransitionBehaviours,\n  presenceTransitionOptions,\n} from \"./index\";\n\nexport type { PresenceTransitionProps } from \"./schema\";\n\nconst Animate = Mount.makeStream(\n  \"PresenceTransition/Animate\",\n  {\n    args: {\n      open: Schema.Boolean,\n      duration: Schema.Number,\n      enter: Schema.Boolean,\n    },\n  },\n  (element: HTMLDivElement, initial, changes) =>\n    Stream.callback<typeof PresenceMessage.Type>((queue) =>\n      Effect.gen(function* () {\n        const controller = yield* Effect.acquireRelease(\n          Effect.sync(() =>\n            presenceMotion(element, () => {\n              Queue.offerUnsafe(queue, PresenceMessage.Exited());\n            }),\n          ),\n          (motion) => Effect.sync(() => motion.dispose()),\n        );\n        controller.update(initial.open, initial.duration, initial.enter);\n        yield* Stream.runForEach(changes, ({ open, duration }) =>\n          Effect.sync(() => controller.update(open, duration)),\n        );\n      }),\n    ),\n);\n\nexport const PresenceTransition = Html.component({\n  ...presenceTransitionOptions,\n  slots: [\"content\"],\n}).make({\n  ...presenceTransitionBehaviours,\n  view: (h, model) => {\n    const { open, duration = 180, className } = h.props;\n    if (!open && !model.retained) return View.text(\"\");\n    return h.div\n      .attrs({\n        inert: open ? undefined : \"\",\n        \"data-slot\": \"presence-transition\",\n        \"aria-hidden\": open ? undefined : \"true\",\n      })\n      .class(className)\n      .onMount(Animate({ open, duration, enter: open && !model.retained }))\n      .children(h.slots.content);\n  },\n});\n",
+      "type": "registry:component",
+      "target": "components/presence-transition/html.ts"
+    },
+    {
+      "path": "src/components/presence-transition/index.ts",
+      "content": "import { Schema, Stream } from \"effect\";\nimport { Component, Subscription, UiSchema } from \"effect/ui\";\nimport { PresenceTransitionPropsSchema } from \"./schema\";\n\nexport const PresenceMessage = UiSchema.TaggedEnum({ Opened: {}, Exited: {} });\n\nexport const presenceTransitionOptions = {\n  name: \"PresenceTransition\",\n  props: PresenceTransitionPropsSchema,\n  model: Schema.Struct({ retained: Schema.Boolean }).annotate({\n    identifier: \"PresenceTransitionModel\",\n  }),\n  message: PresenceMessage,\n  restore: false,\n} as const;\n\nconst Definition = Component.define(presenceTransitionOptions);\nconst opened = Subscription.make(\n  \"presence-transition/opened\",\n  Stream.succeed(PresenceMessage.Opened()),\n);\n\ntype Model = typeof presenceTransitionOptions.model.Type;\ntype Message = typeof PresenceMessage.Type;\ntype Props = typeof PresenceTransitionPropsSchema.Type;\n\nconst update: (\n  context: Component.Update<Model, Message, never, Props>,\n  message: Message,\n) => Model = Definition.update({\n  Opened: ({ model, props }) => (props.open ? { retained: true } : model),\n  Exited: ({ model, props }) => (props.open ? model : { retained: false }),\n});\n\nexport const presenceTransitionBehaviours = {\n  init: Definition.init(({ props }) => ({ retained: props.open })),\n  update,\n  subscriptions: Definition.subscriptions(({ model, props }) => [\n    props.open && !model.retained && opened,\n  ]),\n};\n\n/** One animation controller per DOM element, including interrupted reversals. */\nexport const presenceMotion = (element: HTMLDivElement, exited: () => void) => {\n  let active: Animation | undefined;\n  let open = true;\n  const reduced = globalThis.matchMedia?.(\"(prefers-reduced-motion: reduce)\");\n  const stop = () => {\n    if (!active) return;\n    active.onfinish = null;\n    active.cancel();\n    active = undefined;\n  };\n  const settle = () => {\n    stop();\n    if (!open) exited();\n  };\n  const onMotion = () => {\n    if (reduced?.matches && active) settle();\n  };\n  reduced?.addEventListener(\"change\", onMotion);\n  return {\n    update(next: boolean, duration: number, enter = false) {\n      if (next === open && !enter) return;\n      open = next;\n      const from = active\n        ? {\n            opacity: getComputedStyle(element).opacity,\n            transform: getComputedStyle(element).transform,\n          }\n        : {\n            opacity: open ? 0 : 1,\n            transform: open ? \"translateY(4px)\" : \"none\",\n          };\n      stop();\n      if (\n        !element.animate ||\n        reduced?.matches ||\n        !Number.isFinite(duration) ||\n        duration <= 0\n      ) {\n        settle();\n        return;\n      }\n      active = element.animate(\n        [\n          from,\n          {\n            opacity: open ? 1 : 0,\n            transform: open ? \"none\" : \"translateY(4px)\",\n          },\n        ],\n        { duration, easing: \"cubic-bezier(0.2, 0, 0, 1)\" },\n      );\n      active.onfinish = settle;\n    },\n    dispose() {\n      stop();\n      reduced?.removeEventListener(\"change\", onMotion);\n    },\n  };\n};\n",
+      "type": "registry:lib",
+      "target": "components/presence-transition/index.ts"
+    },
+    {
+      "path": "src/components/presence-transition/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nexport const PresenceTransitionPropsSchema = Schema.Struct({\n  open: Schema.Boolean,\n  duration: Schema.optional(Schema.Number),\n  className: Schema.optional(Schema.String),\n}).annotate({ identifier: \"PresenceTransitionProps\" });\n\nexport type PresenceTransitionProps = typeof PresenceTransitionPropsSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "components/presence-transition/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "docs": "## Overview\n\nAnimate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately. See /docs/presence-transition.",
+  "type": "registry:component"
+}

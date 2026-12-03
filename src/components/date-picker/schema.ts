@@ -1,5 +1,41 @@
 import { Option, Schema } from "effect";
 
+export const DatePickerPropsSchema = Schema.Struct({
+  value: Schema.String,
+  min: Schema.optional(Schema.String),
+  max: Schema.optional(Schema.String),
+  label: Schema.optional(Schema.String),
+  name: Schema.optional(Schema.String),
+  required: Schema.optional(Schema.Boolean),
+  disabled: Schema.optional(Schema.Boolean),
+  readOnly: Schema.optional(Schema.Boolean),
+  clearable: Schema.optional(Schema.Boolean),
+  description: Schema.optional(Schema.String),
+  locale: Schema.optional(Schema.String),
+  messages: Schema.optional(
+    Schema.Record(
+      Schema.String,
+      Schema.Struct({
+        label: Schema.optional(Schema.String),
+        open: Schema.optional(Schema.String),
+        clear: Schema.optional(Schema.String),
+        invalid: Schema.optional(Schema.String),
+        outOfRange: Schema.optional(Schema.String),
+        invalidRange: Schema.optional(Schema.String),
+      }).annotate({ identifier: "DatePickerMessageOverrides" }),
+    ),
+  ),
+  className: Schema.optional(Schema.String),
+  inputClassName: Schema.optional(Schema.String),
+  contentClassName: Schema.optional(Schema.String),
+  calendarClassName: Schema.optional(Schema.String),
+}).annotate({ identifier: "DatePickerProps" });
+
+export type DatePickerSharedProps = typeof DatePickerPropsSchema.Type;
+export type DatePickerMessages = Required<
+  NonNullable<DatePickerSharedProps["messages"]>[string]
+>;
+
 /** A calendar date, not a timestamp. UTC is only used to validate and display its parts. */
 export const DateOnlySchema = Schema.String.check(
   Schema.isPattern(/^(?!0000)\d{4}-\d{2}-\d{2}$/),

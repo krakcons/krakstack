@@ -42,7 +42,9 @@ it("lets an embedded menu opt out of the global shortcut without disabling its t
   expect(screen.queryByRole("dialog", { name: "Demo search" })).toBeNull();
 
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-  fireEvent.click(screen.getByRole("button", { name: "Search the demo" }));
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Search the demo" }),
+  );
   expect(
     await screen.findByRole("dialog", { name: "Demo search" }),
   ).toBeDefined();

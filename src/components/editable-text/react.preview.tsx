@@ -4,9 +4,11 @@ import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { EditableText } from "./react";
 
+import { initialText, maxLength, simulateSave } from "./index.preview";
+
 export const Preview = () => {
   const id = useId();
-  const [value, setValue] = useState("KrakStack");
+  const [value, setValue] = useState(initialText);
   const [fail, setFail] = useState(false);
   return (
     <div className="grid max-w-lg gap-4">
@@ -23,17 +25,9 @@ export const Preview = () => {
         value={value}
         label={m.interactions_project_name()}
         locale={getLocale()}
-        maxLength={80}
+        maxLength={maxLength}
         onSave={async (next) => {
-          await Effect.runPromise(
-            Effect.sleep("400 millis").pipe(
-              Effect.andThen(
-                fail || !next.trim()
-                  ? Effect.fail("example validation")
-                  : Effect.void,
-              ),
-            ),
-          );
+          await Effect.runPromise(simulateSave(next, fail));
           setValue(next);
         }}
       />

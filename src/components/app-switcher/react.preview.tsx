@@ -2,6 +2,9 @@ import { BookOpen, Layers, MessagesSquare } from "lucide-react";
 import { AppSwitcher } from "./react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
+import { appSwitcherExamples } from "./index.preview";
+
+const icons = { book: BookOpen, layers: Layers, messages: MessagesSquare };
 
 export const Preview = () => (
   <div className="flex items-center justify-between gap-4">
@@ -11,29 +14,10 @@ export const Preview = () => (
     <AppSwitcher
       locale={getLocale()}
       currentApp="learning"
-      items={[
-        {
-          id: "learning",
-          label: m.new_components_learning(),
-          href: "#learning",
-          icon: <BookOpen />,
-          description: m.new_components_learning_description(),
-        },
-        {
-          id: "courses",
-          label: m.new_components_courses(),
-          href: "#courses",
-          icon: <Layers />,
-          description: m.new_components_courses_description(),
-        },
-        {
-          id: "simulator",
-          label: m.new_components_simulator(),
-          href: "#simulator",
-          icon: <MessagesSquare />,
-          disabled: true,
-        },
-      ]}
+      items={appSwitcherExamples().map(({ icon, ...item }) => {
+        const Icon = icons[icon];
+        return { ...item, icon: <Icon /> };
+      })}
     />
   </div>
 );

@@ -7,7 +7,7 @@ export const ProfileForm = ({
 }) => {
   const form = useAppForm({
     defaultValues: { name: "" },
-    onSubmit: ({ value }) => save(value),
+    onSubmit: ({ value }: { value: { name: string } }) => save(value),
   });
 
   return (

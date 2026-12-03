@@ -6,6 +6,8 @@ import {
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
+import { customOptions } from "./index.preview";
+
 export const Preview = () => {
   const [value, setValue] = useState<SelectWithCustomInputValue | null>(null);
   return (
@@ -14,20 +16,7 @@ export const Preview = () => {
         label={m.custom_select_demo_label()}
         description={m.custom_select_demo_help()}
         locale={getLocale()}
-        options={[
-          { value: "woman", label: m.custom_select_demo_woman() },
-          { value: "man", label: m.custom_select_demo_man() },
-          { value: "non-binary", label: m.custom_select_demo_nonbinary() },
-          {
-            value: "self-described",
-            label: m.custom_select_demo_other(),
-            input: {
-              label: m.custom_select_demo_custom_label(),
-              maxLength: 80,
-            },
-          },
-          { value: "undisclosed", label: m.custom_select_demo_undisclosed() },
-        ]}
+        options={customOptions()}
         value={value}
         onValueChange={setValue}
       />

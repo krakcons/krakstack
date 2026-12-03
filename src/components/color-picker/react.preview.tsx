@@ -8,22 +8,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import * as m from "@/paraglide/messages";
+import { colorPreviewProps, initialPreviewColor } from "./index.preview";
 
 export const Preview = () => {
-  const [color, setColor] = useState("#2563EB");
+  const [color, setColor] = useState(initialPreviewColor);
+  const { title, description, className } = colorPreviewProps();
 
   return (
     <Card className="bg-[var(--surface-strong)]">
       <CardHeader>
-        <CardTitle>{m.color_picker_preview_title()}</CardTitle>
-        <CardDescription>
-          {m.color_picker_preview_description()}
-        </CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-4">
         <ColorPicker
-          className="max-w-64"
+          className={className}
           value={color}
           onValueChange={setColor}
         />

@@ -1,31 +1,29 @@
 import { BookOpen, Package } from "lucide-react";
 import { useState } from "react";
 import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
 import { SearchMenu } from "./react";
+import { searchMenuExample } from "./index.preview";
+
+const icons = { book: BookOpen, package: Package };
 
 export const Preview = () => {
   const [selection, setSelection] = useState("");
+  const { heading, items } = searchMenuExample();
 
   return (
     <div className="space-y-3">
       <SearchMenu
+        locale={getLocale()}
         enableShortcut={false}
         placeholder={m.home_browse_registry()}
         groups={[
           {
-            heading: m.app_name(),
-            items: [
-              {
-                id: "docs",
-                label: m.home_nav_docs(),
-                icon: <BookOpen aria-hidden />,
-              },
-              {
-                id: "packages",
-                label: m.krakstack_packages_heading(),
-                icon: <Package aria-hidden />,
-              },
-            ],
+            heading,
+            items: items.map(({ icon, ...item }) => {
+              const Icon = icons[icon];
+              return { ...item, icon: <Icon aria-hidden /> };
+            }),
           },
         ]}
         onSelect={(item) => setSelection(item.label)}

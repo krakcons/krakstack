@@ -24,3 +24,7 @@ Use `MapMenuPresentation.Inline` to render search and map without a dialog. Prov
 Suggestions require `id`, `label`, and `center: { lat, lng }`. Use `title` for a street address and `details` for the region or country. Sync `input` to the selected label on selection. Return the save promise from `onConfirm`; rejecting it keeps the draft visible for a retry. An optional `onUseCurrentLocation` delegates location acquisition to the app.
 
 English and French labels follow `KrakstackProvider`. Override them with `locale` and locale-keyed `messages`.
+
+## Effect UI HTML
+
+Import `MapMenu` from `@krak-stack/registry/map-menu/html`. Pass `Redacted.make(browserKey)` as `apiKey` and provide `SaveMapSelection.layerFromSave` with your save effect. Handle `InputChanged`, `LocationSelected`, and `RadiusChanged` in the host to update the draft. Handle `Cancelled` to restore an inline draft or `OpenChanged` to close a dialog. The map’s listeners and overlays are released when the picker closes or unmounts; the browser keeps the shared SDK.

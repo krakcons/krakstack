@@ -17,6 +17,16 @@
           "target": "components/data-table/react.tsx"
         },
         {
+          "path": "src/components/data-table/index.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/index.ts"
+        },
+        {
+          "path": "src/components/data-table/schema.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/schema.ts"
+        },
+        {
           "path": "src/components/ui/data-table.tsx",
           "type": "registry:component",
           "target": "components/ui/data-table.tsx"
@@ -44,9 +54,53 @@
         "@effect/atom-react@rc",
         "@effect/platform-browser@rc",
         "@tanstack/react-virtual",
-        "effect@latest",
+        "effect@^4.2.0",
         "lucide-react",
         "react"
+      ]
+    }
+  },
+  {
+    "order": 441,
+    "item": {
+      "name": "data-table-html",
+      "type": "registry:block",
+      "title": "Data Table (Effect UI HTML)",
+      "description": "A schema-backed data table with sorting, selection, editable boolean and list cells, row actions, and bulk actions.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/data-table/html.ts",
+          "type": "registry:component",
+          "target": "components/data-table/html.ts"
+        },
+        {
+          "path": "src/components/data-table/index.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/index.ts"
+        },
+        {
+          "path": "src/components/data-table/schema.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/checkbox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/checkbox.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        }
       ]
     }
   }

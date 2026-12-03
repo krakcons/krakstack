@@ -21,6 +21,8 @@ Model and schema helpers are available from `@krak-stack/registry/rich-text/mode
 
 ## Interface
 
+In Effect UI HTML, handle `onEmit.Changed` and pass the new `value` back to the editor. `contentStyle`, custom `extensions`, `onReady`, and the static `RichTextContent` helper remain React APIs.
+
 | Prop                 | Purpose                                                        |
 | -------------------- | -------------------------------------------------------------- |
 | `value`, `onChange`  | Controlled native Tiptap `JSONContent`; update immediately     |
@@ -50,6 +52,6 @@ Tiptap handles clipboard parsing, selection, composition, lists, keyboard shortc
 
 ## Accessibility and safety
 
-The editing surface is a labelled multiline textbox. Toolbar buttons have localized accessible names and never submit forms. Variable and block-style selectors use KrakStack primitives. The component does not execute user expressions or retain arbitrary DOM attributes. No `execCommand` is used. Editor initialization is deferred until the client mounts for SSR compatibility.
+The editing surface is a labelled multiline textbox. Toolbar buttons have localized accessible names and never submit forms. The component does not execute user expressions or retain arbitrary DOM attributes. No `execCommand` is used. Editor initialization is deferred until the client mounts for SSR compatibility.
 
 The [Email Composer](/en/docs/email-composer) reuses this writing surface with React Email's extensions and email-ready HTML/plain-text export. The older [canvas Email Editor](/en/docs/email-editor) is deprecated.

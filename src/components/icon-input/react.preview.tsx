@@ -2,8 +2,10 @@ import { useState } from "react";
 
 import { IconInput } from "./react";
 
+import { initialIcon } from "./index.preview";
+
 export const Preview = () => {
-  const [icon, setIcon] = useState("circle-help");
+  const [icon, setIcon] = useState(initialIcon);
 
   return (
     <div className="flex items-center gap-3">

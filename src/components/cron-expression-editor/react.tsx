@@ -1,55 +1,18 @@
 import { useId, useLayoutEffect, useRef } from "react";
-import { Effect, Option } from "effect";
-import { CronExpressionParser } from "cron-parser";
 import { Input } from "@/components/ui/input";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { formatCronDraft } from "./schema";
-import { cn } from "@/lib/utils";
-export {
-  CronDraftSchema,
+import {
   formatCronDraft,
+  normalizeCronSpacing,
+  type CronExpressionEditorSharedProps,
 } from "./schema";
+import { formatCronRun, getCronMessages, getCronPreview } from "./index";
+import { cn } from "@/lib/utils";
+export { CronDraftSchema, formatCronDraft } from "./schema";
 
-export const getCronPreview = (
-  expression: string,
-  timeZone: string,
-  referenceTime: Date,
-  count = 5,
-): readonly Date[] | null => {
-  if (
-    expression.trim().split(/\s+/).length !== 5 ||
-    !Number.isFinite(referenceTime.getTime()) ||
-    !Number.isInteger(count) ||
-    count < 1 ||
-    count > 20
-  )
-    return null;
-  const result = Effect.runSync(
-    Effect.option(
-      Effect.try(() => {
-        new Intl.DateTimeFormat("en", { timeZone }).format(referenceTime);
-        const interval = CronExpressionParser.parse(expression, {
-          currentDate: referenceTime,
-          tz: timeZone,
-        });
-        return Array.from({ length: count }, () => interval.next().toDate());
-      }),
-    ),
-  );
-  return Option.getOrNull(result);
-};
-export type CronExpressionEditorProps = {
-  value: string;
+export { getCronPreview } from "./index";
+export type CronExpressionEditorProps = CronExpressionEditorSharedProps & {
   onValueChange: (value: string) => void;
-  timeZone: string;
-  /** Explicit instant keeps server rendering and DST previews reproducible. */
-  referenceTime: Date;
-  locale?: string;
-  label?: string;
-  name?: string;
-  disabled?: boolean;
-  className?: string;
-  inputClassName?: string;
 };
 export const CronExpressionEditor = ({
   value,
@@ -65,7 +28,7 @@ export const CronExpressionEditor = ({
 }: CronExpressionEditorProps) => {
   const id = useId();
   const language = useKrakstackLocale(locale);
-  const french = language.startsWith("fr");
+  const copy = getCronMessages(language);
   const dates = getCronPreview(value, timeZone, referenceTime);
   const selection = useRef<{
     element: HTMLInputElement;
@@ -88,7 +51,7 @@ export const CronExpressionEditor = ({
         htmlFor={id}
         className="text-sm font-medium"
       >
-        {label ?? (french ? "Expression cron" : "Cron expression")}
+        {label ?? copy.label}
       </label>
       <Input
         data-component="cron-input"
@@ -120,8 +83,7 @@ export const CronExpressionEditor = ({
           if (next === null) return;
           selection.current = {
             element: event.target,
-            position: raw.slice(0, cursor).replace(/\s+/g, " ").trimStart()
-              .length,
+            position: normalizeCronSpacing(raw.slice(0, cursor)).length,
           };
           onValueChange(next);
         }}
@@ -131,9 +93,7 @@ export const CronExpressionEditor = ({
         id={`${id}-help`}
         className="text-muted-foreground text-xs"
       >
-        {french
-          ? "Minute · heure · jour du mois · mois · jour de la semaine"
-          : "Minute · hour · day of month · month · day of week"}
+        {copy.help}
       </p>
       {dates && firstRun ? (
         <details
@@ -144,19 +104,10 @@ export const CronExpressionEditor = ({
             data-slot="cron-summary"
             className="cursor-pointer rounded-sm outline-offset-4"
           >
-            <span className="text-foreground font-medium">
-              {french ? "Prochaines exécutions" : "Next runs"}
-            </span>
+            <span className="text-foreground font-medium">{copy.next}</span>
             {" · "}
             <time dateTime={firstRun.toISOString()} title={timeZone}>
-              {new Intl.DateTimeFormat(language, {
-                timeZone,
-                month: "short",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZoneName: "short",
-              }).format(firstRun)}
+              {formatCronRun(firstRun, language, timeZone, true)}
             </time>{" "}
             <span>+{dates.length - 1}</span>
           </summary>
@@ -165,11 +116,7 @@ export const CronExpressionEditor = ({
             {dates.map((date) => (
               <li key={date.toISOString()}>
                 <time dateTime={date.toISOString()}>
-                  {new Intl.DateTimeFormat(language, {
-                    timeZone,
-                    dateStyle: "medium",
-                    timeStyle: "long",
-                  }).format(date)}
+                  {formatCronRun(date, language, timeZone)}
                 </time>
               </li>
             ))}
@@ -181,9 +128,7 @@ export const CronExpressionEditor = ({
           role="status"
           className="text-destructive text-sm"
         >
-          {french
-            ? "Complétez les cinq champs. Si la règle est complète, vérifiez le fuseau, la date et les prochaines exécutions possibles."
-            : "Complete all five fields. If the rule is complete, check the time zone, reference date and possible next runs."}
+          {copy.error}
         </p>
       )}
     </div>

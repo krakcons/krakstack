@@ -24,3 +24,7 @@ type: reference
 Chaque suggestion contient `id`, `label` et `center: { lat, lng }`. Utilisez `title` pour l’adresse et `details` pour la région ou le pays. Mettez `input` à jour avec le libellé sélectionné. Renvoyez la promesse de sauvegarde depuis `onConfirm` : un rejet conserve le brouillon pour permettre une nouvelle tentative. La propriété facultative `onUseCurrentLocation` délègue l’acquisition de la position à l’application.
 
 Les libellés suivent la langue de `KrakstackProvider`. Surchargez-les avec `locale` et `messages`.
+
+## Effect UI HTML
+
+Importez `MapMenu` depuis `@krak-stack/registry/map-menu/html`. Fournissez `Redacted.make(browserKey)` dans `apiKey`, ainsi que votre effet d’enregistrement via `SaveMapSelection.layerFromSave`. Traitez `InputChanged`, `LocationSelected` et `RadiusChanged` pour mettre à jour le brouillon. Traitez `Cancelled` pour restaurer le brouillon en mode intégré ou `OpenChanged` pour fermer la boîte de dialogue. Les écouteurs et superpositions de la carte sont libérés à la fermeture ou au démontage ; le SDK reste partagé par la page.

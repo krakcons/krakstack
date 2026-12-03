@@ -8,58 +8,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { m } from "@/paraglide/messages";
+import { previewExamples } from "./index.preview";
 
 export function Preview() {
   const [value, setValue] = useState<VirtualizedComboboxOption | null>(null);
   const [values, setValues] = useState<VirtualizedComboboxOption[]>([]);
-  const cities = Array.from({ length: 1_000 }, (_, index) => ({
-    value: `city-${index + 1}`,
-    label: m.virtualized_combobox_preview_city({ number: index + 1 }),
-  }));
-
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card className="bg-[var(--surface-strong)]">
-        <CardHeader>
-          <CardTitle>{m.virtualized_combobox_preview_single_title()}</CardTitle>
-          <CardDescription>
-            {m.virtualized_combobox_preview_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <VirtualizedCombobox
-            ariaLabel={m.virtualized_combobox_preview_single_label()}
-            emptyLabel={m.virtualized_combobox_preview_empty()}
-            items={cities}
-            onValueChange={setValue}
-            placeholder={m.virtualized_combobox_preview_single_placeholder()}
-            value={value}
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="bg-[var(--surface-strong)]">
-        <CardHeader>
-          <CardTitle>
-            {m.virtualized_combobox_preview_multiple_title()}
-          </CardTitle>
-          <CardDescription>
-            {m.virtualized_combobox_preview_multiple_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <VirtualizedCombobox
-            ariaLabel={m.virtualized_combobox_preview_multiple_label()}
-            emptyLabel={m.virtualized_combobox_preview_empty()}
-            items={cities}
-            multiple
-            onValueChange={setValues}
-            placeholder={m.virtualized_combobox_preview_multiple_placeholder()}
-            value={values}
-          />
-        </CardContent>
-      </Card>
+      {previewExamples().map(({ key, title, description, props }) => (
+        <Card key={key} className="bg-[var(--surface-strong)]">
+          <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {props.multiple ? (
+              <VirtualizedCombobox
+                {...props}
+                onValueChange={setValues}
+                value={values}
+              />
+            ) : (
+              <VirtualizedCombobox
+                {...props}
+                onValueChange={setValue}
+                value={value}
+              />
+            )}
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

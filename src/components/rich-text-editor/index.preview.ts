@@ -1,5 +1,25 @@
 import { m } from "@/paraglide/messages";
-import type { RichTextEditorMessages } from "./react";
+import type {
+  RichTextEditorMessages,
+  RichTextEditorSharedProps,
+} from "./schema";
+import { richTextFromString } from "@/lib/rich-text/model";
+
+export const richTextExample = (locale: "en" | "fr") =>
+  ({
+    locale,
+    label: m.email_editor_demo_rich_label(),
+    messages: { [locale]: editorMessages(locale) },
+    value: richTextFromString(m.email_composer_demo_body({}, { locale })),
+    variables: [
+      {
+        key: "firstName",
+        label: m.email_editor_demo_user_variable({}, { locale }),
+        type: "text",
+        sample: "Alex",
+      },
+    ],
+  }) satisfies RichTextEditorSharedProps;
 
 export const editorMessages = (
   locale: "en" | "fr",

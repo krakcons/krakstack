@@ -21,13 +21,66 @@
           "path": "src/components/unsaved-changes-guard/react.tsx",
           "type": "registry:component",
           "target": "components/unsaved-changes-guard/react.tsx"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/schema.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/index.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/index.ts"
         }
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "alert-dialog"
       ],
-      "dependencies": ["react", "@tanstack/react-router@^1.170.41"]
+      "dependencies": [
+        "react",
+        "@tanstack/react-router@^1.170.41",
+        "effect@^4.2.0"
+      ]
+    }
+  },
+  {
+    "order": 161,
+    "item": {
+      "name": "unsaved-changes-guard-html",
+      "type": "registry:component",
+      "title": "Unsaved Changes Guard (Effect UI HTML)",
+      "description": "Confirmation for a suspended host navigation, with optional native unload protection.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/unsaved-changes-guard/html.ts",
+          "type": "registry:component",
+          "target": "@components/unsaved-changes-guard/html.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/schema.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/index.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/alert-dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/alert-dialog.ts"
+        }
+      ]
     }
   }
 ]

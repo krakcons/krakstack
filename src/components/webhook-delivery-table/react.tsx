@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Schema } from "effect";
 import { Check, Clock, FileJson, X } from "lucide-react";
 import {
   DataTable,
@@ -15,73 +14,27 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-
-export interface WebhookDeliveryRow {
-  readonly id: string;
-  readonly event: string;
-  readonly status: "pending" | "success" | "failed";
-  readonly retries: number;
-  readonly error: string | null;
-  readonly retryAt: Date;
-  readonly createdAt: Date;
-  readonly completedAt: Date | null;
-  readonly data: Schema.Json;
-}
-
-const translations = {
-  en: {
-    identifier: "ID",
-    event: "Event",
-    status: "Status",
-    pending: "Pending",
-    success: "Success",
-    failed: "Failed",
-    retries: "Retries",
-    retryAt: "Next retry",
-    errorUnavailable: "Error details unavailable",
-    payload: "Payload",
-    viewPayload: "View JSON",
-    createdAt: "Created",
-    completedAt: "Completed",
-  },
-  fr: {
-    identifier: "Identifiant",
-    event: "Événement",
-    status: "Statut",
-    pending: "En attente",
-    success: "Réussite",
-    failed: "Échec",
-    retries: "Tentatives",
-    retryAt: "Prochaine tentative",
-    errorUnavailable: "Détails de l’erreur indisponibles",
-    payload: "Données",
-    viewPayload: "Voir le JSON",
-    createdAt: "Créé",
-    completedAt: "Terminé",
-  },
-};
-export type WebhookDeliveryMessages = typeof translations.en;
-
-/** A failed attempt remains failed while its next retry is pending. */
-export const webhookDeliveryStatus = (
-  delivery: Pick<WebhookDeliveryRow, "status" | "retries">,
-) =>
-  delivery.status === "pending" && delivery.retries > 0
-    ? "failed"
-    : delivery.status;
+import {
+  webhookDeliveryMessages,
+  webhookDeliveryStatus,
+  webhookDeliveryStatusDetails,
+  type WebhookDeliveryMessages,
+} from "./index";
+import type { WebhookDeliveryRow, WebhookDeliverySharedProps } from "./schema";
+export { webhookDeliveryStatus } from "./index";
+export type { WebhookDeliveryMessages } from "./index";
+export type { WebhookDeliveryRow } from "./schema";
 
 export type WebhookDeliveryTableProps<T extends WebhookDeliveryRow> = Pick<
   DataTableProps<T>,
   "state" | "onStateChange" | "status"
-> & {
-  entries: readonly T[];
-  rowCount: number;
-  locale?: string;
-  messages?: Readonly<Record<string, Partial<WebhookDeliveryMessages>>>;
-  events?: readonly { value: string; label: string }[];
-  /** Application-owned navigation and resource references. */
-  linksColumn?: DataTableColDef<T>;
-};
+> &
+  Omit<WebhookDeliverySharedProps, "entries" | "messages"> & {
+    entries: readonly T[];
+    messages?: Readonly<Record<string, Partial<WebhookDeliveryMessages>>>;
+    /** Application-owned navigation and resource references. */
+    linksColumn?: DataTableColDef<T>;
+  };
 
 export const WebhookDeliveryTable = <T extends WebhookDeliveryRow>({
   entries,
@@ -95,13 +48,7 @@ export const WebhookDeliveryTable = <T extends WebhookDeliveryRow>({
   status,
 }: WebhookDeliveryTableProps<T>) => {
   const locale = useKrakstackLocale(localeOverride);
-  const base = locale.split("-")[0];
-  const labels = {
-    ...translations.en,
-    ...(base === "fr" ? translations.fr : translations.en),
-    ...messages?.[base],
-    ...messages?.[locale],
-  };
+  const labels = webhookDeliveryMessages(locale, messages);
   const [selected, setSelected] = useState<T | null>(null);
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
@@ -137,21 +84,13 @@ export const WebhookDeliveryTable = <T extends WebhookDeliveryRow>({
         imageVariant: "square",
         getItem: (delivery) => {
           const displayStatus = webhookDeliveryStatus(delivery);
-          const details =
-            displayStatus === "failed"
-              ? [
-                  delivery.error ?? labels.errorUnavailable,
-                  `${labels.retries}: ${delivery.retries}`,
-                  ...(delivery.status === "pending"
-                    ? [
-                        `${labels.retryAt}: ${dateFormatter.format(delivery.retryAt)}`,
-                      ]
-                    : []),
-                ]
-              : [];
           return {
             label: statusLabels[displayStatus],
-            description: details.join(" · ") || undefined,
+            description: webhookDeliveryStatusDetails(
+              delivery,
+              labels,
+              dateFormatter,
+            ),
             icon:
               displayStatus === "failed" ? (
                 <X />

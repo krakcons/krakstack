@@ -13,42 +13,20 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
-export type AppSwitcherItem = {
-  id: string;
-  label: string;
-  href: string;
-  description?: string;
+import { appSwitcherMessages } from "./index";
+import type {
+  AppSwitcherSharedItem,
+  AppSwitcherProps as SharedProps,
+} from "./schema";
+
+export type { AppSwitcherMessages } from "./schema";
+export type AppSwitcherItem = AppSwitcherSharedItem & {
   icon?: ReactNode;
   badge?: ReactNode;
-  disabled?: boolean;
 };
 
-export type AppSwitcherMessages = {
-  label: string;
-  current: string;
-  empty: string;
-};
-export type AppSwitcherProps = {
+export type AppSwitcherProps = Omit<SharedProps, "items"> & {
   items: readonly AppSwitcherItem[];
-  currentApp?: string;
-  disabled?: boolean;
-  className?: string;
-  contentClassName?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<AppSwitcherMessages>>>;
-};
-
-const labels = {
-  en: {
-    label: "Switch application",
-    current: "Current application",
-    empty: "No applications available",
-  },
-  fr: {
-    label: "Changer d’application",
-    current: "Application actuelle",
-    empty: "Aucune application disponible",
-  },
 };
 
 /** Navigation only: the host supplies trusted destinations and available apps. */
@@ -62,11 +40,7 @@ export const AppSwitcher = ({
   messages,
 }: AppSwitcherProps) => {
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
+  const copy = appSwitcherMessages(locale, messages);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

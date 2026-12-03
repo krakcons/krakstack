@@ -21,13 +21,63 @@
           "path": "src/components/animated-number/react.tsx",
           "type": "registry:component",
           "target": "components/animated-number/react.tsx"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "@krak-stack/krakmotion"
-      ],
-      "dependencies": ["react"]
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 241,
+    "item": {
+      "name": "animated-number-html",
+      "title": "Animated Number (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/animated-number/html.ts",
+          "type": "registry:component",
+          "target": "components/animated-number/html.ts"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        }
+      ]
     }
   }
 ]

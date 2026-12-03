@@ -18,3 +18,5 @@ updatedAt: "2026-12-02"
 Pass the current page as `entries`, the total result count as `rowCount`, and use `onStateChange` to fetch a new page when the table state changes. Use `linksColumn` if your app provides links related to each delivery. English and French labels are built in.
 
 For a source install, import from `@/components/webhook-delivery-table/react`. The older `@/services/webhooks/client/delivery-table` source import and `@krak-stack/registry/webhooks/client` package import still work.
+
+In Effect UI HTML, handle `QueryChanged` for search, filters, and server pagination. Pass the controlled `query`, authorized row links by ID, and the current result page. Set `canExport` only if the host handles `ExportRequested` with an authorized, CSV-safe export.

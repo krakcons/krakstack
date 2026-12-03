@@ -58,6 +58,18 @@ The layout rollout is the starting point, not the end state. Keep complex ports 
 
 Use the live `registry.json` and `packages/registry/package.json` as the inventory, including UI entries that aren't tagged `registry:component`. Track each item as **covered by upstream**, **HTML pending**, **blocked with a named dependency or contract**, or **verified on both renderers**. A blocker changes the order of work, not the scope.
 
+### Remaining HTML work
+
+Use the [component review checklist](./component-review-todo.md) to review each renderer and record follow-ups.
+
+| Component | Needed before exposing an HTML install |
+| --- | --- |
+| Agent | The [experimental HTML widget](../src/components/agent/html-host.md) handles streaming and approvals; searchable mentions, scroll behavior, and preview parity are still pending. |
+| MapMenu | The HTML renderer uses a scoped Google Maps adapter. Live browser verification with a real Google Maps key remains pending. See the [host contract](../src/components/map-menu/html-host.md). |
+| Form and EffectForm | HTML supports submit-time validation, host-owned saves, file fields, and dirty-state tracking. Remote and virtualized search, automatic HTTP-status localization, and router interception remain pending. |
+| DataTable | The [HTML renderer](../src/components/data-table/description.en.md) has sorting, selection, editing, and actions. Filters, pagination controls, virtualization, and other advanced React features remain pending. |
+| EmailComposer | A React-free editor and export pipeline. The experimental HTML view still relies on React Email dependencies and isn't an install target. |
+
 ## Batch release checklist
 
 - Existing package imports and shadcn install paths still work, or an explicitly approved breaking change has migration notes.

@@ -21,6 +21,8 @@ Pour une installation par copie des sources, importez depuis `@/components/toast
 
 ## Options du fournisseur
 
+Avec Effect UI HTML, utilisez `ToastRequests` depuis les composants descendants pour ajouter, modifier ou fermer une notification par identifiant. Utilisez `Toaster` et `ToasterRelay` depuis les services Effect. Transmettez la langue active avec `locale` à `ToastProvider`.
+
 | Prop           | Défaut                | Rôle                                                                                              |
 | -------------- | --------------------- | ------------------------------------------------------------------------------------------------- |
 | `position`     | `bottom-right`        | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` ou `bottom-right`           |

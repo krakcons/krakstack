@@ -1,15 +1,17 @@
 import { Html } from "effect/ui/html";
 import { AlertDialog } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
+import { Input } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
-  DialogBackdrop,
-  DialogDescription,
-  DialogHeader,
-  DialogPopup,
-  DialogTitle,
-  DialogViewport,
-} from "@/components/effectcn/dialog";
+  AlertDialogBackdrop,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogPopup,
+  AlertDialogTitle,
+  AlertDialogViewport,
+} from "@/components/effectcn/alert-dialog";
 import {
   DangerConfirmationMessage as Message,
   dangerConfirmationBehaviours,
@@ -60,12 +62,12 @@ export const DangerConfirmation = Definition.make({
             .trigger(h.button.class(buttonVariants({ variant: "destructive" })))
             .children(triggerLabel),
           dialog.portal(h.div)?.children(
-            DialogBackdrop(h, dialog),
-            DialogViewport(h, dialog).children(
-              DialogPopup(h, dialog, { class: className }).children(
-                DialogHeader(h).children(
-                  DialogTitle(h, dialog).children(title),
-                  DialogDescription(h, dialog).children(description),
+            AlertDialogBackdrop(h, dialog),
+            AlertDialogViewport(h, dialog).children(
+              AlertDialogPopup(h, dialog, { class: className }).children(
+                AlertDialogHeader(h).children(
+                  AlertDialogTitle(h, dialog).children(title),
+                  AlertDialogDescription(h, dialog).children(description),
                 ),
                 confirmation !== undefined &&
                   h.div.class("grid gap-2").children(
@@ -77,28 +79,22 @@ export const DangerConfirmation = Definition.make({
                       .class("break-all")
                       .attr("id", phraseId)
                       .children(confirmation),
-                    h.input
-                      .class(
-                        "w-full rounded-md border border-input bg-transparent px-2.5 py-2 outline-ring disabled:opacity-50",
-                      )
-                      .attrs({
-                        id: inputId,
-                        "aria-describedby": phraseId,
-                        autocomplete: "off",
-                        spellcheck: "false",
-                      })
-                      .value(model.text)
-                      .disabled(pending)
-                      .on("input", ({ value }) =>
-                        Message.Edited({ text: value }),
-                      ),
+                    Input(h, {
+                      props: { value: model.text, disabled: pending },
+                      onUpdate: ({ value }) => Message.Edited({ text: value }),
+                    }).attrs({
+                      id: inputId,
+                      "aria-describedby": phraseId,
+                      autocomplete: "off",
+                      spellcheck: "false",
+                    }),
                   ),
                 model.status === "failed" &&
                   h.p
                     .class("text-destructive")
                     .attr("role", "status")
                     .children(copy.error),
-                h.div.class("flex flex-wrap justify-end gap-2").children(
+                AlertDialogFooter(h).children(
                   dialog
                     .initialFocus(
                       dialog.close(

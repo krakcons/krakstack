@@ -10,31 +10,11 @@ import {
 } from "./react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-
-const initialPlace: MapMenuLocation = {
-  id: "toronto",
-  label: "Toronto, Ontario, Canada",
-  title: "Toronto",
-  details: "Ontario, Canada",
-  center: { lat: 43.6532, lng: -79.3832 },
-};
-const places: readonly MapMenuLocation[] = [
+import {
+  defaultPreviewRadius,
+  findPreviewPlaces,
   initialPlace,
-  {
-    id: "calgary",
-    label: "Calgary, Alberta, Canada",
-    title: "Calgary",
-    details: "Alberta, Canada",
-    center: { lat: 51.0447, lng: -114.0719 },
-  },
-  {
-    id: "montreal",
-    label: "Montréal, Québec, Canada",
-    title: "Montréal",
-    details: "Québec, Canada",
-    center: { lat: 45.5019, lng: -73.5674 },
-  },
-];
+} from "./index.preview";
 
 export const Preview = () => {
   const hydrated = useHydrated();
@@ -46,10 +26,10 @@ export const Preview = () => {
   const [confirmed, setConfirmed] = useState<{
     location: MapMenuLocation;
     radiusKm?: number;
-  }>({ location: initialPlace, radiusKm: 100 });
+  }>({ location: initialPlace, radiusKm: defaultPreviewRadius });
   const [selected, setSelected] = useState(initialPlace);
   const [input, setInput] = useState(initialPlace.label);
-  const [radiusKm, setRadiusKm] = useState(100);
+  const [radiusKm, setRadiusKm] = useState(defaultPreviewRadius);
   const [provenance, setProvenance] = useState<"ip" | "browser" | undefined>(
     "ip",
   );
@@ -59,7 +39,7 @@ export const Preview = () => {
     if (next) {
       setSelected(confirmed.location);
       setInput(confirmed.location.label);
-      setRadiusKm(confirmed.radiusKm ?? 100);
+      setRadiusKm(confirmed.radiusKm ?? defaultPreviewRadius);
       setProvenance(confirmedProvenance);
     }
     setOpen(next);
@@ -150,17 +130,7 @@ export const Preview = () => {
               })}
           locale={getLocale()}
           provenance={provenance}
-          suggestions={
-            input.trim()
-              ? places
-                  .filter((place) =>
-                    place.label
-                      .toLocaleLowerCase()
-                      .includes(input.trim().toLocaleLowerCase()),
-                  )
-                  .slice(0, 3)
-              : []
-          }
+          suggestions={findPreviewPlaces(input)}
           onSelectLocation={(location) => {
             setSelected(location);
             setProvenance(undefined);
@@ -203,15 +173,7 @@ const InlineMapMenuPreview = ({ apiKey }: { apiKey: string }) => {
         input={input}
         onInputChange={setInput}
         selectedLocation={selected}
-        suggestions={
-          input.trim()
-            ? places.filter((place) =>
-                place.label
-                  .toLocaleLowerCase()
-                  .includes(input.trim().toLocaleLowerCase()),
-              )
-            : []
-        }
+        suggestions={findPreviewPlaces(input)}
         onSelectLocation={(location) => {
           setSelected(location);
           setProvenance(undefined);

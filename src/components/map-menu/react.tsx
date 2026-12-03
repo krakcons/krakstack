@@ -11,71 +11,32 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { MapMenuMap, type GoogleMapPoint } from "./map";
+import { MapMenuMap } from "./map";
 import { Input } from "@/components/ui/input";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
+import {
+  mapMenuMessages,
+  mapMenuRadiiKm,
+  mapMenuSelectionMatches,
+} from "./index";
+import {
+  MapMenuMode,
+  MapMenuPresentation,
+  type MapMenuLocation,
+  type MapMenuSharedProps,
+} from "./schema";
+import { mapPinIcon } from "./google-maps";
 
-export enum MapMenuMode {
-  Point = "point",
-  Radius = "radius",
-}
+export { mapMenuRadiiKm } from "./index";
+export { MapMenuMode, MapMenuPresentation } from "./schema";
+export type { MapMenuLocation, MapMenuMessages, MapMenuPoint } from "./schema";
 
-export enum MapMenuPresentation {
-  Dialog = "dialog",
-  Inline = "inline",
-}
-
-export type MapMenuPoint = GoogleMapPoint;
-
-export const mapMenuRadiiKm = [1, 2, 5, 10, 20, 40, 60, 80, 100, 250, 500] as const;
-
-export type MapMenuLocation = {
-  id: string;
-  label: string;
-  title?: string | undefined;
-  details?: string | undefined;
-  center: MapMenuPoint;
-};
-
-export type MapMenuMessages = {
-  title: string;
-  location: string;
-  placeholder: string;
-  clear: string;
-  close: string;
-  currentLocation: string;
-  searchWithin: string;
-  suggestions: string;
-  loading: string;
-  noResults: string;
-  searchHint: string;
-  ipNotice: string;
-  browserNotice: string;
-  radiusHint: string;
-  cancel: string;
-  confirm: string;
-  confirmError: string;
-};
-
-type MapMenuCommonProps = {
+type MapMenuCommonProps = MapMenuSharedProps & {
   apiKey: string;
-  input: string;
   onInputChange: (input: string) => void;
-  selectedLocation: MapMenuLocation | null;
-  suggestions: readonly MapMenuLocation[];
   onSelectLocation: (location: MapMenuLocation) => void;
   onUseCurrentLocation?: (() => void) | undefined;
-  locating?: boolean | undefined;
-  loadingSuggestions?: boolean | undefined;
-  suggestionsError?: string | undefined;
-  error?: string | undefined;
-  provenance?: "ip" | "browser" | undefined;
-  overlayColor?: string | undefined;
-  className?: string | undefined;
-  confirmClassName?: string | undefined;
-  locale?: string | undefined;
-  messages?: Partial<Record<string, Partial<MapMenuMessages>>> | undefined;
 };
 
 export type MapMenuProps = MapMenuCommonProps &
@@ -99,7 +60,9 @@ export type MapMenuProps = MapMenuCommonProps &
         radiusKm?: never;
         onRadiusChange?: never;
         radiusOptions?: never;
-        onConfirm: (selection: { location: MapMenuLocation }) => void | Promise<void>;
+        onConfirm: (selection: {
+          location: MapMenuLocation;
+        }) => void | Promise<void>;
       }
     | {
         mode?: MapMenuMode.Radius | undefined;
@@ -112,47 +75,6 @@ export type MapMenuProps = MapMenuCommonProps &
         }) => void | Promise<void>;
       }
   );
-
-const defaultMessages = {
-  en: {
-    title: "Choose your location",
-    location: "City or address",
-    placeholder: "Search a city or address…",
-    clear: "Clear location",
-    close: "Close",
-    currentLocation: "Use my location",
-    searchWithin: "Search within",
-    suggestions: "Location suggestions",
-    loading: "Finding matching places…",
-    noResults: "No matching places. Try a city or address.",
-    searchHint: "Search for a place and choose a suggestion to preview it on the map.",
-    ipNotice: "Using your approximate location from your IP address.",
-    browserNotice: "Using your browser location.",
-    radiusHint: "The circle shows your search area.",
-    cancel: "Cancel",
-    confirm: "Use this location",
-    confirmError: "Your location could not be saved. Try again.",
-  },
-  fr: {
-    title: "Choisir votre lieu",
-    location: "Ville ou adresse",
-    placeholder: "Rechercher une ville ou une adresse…",
-    clear: "Effacer le lieu",
-    close: "Fermer",
-    currentLocation: "Utiliser ma position",
-    searchWithin: "Rechercher dans un rayon de",
-    suggestions: "Suggestions de lieux",
-    loading: "Recherche de lieux…",
-    noResults: "Aucun lieu correspondant. Essayez une ville ou une adresse.",
-    searchHint: "Recherchez un lieu et choisissez une suggestion pour le voir sur la carte.",
-    ipNotice: "Position approximative obtenue à partir de votre adresse IP.",
-    browserNotice: "Position fournie par votre navigateur.",
-    radiusHint: "Le cercle indique votre zone de recherche.",
-    cancel: "Annuler",
-    confirm: "Utiliser ce lieu",
-    confirmError: "Votre lieu n’a pas pu être enregistré. Réessayez.",
-  },
-} satisfies Record<"en" | "fr", MapMenuMessages>;
 
 /** Controlled picker: the host owns lookup, location acquisition and persisted state. */
 export const MapMenu = (props: MapMenuProps) => {
@@ -182,12 +104,7 @@ export const MapMenu = (props: MapMenuProps) => {
   const radiusEnabled = props.mode !== MapMenuMode.Point;
   const locale = useKrakstackLocale(localeOverride);
   const suggestions = locationSuggestions.slice(0, 3);
-  const baseLocale = locale.split("-")[0] ?? "en";
-  const labels = {
-    ...(baseLocale === "fr" ? defaultMessages.fr : defaultMessages.en),
-    ...messages?.[baseLocale],
-    ...messages?.[locale],
-  };
+  const labels = mapMenuMessages(locale, messages);
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
@@ -195,7 +112,10 @@ export const MapMenu = (props: MapMenuProps) => {
   const [activeIndex, setActiveIndex] = useState(-1);
   const [applying, setApplying] = useState(false);
   const [confirmFailed, setConfirmFailed] = useState(false);
-  const selectedMatchesInput = selectedLocation?.label === input.trim();
+  const selectedMatchesInput = mapMenuSelectionMatches({
+    selectedLocation,
+    input,
+  });
   const notice =
     provenance === "ip"
       ? labels.ipNotice
@@ -204,14 +124,20 @@ export const MapMenu = (props: MapMenuProps) => {
         : !selectedMatchesInput
           ? labels.searchHint
           : undefined;
-  const markerIcon = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48"><path d="M20 46s15-14.3 15-27A15 15 0 1 0 5 19c0 12.7 15 27 15 27Z" fill="${overlayColor}" stroke="white" stroke-width="3"/><circle cx="20" cy="19" r="6" fill="white"/></svg>`)}`;
+  const markerIcon = mapPinIcon(overlayColor);
 
   useEffect(() => {
     if (inline || !open || !window.visualViewport) return;
     const viewport = window.visualViewport;
     const sync = () => {
-      popupRef.current?.style.setProperty("--map-picker-height", `${viewport.height}px`);
-      popupRef.current?.style.setProperty("--map-picker-top", `${viewport.offsetTop}px`);
+      popupRef.current?.style.setProperty(
+        "--map-picker-height",
+        `${viewport.height}px`,
+      );
+      popupRef.current?.style.setProperty(
+        "--map-picker-top",
+        `${viewport.offsetTop}px`,
+      );
     };
     sync();
     viewport.addEventListener("resize", sync);
@@ -248,7 +174,8 @@ export const MapMenu = (props: MapMenuProps) => {
     setActiveIndex(-1);
   };
   const confirm = async () => {
-    if (applying || locating || !selectedLocation || !selectedMatchesInput) return;
+    if (applying || locating || !selectedLocation || !selectedMatchesInput)
+      return;
     setApplying(true);
     setConfirmFailed(false);
     setDropdownOpen(false);
@@ -261,7 +188,8 @@ export const MapMenu = (props: MapMenuProps) => {
           radiusKm: props.radiusKm,
         });
       }
-      if (props.presentation !== MapMenuPresentation.Inline) props.onOpenChange(false);
+      if (props.presentation !== MapMenuPresentation.Inline)
+        props.onOpenChange(false);
     } catch {
       setConfirmFailed(true);
     } finally {
@@ -273,7 +201,9 @@ export const MapMenu = (props: MapMenuProps) => {
     <>
       {!inline ? (
         <DialogHeader className="shrink-0 px-5 pt-6 pr-16 pb-5 text-left sm:px-7 sm:pt-[25px] sm:pb-[22px] [@media(max-height:599px)]:py-4">
-          <DialogTitle className="text-2xl font-semibold">{labels.title}</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold">
+            {labels.title}
+          </DialogTitle>
           <Button
             type="button"
             variant="ghost"
@@ -305,7 +235,8 @@ export const MapMenu = (props: MapMenuProps) => {
           <div
             className="relative flex min-w-0 flex-col gap-2"
             onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget)) setDropdownOpen(false);
+              if (!event.currentTarget.contains(event.relatedTarget))
+                setDropdownOpen(false);
             }}
           >
             <label htmlFor={`${id}-input`} className="text-sm font-medium">
@@ -333,7 +264,8 @@ export const MapMenu = (props: MapMenuProps) => {
                     : undefined
                 }
                 onFocus={() => {
-                  if (input.trim() && !selectedMatchesInput) setDropdownOpen(true);
+                  if (input.trim() && !selectedMatchesInput)
+                    setDropdownOpen(true);
                 }}
                 onChange={(event) => {
                   onInputChange(event.currentTarget.value);
@@ -356,13 +288,17 @@ export const MapMenu = (props: MapMenuProps) => {
                           ? event.key === "ArrowDown"
                             ? 0
                             : suggestions.length - 1
-                          : (index + (event.key === "ArrowDown" ? 1 : -1) + suggestions.length) %
+                          : (index +
+                              (event.key === "ArrowDown" ? 1 : -1) +
+                              suggestions.length) %
                             suggestions.length,
                       );
                   }
                   if (event.key === "Enter") {
                     event.preventDefault();
-                    const location = dropdownOpen ? suggestions[activeIndex] : undefined;
+                    const location = dropdownOpen
+                      ? suggestions[activeIndex]
+                      : undefined;
                     if (location) select(location);
                   }
                 }}
@@ -425,7 +361,10 @@ export const MapMenu = (props: MapMenuProps) => {
                   </button>
                 ))}
                 {loadingSuggestions ? (
-                  <p role="status" className="text-muted-foreground p-3 text-sm">
+                  <p
+                    role="status"
+                    className="text-muted-foreground p-3 text-sm"
+                  >
                     {labels.loading}
                   </p>
                 ) : suggestionsError ? (
@@ -433,7 +372,9 @@ export const MapMenu = (props: MapMenuProps) => {
                     {suggestionsError}
                   </p>
                 ) : !suggestions.length ? (
-                  <p className="text-muted-foreground p-3 text-sm">{labels.noResults}</p>
+                  <p className="text-muted-foreground p-3 text-sm">
+                    {labels.noResults}
+                  </p>
                 ) : null}
               </div>
             ) : null}
@@ -452,22 +393,27 @@ export const MapMenu = (props: MapMenuProps) => {
             </Button>
           ) : null}
           <div className="col-span-full grid text-xs leading-5">
-            {[labels.ipNotice, labels.browserNotice, labels.searchHint].map((text) => (
-              <span
-                key={text}
-                aria-hidden="true"
-                className="invisible col-start-1 row-start-1 pl-6"
-              >
-                {text}
-              </span>
-            ))}
+            {[labels.ipNotice, labels.browserNotice, labels.searchHint].map(
+              (text) => (
+                <span
+                  key={text}
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1 pl-6"
+                >
+                  {text}
+                </span>
+              ),
+            )}
             {notice ? (
               <p
                 role="status"
                 data-slot="map-menu-provenance"
                 className="text-muted-foreground col-start-1 row-start-1 flex items-start gap-2"
               >
-                <MapPin aria-hidden="true" className="text-foreground mt-0.5 size-4 shrink-0" />
+                <MapPin
+                  aria-hidden="true"
+                  className="text-foreground mt-0.5 size-4 shrink-0"
+                />
                 <span className="wrap-anywhere">{notice}</span>
               </p>
             ) : null}
@@ -482,7 +428,9 @@ export const MapMenu = (props: MapMenuProps) => {
                   id={`${id}-radius`}
                   value={radiusKm}
                   className="bg-card focus-visible:outline-ring h-11 appearance-none rounded border py-2 pr-9 pl-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
-                  onChange={(event) => props.onRadiusChange(Number(event.currentTarget.value))}
+                  onChange={(event) =>
+                    props.onRadiusChange(Number(event.currentTarget.value))
+                  }
                 >
                   {radiusOptions.map((radius) => (
                     <option key={radius} value={radius}>
@@ -570,7 +518,9 @@ export const MapMenu = (props: MapMenuProps) => {
               "min-h-11 flex-[2] bg-[oklch(0.9247_0.0524_66.1732)] text-zinc-950 hover:bg-[oklch(0.9247_0.0524_66.1732)] hover:brightness-95",
               confirmClassName,
             )}
-            disabled={applying || locating || !selectedMatchesInput || !selectedLocation}
+            disabled={
+              applying || locating || !selectedMatchesInput || !selectedLocation
+            }
             onClick={() => void confirm()}
           >
             {labels.confirm}

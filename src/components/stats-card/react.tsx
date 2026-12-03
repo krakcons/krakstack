@@ -1,9 +1,4 @@
-import {
-  cloneElement,
-  isValidElement,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 
 import {
   Card,
@@ -13,6 +8,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { statsCardClass, statsCardValueClass } from "./classes";
+import type { StatsCardProps as SharedProps } from "./schema";
+
+export type StatsCardProps = SharedProps & {
+  icon: ReactNode;
+  children?: ReactNode;
+};
 
 const normalizeIcon = (icon: ReactNode) => {
   if (!isValidElement<{ className?: string }>(icon)) return icon;
@@ -31,27 +33,13 @@ export const StatsCard = ({
   className,
   size = "default",
   valueClassName,
-}: {
-  title: string;
-  value: string | number;
-  description: string;
-  icon: ReactNode;
-  children?: ReactNode;
-  className?: string;
-  size?: ComponentProps<typeof Card>["size"];
-  valueClassName?: string;
-}) => {
+}: StatsCardProps) => {
   const normalizedIcon = normalizeIcon(icon);
 
   return (
     <Card
       size={size}
-      className={[
-        "group-hover/card-link:ring-foreground/20 @container/card h-full flex-1 gap-4 transition-all duration-200 group-hover/card-link:-translate-y-0.5 group-hover/card-link:shadow-md",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={[statsCardClass, className].filter(Boolean).join(" ")}
       key={title}
     >
       <CardHeader className="relative">
@@ -60,10 +48,7 @@ export const StatsCard = ({
           {normalizedIcon}
         </CardDescription>
         <CardTitle
-          className={[
-            "justify-center font-semibold text-2xl tabular-nums @[250px]/card:text-3xl",
-            valueClassName,
-          ]
+          className={[statsCardValueClass, valueClassName]
             .filter(Boolean)
             .join(" ")}
         >

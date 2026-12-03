@@ -12,6 +12,11 @@
       },
       "files": [
         {
+          "path": "src/components/time-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-picker/index.ts"
+        },
+        {
           "path": "src/components/time-picker/react.tsx",
           "type": "registry:component",
           "target": "components/time-picker/react.tsx"
@@ -38,7 +43,56 @@
         "input",
         "button"
       ],
-      "dependencies": ["react", "effect", "lucide-react"]
+      "dependencies": ["react", "effect@^4.2.0", "lucide-react"]
+    }
+  },
+  {
+    "order": 61,
+    "item": {
+      "name": "time-picker-html",
+      "type": "registry:component",
+      "title": "Time Picker (Effect UI HTML)",
+      "description": "Localized wall-clock time editing with bounds and minute, second, or millisecond precision.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "files": [
+        {
+          "path": "src/components/time-picker/html.ts",
+          "type": "registry:component",
+          "target": "components/time-picker/html.ts"
+        },
+        {
+          "path": "src/components/time-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-picker/index.ts"
+        },
+        {
+          "path": "src/components/time-picker/schema.ts",
+          "type": "registry:file",
+          "target": "components/time-picker/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     }
   }
 ]

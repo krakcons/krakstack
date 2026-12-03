@@ -14,21 +14,15 @@ import {
 } from "@/components/ui/popover";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
-import { getDatePickerState, parseDateOnly } from "./schema";
-export {
-  DateOnlySchema,
+import {
   getDatePickerState,
   parseDateOnly,
+  type DatePickerSharedProps,
 } from "./schema";
+import { getDatePickerError, getDatePickerMessages } from "./index";
+export { DateOnlySchema, getDatePickerState, parseDateOnly } from "./schema";
 
-export type DatePickerMessages = {
-  label: string;
-  open: string;
-  clear: string;
-  invalid: string;
-  outOfRange: string;
-  invalidRange: string;
-};
+export type { DatePickerMessages } from "./schema";
 
 // Supply the focus ref missing from the installed Calendar day-button wrapper.
 const DatePickerDayButton = (
@@ -41,44 +35,9 @@ const DatePickerDayButton = (
   const buttonProps = { ...props, ref };
   return <CalendarDayButton {...buttonProps} />;
 };
-export type DatePickerProps = {
-  /** YYYY-MM-DD, or an empty/incomplete draft while typing. Never an instant. */
-  value: string;
+export type DatePickerProps = DatePickerSharedProps & {
   onValueChange: (value: string) => void;
-  min?: string;
-  max?: string;
-  label?: string;
-  name?: string;
-  required?: boolean;
-  disabled?: boolean;
-  readOnly?: boolean;
-  clearable?: boolean;
-  description?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<DatePickerMessages>>>;
-  className?: string;
-  inputClassName?: string;
-  contentClassName?: string;
-  calendarClassName?: string;
   calendarClassNames?: ComponentProps<typeof Calendar>["classNames"];
-};
-const labels = {
-  en: {
-    label: "Date",
-    open: "Open calendar",
-    clear: "Clear date",
-    invalid: "Enter a valid date as YYYY-MM-DD.",
-    outOfRange: "Choose a date within the allowed range.",
-    invalidRange: "The allowed date range is invalid.",
-  },
-  fr: {
-    label: "Date",
-    open: "Ouvrir le calendrier",
-    clear: "Effacer la date",
-    invalid: "Saisissez une date valide au format AAAA-MM-JJ.",
-    outOfRange: "Choisissez une date dans la plage autorisée.",
-    invalidRange: "La plage de dates autorisée est invalide.",
-  },
 };
 
 export const DatePicker = ({
@@ -103,21 +62,10 @@ export const DatePicker = ({
 }: DatePickerProps) => {
   const id = useId();
   const language = useKrakstackLocale(override);
-  const copy = {
-    ...(language.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[language.split("-")[0] ?? language],
-    ...messages?.[language],
-  };
+  const copy = getDatePickerMessages(language, messages);
   const [open, setOpen] = useState(false);
   const status = getDatePickerState({ value, min, max });
-  const error =
-    status === "invalid"
-      ? copy.invalid
-      : status === "out-of-range"
-        ? copy.outOfRange
-        : status === "invalid-range"
-          ? copy.invalidRange
-          : undefined;
+  const error = getDatePickerError(status, copy);
   const selected = status === "valid" ? parseDateOnly(value) : undefined;
   const minimum = min ? parseDateOnly(min) : undefined;
   const maximum = max ? parseDateOnly(max) : undefined;

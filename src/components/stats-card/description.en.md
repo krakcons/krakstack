@@ -14,3 +14,5 @@ type: reference
 Pass `title`, `value`, `description`, and `icon` to `StatsCard`. Format numeric values in the app when you need units or locale-specific formatting. Pass children to add a chart or supporting content.
 
 Wrap the card in a link with `className="group/card-link"` to enable the linked card’s hover styles.
+
+In Effect UI HTML, pass `icon` and any supplementary content through `slots.icon` and `slots.content`.

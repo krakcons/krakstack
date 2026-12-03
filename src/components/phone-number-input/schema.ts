@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import {
   getCountryCallingCode,
+  getCountries,
   parsePhoneNumberFromString,
   type CountryCode,
 } from "libphonenumber-js/max";
@@ -29,3 +30,26 @@ export const getPhoneNumberDigits = (value: string, country: CountryCode) => {
 
 export const fitsE164DigitLimit = (value: string, country: CountryCode) =>
   Schema.is(E164DigitsSchema)(getPhoneNumberDigits(value, country));
+
+export const PhoneCountrySchema = Schema.Literals(getCountries()).annotate({
+  identifier: "PhoneCountry",
+});
+export const PhoneNumberInputPropsSchema = Schema.Struct({
+  value: Schema.String,
+  country: PhoneCountrySchema,
+  countries: Schema.optional(Schema.Array(PhoneCountrySchema)),
+  label: Schema.optional(Schema.String),
+  name: Schema.optional(Schema.String),
+  id: Schema.optional(Schema.String),
+  locale: Schema.optional(Schema.String),
+  disabled: Schema.optional(Schema.Boolean),
+  readOnly: Schema.optional(Schema.Boolean),
+  required: Schema.optional(Schema.Boolean),
+  withExtension: Schema.optional(Schema.Boolean),
+  placeholder: Schema.optional(Schema.String),
+  autoComplete: Schema.optional(Schema.String),
+  className: Schema.optional(Schema.String),
+  containerClassName: Schema.optional(Schema.String),
+  contentClassName: Schema.optional(Schema.String),
+}).annotate({ identifier: "PhoneNumberInputProps" });
+export type PhoneNumberSharedProps = typeof PhoneNumberInputPropsSchema.Type;

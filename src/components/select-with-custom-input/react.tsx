@@ -12,39 +12,21 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
-export type SelectWithCustomInputOption = {
-  value: string;
-  label: string;
-  disabled?: boolean;
-  input?: {
-    label: string;
-    placeholder?: string;
-    required?: boolean;
-    maxLength?: number;
-  };
-};
-export type SelectWithCustomInputValue = {
-  option: string;
-  customValue?: string;
-};
-export type SelectWithCustomInputProps = {
-  label: string;
-  options: readonly SelectWithCustomInputOption[];
-  value: SelectWithCustomInputValue | null;
+import {
+  getSelectedOption,
+  optionChange,
+  selectWithCustomInputPlaceholder,
+} from "./index";
+import type {
+  SelectWithCustomInputSharedProps,
+  SelectWithCustomInputValue,
+} from "./schema";
+export type {
+  SelectWithCustomInputOption,
+  SelectWithCustomInputValue,
+} from "./schema";
+export type SelectWithCustomInputProps = SelectWithCustomInputSharedProps & {
   onValueChange: (value: SelectWithCustomInputValue | null) => void;
-  name?: string;
-  customName?: string;
-  required?: boolean;
-  disabled?: boolean;
-  readOnly?: boolean;
-  placeholder?: string;
-  description?: string;
-  error?: string;
-  locale?: string;
-  className?: string;
-  triggerClassName?: string;
-  contentClassName?: string;
-  inputClassName?: string;
 };
 
 /** Option identifiers and custom text stay separate; the host owns the option catalog. */
@@ -69,7 +51,7 @@ export const SelectWithCustomInput = ({
 }: SelectWithCustomInputProps) => {
   const id = useId();
   const language = useKrakstackLocale(locale);
-  const selected = options.find((option) => option.value === value?.option);
+  const selected = getSelectedOption({ label, options, value });
   const input = useRef<HTMLInputElement>(null);
   const focusInput = useRef(false);
   const describedBy =
@@ -97,19 +79,13 @@ export const SelectWithCustomInput = ({
         disabled={disabled}
         readOnly={readOnly}
         onValueChange={(next) => {
-          const option = options.find((option) => option.value === next);
-          if (disabled || readOnly || option?.disabled) return;
-          if (!option) {
-            onValueChange(null);
-            return;
-          }
-          if (option.value === value?.option) return;
-          focusInput.current = Boolean(option.input);
-          onValueChange(
-            option.input
-              ? { option: option.value, customValue: "" }
-              : { option: option.value },
+          const result = optionChange(
+            { label, options, value, disabled, readOnly },
+            next,
           );
+          if (result === undefined) return;
+          focusInput.current = result?.customValue !== undefined;
+          onValueChange(result);
         }}
       >
         <SelectTrigger
@@ -121,10 +97,7 @@ export const SelectWithCustomInput = ({
         >
           <SelectValue
             placeholder={
-              placeholder ??
-              (language.startsWith("fr")
-                ? "Sélectionner une option"
-                : "Select an option")
+              placeholder ?? selectWithCustomInputPlaceholder(language)
             }
           />
         </SelectTrigger>

@@ -9,7 +9,7 @@
       "meta": {
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through an Effect Atom and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
+      "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through a cancellable Effect UI subscription and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
       "files": [
         {
           "path": "src/components/icon-input/react.tsx",
@@ -20,6 +20,26 @@
           "path": "src/components/ui/icon-input.tsx",
           "type": "registry:component",
           "target": "components/ui/icon-input.tsx"
+        },
+        {
+          "path": "src/components/icon-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/index.ts"
+        },
+        {
+          "path": "src/components/icon-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -28,11 +48,61 @@
         "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [
-        "@effect/atom-react@rc",
         "@iconify/react",
-        "effect@latest",
         "lucide-react",
-        "react"
+        "react",
+        "effect@^4.2.0"
+      ]
+    }
+  },
+  {
+    "order": 421,
+    "item": {
+      "name": "icon-input-html",
+      "type": "registry:component",
+      "title": "Icon Input (Effect UI HTML)",
+      "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/icon-input/html.ts",
+          "type": "registry:component",
+          "target": "components/icon-input/html.ts"
+        },
+        {
+          "path": "src/components/icon-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/index.ts"
+        },
+        {
+          "path": "src/components/icon-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/combobox.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
       ]
     }
   }

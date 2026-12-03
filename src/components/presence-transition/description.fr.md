@@ -13,11 +13,11 @@ updatedAt: "2026-12-02"
 
 # Transition de présence
 
-Une transition native d’apparition et de disparition basée sur les mécanismes internes partagés de KrakMotion. À la fermeture, le contenu devient immédiatement inerte et masqué aux technologies d’assistance, puis est démonté après la transition.
+Une transition native d’apparition et de disparition. À la fermeture, le contenu devient immédiatement inerte et masqué aux technologies d’assistance, puis est démonté après la transition.
 
-KrakMotion utilise l’API Web Animations du navigateur ; sans elle, les changements sont immédiats. Aucune bibliothèque d’animation externe, aucun import CSS ni fournisseur d’animation n’est nécessaire.
+Les deux moteurs de rendu utilisent l’API Web Animations du navigateur ; sans elle, les changements sont immédiats. Aucune bibliothèque d’animation externe, aucun import CSS ni fournisseur d’animation n’est nécessaire.
 
-Pour une installation par copie des sources, importez depuis `@/components/presence-transition/react`. L’ancien chemin `@/components/ui/presence-transition` reste disponible.
+Pour une installation par copie des sources, importez depuis `@/components/presence-transition/react` ou `@/components/presence-transition/html`. L’ancien chemin `@/components/ui/presence-transition` reste disponible pour React. Dans Effect UI HTML, fournissez le contenu via `slots.content`.
 
 ## Référence
 

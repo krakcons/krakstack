@@ -40,3 +40,40 @@ export type TimeZoneContinent = Exclude<TimeZoneContinentFilter, "all">;
 export const isTimeZoneContinentFilter = Schema.is(
   TimeZoneContinentFilterSchema,
 );
+
+const DurationLabel = Schema.declare(
+  (value): value is (duration: string) => string => typeof value === "function",
+);
+const overrides = Schema.Struct({
+  label: Schema.optional(Schema.String),
+  placeholder: Schema.optional(Schema.String),
+  search: Schema.optional(Schema.String),
+  empty: Schema.optional(Schema.String),
+  clear: Schema.optional(Schema.String),
+  yourTime: Schema.optional(Schema.String),
+  comparisonTime: Schema.optional(Schema.String),
+  selectedTime: Schema.optional(Schema.String),
+  useLocal: Schema.optional(Schema.String),
+  unavailable: Schema.optional(Schema.String),
+  invalid: Schema.optional(Schema.String),
+  invalidReference: Schema.optional(Schema.String),
+  same: Schema.optional(Schema.String),
+  ahead: Schema.optional(DurationLabel),
+  behind: Schema.optional(DurationLabel),
+}).annotate({ identifier: "TimezoneSelectMessageOverrides" });
+export const TimezoneSelectPropsSchema = Schema.Struct({
+  value: Schema.NullOr(Schema.String),
+  label: Schema.optional(Schema.String),
+  continent: Schema.optional(TimeZoneContinentFilterSchema),
+  comparisonTimeZone: Schema.optional(Schema.NullOr(Schema.String)),
+  referenceTime: Schema.optional(Schema.instanceOf(Date)),
+  name: Schema.optional(Schema.String),
+  disabled: Schema.optional(Schema.Boolean),
+  className: Schema.optional(Schema.String),
+  contentClassName: Schema.optional(Schema.String),
+  locale: Schema.optional(Schema.String),
+  messages: Schema.optional(
+    Schema.Record(Schema.String, Schema.UndefinedOr(overrides)),
+  ),
+}).annotate({ identifier: "TimezoneSelectProps" });
+export type TimezoneSelectSharedProps = typeof TimezoneSelectPropsSchema.Type;

@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import {
   Card,
   CardContent,
@@ -8,83 +7,44 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FilePicker } from "./react";
-import { m } from "@/paraglide/messages";
+import { filePickerExamples } from "./index.preview";
 
 export const Preview = () => {
-  const [document, setDocument] = useState<File>();
-  const [image, setImage] = useState<File>();
-  const [files, setFiles] = useState<File[]>([]);
-
+  const [picked, setPicked] = useState<
+    Partial<Record<string, readonly File[]>>
+  >({});
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card className="bg-[var(--surface-strong)]">
-        <CardHeader>
-          <CardTitle>{m.file_picker_preview_document_title()}</CardTitle>
-          <CardDescription>
-            {m.file_picker_preview_document_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FilePicker
-            accept=".pdf,.txt"
-            canClear={Boolean(document)}
-            {...(document ? { file: document } : {})}
-            id="file-picker-document"
-            name="document"
-            onChange={setDocument}
-            onClear={() => setDocument(undefined)}
-            title={document?.name ?? m.file_picker_preview_document_title()}
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="bg-[var(--surface-strong)]">
-        <CardHeader>
-          <CardTitle>{m.file_picker_preview_image_title()}</CardTitle>
-          <CardDescription>
-            {m.file_picker_preview_image_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FilePicker
-            accept="image/*"
-            canClear={Boolean(image)}
-            {...(image ? { file: image } : {})}
-            id="file-picker-image"
-            image={{
-              alt: m.file_picker_preview_selected_image_alt(),
-              height: 180,
-              width: 320,
-            }}
-            name="image"
-            onChange={setImage}
-            onClear={() => setImage(undefined)}
-            title={image?.name ?? m.file_picker_preview_image_title()}
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="bg-[var(--surface-strong)] lg:col-span-2">
-        <CardHeader>
-          <CardTitle>{m.file_picker_preview_multiple_title()}</CardTitle>
-          <CardDescription>
-            {m.file_picker_preview_multiple_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <FilePicker
-            accept=".pdf,.txt,.doc,.docx"
-            canClear={files.length > 0}
-            files={files}
-            id="file-picker-multiple"
-            multiple
-            name="files"
-            onClear={() => setFiles([])}
-            onFilesChange={setFiles}
-            title={m.file_picker_preview_multiple_title()}
-          />
-        </CardContent>
-      </Card>
+      {filePickerExamples().map(({ key, title, description, props }) => {
+        const files = picked[key] ?? [];
+        const update = (next: readonly File[]) =>
+          setPicked((current) => ({ ...current, [key]: next }));
+        const multiple = key === "multiple";
+        const file = multiple ? undefined : files[0];
+        return (
+          <Card
+            key={key}
+            className={`bg-[var(--surface-strong)] ${multiple ? "lg:col-span-2" : ""}`}
+          >
+            <CardHeader>
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FilePicker
+                {...props}
+                canClear={files.length > 0}
+                file={file}
+                files={multiple ? files : undefined}
+                title={file?.name ?? title}
+                onChange={(value) => update([value])}
+                onFilesChange={update}
+                onClear={() => update([])}
+              />
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 };

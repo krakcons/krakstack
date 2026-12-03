@@ -1,14 +1,16 @@
-import { useNumberTransition } from "@/lib/krakmotion";
+import { Component, View } from "effect/ui";
 import { useMemo } from "react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { animatedNumberBehaviours, animatedNumberOptions } from "./index";
+import type { AnimatedNumberProps } from "./schema";
 
-export type AnimatedNumberProps = {
-  value: number;
-  duration?: number;
-  format?: Intl.NumberFormatOptions;
-  locale?: string;
-  className?: string;
-};
+export type { AnimatedNumberProps } from "./schema";
+
+const Model = Component.define(animatedNumberOptions).make({
+  ...animatedNumberBehaviours,
+  view: () => View.text(""),
+});
 
 /** Assistive technology receives the target, not a stream of intermediate values. */
 export const AnimatedNumber = ({
@@ -23,7 +25,9 @@ export const AnimatedNumber = ({
     () => new Intl.NumberFormat(locale, format),
     [locale, format],
   );
-  const displayed = useNumberTransition(value, duration);
+  const {
+    model: { displayed },
+  } = useModel(Model, { value, duration });
   return (
     <span data-slot="animated-number" className={className}>
       <span className="sr-only">{formatter.format(value)}</span>

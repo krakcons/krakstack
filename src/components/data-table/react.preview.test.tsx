@@ -20,7 +20,7 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, vi } from "vitest";
 
-import { Preview } from "./react.preview";
+import { AdvancedPreview } from "./react.preview";
 import { DEFAULT_PAGE_SIZE, QueryStandard } from "@/lib/query";
 
 afterEach(() => {
@@ -44,7 +44,7 @@ const renderPreview = async (url: string) => {
     getParentRoute: () => root,
     path: "/docs/{-$slug}",
     validateSearch: QueryStandard,
-    component: Preview,
+    component: AdvancedPreview,
   });
   const router = createRouter({
     routeTree: root.addChildren([docs]),

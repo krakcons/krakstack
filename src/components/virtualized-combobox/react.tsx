@@ -18,70 +18,41 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-export interface VirtualizedComboboxMessages {
-  clear: string;
-  search: string;
-  selected: (count: number) => string;
-  selectMore: string;
-}
+import {
+  selectedLabel,
+  selectionEntries,
+  virtualizedComboboxMessages,
+  type VirtualizedComboboxMessageTranslations,
+} from "./index";
+import type {
+  VirtualizedComboboxSharedProps as SharedProps,
+  VirtualizedComboboxOption,
+} from "./schema";
 
-export type VirtualizedComboboxMessageOverrides =
-  Partial<VirtualizedComboboxMessages>;
-export type VirtualizedComboboxMessageTranslations = Partial<
-  Record<string, VirtualizedComboboxMessageOverrides>
->;
-
-const messages = {
-  en: {
-    clear: "Clear selection",
-    search: "Search...",
-    selected: (count: number) => `${count} selected`,
-    selectMore: "Select more",
-  },
-  fr: {
-    clear: "Effacer la sélection",
-    search: "Rechercher...",
-    selected: (count: number) => `${count} sélectionnés`,
-    selectMore: "Sélectionner davantage",
-  },
-} as const satisfies Record<"en" | "fr", VirtualizedComboboxMessages>;
-
-export const virtualizedComboboxMessages = (
-  locale: string,
-  translations?: VirtualizedComboboxMessageTranslations,
-) => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
-
-export interface VirtualizedComboboxOption<TData = never> {
-  value: string;
-  label: string;
-  data?: TData;
-}
+export { virtualizedComboboxMessages } from "./index";
+export type {
+  VirtualizedComboboxMessages,
+  VirtualizedComboboxMessageOverrides,
+  VirtualizedComboboxMessageTranslations,
+} from "./index";
+export type { VirtualizedComboboxOption } from "./schema";
 
 export type VirtualizedComboboxVirtualizer = ReturnType<
   typeof useVirtualizer<HTMLDivElement, Element>
 >;
 
-interface VirtualizedComboboxSharedProps<TData> {
-  ariaLabel: string;
-  ariaInvalid?: boolean;
-  contentClassName?: string;
-  disabled?: boolean;
+interface VirtualizedComboboxSharedProps<TData> extends Omit<
+  SharedProps,
+  "items"
+> {
   emptyLabel: ReactNode;
   items: readonly VirtualizedComboboxOption<TData>[];
-  locale?: string;
   messages?: VirtualizedComboboxMessageTranslations;
   onOpenChange?: (open: boolean) => void;
   onSearchValueChange?: (value: string) => void;
-  open?: boolean;
   placeholder: ReactNode;
   renderItem?: (item: VirtualizedComboboxOption<TData>) => ReactNode;
-  searchValue?: string;
   trigger?: ReactElement;
-  triggerId?: string;
   virtualizerRef?: RefObject<VirtualizedComboboxVirtualizer | null>;
 }
 
@@ -131,42 +102,14 @@ const VirtualizedComboboxList = <TData,>({
   const filteredItems =
     ComboboxPrimitive.useFilteredItems<VirtualizedComboboxOption<TData>>();
   const labels = virtualizedComboboxMessages(locale, messageOverrides);
-  const itemEntries = filteredItems.map((item, index) => ({
-    kind: "item" as const,
-    item,
-    index,
-  }));
-  const selectedEntries = itemEntries.filter(({ item }) =>
-    selectedValues.has(item.value),
-  );
-  const availableEntries = itemEntries.filter(
-    ({ item }) => !selectedValues.has(item.value),
-  );
   // A hidden list reports zero-size measurements. Do not leave a group heading
   // mounted during remote loading, or its cached size collapses the next result set.
-  const entries =
-    filteredItems.length === 0
-      ? []
-      : groupSelections
-        ? [
-            ...(selectedEntries.length > 0
-              ? [
-                  {
-                    kind: "group" as const,
-                    key: "selected",
-                    label: labels.selected(selectedValues.size),
-                  },
-                  ...selectedEntries,
-                ]
-              : []),
-            {
-              kind: "group" as const,
-              key: "available",
-              label: labels.selectMore,
-            },
-            ...availableEntries,
-          ]
-        : itemEntries;
+  const entries = selectionEntries(
+    filteredItems,
+    selectedValues,
+    groupSelections,
+    labels,
+  );
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const virtualizer = useVirtualizer({
     count: entries.length,
@@ -361,21 +304,6 @@ const defaultClear = (label: string) => (
     <X className="size-3.5" />
   </ComboboxPrimitive.Clear>
 );
-
-const selectedLabel = <TData,>(
-  value:
-    | VirtualizedComboboxOption<TData>
-    | readonly VirtualizedComboboxOption<TData>[]
-    | null,
-  placeholder: ReactNode,
-) => {
-  if (value && !("label" in value)) {
-    return value.length > 0
-      ? value.map(({ label }) => label).join(", ")
-      : placeholder;
-  }
-  return value && "label" in value ? value.label : placeholder;
-};
 
 const useComboboxVirtualizerRef = (
   providedRef?: RefObject<VirtualizedComboboxVirtualizer | null>,

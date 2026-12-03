@@ -16,84 +16,44 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-const messages = {
-  en: {
-    title: "Search",
-    description: "Search for an item to open.",
-    placeholder: "Search...",
-    inputPlaceholder: "Search...",
-    emptyMessage: "No results found.",
-    clearSearch: "Clear search",
-  },
-  fr: {
-    title: "Recherche",
-    description: "Recherchez un élément à ouvrir.",
-    placeholder: "Rechercher...",
-    inputPlaceholder: "Rechercher...",
-    emptyMessage: "Aucun résultat trouvé.",
-    clearSearch: "Effacer la recherche",
-  },
-} as const;
+import { Component, View } from "effect/ui";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  SearchMenuMessage as Message,
+  searchMenuBehaviours,
+  searchMenuMessages,
+  searchMenuOptions,
+} from "./index";
+import type {
+  SearchMenuProps as SharedProps,
+  SearchMenuItem as SharedItem,
+  SearchMenuGroup as SharedGroup,
+} from "./schema";
+export type {
+  SearchMenuMessages,
+  SearchMenuMessageTranslations,
+} from "./schema";
 
-export type SearchMenuMessages = Partial<
-  Record<
-    | "title"
-    | "description"
-    | "placeholder"
-    | "inputPlaceholder"
-    | "emptyMessage"
-    | "clearSearch",
-    string
-  >
->;
-
-export type SearchMenuMessageTranslations = Partial<
-  Record<string, SearchMenuMessages>
->;
-
-const searchMenuMessages = (
-  locale: string,
-  translations?: SearchMenuMessageTranslations,
-) => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
+const SearchModel = Component.define(searchMenuOptions).make({
+  ...searchMenuBehaviours,
+  view: () => View.text(""),
 });
 
-export type SearchMenuItem = {
-  id: string;
-  label: string;
-  description?: string;
+export type SearchMenuItem = Omit<SharedItem, "keywords"> & {
   keywords?: string[];
   icon?: ReactNode;
-  shortcut?: string;
-  disabled?: boolean;
   onSelect?: () => void;
 };
 
-export type SearchMenuGroup = {
-  heading: string;
+export type SearchMenuGroup = Omit<SharedGroup, "items"> & {
   items: SearchMenuItem[];
 };
 
-export type SearchMenuProps = {
+export type SearchMenuProps = Omit<SharedProps, "groups"> & {
   groups: SearchMenuGroup[];
-  locale?: string;
-  title?: string;
-  description?: string;
-  placeholder?: string;
-  inputPlaceholder?: string;
-  emptyMessage?: string;
-  messages?: SearchMenuMessageTranslations;
-  shortcutLabel?: string;
-  enableShortcut?: boolean;
-  className?: string;
-  open?: boolean;
   onOpenChange?: (open: boolean) => void;
   onSelect?: (item: SearchMenuItem) => void;
-  query?: string;
   onQueryChange?: (query: string) => void;
-  shouldFilter?: boolean;
 };
 
 export function SearchMenu({
@@ -122,11 +82,9 @@ export function SearchMenu({
   const resolvedPlaceholder = placeholder ?? labels.placeholder;
   const resolvedInputPlaceholder = inputPlaceholder ?? labels.inputPlaceholder;
   const resolvedEmptyMessage = emptyMessage ?? labels.emptyMessage;
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const [uncontrolledQuery, setUncontrolledQuery] = useState("");
-  const isControlled = open !== undefined;
-  const isOpen = open ?? uncontrolledOpen;
-  const searchQuery = query ?? uncontrolledQuery;
+  const { model, send } = useModel(SearchModel, { groups, open, query });
+  const isOpen = open ?? model.open;
+  const searchQuery = query ?? model.query;
   const externalGroups = shouldFilter === false ? groups : undefined;
   const [selection, setSelection] = useState<{
     groups: SearchMenuGroup[];
@@ -146,16 +104,16 @@ export function SearchMenu({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const setQuery = (value: string) => {
-    if (query === undefined) setUncontrolledQuery(value);
+    if (query === undefined) send(Message.SetQuery({ query: value }));
     onQueryChange?.(value);
   };
 
   useEffect(() => {
     if (!isOpen) {
-      setUncontrolledQuery("");
+      send(Message.Reset());
       setSelection(undefined);
     }
-  }, [isOpen]);
+  }, [isOpen, send]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -170,10 +128,10 @@ export function SearchMenu({
 
   const setOpen = useCallback(
     (value: boolean) => {
-      if (!isControlled) setUncontrolledOpen(value);
+      if (open === undefined) send(Message.SetOpen({ open: value }));
       onOpenChange?.(value);
     },
-    [isControlled, onOpenChange],
+    [open, onOpenChange, send],
   );
 
   useEffect(() => {

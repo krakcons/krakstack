@@ -10,48 +10,32 @@ import {
   createEmailComposerExtensions,
   exportEmail,
 } from "@/lib/email-composer";
-import type { EmailExport } from "@/lib/email-composer/schema";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  EmailComposerMessage,
+  EmailComposerModel,
+  emailComposerMessages,
+  resolveVariableSample,
+} from "./index";
+import type { EmailComposerSharedProps } from "./schema";
 
-export type EmailComposerProps = Omit<
-  RichTextEditorProps,
-  "extensions" | "onReady"
-> & {
-  previewMessages?: Partial<{
-    preview: string;
-    text: string;
-    error: string;
-  }>;
-};
-
-const labels = {
-  en: {
-    preview: "Email preview",
-    text: "Plain-text email",
-    error: "The email preview could not be generated. Please try again.",
-  },
-  fr: {
-    preview: "Aperçu du courriel",
-    text: "Courriel en texte brut",
-    error: "L’aperçu du courriel n’a pas pu être généré. Veuillez réessayer.",
-  },
-};
+export type EmailComposerProps = EmailComposerSharedProps &
+  Pick<RichTextEditorProps, "onChange" | "contentStyle">;
 
 /** A writing surface with a live React Email preview using variable samples. */
 export const EmailComposer = ({
   previewMessages,
   ...props
 }: EmailComposerProps) => {
-  const locale = useKrakstackLocale(props.locale).startsWith("fr")
-    ? "fr"
-    : "en";
-  const copy = { ...labels[locale], ...previewMessages };
+  const locale = useKrakstackLocale(props.locale);
+  const copy = emailComposerMessages(locale, previewMessages);
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [email, setEmail] = useState<EmailExport | null>(null);
-  const [previewError, setPreviewError] = useState(false);
-  const resolveVariable = useEffectEvent(
-    (key: string) =>
-      props.variables?.find((variable) => variable.key === key)?.sample ??
-      `{{${key}}}`,
+  const {
+    model: { email, previewError },
+    send,
+  } = useModel(EmailComposerModel, props);
+  const resolveVariable = useEffectEvent((key: string) =>
+    resolveVariableSample(props.variables ?? [], key),
   );
   const [extensions] = useState(() =>
     createEmailComposerExtensions((key) => resolveVariable(key)),
@@ -64,16 +48,10 @@ export const EmailComposer = ({
       exportEmail({ editor }).pipe(
         Effect.match({
           onFailure: () => {
-            if (current) {
-              setEmail(null);
-              setPreviewError(true);
-            }
+            if (current) send(EmailComposerMessage.Failed());
           },
           onSuccess: (result) => {
-            if (current) {
-              setEmail(result);
-              setPreviewError(false);
-            }
+            if (current) send(EmailComposerMessage.Exported({ email: result }));
           },
         }),
       ),
@@ -81,7 +59,7 @@ export const EmailComposer = ({
     return () => {
       current = false;
     };
-  }, [editor, props.value, props.variables]);
+  }, [editor, props.value, props.variables, send]);
 
   return (
     <div data-slot="email-composer" className="min-w-0 space-y-3">

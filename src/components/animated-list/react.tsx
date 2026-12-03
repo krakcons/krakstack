@@ -8,54 +8,40 @@ import {
   type RefObject,
 } from "react";
 import { GripVertical } from "lucide-react";
+import { Component, View } from "effect/ui";
 import { cn } from "cn";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   animateElement,
-  useKeyedPresence,
   useListLayout,
   useReducedMotion,
   useVerticalDrag,
 } from "@/lib/krakmotion";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  AnimatedListMessage,
+  animatedListBehaviours,
+  animatedListCopy,
+  animatedListOptions,
+  listAnnouncement,
+  moveItem,
+  reorderTarget,
+  retainedRows,
+} from "./index";
+import type { AnimatedListSharedProps } from "./schema";
 
-export type AnimatedListProps<T> = {
+export type AnimatedListProps<T> = AnimatedListSharedProps & {
   items: readonly T[];
   getKey: (item: T) => string;
   children: (item: T) => ReactNode;
-  duration?: number;
-  className?: string;
-  itemClassName?: string;
-  label?: string;
   onReorder?: (items: T[]) => void;
   getItemLabel?: (item: T) => string;
-  dragOverflow?: number;
-  locale?: string;
-  messages?: Record<
-    string,
-    Partial<{
-      reorder: string;
-      instructions: string;
-      position: (label: string, position: number, total: number) => string;
-    }>
-  >;
 };
 
-const labels = {
-  en: {
-    reorder: "Reorder",
-    instructions:
-      "Drag to reorder, or use Arrow Up, Arrow Down, Home and End on the handle.",
-    position: (label: string, position: number, total: number) =>
-      `${label}, position ${position} of ${total}.`,
-  },
-  fr: {
-    reorder: "Réordonner",
-    instructions:
-      "Faites glisser pour réordonner, ou utilisez les flèches haut et bas, Début et Fin sur la poignée.",
-    position: (label: string, position: number, total: number) =>
-      `${label}, position ${position} sur ${total}.`,
-  },
-};
+const Model = Component.define(animatedListOptions).make({
+  ...animatedListBehaviours,
+  view: () => View.text(""),
+});
 
 /** Stable entity keys preserve child state across inserts and reordering. */
 export const AnimatedList = <T,>({
@@ -73,37 +59,44 @@ export const AnimatedList = <T,>({
   messages,
 }: AnimatedListProps<T>) => {
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
+  const copy = animatedListCopy(locale, messages);
   const instructions = useId();
   const container = useRef<HTMLUListElement>(null);
-  const [announcedKey, setAnnouncedKey] = useState<string | null>(null);
-  const retained = useKeyedPresence(items, getKey);
-  const [initial, setInitial] = useState(true);
-  useEffect(() => setInitial(false), []);
+  const descriptors = items.map((item) => ({
+    key: getKey(item),
+    label: getItemLabel?.(item),
+  }));
+  const { model, send } = useModel(Model, {
+    items: descriptors,
+    reorderable: !!onReorder,
+  });
+  const retained = retainedRows(descriptors, model.rows);
+  const current = new Map(items.map((item) => [getKey(item), { item }]));
+  const [previous, setPrevious] = useState(() => ({
+    items,
+    rows: model.rows,
+    rendered: current,
+  }));
+  const rendered = new Map(
+    retained.flatMap(({ key }) => {
+      const value = current.get(key) ?? previous.rendered.get(key);
+      return value ? [[key, value] as const] : [];
+    }),
+  );
+  if (previous.items !== items || previous.rows !== model.rows) {
+    setPrevious({ items, rows: model.rows, rendered });
+  }
+  const committed = useRef(false);
+  useEffect(() => {
+    committed.current = true;
+  }, []);
   useListLayout(container, duration);
-  const announcement = items
-    .map((item, index) =>
-      getKey(item) === announcedKey
-        ? copy.position(
-            getItemLabel?.(item) ?? getKey(item),
-            index + 1,
-            items.length,
-          )
-        : "",
-    )
-    .join("");
+  const announcement = listAnnouncement(descriptors, model.announcedKey, copy);
   const move = (key: string, target: number) => {
     const index = items.findIndex((item) => getKey(item) === key);
-    if (index < 0 || index === target || !onReorder) return;
-    const next = [...items];
-    const [item] = next.splice(index, 1);
-    if (item === undefined) return;
-    next.splice(target, 0, item);
-    setAnnouncedKey(key);
+    const next = onReorder && moveItem(items, index, target);
+    if (!next || !onReorder) return;
+    send(AnimatedListMessage.Announced({ key }));
     onReorder(next);
   };
   return (
@@ -114,8 +107,9 @@ export const AnimatedList = <T,>({
         className={cn("relative grid gap-3", className)}
         aria-label={label}
       >
-        {retained.items.map((item) => {
-          const key = getKey(item);
+        {retained.map(({ key, label }) => {
+          const value = rendered.get(key);
+          if (!value) return null;
           const index = items.findIndex(
             (candidate) => getKey(candidate) === key,
           );
@@ -123,36 +117,26 @@ export const AnimatedList = <T,>({
             <ListItem
               key={key}
               itemKey={key}
-              present={retained.present.has(key)}
-              initial={initial}
+              present={current.has(key)}
+              committed={committed}
               duration={duration}
               className={itemClassName}
               instructions={instructions}
-              handleLabel={`${copy.reorder}: ${getItemLabel?.(item) ?? key}`}
+              handleLabel={`${copy.reorder}: ${label ?? key}`}
               reorderable={!!onReorder}
               disabled={items.length < 2}
               container={container}
               dragOverflow={dragOverflow}
-              onExit={() => retained.remove(key)}
+              onExit={() => send(AnimatedListMessage.Exited({ key }))}
               onMove={(target) => move(key, target)}
               onKeyMove={(direction) =>
                 move(
                   key,
-                  direction === "Home"
-                    ? 0
-                    : direction === "End"
-                      ? items.length - 1
-                      : Math.max(
-                          0,
-                          Math.min(
-                            items.length - 1,
-                            index + (direction === "ArrowUp" ? -1 : 1),
-                          ),
-                        ),
+                  reorderTarget(direction, index, items.length) ?? index,
                 )
               }
             >
-              {children(item)}
+              {children(value.item)}
             </ListItem>
           );
         })}
@@ -179,7 +163,7 @@ export const AnimatedList = <T,>({
 const ListItem = ({
   itemKey,
   present,
-  initial,
+  committed,
   duration,
   className,
   instructions,
@@ -195,7 +179,7 @@ const ListItem = ({
 }: {
   itemKey: string;
   present: boolean;
-  initial: boolean;
+  committed: RefObject<boolean>;
   duration: number;
   className?: string;
   instructions: string;
@@ -226,7 +210,7 @@ const ListItem = ({
     const element = ref.current;
     const first = !mounted.current;
     mounted.current = true;
-    if (!element || (first && initial && present)) return;
+    if (!element || (first && !committed.current && present)) return;
     if (!first && lastPresent.current === present && !transitioning.current)
       return;
     lastPresent.current = present;
@@ -240,7 +224,7 @@ const ListItem = ({
         if (!present) exit();
       },
     );
-  }, [present, initial, duration, reduced]);
+  }, [present, committed, duration, reduced]);
   return (
     <li
       ref={ref}

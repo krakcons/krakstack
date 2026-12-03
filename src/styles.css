@@ -120,6 +120,11 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  /* Effectcn uses the same palette, under its brand token names. */
+  --color-brand: var(--primary);
+  --color-brand-foreground: var(--primary-foreground);
+  --color-brand-soft: var(--secondary);
+  --color-brand-soft-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -149,6 +154,7 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 6%), 0 10px 32px -8px rgb(0 0 0 / 22%);
   --animate-shake: shake 0.5s ease-in-out;
 
   @keyframes shake {

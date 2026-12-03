@@ -20,7 +20,10 @@ import {
   timePrecisionUnit,
   parse12HourTime,
   type TimePrecision,
+  type TimePickerSharedProps,
 } from "./schema";
+import { getTimePickerMessages } from "./index";
+export type { TimePickerMessages } from "./schema";
 export {
   TimeOnlySchema,
   MinuteStepSchema,
@@ -35,104 +38,8 @@ export {
   type TimePrecision,
 } from "./schema";
 
-export type TimePickerMessages = {
-  label: string;
-  open: string;
-  clear: string;
-  hours: string;
-  minutes: string;
-  seconds: string;
-  milliseconds: string;
-  period: string;
-  done: string;
-  invalid: string;
-  invalid12: string;
-  invalidSecond: string;
-  invalidMillisecond: string;
-  invalid12Second: string;
-  invalid12Millisecond: string;
-  outOfRange: string;
-  invalidRange: string;
-  offStep: string;
-};
-
-export type TimePickerProps = {
-  /** Canonical 24-hour time at the selected precision, or a draft. */
-  value: string;
+export type TimePickerProps = TimePickerSharedProps & {
   onValueChange: (value: string) => void;
-  min?: string;
-  max?: string;
-  /** Allowed minute values start at 00 in each hour; integer from 1 to 60. */
-  minuteStep?: number;
-  /** Defaults to minute; seconds and milliseconds are opt-in. */
-  precision?: TimePrecision;
-  /** Display and entry format. Values and bounds always use 24-hour time. */
-  hourCycle?: 12 | 24;
-  label?: string;
-  name?: string;
-  required?: boolean;
-  disabled?: boolean;
-  readOnly?: boolean;
-  clearable?: boolean;
-  description?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<TimePickerMessages>>>;
-  className?: string;
-  inputClassName?: string;
-  contentClassName?: string;
-  columnClassName?: string;
-  optionClassName?: string;
-};
-
-const labels = {
-  en: {
-    label: "Time",
-    open: "Open time picker",
-    clear: "Clear time",
-    hours: "Hours",
-    minutes: "Minutes",
-    seconds: "Seconds",
-    milliseconds: "Milliseconds",
-    period: "AM/PM",
-    done: "Done",
-    invalid: "Enter a valid time as HH:mm (00:00–23:59).",
-    invalid12: "Enter a valid time with AM or PM, such as 09:30 AM.",
-    invalidSecond: "Enter a valid time as HH:mm:ss (00:00:00–23:59:59).",
-    invalidMillisecond:
-      "Enter a valid time as HH:mm:ss.SSS (00:00:00.000–23:59:59.999).",
-    invalid12Second:
-      "Enter a valid time with seconds and AM or PM, such as 09:30:15 AM.",
-    invalid12Millisecond:
-      "Enter a valid time with milliseconds and AM or PM, such as 09:30:15.123 AM.",
-    outOfRange: "Choose a time within the allowed range.",
-    invalidRange: "The allowed time range or minute step is invalid.",
-    offStep: "Choose a time that matches the minute step.",
-  },
-  fr: {
-    label: "Heure",
-    open: "Ouvrir le sélecteur d’heure",
-    clear: "Effacer l’heure",
-    hours: "Heures",
-    minutes: "Minutes",
-    seconds: "Secondes",
-    milliseconds: "Millisecondes",
-    period: "AM/PM",
-    done: "Terminer",
-    invalid: "Saisissez une heure valide au format HH:mm (00:00–23:59).",
-    invalid12:
-      "Saisissez une heure valide avec AM ou PM, par exemple 09:30 AM.",
-    invalidSecond:
-      "Saisissez une heure valide au format HH:mm:ss (00:00:00–23:59:59).",
-    invalidMillisecond:
-      "Saisissez une heure valide au format HH:mm:ss.SSS (00:00:00.000–23:59:59.999).",
-    invalid12Second:
-      "Saisissez une heure valide avec les secondes et AM ou PM, par exemple 09:30:15 AM.",
-    invalid12Millisecond:
-      "Saisissez une heure valide avec les millisecondes et AM ou PM, par exemple 09:30:15.123 AM.",
-    outOfRange: "Choisissez une heure dans la plage autorisée.",
-    invalidRange: "La plage horaire ou le pas des minutes est invalide.",
-    offStep: "Choisissez une heure qui respecte le pas des minutes.",
-  },
 };
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -258,11 +165,7 @@ export const TimePicker = ({
 }: TimePickerProps) => {
   const id = useId();
   const language = useKrakstackLocale(override);
-  const copy = {
-    ...(language.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[language.split("-")[0] ?? language],
-    ...messages?.[language],
-  };
+  const copy = getTimePickerMessages(language, messages);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<{
     text: string;

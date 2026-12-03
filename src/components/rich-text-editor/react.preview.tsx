@@ -1,42 +1,27 @@
 import { useState } from "react";
+import type { JSONContent } from "@tiptap/core";
 import { RichTextEditor } from "./react";
-import { richTextFromString, richTextPlainText } from "@/lib/rich-text/model";
+import { richTextPlainText } from "@/lib/rich-text/model";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { editorMessages } from "./index.preview";
-import type { RichTextVariable } from "@/lib/rich-text/schema";
+import { richTextExample } from "./index.preview";
 
 export const Preview = () => {
-  const locale = getLocale() === "fr" ? "fr" : "en";
-  const [value, setValue] = useState(() =>
-    richTextFromString(m.email_composer_demo_body({}, { locale })),
-  );
-  const variables = [
-    {
-      key: "firstName",
-      label: m.email_editor_demo_user_variable({}, { locale }),
-      type: "text",
-      sample: "Alex",
-    },
-  ] satisfies RichTextVariable[];
-  const previewValues = Object.fromEntries(
-    variables.map((variable) => [variable.key, variable.sample]),
-  );
+  const example = richTextExample(getLocale() === "fr" ? "fr" : "en");
+  const [value, setValue] = useState<JSONContent>(example.value);
   return (
     <div className="space-y-4">
-      <RichTextEditor
-        messages={{ [locale]: editorMessages(locale) }}
-        value={value}
-        onChange={setValue}
-        variables={variables}
-        label={m.email_editor_demo_rich_label()}
-        locale={locale}
-      />
+      <RichTextEditor {...example} value={value} onChange={setValue} />
       <p className="text-muted-foreground text-sm">
         {m.email_editor_demo_rich_help()}
       </p>
       <pre className="overflow-auto rounded-lg border p-3 text-xs whitespace-pre-wrap">
-        {richTextPlainText(value, previewValues)}
+        {richTextPlainText(
+          value,
+          Object.fromEntries(
+            example.variables.map(({ key, sample }) => [key, sample]),
+          ),
+        )}
       </pre>
     </div>
   );

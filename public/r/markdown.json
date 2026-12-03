@@ -2,8 +2,8 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "markdown",
   "title": "Markdown",
-  "description": "A Bun Markdown compiler and shared React renderer with safe links, extracted code blocks, and TanStack Highlight.",
-  "dependencies": ["react"],
+  "description": "A Bun Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
+  "dependencies": ["react", "effect@^4.2.0"],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
     "@krak-stack/code-block"
@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/components/markdown/react.tsx",
-      "content": "import type { ReactNode } from \"react\";\n\nimport {\n  CodeBlock,\n  type CodeBlockMessageTranslations,\n} from \"@/components/ui/code-block\";\nimport { cn } from \"@/lib/utils\";\n\nexport type MarkdownContentProps = {\n  readonly className?: string;\n  readonly codeBlocks: ReadonlyArray<{\n    readonly code: string;\n    readonly language: string;\n  }>;\n  readonly html: string;\n  readonly locale?: string;\n  readonly messages?: CodeBlockMessageTranslations;\n};\n\nexport const MarkdownContent = ({\n  className,\n  codeBlocks,\n  html,\n  locale,\n  messages,\n}: MarkdownContentProps) => {\n  const content: ReactNode[] = [];\n  let remainingHtml = html;\n\n  codeBlocks.forEach((block, index) => {\n    const marker = `<markdown-code-block data-index=\"${index}\"></markdown-code-block>`;\n    const markerIndex = remainingHtml.indexOf(marker);\n    if (markerIndex === -1) return;\n\n    content.push(\n      <div\n        key={`html-${index}`}\n        dangerouslySetInnerHTML={{\n          __html: remainingHtml.slice(0, markerIndex),\n        }}\n      />,\n      <div className=\"my-5\" key={`code-${index}`}>\n        <CodeBlock\n          code={block.code}\n          language={block.language}\n          locale={locale}\n          messages={messages}\n        />\n      </div>,\n    );\n    remainingHtml = remainingHtml.slice(markerIndex + marker.length);\n  });\n  content.push(\n    <div\n      key=\"html-final\"\n      dangerouslySetInnerHTML={{ __html: remainingHtml }}\n    />,\n  );\n\n  return (\n    <div\n      className={cn(\n        \"[&_a:hover]:text-primary [&_a]:decoration-border [&_blockquote]:border-primary/40 [&_blockquote]:bg-muted/40 [&_h2_a]:text-muted-foreground [&_h3_a]:text-muted-foreground [&_[data-inline-code]]:bg-muted text-[0.98rem] leading-7 [&_[data-inline-code]]:rounded [&_[data-inline-code]]:px-1.5 [&_[data-inline-code]]:py-0.5 [&_[data-inline-code]]:font-mono [&_[data-inline-code]]:text-[0.875em] [&_[data-markdown-table]]:overflow-x-auto [&_a]:font-medium [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a]:transition-colors [&_blockquote]:my-5 [&_blockquote]:rounded-r-lg [&_blockquote]:border-l-4 [&_blockquote]:px-5 [&_blockquote]:py-1 [&_h2]:mt-12 [&_h2]:scroll-mt-20 [&_h2]:border-t [&_h2]:pt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2_a]:ml-2 [&_h2_a]:no-underline [&_h2:first-of-type]:mt-0 [&_h2:first-of-type]:border-t-0 [&_h2:first-of-type]:pt-0 [&_h3]:mt-8 [&_h3]:scroll-mt-20 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight [&_h3_a]:ml-2 [&_h3_a]:no-underline [&_ol]:my-5 [&_p]:my-5 [&_table]:w-full [&_table]:text-sm [&_td]:border-b [&_td]:p-2 [&_th]:border-b [&_th]:p-2 [&_th]:text-left [&_ul]:my-5\",\n        \"[&_li]:my-1 [&_li>ol]:my-2 [&_li>p]:my-2 [&_li>ul]:my-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6\",\n        className,\n      )}\n    >\n      {content}\n    </div>\n  );\n};\n",
+      "content": "import type { ReactNode } from \"react\";\n\nimport { CodeBlock } from \"@/components/ui/code-block\";\nimport { cn } from \"@/lib/utils\";\nimport { markdownClass } from \"./classes\";\nimport { markdownSegments } from \"./index\";\nimport type { MarkdownContentProps } from \"./schema\";\n\nexport type { MarkdownContentProps } from \"./schema\";\n\nexport const MarkdownContent = ({\n  className,\n  codeBlocks,\n  html,\n  locale,\n  messages,\n}: MarkdownContentProps) => {\n  const content: ReactNode[] = [];\n  for (const segment of markdownSegments({ html, codeBlocks })) {\n    const { block, index } = segment;\n    content.push(\n      <div\n        key={`html-${index}`}\n        dangerouslySetInnerHTML={{ __html: segment.html }}\n      />,\n    );\n    if (block)\n      content.push(\n        <div className=\"my-5\" key={`code-${index}`}>\n          <CodeBlock\n            code={block.code}\n            language={block.language}\n            locale={locale}\n            messages={messages}\n          />\n        </div>,\n      );\n  }\n\n  return <div className={cn(markdownClass, className)}>{content}</div>;\n};\n",
       "type": "registry:component",
       "target": "components/markdown/react.tsx"
     },
@@ -26,12 +26,30 @@
       "content": "export * from \"../../components/markdown/react\";\n",
       "type": "registry:component",
       "target": "lib/markdown/content.tsx"
+    },
+    {
+      "path": "src/components/markdown/classes.ts",
+      "content": "export const markdownClass =\n  \"[&_a:hover]:text-primary [&_a]:decoration-border [&_blockquote]:border-primary/40 [&_blockquote]:bg-muted/40 [&_h2_a]:text-muted-foreground [&_h3_a]:text-muted-foreground [&_[data-inline-code]]:bg-muted text-[0.98rem] leading-7 [&_[data-inline-code]]:rounded [&_[data-inline-code]]:px-1.5 [&_[data-inline-code]]:py-0.5 [&_[data-inline-code]]:font-mono [&_[data-inline-code]]:text-[0.875em] [&_[data-markdown-table]]:overflow-x-auto [&_a]:font-medium [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a]:transition-colors [&_blockquote]:my-5 [&_blockquote]:rounded-r-lg [&_blockquote]:border-l-4 [&_blockquote]:px-5 [&_blockquote]:py-1 [&_h2]:mt-12 [&_h2]:scroll-mt-20 [&_h2]:border-t [&_h2]:pt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight [&_h2_a]:ml-2 [&_h2_a]:no-underline [&_h2:first-of-type]:mt-0 [&_h2:first-of-type]:border-t-0 [&_h2:first-of-type]:pt-0 [&_h3]:mt-8 [&_h3]:scroll-mt-20 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:tracking-tight [&_h3_a]:ml-2 [&_h3_a]:no-underline [&_ol]:my-5 [&_p]:my-5 [&_table]:w-full [&_table]:text-sm [&_td]:border-b [&_td]:p-2 [&_th]:border-b [&_th]:p-2 [&_th]:text-left [&_ul]:my-5 [&_li]:my-1 [&_li>ol]:my-2 [&_li>p]:my-2 [&_li>ul]:my-2 [&_ol]:list-decimal [&_ol]:ps-6 [&_ul]:list-disc [&_ul]:ps-6\";\n",
+      "type": "registry:lib",
+      "target": "components/markdown/classes.ts"
+    },
+    {
+      "path": "src/components/markdown/index.ts",
+      "content": "import type { MarkdownContentProps } from \"./schema\";\n\nexport const markdownSegments = ({\n  html,\n  codeBlocks,\n}: Pick<MarkdownContentProps, \"html\" | \"codeBlocks\">) => {\n  let remainingHtml = html;\n  const segments: Array<{\n    html: string;\n    index: number;\n    block?: MarkdownContentProps[\"codeBlocks\"][number];\n  }> = [];\n  codeBlocks.forEach((block, index) => {\n    const marker = `<markdown-code-block data-index=\"${index}\"></markdown-code-block>`;\n    const at = remainingHtml.indexOf(marker);\n    if (at === -1) return;\n    segments.push({ html: remainingHtml.slice(0, at), index, block });\n    remainingHtml = remainingHtml.slice(at + marker.length);\n  });\n  segments.push({ html: remainingHtml, index: codeBlocks.length });\n  return segments;\n};\n",
+      "type": "registry:lib",
+      "target": "components/markdown/index.ts"
+    },
+    {
+      "path": "src/components/markdown/schema.ts",
+      "content": "import { Schema } from \"effect\";\nimport { CodeBlockMessageTranslationsSchema } from \"@/components/code-block/schema\";\n\nexport const MarkdownContentPropsSchema = Schema.Struct({\n  className: Schema.optional(Schema.String),\n  codeBlocks: Schema.Array(\n    Schema.Struct({\n      code: Schema.String,\n      language: Schema.String,\n    }),\n  ),\n  html: Schema.String,\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(CodeBlockMessageTranslationsSchema),\n}).annotate({ identifier: \"MarkdownContentProps\" });\n\nexport type MarkdownContentProps = typeof MarkdownContentPropsSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "components/markdown/schema.ts"
     }
   ],
   "meta": {
     "createdAt": "2026-08-27",
     "updatedAt": "2026-12-02"
   },
-  "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and a matching React renderer. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+  "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
   "type": "registry:block"
 }

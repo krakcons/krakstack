@@ -66,6 +66,11 @@
           "path": "src/components/copy-value/schema.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

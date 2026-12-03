@@ -19,6 +19,8 @@ The active locale comes from `KrakstackProvider` unless `locale` overrides it. T
 
 ## Diagnostics and feedback
 
+In Effect UI HTML, pass the host’s `pathname`, `homeHref`, and display-safe error summary. Handle the `Retry` event in the host; pass an existing trace reference in `diagnostics`. Use `makeErrorComponent` to compose an optional feedback view with the report.
+
 The report includes the error name, displayed message, pathname, capture time and locale. If the clipboard is unavailable, users can select the report text. The component does not append stack traces, raw causes, request headers, query strings or fragments. Supply user-safe error messages.
 
 Optional `diagnostics` fields add `app`, `version` and `reference`. Without an explicit reference, an Effect HTTP error can supply an existing W3C `traceparent` or B3 trace identifier, including through a standard `cause` chain. Missing or invalid identifiers are omitted. Preserve the original HTTP error as the `cause` when mapping transport failures to domain errors.

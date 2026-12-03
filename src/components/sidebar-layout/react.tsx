@@ -1,8 +1,7 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { Option, Schema } from "effect";
-import { Cookies } from "effect/http";
+import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -24,36 +23,35 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state";
-const SidebarOpenCookie = Schema.Literals(["true", "false"]).annotate({
-  identifier: "SidebarOpenCookie",
+import {
+  SidebarLayoutMessage as Message,
+  sidebarLayoutBehaviours,
+  sidebarLayoutOptions,
+} from "./index";
+import type {
+  NavItem as SharedItem,
+  NavGroup as SharedGroup,
+  SidebarCollapsible,
+  SidebarLayoutProps,
+  SidebarPageHeaderProps as SharedHeader,
+} from "./schema";
+export type { SidebarCollapsible } from "./schema";
+
+const SidebarModel = Component.define(sidebarLayoutOptions).make({
+  ...sidebarLayoutBehaviours,
+  view: () => View.text(""),
 });
 
-const getSidebarDefaultOpen = (defaultOpen: boolean) => {
-  return Schema.decodeUnknownOption(SidebarOpenCookie)(
-    Cookies.parseHeader(globalThis.document?.cookie ?? "")[SIDEBAR_COOKIE_NAME],
-  ).pipe(
-    Option.map((value) => value === "true"),
-    Option.getOrElse(() => defaultOpen),
-  );
-};
-
-type NavItem = {
+type NavItem = Omit<SharedItem, "label" | "badge"> & {
   label: () => string;
-  href: string;
-  /** Match only this page instead of also highlighting its nested routes. */
-  exact?: boolean;
   icon?: LucideIcon;
   badge?: () => string;
-  external?: boolean;
 };
 
-type NavGroup = {
+type NavGroup = Omit<SharedGroup, "label" | "items"> & {
   label: () => string;
   items: NavItem[];
 };
-
-export type SidebarCollapsible = "icon" | "offcanvas" | "none";
 
 export type { NavItem, NavGroup };
 
@@ -129,13 +127,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
   );
 }
 
-type SidebarPageHeaderProps = {
-  title: string;
-  description?: string;
-  badge?: {
-    label: string;
-    variant?: "default" | "secondary" | "outline" | "destructive";
-  };
+type SidebarPageHeaderProps = SharedHeader & {
   actions?: React.ReactNode;
 };
 
@@ -177,25 +169,26 @@ export function SidebarLayout({
   fullPage = false,
   sidebarCollapsible = "icon",
   defaultOpen = true,
-}: {
+}: Omit<SidebarLayoutProps, "groups"> & {
   groups: NavGroup[];
   children?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
   sidebarHeader?: React.ReactNode;
   headerActions?: React.ReactNode;
-  contentClassName?: string;
-  fullPage?: boolean;
-  sidebarCollapsible?: SidebarCollapsible;
-  defaultOpen?: boolean;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(() =>
-    getSidebarDefaultOpen(defaultOpen),
-  );
+  const {
+    model: { open: sidebarOpen },
+    send,
+  } = useModel(SidebarModel, {
+    // The desktop preference does not depend on navigation or its React content.
+    groups: [],
+    defaultOpen,
+  });
 
   return (
     <SidebarProvider
       open={sidebarOpen}
-      onOpenChange={setSidebarOpen}
+      onOpenChange={(open) => send(Message.SetOpen({ open }))}
       className={cn(fullPage && "xl:h-svh xl:min-h-0 xl:overflow-hidden")}
     >
       <AppSidebar

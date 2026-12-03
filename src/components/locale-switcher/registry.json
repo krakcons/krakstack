@@ -12,6 +12,16 @@
       "docs": "## Overview\n\n`locale-switcher` provides a compact, i18n-library-agnostic language switcher. The caller provides the current locale, available locales, and a change callback.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Accepts any locale strings and delegates locale changes to the caller\n- In-file English and French labels\n- Optional message overrides\n- Icon-only trigger with accessible screen-reader text\n\n## Usage\n\n```tsx\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\n\n<LocaleSwitcher\n  locale={locale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  onLocaleChange={setLocale}\n  messages={{ es: { title: \"Idioma\", es: \"Español\" } }}\n/>\n```",
       "files": [
         {
+          "path": "src/components/locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/schema.ts"
+        },
+        {
           "path": "src/components/locale-switcher/react.tsx",
           "type": "registry:component",
           "target": "components/locale-switcher/react.tsx"
@@ -27,7 +37,51 @@
         "button",
         "dropdown-menu"
       ],
-      "dependencies": ["lucide-react", "effect@latest"]
+      "dependencies": ["lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 481,
+    "item": {
+      "name": "locale-switcher-html",
+      "type": "registry:component",
+      "title": "Locale Switcher (Effect UI HTML)",
+      "description": "A controlled UI-language menu that displays language autonyms.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/locale-switcher/html.ts",
+          "type": "registry:component",
+          "target": "components/locale-switcher/html.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     }
   }
 ]

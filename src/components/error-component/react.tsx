@@ -4,7 +4,7 @@ import {
   type ErrorComponentProps as RouterErrorComponentProps,
 } from "@tanstack/react-router";
 import { CircleAlert, RefreshCw } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Option, Schema } from "effect";
 import { HttpClientError, HttpTraceContext } from "effect/http";
 
@@ -22,6 +22,12 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { errorComponentMessages, errorComponentReport } from "./index";
+import type { ErrorComponentSharedProps } from "./schema";
+export type {
+  ErrorComponentMessages,
+  ErrorComponentMessageTranslations,
+} from "./schema";
 const TraceId = Schema.String.check(
   Schema.isPattern(/^(?!0+$)(?:[a-f0-9]{16}|[a-f0-9]{32})$/i),
 ).annotate({ identifier: "ErrorTraceId" });
@@ -43,83 +49,10 @@ const getErrorTraceId = (error: Error): string | undefined => {
   return undefined;
 };
 
-export type ErrorComponentMessages = {
-  title: string;
-  description: string;
-  retry: string;
-  home: string;
-  copy: string;
-  copied: string;
-  copyFailed: string;
-  details: string;
-  errorLabel: string;
-  messageLabel: string;
-  pageLabel: string;
-  timeLabel: string;
-  languageLabel: string;
-  appLabel: string;
-  versionLabel: string;
-  referenceLabel: string;
-};
-
-export type ErrorComponentMessageTranslations = Partial<
-  Record<string, Partial<ErrorComponentMessages>>
->;
-
-const defaultMessages = {
-  en: {
-    title: "Unable to load this page",
-    description:
-      "Something went wrong while loading this page. Please try again.",
-    retry: "Try again",
-    home: "Go to homepage",
-    copy: "Copy error details",
-    copied: "Error details copied",
-    copyFailed: "Copy failed. Select and copy the details below.",
-    details: "Error details",
-    errorLabel: "Error",
-    messageLabel: "Message",
-    pageLabel: "Page",
-    timeLabel: "Time",
-    languageLabel: "Language",
-    appLabel: "Application",
-    versionLabel: "Version",
-    referenceLabel: "Reference",
-  },
-  fr: {
-    title: "Impossible de charger cette page",
-    description:
-      "Une erreur est survenue lors du chargement de cette page. Veuillez réessayer.",
-    retry: "Réessayer",
-    home: "Retour à l'accueil",
-    copy: "Copier les détails de l'erreur",
-    copied: "Détails de l'erreur copiés",
-    copyFailed:
-      "La copie a échoué. Sélectionnez et copiez les détails ci-dessous.",
-    details: "Détails de l'erreur",
-    errorLabel: "Erreur",
-    messageLabel: "Message",
-    pageLabel: "Page",
-    timeLabel: "Date",
-    languageLabel: "Langue",
-    appLabel: "Application",
-    versionLabel: "Version",
-    referenceLabel: "Référence",
-  },
-} satisfies Record<"en" | "fr", ErrorComponentMessages>;
-
-export type ErrorComponentProps = RouterErrorComponentProps & {
-  locale?: string;
-  messages?: ErrorComponentMessageTranslations;
-  retryable?: boolean;
-  className?: string;
-  renderFeedback?: (errorDetails: string) => ReactNode;
-  diagnostics?: {
-    app?: string;
-    version?: string;
-    reference?: string;
+export type ErrorComponentProps = RouterErrorComponentProps &
+  ErrorComponentSharedProps & {
+    renderFeedback?: (errorDetails: string) => ReactNode;
   };
-};
 
 export const ErrorComponent = ({
   error,
@@ -134,34 +67,23 @@ export const ErrorComponent = ({
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const labels = useMemo(
-    () => ({
-      ...defaultMessages[locale.startsWith("fr") ? "fr" : "en"],
-      ...messages?.[locale.split("-")[0] ?? locale],
-      ...messages?.[locale],
-    }),
-    [locale, messages],
-  );
+  const labels = errorComponentMessages(locale, messages);
   const standardError = error instanceof Error ? error : undefined;
-  const errorName = standardError?.name ?? labels.errorLabel;
   const errorMessage = standardError?.message.trim() || labels.description;
   const reference =
     diagnostics?.reference ??
     (standardError ? getErrorTraceId(standardError) : undefined);
   const [reportedAt] = useState(() => new Date().toISOString());
-  const report = [
-    `${labels.errorLabel}: ${errorName}`,
-    `${labels.messageLabel}: ${errorMessage}`,
-    "",
-    `${labels.pageLabel}: ${pathname}`,
-    `${labels.timeLabel}: ${reportedAt}`,
-    `${labels.languageLabel}: ${locale}`,
-    ...(diagnostics?.app ? [`${labels.appLabel}: ${diagnostics.app}`] : []),
-    ...(diagnostics?.version
-      ? [`${labels.versionLabel}: ${diagnostics.version}`]
-      : []),
-    ...(reference ? [`${labels.referenceLabel}: ${reference}`] : []),
-  ].join("\n");
+  const report = errorComponentReport(
+    {
+      error: standardError,
+      pathname,
+      diagnostics: { ...diagnostics, reference },
+    },
+    labels,
+    locale,
+    reportedAt,
+  );
   const [copyResult, setCopyResult] = useState<{
     report: string;
     status: "copied" | "failed";

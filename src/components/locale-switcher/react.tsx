@@ -15,47 +15,16 @@ import {
   useKrakstackLocales,
 } from "@/components/ui/krakstack-provider";
 
-export const locales = ["en", "fr"] as const;
+import { localeMessages } from "./index";
+import type { LocaleSwitcherProps as SharedProps } from "./schema";
+export { locales } from "./index";
+export type {
+  LocaleSwitcherMessages,
+  LocaleSwitcherMessageTranslations,
+} from "./schema";
 
-const messages = {
-  en: {
-    title: "Switch language",
-    en: "English",
-    fr: "Français",
-  },
-  fr: {
-    title: "Changer de langue",
-    en: "English",
-    fr: "Français",
-  },
-} as const;
-
-export type LocaleSwitcherMessages = Partial<Record<string, string>>;
-export type LocaleSwitcherMessageTranslations = Partial<
-  Record<string, LocaleSwitcherMessages>
->;
-
-type LocaleSwitcherProps = {
-  locale?: string;
-  locales?: readonly string[];
-  messages?: LocaleSwitcherMessageTranslations;
+type LocaleSwitcherProps = SharedProps & {
   onLocaleChange: (locale: string) => void;
-};
-
-const localeMessages = (
-  locale: string,
-  translations?: LocaleSwitcherMessageTranslations,
-) => {
-  const defaults = locale.startsWith("fr") ? messages.fr : messages.en;
-  const base = translations?.[locale.split("-")[0] ?? locale];
-  const exact = translations?.[locale];
-  return {
-    title: exact?.title ?? base?.title ?? defaults.title,
-    localeName: (option: string) =>
-      exact?.[option] ??
-      base?.[option] ??
-      (option === "en" ? defaults.en : option === "fr" ? defaults.fr : option),
-  };
 };
 
 export const LocaleSwitcher = ({

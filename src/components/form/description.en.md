@@ -42,6 +42,28 @@ const form = useAppForm({
 </form.AppForm>
 ```
 
+## Effect UI HTML
+
+Import `Form` and `SubmitForm` from `@krak-stack/registry/form/html`. Describe
+groups and fields in `props.groups` and wrap the initial values with
+`Redacted.make`. Provide a Standard Schema validator and a save effect with
+`SubmitForm.layerFromSchema`. The effect receives decoded values. The first
+segment of a validation issue’s path selects a field; unmatched issues appear
+at form level. Give every field a unique top-level name.
+
+Validation runs on submit. Controls are disabled while validating or saving.
+A failed save retains the draft. Use `showReset` to reset to the saved
+baseline, `protectBeforeUnload` for the browser’s native unload prompt, and
+`DirtyChanged` and `Saved` events to coordinate router navigation or close a
+dialog. The form does not intercept router transitions.
+
+HTML uses native file inputs, a native single select, and checkbox groups for
+multiple selection, with optional local filtering. It does not expose the
+React hook, remote or virtualized search, file-picker callbacks, or React slots.
+A cleared file is `undefined`; a cleared image is `null`. Validate file size
+and content separately: `accept` is a hint. Mount a fresh keyed form when
+switching records.
+
 ## File Selection Side Effects
 
 `FileField` accepts `onFileChange` when selecting a file needs to update adjacent UI, upload metadata, or derived form state before submit.

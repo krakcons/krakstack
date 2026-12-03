@@ -31,6 +31,21 @@
           "path": "src/components/ui/timezone-select.schema.ts",
           "type": "registry:component",
           "target": "components/ui/timezone-select.schema.ts"
+        },
+        {
+          "path": "src/components/timezone-select/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/index.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -38,7 +53,48 @@
         "@krak-stack/virtualized-combobox",
         "button"
       ],
-      "dependencies": ["react", "effect"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 131,
+    "item": {
+      "name": "timezone-select-html",
+      "type": "registry:component",
+      "title": "Timezone Select (Effect UI HTML)",
+      "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/timezone-select and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/timezone-select/html.ts",
+          "type": "registry:component",
+          "target": "components/timezone-select/html.ts"
+        },
+        {
+          "path": "src/components/timezone-select/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/index.ts"
+        },
+        {
+          "path": "src/components/timezone-select/schema.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
+      ]
     }
   }
 ]

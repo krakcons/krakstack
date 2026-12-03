@@ -1,14 +1,11 @@
 import { Schema } from "effect";
 import { EditorContent, useEditor } from "@tiptap/react";
 import type { Editor, Extensions, JSONContent } from "@tiptap/core";
-import { EditorState } from "@tiptap/pm/state";
-import { closeHistory } from "@tiptap/pm/history";
 import { renderToReactElement } from "@tiptap/static-renderer/pm/react";
 import {
   useEffect,
   useEffectEvent,
   useId,
-  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -38,75 +35,33 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import {
-  RichTextDocument,
-  RichTextLink,
-  RichTextVariable,
-} from "@/lib/rich-text/schema";
+import { RichTextDocument, RichTextVariable } from "@/lib/rich-text/schema";
 import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
-// Portable registry defaults follow KrakStack's locale/messages convention.
-// The documentation site supplies its Paraglide messages through `messages`.
-const labels = {
-  en: {
-    bold: "Bold",
-    italic: "Italic",
-    underline: "Underline",
-    undo: "Undo",
-    redo: "Redo",
-    link: "Link",
-    unlink: "Remove link",
-    linkUrl: "Link URL",
-    apply: "Apply link",
-    cancel: "Cancel",
-    variable: "Insert variable",
-    paragraph: "Paragraph",
-    heading: "Heading",
-    bullet: "Bulleted list",
-    numbered: "Numbered list",
-    toolbar: "Text formatting",
-    invalid: "The content is too long or contains an unsupported value.",
-    invalidLink: "Enter an HTTPS or mailto link.",
-  },
-  fr: {
-    bold: "Gras",
-    italic: "Italique",
-    underline: "Souligné",
-    undo: "Annuler",
-    redo: "Rétablir",
-    link: "Lien",
-    unlink: "Retirer le lien",
-    linkUrl: "URL du lien",
-    apply: "Appliquer le lien",
-    cancel: "Annuler",
-    variable: "Insérer une variable",
-    paragraph: "Paragraphe",
-    heading: "Titre",
-    bullet: "Liste à puces",
-    numbered: "Liste numérotée",
-    toolbar: "Mise en forme",
-    invalid:
-      "Le contenu est trop long ou contient une valeur non prise en charge.",
-    invalidLink: "Saisissez un lien HTTPS ou mailto.",
-  },
-};
-export type RichTextEditorMessages = { [K in keyof typeof labels.en]: string };
-export type RichTextEditorProps = {
-  /** Native Tiptap JSON: { type: "doc", content: [...] }. */
-  value: JSONContent;
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  EditorAction,
+  RichTextEditorMessage as Message,
+  RichTextEditorModel,
+  richTextEditorMessages,
+} from "./index";
+import type { RichTextEditorSharedProps } from "./schema";
+import {
+  editorContentClass,
+  readEditorStatus,
+  refreshMentionLabels,
+  replacementMeta,
+  replaceRichText,
+  runEditorAction,
+} from "./engine";
+
+export type { RichTextEditorMessages } from "./schema";
+export type RichTextEditorProps = RichTextEditorSharedProps & {
   onChange: (value: JSONContent) => void;
-  label: string;
-  variables?: readonly RichTextVariable[];
-  disabled?: boolean;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<RichTextEditorMessages>>>;
-  className?: string;
   contentStyle?: CSSProperties;
-  maxLength?: number;
   /** Replace the default extension set, e.g. with React Email's StarterKit. */
   extensions?: Extensions;
   onReady?: (editor: Editor) => void;
 };
-const replacementMeta = "krakstackExternalReplacement";
 
 const ToolButton = ({
   label,
@@ -179,17 +134,20 @@ export const RichTextEditor = ({
   onReady,
 }: RichTextEditorProps) => {
   const locale = useKrakstackLocale(override);
-  const language = locale.startsWith("fr") ? "fr" : "en";
-  const copy = {
-    ...labels[language],
-    ...messages?.[language],
-    ...messages?.[locale],
-  };
-  const [error, setError] = useState(false);
-  const [linkOpen, setLinkOpen] = useState(false);
-  const [link, setLink] = useState("");
-  const [linkError, setLinkError] = useState(false);
-  const [revision, setRevision] = useState(0);
+  const copy = richTextEditorMessages(locale, messages);
+  const {
+    model: { invalid: error, linkOpen, link, linkError, request },
+    send,
+  } = useModel(RichTextEditorModel, {
+    value,
+    label,
+    variables,
+    disabled,
+    locale,
+    messages,
+    className,
+    maxLength,
+  });
   const id = useId();
   const getMaxLength = useEffectEvent(() => maxLength);
   const getVariables = useEffectEvent(() => variables);
@@ -201,26 +159,20 @@ export const RichTextEditor = ({
           richTextExtensions({ variables: () => getVariables() })),
         richTextValidation({
           maxLength: () => getMaxLength(),
-          onInvalid: setError,
+          onInvalid: (invalid) => send(Message.Invalid({ invalid })),
         }),
       ],
       content: Schema.decodeSync(RichTextDocument)(value),
       editable: !disabled,
-      onCreate: ({ editor }) => onReady?.(editor),
+      onCreate: ({ editor }) => {
+        send(Message.Status({ status: readEditorStatus(editor) }));
+        onReady?.(editor);
+      },
       onUpdate: ({ editor }) => onChange(editor.getJSON()),
-      onTransaction: ({ transaction }) => {
-        const replacement = transaction.getMeta(replacementMeta) === true;
-        if (replacement) {
-          setError(false);
-          setLinkOpen(false);
-        }
-        if (
-          replacement ||
-          transaction.docChanged ||
-          transaction.selectionSet ||
-          transaction.storedMarksSet
-        )
-          setRevision((current) => current + 1);
+      onTransaction: ({ editor, transaction }) => {
+        if (transaction.getMeta(replacementMeta) === true)
+          send(Message.Replaced());
+        send(Message.Status({ status: readEditorStatus(editor) }));
       },
       editorProps: {
         attributes: {
@@ -229,7 +181,7 @@ export const RichTextEditor = ({
           "aria-multiline": "true",
           "aria-disabled": String(!!disabled),
           "aria-describedby": error ? `${id}-error` : "",
-          class: `min-h-40 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${contentStyle?.fontSize === undefined ? "text-sm" : ""} ${contentStyle?.lineHeight === undefined ? "leading-relaxed" : ""} [&_h1]:text-2xl [&_h2]:text-xl [&_h3]:text-lg [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-3`,
+          class: `${editorContentClass} ${contentStyle?.fontSize === undefined ? "text-sm" : ""} ${contentStyle?.lineHeight === undefined ? "leading-relaxed" : ""}`,
         },
       },
     },
@@ -241,34 +193,26 @@ export const RichTextEditor = ({
   };
   useEffect(() => {
     if (!editor) return;
-    const incoming = editor.schema.nodeFromJSON(
-      Schema.decodeSync(RichTextDocument)(value),
-    );
-    incoming.check();
-    if (!editor.state.doc.eq(incoming)) {
-      editor.view.updateState(
-        EditorState.create({
-          schema: editor.schema,
-          doc: incoming,
-          plugins: editor.state.plugins,
-        }),
-      );
-      editor.view.dispatch(editor.state.tr.setMeta(replacementMeta, true));
-    }
+    replaceRichText(editor, value);
   }, [editor, value]);
   useEffect(() => {
     editor?.setEditable(!disabled, false);
   }, [editor, disabled]);
   useEffect(() => {
     if (!editor) return;
-    for (const chip of editor.view.dom.querySelectorAll(
-      '[data-type="mention"]',
-    )) {
-      const key = chip.getAttribute("data-id");
-      const text = `{{${variables.find((variable) => variable.key === key)?.label ?? key}}}`;
-      if (chip.textContent !== text) chip.textContent = text;
-    }
+    refreshMentionLabels(editor, variables);
   }, [editor, variables]);
+  const applyAction = useEffectEvent((action: typeof EditorAction.Type) => {
+    if (editor) runEditorAction(editor, action, variables);
+  });
+  useEffect(() => {
+    if (request) applyAction(request.action);
+  }, [request]);
+  const act = (action: typeof EditorAction.Type) =>
+    send(Message.Action({ action }));
+  const format = (
+    kind: (typeof EditorAction.Type & { _tag: "Format" })["kind"],
+  ) => act(EditorAction.Format({ kind }));
   const block = editor?.isActive("bulletList")
     ? "bullet"
     : editor?.isActive("orderedList")
@@ -279,7 +223,6 @@ export const RichTextEditor = ({
   return (
     <div
       data-slot="rich-text-editor"
-      data-revision={revision}
       className={`bg-background text-foreground overflow-hidden rounded-xl border ${className ?? ""}`}
     >
       <div
@@ -291,7 +234,7 @@ export const RichTextEditor = ({
           label={copy.undo}
           disabled={disabled || !editor?.can().undo()}
           onClick={() => {
-            editor?.chain().focus().undo().run();
+            format("undo");
           }}
         >
           <Undo2 />
@@ -300,7 +243,7 @@ export const RichTextEditor = ({
           label={copy.redo}
           disabled={disabled || !editor?.can().redo()}
           onClick={() => {
-            editor?.chain().focus().redo().run();
+            format("redo");
           }}
         >
           <Redo2 />
@@ -315,19 +258,13 @@ export const RichTextEditor = ({
             { value: "numbered", label: copy.numbered },
           ]}
           onValueChange={(kind) => {
-            if (disabled || !editor) return;
-            if (kind === "bullet")
-              editor.chain().focus().toggleBulletList().run();
-            else if (kind === "numbered")
-              editor.chain().focus().toggleOrderedList().run();
-            else if (kind === "heading")
-              editor
-                .chain()
-                .focus()
-                .clearNodes()
-                .setHeading({ level: 2 })
-                .run();
-            else editor.chain().focus().clearNodes().setParagraph().run();
+            if (
+              kind === "bullet" ||
+              kind === "numbered" ||
+              kind === "heading" ||
+              kind === "paragraph"
+            )
+              format(kind);
           }}
         >
           <SelectTrigger
@@ -353,7 +290,7 @@ export const RichTextEditor = ({
           disabled={disabled || !editor}
           pressed={editor?.isActive("bold")}
           onClick={() => {
-            editor?.chain().focus().toggleBold().run();
+            format("bold");
           }}
         >
           <Bold />
@@ -363,7 +300,7 @@ export const RichTextEditor = ({
           disabled={disabled || !editor}
           pressed={editor?.isActive("italic")}
           onClick={() => {
-            editor?.chain().focus().toggleItalic().run();
+            format("italic");
           }}
         >
           <Italic />
@@ -373,7 +310,7 @@ export const RichTextEditor = ({
           disabled={disabled || !editor}
           pressed={editor?.isActive("underline")}
           onClick={() => {
-            editor?.chain().focus().toggleUnderline().run();
+            format("underline");
           }}
         >
           <Underline />
@@ -382,11 +319,7 @@ export const RichTextEditor = ({
           label={copy.link}
           disabled={disabled || !editor}
           pressed={linkOpen || editor?.isActive("link")}
-          onClick={() => {
-            setLink(editor?.getAttributes("link").href ?? "");
-            setLinkError(false);
-            setLinkOpen(!linkOpen);
-          }}
+          onClick={() => send(Message.ToggleLink())}
         >
           <Link2 />
         </ToolButton>
@@ -412,12 +345,7 @@ export const RichTextEditor = ({
                   key={variable.key}
                   onClick={() => {
                     if (disabled || !editor) return;
-                    editor.view.dispatch(closeHistory(editor.state.tr));
-                    editor.commands.insertContent({
-                      type: "mention",
-                      attrs: { id: variable.key, label: variable.label },
-                    });
-                    editor.view.dispatch(closeHistory(editor.state.tr));
+                    act(EditorAction.Insert({ key: variable.key }));
                   }}
                 >
                   {variable.label}
@@ -435,26 +363,16 @@ export const RichTextEditor = ({
               value={link}
               aria-invalid={linkError}
               placeholder="https://"
-              onChange={(event) => setLink(event.target.value)}
+              onChange={(event) =>
+                send(Message.EditLink({ link: event.target.value }))
+              }
             />
           </label>
           <Button
             type="button"
             size="sm"
             disabled={disabled}
-            onClick={() => {
-              if (!Schema.is(RichTextLink)(link)) {
-                setLinkError(true);
-                return;
-              }
-              editor
-                ?.chain()
-                .focus()
-                .extendMarkRange("link")
-                .setLink({ href: link })
-                .run();
-              setLinkOpen(false);
-            }}
+            onClick={() => send(Message.ApplyLink())}
           >
             {copy.apply}
           </Button>
@@ -465,13 +383,7 @@ export const RichTextEditor = ({
               variant="outline"
               disabled={disabled}
               onClick={() => {
-                editor
-                  .chain()
-                  .focus()
-                  .extendMarkRange("link")
-                  .unsetLink()
-                  .run();
-                setLinkOpen(false);
+                format("unlink");
               }}
             >
               <Unlink aria-hidden />
@@ -482,7 +394,7 @@ export const RichTextEditor = ({
             type="button"
             size="sm"
             variant="ghost"
-            onClick={() => setLinkOpen(false)}
+            onClick={() => send(Message.CloseLink())}
           >
             {copy.cancel}
           </Button>

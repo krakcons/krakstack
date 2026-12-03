@@ -15,9 +15,9 @@ updatedAt: "2026-12-02"
 
 A numeric transition formatted by Intl.NumberFormat. The first server render shows the actual target, not zero; subsequent target changes animate from the displayed value.
 
-Shared KrakMotion internals interpolate values with the browser’s animation frames. No external animation library, stylesheet or provider is needed for animation; locale follows KrakstackProvider when present.
+Both renderers interpolate values with the browser’s animation frames. No external animation library, stylesheet or provider is needed for animation; locale follows KrakstackProvider when present.
 
-For source installs, import from `@/components/animated-number/react`. The legacy `@/components/ui/animated-number` path remains available.
+For source installs, import from `@/components/animated-number/react` or `@/components/animated-number/html`. The legacy `@/components/ui/animated-number` path remains available for React.
 
 ## API reference
 

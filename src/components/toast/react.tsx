@@ -12,48 +12,16 @@ import {
 import type { ComponentProps } from "react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
+import { toastMessages, toastPositions } from "./index";
+import type { ToastSharedProps } from "./schema";
 
 export const useToast = ToastPrimitive.useToastManager;
 export const createToastManager = ToastPrimitive.createToastManager;
-export type ToastPosition =
-  | "top-left"
-  | "top-center"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "bottom-right";
-export type ToastMessages = { notifications: string; dismiss: string };
-export type ToastClassNames = Partial<
-  Record<
-    | "viewport"
-    | "toast"
-    | "content"
-    | "icon"
-    | "body"
-    | "title"
-    | "description"
-    | "action"
-    | "close",
-    string
-  >
->;
+export type { ToastPosition, ToastMessages, ToastClassNames } from "./schema";
 export type ToastProviderProps = ComponentProps<
   typeof ToastPrimitive.Provider
-> & {
-  position?: ToastPosition;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<ToastMessages>>>;
-  classNames?: ToastClassNames;
-};
-
-const positions = {
-  "top-left": "top-4 left-4",
-  "top-center": "top-4 left-1/2 -translate-x-1/2",
-  "top-right": "top-4 right-4",
-  "bottom-left": "bottom-4 left-4",
-  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2",
-  "bottom-right": "bottom-4 right-4",
-};
+> &
+  ToastSharedProps;
 
 const ToastViewport = ({
   position,
@@ -63,13 +31,7 @@ const ToastViewport = ({
 }: Required<Pick<ToastProviderProps, "position">> &
   Pick<ToastProviderProps, "locale" | "messages" | "classNames">) => {
   const language = useKrakstackLocale(locale);
-  const copy = {
-    ...(language.startsWith("fr")
-      ? { notifications: "Notifications", dismiss: "Fermer la notification" }
-      : { notifications: "Notifications", dismiss: "Dismiss notification" }),
-    ...messages?.[language.split("-")[0] ?? language],
-    ...messages?.[language],
-  };
+  const copy = toastMessages(language, messages);
   const { toasts } = useToast();
   return (
     <ToastPrimitive.Portal>
@@ -79,7 +41,7 @@ const ToastViewport = ({
         aria-label={copy.notifications}
         className={cn(
           "pointer-events-none fixed z-[100] flex max-h-[calc(100dvh-2rem)] w-96 max-w-[calc(100vw-2rem)] [scrollbar-width:none] flex-col gap-3 overflow-y-auto overscroll-contain outline-none [&::-webkit-scrollbar]:hidden",
-          positions[position],
+          toastPositions[position],
           classNames?.viewport,
         )}
       >

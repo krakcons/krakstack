@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-html",
+  "title": "Code Block (Effect UI HTML)",
+  "description": "Render syntax-highlighted code with localized clipboard feedback and escaped source.",
+  "dependencies": ["effect@^4.2.0", "@tanstack/highlight"],
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/copy-button-html"
+  ],
+  "files": [
+    {
+      "path": "src/components/code-block/html.ts",
+      "content": "import { Redacted, Schema } from \"effect\";\nimport type { View } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport { tokenize } from \"@tanstack/highlight\";\nimport { renderTokens } from \"@tanstack/highlight/core\";\nimport { CopyButton } from \"@/components/copy-button/html\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { codeBlockMessages, codeLanguage, codeThemeCss } from \"./index\";\nimport { CodeBlockPropsSchema } from \"./schema\";\n\nexport type {\n  CodeBlockMessages,\n  CodeBlockMessageTranslations,\n  CodeBlockProps,\n} from \"./schema\";\n\nexport const CodeBlock = Html.component({\n  name: \"CodeBlock\",\n  props: CodeBlockPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  reads: { localeConfig: krakstackLocaleRead },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { code, language, messages } = h.props;\n    const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? \"en\";\n    const { lang, tokens } = tokenize(code, { lang: codeLanguage(language) });\n    const labels = codeBlockMessages(locale, messages);\n    const render = (\n      node: ReturnType<typeof renderTokens>[number],\n    ): string | View.Content<never> =>\n      node.type === \"text\"\n        ? node.value\n        : h.span.class(...node.classNames).children(node.children.map(render));\n    return h.div\n      .attr(\"data-code-theme\", \"\")\n      .class(\n        \"not-prose bg-muted overflow-hidden rounded-md border text-[var(--th-token)]\",\n      )\n      .children(\n        h.el(\"style\").children(codeThemeCss),\n        h.div\n          .class(\n            \"bg-background border-border/60 flex items-center justify-between border-b px-3 py-2\",\n          )\n          .children(\n            h.span\n              .class(\"text-muted-foreground font-mono text-xs\")\n              .children(lang),\n            CopyButton(h, {\n              props: {\n                value: Redacted.make(code),\n                valueDescription: labels.codeDescription(lang),\n                variant: \"secondary\",\n                locale,\n                messages: {\n                  [locale]: {\n                    copy: labels.copy,\n                    copied: labels.copied,\n                    copyFailed: labels.copyFailed,\n                  },\n                },\n              },\n            }),\n          ),\n        h.div\n          .class(\n            \"max-h-full overflow-auto font-mono text-[0.875rem] leading-[1.625]\",\n          )\n          .children(\n            h.pre\n              .class(\"th-code\")\n              .children(\n                h.code\n                  .class(`language-${lang}`)\n                  .children(renderTokens(tokens).map(render)),\n              ),\n          ),\n      );\n  },\n});\n",
+      "type": "registry:component",
+      "target": "components/code-block/html.ts"
+    },
+    {
+      "path": "src/components/code-block/index.ts",
+      "content": "import { createThemeCss } from \"@tanstack/highlight/theme\";\nimport { githubDarkTheme } from \"@tanstack/highlight/themes/github-dark\";\nimport { githubLightTheme } from \"@tanstack/highlight/themes/github-light\";\nimport type { CodeBlockMessages, CodeBlockMessageTranslations } from \"./schema\";\n\nexport const codeThemeCss = `${createThemeCss({\n  light: githubLightTheme,\n  dark: githubDarkTheme,\n  lightSelector: \"[data-code-theme]\",\n  darkSelector: \".dark [data-code-theme]\",\n  codeBlockSelector: \"[data-code-theme] pre.th-code\",\n  lineNumbersSelector: \"[data-code-theme] .th-code--line-numbers\",\n})}\n[data-code-theme] pre.th-code {\n  margin: 0;\n  overflow: visible;\n  background: transparent;\n  font: inherit;\n  color: inherit;\n}\n[data-code-theme] pre.th-code code { font: inherit; }`;\n\nconst messages = {\n  en: {\n    codeDescription: (language: string) => `${language} code`,\n    copy: \"Copy\",\n    copied: \"Copied\",\n    copyFailed: \"Copy failed\",\n  },\n  fr: {\n    codeDescription: (language: string) => `code ${language}`,\n    copy: \"Copier\",\n    copied: \"Copié\",\n    copyFailed: \"Échec de la copie\",\n  },\n} satisfies Record<\"en\" | \"fr\", CodeBlockMessages>;\n\nexport const codeBlockMessages = (\n  locale = \"en\",\n  translations?: CodeBlockMessageTranslations,\n): CodeBlockMessages => ({\n  ...(locale.startsWith(\"fr\") ? messages.fr : messages.en),\n  ...translations?.[locale.split(\"-\")[0] ?? locale],\n  ...translations?.[locale],\n});\n\nexport const codeLanguage = (language = \"text\") =>\n  language.toLowerCase() || \"text\";\n",
+      "type": "registry:lib",
+      "target": "components/code-block/index.ts"
+    },
+    {
+      "path": "src/components/code-block/schema.ts",
+      "content": "import { Predicate, Schema } from \"effect\";\nimport type { CopyButtonMessages } from \"@/components/copy-button/schema\";\n\nconst CodeDescription = Schema.declare<(language: string) => string>(\n  (value): value is (language: string) => string => Predicate.isFunction(value),\n);\n\nexport const CodeBlockMessageTranslationsSchema = Schema.Record(\n  Schema.String,\n  Schema.UndefinedOr(\n    Schema.Struct({\n      copy: Schema.optional(Schema.String),\n      copied: Schema.optional(Schema.String),\n      copyFailed: Schema.optional(Schema.String),\n      codeDescription: Schema.optional(CodeDescription),\n    }),\n  ),\n).annotate({ identifier: \"CodeBlockMessageTranslations\" });\n\nexport const CodeBlockPropsSchema = Schema.Struct({\n  code: Schema.String,\n  language: Schema.optional(Schema.String),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(CodeBlockMessageTranslationsSchema),\n}).annotate({ identifier: \"CodeBlockProps\" });\n\nexport type CodeBlockProps = typeof CodeBlockPropsSchema.Type;\nexport type CodeBlockMessageTranslations =\n  typeof CodeBlockMessageTranslationsSchema.Type;\nexport type CodeBlockMessages = CopyButtonMessages & {\n  codeDescription: typeof CodeDescription.Type;\n};\n",
+      "type": "registry:lib",
+      "target": "components/code-block/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
+  "type": "registry:block"
+}

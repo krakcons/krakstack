@@ -3,8 +3,10 @@ import { TimezoneSelect } from "./react";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 
+import { initialZone } from "./index.preview";
+
 export const Preview = () => {
-  const [value, setValue] = useState<string | null>("America/Toronto");
+  const [value, setValue] = useState<string | null>(initialZone);
   return (
     <div className="grid min-w-0 gap-4">
       <TimezoneSelect

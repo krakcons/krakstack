@@ -3,11 +3,17 @@ import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { AnimatedList } from "./react";
+import {
+  initialItems,
+  itemClassName,
+  maxItems,
+  nextItem,
+} from "./index.preview";
 
 export const Preview = () => {
   const add = useRef<HTMLButtonElement>(null);
   const reverse = useRef<HTMLButtonElement>(null);
-  const [state, setState] = useState({ next: 4, items: [1, 2, 3] });
+  const [state, setState] = useState({ next: nextItem, items: initialItems });
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap gap-2">
@@ -15,7 +21,7 @@ export const Preview = () => {
           ref={add}
           type="button"
           variant="outline"
-          disabled={state.items.length >= 6}
+          disabled={state.items.length >= maxItems}
           onClick={() =>
             setState((current) => ({
               next: current.next + 1,
@@ -47,7 +53,7 @@ export const Preview = () => {
         getItemLabel={(item) => m.interactions_item({ count: item })}
         locale={getLocale()}
         label={m.interactions_example_list()}
-        itemClassName="flex items-center gap-3 rounded-lg border bg-background p-3"
+        itemClassName={itemClassName}
       >
         {(item) => (
           <>

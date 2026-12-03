@@ -1,0 +1,7 @@
+# Map Menu HTML host boundary
+
+`MapMenu` mounts the Google Maps JavaScript SDK in its canvas. Provide a referrer-restricted browser key as `Redacted.make(browserKey)`, or create a picker with `makeMapMenu(googleMapsViewport(browserKey))` to keep the key outside component props. Redaction keeps the key out of serialized UI diagnostics; it does not hide it from the browser or Google. React and HTML share one SDK load per document. Use the same key for all pickers on a page.
+
+The viewport implements `MapViewportHost` and releases map listeners, overlays, resize observation and the canvas on close or unmount. It leaves the shared SDK loaded. Changes in selection geometry and container size refit a radius. Editing the search input does not move the camera. `makeMapMenu` also accepts another scoped adapter, for example to test a host without requesting the remote SDK.
+
+The host supplies drafts, search results, and provider status. `InputChanged` feeds lookup; `LocationSelected` updates the draft only. Handle `CurrentLocationRequested` to obtain permission and report provenance. Pass `radiusKm` in radius mode. Handle `Cancelled` to restore an inline draft; for a dialog, handle `OpenChanged` and restore the draft on reopening. Provide `SaveMapSelection.layerFromSave` to persist the selection and report failure. Success emits `Confirmed`, plus a close request for a dialog. Failure preserves the draft; pending saves block repeat submission and cancellation.

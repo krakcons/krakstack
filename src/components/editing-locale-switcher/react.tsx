@@ -13,34 +13,14 @@ import {
   useKrakstackLocale,
   useKrakstackLocales,
 } from "@/components/ui/krakstack-provider";
+import { editingLocaleMessages } from "./index";
+import type { EditingLocaleSwitcherProps } from "./schema";
+export { editingLocales } from "./index";
+export type {
+  EditingLocaleSwitcherMessages,
+  EditingLocaleSwitcherMessageTranslations,
+} from "./schema";
 export type EditingLocale = string;
-export const editingLocales = ["en", "fr"] as const;
-
-const messages = {
-  en: { label: "Editing", en: "English", fr: "French" },
-  fr: { label: "Modification", en: "Anglais", fr: "Français" },
-} as const;
-
-export type EditingLocaleSwitcherMessages = Partial<Record<string, string>>;
-export type EditingLocaleSwitcherMessageTranslations = Partial<
-  Record<string, EditingLocaleSwitcherMessages>
->;
-
-const editingLocaleMessages = (
-  locale: string,
-  translations?: EditingLocaleSwitcherMessageTranslations,
-) => {
-  const defaults = locale.startsWith("fr") ? messages.fr : messages.en;
-  const base = translations?.[locale.split("-")[0] ?? locale];
-  const exact = translations?.[locale];
-  return {
-    label: exact?.label ?? base?.label ?? defaults.label,
-    localeName: (option: string) =>
-      exact?.[option] ??
-      base?.[option] ??
-      (option === "en" ? defaults.en : option === "fr" ? defaults.fr : option),
-  };
-};
 
 export function EditingLocaleSwitcher({
   locale: localeOverride,
@@ -48,11 +28,7 @@ export function EditingLocaleSwitcher({
   messages,
   value,
   onValueChange,
-}: {
-  locale?: string;
-  locales?: readonly string[];
-  messages?: EditingLocaleSwitcherMessageTranslations;
-  value: EditingLocale;
+}: EditingLocaleSwitcherProps & {
   onValueChange: (value: EditingLocale) => void;
 }) {
   const locale = useKrakstackLocale(localeOverride);

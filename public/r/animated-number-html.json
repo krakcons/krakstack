@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-number-html",
+  "title": "Animated Number (Effect UI HTML)",
+  "description": "Animate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology.",
+  "dependencies": ["effect@^4.2.0"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "files": [
+    {
+      "path": "src/components/animated-number/html.ts",
+      "content": "import { Html } from \"effect/ui/html\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { animatedNumberBehaviours, animatedNumberOptions } from \"./index\";\n\nexport type { AnimatedNumberProps } from \"./schema\";\n\nexport const AnimatedNumber = Html.component({\n  ...animatedNumberOptions,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...animatedNumberBehaviours,\n  view: (h, model) => {\n    const { value, locale, format, className } = h.props;\n    const formatter = new Intl.NumberFormat(\n      locale ?? h.reads.localeConfig?.locale ?? \"en\",\n      format,\n    );\n    return h.span\n      .attr(\"data-slot\", \"animated-number\")\n      .class(className)\n      .children(\n        h.span.class(\"sr-only\").children(formatter.format(value)),\n        h.span\n          .attr(\"aria-hidden\", \"true\")\n          .children(formatter.format(model.displayed)),\n      );\n  },\n});\n",
+      "type": "registry:component",
+      "target": "components/animated-number/html.ts"
+    },
+    {
+      "path": "src/components/animated-number/index.ts",
+      "content": "import { Effect, Schema, Stream } from \"effect\";\nimport { Component, Subscription, UiSchema } from \"effect/ui\";\nimport { AnimatedNumberPropsSchema } from \"./schema\";\n\nconst Message = UiSchema.TaggedEnum({\n  Frame: {\n    now: Schema.Number,\n    instant: Schema.Boolean,\n  },\n});\n\nexport const animatedNumberOptions = {\n  name: \"AnimatedNumber\",\n  props: AnimatedNumberPropsSchema,\n  model: Schema.Struct({\n    displayed: Schema.Number,\n    target: Schema.Number,\n    from: Schema.Number,\n    start: Schema.NullOr(Schema.Number),\n    duration: Schema.Number,\n  }).annotate({ identifier: \"AnimatedNumberModel\" }),\n  message: Message,\n  restore: false,\n} as const;\n\nconst Definition = Component.define(animatedNumberOptions);\nconst durationOf = (duration = 350) =>\n  Number.isFinite(duration) ? Math.max(0, duration) : 0;\nconst frame = Effect.callback<typeof Message.Type>((resume) => {\n  if (\n    !globalThis.requestAnimationFrame ||\n    globalThis.matchMedia?.(\"(prefers-reduced-motion: reduce)\").matches\n  ) {\n    resume(Effect.succeed(Message.Frame({ now: 0, instant: true })));\n    return;\n  }\n  const id = requestAnimationFrame((now) =>\n    resume(\n      Effect.succeed(\n        Message.Frame({\n          now,\n          instant:\n            globalThis.matchMedia?.(\"(prefers-reduced-motion: reduce)\")\n              .matches ?? false,\n        }),\n      ),\n    ),\n  );\n  return Effect.sync(() => cancelAnimationFrame(id));\n});\n\nconst frames = Subscription.make(\n  \"animated-number/frames\",\n  Stream.forever(Stream.fromEffect(frame)),\n);\n\ntype Model = typeof animatedNumberOptions.model.Type;\ntype NumberMessage = typeof Message.Type;\ntype Props = typeof AnimatedNumberPropsSchema.Type;\n\nconst update: (\n  context: Component.Update<Model, NumberMessage, never, Props>,\n  message: NumberMessage,\n) => Model = Definition.update({\n  Frame: ({ model, props }, { now, instant }) => {\n    const target = props.value;\n    const duration = durationOf(props.duration);\n    if (\n      instant ||\n      !duration ||\n      !Number.isFinite(target) ||\n      !Number.isFinite(model.displayed)\n    ) {\n      return {\n        displayed: target,\n        target,\n        duration,\n        from: target,\n        start: null,\n      };\n    }\n    const changed =\n      !Object.is(model.target, target) || model.duration !== duration;\n    const start = changed ? now : (model.start ?? now);\n    const from = changed ? model.displayed : model.from;\n    const progress = Math.min(1, (now - start) / duration);\n    const eased = 1 - (1 - progress) ** 3;\n    const displayed =\n      progress === 1 ? target : from * (1 - eased) + target * eased;\n    return { displayed, target, from, start, duration };\n  },\n});\n\nexport const animatedNumberBehaviours = {\n  init: Definition.init(({ props }) => ({\n    displayed: props.value,\n    target: props.value,\n    from: props.value,\n    start: null,\n    duration: durationOf(props.duration),\n  })),\n  update,\n  subscriptions: Definition.subscriptions(({ model, props }) =>\n    !Object.is(model.displayed, props.value) ? [frames] : [],\n  ),\n};\n",
+      "type": "registry:lib",
+      "target": "components/animated-number/index.ts"
+    },
+    {
+      "path": "src/components/animated-number/schema.ts",
+      "content": "import { Predicate, Schema } from \"effect\";\n\nexport const AnimatedNumberPropsSchema = Schema.Struct({\n  value: Schema.Number,\n  duration: Schema.optional(Schema.Number),\n  format: Schema.optional(\n    Schema.declare<Intl.NumberFormatOptions>(\n      (value): value is Intl.NumberFormatOptions => Predicate.isObject(value),\n    ),\n  ),\n  locale: Schema.optional(Schema.String),\n  className: Schema.optional(Schema.String),\n}).annotate({ identifier: \"AnimatedNumberProps\" });\n\nexport type AnimatedNumberProps = typeof AnimatedNumberPropsSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "components/animated-number/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
+  "type": "registry:component"
+}

@@ -1,6 +1,11 @@
 import { expect, it } from "@effect/vitest";
-import { getRegistryItem, registryItems } from "@/lib/registry";
 import {
+  getRegistryItem,
+  getRegistryRendererDirectory,
+  registryItems,
+} from "@/lib/registry";
+import {
+  getHtmlInstallItem,
   getRegistryInstallation,
   hasInstallationTabs,
 } from "./registry-installation";
@@ -23,7 +28,6 @@ it("derives both install paths when the registry item and npm component names di
 it.each([
   { name: "copy-button", html: true },
   { name: "copy-value", html: true },
-  { name: "editable-text", html: false },
 ])(
   "keeps the source command and resolves renderer package paths for $name",
   ({ name, html }) => {
@@ -38,6 +42,31 @@ it.each([
         packagePath: `@krak-stack/registry/${name}/${renderer}`,
       });
     }
+  },
+);
+
+const htmlSourceItems = registryItems.flatMap((item) => {
+  const installItem = getHtmlInstallItem(item.name);
+  return installItem ? [{ item, installItem, name: item.name }] : [];
+});
+
+it.each(htmlSourceItems)(
+  "connects the $name HTML source item to a React-free renderer",
+  ({ item, installItem }) => {
+    const component = getRegistryRendererDirectory(installItem, "html");
+    expect(component).toBeDefined();
+    expect(getRegistryInstallation(item, "html")).toMatchObject({
+      command: `bunx shadcn@latest add @krak-stack/${installItem.name}`,
+      packagePath: `@krak-stack/registry/${component}/html`,
+    });
+    expect(getRegistryRendererDirectory(installItem, "react")).toBeUndefined();
+    const reactDependencies = (installItem.dependencies ?? []).filter(
+      (dependency) =>
+        /^(react|react-dom|lucide-react|@base-ui\/react|@tiptap\/react)(@|$)|^@react-email\//.test(
+          dependency,
+        ),
+    );
+    expect(reactDependencies).toEqual([]);
   },
 );
 

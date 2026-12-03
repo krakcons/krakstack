@@ -10,32 +10,12 @@ import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { ToastProvider, useToast, type ToastPosition } from "./react";
+import { toastExamplePositions, toastExamples } from "./index.preview";
 
 const ToastExamples = () => {
   const toast = useToast();
   const [loading, setLoading] = useState(false);
-  const examples = [
-    {
-      type: "success",
-      label: m.toast_demo_success(),
-      title: m.toast_demo_saved(),
-    },
-    {
-      type: "info",
-      label: m.toast_demo_info(),
-      title: m.toast_demo_info_title(),
-    },
-    {
-      type: "warning",
-      label: m.toast_demo_warning(),
-      title: m.toast_demo_warning_title(),
-    },
-    {
-      type: "error",
-      label: m.toast_demo_error(),
-      title: m.toast_demo_error_title(),
-    },
-  ];
+  const examples = toastExamples();
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap gap-2">
@@ -130,14 +110,7 @@ const ToastExamples = () => {
 export const Preview = () => {
   const id = useId();
   const [position, setPosition] = useState<ToastPosition>("bottom-right");
-  const positions: readonly { value: ToastPosition; label: string }[] = [
-    { value: "top-left", label: m.toast_demo_top_left() },
-    { value: "top-center", label: m.toast_demo_top_center() },
-    { value: "top-right", label: m.toast_demo_top_right() },
-    { value: "bottom-left", label: m.toast_demo_bottom_left() },
-    { value: "bottom-center", label: m.toast_demo_bottom_center() },
-    { value: "bottom-right", label: m.toast_demo_bottom_right() },
-  ];
+  const positions = toastExamplePositions();
   return (
     <ToastProvider locale={getLocale()} position={position}>
       <div className="grid gap-4">

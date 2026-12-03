@@ -3,21 +3,16 @@ import { CronExpressionEditor } from "./react";
 import { getLocale } from "@/paraglide/runtime";
 import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
+import { cronExamples, initialCron, previewSchedule } from "./index.preview";
 
 export const Preview = () => {
-  const [value, setValue] = useState("0 9 * * 1-5");
-  const examples = [
-    { value: "0 * * * *", label: m.cron_example_hourly() },
-    { value: "0 9 * * *", label: m.cron_example_daily() },
-    { value: "0 9 * * 1-5", label: m.cron_example_weekdays() },
-  ];
+  const [value, setValue] = useState(initialCron);
   return (
     <div className="grid gap-5">
       <CronExpressionEditor
         value={value}
         onValueChange={setValue}
-        timeZone="America/Toronto"
-        referenceTime={new Date("2026-11-10T12:00:00Z")}
+        {...previewSchedule}
         locale={getLocale()}
       />
       <div className="grid gap-2 border-t pt-3">
@@ -25,7 +20,7 @@ export const Preview = () => {
           {m.cron_examples_help()}
         </p>
         <div className="flex flex-wrap gap-2">
-          {examples.map((example) => (
+          {cronExamples().map((example) => (
             <Button
               key={example.value}
               type="button"

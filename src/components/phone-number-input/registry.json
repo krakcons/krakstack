@@ -30,6 +30,11 @@
           "path": "src/components/ui/phone-number-input.schema.ts",
           "type": "registry:component",
           "target": "components/ui/phone-number-input.schema.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
         }
       ],
       "registryDependencies": [
@@ -40,9 +45,50 @@
       ],
       "dependencies": [
         "react",
-        "effect",
         "lucide-react",
-        "libphonenumber-js@^1.13.16"
+        "libphonenumber-js@^1.13.16",
+        "effect@^4.2.0"
+      ]
+    }
+  },
+  {
+    "order": 111,
+    "item": {
+      "name": "phone-number-input-html",
+      "type": "registry:component",
+      "title": "Phone Number Input (Effect UI HTML)",
+      "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/phone-number-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/phone-number-input/html.ts",
+          "type": "registry:component",
+          "target": "components/phone-number-input/html.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "libphonenumber-js@^1.13.16"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
       ]
     }
   }

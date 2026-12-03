@@ -16,3 +16,5 @@ Use `SidebarLayout` as the shell of a TanStack Router route. Supply navigation `
 Section links match nested routes by default. Set `exact: true` for the overview link so it is not highlighted on every child route. Search parameters do not affect highlighting; external links are never active.
 
 The preview shows `SidebarPageHeader`, which renders a title, optional description, badge, and actions. The full sidebar is an application shell; mount it in a top-level route rather than inside another shell.
+
+In Effect UI HTML, pass the router’s current pathname as `currentPath` and render the active page in the `content` slot. Supply the header, footer, and actions as slots.

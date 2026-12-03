@@ -45,5 +45,30 @@
         "react"
       ]
     }
+  },
+  {
+    "order": 471,
+    "item": {
+      "name": "effect-form-html",
+      "type": "registry:component",
+      "title": "Effect Form (Effect UI HTML)",
+      "description": "Effect Schema forms with host-controlled Effect submission and an unsaved-changes baseline.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "docs": "EffectForm uses the form-html controls. Use layerFromEffectSchema to supply the schema and host save effect. See /docs/effect-form.",
+      "registryDependencies": ["@krak-stack/form-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/effect-form/html.ts",
+          "type": "registry:component",
+          "target": "components/effect-form/html.ts"
+        },
+        {
+          "path": "src/components/effect-form/index.ts",
+          "type": "registry:lib",
+          "target": "components/effect-form/index.ts"
+        }
+      ]
+    }
   }
 ]

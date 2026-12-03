@@ -456,6 +456,7 @@
     "cron-parser": "^5.10.4",
     "date-fns": "^4.4.0",
     "lucide": "^1.83.0",
+    "parse5": "^8.0.1",
     "react-colorful": "^5.8.1",
     "react-day-picker": "^10.0.2",
     "web-vitals": "^5.1.0"

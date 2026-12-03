@@ -1,110 +1,26 @@
-import { useAtomValue } from "@effect/atom-react";
-import { Effect, Schema } from "effect";
-import {
-  FetchHttpClient,
-  HttpClient,
-  HttpClientRequest,
-  HttpClientResponse,
-} from "effect/http";
-import { AsyncResult, Atom } from "effect/reactivity";
-import { useDeferredValue, useState } from "react";
+import { Component, View } from "effect/ui";
 import { Icon } from "@iconify/react";
 import { ExternalLink, Search } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import {
-  VirtualizedCombobox,
-  virtualizedComboboxMessages,
-  type VirtualizedComboboxMessages,
-} from "@/components/ui/virtualized-combobox";
-
+import { VirtualizedCombobox } from "@/components/ui/virtualized-combobox";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-const IconifySearchResponse = Schema.Struct({
-  icons: Schema.Array(Schema.String),
-}).pipe(Schema.annotate({ identifier: "IconifySearchResponse" }));
-
-const iconifyRuntime = Atom.runtime(FetchHttpClient.layer);
-
-const iconSearchAtoms = Atom.family((key: string) => {
-  const separatorIndex = key.indexOf("\u0000");
-  const collection = key.slice(0, separatorIndex);
-  const query = key.slice(separatorIndex + 1);
-
-  return iconifyRuntime.atom(
-    Effect.gen(function* () {
-      if (!query.trim()) return [];
-
-      const client = yield* HttpClient.HttpClient;
-      const request = HttpClientRequest.get(
-        "https://api.iconify.design/search",
-      ).pipe(HttpClientRequest.setUrlParams({ prefix: collection, query }));
-      const response = yield* client.execute(request);
-      const { icons } = yield* HttpClientResponse.schemaBodyJson(
-        IconifySearchResponse,
-      )(response);
-
-      return icons
-        .filter((icon) => icon.startsWith(`${collection}:`))
-        .map((icon) => icon.slice(collection.length + 1));
-    }).pipe(
-      // Iconify does not allow cross-origin tracing headers in browser requests.
-      Effect.provideService(HttpClient.TracerPropagationEnabled, false),
-    ),
-  );
-});
-
-const useIconSearchAtom = (collection: string, query: string) =>
-  useAtomValue(iconSearchAtoms(`${collection}\u0000${query}`));
-
-const labels = {
-  en: {
-    ...virtualizedComboboxMessages("en"),
-    browse: "Browse Iconify",
-    empty: "No icons found.",
-    searchPlaceholder: "Search icons",
-    searchPrompt: "Start typing to search icons.",
-    select: "Select icon",
-  },
-  fr: {
-    ...virtualizedComboboxMessages("fr"),
-    browse: "Parcourir Iconify",
-    empty: "Aucune icône trouvée.",
-    searchPlaceholder: "Rechercher des icônes",
-    searchPrompt: "Commencez à taper pour rechercher des icônes.",
-    select: "Sélectionner une icône",
-  },
-} as const;
-
-export type IconInputMessages = Omit<
-  Record<keyof (typeof labels)["en"], string>,
-  "selected"
-> &
-  Pick<VirtualizedComboboxMessages, "selected">;
-export type IconInputMessageTranslations = Partial<
-  Record<string, Partial<IconInputMessages>>
->;
-
-const iconInputLabels = (
-  locale: string,
-  messages?: IconInputMessageTranslations,
-) => ({
-  ...(locale.startsWith("fr") ? labels.fr : labels.en),
-  ...messages?.[locale.split("-")[0] ?? locale],
-  ...messages?.[locale],
-});
-
-type IconInputProps = {
-  collection?: string;
-  disabled?: boolean;
-  id?: string;
-  locale?: string;
-  messages?: IconInputMessageTranslations;
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import {
+  iconifyCollectionUrl,
+  iconInputLabels,
+  iconInputOptions,
+  iconInputBehaviours,
+  IconInputMessage as Message,
+} from "./index";
+import type { IconInputSharedProps } from "./schema";
+export type { IconInputMessages, IconInputMessageTranslations } from "./index";
+export type IconInputProps = IconInputSharedProps & {
   onValueChange: (value: string) => void;
-  value: string;
 };
-
-const iconifyCollectionUrl = (collection: string) =>
-  `https://icon-sets.iconify.design/${encodeURIComponent(collection)}/`;
+const IconInputModel = Component.define(iconInputOptions).make({
+  ...iconInputBehaviours,
+  view: () => View.text(""),
+});
 
 export function IconInput({
   collection = "lucide",
@@ -116,16 +32,13 @@ export function IconInput({
   value,
 }: IconInputProps) {
   const locale = useKrakstackLocale(localeOverride);
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query);
-  const iconSearchResult = useIconSearchAtom(collection, deferredQuery);
-  const icons = AsyncResult.isSuccess(iconSearchResult)
-    ? iconSearchResult.value
-    : [];
+  const {
+    model: { open: isOpen, query, results },
+    send,
+  } = useModel(IconInputModel, { collection, value });
+  const icons = results?.collection === collection ? results.icons : [];
   const copy = iconInputLabels(locale, messages);
-  const isWaiting =
-    deferredQuery.trim() !== "" && AsyncResult.isWaiting(iconSearchResult);
+  const isWaiting = query.trim() !== "" && results?.collection !== collection;
 
   const items = icons.map((icon) => ({ label: icon, value: icon }));
   const selectedItem = value ? { label: value, value } : null;
@@ -147,6 +60,7 @@ export function IconInput({
                   target="_blank"
                 />
               }
+              nativeButton={false}
               size="sm"
               variant="link"
             >
@@ -165,17 +79,13 @@ export function IconInput({
           selectMore: copy.selectMore,
         },
       }}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        if (open) setQuery("");
-      }}
+      onOpenChange={(open) => send(Message.OpenChanged({ open }))}
       open={isOpen}
-      onSearchValueChange={setQuery}
+      onSearchValueChange={(query) => send(Message.Searched({ query }))}
       onValueChange={(item) => {
         if (!item) return;
         onValueChange(item.value);
-        setQuery("");
-        setIsOpen(false);
+        send(Message.Picked({ value: item.value }));
       }}
       placeholder={copy.select}
       renderItem={(item) => (

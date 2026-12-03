@@ -94,14 +94,17 @@ import type {
   AgentSubmitAction,
   AgentToolActivity,
 } from "@/services/agent/client/atom";
-import type {
-  AgentErrorCode,
-  AgentEvent,
-  AgentReference,
-} from "@/services/agent/schema";
+import type { AgentErrorCode, AgentReference } from "@/services/agent/schema";
 import { AGENT_REFERENCE_LIMIT } from "@/services/agent/schema";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import type { AgentWidgetSharedProps } from "./schema";
+import {
+  agentDraftText,
+  agentToolInput as inputCode,
+  defaultMessages,
+  hasPendingApproval as isAwaitingApproval,
+} from "./index";
 export type AgentWidgetReference<Resource> = AgentReference<Resource> & {
   readonly icon?: ReactNode;
   readonly key: string;
@@ -145,85 +148,28 @@ export type AgentWidgetMessages = {
 
 const messages = {
   en: {
-    approve: "Approve",
-    approvalDestructive:
-      "This may permanently remove data. Check the action before continuing.",
-    approvalDestructiveLabel: "Destructive",
-    approvalRequired:
-      "The assistant needs your confirmation before making this change.",
-    cancel: "Cancel",
-    close: "Close",
     codeDescription: (language: string) => `${language} code`,
     copied: "Copied",
     copy: "Copy",
-    description: "Ask questions and use available tools to get things done.",
-    errorInvalidRequest:
-      "The request could not be processed. Start a new conversation and try again.",
-    errorStreamFailed: "The response was interrupted. Please try again.",
-    errorUnavailable: "The assistant is currently unavailable.",
-    maximize: "Maximize assistant",
     minimize: "Minimize assistant",
     noReferences: "No references found.",
-    open: "Open AI Assistant",
-    placeholder: "Ask a question...",
-    removeContext: "Remove context",
-    references: "References",
-    restore: "Restore assistant window",
     scrollLatest: "Scroll to latest message",
-    send: "Send message",
-    stop: "Stop response",
-    title: "AI Assistant",
-    toolActivity: "Tool activity",
-    toolDenied: "Cancelled",
-    toolFailed: "Failed",
-    toolRunning: "Working",
-    toolWorked: (seconds) =>
+    toolWorked: (seconds: number) =>
       `Worked for ${seconds} ${seconds === 1 ? "second" : "seconds"}`,
     viewLess: "View less",
-    viewMore: "View more",
-    welcome: "How can I help?",
   },
   fr: {
-    approve: "Approuver",
-    approvalDestructive:
-      "Cette action peut supprimer définitivement des données. Vérifiez-la avant de continuer.",
-    approvalDestructiveLabel: "Destructif",
-    approvalRequired:
-      "L'assistant a besoin de votre confirmation avant d'effectuer cette modification.",
-    cancel: "Annuler",
-    close: "Fermer",
     codeDescription: (language: string) => `code ${language}`,
     copied: "Copié",
     copy: "Copier",
-    description:
-      "Posez des questions et utilisez les outils disponibles pour accomplir vos tâches.",
-    errorInvalidRequest:
-      "La demande n'a pas pu être traitée. Commencez une nouvelle conversation et réessayez.",
-    errorStreamFailed: "La réponse a été interrompue. Veuillez réessayer.",
-    errorUnavailable: "L'assistant est actuellement indisponible.",
-    maximize: "Agrandir l'assistant",
     minimize: "Réduire l'assistant",
     noReferences: "Aucune référence trouvée.",
-    open: "Ouvrir l'assistant IA",
-    placeholder: "Posez une question...",
-    removeContext: "Supprimer le contexte",
-    references: "Références",
-    restore: "Restaurer la fenêtre de l'assistant",
     scrollLatest: "Défiler jusqu'au dernier message",
-    send: "Envoyer le message",
-    stop: "Arrêter la réponse",
-    title: "Assistant IA",
-    toolActivity: "Activité des outils",
-    toolDenied: "Annulé",
-    toolFailed: "Échec",
-    toolRunning: "En cours",
-    toolWorked: (seconds) =>
+    toolWorked: (seconds: number) =>
       `A travaillé pendant ${seconds} ${seconds === 1 ? "seconde" : "secondes"}`,
     viewLess: "Voir moins",
-    viewMore: "Voir plus",
-    welcome: "Comment puis-je vous aider?",
   },
-} as const satisfies Record<"en" | "fr", AgentWidgetMessages>;
+};
 
 export type AgentWidgetMessageTranslations = Partial<
   Record<string, Partial<AgentWidgetMessages>>
@@ -232,11 +178,27 @@ export type AgentWidgetMessageTranslations = Partial<
 export const agentWidgetMessages = (
   locale = "en",
   translations?: AgentWidgetMessageTranslations,
-): AgentWidgetMessages => ({
-  ...(locale.startsWith("fr") ? messages.fr : messages.en),
-  ...translations?.[locale.split("-")[0] ?? locale],
-  ...translations?.[locale],
-});
+): AgentWidgetMessages => {
+  const language = locale.startsWith("fr") ? "fr" : "en";
+  const {
+    approved: _approved,
+    completed: _completed,
+    conversation: _conversation,
+    errors,
+    reset: _reset,
+    you: _you,
+    ...shared
+  } = defaultMessages[language];
+  return {
+    ...shared,
+    ...messages[language],
+    errorInvalidRequest: errors["invalid-request"],
+    errorStreamFailed: errors["stream-failed"],
+    errorUnavailable: errors.unavailable,
+    ...translations?.[locale.split("-")[0] ?? locale],
+    ...translations?.[locale],
+  };
+};
 
 const errorMessage = (code: AgentErrorCode, labels: AgentWidgetMessages) => {
   switch (code) {
@@ -248,11 +210,6 @@ const errorMessage = (code: AgentErrorCode, labels: AgentWidgetMessages) => {
       return labels.errorUnavailable;
   }
 };
-
-type AgentToolInput = Extract<AgentEvent, { type: "tool-call" }>["input"];
-
-const inputCode = (input: AgentToolInput) =>
-  JSON.stringify(input, null, 2) ?? String(input);
 
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -690,10 +647,9 @@ export function AgentWidget<Resource = never>({
   onReset,
   onSubmit,
   state,
-}: {
+}: AgentWidgetSharedProps & {
   readonly availableReferences?: ReadonlyArray<AgentWidgetReference<Resource>>;
   readonly context?: AgentWidgetReference<Resource>;
-  readonly locale?: string;
   readonly messages?: AgentWidgetMessageTranslations;
   readonly onInterrupt: () => void;
   readonly onRemoveContext?: () => void;
@@ -752,12 +708,10 @@ export function AgentWidget<Resource = never>({
     ),
   );
   const activeReference = matchingReferences[activeReferenceIndex];
-  const hasPendingApproval = state.messages.some((message) =>
-    message.tools.some((tool) => tool.status === "approval-required"),
-  );
+  const hasPendingApproval = isAwaitingApproval(state.messages);
 
   const sendMessage = () => {
-    const text = input.trim();
+    const text = agentDraftText(input);
     if (!text || state.pending || hasPendingApproval) return;
 
     setInput("");

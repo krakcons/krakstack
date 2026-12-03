@@ -2,93 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AsyncActionButton } from "@/components/ui/async-action-button";
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import {
+  defaultCrop,
+  dragImageCrop,
+  exportCropPng,
+  getImageCropGeometry,
+  getImageCropMessages,
+  imageCropTransform,
+  rotateCrop,
+} from "./index";
+import type { ImageCropEditorSharedProps, ImageCropState } from "./schema";
+export type { ImageCropState, ImageCropEditorMessages } from "./schema";
+export { getImageCropGeometry } from "./index";
 
-export type ImageCropState = {
-  x: number;
-  y: number;
-  zoom: number;
-  rotation: 0 | 90 | 180 | 270;
-};
-export type ImageCropEditorMessages = {
-  zoom: string;
-  horizontal: string;
-  vertical: string;
-  rotate: string;
-  reset: string;
-  export: string;
-  loading: string;
-  loadError: string;
-  help: string;
-  exportError: string;
-};
-export type ImageCropEditorProps = {
-  src: string;
-  label: string;
-  value: ImageCropState;
+export type ImageCropEditorProps = ImageCropEditorSharedProps & {
   onValueChange: (value: ImageCropState) => void;
   onExport: (blob: Blob) => void | Promise<void>;
-  aspectRatio?: number;
-  maxOutputSize?: number;
-  disabled?: boolean;
-  className?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<ImageCropEditorMessages>>>;
-};
-const labels = {
-  en: {
-    zoom: "Zoom",
-    horizontal: "Horizontal position",
-    vertical: "Vertical position",
-    rotate: "Rotate 90°",
-    reset: "Reset crop",
-    export: "Export image",
-    loading: "Loading image…",
-    loadError:
-      "The image could not be loaded. Check the source and its cross-origin policy.",
-    help: "Drag to position the image, or use the position and zoom sliders with the arrow keys.",
-    exportError:
-      "Could not export the image. Check image permissions and try again.",
-  },
-  fr: {
-    zoom: "Zoom",
-    horizontal: "Position horizontale",
-    vertical: "Position verticale",
-    rotate: "Pivoter de 90°",
-    reset: "Réinitialiser le cadrage",
-    export: "Exporter l’image",
-    loading: "Chargement de l’image…",
-    loadError:
-      "Impossible de charger l’image. Vérifiez sa source et sa politique d’accès interorigine.",
-    help: "Faites glisser l’image ou utilisez les curseurs de position et de zoom avec les touches fléchées.",
-    exportError:
-      "Impossible d’exporter l’image. Vérifiez les autorisations de l’image et réessayez.",
-  },
-};
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, Number.isFinite(value) ? value : min));
-
-/** Coordinates are in rotated source pixels; x/y state is a percentage of available travel. */
-export const getImageCropGeometry = (
-  width: number,
-  height: number,
-  value: ImageCropState,
-  aspectRatio = 1,
-) => {
-  const rotated = value.rotation === 90 || value.rotation === 270;
-  const sourceWidth = rotated ? height : width;
-  const sourceHeight = rotated ? width : height;
-  const ratio = clamp(aspectRatio, 0.1, 10);
-  const cropWidth =
-    Math.min(sourceWidth, sourceHeight * ratio) / clamp(value.zoom, 1, 4);
-  const cropHeight = cropWidth / ratio;
-  return {
-    x: ((sourceWidth - cropWidth) * clamp(value.x, 0, 100)) / 100,
-    y: ((sourceHeight - cropHeight) * clamp(value.y, 0, 100)) / 100,
-    width: cropWidth,
-    height: cropHeight,
-    sourceWidth,
-    sourceHeight,
-  };
 };
 
 // Changing source remounts loading/export state, preventing stale image exports.
@@ -110,11 +39,7 @@ const ImageCropSession = ({
   messages,
 }: ImageCropEditorProps) => {
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
+  const copy = getImageCropMessages(locale, messages);
   const image = useRef<HTMLImageElement>(null);
   const [size, setSize] = useState<{ width: number; height: number }>();
   const [failed, setFailed] = useState(false);
@@ -144,13 +69,7 @@ const ImageCropSession = ({
     ? getImageCropGeometry(size.width, size.height, value, aspectRatio)
     : undefined;
   const transform = size
-    ? value.rotation === 90
-      ? `translate(${size.height} 0) rotate(90)`
-      : value.rotation === 180
-        ? `translate(${size.width} ${size.height}) rotate(180)`
-        : value.rotation === 270
-          ? `translate(0 ${size.width}) rotate(270)`
-          : undefined
+    ? imageCropTransform(size.width, size.height, value.rotation)
     : undefined;
   const locked = disabled || pending;
   return (
@@ -199,31 +118,15 @@ const ImageCropSession = ({
               const start = drag.current;
               if (locked || !start || start.pointerId !== event.pointerId)
                 return;
-              const scale =
-                event.currentTarget.getBoundingClientRect().width / crop.width;
-              const travelX = crop.sourceWidth - crop.width;
-              const travelY = crop.sourceHeight - crop.height;
-              onValueChange({
-                ...start.value,
-                x:
-                  travelX > 0
-                    ? clamp(
-                        start.value.x -
-                          ((event.clientX - start.x) / scale / travelX) * 100,
-                        0,
-                        100,
-                      )
-                    : 50,
-                y:
-                  travelY > 0
-                    ? clamp(
-                        start.value.y -
-                          ((event.clientY - start.y) / scale / travelY) * 100,
-                        0,
-                        100,
-                      )
-                    : 50,
-              });
+              onValueChange(
+                dragImageCrop(
+                  start.value,
+                  crop,
+                  event.currentTarget.getBoundingClientRect().width,
+                  event.clientX - start.x,
+                  event.clientY - start.y,
+                ),
+              );
             }}
             onPointerUp={() => {
               drag.current = null;
@@ -289,28 +192,14 @@ const ImageCropSession = ({
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                onValueChange({
-                  ...value,
-                  rotation:
-                    value.rotation === 0
-                      ? 90
-                      : value.rotation === 90
-                        ? 180
-                        : value.rotation === 180
-                          ? 270
-                          : 0,
-                })
-              }
+              onClick={() => onValueChange(rotateCrop(value))}
             >
               {copy.rotate}
             </Button>
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                onValueChange({ x: 50, y: 50, zoom: 1, rotation: 0 })
-              }
+              onClick={() => onValueChange(defaultCrop)}
             >
               {copy.reset}
             </Button>
@@ -323,41 +212,11 @@ const ImageCropSession = ({
           messages={{ [locale]: { error: copy.exportError } }}
           onAction={async () => {
             if (!crop || !image.current || !size) return;
-            const canvas = document.createElement("canvas");
-            const scale = Math.min(
-              1,
-              clamp(maxOutputSize, 1, 8192) / Math.max(crop.width, crop.height),
-            );
-            canvas.width = Math.max(1, Math.round(crop.width * scale));
-            canvas.height = Math.max(1, Math.round(crop.height * scale));
-            const context = canvas.getContext("2d");
-            if (!context) throw new Error("CanvasUnavailable");
-            context.scale(
-              canvas.width / crop.width,
-              canvas.height / crop.height,
-            );
-            context.translate(-crop.x, -crop.y);
-            if (value.rotation === 90) {
-              context.translate(size.height, 0);
-              context.rotate(Math.PI / 2);
-            }
-            if (value.rotation === 180) {
-              context.translate(size.width, size.height);
-              context.rotate(Math.PI);
-            }
-            if (value.rotation === 270) {
-              context.translate(0, size.width);
-              context.rotate(-Math.PI / 2);
-            }
-            context.drawImage(image.current, 0, 0);
-            const blob = await new Promise<Blob>((resolve, reject) =>
-              canvas.toBlob(
-                (result) =>
-                  result
-                    ? resolve(result)
-                    : reject(new Error("ImageEncodingFailed")),
-                "image/png",
-              ),
+            const blob = await exportCropPng(
+              image.current,
+              value,
+              aspectRatio,
+              maxOutputSize,
             );
             if (mounted.current) await onExport(blob);
           }}

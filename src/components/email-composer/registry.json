@@ -30,6 +30,31 @@
           "path": "src/lib/email-composer/schema.ts",
           "type": "registry:lib",
           "target": "lib/email-composer/schema.ts"
+        },
+        {
+          "path": "src/components/email-composer/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/index.ts"
+        },
+        {
+          "path": "src/components/email-composer/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/schema.ts"
+        },
+        {
+          "path": "src/components/email-composer/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/labels.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -40,7 +65,7 @@
         "@react-email/editor@^1.8.13",
         "react",
         "react-dom",
-        "effect"
+        "effect@^4.2.0"
       ]
     }
   }

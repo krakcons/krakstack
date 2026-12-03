@@ -21,10 +21,67 @@
           "path": "src/components/ui/bulk-list-input.tsx",
           "type": "registry:component",
           "target": "components/ui/bulk-list-input.tsx"
+        },
+        {
+          "path": "src/components/bulk-list-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/index.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/schema.ts"
         }
       ],
       "registryDependencies": ["button", "textarea"],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 291,
+    "item": {
+      "name": "bulk-list-input-html",
+      "type": "registry:component",
+      "title": "Bulk List Input (Effect UI HTML)",
+      "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/bulk-list-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/bulk-list-input/html.ts",
+          "type": "registry:component",
+          "target": "components/bulk-list-input/html.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/index.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     }
   }
 ]

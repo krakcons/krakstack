@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "effect-form-html",
+  "title": "Effect Form (Effect UI HTML)",
+  "description": "Effect Schema forms with host-controlled Effect submission and an unsaved-changes baseline.",
+  "dependencies": ["effect@^4.2.0"],
+  "registryDependencies": ["@krak-stack/form-html"],
+  "files": [
+    {
+      "path": "src/components/effect-form/html.ts",
+      "content": "import { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { Html } from \"effect/ui/html\";\nimport { renderForm, SubmitForm } from \"../form/html\";\nimport {\n  layerFromEffectSchema,\n  effectFormBehaviours,\n  effectFormOptions,\n} from \"./index\";\n\nexport { layerFromEffectSchema, SubmitForm };\nexport type {\n  FormField,\n  FormIssue,\n  FormProps,\n  FormValues,\n} from \"../form/schema\";\n\nexport const EffectForm = Html.component({\n  ...effectFormOptions,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...effectFormBehaviours,\n  view: (h, model) =>\n    renderForm(\n      h,\n      { ...h.props, dirtyOnly: h.props.dirtyOnly ?? true },\n      model,\n      h.props.locale ?? h.reads.localeConfig?.locale ?? \"en\",\n    ),\n});\n",
+      "type": "registry:component",
+      "target": "components/effect-form/html.ts"
+    },
+    {
+      "path": "src/components/effect-form/index.ts",
+      "content": "import { Schema } from \"effect\";\nimport {\n  SubmitForm,\n  formBehaviours,\n  formOptions,\n  isFormDirty,\n  type FormHandler,\n  type FormUpdate,\n} from \"../form/index\";\n\nexport const effectFormOptions = {\n  ...formOptions,\n  name: \"EffectForm\",\n} as const;\n\nconst update: FormUpdate = (context, message) =>\n  message._tag === \"Submitted\" &&\n  context.props.dirtyOnly !== false &&\n  !isFormDirty(context.model)\n    ? context.model\n    : formBehaviours.update(context, message);\n\nexport const effectFormBehaviours: typeof formBehaviours = {\n  ...formBehaviours,\n  update,\n};\n\n/** Validate and decode an Effect schema before calling the host save effect. */\nexport const layerFromEffectSchema = <\n  S extends Schema.ConstraintDecoder<unknown>,\n  E,\n  R,\n>(\n  schema: S,\n  save: FormHandler<S[\"Type\"], E, R>,\n  formatError?: (error: E) => string | undefined,\n) =>\n  SubmitForm.layerFromSchema(\n    Schema.toStandardSchemaV1(schema),\n    save,\n    formatError,\n  );\n",
+      "type": "registry:lib",
+      "target": "components/effect-form/index.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "docs": "EffectForm uses the form-html controls. Use layerFromEffectSchema to supply the schema and host save effect. See /docs/effect-form.",
+  "type": "registry:component"
+}

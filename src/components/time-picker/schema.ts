@@ -1,5 +1,54 @@
 import { Option, Schema } from "effect";
 
+const TimeOverrides = Schema.Struct({
+  label: Schema.optional(Schema.String),
+  open: Schema.optional(Schema.String),
+  clear: Schema.optional(Schema.String),
+  hours: Schema.optional(Schema.String),
+  minutes: Schema.optional(Schema.String),
+  seconds: Schema.optional(Schema.String),
+  milliseconds: Schema.optional(Schema.String),
+  period: Schema.optional(Schema.String),
+  done: Schema.optional(Schema.String),
+  invalid: Schema.optional(Schema.String),
+  invalid12: Schema.optional(Schema.String),
+  invalidSecond: Schema.optional(Schema.String),
+  invalidMillisecond: Schema.optional(Schema.String),
+  invalid12Second: Schema.optional(Schema.String),
+  invalid12Millisecond: Schema.optional(Schema.String),
+  outOfRange: Schema.optional(Schema.String),
+  invalidRange: Schema.optional(Schema.String),
+  offStep: Schema.optional(Schema.String),
+}).annotate({ identifier: "TimePickerMessageOverrides" });
+
+export const TimePickerPropsSchema = Schema.Struct({
+  value: Schema.String,
+  min: Schema.optional(Schema.String),
+  max: Schema.optional(Schema.String),
+  minuteStep: Schema.optional(Schema.Number),
+  precision: Schema.optional(
+    Schema.Literals(["minute", "second", "millisecond"]),
+  ),
+  hourCycle: Schema.optional(Schema.Literals([12, 24])),
+  label: Schema.optional(Schema.String),
+  name: Schema.optional(Schema.String),
+  required: Schema.optional(Schema.Boolean),
+  disabled: Schema.optional(Schema.Boolean),
+  readOnly: Schema.optional(Schema.Boolean),
+  clearable: Schema.optional(Schema.Boolean),
+  description: Schema.optional(Schema.String),
+  locale: Schema.optional(Schema.String),
+  messages: Schema.optional(Schema.Record(Schema.String, TimeOverrides)),
+  className: Schema.optional(Schema.String),
+  inputClassName: Schema.optional(Schema.String),
+  contentClassName: Schema.optional(Schema.String),
+  columnClassName: Schema.optional(Schema.String),
+  optionClassName: Schema.optional(Schema.String),
+}).annotate({ identifier: "TimePickerProps" });
+
+export type TimePickerSharedProps = typeof TimePickerPropsSchema.Type;
+export type TimePickerMessages = Required<typeof TimeOverrides.Type>;
+
 /** A wall-clock time, never a date, instant or time zone. */
 export const TimeOnlySchema = Schema.String.check(
   Schema.isPattern(/^(?:[01]\d|2[0-3]):[0-5]\d$/),

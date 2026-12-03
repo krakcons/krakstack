@@ -1,42 +1,37 @@
 import { useId, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { toggleChoice } from "./index";
+import type { ChoiceCardOptionShared, ChoiceCardsSharedProps } from "./schema";
 
-export type ChoiceCardOption = {
-  value: string;
+export type ChoiceCardOption = Omit<
+  ChoiceCardOptionShared,
+  "label" | "description"
+> & {
   label: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
-  disabled?: boolean;
 };
 
-type ChoiceCardsBaseProps = {
-  name: string;
+type ReactContent = {
   label: ReactNode;
   description?: ReactNode;
   error?: ReactNode;
   options: readonly ChoiceCardOption[];
-  disabled?: boolean;
-  className?: string;
-  containerClassName?: string;
   onBlur?: () => void;
 };
 
-export type ChoiceCardsProps = ChoiceCardsBaseProps &
-  (
-    | {
-        mode: "single";
-        value: string | null;
-        onValueChange: (value: string) => void;
-        required?: boolean;
-      }
-    | {
-        mode: "multiple";
-        value: readonly string[];
-        onValueChange: (value: string[]) => void;
-        required?: never;
-      }
-  );
+type WithReactContent<Props extends ChoiceCardsSharedProps> =
+  Props extends ChoiceCardsSharedProps
+    ? Omit<Props, keyof ReactContent> &
+        ReactContent & {
+          onValueChange: (
+            value: Props["mode"] extends "single" ? string : string[],
+          ) => void;
+        }
+    : never;
+
+export type ChoiceCardsProps = WithReactContent<ChoiceCardsSharedProps>;
 
 /** Native inputs retain browser keyboard navigation and form submission. */
 export const ChoiceCards = (props: ChoiceCardsProps) => {
@@ -106,9 +101,11 @@ export const ChoiceCards = (props: ChoiceCardsProps) => {
                 if (props.mode === "single") props.onValueChange(option.value);
                 else
                   props.onValueChange(
-                    event.target.checked
-                      ? [...props.value, option.value]
-                      : props.value.filter((value) => value !== option.value),
+                    toggleChoice(
+                      props.value,
+                      option.value,
+                      event.target.checked,
+                    ),
                   );
               }}
             />

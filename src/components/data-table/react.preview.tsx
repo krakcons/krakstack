@@ -28,6 +28,19 @@ import {
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import * as m from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
+import { DataTableEdit as Edit } from "./index";
+import {
+  archivePreviewRows,
+  editPreviewRows,
+  previewActions,
+  previewColumns,
+  previewLabels,
+  previewPeople,
+  previewRows,
+  projectMembers,
+  type PreviewRow,
+} from "./index.preview";
 
 const routeApi = getRouteApi("/docs/{-$slug}");
 
@@ -344,7 +357,7 @@ const getProjectMembers = (project: Project) =>
 // Simulate the initial request so the preview demonstrates the table's loading state.
 const previewLoadAtom = Atom.make(Effect.sleep("750 millis"));
 
-export function Preview() {
+export function AdvancedPreview() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
   const isLoading = !AsyncResult.isSuccess(useAtomValue(previewLoadAtom));
@@ -461,6 +474,98 @@ export function Preview() {
           ? m.data_table_preview_member_action_status(memberAction)
           : null}
       </p>
+    </div>
+  );
+}
+
+function CommonPreview() {
+  const locale = getLocale();
+  const copy = previewLabels(locale);
+  const actions = previewActions(copy);
+  const [rows, setRows] = useState(previewRows);
+  const archive = (rowIds: readonly string[]) =>
+    setRows((current) => archivePreviewRows(current, rowIds));
+  const edit = (rowId: string, edit: typeof Edit.Type) =>
+    setRows((current) => editPreviewRows(current, rowId, edit));
+  const columns = previewColumns(copy).flatMap(
+    (column): DataTableColDef<PreviewRow>[] => {
+      switch (column.type) {
+        case "text":
+          return [{ field: "title", headerName: column.headerName }];
+        case "boolean":
+          return [
+            {
+              field: "enabled",
+              headerName: column.headerName,
+              type: "boolean",
+              typeOptions: {
+                getAriaLabel: (row) => `${column.headerName}: ${row.title}`,
+                onChange: ({ row, value }) =>
+                  edit(row.id, Edit.SetBoolean({ value })),
+              },
+            },
+          ];
+        case "list":
+          return [
+            {
+              field: "members",
+              headerName: column.headerName,
+              type: "list",
+              typeOptions: {
+                emptyLabel: "—",
+                getItems: (row) => projectMembers(row.members),
+                getOptions: () => previewPeople,
+                manageLabel: copy.manage,
+                onAdd: ({ row, value }) =>
+                  edit(row.id, Edit.AddItem({ itemId: value })),
+                onRemove: ({ row, value }) =>
+                  edit(row.id, Edit.RemoveItem({ itemId: value })),
+              },
+            },
+          ];
+        default:
+          return [];
+      }
+    },
+  );
+  return (
+    <Card className="max-w-full min-w-0 bg-[var(--surface-strong)]">
+      <CardHeader>
+        <CardTitle>{copy.title}</CardTitle>
+        <CardDescription>{copy.description}</CardDescription>
+      </CardHeader>
+      <CardContent className="min-w-0">
+        <DataTable
+          columnDefs={columns}
+          getRowId={(row) => row.id}
+          locale={locale}
+          rowData={rows}
+          features={{
+            rowActions: {
+              items: [{ ...actions.row, onClick: (row) => archive([row.id]) }],
+            },
+            selection: {
+              bulkActions: {
+                items: [
+                  {
+                    ...actions.bulk,
+                    onClick: (rows) => archive(rows.map(({ id }) => id)),
+                  },
+                ],
+              },
+            },
+          }}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+export function Preview() {
+  return (
+    <div className="grid gap-6">
+      <CommonPreview />
+      <AdvancedPreview />
     </div>
   );
 }

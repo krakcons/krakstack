@@ -1,9 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ComponentProps } from "react";
 import {
   getCountries,
-  AsYouType,
   getCountryCallingCode,
-  parsePhoneNumberFromString,
   type CountryCode,
 } from "libphonenumber-js/max";
 import { Input } from "@/components/ui/input";
@@ -11,45 +9,28 @@ import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Button } from "@/components/ui/button";
 import { VirtualizedCombobox } from "@/components/ui/virtualized-combobox";
 import { ChevronsUpDown } from "lucide-react";
-import { fitsE164DigitLimit } from "./schema";
 import { cn } from "@/lib/utils";
 
-export type PhoneNumberDetails = {
-  e164: string;
-  extension: string | null;
-  country: CountryCode | null;
-};
-export const normalizePhoneNumber = (
-  value: string,
-  country: CountryCode,
-): PhoneNumberDetails | null => {
-  const phone = parsePhoneNumberFromString(value, {
-    defaultCountry: country,
-    extract: false,
-  });
-  return phone?.isValid() && fitsE164DigitLimit(value, country)
-    ? {
-        e164: phone.number,
-        extension: phone.ext ?? null,
-        country: phone.country ?? null,
-      }
-    : null;
-};
+import {
+  changeNational,
+  changePhoneDraft,
+  formatPhoneOnBlur,
+  getPhoneNumberView,
+  phoneCaretOffset,
+  phoneDeletion,
+  phoneNumberMessages,
+  type PhoneNumberDetails,
+} from "./index";
+import type { PhoneNumberSharedProps } from "./schema";
+export { normalizePhoneNumber, type PhoneNumberDetails } from "./index";
 export type PhoneNumberInputProps = Omit<
   ComponentProps<typeof Input>,
-  "value" | "defaultValue" | "onChange" | "type" | "country"
-> & {
-  value: string;
-  country: CountryCode;
-  onCountryChange: (country: CountryCode) => void;
-  onValueChange: (value: string, details: PhoneNumberDetails | null) => void;
-  countries?: readonly CountryCode[];
-  locale?: string;
-  label?: string;
-  withExtension?: boolean;
-  containerClassName?: string;
-  contentClassName?: string;
-};
+  keyof PhoneNumberSharedProps | "defaultValue" | "onChange" | "type"
+> &
+  PhoneNumberSharedProps & {
+    onCountryChange: (country: CountryCode) => void;
+    onValueChange: (value: string, details: PhoneNumberDetails | null) => void;
+  };
 export const PhoneNumberInput = ({
   value,
   country,
@@ -71,35 +52,16 @@ export const PhoneNumberInput = ({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const language = useKrakstackLocale(locale);
-  const french = language.startsWith("fr");
-  const names = new Intl.DisplayNames([language], { type: "region" });
-  const options = [...new Set([country, ...countries])].sort((a, b) =>
-    (names.of(a) ?? a).localeCompare(names.of(b) ?? b, language),
-  );
-  const valid = normalizePhoneNumber(value, country);
-  const parsed = parsePhoneNumberFromString(value, {
-    defaultCountry: country,
-    extract: false,
-  });
-  const callingCode = value.trim().startsWith("+")
-    ? (parsed?.countryCallingCode ?? getCountryCallingCode(country))
-    : getCountryCallingCode(country);
-  const nationalDraft = value.trim().startsWith(`+${callingCode}`)
-    ? value
-        .trim()
-        .slice(callingCode.length + 1)
-        .trimStart()
-    : value;
-  const extension = parsed?.ext ?? "";
-  const nationalDigits = (
-    extension
-      ? nationalDraft.replace(/(?:ext\.?|x|#|;ext=)\s*\d+\s*$/i, "")
-      : nationalDraft
-  ).replace(/\D/g, "");
-  const formatCountry = parsed?.country ?? country;
-  const nationalValue = parsed?.isValid()
-    ? parsed.formatNational({ formatExtension: (number) => number })
-    : new AsYouType(formatCountry).input(nationalDigits);
+  const copy = phoneNumberMessages(language);
+  const {
+    options,
+    items,
+    valid,
+    callingCode,
+    extension,
+    nationalDigits,
+    nationalValue,
+  } = getPhoneNumberView({ value, country, countries }, language);
   const pendingCaret = useRef<{
     element: HTMLInputElement;
     digits: number;
@@ -108,30 +70,18 @@ export const PhoneNumberInput = ({
     const pending = pendingCaret.current;
     if (!pending) return;
     pendingCaret.current = null;
-    let remaining = pending.digits;
-    let position = 0;
-    while (position < pending.element.value.length && remaining > 0) {
-      if (/\d/.test(pending.element.value[position]!)) remaining--;
-      position++;
-    }
+    const position = phoneCaretOffset(pending.element.value, pending.digits);
     pending.element.setSelectionRange(position, position);
   });
   const emitNational = (draft: string, nextExtension = extension) => {
-    const digits = draft.replace(/\D/g, "");
-    const next = digits
-      ? `+${callingCode} ${digits}${nextExtension ? ` ext. ${nextExtension}` : ""}`
-      : "";
-    if (!fitsE164DigitLimit(next, country)) {
+    const next = changeNational(draft, callingCode, nextExtension, country);
+    if (!next) {
       pendingCaret.current = null;
       return;
     }
-    onValueChange(next, normalizePhoneNumber(next, country));
+    onValueChange(next.value, next.details);
   };
-  const countryLabel = french ? "Pays du numéro" : "Phone country";
-  const items = options.map((code) => ({
-    value: code,
-    label: `${names.of(code)} (${code}) +${getCountryCallingCode(code)}`,
-  }));
+  const countryLabel = copy.country;
   return (
     <div
       data-slot="phone-number-input"
@@ -142,7 +92,7 @@ export const PhoneNumberInput = ({
         htmlFor={inputId}
         className="text-sm font-medium"
       >
-        {label ?? (french ? "Numéro de téléphone" : "Phone number")}
+        {label ?? copy.label}
       </label>
       {name ? (
         <input
@@ -159,9 +109,7 @@ export const PhoneNumberInput = ({
           items={items}
           value={items.find((item) => item.value === country) ?? null}
           placeholder={country}
-          emptyLabel={
-            french ? "Aucun pays correspondant." : "No matching countries."
-          }
+          emptyLabel={copy.empty}
           contentClassName={cn(
             "w-72! max-w-[calc(100vw-2rem)]!",
             contentClassName,
@@ -186,12 +134,15 @@ export const PhoneNumberInput = ({
           onValueChange={(item) => {
             const selected = options.find((option) => option === item?.value);
             if (!selected || selected === country) return;
-            const next = nationalDigits
-              ? `+${getCountryCallingCode(selected)} ${nationalDigits}${extension ? ` ext. ${extension}` : ""}`
-              : "";
-            if (!fitsE164DigitLimit(next, selected)) return;
+            const next = changeNational(
+              nationalDigits,
+              getCountryCallingCode(selected),
+              extension,
+              selected,
+            );
+            if (!next) return;
             onCountryChange(selected);
-            onValueChange(next, normalizePhoneNumber(next, selected));
+            onValueChange(next.value, next.details);
           }}
         />
         <Input
@@ -207,37 +158,23 @@ export const PhoneNumberInput = ({
           aria-describedby={`${inputId}-status ${props["aria-describedby"] ?? ""}`}
           onChange={(event) => {
             const draft = event.target.value;
-            const international = draft.trimStart().startsWith("+");
-            const pasted = parsePhoneNumberFromString(draft, {
-              defaultCountry: country,
-              extract: false,
-            });
-            if (!international && !pasted?.ext) {
+            const next = changePhoneDraft(
+              draft,
+              callingCode,
+              extension,
+              country,
+              options,
+            );
+            if (!next) return;
+            if (next.keepCaret)
               pendingCaret.current = {
                 element: event.target,
                 digits: draft
                   .slice(0, event.target.selectionStart ?? draft.length)
                   .replace(/\D/g, "").length,
               };
-              emitNational(draft);
-              return;
-            }
-            const digits = draft.replace(/\D/g, "");
-            const next = pasted?.isValid()
-              ? `${pasted.number}${pasted.ext ? ` ext. ${pasted.ext}` : ""}`
-              : digits
-                ? `${international ? "+" : `+${callingCode} `}${digits}`
-                : "";
-            if (!fitsE164DigitLimit(next, country)) return;
-            const details = normalizePhoneNumber(next, country);
-            if (
-              international &&
-              details?.country &&
-              options.includes(details.country) &&
-              details.country !== country
-            )
-              onCountryChange(details.country);
-            onValueChange(next, details);
+            if (next.country !== country) onCountryChange(next.country);
+            onValueChange(next.value, next.details);
           }}
           onKeyDown={(event) => {
             onKeyDown?.(event);
@@ -255,42 +192,21 @@ export const PhoneNumberInput = ({
               event.preventDefault();
               return;
             }
-            if (event.key !== "Backspace" && event.key !== "Delete") return;
             const element = event.currentTarget;
-            const start = element.selectionStart ?? 0;
-            if (start !== element.selectionEnd) return;
-            const direction = event.key === "Backspace" ? -1 : 1;
-            let index = direction === -1 ? start - 1 : start;
-            if (
-              index < 0 ||
-              index >= nationalValue.length ||
-              /\d/.test(nationalValue[index]!)
-            )
-              return;
-            while (
-              index >= 0 &&
-              index < nationalValue.length &&
-              /\D/.test(nationalValue[index]!)
-            )
-              index += direction;
-            if (index < 0 || index >= nationalValue.length) return;
+            const next = phoneDeletion(
+              nationalValue,
+              element.selectionStart ?? 0,
+              element.selectionEnd,
+              event.key,
+            );
+            if (!next) return;
             event.preventDefault();
-            const next =
-              nationalValue.slice(0, index) + nationalValue.slice(index + 1);
-            pendingCaret.current = {
-              element,
-              digits: nationalValue
-                .slice(0, direction === -1 ? index : start)
-                .replace(/\D/g, "").length,
-            };
-            emitNational(next);
+            pendingCaret.current = { element, digits: next.digits };
+            emitNational(next.draft);
           }}
           onBlur={(event) => {
             if (!props.readOnly && !props.disabled && valid) {
-              const formatted = parsePhoneNumberFromString(value, {
-                defaultCountry: country,
-                extract: false,
-              })?.formatInternational();
+              const formatted = formatPhoneOnBlur(value, country);
               if (formatted && formatted !== value)
                 onValueChange(formatted, valid);
             }
@@ -307,7 +223,7 @@ export const PhoneNumberInput = ({
             htmlFor={`${inputId}-extension`}
             className="text-muted-foreground text-xs"
           >
-            {french ? "Poste" : "Extension"}
+            {copy.extension}
           </label>
           <Input
             id={`${inputId}-extension`}
@@ -332,9 +248,7 @@ export const PhoneNumberInput = ({
       >
         {valid
           ? `${valid.e164}${valid.extension ? ` ext. ${valid.extension}` : ""}`
-          : french
-            ? "Saisissez un numéro complet. La validation ne vérifie pas son propriétaire."
-            : "Enter a complete number. Validation does not verify ownership."}
+          : copy.status}
       </p>
     </div>
   );

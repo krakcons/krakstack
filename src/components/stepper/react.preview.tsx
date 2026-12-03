@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { m } from "@/paraglide/messages";
+import { getLocale } from "@/paraglide/runtime";
+import { compactSteps, formSteps, verticalSteps } from "./index.preview";
 
 export const Preview = () => {
   return (
@@ -28,11 +30,7 @@ const CompactStepperPreview = () => {
   const [direction, setDirection] = useState<"forward" | "backward" | "none">(
     "none",
   );
-  const steps = [
-    { id: "connect", label: m.stepper_preview_connect() },
-    { id: "configure", label: m.stepper_preview_configure() },
-    { id: "verify", label: m.stepper_preview_verify() },
-  ].map(
+  const steps = compactSteps().map(
     (step, position) =>
       ({
         ...step,
@@ -55,6 +53,7 @@ const CompactStepperPreview = () => {
       </CardHeader>
       <CardContent className="space-y-6">
         <Stepper
+          locale={getLocale()}
           variant="underline"
           steps={steps}
           currentStep={current.id}
@@ -111,11 +110,7 @@ const FormStepperPreview = () => {
   const [direction, setDirection] = useState<"forward" | "backward" | "none">(
     "none",
   );
-  const steps = [
-    { id: "details", label: m.stepper_example_details() },
-    { id: "review", label: m.stepper_example_review() },
-    { id: "done", label: m.stepper_example_done() },
-  ].map(
+  const steps = formSteps().map(
     (step, position) =>
       ({
         ...step,
@@ -147,6 +142,7 @@ const FormStepperPreview = () => {
           }}
         >
           <Stepper
+            locale={getLocale()}
             variant="underline"
             steps={steps}
             currentStep={current.id}
@@ -233,29 +229,12 @@ const VerticalStepperPreview = () => (
     </CardHeader>
     <CardContent>
       <Stepper
+        locale={getLocale()}
         variant="underline"
         orientation="vertical"
         currentStep="configure"
         aria-label={m.stepper_example_vertical_title()}
-        steps={[
-          {
-            id: "connect",
-            label: m.stepper_preview_connect(),
-            description: m.stepper_example_connected(),
-            state: "completed",
-          },
-          {
-            id: "configure",
-            label: m.stepper_preview_configure(),
-            description: m.stepper_example_attention(),
-            state: "error",
-          },
-          {
-            id: "verify",
-            label: m.stepper_preview_verify(),
-            description: m.stepper_example_waiting(),
-          },
-        ]}
+        steps={verticalSteps()}
       />
     </CardContent>
   </Card>

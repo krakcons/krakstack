@@ -3,14 +3,12 @@ import { BulkListInput, parseBulkList } from "./react";
 import { Label } from "@/components/ui/label";
 import { m } from "@/paraglide/messages";
 
+import { initialText, listOptions } from "./index.preview";
+
 export const Preview = () => {
   const id = useId();
-  const [value, setValue] = useState(
-    "alex@example.org,\ncamille@example.org,\nALEX@example.org",
-  );
-  const result = parseBulkList(value, {
-    normalize: (item) => item.toLowerCase(),
-  });
+  const [value, setValue] = useState(initialText);
+  const result = parseBulkList(value, listOptions);
   return (
     <div className="mx-auto grid max-w-lg gap-3">
       <BulkListInput

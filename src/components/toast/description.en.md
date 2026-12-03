@@ -21,6 +21,8 @@ For source installs, import from `@/components/toast/react`. The legacy `@/compo
 
 ## Provider options
 
+In Effect UI HTML, use `ToastRequests` from descendants to add, update or close a toast by ID. Use `Toaster` and `ToasterRelay` for calls from Effect services. Pass the app’s current `locale` to `ToastProvider` explicitly.
+
 | Prop           | Default           | Purpose                                                                                        |
 | -------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
 | `position`     | `bottom-right`    | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` or `bottom-right`        |

@@ -2,6 +2,7 @@ import { Redacted } from "effect";
 import { Command } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { Button } from "@/components/effectcn/button";
+import { Input as EffectInput, InputGroup } from "@/components/effectcn/input";
 import { CopyButton } from "@/components/copy-button/html";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Eye, EyeOff } from "@/lib/lucide-effect";
@@ -44,27 +45,33 @@ export const CopyValue = Html.component({
     return h.div.class("grid min-w-0 gap-2").children(
       showLabel &&
         h.label.class("text-sm font-medium").attr("for", id).children(label),
-      h.div
-        .class(
-          cn(
-            "focus-within:ring-ring flex min-w-0 items-center gap-1 rounded-md px-2 py-1 focus-within:ring-2",
-            props.variant !== "ghost" && "border-input bg-background border",
-            props.className,
-          ),
-        )
+      InputGroup(h, {
+        class: cn(
+          "min-w-0 gap-1 pe-1",
+          props.variant === "ghost" &&
+            "border-transparent bg-transparent shadow-none",
+          props.className,
+        ),
+      })
+        .attr("role", "group")
         .children(
           h.span
-            .class("text-muted-foreground inline-flex shrink-0 empty:hidden")
+            .class(
+              "ms-2.5 inline-flex shrink-0 text-muted-foreground empty:hidden [&_svg]:size-[15px]",
+            )
             .attr("aria-hidden", "true")
             .children(h.slots.icon),
-          h.input
+          EffectInput(h, {
+            props: {
+              value: Redacted.value(props.value),
+              disabled: props.disabled,
+            },
+            class: cn(
+              "[&[readonly]]:bg-transparent",
+              props.variant === "ghost" && "ps-0 font-mono",
+            ),
+          })
             .ref(Input)
-            .class(
-              cn(
-                "min-w-0 flex-1 bg-transparent text-sm outline-none disabled:opacity-50",
-                props.variant === "ghost" && "font-mono",
-              ),
-            )
             .attrs({
               id,
               type: masked ? "password" : "text",
@@ -76,8 +83,6 @@ export const CopyValue = Html.component({
               autocomplete: props.secret ? "off" : undefined,
               readonly: "",
             })
-            .disabled(props.disabled ?? false)
-            .value(Redacted.value(props.value))
             .on("focus", CopyValueMessage.Focused()),
           props.secret &&
             Button(h, {
@@ -98,10 +103,8 @@ export const CopyValue = Html.component({
                 valueDescription: label,
                 copyVariant: props.variant === "ghost" ? "default" : "large",
                 locale,
-                ...(props.disabled !== undefined
-                  ? { disabled: props.disabled }
-                  : {}),
-                ...(props.copyMessages ? { messages: props.copyMessages } : {}),
+                disabled: props.disabled ?? false,
+                messages: props.copyMessages ?? {},
               },
             }),
         ),

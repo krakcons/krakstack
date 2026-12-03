@@ -13,6 +13,7 @@ import {
   DialogViewport,
 } from "@/components/effectcn/dialog";
 import { FieldError, FieldLabel, FieldRoot } from "@/components/effectcn/field";
+import { inputVariants } from "@/components/effectcn/input";
 import { Redacted, Result, Schema, Stream } from "effect";
 import {
   getSupportFormMessages,
@@ -33,9 +34,6 @@ import { Check, Image, Paperclip, X } from "@/lib/lucide-effect";
 import { resolveSupportClasses } from "./classes";
 
 export { getSupportFormMessages, SendSupport } from "./index";
-
-const controlClass =
-  "w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-2 text-sm outline-ring aria-invalid:border-destructive disabled:opacity-50";
 
 export const ObserveScreenshotPaste = Mount.makeStream(
   "ObserveScreenshotPaste",
@@ -130,7 +128,7 @@ const supportForm = SupportHtml.fragment(
                     ),
                     field.control(
                       h.input
-                        .class(controlClass)
+                        .class(inputVariants())
                         .attr("name", "replyEmail")
                         .attr("type", "email")
                         .attr("autocomplete", "email")
@@ -160,7 +158,11 @@ const supportForm = SupportHtml.fragment(
                   ),
                   field.control(
                     h.textarea
-                      .class(controlClass)
+                      .class(
+                        inputVariants({
+                          class: "h-auto min-h-16 py-2 disabled:opacity-50",
+                        }),
+                      )
                       .attr("name", "message")
                       .attr("placeholder", messages.placeholder)
                       .attr("rows", "8")

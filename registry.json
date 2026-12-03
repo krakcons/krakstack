@@ -56,6 +56,36 @@
           "path": "src/components/ui/rich-text-editor.tsx",
           "type": "registry:component",
           "target": "components/ui/rich-text-editor.tsx"
+        },
+        {
+          "path": "src/components/rich-text-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/index.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/schema.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/labels.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/engine.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/engine.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -68,7 +98,7 @@
       ],
       "dependencies": [
         "react",
-        "effect",
+        "effect@^4.2.0",
         "lucide-react",
         "@base-ui/react",
         "@tiptap/core@^3.35.1",
@@ -76,6 +106,78 @@
         "@tiptap/react@^3.35.1",
         "@tiptap/starter-kit@^3.35.1",
         "@tiptap/static-renderer@^3.35.1"
+      ]
+    },
+    {
+      "name": "rich-text-editor-html",
+      "type": "registry:component",
+      "title": "Rich Text Editor (Effect UI HTML)",
+      "description": "Native Tiptap editing with formatting, safe links, variables and undo/redo for Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/rich-text-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/rich-text-editor/html.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/index.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/schema.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/labels.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/engine.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/engine.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/menu.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/select.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/rich-text"
+      ],
+      "dependencies": [
+        "effect@^4.2.0",
+        "lucide@^1.83.0",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1"
       ]
     },
     {
@@ -149,6 +251,21 @@
           "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
           "type": "registry:lib",
           "target": "lib/email-document/legacy-rich-text/tiptap.ts"
+        },
+        {
+          "path": "src/components/email-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/index.ts"
+        },
+        {
+          "path": "src/components/email-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/schema.ts"
+        },
+        {
+          "path": "src/components/email-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/labels.ts"
         }
       ],
       "registryDependencies": [
@@ -164,11 +281,121 @@
       ],
       "dependencies": [
         "react",
-        "effect",
+        "effect@^4.2.0",
         "lucide-react",
         "@tiptap/core@^3.35.1",
         "@tiptap/pm@^3.35.1",
         "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1"
+      ]
+    },
+    {
+      "name": "email-editor-html",
+      "type": "registry:component",
+      "title": "Email Editor (Deprecated) (Effect UI HTML)",
+      "description": "Legacy email canvas with Tiptap text editing, element settings, pointer and keyboard reordering, and host-provided delivery preview. Use Email Composer for new integrations.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
+      "files": [
+        {
+          "path": "src/components/email-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/email-editor/html.ts"
+        },
+        {
+          "path": "src/components/email-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/index.ts"
+        },
+        {
+          "path": "src/components/email-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/schema.ts"
+        },
+        {
+          "path": "src/components/email-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/labels.ts"
+        },
+        {
+          "path": "src/components/email-editor/legacy-editor.html.ts",
+          "type": "registry:component",
+          "target": "components/email-editor/legacy-editor.html.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        },
+        {
+          "path": "src/lib/email-document/model.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/model.ts"
+        },
+        {
+          "path": "src/lib/email-document/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/schema.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/model.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/model.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/schema.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/tiptap.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/index.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/labels.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/rich-text"
+      ],
+      "dependencies": [
+        "effect@^4.2.0",
+        "lucide@^1.83.0",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
         "@tiptap/starter-kit@^3.35.1"
       ]
     },
@@ -201,6 +428,31 @@
           "path": "src/lib/email-composer/schema.ts",
           "type": "registry:lib",
           "target": "lib/email-composer/schema.ts"
+        },
+        {
+          "path": "src/components/email-composer/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/index.ts"
+        },
+        {
+          "path": "src/components/email-composer/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/schema.ts"
+        },
+        {
+          "path": "src/components/email-composer/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-composer/labels.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -211,7 +463,7 @@
         "@react-email/editor@^1.8.13",
         "react",
         "react-dom",
-        "effect"
+        "effect@^4.2.0"
       ]
     },
     {
@@ -224,6 +476,11 @@
         "updatedAt": "2026-12-02"
       },
       "files": [
+        {
+          "path": "src/components/time-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-picker/index.ts"
+        },
         {
           "path": "src/components/time-picker/react.tsx",
           "type": "registry:component",
@@ -251,7 +508,56 @@
         "input",
         "button"
       ],
-      "dependencies": ["react", "effect", "lucide-react"]
+      "dependencies": ["react", "effect@^4.2.0", "lucide-react"]
+    },
+    {
+      "name": "time-picker-html",
+      "type": "registry:component",
+      "title": "Time Picker (Effect UI HTML)",
+      "description": "Localized wall-clock time editing with bounds and minute, second, or millisecond precision.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/time-picker/html.ts",
+          "type": "registry:component",
+          "target": "components/time-picker/html.ts"
+        },
+        {
+          "path": "src/components/time-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-picker/index.ts"
+        },
+        {
+          "path": "src/components/time-picker/schema.ts",
+          "type": "registry:file",
+          "target": "components/time-picker/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "date-picker",
@@ -263,6 +569,11 @@
         "updatedAt": "2026-12-02"
       },
       "files": [
+        {
+          "path": "src/components/date-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/index.ts"
+        },
         {
           "path": "src/components/date-picker/react.tsx",
           "type": "registry:component",
@@ -293,10 +604,64 @@
       ],
       "dependencies": [
         "react",
-        "effect",
+        "effect@^4.2.0",
         "react-day-picker@^10.0.2",
         "lucide-react"
       ]
+    },
+    {
+      "name": "date-picker-html",
+      "type": "registry:component",
+      "title": "Date Picker (Effect UI HTML)",
+      "description": "A date-only text field with a keyboard-accessible bounded calendar.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/date-picker/html.ts",
+          "type": "registry:component",
+          "target": "components/date-picker/html.ts"
+        },
+        {
+          "path": "src/components/date-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/index.ts"
+        },
+        {
+          "path": "src/components/date-picker/schema.ts",
+          "type": "registry:file",
+          "target": "components/date-picker/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/calendar.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/calendar.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "select-with-custom-input",
@@ -317,6 +682,16 @@
           "path": "src/components/ui/select-with-custom-input.tsx",
           "type": "registry:component",
           "target": "components/ui/select-with-custom-input.tsx"
+        },
+        {
+          "path": "src/components/select-with-custom-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/index.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/schema.ts"
         }
       ],
       "registryDependencies": [
@@ -324,7 +699,47 @@
         "select",
         "input"
       ],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "select-with-custom-input-html",
+      "type": "registry:component",
+      "title": "Select With Custom Input (Effect UI HTML)",
+      "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/select-with-custom-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/select-with-custom-input/html.ts",
+          "type": "registry:component",
+          "target": "components/select-with-custom-input/html.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/index.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/select.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"]
     },
     {
       "name": "toast",
@@ -345,10 +760,63 @@
           "path": "src/components/toast/react.tsx",
           "type": "registry:component",
           "target": "components/toast/react.tsx"
+        },
+        {
+          "path": "src/components/toast/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/schema.ts"
+        },
+        {
+          "path": "src/components/toast/index.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/index.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider"],
-      "dependencies": ["@base-ui/react@^1.5.0", "react", "lucide-react"]
+      "dependencies": [
+        "@base-ui/react@^1.5.0",
+        "react",
+        "lucide-react",
+        "effect@^4.2.0"
+      ]
+    },
+    {
+      "name": "toast-html",
+      "type": "registry:component",
+      "title": "Toast (Effect UI HTML)",
+      "description": "Accessible timeout, dismiss, placement, and actions on Effect Kit Toast.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/toast/html.ts",
+          "type": "registry:component",
+          "target": "@components/toast/html.ts"
+        },
+        {
+          "path": "src/components/toast/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/schema.ts"
+        },
+        {
+          "path": "src/components/toast/index.ts",
+          "type": "registry:lib",
+          "target": "@components/toast/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/toast.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/toast.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "cron-expression-editor",
@@ -360,6 +828,11 @@
         "updatedAt": "2026-12-02"
       },
       "files": [
+        {
+          "path": "src/components/cron-expression-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-expression-editor/index.ts"
+        },
         {
           "path": "src/components/cron-expression-editor/react.tsx",
           "type": "registry:component",
@@ -382,7 +855,41 @@
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
-      "dependencies": ["react", "effect", "cron-parser@^5.10.4"]
+      "dependencies": ["react", "effect@^4.2.0", "cron-parser@^5.10.4"]
+    },
+    {
+      "name": "cron-expression-editor-html",
+      "type": "registry:component",
+      "title": "Cron Expression Editor (Effect UI HTML)",
+      "description": "Controlled five-field cron editing with timezone-aware previews.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/cron-expression-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/cron-expression-editor/html.ts"
+        },
+        {
+          "path": "src/components/cron-expression-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-expression-editor/index.ts"
+        },
+        {
+          "path": "src/components/cron-expression-editor/schema.ts",
+          "type": "registry:file",
+          "target": "components/cron-expression-editor/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "cron-parser@^5.10.4"]
     },
     {
       "name": "phone-number-input",
@@ -413,6 +920,11 @@
           "path": "src/components/ui/phone-number-input.schema.ts",
           "type": "registry:component",
           "target": "components/ui/phone-number-input.schema.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
         }
       ],
       "registryDependencies": [
@@ -423,9 +935,47 @@
       ],
       "dependencies": [
         "react",
-        "effect",
         "lucide-react",
-        "libphonenumber-js@^1.13.16"
+        "libphonenumber-js@^1.13.16",
+        "effect@^4.2.0"
+      ]
+    },
+    {
+      "name": "phone-number-input-html",
+      "type": "registry:component",
+      "title": "Phone Number Input (Effect UI HTML)",
+      "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/phone-number-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/phone-number-input/html.ts",
+          "type": "registry:component",
+          "target": "components/phone-number-input/html.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "libphonenumber-js@^1.13.16"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
       ]
     },
     {
@@ -439,6 +989,16 @@
       },
       "docs": "See /docs/image-crop-editor for controlled cropping, cross-origin image requirements and PNG export.",
       "files": [
+        {
+          "path": "src/components/image-crop-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/index.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/schema.ts"
+        },
         {
           "path": "src/components/image-crop-editor/react.tsx",
           "type": "registry:component",
@@ -455,7 +1015,49 @@
         "@krak-stack/async-action-button",
         "button"
       ],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "image-crop-editor-html",
+      "type": "registry:component",
+      "title": "Image Crop Editor (Effect UI HTML)",
+      "description": "Crop, zoom, position and rotate images with keyboard-accessible controls and PNG export.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/image-crop-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/image-crop-editor/html.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/index.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/async-action-button-html"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "timezone-select",
@@ -487,6 +1089,21 @@
           "path": "src/components/ui/timezone-select.schema.ts",
           "type": "registry:component",
           "target": "components/ui/timezone-select.schema.ts"
+        },
+        {
+          "path": "src/components/timezone-select/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/index.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -494,7 +1111,45 @@
         "@krak-stack/virtualized-combobox",
         "button"
       ],
-      "dependencies": ["react", "effect"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "timezone-select-html",
+      "type": "registry:component",
+      "title": "Timezone Select (Effect UI HTML)",
+      "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/timezone-select and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/timezone-select/html.ts",
+          "type": "registry:component",
+          "target": "components/timezone-select/html.ts"
+        },
+        {
+          "path": "src/components/timezone-select/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/index.ts"
+        },
+        {
+          "path": "src/components/timezone-select/schema.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-select/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
+      ]
     },
     {
       "name": "async-action-button",
@@ -601,13 +1256,66 @@
           "path": "src/components/unsaved-changes-guard/react.tsx",
           "type": "registry:component",
           "target": "components/unsaved-changes-guard/react.tsx"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/schema.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/index.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/index.ts"
         }
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "alert-dialog"
       ],
-      "dependencies": ["react", "@tanstack/react-router@^1.170.41"]
+      "dependencies": [
+        "react",
+        "@tanstack/react-router@^1.170.41",
+        "effect@^4.2.0"
+      ]
+    },
+    {
+      "name": "unsaved-changes-guard-html",
+      "type": "registry:component",
+      "title": "Unsaved Changes Guard (Effect UI HTML)",
+      "description": "Confirmation for a suspended host navigation, with optional native unload protection.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/unsaved-changes-guard/html.ts",
+          "type": "registry:component",
+          "target": "@components/unsaved-changes-guard/html.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/schema.ts"
+        },
+        {
+          "path": "src/components/unsaved-changes-guard/index.ts",
+          "type": "registry:lib",
+          "target": "@components/unsaved-changes-guard/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/alert-dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/alert-dialog.ts"
+        }
+      ]
     },
     {
       "name": "danger-confirmation",
@@ -693,9 +1401,14 @@
           "target": "@components/effectcn/button.ts"
         },
         {
-          "path": "src/components/effectcn/dialog.ts",
+          "path": "src/components/effectcn/input.ts",
           "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/alert-dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/alert-dialog.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]
@@ -720,16 +1433,80 @@
           "path": "src/components/editable-text/react.tsx",
           "type": "registry:component",
           "target": "@components/editable-text/react.tsx"
+        },
+        {
+          "path": "src/components/editable-text/index.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/index.ts"
+        },
+        {
+          "path": "src/components/editable-text/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
-        "@krak-stack/async-action-button",
         "@krak-stack/krakstack-provider",
         "button",
         "input",
         "label"
       ],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "editable-text-html",
+      "type": "registry:component",
+      "title": "Editable Text (Effect UI HTML)",
+      "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/editable-text and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/editable-text/html.ts",
+          "type": "registry:component",
+          "target": "components/editable-text/html.ts"
+        },
+        {
+          "path": "src/components/editable-text/index.ts",
+          "type": "registry:lib",
+          "target": "components/editable-text/index.ts"
+        },
+        {
+          "path": "src/components/editable-text/schema.ts",
+          "type": "registry:lib",
+          "target": "components/editable-text/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"]
     },
     {
       "name": "krakmotion",
@@ -758,7 +1535,7 @@
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\nNative conditional-content transitions powered by shared KrakMotion internals. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
+      "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
       "files": [
         {
           "path": "src/components/ui/presence-transition.tsx",
@@ -769,10 +1546,60 @@
           "path": "src/components/presence-transition/react.tsx",
           "type": "registry:component",
           "target": "components/presence-transition/react.tsx"
+        },
+        {
+          "path": "src/components/presence-transition/index.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/index.ts"
+        },
+        {
+          "path": "src/components/presence-transition/schema.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakmotion"],
-      "dependencies": ["react"]
+      "registryDependencies": [],
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "presence-transition-html",
+      "title": "Presence Transition (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately. See /docs/presence-transition.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/presence-transition/html.ts",
+          "type": "registry:component",
+          "target": "components/presence-transition/html.ts"
+        },
+        {
+          "path": "src/components/presence-transition/index.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/index.ts"
+        },
+        {
+          "path": "src/components/presence-transition/schema.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/schema.ts"
+        }
+      ]
     },
     {
       "name": "auto-height",
@@ -783,7 +1610,7 @@
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and native KrakMotion internals; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
+      "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
       "files": [
         {
           "path": "src/components/ui/auto-height.tsx",
@@ -794,10 +1621,50 @@
           "path": "src/components/auto-height/react.tsx",
           "type": "registry:component",
           "target": "components/auto-height/react.tsx"
+        },
+        {
+          "path": "src/components/auto-height/index.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/index.ts"
+        },
+        {
+          "path": "src/components/auto-height/schema.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/schema.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakmotion"],
-      "dependencies": ["react"]
+      "registryDependencies": [],
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "auto-height-html",
+      "title": "Auto Height (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized. See /docs/auto-height.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/auto-height/html.ts",
+          "type": "registry:component",
+          "target": "components/auto-height/html.ts"
+        },
+        {
+          "path": "src/components/auto-height/index.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/index.ts"
+        },
+        {
+          "path": "src/components/auto-height/schema.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/schema.ts"
+        }
+      ]
     },
     {
       "name": "animated-list",
@@ -819,13 +1686,68 @@
           "path": "src/components/animated-list/react.tsx",
           "type": "registry:component",
           "target": "components/animated-list/react.tsx"
+        },
+        {
+          "path": "src/components/animated-list/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/index.ts"
+        },
+        {
+          "path": "src/components/animated-list/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "@krak-stack/krakmotion"
       ],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0", "cn"]
+    },
+    {
+      "name": "animated-list-html",
+      "title": "Animated List (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message. See /docs/animated-list.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/animated-list/html.ts",
+          "type": "registry:component",
+          "target": "components/animated-list/html.ts"
+        },
+        {
+          "path": "src/components/animated-list/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/index.ts"
+        },
+        {
+          "path": "src/components/animated-list/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "animated-number",
@@ -847,13 +1769,60 @@
           "path": "src/components/animated-number/react.tsx",
           "type": "registry:component",
           "target": "components/animated-number/react.tsx"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "@krak-stack/krakmotion"
-      ],
-      "dependencies": ["react"]
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "animated-number-html",
+      "title": "Animated Number (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/animated-number/html.ts",
+          "type": "registry:component",
+          "target": "components/animated-number/html.ts"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        }
+      ]
     },
     {
       "name": "app-switcher",
@@ -866,6 +1835,16 @@
       },
       "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",
       "files": [
+        {
+          "path": "src/components/app-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/index.ts"
+        },
+        {
+          "path": "src/components/app-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/schema.ts"
+        },
         {
           "path": "src/components/app-switcher/react.tsx",
           "type": "registry:component",
@@ -882,7 +1861,51 @@
         "button",
         "dropdown-menu"
       ],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "app-switcher-html",
+      "type": "registry:component",
+      "title": "App Switcher (Effect UI HTML)",
+      "description": "Localized application navigation for Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/app-switcher/html.ts",
+          "type": "registry:component",
+          "target": "components/app-switcher/html.ts"
+        },
+        {
+          "path": "src/components/app-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/index.ts"
+        },
+        {
+          "path": "src/components/app-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "copy-value",
@@ -949,6 +1972,11 @@
           "path": "src/components/copy-value/schema.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]
@@ -1078,6 +2106,11 @@
           "target": "@components/effectcn/field.ts"
         },
         {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
           "path": "src/lib/lucide-effect.ts",
           "type": "registry:lib",
           "target": "lib/lucide-effect.ts"
@@ -1105,10 +2138,64 @@
           "path": "src/components/ui/bulk-list-input.tsx",
           "type": "registry:component",
           "target": "components/ui/bulk-list-input.tsx"
+        },
+        {
+          "path": "src/components/bulk-list-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/index.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/schema.ts"
         }
       ],
       "registryDependencies": ["button", "textarea"],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "bulk-list-input-html",
+      "type": "registry:component",
+      "title": "Bulk List Input (Effect UI HTML)",
+      "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/bulk-list-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/bulk-list-input/html.ts",
+          "type": "registry:component",
+          "target": "components/bulk-list-input/html.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/index.ts"
+        },
+        {
+          "path": "src/components/bulk-list-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "choice-cards",
@@ -1130,9 +2217,53 @@
           "path": "src/components/ui/choice-cards.tsx",
           "type": "registry:component",
           "target": "components/ui/choice-cards.tsx"
+        },
+        {
+          "path": "src/components/choice-cards/index.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/index.ts"
+        },
+        {
+          "path": "src/components/choice-cards/schema.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/schema.ts"
         }
       ],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "choice-cards-html",
+      "type": "registry:component",
+      "title": "Choice Cards (Effect UI HTML)",
+      "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/choice-cards and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/choice-cards/html.ts",
+          "type": "registry:component",
+          "target": "components/choice-cards/html.ts"
+        },
+        {
+          "path": "src/components/choice-cards/index.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/index.ts"
+        },
+        {
+          "path": "src/components/choice-cards/schema.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "upload-attachment",
@@ -1145,6 +2276,16 @@
       },
       "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
       "files": [
+        {
+          "path": "src/components/upload-attachment/index.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/index.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/schema.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/schema.ts"
+        },
         {
           "path": "src/components/upload-attachment/react.tsx",
           "type": "registry:component",
@@ -1161,7 +2302,46 @@
         "attachment",
         "button"
       ],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "upload-attachment-html",
+      "type": "registry:component",
+      "title": "Upload Attachment (Effect UI HTML)",
+      "description": "Controlled upload status, progress, cancellation, and retry.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/upload-attachment/html.ts",
+          "type": "registry:component",
+          "target": "components/upload-attachment/html.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/index.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/index.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/schema.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "stepper",
@@ -1175,6 +2355,16 @@
       "docs": "## Stepper\n\nInstall with `bunx shadcn@latest add @krak-stack/stepper`. Import `Stepper` and optional `StepperContent` from `@/components/ui/stepper` or the package export `@krak-stack/registry/stepper`.\n\nPass `steps`, `currentStep` and optionally `onStepSelect`. Selection only requests navigation: the host owns routing, saving, validation, completion and available steps. Previous navigation should not submit the form. Completion is explicit, never inferred from position.\n\nUse variant=\"underline\" for compact centered labels and an active underline without circles or numbers. Labelled and segmented progress remain available with horizontal, vertical or responsive orientation. Without a selection callback, progress is read-only. English/French defaults follow KrakstackProvider; locale and message overrides support other languages.\n\nStepperContent accepts the committed step ID, an explicit forward/backward direction, optional animate and optional focusTarget selector. Keep it mounted across step changes. Forward navigation slides the old panel left and the new panel in from the right; backward navigation reverses both. The paired slide takes 500ms with balanced easing inside a stationary clipped viewport, with no fade. The outgoing panel is an inert DOM copy, not a live React form; canvas content is not captured. Put outlines inside StepperContent so both move with their content. Animation is opt-in, skips initial render, respects reduced motion and never blocks navigation. Host code owns drafts and Back/Continue buttons. See /docs/stepper for integration examples and the live preview.",
       "files": [
         {
+          "path": "src/components/stepper/index.ts",
+          "type": "registry:lib",
+          "target": "components/stepper/index.ts"
+        },
+        {
+          "path": "src/components/stepper/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stepper/schema.ts"
+        },
+        {
           "path": "src/components/stepper/react.tsx",
           "type": "registry:component",
           "target": "components/stepper/react.tsx"
@@ -1186,7 +2376,41 @@
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider"],
-      "dependencies": ["react", "lucide-react"]
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "stepper-html",
+      "type": "registry:component",
+      "title": "Stepper (Effect UI HTML)",
+      "description": "Controlled progress navigation and optional animated step content.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/stepper/html.ts",
+          "type": "registry:component",
+          "target": "components/stepper/html.ts"
+        },
+        {
+          "path": "src/components/stepper/index.ts",
+          "type": "registry:lib",
+          "target": "components/stepper/index.ts"
+        },
+        {
+          "path": "src/components/stepper/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stepper/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "color-picker",
@@ -1199,6 +2423,16 @@
       },
       "docs": "## Overview\n\n`ColorPicker` combines a HEX input with a clickable swatch. The swatch opens a color square and hue slider, with mouse, touch and arrow-key support. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorPicker } from \"@/components/ui/color-picker\";\n\n<ColorPicker value={color} onValueChange={setColor} />\n<ColorPicker defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-picker`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
       "files": [
+        {
+          "path": "src/components/color-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/index.ts"
+        },
+        {
+          "path": "src/components/color-picker/schema.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/schema.ts"
+        },
         {
           "path": "src/components/color-picker/react.tsx",
           "type": "registry:component",
@@ -1215,7 +2449,41 @@
         "input-group",
         "popover"
       ],
-      "dependencies": ["react", "react-colorful@^5.8.1", "effect@^4.0.0"]
+      "dependencies": ["react", "react-colorful@^5.8.1", "effect@^4.2.0"]
+    },
+    {
+      "name": "color-picker-html",
+      "type": "registry:component",
+      "title": "Color Picker (Effect UI HTML)",
+      "description": "Editable HEX color with a live swatch and browser-native color selection.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/color-picker/html.ts",
+          "type": "registry:component",
+          "target": "components/color-picker/html.ts"
+        },
+        {
+          "path": "src/components/color-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/index.ts"
+        },
+        {
+          "path": "src/components/color-picker/schema.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"]
     },
     {
       "name": "error-component",
@@ -1237,6 +2505,16 @@
           "path": "src/components/error-component/react.tsx",
           "type": "registry:component",
           "target": "components/error-component/react.tsx"
+        },
+        {
+          "path": "src/components/error-component/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/schema.ts"
+        },
+        {
+          "path": "src/components/error-component/index.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/index.ts"
         }
       ],
       "registryDependencies": [
@@ -1248,8 +2526,52 @@
       ],
       "dependencies": [
         "@tanstack/react-router",
-        "effect@^4.0.0",
+        "effect@^4.2.0",
         "lucide-react"
+      ]
+    },
+    {
+      "name": "error-component-html",
+      "type": "registry:component",
+      "title": "Error Component (Effect UI HTML)",
+      "description": "Localized error view with router-owned retry and copyable diagnostics.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/error-component/html.ts",
+          "type": "registry:component",
+          "target": "@components/error-component/html.ts"
+        },
+        {
+          "path": "src/components/error-component/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/schema.ts"
+        },
+        {
+          "path": "src/components/error-component/index.ts",
+          "type": "registry:lib",
+          "target": "@components/error-component/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
       ]
     },
     {
@@ -1259,6 +2581,26 @@
       "description": "A reusable command-palette search menu with grouped items, icons, descriptions, keyboard shortcut support, and a responsive search trigger.",
       "docs": "## Overview\n\n`SearchMenu` is a reusable command-palette component built on shadcn's `Command` primitive. Pass it grouped items and it renders a responsive search trigger, `⌘K`/`Ctrl+K` shortcut handling, searchable groups, optional item icons, descriptions, and shortcuts. Labels are stored in the component file and can be overridden with props or the `messages` prop.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Generic grouped item input\n- Optional item icons, descriptions, keywords, disabled state, and shortcuts\n- Per-item `onSelect` handlers plus a top-level `onSelect` callback\n- Controlled or uncontrolled open state\n- Mobile icon-only trigger and desktop search-bar trigger\n\n## Usage\n\n```tsx\nimport { SearchMenu, type SearchMenuGroup } from \"@/components/ui/search-menu\";\nimport { FileText, Settings } from \"lucide-react\";\n\nconst groups: SearchMenuGroup[] = [\n  {\n    heading: \"Pages\",\n    items: [\n      {\n        id: \"docs\",\n        label: \"Docs\",\n        description: \"Open documentation\",\n        icon: <FileText className=\"size-4\" />,\n        onSelect: () => navigate({ to: \"/docs\" }),\n      },\n    ],\n  },\n  {\n    heading: \"Settings\",\n    items: [\n      {\n        id: \"profile\",\n        label: \"Profile\",\n        icon: <Settings className=\"size-4\" />,\n      },\n    ],\n  },\n];\n\n<SearchMenu\n  groups={groups}\n  locale={locale}\n  messages={{ [locale]: { title: \"Search\", description: \"Search pages and actions.\" } }}\n/>\n```",
       "files": [
+        {
+          "path": "src/components/search-menu/index.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/index.ts"
+        },
+        {
+          "path": "src/components/search-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
         {
           "path": "src/components/search-menu/react.tsx",
           "type": "registry:component",
@@ -1275,10 +2617,59 @@
         "button",
         "command"
       ],
-      "dependencies": ["lucide-react", "react"],
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-02"
       }
+    },
+    {
+      "name": "search-menu-html",
+      "type": "registry:component",
+      "title": "Search Menu (Effect UI HTML)",
+      "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/search-menu/html.ts",
+          "type": "registry:component",
+          "target": "components/search-menu/html.ts"
+        },
+        {
+          "path": "src/components/search-menu/index.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/index.ts"
+        },
+        {
+          "path": "src/components/search-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/combobox.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "app-brand",
@@ -1581,9 +2972,24 @@
           "target": "components/map-menu/react.tsx"
         },
         {
+          "path": "src/components/map-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/schema.ts"
+        },
+        {
+          "path": "src/components/map-menu/index.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/index.ts"
+        },
+        {
           "path": "src/components/map-menu/map.tsx",
           "type": "registry:component",
           "target": "components/map-menu/map.tsx"
+        },
+        {
+          "path": "src/components/map-menu/google-maps.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/google-maps.ts"
         },
         {
           "path": "src/components/ui/map-menu.tsx",
@@ -1596,12 +3002,81 @@
           "target": "components/ui/map-menu-map.tsx"
         }
       ],
-      "dependencies": ["@base-ui/react", "effect", "lucide-react", "react"],
+      "dependencies": [
+        "@base-ui/react",
+        "effect@^4.2.0",
+        "lucide-react",
+        "react"
+      ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "button",
         "dialog",
         "input"
+      ]
+    },
+    {
+      "name": "map-menu-html",
+      "type": "registry:component",
+      "title": "Map Menu (Effect UI HTML)",
+      "description": "Controlled inline and dialog Google Maps location picker with keyboard search, scoped map resources, and host-owned saving.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/map-menu/html.ts",
+          "type": "registry:component",
+          "target": "@components/map-menu/html.ts"
+        },
+        {
+          "path": "src/components/map-menu/index.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/index.ts"
+        },
+        {
+          "path": "src/components/map-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/schema.ts"
+        },
+        {
+          "path": "src/components/map-menu/google-maps.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/google-maps.ts"
+        },
+        {
+          "path": "src/components/map-menu/google-viewport.ts",
+          "type": "registry:lib",
+          "target": "@components/map-menu/google-viewport.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/combobox.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
       ]
     },
     {
@@ -1612,7 +3087,7 @@
       "meta": {
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through an Effect Atom and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
+      "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through a cancellable Effect UI subscription and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
       "files": [
         {
           "path": "src/components/icon-input/react.tsx",
@@ -1623,6 +3098,26 @@
           "path": "src/components/ui/icon-input.tsx",
           "type": "registry:component",
           "target": "components/ui/icon-input.tsx"
+        },
+        {
+          "path": "src/components/icon-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/index.ts"
+        },
+        {
+          "path": "src/components/icon-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
       "registryDependencies": [
@@ -1631,11 +3126,58 @@
         "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [
-        "@effect/atom-react@rc",
         "@iconify/react",
-        "effect@latest",
         "lucide-react",
-        "react"
+        "react",
+        "effect@^4.2.0"
+      ]
+    },
+    {
+      "name": "icon-input-html",
+      "type": "registry:component",
+      "title": "Icon Input (Effect UI HTML)",
+      "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/icon-input/html.ts",
+          "type": "registry:component",
+          "target": "components/icon-input/html.ts"
+        },
+        {
+          "path": "src/components/icon-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/index.ts"
+        },
+        {
+          "path": "src/components/icon-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/icon-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/combobox.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
       ]
     },
     {
@@ -1681,7 +3223,7 @@
       "name": "pagination-html",
       "type": "registry:component",
       "title": "Pagination (Effect UI HTML)",
-      "description": "Controlled page navigation and page-size selection for Effect UI HTML.",
+      "description": "Controlled page navigation with effectcn buttons and a scrollable page-size select for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
         "updatedAt": "2026-12-02"
@@ -1737,6 +3279,16 @@
           "target": "components/data-table/react.tsx"
         },
         {
+          "path": "src/components/data-table/index.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/index.ts"
+        },
+        {
+          "path": "src/components/data-table/schema.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/schema.ts"
+        },
+        {
           "path": "src/components/ui/data-table.tsx",
           "type": "registry:component",
           "target": "components/ui/data-table.tsx"
@@ -1764,9 +3316,53 @@
         "@effect/atom-react@rc",
         "@effect/platform-browser@rc",
         "@tanstack/react-virtual",
-        "effect@latest",
+        "effect@^4.2.0",
         "lucide-react",
         "react"
+      ]
+    },
+    {
+      "name": "data-table-html",
+      "type": "registry:block",
+      "title": "Data Table (Effect UI HTML)",
+      "description": "A schema-backed data table with sorting, selection, editable boolean and list cells, row actions, and bulk actions.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/data-table/html.ts",
+          "type": "registry:component",
+          "target": "components/data-table/html.ts"
+        },
+        {
+          "path": "src/components/data-table/index.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/index.ts"
+        },
+        {
+          "path": "src/components/data-table/schema.ts",
+          "type": "registry:lib",
+          "target": "components/data-table/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/checkbox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/checkbox.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        }
       ]
     },
     {
@@ -1779,6 +3375,16 @@
       },
       "docs": "## Overview\n\n`FilePicker` is a form-library-independent controlled file input. It combines a visually hidden native input with an accessible choose button, drag-and-drop selection, shadcn Attachment presentation, file metadata, image previews, and replace/delete actions. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FilePicker\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
       "files": [
+        {
+          "path": "src/components/file-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/file-picker/index.ts"
+        },
+        {
+          "path": "src/components/file-picker/schema.ts",
+          "type": "registry:lib",
+          "target": "components/file-picker/schema.ts"
+        },
         {
           "path": "src/components/file-picker/react.tsx",
           "type": "registry:component",
@@ -1796,7 +3402,51 @@
         "button",
         "input"
       ],
-      "dependencies": ["lucide-react", "react", "effect@latest"]
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
+    },
+    {
+      "name": "file-picker-html",
+      "type": "registry:component",
+      "title": "File Picker (Effect UI HTML)",
+      "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/file-picker/html.ts",
+          "type": "registry:component",
+          "target": "components/file-picker/html.ts"
+        },
+        {
+          "path": "src/components/file-picker/index.ts",
+          "type": "registry:lib",
+          "target": "components/file-picker/index.ts"
+        },
+        {
+          "path": "src/components/file-picker/schema.ts",
+          "type": "registry:lib",
+          "target": "components/file-picker/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/file-drop.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/file-drop.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
       "name": "form",
@@ -1837,6 +3487,61 @@
         "react",
         "@tanstack/react-form",
         "@tanstack/react-router"
+      ]
+    },
+    {
+      "name": "form-html",
+      "type": "registry:component",
+      "title": "Form (Effect UI HTML)",
+      "description": "Effect UI HTML fields, Standard Schema validation, and host-owned submissions.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "Compose Form in an Effect UI HTML view and provide SubmitForm.layerFromSchema with the validator and save effect. See /docs/form.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/form/html.ts",
+          "type": "registry:component",
+          "target": "components/form/html.ts"
+        },
+        {
+          "path": "src/components/form/index.ts",
+          "type": "registry:lib",
+          "target": "components/form/index.ts"
+        },
+        {
+          "path": "src/components/form/schema.ts",
+          "type": "registry:lib",
+          "target": "components/form/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/field.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/field.ts"
+        },
+        {
+          "path": "src/components/effectcn/checkbox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/checkbox.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/select.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        }
       ]
     },
     {
@@ -1884,6 +3589,31 @@
       ]
     },
     {
+      "name": "effect-form-html",
+      "type": "registry:component",
+      "title": "Effect Form (Effect UI HTML)",
+      "description": "Effect Schema forms with host-controlled Effect submission and an unsaved-changes baseline.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "EffectForm uses the form-html controls. Use layerFromEffectSchema to supply the schema and host save effect. See /docs/effect-form.",
+      "registryDependencies": ["@krak-stack/form-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/effect-form/html.ts",
+          "type": "registry:component",
+          "target": "components/effect-form/html.ts"
+        },
+        {
+          "path": "src/components/effect-form/index.ts",
+          "type": "registry:lib",
+          "target": "components/effect-form/index.ts"
+        }
+      ]
+    },
+    {
       "name": "locale-switcher",
       "type": "registry:block",
       "title": "Locale Switcher",
@@ -1893,6 +3623,16 @@
       },
       "docs": "## Overview\n\n`locale-switcher` provides a compact, i18n-library-agnostic language switcher. The caller provides the current locale, available locales, and a change callback.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Accepts any locale strings and delegates locale changes to the caller\n- In-file English and French labels\n- Optional message overrides\n- Icon-only trigger with accessible screen-reader text\n\n## Usage\n\n```tsx\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\n\n<LocaleSwitcher\n  locale={locale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  onLocaleChange={setLocale}\n  messages={{ es: { title: \"Idioma\", es: \"Español\" } }}\n/>\n```",
       "files": [
+        {
+          "path": "src/components/locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/schema.ts"
+        },
         {
           "path": "src/components/locale-switcher/react.tsx",
           "type": "registry:component",
@@ -1909,7 +3649,51 @@
         "button",
         "dropdown-menu"
       ],
-      "dependencies": ["lucide-react", "effect@latest"]
+      "dependencies": ["lucide-react", "effect@^4.2.0"]
+    },
+    {
+      "name": "locale-switcher-html",
+      "type": "registry:component",
+      "title": "Locale Switcher (Effect UI HTML)",
+      "description": "A controlled UI-language menu that displays language autonyms.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/locale-switcher/html.ts",
+          "type": "registry:component",
+          "target": "components/locale-switcher/html.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/locale-switcher/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "theme-switcher",
@@ -1921,6 +3705,16 @@
       },
       "docs": "## Overview\n\n`theme-switcher` provides a compact dropdown for switching between light, dark, and system themes. It persists the selected theme in `localStorage`, applies the resolved theme class to the document element, and renders a `ScriptOnce` startup script from `ThemeProvider` to avoid theme flash. Labels are stored in the component file and can be overridden with the `messages` prop.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\nWrap your app in `ThemeProvider`.\n\n```tsx\nimport { ThemeProvider } from \"@/components/ui/theme-switcher\";\n\n<ThemeProvider>{children}</ThemeProvider>\n```\n\nRender the switcher from a component inside the provider.\n\n```tsx\nimport { ThemeSwitcher, useTheme } from \"@/components/ui/theme-switcher\";\n\nconst { theme, setTheme } = useTheme();\n\n<ThemeSwitcher locale={locale} value={theme} onChange={setTheme} />\n\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  locale={locale}\n  messages={{ [locale]: { title: \"Theme\", light: \"Day\", dark: \"Night\" } }}\n/>\n```\n\n## Styling / Personnalisation\n\n`className` styles the trigger button; `contentClassName` scopes the portalled dropdown. Defaults remain unchanged when omitted. Scope selected items through `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` inside that content class; icons can be styled separately without changing selection, focus or persistence. Product colors belong in consumer CSS.\n\n`className` personnalise le bouton ; `contentClassName` cible le menu rendu dans un portail. Sans ces propriétés, le rendu reste identique. Utilisez `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` sous cette classe pour cibler le choix actif et ses icônes, sans modifier la sélection, le focus ou la persistance. Les couleurs du produit restent dans le CSS de l’application.\n\n```tsx\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  className=\"app-theme-trigger\"\n  contentClassName=\"app-theme-menu\"\n/>\n```",
       "files": [
+        {
+          "path": "src/components/theme-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/theme-switcher/index.ts"
+        },
+        {
+          "path": "src/components/theme-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/theme-switcher/schema.ts"
+        },
         {
           "path": "src/components/theme-switcher/react.tsx",
           "type": "registry:component",
@@ -1937,7 +3731,56 @@
         "button",
         "dropdown-menu"
       ],
-      "dependencies": ["lucide-react", "react", "@tanstack/react-router"]
+      "dependencies": [
+        "lucide-react",
+        "react",
+        "@tanstack/react-router",
+        "effect@^4.2.0"
+      ]
+    },
+    {
+      "name": "theme-switcher-html",
+      "type": "registry:component",
+      "title": "Theme Switcher (Effect UI HTML)",
+      "description": "A controlled light, dark, and system theme menu for Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/theme-switcher/html.ts",
+          "type": "registry:component",
+          "target": "components/theme-switcher/html.ts"
+        },
+        {
+          "path": "src/components/theme-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/theme-switcher/index.ts"
+        },
+        {
+          "path": "src/components/theme-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/theme-switcher/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/menu.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/menu.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "editing-locale-switcher",
@@ -1946,6 +3789,16 @@
       "description": "A compact localized select for choosing which locale is being edited in multilingual forms.",
       "docs": "## Overview\n\n`editing-locale-switcher` provides a small form control for switching the active editing locale in multilingual forms. It is useful for forms that store localized fields in metadata or translation maps.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Arbitrary editing locale strings with English and French defaults\n- Controlled `value` and `onValueChange` props\n- Mobile-friendly icon label with desktop text\n- In-file English and French labels with optional message overrides\n\n## Usage\n\n```tsx\nimport { EditingLocaleSwitcher, type EditingLocale } from \"@/components/ui/editing-locale-switcher\";\nimport { useState } from \"react\";\n\nconst [locale, setLocale] = useState<EditingLocale>(\"en\");\n\n<EditingLocaleSwitcher locale={uiLocale} value={locale} onValueChange={setLocale} />\n<EditingLocaleSwitcher\n  locale={uiLocale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  value={locale}\n  onValueChange={setLocale}\n  messages={{ en: { label: \"Language\", es: \"Spanish\" } }}\n/>\n```",
       "files": [
+        {
+          "path": "src/components/editing-locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/editing-locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/schema.ts"
+        },
         {
           "path": "src/components/editing-locale-switcher/react.tsx",
           "type": "registry:component",
@@ -1962,10 +3815,49 @@
         "label",
         "select"
       ],
-      "dependencies": ["lucide-react", "react"],
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-02"
       }
+    },
+    {
+      "name": "editing-locale-switcher-html",
+      "type": "registry:component",
+      "title": "Editing Locale Switcher (Effect UI HTML)",
+      "description": "A controlled editing-language selector for Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/editing-locale-switcher/html.ts",
+          "type": "registry:component",
+          "target": "components/editing-locale-switcher/html.ts"
+        },
+        {
+          "path": "src/components/editing-locale-switcher/index.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/index.ts"
+        },
+        {
+          "path": "src/components/editing-locale-switcher/schema.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/select.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "notification-menu",
@@ -1982,6 +3874,16 @@
           "path": "src/components/notification-menu/react.tsx",
           "type": "registry:component",
           "target": "components/notification-menu/react.tsx"
+        },
+        {
+          "path": "src/components/notification-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/notification-menu/schema.ts"
+        },
+        {
+          "path": "src/components/notification-menu/index.ts",
+          "type": "registry:lib",
+          "target": "@components/notification-menu/index.ts"
         },
         {
           "path": "src/services/notification/client/index.ts",
@@ -2004,7 +3906,56 @@
         "skeleton",
         "tabs"
       ],
-      "dependencies": ["lucide-react", "react", "effect@latest"]
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
+    },
+    {
+      "name": "notification-menu-html",
+      "type": "registry:component",
+      "title": "Notification Menu (Effect UI HTML)",
+      "description": "Inbox and archive popover with host-owned mutations and navigation.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/notification-menu/html.ts",
+          "type": "registry:component",
+          "target": "@components/notification-menu/html.ts"
+        },
+        {
+          "path": "src/components/notification-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/notification-menu/schema.ts"
+        },
+        {
+          "path": "src/components/notification-menu/index.ts",
+          "type": "registry:lib",
+          "target": "@components/notification-menu/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/components/effectcn/scroll-area.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/scroll-area.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
     },
     {
       "name": "service-notification",
@@ -2349,6 +4300,16 @@
           "target": "components/agent/react.tsx"
         },
         {
+          "path": "src/components/agent/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/agent/schema.ts"
+        },
+        {
+          "path": "src/components/agent/index.ts",
+          "type": "registry:lib",
+          "target": "@components/agent/index.ts"
+        },
+        {
           "path": "src/services/agent/schema.ts",
           "type": "registry:file",
           "target": "services/agent/schema.ts"
@@ -2429,18 +4390,18 @@
     {
       "name": "markdown",
       "title": "Markdown",
-      "description": "A Bun Markdown compiler and shared React renderer with safe links, extracted code blocks, and TanStack Highlight.",
+      "description": "A Bun Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
       "meta": {
         "createdAt": "2026-08-27",
         "updatedAt": "2026-12-02"
       },
       "type": "registry:block",
-      "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and a matching React renderer. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+      "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "@krak-stack/code-block"
       ],
-      "dependencies": ["react"],
+      "dependencies": ["react", "effect@^4.2.0"],
       "files": [
         {
           "path": "src/components/markdown/react.tsx",
@@ -2456,6 +4417,61 @@
           "path": "src/lib/markdown/content.tsx",
           "type": "registry:component",
           "target": "lib/markdown/content.tsx"
+        },
+        {
+          "path": "src/components/markdown/classes.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/classes.ts"
+        },
+        {
+          "path": "src/components/markdown/index.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/index.ts"
+        },
+        {
+          "path": "src/components/markdown/schema.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/schema.ts"
+        }
+      ]
+    },
+    {
+      "name": "markdown-html",
+      "title": "Markdown (Effect UI HTML)",
+      "type": "registry:block",
+      "description": "Render trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
+      "registryDependencies": ["@krak-stack/code-block-html"],
+      "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
+      "files": [
+        {
+          "path": "src/components/markdown/html.ts",
+          "type": "registry:component",
+          "target": "components/markdown/html.ts"
+        },
+        {
+          "path": "src/components/markdown/classes.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/classes.ts"
+        },
+        {
+          "path": "src/components/markdown/index.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/index.ts"
+        },
+        {
+          "path": "src/components/markdown/schema.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/schema.ts"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:lib",
+          "target": "lib/markdown/server.ts"
         }
       ]
     },
@@ -2571,7 +4587,7 @@
         "button",
         "dialog"
       ],
-      "dependencies": ["effect@latest", "react", "lucide-react"],
+      "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
       "files": [
         {
           "path": "src/components/webhook-delivery-table/react.tsx",
@@ -2579,9 +4595,71 @@
           "target": "components/webhook-delivery-table/react.tsx"
         },
         {
+          "path": "src/components/webhook-delivery-table/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/schema.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/index.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/index.ts"
+        },
+        {
           "path": "src/services/webhooks/client/delivery-table.tsx",
           "type": "registry:file",
           "target": "services/webhooks/client/delivery-table.tsx"
+        }
+      ]
+    },
+    {
+      "name": "webhook-delivery-table-html",
+      "type": "registry:component",
+      "title": "Webhook Delivery Table (Effect UI HTML)",
+      "description": "Delivery history with server-controlled search, filters and pagination, and a JSON payload dialog.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/pagination-html"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/webhook-delivery-table/html.ts",
+          "type": "registry:component",
+          "target": "@components/webhook-delivery-table/html.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/schema.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/index.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/index.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
         }
       ]
     },
@@ -2878,6 +4956,26 @@
       "docs": "## Overview\n\n`sidebar-layout` provides a sidebar-based layout for applications using TanStack Router. It includes a configurable sidebar with an optional header slot and navigation groups, a page header component with optional badge, description, and actions, and an optional top-bar action slot. Apps own product-specific controls such as organization switchers, locale switchers, and user buttons by passing them to `headerActions`.\n\n## Features\n\n- Configurable sidebar with `sidebarHeader` slot and grouped navigation\n- Active link detection via TanStack Router\n- Collapsible icon sidebar with `SidebarProvider`\n- `SidebarPageHeader` with optional badge, description, and actions\n- Optional `headerActions` slot for app-owned top-bar controls\n- Uses `Outlet` or `children` for content rendering\n\n## Usage\n\n```tsx\nimport { SidebarLayout, SidebarPageHeader, type NavGroup } from \"@/components/ui/sidebar-layout\";\nimport { AppBrand } from \"@/components/ui/app-brand\";\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { LayoutDashboard, Users, Blocks } from \"lucide-react\";\n\nconst groups: NavGroup[] = [\n  {\n    label: () => \"Navigation\",\n    items: [\n      { label: () => \"Dashboard\", href: \"/admin\", exact: true, icon: LayoutDashboard },\n      { label: () => \"Users\", href: \"/admin/users\", icon: Users },\n    ],\n  },\n];\n\nconst brand = (\n  <a href=\"/admin\">\n    <AppBrand label=\"My App\" subtitle=\"Admin Panel\" icon={Blocks} variant=\"sidebar\" />\n  </a>\n);\n\n<SidebarLayout\n  sidebarHeader={brand}\n  headerActions={\n    <>\n      <YourSearch />\n      <LocaleSwitcher />\n    </>\n  }\n  groups={groups}\n/>\n```\n\n## Active Navigation\n\nSection links highlight their nested routes by default. Set `exact: true` on overview or index links such as `/admin` so they do not remain highlighted throughout the application. Matching uses TanStack Router's `Link` with `activeOptions`; search parameters do not affect highlighting and external links never become active. Multiple ancestor links can be active unless their overview entries use exact matching.\n\nLink to the section index, for example `/admin/customizations/pages`, and let its index route redirect to the default child. This keeps the link destination and matching path aligned without an `activeHref` override or local package patch.\n\nLes liens de section restent actifs sur leurs routes imbriquées. Utilisez `exact: true` pour les pages de vue d'ensemble afin qu'elles ne restent pas actives sur toutes les sous-pages. Les paramètres de recherche ne modifient pas la sélection et les liens externes ne deviennent jamais actifs.\n\nFor pages with custom content:\n\n```tsx\n<SidebarLayout sidebarHeader={brand} groups={groups}>\n  <SidebarPageHeader title=\"Users\" description=\"Manage users\" />\n</SidebarLayout>\n```",
       "files": [
         {
+          "path": "src/components/sidebar-layout/index.ts",
+          "type": "registry:lib",
+          "target": "components/sidebar-layout/index.ts"
+        },
+        {
+          "path": "src/components/sidebar-layout/schema.ts",
+          "type": "registry:lib",
+          "target": "components/sidebar-layout/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
+        {
           "path": "src/components/sidebar-layout/react.tsx",
           "type": "registry:component",
           "target": "components/sidebar-layout/react.tsx"
@@ -2891,9 +4989,52 @@
       "registryDependencies": ["badge", "sidebar"],
       "dependencies": [
         "@tanstack/react-router",
-        "effect@latest",
+        "effect@^4.2.0",
         "lucide-react",
         "react"
+      ]
+    },
+    {
+      "name": "sidebar-layout-html",
+      "type": "registry:component",
+      "title": "Sidebar Layout (Effect UI HTML)",
+      "description": "A responsive application sidebar with a mobile drawer and page header.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/sidebar-layout/html.ts",
+          "type": "registry:component",
+          "target": "components/sidebar-layout/html.ts"
+        },
+        {
+          "path": "src/components/sidebar-layout/index.ts",
+          "type": "registry:lib",
+          "target": "components/sidebar-layout/index.ts"
+        },
+        {
+          "path": "src/components/sidebar-layout/schema.ts",
+          "type": "registry:lib",
+          "target": "components/sidebar-layout/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
       ]
     },
     {
@@ -2904,7 +5045,7 @@
       "meta": {
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ copy: \"Copy code\", copied: \"Copied\" }}\n    />\n  );\n}\n```",
+      "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",
       "files": [
         {
           "path": "src/components/code-block/react.tsx",
@@ -2915,13 +5056,56 @@
           "path": "src/components/ui/code-block.tsx",
           "type": "registry:component",
           "target": "components/ui/code-block.tsx"
+        },
+        {
+          "path": "src/components/code-block/index.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/index.ts"
+        },
+        {
+          "path": "src/components/code-block/schema.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/schema.ts"
         }
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "@krak-stack/copy-button"
       ],
-      "dependencies": ["@tanstack/highlight", "react"]
+      "dependencies": ["@tanstack/highlight", "react", "effect@^4.2.0"]
+    },
+    {
+      "name": "code-block-html",
+      "title": "Code Block (Effect UI HTML)",
+      "type": "registry:block",
+      "description": "Render syntax-highlighted code with localized clipboard feedback and escaped source.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/copy-button-html"
+      ],
+      "dependencies": ["effect@^4.2.0", "@tanstack/highlight"],
+      "files": [
+        {
+          "path": "src/components/code-block/html.ts",
+          "type": "registry:component",
+          "target": "components/code-block/html.ts"
+        },
+        {
+          "path": "src/components/code-block/index.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/index.ts"
+        },
+        {
+          "path": "src/components/code-block/schema.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/schema.ts"
+        }
+      ]
     },
     {
       "name": "stats-card",
@@ -2942,10 +5126,50 @@
           "path": "src/components/ui/stats-card.tsx",
           "type": "registry:component",
           "target": "components/ui/stats-card.tsx"
+        },
+        {
+          "path": "src/components/stats-card/classes.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/classes.ts"
+        },
+        {
+          "path": "src/components/stats-card/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/schema.ts"
         }
       ],
       "registryDependencies": ["card"],
-      "dependencies": ["react"]
+      "dependencies": ["react", "effect@^4.2.0"]
+    },
+    {
+      "name": "stats-card-html",
+      "title": "Stats Card (Effect UI HTML)",
+      "type": "registry:block",
+      "description": "Display a metric, title, and description with optional icon and content slots.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/stats-card/html.ts",
+          "type": "registry:component",
+          "target": "components/stats-card/html.ts"
+        },
+        {
+          "path": "src/components/stats-card/classes.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/classes.ts"
+        },
+        {
+          "path": "src/components/stats-card/schema.ts",
+          "type": "registry:lib",
+          "target": "components/stats-card/schema.ts"
+        }
+      ]
     },
     {
       "name": "virtualized-combobox",
@@ -2958,6 +5182,16 @@
           "path": "src/components/virtualized-combobox/react.tsx",
           "type": "registry:component",
           "target": "components/virtualized-combobox/react.tsx"
+        },
+        {
+          "path": "src/components/virtualized-combobox/index.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/index.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/schema.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/schema.ts"
         },
         {
           "path": "src/components/ui/virtualized-combobox.tsx",
@@ -2973,12 +5207,47 @@
       "dependencies": [
         "@base-ui/react",
         "@tanstack/react-virtual",
+        "effect@^4.2.0",
         "lucide-react",
         "react"
       ],
       "meta": {
         "updatedAt": "2026-12-02"
       }
+    },
+    {
+      "name": "virtualized-combobox-html",
+      "type": "registry:component",
+      "title": "Virtualized Combobox (Effect UI HTML)",
+      "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/virtualized-combobox/html.ts",
+          "type": "registry:component",
+          "target": "components/virtualized-combobox/html.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/index.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/index.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/schema.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/combobox.ts"
+        }
+      ]
     }
   ]
 }

@@ -42,5 +42,60 @@
         "@tanstack/react-router"
       ]
     }
+  },
+  {
+    "order": 461,
+    "item": {
+      "name": "form-html",
+      "type": "registry:component",
+      "title": "Form (Effect UI HTML)",
+      "description": "Effect UI HTML fields, Standard Schema validation, and host-owned submissions.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "docs": "Compose Form in an Effect UI HTML view and provide SubmitForm.layerFromSchema with the validator and save effect. See /docs/form.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/form/html.ts",
+          "type": "registry:component",
+          "target": "components/form/html.ts"
+        },
+        {
+          "path": "src/components/form/index.ts",
+          "type": "registry:lib",
+          "target": "components/form/index.ts"
+        },
+        {
+          "path": "src/components/form/schema.ts",
+          "type": "registry:lib",
+          "target": "components/form/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/field.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/field.ts"
+        },
+        {
+          "path": "src/components/effectcn/checkbox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/checkbox.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/select.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        }
+      ]
+    }
   }
 ]

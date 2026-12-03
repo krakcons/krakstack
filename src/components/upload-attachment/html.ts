@@ -1,0 +1,125 @@
+import { Schema } from "effect";
+import { Html } from "effect/ui/html";
+import { File } from "lucide";
+import { Button } from "@/components/effectcn/button";
+import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import {
+  Check,
+  LoaderCircle,
+  RotateCcw,
+  TriangleAlert,
+  X,
+  createLucideIcon,
+} from "@/lib/lucide-effect";
+import { cn } from "@/lib/utils";
+import {
+  UploadAttachmentAction,
+  getUploadAttachmentPresentation,
+  uploadAttachmentBehaviours,
+  uploadAttachmentOptions,
+} from "./index";
+
+export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
+export { UploadAttachmentStateSchema } from "./schema";
+export { UploadAttachmentAction } from "./index";
+
+const FileIcon = createLucideIcon(File);
+
+const props = Schema.Struct({
+  ...uploadAttachmentOptions.props.fields,
+  canCancel: Schema.optional(Schema.Boolean),
+  canRetry: Schema.optional(Schema.Boolean),
+  canRemove: Schema.optional(Schema.Boolean),
+}).annotate({ identifier: "UploadAttachmentHtmlProps" });
+export type UploadAttachmentProps = typeof props.Type;
+
+export const UploadAttachment = Html.component({
+  ...uploadAttachmentOptions,
+  props,
+  reads: { localeConfig: krakstackLocaleRead },
+}).make({
+  ...uploadAttachmentBehaviours,
+  view: (h) => {
+    const { name, description, state, disabled, className, locale, messages } =
+      h.props;
+    const { busy, copy, progress, retry, status } =
+      getUploadAttachmentPresentation(
+        state,
+        locale ?? h.reads.localeConfig?.locale,
+        messages,
+      );
+    const id = h.id("name");
+    const action = (
+      label: string,
+      onPress: typeof UploadAttachmentAction.Type,
+    ) =>
+      Button(h, {
+        variant: "ghost",
+        size: "icon-sm",
+        props: { type: "button", disabled },
+        onPress,
+      })
+        .attr("aria-label", `${label}: ${name}`)
+        .children(onPress._tag === "Retry" ? RotateCcw(h) : X(h));
+    return h.div
+      .class(
+        cn("flex min-w-0 items-start gap-3 rounded-lg border p-3", className),
+      )
+      .attrs({
+        "data-component": "upload-attachment",
+        "data-state": state.status,
+        "aria-labelledby": id,
+      })
+      .children(
+        h.span
+          .class("bg-muted grid size-9 shrink-0 place-items-center rounded-md")
+          .children(
+            state.status === "done"
+              ? Check(h, { size: 18 })
+              : state.status === "error"
+                ? TriangleAlert(h, { size: 18 })
+                : busy
+                  ? LoaderCircle(h, {
+                      size: 18,
+                      className: "motion-safe:animate-spin",
+                    })
+                  : FileIcon(h, { size: 18 }),
+          ),
+        h.div.class("min-w-0 flex-1").children(
+          h.p.id(id).class("truncate text-sm font-medium").children(name),
+          description &&
+            h.p.class("text-muted-foreground text-xs").children(description),
+          h.p
+            .attrs({
+              "data-slot": "upload-attachment-status",
+              role: state.status === "error" ? "alert" : "status",
+            })
+            .class("text-muted-foreground mt-1 text-xs")
+            .children(status),
+          state.status === "uploading" &&
+            // The native progress element already exposes a labelled progressbar.
+            h.progress
+              .attrs({
+                "data-slot": "upload-attachment-progress",
+                "aria-label": `${copy.uploading}: ${name}`,
+                max: "100",
+                value: progress?.toString(),
+              })
+              .class("accent-primary mt-2 h-1.5 w-full"),
+        ),
+        h.div
+          .class("flex items-center gap-1")
+          .children(
+            busy &&
+              h.props.canCancel &&
+              action(copy.cancel, UploadAttachmentAction.Cancel()),
+            retry &&
+              h.props.canRetry &&
+              action(copy.retry, UploadAttachmentAction.Retry()),
+            !busy &&
+              h.props.canRemove &&
+              action(copy.remove, UploadAttachmentAction.Remove()),
+          ),
+      );
+  },
+});

@@ -17,7 +17,9 @@ A semantic unordered list powered by KrakMotion: shared native animation and poi
 
 The registry installs the shared KrakMotion internals automatically; package imports bundle them. No external animation library, stylesheet or provider is needed.
 
-For source installs, import from `@/components/animated-list/react`. The legacy `@/components/ui/animated-list` path remains available.
+For source installs, import from `@/components/animated-list/react` or `@/components/animated-list/html`. The legacy `@/components/ui/animated-list` path remains available for React.
+
+In Effect UI HTML, pass `{ key, label? }` descriptors as `props.items` and render each row with `renderItem`. Return a host message from `onReorder` to accept or persist the proposed order. Removed descriptors stay available to `renderItem` until their exit finishes.
 
 ## Drag and keyboard reordering
 

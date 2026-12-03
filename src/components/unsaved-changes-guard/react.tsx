@@ -11,36 +11,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 
-export type UnsavedChangesGuardMessages = {
-  title: string;
-  description: string;
-  stay: string;
-  leave: string;
-};
-export type UnsavedChangesGuardProps = {
-  dirty: boolean;
-  enabled?: boolean;
-  protectBeforeUnload?: boolean;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<UnsavedChangesGuardMessages>>>;
-  className?: string;
-};
-const labels = {
-  en: {
-    title: "Leave without saving?",
-    description:
-      "You have unsaved changes. Leaving this page will discard them.",
-    stay: "Keep editing",
-    leave: "Leave page",
-  },
-  fr: {
-    title: "Quitter sans enregistrer ?",
-    description:
-      "Des modifications n’ont pas été enregistrées. Elles seront perdues si vous quittez cette page.",
-    stay: "Continuer la modification",
-    leave: "Quitter la page",
-  },
-};
+import type { UnsavedChangesGuardProps } from "./schema";
+import {
+  shouldBlockNavigation,
+  shouldProtectBeforeUnload,
+  unsavedChangesGuardMessages,
+} from "./index";
+
+export type {
+  UnsavedChangesGuardProps,
+  UnsavedChangesGuardMessages,
+} from "./schema";
 
 /** Mount once per editing route, inside a TanStack Router provider. */
 export const UnsavedChangesGuard = ({
@@ -52,14 +33,14 @@ export const UnsavedChangesGuard = ({
   className,
 }: UnsavedChangesGuardProps) => {
   const locale = useKrakstackLocale(override);
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
+  const copy = unsavedChangesGuardMessages(locale, messages);
   const blocker = useBlocker({
-    shouldBlockFn: () => dirty && enabled,
-    enableBeforeUnload: dirty && enabled && protectBeforeUnload,
+    shouldBlockFn: () => shouldBlockNavigation({ dirty, enabled }),
+    enableBeforeUnload: shouldProtectBeforeUnload({
+      dirty,
+      enabled,
+      protectBeforeUnload,
+    }),
     withResolver: true,
   });
   return (

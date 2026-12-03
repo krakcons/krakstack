@@ -301,6 +301,7 @@ for (const { method, html } of [
             : [
                 "@krak-stack/support-dialog",
                 "@krak-stack/danger-confirmation",
+                "@krak-stack/async-action-button",
                 "@krak-stack/editable-text",
                 "@krak-stack/copy-value",
               ],

@@ -18,60 +18,14 @@ import {
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { getUploadAttachmentPresentation } from "./index";
+import type { UploadAttachmentSharedProps } from "./schema";
+export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
 
-export type UploadAttachmentState =
-  | { status: "idle" }
-  | { status: "uploading"; progress?: number }
-  | { status: "processing" }
-  | { status: "done" }
-  | { status: "cancelled" }
-  | { status: "error"; message: string };
-
-export type UploadAttachmentMessages = {
-  idle: string;
-  uploading: string;
-  processing: string;
-  done: string;
-  cancelled: string;
-  cancel: string;
-  retry: string;
-  remove: string;
-};
-
-export type UploadAttachmentProps = {
-  name: string;
-  description?: string;
-  state: UploadAttachmentState;
-  disabled?: boolean;
+export type UploadAttachmentProps = UploadAttachmentSharedProps & {
   onCancel?: () => void;
   onRetry?: () => void;
   onRemove?: () => void;
-  className?: string;
-  locale?: string;
-  messages?: Partial<Record<string, Partial<UploadAttachmentMessages>>>;
-};
-
-const labels = {
-  en: {
-    idle: "Ready to upload",
-    uploading: "Uploading",
-    processing: "Processing",
-    done: "Upload complete",
-    cancelled: "Upload cancelled",
-    cancel: "Cancel upload",
-    retry: "Retry upload",
-    remove: "Remove attachment",
-  },
-  fr: {
-    idle: "Prêt à téléverser",
-    uploading: "Téléversement",
-    processing: "Traitement",
-    done: "Téléversement terminé",
-    cancelled: "Téléversement annulé",
-    cancel: "Annuler le téléversement",
-    retry: "Réessayer le téléversement",
-    remove: "Retirer la pièce jointe",
-  },
 };
 
 /** Controlled presentation. The host owns transport, cancellation and retry policy. */
@@ -89,19 +43,8 @@ export const UploadAttachment = ({
 }: UploadAttachmentProps) => {
   const locale = useKrakstackLocale(override);
   const id = useId();
-  const copy = {
-    ...(locale.startsWith("fr") ? labels.fr : labels.en),
-    ...messages?.[locale.split("-")[0] ?? locale],
-    ...messages?.[locale],
-  };
-  const busy = state.status === "uploading" || state.status === "processing";
-  const progress =
-    state.status === "uploading" &&
-    state.progress !== undefined &&
-    Number.isFinite(state.progress)
-      ? Math.min(100, Math.max(0, state.progress))
-      : undefined;
-  const status = state.status === "error" ? state.message : copy[state.status];
+  const { copy, busy, progress, status, retry } =
+    getUploadAttachmentPresentation(state, locale, messages);
   return (
     <Attachment
       data-component="upload-attachment"
@@ -158,8 +101,7 @@ export const UploadAttachment = ({
             <X aria-hidden="true" />
           </Button>
         ) : null}
-        {(state.status === "error" || state.status === "cancelled") &&
-        onRetry ? (
+        {retry && onRetry ? (
           <Button
             type="button"
             variant="ghost"

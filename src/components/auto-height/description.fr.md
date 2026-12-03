@@ -15,9 +15,9 @@ updatedAt: "2026-12-02"
 
 Animez un conteneur lorsque son contenu grandit ou rétrécit. ResizeObserver mesure un élément interne flow-root, sans observer le conteneur externe animé et provoquer une boucle.
 
-Les mécanismes internes partagés de KrakMotion utilisent l’API Web Animations du navigateur. Aucune bibliothèque d’animation externe, feuille de style ou fournisseur n’est nécessaire.
+Les deux moteurs de rendu utilisent l’API Web Animations du navigateur. Aucune bibliothèque d’animation externe, feuille de style ou fournisseur n’est nécessaire.
 
-Pour une installation par copie des sources, importez depuis `@/components/auto-height/react`. L’ancien chemin `@/components/ui/auto-height` reste disponible.
+Pour une installation par copie des sources, importez depuis `@/components/auto-height/react` ou `@/components/auto-height/html`. L’ancien chemin `@/components/ui/auto-height` reste disponible pour React. Dans Effect UI HTML, fournissez le contenu via `slots.content` plutôt que via `children`.
 
 ## Référence
 

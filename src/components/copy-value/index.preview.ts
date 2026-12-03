@@ -24,16 +24,22 @@ export const copyValuePreviewExamples = () => {
     },
     {
       key: "example-url",
+      icon: undefined,
       props: {
         label: m.new_components_example_url(),
         value: "https://example.com",
         locale,
       },
     },
-    { key: "example-key", props: keyProps },
-    { key: "ghost-key", props: { ...keyProps, variant: "ghost" } },
+    { key: "example-key", icon: undefined, props: keyProps },
+    {
+      key: "ghost-key",
+      icon: undefined,
+      props: { ...keyProps, variant: "ghost" },
+    },
     {
       key: "disabled-key",
+      icon: undefined,
       props: {
         label: m.new_components_disabled_key(),
         value: "example_disabled_value",
