@@ -1,5 +1,46 @@
 # @krak-stack/notifications
 
+## 0.4.8
+
+### Patch Changes
+
+- Fix source installs under custom component aliases and keep HTML-only registry installs free of React. Preserve the existing Support, Danger Confirmation, Events, and Webhooks React imports. Restore the published React Select defaults and the Map Menu 50 Km preset, and focus the search field when the HTML Search Menu opens. Notifications inbox and administration components now declare the registry version that provides their renderer imports.
+- bc3aeab: Ship the optional React administration components and client helpers with Notifications. Import views from `@krak-stack/notifications/admin/<feature>/react` and helpers from `/admin/atoms` or `/admin/hooks`. Backend entry points do not load React.
+
+  The admin views use the registry's React renderer entry points. The inbox client re-exports the same Notification Menu that registry consumers use.
+- Updated dependencies [6cc75d9]
+- Updated dependencies [63bc4fc]
+- Updated dependencies [f450775]
+- Updated dependencies [241f843]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [bc3aeab]
+- Updated dependencies [241f843]
+- Updated dependencies [be6c9c6]
+- Updated dependencies [be6c9c6]
+- Updated dependencies
+- Updated dependencies [62fd4ea]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [6cc75d9]
+- Updated dependencies [be6c9c6]
+- Updated dependencies [bc3aeab]
+- Updated dependencies [6cc75d9]
+- Updated dependencies [d070a0a]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [8f17684]
+- Updated dependencies [bc3aeab]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [241f843]
+- Updated dependencies [3a7ae58]
+- Updated dependencies [62fd4ea]
+- Updated dependencies [62fd4ea]
+- Updated dependencies [62fd4ea]
+- Updated dependencies [62fd4ea]
+- Updated dependencies [bc3aeab]
+- Updated dependencies [62fd4ea]
+  - @krak-stack/registry@0.11.1
+
 ## 0.4.7
 
 ### Patch Changes

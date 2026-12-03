@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/notifications",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "PostgreSQL-backed Effect notifications with optional React administration.",
   "homepage": "https://krakstack.net/docs/notifications",
   "license": "MIT",

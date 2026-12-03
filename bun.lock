@@ -102,7 +102,7 @@
     },
     "packages/notifications": {
       "name": "@krak-stack/notifications",
-      "version": "0.4.7",
+      "version": "0.4.8",
       "dependencies": {
         "@effect/platform-node-shared": "4.2.0",
         "sanitize-html": "2.18.2",
@@ -153,7 +153,7 @@
     },
     "packages/registry": {
       "name": "@krak-stack/registry",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "dependencies": {
         "@oxlint/plugins": "1.78.0",
         "@tiptap/core": "^3.35.1",

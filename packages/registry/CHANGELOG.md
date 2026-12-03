@@ -1,5 +1,53 @@
 # @krak-stack/registry
 
+## 0.11.1
+
+### Patch Changes
+
+- 6cc75d9: Make AppBrand non-interactive in React and add a static Effect UI HTML renderer. Move any existing `to`, `href`, and link props to a surrounding link. Remove `to={null}` from static instances.
+- 63bc4fc: Add an Effect UI HTML AsyncActionButton with an `/async-action-button/html` package import and `@krak-stack/async-action-button-html` source install. React and HTML share pending, retry, and duplicate-activation behavior. Existing React imports and props remain supported.
+- f450775: Add Effect UI HTML renderers and shadcn install items for CopyButton and CopyValue. React and HTML share clipboard feedback and reveal behavior. Existing React imports and props remain supported.
+- 241f843: Use the ghost variant for the Code Block copy button in React and Effect UI HTML.
+- 3a7ae58: Expose typed `classes` overrides for shared style slots in React and Effect UI HTML components. Existing styling props continue to work.
+- 3a7ae58: Add React DataTable workflows to Effect UI HTML: search, typed filters and dates, controlled client and server paging, column visibility and resizing, grouping, gallery, CSV and JSON export, row reordering, list actions, and row windowing. The platform previews share the same project data.
+
+  Match the React table’s full-width header triggers, column-edge resize handles, and compact row actions. Resize by dragging or using the arrow keys, or double-click the handle to restore the default width.
+
+  Share table layout classes across React and HTML. Align selection checkboxes, style the Selected actions menu, keep overflowing content inside its cell, and align relationship cells and group rows.
+
+  Place search and the menubar inline when space permits, and wrap the toolbar and menu controls on narrow tables.
+
+  Keep the HTML bulk-action count and targeted rows in sync, move rows between groups when dropped onto a row or card, and request the last valid server page when the current page disappears.
+- bc3aeab: Keep React DataTable hydration consistent when saved preferences load early, and keep the table mounted while preferences are being saved.
+- 241f843: Use the same Effect UI model for React and HTML DataTable state and saved preferences. Existing React query callbacks and saved browser preferences continue to work.
+
+  Both renderers also share the row-processing pipeline. Current-page exports now match the rows shown when client-side grouping turns pagination off.
+- be6c9c6: Rename `DatePicker` to `DateInput` and replace the `date-picker` registry and package paths with `date-input`. The calendar and clear buttons sit inside the field in React and Effect UI HTML and accept overrides through `actionClassName`.
+- be6c9c6: Rename Cron Expression Editor to Cron Input. Use the `CronInput` export from `@krak-stack/registry/cron-input/react` or `@krak-stack/registry/cron-input/html`, and `@krak-stack/cron-input` or `@krak-stack/cron-input-html` for shadcn installs. The docs moved to `/docs/cron-input`. Both renderers use Effect's built-in `Cron` module. The input still accepts five fields, but previews now follow Effect's cron semantics. Check schedules that combine wildcard steps in one day field with a restricted other day field, or use `cron-parser` extensions such as `L` and `#`.
+- Fix source installs under custom component aliases and keep HTML-only registry installs free of React. Preserve the existing Support, Danger Confirmation, Events, and Webhooks React imports. Restore the published React Select defaults and the Map Menu 50 Km preset, and focus the search field when the HTML Search Menu opens. Notifications inbox and administration components now declare the registry version that provides their renderer imports.
+- 62fd4ea: Remove the Form and Effect Form HTML adapters and their source-install items. Use Effect UI's built-in form validation (`Validation` from `effect/ui`) instead of `@krak-stack/registry/form/html` or `@krak-stack/registry/effect-form/html`. The React components are unchanged.
+- 3a7ae58: Rename `TimezoneSelect`, `ColorPicker`, and `FilePicker` to `TimezoneInput`, `ColorInput`, and `FileInput` in React and Effect UI HTML. Update imports, source installs, and docs links to `timezone-input`, `color-input`, and `file-input`; the old names and paths are no longer available.
+- 6cc75d9: Add an Effect UI HTML renderer for Loading. Both renderers share localized labels, layout variants, and reduced-motion support.
+- be6c9c6: Use the browser-native color chooser in React, matching Effect UI HTML, and remove the `react-colorful` dependency. `contentClassName` now styles the swatch rather than the old React popover.
+- bc3aeab: Make the HTML Notification Menu's bulk archive action and notification rows fill the popover, matching the React layout.
+- 6cc75d9: Add controlled Pagination for Effect UI HTML, with shared React and HTML props, localization, and page-navigation rules.
+
+  Hide the page number and disable page navigation when there are no pages.
+- d070a0a: Add Effect UI HTML renderers for more registry components, with shared prop schemas, renderer-neutral behavior where applicable, and separate React and HTML install entries. Existing React imports remain available.
+- 3a7ae58: Let the React Effect UI adapter inherit a message log from context without adding logging props to individual components.
+- 8f17684: Declare the optional TanStack Form Core peer used by the emitted React form types. Install it alongside TanStack React Form when consuming the form declarations.
+- bc3aeab: Use renderer-specific component imports for the Webhook Delivery Table, Audit Log Table, and Tracking Notice. These components now have independent source installs, previews, and docs under Webhooks and Events.
+- 3a7ae58: Remove the unused direct `date-fns` dependency. The calendar still gets it through `react-day-picker`.
+- 3a7ae58: Remove the legacy Drizzle notification persistence adapter, its package exports and source-install item, and the optional `drizzle-orm` peer. Use the `@krak-stack/notifications` migration guide to adopt existing tables. This change does not drop or modify database tables.
+- 241f843: Export the shared component docs page layout, platform example, installation tabs, and Effect UI HTML preview host for package-owned documentation. Export the existing Effect 4.2 effectcn button and field styles for consumers building HTML forms.
+- 3a7ae58: Share feature styles between React and Effect UI HTML components without changing their appearance, and include the shared class files in both source installs.
+- 62fd4ea: Align the support dialog's reply email label with the start of the input in React and Effect UI HTML.
+- 62fd4ea: Show the selected light, dark, or system icon in Theme Switcher, independent of the document theme.
+- 62fd4ea: Rename `TimePicker` to `TimeInput` and replace the `time-picker` registry and package paths with `time-input`. Use a native time field for direct editing in both renderers. The browser controls the field’s display format; `hourCycle` still controls the clock menu, whose AM and PM lists now start at 12. The clock and clear buttons sit inside the field, and the Effect UI menu has scrollable time columns.
+- 62fd4ea: Remove the browser’s default popover background from the Effect UI Virtualized Combobox so only the themed popup is visible.
+- bc3aeab: Use the shared Effect UI DataTable for webhook deliveries. The HTML `QueryChanged` event now sends DataTable query fields for server-side search, filters, sorting, and pagination. CSV export stays host-owned.
+- 62fd4ea: Use `@krak-stack/registry/webhook-delivery-table/react` or `@krak-stack/registry/webhook-delivery-table/html` for `WebhookDeliveryTable`. The equivalent `/webhooks/react` and `/webhooks/html` aliases and the existing `/webhooks/client` React import are also available. The source install items are `@krak-stack/webhook-delivery-table` and `@krak-stack/webhook-delivery-table-html`.
+
 ## 0.11.0
 
 ### Minor Changes
