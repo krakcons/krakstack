@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CronExpressionEditor } from "./react";
+import { CronInput } from "./react";
 import { getLocale } from "@/paraglide/runtime";
 import { Button } from "@/components/ui/button";
 import { m } from "@/paraglide/messages";
@@ -9,7 +9,7 @@ export const Preview = () => {
   const [value, setValue] = useState(initialCron);
   return (
     <div className="grid gap-5">
-      <CronExpressionEditor
+      <CronInput
         value={value}
         onValueChange={setValue}
         {...previewSchedule}

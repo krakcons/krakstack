@@ -27,6 +27,7 @@ export const DatePickerPropsSchema = Schema.Struct({
   ),
   className: Schema.optional(Schema.String),
   inputClassName: Schema.optional(Schema.String),
+  actionClassName: Schema.optional(Schema.String),
   contentClassName: Schema.optional(Schema.String),
   calendarClassName: Schema.optional(Schema.String),
 }).annotate({ identifier: "DatePickerProps" });

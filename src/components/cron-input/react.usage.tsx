@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { CronExpressionEditor } from "@krak-stack/registry/cron-expression-editor/react";
+import { CronInput } from "@krak-stack/registry/cron-input/react";
 
 export const ScheduleField = ({ referenceTime }: { referenceTime: Date }) => {
   const [expression, setExpression] = useState("0 9 * * 1-5");
   return (
-    <CronExpressionEditor
+    <CronInput
       value={expression}
       onValueChange={setExpression}
       timeZone="America/Toronto"

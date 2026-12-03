@@ -1,0 +1,73 @@
+[
+  {
+    "order": 100,
+    "item": {
+      "name": "cron-input",
+      "type": "registry:component",
+      "title": "Cron Input",
+      "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/cron-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-input/index.ts"
+        },
+        {
+          "path": "src/components/cron-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/cron-input/react.tsx"
+        },
+        {
+          "path": "src/components/cron-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/cron-input/schema.ts"
+        },
+        {
+          "path": "src/components/ui/cron-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/cron-input.tsx"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 101,
+    "item": {
+      "name": "cron-input-html",
+      "type": "registry:component",
+      "title": "Cron Input (Effect UI HTML)",
+      "description": "Controlled five-field cron editing with timezone-aware previews.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "files": [
+        {
+          "path": "src/components/cron-input/html.ts",
+          "type": "registry:component",
+          "target": "components/cron-input/html.ts"
+        },
+        {
+          "path": "src/components/cron-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/cron-input/index.ts"
+        },
+        {
+          "path": "src/components/cron-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/cron-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"]
+    }
+  }
+]

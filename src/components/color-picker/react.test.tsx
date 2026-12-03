@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "@effect/vitest";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, vi } from "vitest";
 
@@ -68,42 +62,35 @@ describe("ColorPicker", () => {
     expect(input.getAttribute("value")).toBe("#FF0000");
   });
 
-  it("updates HEX from keyboard selection and returns focus on Escape", async () => {
+  it("updates HEX from the native color chooser", () => {
     render(<ControlledPicker />);
-    const trigger = screen.getByRole("button", { name: "Choose color" });
-    fireEvent.click(trigger);
-    const hue = await screen.findByRole("slider", { name: "Hue" });
-    const before = screen.getByRole("textbox").getAttribute("value");
-    fireEvent.keyDown(hue, { key: "ArrowRight", keyCode: 39 });
-    await waitFor(() =>
-      expect(screen.getByRole("textbox").getAttribute("value")).not.toBe(
-        before,
-      ),
-    );
-    fireEvent.keyDown(hue, { key: "Escape" });
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    const swatch = screen.getByLabelText("Choose color");
+    expect(swatch.getAttribute("type")).toBe("color");
+    fireEvent.change(swatch, { target: { value: "#abcdef" } });
+    expect(screen.getByRole("textbox").getAttribute("value")).toBe("#ABCDEF");
   });
 
-  it("does not submit a surrounding form when opening the picker", async () => {
-    const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
-    render(
-      <form onSubmit={submit}>
+  it("submits only the HEX field in a surrounding form", () => {
+    const { container } = render(
+      <form>
         <ColorPicker name="color" />
       </form>,
     );
-    fireEvent.click(screen.getByRole("button"));
-    await screen.findByRole("slider", { name: "Hue" });
-    expect(submit).not.toHaveBeenCalled();
+    expect([...new FormData(container.querySelector("form")!)]).toEqual([
+      ["color", "#2563EB"],
+    ]);
   });
 
   it("prevents opening disabled and read-only pickers", () => {
     const { rerender } = render(<ColorPicker disabled />);
     expect(screen.getByRole("textbox").hasAttribute("disabled")).toBe(true);
-    expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
-    fireEvent.click(screen.getByRole("button"));
-    expect(screen.queryByRole("slider")).toBeNull();
+    expect(screen.getByLabelText("Choose color").hasAttribute("disabled")).toBe(
+      true,
+    );
     rerender(<ColorPicker readOnly />);
     expect(screen.getByRole("textbox").hasAttribute("readonly")).toBe(true);
-    expect(screen.getByRole("button").hasAttribute("disabled")).toBe(true);
+    expect(screen.getByLabelText("Choose color").hasAttribute("disabled")).toBe(
+      true,
+    );
   });
 });

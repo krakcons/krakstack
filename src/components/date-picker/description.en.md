@@ -27,6 +27,8 @@ The named text input submits the current draft. Invalid drafts participate in na
 
 ## Localization and styling
 
+Use `actionClassName` to style both inline buttons, including their hover state, in React and Effect UI HTML.
+
 Provider or explicit `locale` selects English/French calendar labels, weekday order and feedback. Entry stays ISO date-only in both languages. `messages` accepts locale-keyed overrides for `label`, `open`, `clear`, `invalid`, `outOfRange` and `invalidRange`. Supply application labels and `description` with Paraglide.
 
 `className` styles the wrapper; `inputClassName`, `contentClassName`, `calendarClassName` and React Day Picker's typed `calendarClassNames` style individual parts, including the portaled panel. Wrapper slots are `date-picker`, `date-picker-label`, `date-picker-controls`, `date-picker-description` and `date-picker-error`. Primitive parts retain their existing slots and add `data-component="date-picker-input"`, `date-picker-trigger`, `date-picker-content` and `date-picker-clear`. The wrapper's `data-state` matches the validation state. See [Component styling](/docs/component-styling) for general guidance.

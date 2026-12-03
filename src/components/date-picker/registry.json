@@ -12,6 +12,11 @@
       },
       "files": [
         {
+          "path": "src/components/date-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/classes.ts"
+        },
+        {
           "path": "src/components/date-picker/index.ts",
           "type": "registry:lib",
           "target": "components/date-picker/index.ts"
@@ -41,7 +46,7 @@
         "@krak-stack/krakstack-provider",
         "calendar",
         "popover",
-        "input",
+        "input-group",
         "button"
       ],
       "dependencies": [
@@ -61,6 +66,11 @@
       "description": "A date-only text field with a keyboard-accessible bounded calendar.",
       "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
       "files": [
+        {
+          "path": "src/components/date-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/classes.ts"
+        },
         {
           "path": "src/components/date-picker/html.ts",
           "type": "registry:component",

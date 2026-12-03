@@ -17,10 +17,10 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 - [x] `app-brand` — Static branding and consumer-owned links.
 - [ ] `krakstack-provider` — Locale inheritance and overrides.
 - [ ] `loading` — Inline and centered indicators; reduced motion.
-- [ ] `async-action-button` — Pending, success, failure, and retry.
-- [ ] `copy-button` — Sizes, clipboard feedback, and accessible names.
-- [ ] `copy-value` — Email icon, masking, reveal, auto-hide, and disabled state.
-- [ ] `danger-confirmation` — Confirmation phrase, dismissal, and focus return.
+- [x] `async-action-button` — Pending, success, failure, and retry.
+- [x] `copy-button` — Sizes, clipboard feedback, and accessible names.
+- [x] `copy-value` — Email icon, masking, reveal, auto-hide, and disabled state.
+- [x] `danger-confirmation` — Confirmation phrase, dismissal, and focus return.
 - [ ] `support-dialog` — Validation, attachments, submission, and retry.
 - [ ] `error-component` — Retry, copyable diagnostics, and clipboard failure.
 - [ ] `toast` — Announcements, dismissal, and timing.
@@ -28,11 +28,11 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 
 ## Inputs and pickers
 
-- [ ] `bulk-list-input` — Add, paste, validate, and remove entries.
-- [ ] `choice-cards` — Single and multiple selection, including keyboard use.
-- [ ] `color-picker` — Value changes and the HTML native chooser.
-- [ ] `cron-expression-editor` — Editing, validation, and schedule summary.
-- [ ] `date-picker` — Picking, clearing, and keyboard navigation.
+- [x] `bulk-list-input` — Add, paste, validate, and remove entries.
+- [x] `choice-cards` — Single and multiple selection, including keyboard use.
+- [x] `color-picker` — HEX editing and the browser-native color chooser on both platforms.
+- [x] `cron-input` — Editing, validation, and schedule summary.
+- [x] `date-picker` — Picking, clearing, and keyboard navigation.
 - [ ] `editable-text` — Save, cancel, failure, and focus restoration.
 - [ ] `file-picker` — Pick, drop, reject, and remove files.
 - [ ] `icon-input` — Search, selection, and clearing.
@@ -45,7 +45,7 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 
 ## Navigation and settings
 
-- [ ] `app-switcher` — Open, select, and return focus.
+- [x] `app-switcher` — Open, select, and return focus.
 - [ ] `editing-locale-switcher` — Active editing locale and selection.
 - [ ] `locale-switcher` — Locale changes and language autonyms.
 - [ ] `map-menu` — Inline and dialog modes, point/radius selection, and live Google Maps with a browser key.
@@ -57,10 +57,10 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 
 ## Display and motion
 
-- [ ] `animated-list` — Entry, exit, reordering, and reduced motion.
-- [ ] `animated-number` — Value transitions, formatting, and reduced motion.
-- [ ] `auto-height` — Expanding and shrinking content.
-- [ ] `code-block` — Rendering and copy behavior.
+- [x] `animated-list` — Entry, exit, reordering, and reduced motion.
+- [x] `animated-number` — Value transitions, formatting, and reduced motion.
+- [x] `auto-height` — Expanding and shrinking content.
+- [x] `code-block` — Rendering and copy behavior.
 - [ ] `markdown` — Headings, links, lists, and embedded code blocks.
 - [ ] `presence-transition` — Enter/exit and focus while closing.
 - [ ] `stats-card` — Values, labels, and variants.
@@ -78,5 +78,5 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 
 ## Experimental HTML — no install target yet
 
-- [ ] `agent` — Review the [experimental host integration](../src/components/agent/html-host.md), including streaming, approvals, and missing interaction parity.
+- [x] `agent` — Review the [experimental host integration](../src/components/agent/html-host.md), including streaming, approvals, and missing interaction parity.
 - [ ] `email-composer` — Review the experimental renderer and identify what still needs a React-free editor or export dependency.

@@ -4,17 +4,17 @@ import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   formatCronDraft,
   normalizeCronSpacing,
-  type CronExpressionEditorSharedProps,
+  type CronInputSharedProps,
 } from "./schema";
 import { formatCronRun, getCronMessages, getCronPreview } from "./index";
 import { cn } from "@/lib/utils";
 export { CronDraftSchema, formatCronDraft } from "./schema";
 
 export { getCronPreview } from "./index";
-export type CronExpressionEditorProps = CronExpressionEditorSharedProps & {
+export type CronInputProps = CronInputSharedProps & {
   onValueChange: (value: string) => void;
 };
-export const CronExpressionEditor = ({
+export const CronInput = ({
   value,
   onValueChange,
   timeZone,
@@ -25,7 +25,7 @@ export const CronExpressionEditor = ({
   disabled,
   className,
   inputClassName,
-}: CronExpressionEditorProps) => {
+}: CronInputProps) => {
   const id = useId();
   const language = useKrakstackLocale(locale);
   const copy = getCronMessages(language);
@@ -42,10 +42,7 @@ export const CronExpressionEditor = ({
   });
   const firstRun = dates?.[0];
   return (
-    <div
-      data-slot="cron-expression-editor"
-      className={cn("grid min-w-0 gap-2", className)}
-    >
+    <div data-slot="cron-input" className={cn("grid min-w-0 gap-2", className)}>
       <label
         data-slot="cron-label"
         htmlFor={id}

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
-import { CronExpressionEditor, getCronPreview } from "./react";
+import { CronInput, getCronPreview } from "./react";
 
 afterEach(cleanup);
 const reference = new Date("2026-03-07T15:00:00Z");
@@ -11,7 +11,7 @@ describe("cron editor", () => {
   it("uses a typed expression input and rejects out-of-range values", () => {
     const change = vi.fn();
     render(
-      <CronExpressionEditor
+      <CronInput
         value="0 9 * * 1-5"
         onValueChange={change}
         timeZone="UTC"
@@ -51,7 +51,7 @@ describe("cron editor", () => {
   it("does not include demo presets or silently rewrite a host expression", () => {
     const change = vi.fn();
     render(
-      <CronExpressionEditor
+      <CronInput
         value="0,30 9 * * MON"
         onValueChange={change}
         timeZone="UTC"

@@ -15,7 +15,7 @@ updatedAt: "2026-12-02"
 
 ## Présentation
 
-Saisissez un code HEX ou cliquez sur l’échantillon à droite pour ouvrir un carré de couleur et un curseur de teinte. Le sélecteur prend en charge la souris, le tactile et les touches fléchées. Il gère uniquement les couleurs opaques, sans transparence.
+Saisissez un code HEX ou activez l’échantillon pour ouvrir le sélecteur de couleur natif du navigateur. Son apparence et ses commandes dépendent du navigateur et du système d’exploitation. Seules les couleurs opaques sont acceptées.
 
 Utilisez `value` avec `onValueChange` pour contrôler la couleur, ou définissez `defaultValue` pour fournir une couleur initiale sans gérer l’état.
 
@@ -26,6 +26,7 @@ Utilisez `value` avec `onValueChange` pour contrôler la couleur, ou définissez
 - Le texte incomplet reste modifiable. La perte de focus, Entrée ou Échap rétablit la dernière couleur valide.
 - Les changements externes de valeur remplacent les saisies obsolètes.
 - `disabled` et `readOnly` s’appliquent au champ et à l’échantillon.
+- `contentClassName` personnalise l’échantillon, pas le sélecteur du navigateur.
 - Les propriétés standard (`id`, `name`, `aria-label`, `aria-describedby`, etc.) sont transmises au champ. `className` personnalise le groupe qui l’entoure.
 
 ## Traduction

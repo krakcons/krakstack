@@ -81,9 +81,9 @@
       "types": "./dist/components/toast/react.d.ts",
       "import": "./dist/components/toast/react.js"
     },
-    "./cron-expression-editor": {
-      "types": "./dist/components/cron-expression-editor/react.d.ts",
-      "import": "./dist/components/cron-expression-editor/react.js"
+    "./cron-input": {
+      "types": "./dist/components/cron-input/react.d.ts",
+      "import": "./dist/components/cron-input/react.js"
     },
     "./phone-number-input": {
       "types": "./dist/components/phone-number-input/react.d.ts",
@@ -453,11 +453,9 @@
     "@tiptap/starter-kit": "^3.35.1",
     "@tiptap/static-renderer": "^3.35.1",
     "bowser": "^2.14.1",
-    "cron-parser": "^5.10.4",
     "date-fns": "^4.4.0",
     "lucide": "^1.83.0",
     "parse5": "^8.0.1",
-    "react-colorful": "^5.8.1",
     "react-day-picker": "^10.0.2",
     "web-vitals": "^5.1.0"
   },

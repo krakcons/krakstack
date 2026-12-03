@@ -27,6 +27,8 @@ Le champ nommé soumet le brouillon courant. Les brouillons invalides participen
 
 ## Langue et personnalisation
 
+Utilisez `actionClassName` pour personnaliser les deux boutons intégrés, y compris leur état au survol, dans React et Effect UI HTML.
+
 La locale du fournisseur ou la prop `locale` sélectionne les libellés du calendrier, l’ordre des jours et les messages anglais/français. La saisie conserve le format ISO dans les deux langues. `messages` accepte des surcharges par langue pour `label`, `open`, `clear`, `invalid`, `outOfRange` et `invalidRange`. Traduisez les libellés de l’application et `description` avec Paraglide.
 
 `className` cible le conteneur ; `inputClassName`, `contentClassName`, `calendarClassName` et `calendarClassNames` typé par React Day Picker ciblent les parties, y compris le panneau en portail. Les slots du conteneur sont `date-picker`, `date-picker-label`, `date-picker-controls`, `date-picker-description` et `date-picker-error`. Les primitives conservent leurs slots et ajoutent `data-component="date-picker-input"`, `date-picker-trigger`, `date-picker-content` et `date-picker-clear`. `data-state` du conteneur reprend l’état de validation. Consultez [Personnalisation des composants](/docs/component-styling) pour les principes généraux.

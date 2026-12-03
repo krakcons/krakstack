@@ -29,6 +29,7 @@ export const Preview = Html.component({
     }));
     return h.div.class("grid gap-8").children(
       ChoiceCards(h, {
+        key: "single",
         props: {
           mode: "single",
           name: "primary-channel",
@@ -42,6 +43,7 @@ export const Preview = Html.component({
             : undefined,
       }),
       ChoiceCards(h, {
+        key: "multiple",
         props: {
           mode: "multiple",
           name: "channels",

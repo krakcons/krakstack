@@ -4,8 +4,11 @@ import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { CalendarDays, X } from "lucide-react";
 import { enUS, fr } from "react-day-picker/locale";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 import {
   Popover,
   PopoverContent,
@@ -14,6 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
+import { datePickerActionClassName } from "./classes";
 import {
   getDatePickerState,
   parseDateOnly,
@@ -56,6 +60,7 @@ export const DatePicker = ({
   messages,
   className,
   inputClassName,
+  actionClassName,
   contentClassName,
   calendarClassName,
   calendarClassNames,
@@ -70,6 +75,7 @@ export const DatePicker = ({
   const minimum = min ? parseDateOnly(min) : undefined;
   const maximum = max ? parseDateOnly(max) : undefined;
   const locked = disabled || readOnly;
+  const actionsClass = cn(datePickerActionClassName, actionClassName);
   const describedBy =
     [description && `${id}-description`, error && `${id}-error`]
       .filter(Boolean)
@@ -87,8 +93,12 @@ export const DatePicker = ({
       >
         {label ?? copy.label}
       </label>
-      <div data-slot="date-picker-controls" className="flex min-w-0 gap-2">
-        <Input
+      <InputGroup
+        data-slot="date-picker-controls"
+        className="min-w-0 gap-1 pe-1 data-[disabled]:opacity-50 [&>input:disabled]:opacity-100"
+        data-disabled={disabled || undefined}
+      >
+        <InputGroupInput
           ref={(element) => {
             element?.setCustomValidity(error ?? "");
           }}
@@ -109,16 +119,29 @@ export const DatePicker = ({
             if (!locked) onValueChange(event.target.value);
           }}
         />
+        {clearable && value ? (
+          <InputGroupButton
+            type="button"
+            size="icon-xs"
+            className={actionsClass}
+            data-component="date-picker-clear"
+            disabled={locked}
+            aria-label={copy.clear}
+            onClick={() => onValueChange("")}
+          >
+            <X aria-hidden="true" />
+          </InputGroupButton>
+        ) : null}
         <Popover
           open={open && !locked && status !== "invalid-range"}
           onOpenChange={setOpen}
         >
           <PopoverTrigger
             render={
-              <Button
+              <InputGroupButton
                 type="button"
-                variant="outline"
-                size="icon"
+                size="icon-xs"
+                className={actionsClass}
                 disabled={locked || status === "invalid-range"}
                 aria-label={copy.open}
                 data-component="date-picker-trigger"
@@ -170,20 +193,7 @@ export const DatePicker = ({
             ) : null}
           </PopoverContent>
         </Popover>
-        {clearable && value ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            data-component="date-picker-clear"
-            disabled={locked}
-            aria-label={copy.clear}
-            onClick={() => onValueChange("")}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        ) : null}
-      </div>
+      </InputGroup>
       {description ? (
         <p
           id={`${id}-description`}

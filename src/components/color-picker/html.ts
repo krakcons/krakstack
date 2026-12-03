@@ -2,6 +2,7 @@ import { Html } from "effect/ui/html";
 import { Input, InputGroup } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { cn } from "@/lib/utils";
+import { colorSwatchClassName } from "./classes";
 import {
   ColorPickerMessage,
   colorPickerBehaviours,
@@ -60,14 +61,9 @@ export const ColorPicker = Html.component({
               : undefined,
           ),
         // The browser owns the color dialog; effectcn has no color panel primitive.
-        h.span.class("flex shrink-0 items-center pe-1").children(
+        h.span.class("flex shrink-0 items-center pe-2").children(
           h.input
-            .class(
-              cn(
-                "focus-visible:ring-ring size-7 shrink-0 cursor-pointer rounded-sm disabled:cursor-default disabled:opacity-50",
-                p.contentClassName,
-              ),
-            )
+            .class(cn(colorSwatchClassName, p.contentClassName))
             .attrs({ type: "color", "aria-label": copy.open })
             .disabled(Boolean(p.disabled || p.readOnly))
             .value(color.toLowerCase())

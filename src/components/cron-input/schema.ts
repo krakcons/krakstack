@@ -1,7 +1,6 @@
-import { Effect, Option, Schema } from "effect";
-import { CronExpressionParser } from "cron-parser";
+import { Cron, Result, Schema } from "effect";
 
-export const CronExpressionEditorPropsSchema = Schema.Struct({
+export const CronInputPropsSchema = Schema.Struct({
   value: Schema.String,
   timeZone: Schema.String,
   referenceTime: Schema.Date,
@@ -11,21 +10,14 @@ export const CronExpressionEditorPropsSchema = Schema.Struct({
   disabled: Schema.optional(Schema.Boolean),
   className: Schema.optional(Schema.String),
   inputClassName: Schema.optional(Schema.String),
-}).annotate({ identifier: "CronExpressionEditorProps" });
+}).annotate({ identifier: "CronInputProps" });
 
-export type CronExpressionEditorSharedProps =
-  typeof CronExpressionEditorPropsSchema.Type;
+export type CronInputSharedProps = typeof CronInputPropsSchema.Type;
 
 const acceptsField = (token: string, index: number) => {
   const fields = ["*", "*", "*", "*", "*"];
   fields[index] = token;
-  return Option.isSome(
-    Effect.runSync(
-      Effect.option(
-        Effect.try(() => CronExpressionParser.parse(fields.join(" "))),
-      ),
-    ),
-  );
+  return Result.isSuccess(Cron.parse(fields.join(" ")));
 };
 
 /** The active field may be unfinished, but must still be completable. */

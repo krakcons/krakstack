@@ -570,6 +570,11 @@
       },
       "files": [
         {
+          "path": "src/components/date-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/classes.ts"
+        },
+        {
           "path": "src/components/date-picker/index.ts",
           "type": "registry:lib",
           "target": "components/date-picker/index.ts"
@@ -599,7 +604,7 @@
         "@krak-stack/krakstack-provider",
         "calendar",
         "popover",
-        "input",
+        "input-group",
         "button"
       ],
       "dependencies": [
@@ -619,6 +624,11 @@
         "updatedAt": "2026-12-02"
       },
       "files": [
+        {
+          "path": "src/components/date-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-picker/classes.ts"
+        },
         {
           "path": "src/components/date-picker/html.ts",
           "type": "registry:component",
@@ -819,9 +829,9 @@
       ]
     },
     {
-      "name": "cron-expression-editor",
+      "name": "cron-input",
       "type": "registry:component",
-      "title": "Cron Expression Editor",
+      "title": "Cron Input",
       "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
       "meta": {
         "createdAt": "2026-11-10",
@@ -829,38 +839,33 @@
       },
       "files": [
         {
-          "path": "src/components/cron-expression-editor/index.ts",
+          "path": "src/components/cron-input/index.ts",
           "type": "registry:lib",
-          "target": "components/cron-expression-editor/index.ts"
+          "target": "components/cron-input/index.ts"
         },
         {
-          "path": "src/components/cron-expression-editor/react.tsx",
+          "path": "src/components/cron-input/react.tsx",
           "type": "registry:component",
-          "target": "components/cron-expression-editor/react.tsx"
+          "target": "components/cron-input/react.tsx"
         },
         {
-          "path": "src/components/cron-expression-editor/schema.ts",
+          "path": "src/components/cron-input/schema.ts",
           "type": "registry:file",
-          "target": "components/cron-expression-editor/schema.ts"
+          "target": "components/cron-input/schema.ts"
         },
         {
-          "path": "src/components/ui/cron-expression-editor.tsx",
+          "path": "src/components/ui/cron-input.tsx",
           "type": "registry:component",
-          "target": "components/ui/cron-expression-editor.tsx"
-        },
-        {
-          "path": "src/components/ui/cron-expression-editor.schema.ts",
-          "type": "registry:component",
-          "target": "components/ui/cron-expression-editor.schema.ts"
+          "target": "components/ui/cron-input.tsx"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
-      "dependencies": ["react", "effect@^4.2.0", "cron-parser@^5.10.4"]
+      "dependencies": ["react", "effect@^4.2.0"]
     },
     {
-      "name": "cron-expression-editor-html",
+      "name": "cron-input-html",
       "type": "registry:component",
-      "title": "Cron Expression Editor (Effect UI HTML)",
+      "title": "Cron Input (Effect UI HTML)",
       "description": "Controlled five-field cron editing with timezone-aware previews.",
       "meta": {
         "createdAt": "2026-12-02",
@@ -868,19 +873,19 @@
       },
       "files": [
         {
-          "path": "src/components/cron-expression-editor/html.ts",
+          "path": "src/components/cron-input/html.ts",
           "type": "registry:component",
-          "target": "components/cron-expression-editor/html.ts"
+          "target": "components/cron-input/html.ts"
         },
         {
-          "path": "src/components/cron-expression-editor/index.ts",
+          "path": "src/components/cron-input/index.ts",
           "type": "registry:lib",
-          "target": "components/cron-expression-editor/index.ts"
+          "target": "components/cron-input/index.ts"
         },
         {
-          "path": "src/components/cron-expression-editor/schema.ts",
+          "path": "src/components/cron-input/schema.ts",
           "type": "registry:file",
-          "target": "components/cron-expression-editor/schema.ts"
+          "target": "components/cron-input/schema.ts"
         },
         {
           "path": "src/components/effectcn/input.ts",
@@ -889,7 +894,7 @@
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
-      "dependencies": ["effect@^4.2.0", "cron-parser@^5.10.4"]
+      "dependencies": ["effect@^4.2.0"]
     },
     {
       "name": "phone-number-input",
@@ -2416,13 +2421,18 @@
       "name": "color-picker",
       "type": "registry:component",
       "title": "Color Picker",
-      "description": "A HEX input with a live swatch and an accessible color-selection popover.",
+      "description": "Editable HEX color with a live swatch and browser-native color selection.",
       "meta": {
         "createdAt": "2026-11-05",
         "updatedAt": "2026-12-02"
       },
-      "docs": "## Overview\n\n`ColorPicker` combines a HEX input with a clickable swatch. The swatch opens a color square and hue slider, with mouse, touch and arrow-key support. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorPicker } from \"@/components/ui/color-picker\";\n\n<ColorPicker value={color} onValueChange={setColor} />\n<ColorPicker defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-picker`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
+      "docs": "## Overview\n\n`ColorPicker` combines a HEX input with a swatch that opens the browser’s native color chooser. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorPicker } from \"@/components/ui/color-picker\";\n\n<ColorPicker value={color} onValueChange={setColor} />\n<ColorPicker defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-picker`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group and `contentClassName` styles the swatch. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
       "files": [
+        {
+          "path": "src/components/color-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/classes.ts"
+        },
         {
           "path": "src/components/color-picker/index.ts",
           "type": "registry:lib",
@@ -2444,12 +2454,8 @@
           "target": "components/ui/color-picker.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "input-group",
-        "popover"
-      ],
-      "dependencies": ["react", "react-colorful@^5.8.1", "effect@^4.2.0"]
+      "registryDependencies": ["@krak-stack/krakstack-provider", "input-group"],
+      "dependencies": ["react", "effect@^4.2.0"]
     },
     {
       "name": "color-picker-html",
@@ -2461,6 +2467,11 @@
         "updatedAt": "2026-12-02"
       },
       "files": [
+        {
+          "path": "src/components/color-picker/classes.ts",
+          "type": "registry:lib",
+          "target": "components/color-picker/classes.ts"
+        },
         {
           "path": "src/components/color-picker/html.ts",
           "type": "registry:component",

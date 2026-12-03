@@ -1,10 +1,9 @@
-import { Effect, Option, Schema } from "effect";
+import { Cron, Iterable, Result, Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
-import { CronExpressionParser } from "cron-parser";
 import {
-  CronExpressionEditorPropsSchema,
+  CronInputPropsSchema,
   formatCronDraft,
-  type CronExpressionEditorSharedProps,
+  type CronInputSharedProps,
 } from "./schema";
 
 export const getCronPreview = (
@@ -21,19 +20,18 @@ export const getCronPreview = (
     count > 20
   )
     return null;
-  const result = Effect.runSync(
-    Effect.option(
-      Effect.try(() => {
-        new Intl.DateTimeFormat("en", { timeZone }).format(referenceTime);
-        const interval = CronExpressionParser.parse(expression, {
-          currentDate: referenceTime,
-          tz: timeZone,
-        });
-        return Array.from({ length: count }, () => interval.next().toDate());
-      }),
-    ),
+  const cron = Result.getOrNull(Cron.parse(expression, timeZone));
+  if (!cron) return null;
+  // A syntactically valid expression can still have no next run (e.g. Feb 31).
+  return Result.getOrNull(
+    Result.try(() => {
+      // The same zone must also be usable by the browser's preview formatter.
+      new Intl.DateTimeFormat("en", { timeZone });
+      return Array.from(
+        Iterable.take(Cron.sequence(cron, referenceTime), count),
+      );
+    }),
   );
-  return Option.getOrNull(result);
 };
 
 const defaultMessages = {
@@ -78,15 +76,15 @@ export const formatCronRun = (
 export const CronMessage = UiSchema.TaggedEnum({
   Blocked: {},
   Edited: { value: Schema.String, cursor: Schema.Int },
-}).annotate({ identifier: "CronExpressionEditorMessage" });
+}).annotate({ identifier: "CronInputMessage" });
 
 export const CronEvents = UiSchema.TaggedEnum({
   ValueChanged: { value: Schema.String },
-}).annotate({ identifier: "CronExpressionEditorEvents" });
+}).annotate({ identifier: "CronInputEvents" });
 
-export const cronExpressionEditorOptions = {
-  name: "CronExpressionEditor",
-  props: CronExpressionEditorPropsSchema,
+export const cronInputOptions = {
+  name: "CronInput",
+  props: CronInputPropsSchema,
   model: Schema.Null,
   message: CronMessage,
   events: CronEvents,
@@ -95,28 +93,18 @@ export const cronExpressionEditorOptions = {
 
 type Message = typeof CronMessage.Type;
 type Event = typeof CronEvents.Type;
-export const cronExpressionEditorBehaviours: {
+export const cronInputBehaviours: {
   init: () => null;
   update: (
-    context: Component.Update<
-      null,
-      Message,
-      Event,
-      CronExpressionEditorSharedProps
-    >,
+    context: Component.Update<null, Message, Event, CronInputSharedProps>,
     message: Message,
   ) => null | Component.Step<null, Message, Event>;
 } = {
   init: () => null,
-  update: Component.define(cronExpressionEditorOptions).update({
+  update: Component.define(cronInputOptions).update({
     Blocked: () => null,
     Edited: (
-      $: Component.Update<
-        null,
-        Message,
-        Event,
-        CronExpressionEditorSharedProps
-      >,
+      $: Component.Update<null, Message, Event, CronInputSharedProps>,
       { value, cursor },
     ): null | Component.Step<null, Message, Event> => {
       const next = formatCronDraft(value, cursor);

@@ -15,7 +15,7 @@ updatedAt: "2026-12-02"
 
 ## Overview
 
-Enter a HEX code or click the swatch on the right to open a color square and hue slider. The picker supports mouse, touch and keyboard arrow keys. It handles solid colors only, without opacity.
+Enter a HEX code or activate the swatch to open the browser’s native color chooser. Its appearance and controls depend on the browser and operating system. The picker accepts solid colors only, without opacity.
 
 Use `value` with `onValueChange` to control the color, or set `defaultValue` to provide an initial color without managing state.
 
@@ -26,6 +26,7 @@ Use `value` with `onValueChange` to control the color, or set `defaultValue` to 
 - Incomplete text remains editable. Blur, Enter or Escape restores the last valid color.
 - External value changes replace stale drafts.
 - `disabled` and `readOnly` apply to both the input and swatch.
+- `contentClassName` styles the swatch, not the browser’s color chooser.
 - Standard input props (`id`, `name`, `aria-label`, `aria-describedby`, etc.) are forwarded to the text field. `className` styles the surrounding input group.
 
 ## Localization

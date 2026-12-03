@@ -9,7 +9,7 @@ import {
   CalendarHeader,
   CalendarRoot,
 } from "@/components/effectcn/calendar";
-import { Input } from "@/components/effectcn/input";
+import { Input, InputGroup } from "@/components/effectcn/input";
 import {
   PopoverPopup,
   PopoverPositioner,
@@ -18,6 +18,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { X, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { datePickerActionClassName } from "./classes";
 import {
   DatePickerMessage,
   datePickerBehaviours,
@@ -63,6 +64,7 @@ export const DatePicker = Html.component({
     const error = getDatePickerError(state, copy);
     const locked = Boolean(p.disabled || p.readOnly);
     const triggerDisabled = locked || state === "invalid-range";
+    const actionsClass = cn(datePickerActionClassName, p.actionClassName);
     const describedBy =
       [p.description && h.id("description"), error && h.id("error")]
         .filter(Boolean)
@@ -77,117 +79,130 @@ export const DatePicker = Html.component({
           .children(p.label ?? copy.label),
         // Kit DatePicker localizes the typed format. This field promises an
         // ISO date-only draft in every locale, so compose Input and Calendar.
-        h.div.class("flex min-w-0 gap-2").children(
-          Input(h, {
-            props: { value: p.value, disabled: p.disabled },
-            class: cn("min-w-0 flex-1 tabular-nums", p.inputClassName),
-            onUpdate: ({ value }) => DatePickerMessage.Edited({ value }),
-          })
-            .id(h.id("input"))
-            .attrs({
-              name: p.name,
-              required: p.required ? "" : undefined,
-              readonly: p.readOnly ? "" : undefined,
-              spellcheck: "false",
-              autocomplete: "off",
-              placeholder: locale.startsWith("fr")
-                ? "AAAA-MM-JJ"
-                : "YYYY-MM-DD",
-              "aria-invalid": error ? "true" : "false",
-              "aria-describedby": describedBy,
+        InputGroup(h, {
+          class:
+            "min-w-0 gap-1 pe-1 has-[input[readonly]]:bg-muted [&>input[data-disabled]]:opacity-100",
+        })
+          .attrs({ role: "group", "data-slot": "date-picker-controls" })
+          .children(
+            Input(h, {
+              props: { value: p.value, disabled: p.disabled },
+              class: cn("min-w-0 flex-1 tabular-nums", p.inputClassName),
+              onUpdate: ({ value }) => DatePickerMessage.Edited({ value }),
             })
-            .onMount(ApplyDateValidity({ error: error ?? "" })),
-          Popover(h, {
-            props: {
-              open: open && !triggerDisabled,
-              align: "end",
-              sideOffset: 4,
-            },
-            onEmit: {
-              RequestedOpen: () => DatePickerMessage.Opened(),
-              RequestedClose: () => DatePickerMessage.Closed(),
-              Settled: ({ open }) =>
-                open ? undefined : DatePickerMessage.Closed(),
-            },
-            view: (popover) => {
-              const portal = popover.portal(h.div);
-              return h.div.class("contents").children(
-                popover
-                  .trigger({
-                    element: h.button
-                      .class(
-                        buttonVariants({ variant: "outline", size: "icon" }),
-                      )
-                      .attr("aria-label", copy.open),
-                    disabled: triggerDisabled,
-                  })
-                  .children(CalendarIcon(h)),
-                portal &&
-                  portal.children(
-                    PopoverPositioner(h, popover).children(
-                      PopoverPopup(h, popover, {
-                        size: "auto",
-                        class: cn(
-                          "max-w-[calc(100vw-2rem)] p-3",
-                          p.contentClassName,
-                        ),
-                      }).children(
-                        PopoverTitle(h, popover, { class: "sr-only" }).children(
-                          p.label ?? copy.label,
-                        ),
-                        month &&
-                          Calendar(h, {
-                            props: {
-                              month,
-                              value:
-                                state === "valid"
-                                  ? (toUtc(p.value) ?? null)
-                                  : null,
-                              min: toUtc(p.min),
-                              max: toUtc(p.max),
-                              locale,
-                              today: DateTime.makeUnsafe(new Date()),
-                            },
-                            onEmit: {
-                              Picked: ({ date }) =>
-                                DatePickerMessage.Picked({
-                                  value: DateTime.formatIso(date).slice(0, 10),
-                                }),
-                              RequestedMonth: ({ month }) =>
-                                DatePickerMessage.MonthChanged({ month }),
-                            },
-                            view: (calendar) =>
-                              CalendarRoot(h, calendar, {
-                                variant: "ghost",
-                                class: p.calendarClassName,
-                              }).children(
-                                calendar.months.map((grid) =>
-                                  h.section
-                                    .key(grid.title)
-                                    .children(
-                                      CalendarHeader(h, calendar, grid),
-                                      CalendarGrid(h, calendar, grid),
-                                    ),
-                                ),
-                              ),
+              .id(h.id("input"))
+              .attrs({
+                name: p.name,
+                required: p.required ? "" : undefined,
+                readonly: p.readOnly ? "" : undefined,
+                spellcheck: "false",
+                autocomplete: "off",
+                placeholder: locale.startsWith("fr")
+                  ? "AAAA-MM-JJ"
+                  : "YYYY-MM-DD",
+                "aria-invalid": error ? "true" : "false",
+                "aria-describedby": describedBy,
+              })
+              .onMount(ApplyDateValidity({ error: error ?? "" })),
+            p.clearable !== false &&
+              p.value !== "" &&
+              Button(h, {
+                variant: "ghost",
+                size: "icon-sm",
+                class: actionsClass,
+                props: { type: "button", disabled: locked },
+                onPress: DatePickerMessage.Edited({ value: "" }),
+              })
+                .attr("aria-label", copy.clear)
+                .children(X(h)),
+            Popover(h, {
+              props: {
+                open: open && !triggerDisabled,
+                align: "end",
+                sideOffset: 4,
+              },
+              onEmit: {
+                RequestedOpen: () => DatePickerMessage.Opened(),
+                RequestedClose: () => DatePickerMessage.Closed(),
+                Settled: ({ open }) =>
+                  open ? undefined : DatePickerMessage.Closed(),
+              },
+              view: (popover) => {
+                const portal = popover.portal(h.div);
+                return h.div.class("contents").children(
+                  popover
+                    .trigger({
+                      element: h.button
+                        .class(
+                          buttonVariants({
+                            variant: "ghost",
+                            size: "icon-sm",
+                            class: actionsClass,
                           }),
+                        )
+                        .attr("aria-label", copy.open),
+                      disabled: triggerDisabled,
+                    })
+                    .children(CalendarIcon(h)),
+                  portal &&
+                    portal.children(
+                      PopoverPositioner(h, popover).children(
+                        PopoverPopup(h, popover, {
+                          size: "auto",
+                          class: cn(
+                            "max-w-[calc(100vw-2rem)] p-3",
+                            p.contentClassName,
+                          ),
+                        }).children(
+                          PopoverTitle(h, popover, {
+                            class: "sr-only",
+                          }).children(p.label ?? copy.label),
+                          month &&
+                            Calendar(h, {
+                              props: {
+                                month,
+                                value:
+                                  state === "valid"
+                                    ? (toUtc(p.value) ?? null)
+                                    : null,
+                                min: toUtc(p.min),
+                                max: toUtc(p.max),
+                                locale,
+                                today: DateTime.makeUnsafe(new Date()),
+                              },
+                              onEmit: {
+                                Picked: ({ date }) =>
+                                  DatePickerMessage.Picked({
+                                    value: DateTime.formatIso(date).slice(
+                                      0,
+                                      10,
+                                    ),
+                                  }),
+                                RequestedMonth: ({ month }) =>
+                                  DatePickerMessage.MonthChanged({ month }),
+                              },
+                              view: (calendar) =>
+                                CalendarRoot(h, calendar, {
+                                  variant: "ghost",
+                                  class: p.calendarClassName,
+                                }).children(
+                                  calendar.months.map((grid) =>
+                                    h.section
+                                      .key(grid.title)
+                                      .children(
+                                        CalendarHeader(h, calendar, grid),
+                                        CalendarGrid(h, calendar, grid),
+                                      ),
+                                  ),
+                                ),
+                            }),
+                        ),
                       ),
                     ),
-                  ),
-              );
-            },
-          }),
-          p.clearable !== false &&
-            p.value !== "" &&
-            Button(h, {
-              variant: "ghost",
-              size: "icon",
-              props: { type: "button", disabled: locked },
-              onPress: DatePickerMessage.Edited({ value: "" }),
-            })
-              .attr("aria-label", copy.clear)
-              .children(X(h)),
-        ),
+                );
+              },
+            }),
+          ),
         p.description &&
           h.p
             .id(h.id("description"))

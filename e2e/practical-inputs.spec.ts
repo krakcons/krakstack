@@ -16,7 +16,7 @@ for (const locale of ["en", "fr"]) {
   test(`restricted typed cron editing and previews in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visit(page, locale, "cron-expression-editor");
+    const demo = await visit(page, locale, "cron-input");
     const input = demo.getByRole("textbox", {
       name: french ? "Expression cron" : "Cron expression",
     });

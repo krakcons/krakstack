@@ -3,12 +3,12 @@ import { Html } from "effect/ui/html";
 import { Button } from "@/components/effectcn/button";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { CronExpressionEditor } from "./html";
+import { CronInput } from "./html";
 import { CronEvents } from "./index";
 import { cronExamples, initialCron, previewSchedule } from "./index.preview";
 
 export const Preview = Html.component({
-  name: "CronExpressionEditorPreview",
+  name: "CronInputPreview",
   model: Schema.String,
   message: CronEvents,
 }).make({
@@ -16,7 +16,7 @@ export const Preview = Html.component({
   update: { ValueChanged: (_, { value }) => value },
   view: (h, value) =>
     h.div.class("grid gap-5").children(
-      CronExpressionEditor(h, {
+      CronInput(h, {
         props: { ...previewSchedule, value, locale: getLocale() },
         onEmit: (event) => event,
       }),

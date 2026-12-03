@@ -1,7 +1,7 @@
 ---
-slug: cron-expression-editor
-path: /docs/cron-expression-editor
-title: Éditeur d’expression cron
+slug: cron-input
+path: /docs/cron-input
+title: Champ cron
 description: Modifier des règles récurrentes et prévisualiser les exécutions selon le fuseau.
 order: 4
 locale: fr
@@ -11,7 +11,7 @@ createdAt: "2026-11-10"
 updatedAt: "2026-12-02"
 ---
 
-# Éditeur d’expression cron
+# Champ cron
 
 Un champ cron contrôlé et compact avec espacement automatique, syntaxe restreinte et validation par champ. Saisissez directement l’expression, sans menus déroulants. L’application conserve la planification, les autorisations, la persistance et l’exécution des tâches.
 
@@ -19,7 +19,7 @@ Les trois boutons d’exemple de cette page appartiennent **uniquement à la doc
 
 **Prochaines exécutions** reste dans le composant sous une forme repliable et compacte : la première date figure à côté du libellé. Développez la section pour voir les cinq exécutions et le fuseau. Sous le champ, seul l’ordre des éléments apparaît, sans légende syntaxique dense.
 
-Le composant utilise `cron-parser` pour l’analyse et les changements d’heure.
+Les deux versions utilisent le module `Cron` intégré à Effect pour analyser les expressions et calculer les prochaines exécutions.
 
 Fournissez une `Date` explicite et stable dans `referenceTime`, idéalement issue du chargeur de l’application. Les exécutions sont strictement postérieures à cet instant. Modifiez-le pour actualiser la prévisualisation ; le composant ne possède pas d’horloge. `timeZone` est un identifiant IANA explicite. Composez Timezone Select à l’extérieur si l’utilisateur peut le modifier. `label`, `disabled` et `name` sont facultatifs.
 
@@ -29,8 +29,8 @@ Saisissez des chiffres et `*`, `/`, `-`, `,`, avec des espaces entre les cinq ch
 
 Le champ actif peut être incomplet : `*/` peut devenir `*/15` et `5-1` peut devenir `5-15`. Un champ incomplet doit être terminé avant de passer au suivant. Les opérateurs peuvent être modifiés au milieu de l’expression sans perdre la position du curseur. Effacez tout pour recommencer. `name` soumet le brouillon ; l’application doit refuser les brouillons incomplets avant persistance. `CronDraftSchema` valide la saisie en cours, pas une règle complète faisant autorité. `formatCronDraft(text, cursor?)` expose cette politique et renvoie `null` si la modification est refusée.
 
-Les champs sont la minute (0–59), l’heure (0–23), le jour du mois (1–31), le mois (1–12) et le jour de la semaine (0–7, dimanche 0 ou 7). Les listes, plages et pas suivent cron-parser. Le champ accepte uniquement les mois et jours numériques. Les expressions avancées fournies par l’application peuvent être prévisualisées, mais doivent être remplacées par une syntaxe numérique ou un préréglage avant modification. Les macros et expressions à six champs sont refusées. Les dates impossibles produisent une erreur de prévisualisation. Les contraintes de jour du mois et de la semaine utilisent le OU standard. La liste décrit des instants concrets, sans garantir la compatibilité avec tout ordonnanceur.
+Les champs sont la minute (0–59), l’heure (0–23), le jour du mois (1–31), le mois (1–12) et le jour de la semaine (0–7, dimanche 0 ou 7). Effect prend en charge les listes, les plages et les pas. La saisie utilise uniquement des mois et jours numériques, mais les alias fournis par l’application, comme `MON`, peuvent être prévisualisés. Les expressions à six champs, les macros et les extensions comme `L` et `#` ne sont pas prises en charge. Lorsque les deux champs de jour sont restreints, un seul doit correspondre, sauf si l’un commence par `*` (par exemple `*/2`) : dans ce cas, les deux doivent correspondre.
 
-Les tâches quotidiennes suivent le décalage local. Les heures absentes ou répétées suivent la politique de cron-parser. Utilisez la même sémantique côté serveur et validez les règles à la frontière. Les bases de fuseaux peuvent varier entre environnements. Les expressions, fuseaux, dates invalides et règles sans prochaine exécution trouvée affichent une erreur sans modifier la valeur. Les erreurs internes du parseur ne sont pas exposées.
+Les tâches quotidiennes suivent le décalage local. Effect décale les heures inexistantes de la durée du saut et choisit par défaut la première occurrence des heures répétées. Appliquez les mêmes règles côté serveur et validez de nouveau les expressions enregistrées. Les expressions, fuseaux et dates invalides, ainsi que les règles sans prochaine exécution trouvée, affichent une erreur de prévisualisation sans modifier la valeur contrôlée.
 
 `getCronPreview(expression, timeZone, referenceTime, count?)` renvoie des dates ou `null`. `count` vaut cinq par défaut et accepte les entiers de 1 à 20. Traduisez les libellés de l’application avec Paraglide. Les contrôles intégrés suivent le fournisseur ou la prop `locale` en anglais/français.

@@ -4,8 +4,8 @@ import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { cn } from "@/lib/utils";
 import {
   CronMessage,
-  cronExpressionEditorBehaviours,
-  cronExpressionEditorOptions,
+  cronInputBehaviours,
+  cronInputOptions,
   formatCronRun,
   getCronMessages,
   getCronPreview,
@@ -13,13 +13,13 @@ import {
 
 export { getCronPreview } from "./index";
 export { CronDraftSchema, formatCronDraft } from "./schema";
-export type { CronExpressionEditorSharedProps as CronExpressionEditorProps } from "./schema";
+export type { CronInputSharedProps as CronInputProps } from "./schema";
 
-export const CronExpressionEditor = Html.component({
-  ...cronExpressionEditorOptions,
+export const CronInput = Html.component({
+  ...cronInputOptions,
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
-  ...cronExpressionEditorBehaviours,
+  ...cronInputBehaviours,
   view: (h) => {
     const {
       className,
@@ -37,7 +37,7 @@ export const CronExpressionEditor = Html.component({
     const first = dates?.[0];
     return h.div
       .class(cn("grid min-w-0 gap-2", className))
-      .attr("data-slot", "cron-expression-editor")
+      .attr("data-slot", "cron-input")
       .children(
         h.label
           .class("text-sm font-medium")
