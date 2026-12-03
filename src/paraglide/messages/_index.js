@@ -167,7 +167,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Interactions_Local_OnlyInputs */
 /** @typedef {{}} Support_Preview_SuccessInputs */
 /** @typedef {{}} Support_Preview_Load_FailedInputs */
-/** @typedef {{}} Support_Preview_Platform_ReactInputs */
 /** @typedef {{}} Button_Preview_PrimaryInputs */
 /** @typedef {{}} Button_Preview_OutlineInputs */
 /** @typedef {{}} Button_Preview_GhostInputs */
@@ -186,7 +185,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Field_Preview_MessageInputs */
 /** @typedef {{}} Field_Preview_DescriptionInputs */
 /** @typedef {{}} Field_Preview_Load_FailedInputs */
-/** @typedef {{}} Support_Preview_Platform_HtmlInputs */
 /** @typedef {{}} Support_Preview_Local_OnlyInputs */
 /** @typedef {{}} Support_FeedbackInputs */
 /** @typedef {{}} Support_Invalid_MessageInputs */
@@ -217,11 +215,11 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Interactions_Example_TotalInputs */
 /** @typedef {{}} Interactions_IncreaseInputs */
 /** @typedef {{}} Interactions_ResetInputs */
-/** @typedef {{}} Registry_Docs_ExampleInputs */
 /** @typedef {{}} Registry_Docs_PreviewInputs */
-/** @typedef {{}} Registry_Docs_CodeInputs */
 /** @typedef {{}} Registry_Docs_InstallationInputs */
 /** @typedef {{}} Registry_Docs_PlatformInputs */
+/** @typedef {{}} Registry_Docs_Platform_ReactInputs */
+/** @typedef {{}} Registry_Docs_Platform_HtmlInputs */
 /** @typedef {{}} Registry_Docs_UsageInputs */
 /** @typedef {{}} Registry_Docs_Install_PackageInputs */
 /** @typedef {{}} Registry_Docs_Install_CommandInputs */
@@ -229,6 +227,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Registry_Docs_Install_ConfigureInputs */
 /** @typedef {{}} Registry_Docs_Install_WorkspaceInputs */
 /** @typedef {{}} Registry_Docs_DependenciesInputs */
+/** @typedef {{}} Registry_Docs_PackagesInputs */
 /** @typedef {{}} Registry_Docs_Dev_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Registry_DependenciesInputs */
 /** @typedef {{}} Registry_Docs_Dependencies_DescriptionInputs */
@@ -2944,20 +2943,6 @@ export const support_preview_load_failed = /** @type {((inputs?: Support_Preview
 /**
 * | output |
 * | --- |
-* | "React" |
-*
-* @param {Support_Preview_Platform_ReactInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const support_preview_platform_react = /** @type {((inputs?: Support_Preview_Platform_ReactInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_Platform_ReactInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.support_preview_platform_react(inputs)
-	return __fr.support_preview_platform_react(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Primary" |
 *
 * @param {Button_Preview_PrimaryInputs} inputs
@@ -3206,20 +3191,6 @@ export const field_preview_load_failed = /** @type {((inputs?: Field_Preview_Loa
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.field_preview_load_failed(inputs)
 	return __fr.field_preview_load_failed(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Effect UI · HTML" |
-*
-* @param {Support_Preview_Platform_HtmlInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const support_preview_platform_html = /** @type {((inputs?: Support_Preview_Platform_HtmlInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Support_Preview_Platform_HtmlInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.support_preview_platform_html(inputs)
-	return __fr.support_preview_platform_html(inputs)
 });
 /**
 * | output |
@@ -3644,20 +3615,6 @@ export const interactions_reset = /** @type {((inputs?: Interactions_ResetInputs
 /**
 * | output |
 * | --- |
-* | "Component example" |
-*
-* @param {Registry_Docs_ExampleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const registry_docs_example = /** @type {((inputs?: Registry_Docs_ExampleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_ExampleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.registry_docs_example(inputs)
-	return __fr.registry_docs_example(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Preview" |
 *
 * @param {Registry_Docs_PreviewInputs} inputs
@@ -3668,20 +3625,6 @@ export const registry_docs_preview = /** @type {((inputs?: Registry_Docs_Preview
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.registry_docs_preview(inputs)
 	return __fr.registry_docs_preview(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Code" |
-*
-* @param {Registry_Docs_CodeInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const registry_docs_code = /** @type {((inputs?: Registry_Docs_CodeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_CodeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.registry_docs_code(inputs)
-	return __fr.registry_docs_code(inputs)
 });
 /**
 * | output |
@@ -3710,6 +3653,34 @@ export const registry_docs_platform = /** @type {((inputs?: Registry_Docs_Platfo
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.registry_docs_platform(inputs)
 	return __fr.registry_docs_platform(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "React" |
+*
+* @param {Registry_Docs_Platform_ReactInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_platform_react = /** @type {((inputs?: Registry_Docs_Platform_ReactInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Platform_ReactInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_platform_react(inputs)
+	return __fr.registry_docs_platform_react(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Effect UI · HTML" |
+*
+* @param {Registry_Docs_Platform_HtmlInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_platform_html = /** @type {((inputs?: Registry_Docs_Platform_HtmlInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_Platform_HtmlInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_platform_html(inputs)
+	return __fr.registry_docs_platform_html(inputs)
 });
 /**
 * | output |
@@ -3812,6 +3783,20 @@ export const registry_docs_dependencies = /** @type {((inputs?: Registry_Docs_De
 /**
 * | output |
 * | --- |
+* | "Packages" |
+*
+* @param {Registry_Docs_PackagesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const registry_docs_packages = /** @type {((inputs?: Registry_Docs_PackagesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Registry_Docs_PackagesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.registry_docs_packages(inputs)
+	return __fr.registry_docs_packages(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Development dependencies" |
 *
 * @param {Registry_Docs_Dev_DependenciesInputs} inputs
@@ -3826,7 +3811,7 @@ export const registry_docs_dev_dependencies = /** @type {((inputs?: Registry_Doc
 /**
 * | output |
 * | --- |
-* | "Registry dependencies" |
+* | "Registry" |
 *
 * @param {Registry_Docs_Registry_DependenciesInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options

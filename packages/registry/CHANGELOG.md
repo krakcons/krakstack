@@ -1,5 +1,40 @@
 # @krak-stack/registry
 
+## 0.11.0
+
+### Minor Changes
+
+- 82519d5: Standardize npm renderer imports on `/react` and `/html` for Support and DangerConfirmation. Replace imports from `@krak-stack/registry/support` or `@krak-stack/registry/support-dialog` with `@krak-stack/registry/support/react`, and imports from `@krak-stack/registry/danger-confirmation` with `@krak-stack/registry/danger-confirmation/react`. Install the HTML source with `@krak-stack/support-dialog-html` or `@krak-stack/danger-confirmation-html`. Existing React source install commands are unchanged.
+
+### Patch Changes
+
+- 638519a: Add `@krak-stack/registry/async-action-button/react` as the explicit React entry point. The existing npm import and shadcn install command remain supported.
+- 74bceea: Add explicit React entry points at `@krak-stack/registry/copy-button/react` and `@krak-stack/registry/copy-value/react`. The existing npm imports and shadcn install commands remain supported.
+- b1871af: Add `@krak-stack/registry/editable-text/react` as the explicit React entry point. The existing npm import and shadcn install command remain supported.
+- 9f769d7: Require Effect 4.2 for the registry and use the UI and UI Kit built into `effect`.
+- 82519d5: Add an Effect UI HTML KrakstackProvider for shared locale configuration. Support and DangerConfirmation inherit its locale unless explicitly overridden. The existing React provider import remains supported.
+- 6b8496b: Add explicit `/react` entry points for the remaining KrakStack registry components. Existing npm imports and shadcn install commands remain supported. Component docs show the matching live preview, usage, and install target.
+- 9f769d7: Share Support’s message schema, English and French defaults, and locale overrides between the React and Effect UI HTML views.
+- be41f07: Extract reusable support draft and request rules without changing the React support API.
+- 805d5bd: Validate form field error messages, preserve readonly combobox option types, and
+  handle clipboard failures from synchronous button callbacks. Tighten table view
+  selection at the Base UI boundary.
+- 294ec12: Allow individual Support layout class overrides and render icons as inline Lucide SVG.
+- 247eb93: Include the React Effect UI adapter as local source in Support's registry install so it no longer needs a private workspace dependency.
+- 9f769d7: Use the shared Support model for React forms, pages, and dialogs. The React preview uses the public dialog.
+
+  Show Support’s inline schema errors instead of native browser validation popups in both renderers, and mark invalid controls with the theme’s destructive border color.
+
+  Show separate inline validation messages for the support message and reply email.
+- 9f769d7: Move shared Support styles from the validation schemas into the component's shared entry point without changing the React or HTML views.
+- f382af2: Use native Tiptap JSONContent and standard Tiptap extensions in RichTextEditor, without the KrakStack versioned rich-text format or conversion layer. This changes the value/onChange contract: old version 1 documents are not accepted or silently migrated.
+
+  Fix caret placement inside links and apply URL edits or removal to the full existing link.
+
+  Add Email Composer: a document-style editor using the shared RichTextEditor surface, @react-email/editor extensions, and continuous HTML/plain-text previews with escaped variable samples instead of an export button. Keep programmatic React Email export available. Deprecate the drag-and-drop Email Editor, retaining its frozen legacy document support only for existing integrations.
+- 247eb93: Use shadcn/ui for React Support and Effect 4.2-compatible effectcn source for its HTML view. Use Tailwind and the app's CSS theme instead of the shared theme package. Remove the KrakStack Button, Dialog, Field, and Theme entries and the Native Button export. The Support component entry points remain available; import `@krak-stack/registry/tailwind.css` from your Tailwind entry sheet for packaged React Support.
+- 2aeb055: Add `features.virtualization.scroll: "internal"` to fill a height-constrained flex column while keeping the toolbar and pagination outside the internal scroll area. `"page"` still scrolls with the browser, and `"table"` retains the existing height cap.
+
 ## 0.10.19
 
 ### Patch Changes
