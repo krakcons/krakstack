@@ -8,10 +8,15 @@
       "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
       "files": [
+        {
+          "path": "src/components/async-action-button/classes.ts",
+          "type": "registry:lib",
+          "target": "components/async-action-button/classes.ts"
+        },
         {
           "path": "src/components/ui/async-action-button.tsx",
           "type": "registry:component",
@@ -56,11 +61,16 @@
       "description": "Run a host-owned async action with accessible feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "Provide the host action with RunAsyncAction.layerFromEffect or RunAsyncAction.layerFromAction. See /docs/async-action-button and select Effect UI · HTML.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
+        {
+          "path": "src/components/async-action-button/classes.ts",
+          "type": "registry:lib",
+          "target": "components/async-action-button/classes.ts"
+        },
         {
           "path": "src/components/async-action-button/html.ts",
           "type": "registry:component",

@@ -22,6 +22,7 @@ import {
   RichTextLink,
   type RichTextDocument,
 } from "@/lib/email-document/legacy-rich-text/schema";
+import { resolveEmailEditorClasses } from "./classes";
 import {
   EmailEditorMessage as Message,
   emailEditorBehaviours,
@@ -51,6 +52,7 @@ export const EmailEditor = Html.component({
 }).make({
   ...emailEditorBehaviours,
   view: (h, model) => {
+    const emailEditorClasses = resolveEmailEditorClasses(h.props.classes);
     const {
       value,
       variables = [],
@@ -65,9 +67,7 @@ export const EmailEditor = Html.component({
       validateEmailDocument({ document: value, variables, requiredVariables })
         .length > 0;
     const field = (label: string, child: View.Content<typeof Message.Type>) =>
-      h.label
-        .class("grid min-w-0 gap-1.5 text-xs font-medium")
-        .children(label, child);
+      h.label.class(emailEditorClasses.inspectorField).children(label, child);
     const input = (
       label: string,
       current: string | number,
@@ -192,7 +192,7 @@ export const EmailEditor = Html.component({
             .key(key)
             .class("space-y-1.5")
             .children(
-              h.p.class("text-xs font-medium").children(label),
+              h.p.class(emailEditorClasses.sectionHeading).children(label),
               editText(
                 `header-${key}`,
                 label,
@@ -228,7 +228,7 @@ export const EmailEditor = Html.component({
               ),
             ),
             designPopover("branding", () =>
-              h.div.class("grid grid-cols-2 gap-2").children(
+              h.div.class(emailEditorClasses.actionGrid).children(
                 ...(
                   [
                     "background",
@@ -270,7 +270,9 @@ export const EmailEditor = Html.component({
               })
               .children(
                 !value.elements.length &&
-                  h.p.class("p-8 text-center text-sm").children(copy.empty),
+                  h.p
+                    .class(emailEditorClasses.previewPlaceholder)
+                    .children(copy.empty),
                 h.ol
                   .class("grid gap-1")
                   .attr("aria-label", copy.content)
@@ -436,7 +438,7 @@ export const EmailEditor = Html.component({
                                           element.type === "logo"
                                         ? Schema.is(EmailImageUrl)(element.src)
                                           ? h.img
-                                              .class("inline-block max-w-full")
+                                              .class(emailEditorClasses.image)
                                               .attrs({
                                                 src: element.src,
                                                 width: String(element.width),
@@ -573,10 +575,10 @@ export const EmailEditor = Html.component({
                   .children(Remove(h, { size: 16 }), copy.remove),
               ),
             ),
-        h.p.class("text-muted-foreground text-xs").children(copy.local),
+        h.p.class(emailEditorClasses.metadata).children(copy.local),
       );
     return h.div
-      .class("min-w-0 space-y-4")
+      .class(emailEditorClasses.inspector)
       .attr("data-slot", "email-editor")
       .children(
         Tabs(h, {
@@ -618,7 +620,7 @@ export const EmailEditor = Html.component({
         invalid &&
           h.p
             .attr("role", "alert")
-            .class("text-destructive text-xs")
+            .class(emailEditorClasses.error)
             .children(copy.invalid),
       );
   },

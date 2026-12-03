@@ -28,6 +28,7 @@ export const WorkspaceTable = Html.component({
     DataTable(h, {
       props: {
         label: "Workspaces",
+        features: { pagination: { mode: "client" } },
         columnDefs: [
           { id: "name", headerName: "Name", type: "text" },
           {
@@ -44,7 +45,9 @@ export const WorkspaceTable = Html.component({
                 id: "workspace-1",
                 label: "Marketing",
                 cells: { name: "Marketing", active: model.enabled },
+                primaryActionId: "toggle",
                 actions: [
+                  { id: "toggle", name: "Toggle status" },
                   { id: "archive", name: "Archive", variant: "destructive" },
                 ],
               },
@@ -57,6 +60,14 @@ export const WorkspaceTable = Html.component({
         },
       },
       onEmit: {
+        RowActivated: () => undefined,
+        ItemActionRequested: () => undefined,
+        RefreshRequested: () => undefined,
+        ExportRequested: () => undefined,
+        GroupActionRequested: () => undefined,
+        GroupMoveRequested: () => undefined,
+        RowsReordered: () => undefined,
+        StateChanged: () => undefined,
         SortChanged: () => undefined, // Omit `sort` to use local sorting.
         SelectionChanged: ({ selectedRowIds }) =>
           Message.Selected({ ids: selectedRowIds }),
@@ -65,7 +76,11 @@ export const WorkspaceTable = Html.component({
             ? Message.EnabledChanged({ enabled: edit.value })
             : undefined,
         RowActionRequested: ({ actionId }) =>
-          actionId === "archive" ? Message.Archived() : undefined,
+          actionId === "toggle"
+            ? Message.EnabledChanged({ enabled: !model.enabled })
+            : actionId === "archive"
+              ? Message.Archived()
+              : undefined,
         BulkActionRequested: ({ actionId }) =>
           actionId === "archive" ? Message.Archived() : undefined,
       },

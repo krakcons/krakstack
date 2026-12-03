@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { resolveEditableTextClasses } from "./classes";
 import {
   canSaveEditableText,
   editableTextBehaviours,
@@ -30,6 +31,7 @@ const EditableTextModel = Component.define(editableTextOptions).make({
 });
 
 export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
+  const editableTextClasses = resolveEditableTextClasses(props.classes);
   const copy = editableTextMessages(
     useKrakstackLocale(props.locale),
     props.messages,
@@ -71,7 +73,7 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
       {editing ? (
         <div
           data-slot="editable-text-editor"
-          className="grid gap-3"
+          className={editableTextClasses.form}
           onKeyDown={(event) => {
             if (
               event.nativeEvent.isComposing ||
@@ -102,7 +104,7 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
               send(Message.Saved());
             }}
           />
-          <div className="flex flex-wrap items-start gap-2">
+          <div className={editableTextClasses.actions}>
             <Button
               data-component="editable-text-save"
               type="button"
@@ -113,7 +115,7 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
               {pending ? (
                 <LoaderCircle
                   aria-hidden="true"
-                  className="motion-safe:animate-spin"
+                  className={editableTextClasses.pendingIcon}
                 />
               ) : failed ? (
                 <RotateCcw aria-hidden="true" />
@@ -132,7 +134,7 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
           <span
             data-slot="async-action-feedback"
             role="status"
-            className={failed ? "text-destructive text-sm" : "sr-only"}
+            className={failed ? editableTextClasses.error : "sr-only"}
           >
             {failed ? copy.error : pending ? copy.pending : ""}
           </span>
@@ -145,10 +147,12 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
           variant="ghost"
           disabled={props.disabled}
           aria-label={`${copy.edit} ${props.label}`}
-          className="h-auto max-w-full text-left whitespace-normal"
+          className={editableTextClasses.editTrigger}
           onClick={() => send(Message.Opened())}
         >
-          <span className="break-all">{props.value || copy.empty}</span>
+          <span className={editableTextClasses.value}>
+            {props.value || copy.empty}
+          </span>
           <Pencil aria-hidden="true" />
         </Button>
       )}

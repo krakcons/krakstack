@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AsyncActionButton } from "@/components/ui/async-action-button";
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolveImageCropEditorClasses } from "./classes";
 import {
   defaultCrop,
   dragImageCrop,
@@ -26,6 +27,7 @@ export const ImageCropEditor = (props: ImageCropEditorProps) => (
 );
 
 const ImageCropSession = ({
+  classes: classOverrides,
   src,
   label,
   value,
@@ -38,6 +40,7 @@ const ImageCropSession = ({
   locale: override,
   messages,
 }: ImageCropEditorProps) => {
+  const imageCropEditorClasses = resolveImageCropEditorClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const copy = getImageCropMessages(locale, messages);
   const image = useRef<HTMLImageElement>(null);
@@ -92,14 +95,14 @@ const ImageCropSession = ({
           setSize(undefined);
         }}
       />
-      <div className="grid min-w-0 gap-4">
+      <div className={imageCropEditorClasses.root}>
         {crop && size ? (
           <svg
             data-slot="image-crop-preview"
             role="img"
             aria-label={label}
             viewBox={`${crop.x} ${crop.y} ${crop.width} ${crop.height}`}
-            className="bg-muted mx-auto w-full max-w-md touch-none overflow-hidden rounded-lg border select-none"
+            className={imageCropEditorClasses.viewport}
             style={{
               aspectRatio: crop.width / crop.height,
               cursor: locked ? "default" : "move",
@@ -150,19 +153,16 @@ const ImageCropSession = ({
             {failed ? copy.loadError : copy.loading}
           </p>
         )}
-        <p
-          data-slot="image-crop-help"
-          className="text-muted-foreground text-sm"
-        >
+        <p data-slot="image-crop-help" className={imageCropEditorClasses.hint}>
           {copy.help}
         </p>
         <fieldset
           data-slot="image-crop-controls"
           disabled={locked || !crop}
-          className="grid min-w-0 gap-3"
+          className={imageCropEditorClasses.controls}
         >
           {(["zoom", "x", "y"] as const).map((key) => (
-            <label key={key} className="grid gap-1 text-sm">
+            <label key={key} className={imageCropEditorClasses.control}>
               <span>
                 {key === "zoom"
                   ? copy.zoom
@@ -184,11 +184,14 @@ const ImageCropSession = ({
                     [key]: event.currentTarget.valueAsNumber,
                   })
                 }
-                className="accent-primary w-full"
+                className={imageCropEditorClasses.slider}
               />
             </label>
           ))}
-          <div data-slot="image-crop-actions" className="flex flex-wrap gap-2">
+          <div
+            data-slot="image-crop-actions"
+            className={imageCropEditorClasses.actions}
+          >
             <Button
               type="button"
               variant="outline"

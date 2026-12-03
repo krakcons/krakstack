@@ -156,7 +156,7 @@ export const SupportFormView = ({
             {askForReplyEmail !== false && (
               <Field>
                 <FieldLabel
-                  className="self-start text-start"
+                  className={classes.closeAction}
                   htmlFor={`${id}-email`}
                 >
                   {copy.replyEmail}
@@ -398,6 +398,7 @@ const SupportWithSubmit = ({
 
 export const SupportDialogView = ({
   className,
+  classes,
   messages: copy,
   trigger,
   open,
@@ -407,6 +408,7 @@ export const SupportDialogView = ({
   children,
 }: {
   className?: string | undefined;
+  classes?: SupportClassOverrides | undefined;
   messages: SupportFormMessages;
   trigger?: ReactElement | undefined;
   open: boolean;
@@ -427,7 +429,7 @@ export const SupportDialogView = ({
       />
       <DialogContent className={className} showCloseButton={false}>
         <DialogHeader role={sent ? "status" : undefined}>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className={resolveSupportClasses(classes).dialogTitle}>
             {sent ? copy.success : copy.title}
             {sent && <Check size={16} aria-hidden="true" />}
           </DialogTitle>
@@ -532,6 +534,7 @@ const SupportModelView = ({
   return (
     <SupportDialogView
       className={config.className}
+      classes={config.classes}
       messages={messages}
       trigger={trigger}
       open={model.open}

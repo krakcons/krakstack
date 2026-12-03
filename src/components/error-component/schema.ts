@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { errorComponentClasses } from "./classes";
 
 const Copy = {
   title: Schema.String,
@@ -30,7 +31,16 @@ const Translations = Schema.Record(
 export type ErrorComponentMessages = typeof Messages.Type;
 export type ErrorComponentMessageTranslations = typeof Translations.Type;
 
+const ErrorComponentClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(errorComponentClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "ErrorComponentClassesOverrides" });
+
+export type ErrorComponentClassesOverrides =
+  typeof ErrorComponentClassesOverridesSchema.Type;
+
 export const ErrorComponentSharedPropsSchema = Schema.Struct({
+  classes: Schema.optional(ErrorComponentClassesOverridesSchema),
   locale: Schema.optional(Schema.String),
   messages: Schema.optional(Translations),
   retryable: Schema.optional(Schema.Boolean),

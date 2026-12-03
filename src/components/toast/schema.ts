@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { toastClasses } from "./classes";
 
 export const ToastPositionSchema = Schema.Literals([
   "top-left",
@@ -33,7 +34,15 @@ const ClassNames = Schema.Record(
   Schema.optionalKey(Schema.String),
 );
 export type ToastClassNames = typeof ClassNames.Type;
+const ToastClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(toastClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "ToastClassesOverrides" });
+
+export type ToastClassesOverrides = typeof ToastClassesOverridesSchema.Type;
+
 export const ToastSharedPropsSchema = Schema.Struct({
+  classes: Schema.optional(ToastClassesOverridesSchema),
   position: Schema.optional(ToastPositionSchema),
   locale: Schema.optional(Schema.String),
   messages: Schema.optional(

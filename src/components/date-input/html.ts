@@ -18,7 +18,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { X, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
-import { dateInputActionClassName } from "./classes";
+import { resolveDateInputClasses } from "./classes";
 import {
   DateInputMessage,
   dateInputBehaviours,
@@ -57,6 +57,7 @@ export const DateInput = Html.component({
 }).make({
   ...dateInputBehaviours,
   view: (h, { open, month }) => {
+    const dateInputClasses = resolveDateInputClasses(h.props.classes);
     const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = getDateInputMessages(locale, p.messages);
@@ -64,18 +65,18 @@ export const DateInput = Html.component({
     const error = getDateInputError(state, copy);
     const locked = Boolean(p.disabled || p.readOnly);
     const triggerDisabled = locked || state === "invalid-range";
-    const actionsClass = cn(dateInputActionClassName, p.actionClassName);
+    const actionsClass = cn(dateInputClasses.actions, p.actionClassName);
     const describedBy =
       [p.description && h.id("description"), error && h.id("error")]
         .filter(Boolean)
         .join(" ") || undefined;
     return h.div
-      .class(cn("grid min-w-0 gap-2", p.className))
+      .class(cn(dateInputClasses.root, p.className))
       .attrs({ "data-slot": "date-input", "data-state": state })
       .children(
         h.label
           .attr("for", h.id("input"))
-          .class("text-sm font-medium")
+          .class(dateInputClasses.label)
           .children(p.label ?? copy.label),
         // Kit DatePicker localizes the typed format. This field promises an
         // ISO date-only draft in every locale, so compose Input and Calendar.
@@ -87,7 +88,7 @@ export const DateInput = Html.component({
           .children(
             Input(h, {
               props: { value: p.value, disabled: p.disabled },
-              class: cn("min-w-0 flex-1 tabular-nums", p.inputClassName),
+              class: cn(dateInputClasses.dateText, p.inputClassName),
               onUpdate: ({ value }) => DateInputMessage.Edited({ value }),
             })
               .id(h.id("input"))
@@ -206,13 +207,13 @@ export const DateInput = Html.component({
         p.description &&
           h.p
             .id(h.id("description"))
-            .class("text-muted-foreground text-xs")
+            .class(dateInputClasses.hint)
             .children(p.description),
         error &&
           h.p
             .id(h.id("error"))
             .attr("role", "status")
-            .class("text-destructive text-sm")
+            .class(dateInputClasses.error)
             .children(error),
       );
   },

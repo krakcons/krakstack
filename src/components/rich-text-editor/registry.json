@@ -8,9 +8,14 @@
       "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/rich-text-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/classes.ts"
+        },
         {
           "path": "src/components/rich-text-editor/react.tsx",
           "type": "registry:component",
@@ -82,9 +87,14 @@
       "description": "Native Tiptap editing with formatting, safe links, variables and undo/redo for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/rich-text-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/classes.ts"
+        },
         {
           "path": "src/components/rich-text-editor/html.ts",
           "type": "registry:component",

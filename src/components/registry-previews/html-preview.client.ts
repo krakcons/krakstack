@@ -1,4 +1,4 @@
-import { Effect, Exit, Scope } from "effect";
+import { Effect, Exit, Layer, Scope } from "effect";
 import type { Component, Renderer } from "effect/ui";
 import { BrowserHost, HtmlHydrate, type Html } from "effect/ui/html";
 
@@ -24,15 +24,23 @@ export const mountHtmlPreview = async <Model, Msg>(
           BrowserHost.mountEffect(preview, {}, target, { head: false }),
         ),
       );
+  const adopted = mount.pipe(Effect.flatMap((root) => root.adopted));
   const close = () => Effect.runPromise(Scope.close(scope, Exit.void));
   try {
-    await Effect.runPromise(
-      mount.pipe(
-        Effect.flatMap((root) => root.adopted),
-        Scope.provide(scope),
-      ),
-      { signal },
-    );
+    const run = import.meta.env.DEV
+      ? Effect.gen(function* () {
+          const { DevTools } = yield* Effect.promise(
+            () => import("@effect/ui-devtools"),
+          );
+          // Keep the inspector alive until the preview unmounts, not just until adoption.
+          const inspector = yield* Layer.buildWithScope(
+            DevTools.layer({ webMcp: false }),
+            scope,
+          );
+          yield* Effect.provide(adopted, inspector);
+        })
+      : adopted;
+    await Effect.runPromise(Scope.provide(run, scope), { signal });
     return () => {
       void close();
     };

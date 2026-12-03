@@ -22,6 +22,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolveErrorComponentClasses } from "./classes";
 import { errorComponentMessages, errorComponentReport } from "./index";
 import type { ErrorComponentSharedProps } from "./schema";
 export type {
@@ -55,6 +56,7 @@ export type ErrorComponentProps = RouterErrorComponentProps &
   };
 
 export const ErrorComponent = ({
+  classes: classOverrides,
   error,
   locale: localeOverride,
   messages,
@@ -63,6 +65,7 @@ export const ErrorComponent = ({
   diagnostics,
   renderFeedback,
 }: ErrorComponentProps) => {
+  const errorComponentClasses = resolveErrorComponentClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -109,7 +112,7 @@ export const ErrorComponent = ({
           <EmptyDescription>{errorMessage}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className={errorComponentClasses.actions}>
             {retryable && (
               <Button onClick={() => window.location.reload()}>
                 <RefreshCw data-icon="inline-start" />

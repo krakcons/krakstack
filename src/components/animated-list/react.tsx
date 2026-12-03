@@ -18,6 +18,7 @@ import {
   useVerticalDrag,
 } from "@/lib/krakmotion";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { resolveAnimatedListClasses } from "./classes";
 import {
   AnimatedListMessage,
   animatedListBehaviours,
@@ -45,6 +46,7 @@ const Model = Component.define(animatedListOptions).make({
 
 /** Stable entity keys preserve child state across inserts and reordering. */
 export const AnimatedList = <T,>({
+  classes: classOverrides,
   items,
   getKey,
   children,
@@ -58,6 +60,7 @@ export const AnimatedList = <T,>({
   locale: override,
   messages,
 }: AnimatedListProps<T>) => {
+  const animatedListClasses = resolveAnimatedListClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const copy = animatedListCopy(locale, messages);
   const instructions = useId();
@@ -104,7 +107,7 @@ export const AnimatedList = <T,>({
       <ul
         ref={container}
         data-slot="animated-list"
-        className={cn("relative grid gap-3", className)}
+        className={cn(animatedListClasses.list, className)}
         aria-label={label}
       >
         {retained.map(({ key, label }) => {
@@ -121,6 +124,7 @@ export const AnimatedList = <T,>({
               committed={committed}
               duration={duration}
               className={itemClassName}
+              handleClassName={animatedListClasses.dragHandle}
               instructions={instructions}
               handleLabel={`${copy.reorder}: ${label ?? key}`}
               reorderable={!!onReorder}
@@ -168,6 +172,7 @@ const ListItem = ({
   className,
   instructions,
   handleLabel,
+  handleClassName,
   reorderable,
   disabled,
   container,
@@ -177,6 +182,7 @@ const ListItem = ({
   onKeyMove,
   children,
 }: {
+  handleClassName: string;
   itemKey: string;
   present: boolean;
   committed: RefObject<boolean>;
@@ -241,7 +247,7 @@ const ListItem = ({
           disabled={disabled || !present}
           aria-label={handleLabel}
           aria-describedby={instructions}
-          className="text-muted-foreground focus-visible:ring-ring inline-flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none select-none focus-visible:ring-2 active:cursor-grabbing disabled:cursor-default disabled:opacity-50"
+          className={handleClassName}
           {...drag}
           onKeyDown={(event) => {
             if (

@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { phoneNumberInputClasses } from "./classes";
 import {
   getCountryCallingCode,
   getCountries,
@@ -34,7 +35,16 @@ export const fitsE164DigitLimit = (value: string, country: CountryCode) =>
 export const PhoneCountrySchema = Schema.Literals(getCountries()).annotate({
   identifier: "PhoneCountry",
 });
+const PhoneNumberInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(phoneNumberInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "PhoneNumberInputClassesOverrides" });
+
+export type PhoneNumberInputClassesOverrides =
+  typeof PhoneNumberInputClassesOverridesSchema.Type;
+
 export const PhoneNumberInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(PhoneNumberInputClassesOverridesSchema),
   value: Schema.String,
   country: PhoneCountrySchema,
   countries: Schema.optional(Schema.Array(PhoneCountrySchema)),

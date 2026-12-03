@@ -38,6 +38,7 @@ import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { RichTextDocument, RichTextVariable } from "@/lib/rich-text/schema";
 import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { resolveRichTextEditorClasses } from "./classes";
 import {
   EditorAction,
   RichTextEditorMessage as Message,
@@ -120,6 +121,7 @@ export const RichTextContent = ({
   });
 
 export const RichTextEditor = ({
+  classes: classOverrides,
   value,
   onChange,
   label,
@@ -133,6 +135,7 @@ export const RichTextEditor = ({
   extensions,
   onReady,
 }: RichTextEditorProps) => {
+  const richTextEditorClasses = resolveRichTextEditorClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const copy = richTextEditorMessages(locale, messages);
   const {
@@ -228,7 +231,7 @@ export const RichTextEditor = ({
       <div
         role="group"
         aria-label={copy.toolbar}
-        className="bg-muted/30 flex flex-wrap items-center gap-1 border-b p-2"
+        className={richTextEditorClasses.toolbar}
       >
         <ToolButton
           label={copy.undo}
@@ -356,8 +359,8 @@ export const RichTextEditor = ({
         ) : null}
       </div>
       {linkOpen ? (
-        <div className="flex flex-wrap items-end gap-2 border-b p-3">
-          <label className="grid min-w-0 flex-1 gap-1 text-xs">
+        <div className={richTextEditorClasses.linkForm}>
+          <label className={richTextEditorClasses.linkField}>
             {copy.linkUrl}
             <Input
               value={link}
@@ -399,7 +402,7 @@ export const RichTextEditor = ({
             {copy.cancel}
           </Button>
           {linkError ? (
-            <p role="alert" className="text-destructive w-full text-xs">
+            <p role="alert" className={richTextEditorClasses.linkError}>
               {copy.invalidLink}
             </p>
           ) : null}
@@ -410,7 +413,7 @@ export const RichTextEditor = ({
         <p
           id={`${id}-error`}
           role="alert"
-          className="text-destructive px-4 pb-3 text-xs"
+          className={richTextEditorClasses.editorError}
         >
           {copy.invalid}
         </p>

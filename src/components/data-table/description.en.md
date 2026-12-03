@@ -17,13 +17,25 @@ type: reference
 
 ### Effect UI HTML
 
-HTML takes schema-backed columns and rows: use stable column and row IDs, a readable row `label`, and a `cells` record keyed by column ID. It renders text, numbers, references with optional secondary text, booleans, and lists. Mark a boolean column `editable` to toggle it. Supply list `options` to add items and `allowRemove` to remove them; use `disabledColumnIds` on individual rows to disable edits.
+HTML takes schema-backed columns and rows: use stable column and row IDs, a readable row `label`, and a `cells` record keyed by column ID. It renders text, numbers, booleans, lists, references with optional secondary text and images, and dates and timestamps. Use `YYYY-MM-DD` for calendar dates, or a timezone-qualified ISO string or epoch milliseconds for timestamps. Mark a boolean column `editable` to toggle it. Supply list `options` to add items and `allowRemove` to remove them; use `disabledColumnIds` on individual rows to disable edits.
 
-The host owns rows and selection. Apply `SelectionChanged` to `selection.selectedRowIds`; the header checkbox affects only selectable rows supplied to this render and preserves IDs from other pages. `CellEditRequested` includes the row ID, column ID, and `SetBoolean`, `AddItem`, or `RemoveItem` payload. `RowActionRequested` and `BulkActionRequested` carry action IDs and the targeted row IDs. Handle persistence, confirmation, authorization, and failures in your app, then pass updated rows. Omit a row action to hide it or set `disabled` to prevent it from being picked.
+The host owns rows and selection. Apply `SelectionChanged` to `selection.selectedRowIds`; the header checkbox changes only the selectable rows on the current filtered page. `CellEditRequested` includes the row ID, column ID, and `SetBoolean`, `AddItem`, or `RemoveItem` payload. `RowActionRequested` and `BulkActionRequested` carry action IDs and the targeted row IDs. Set a row’s `primaryActionId` to an enabled action to make its non-interactive cells clickable and expose a keyboard-accessible action button. Handle persistence and confirmation in your app, then pass updated rows.
 
-Omit `sort` for local sorting. Pass `sort` and handle `SortChanged` when the host owns the order; set `sortMode: "server"` to render rows in the order supplied by the host. A controlled sort can have multiple keys; the header menu replaces it with one key or clears it.
+The bulk-action menu counts and targets only selected rows supplied in `rowData`. In server mode, this means selected rows on the fetched page; off-page selections are preserved but not included in bulk actions.
 
-The **Manage projects** demo is shared by both platforms. The advanced demo is React-only. HTML does not provide built-in search, column filters, a paginator, virtualization, grouping, gallery, export, persisted column preferences, sizing, or reordering. It also does not expose React render callbacks, date/date-time formatting presets, row click callbacks, or nested list item actions.
+Like React, HTML accepts `initialState` for local query defaults, or `state` for a host-controlled query. Handle `StateChanged` to apply a new page, page size, search, sort, or filter. The existing `sort`, `sortMode`, and `SortChanged` remain available for sorting-only integrations.
+
+Search, sorting, filters, and column visibility are on by default. Disable those controls via `features` or opt out on individual columns with `searchable`, `sortable`, `filterable`, and `hideable`. Set `features.pagination` to `{ mode: "client" }` to page through the filtered, sorted results, or `{ mode: "server", rowCount }` to render a fetched page unchanged. In server mode, handle `StateChanged` in the host and supply the fetched rows and total; the table does not fetch anything itself.
+
+If the server total makes the current page invalid, the table emits `StateChanged` for the last valid page.
+
+Filter text and reference columns by text, numbers by range, dates and timestamps by UTC day, booleans by value, and lists by item. Filters on different columns must all match; within a list filter, any selected item can match. Client search and filters run before pagination.
+
+To sort, filter, or export parts of a combined column independently, declare its `fields` and supply their values in `cells` under `columnId.fieldId`. Keep the displayed value under `columnId`. Logical fields do not add visible columns. Enable `rowActivation` and handle `RowActivated` for a row's primary interaction without invoking a separate row action.
+
+Both platforms show the **Manage projects** and advanced demos. In HTML, enable `features.grouping`, `features.gallery`, `features.export`, or `features.reordering` to add those controls. Provide group membership in each row’s `groups` record. Apply `RowsReordered` and `GroupMoveRequested` in the host; the table never mutates the supplied rows. List columns can expose `itemActions`, which emit `ItemActionRequested`.
+
+CSV and JSON downloads respect filtering, sorting, and column visibility. Set `scope: "currentPage"` to export only the current page, or supply application-owned `actions` and handle `ExportRequested`. Flat HTML tables window large row sets in their scroll container. Resize a column by dragging its handle or using the arrow keys when the handle is focused.
 
 Set the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.
 

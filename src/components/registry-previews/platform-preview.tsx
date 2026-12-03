@@ -1,7 +1,16 @@
 import { createClientOnlyFn, createIsomorphicFn } from "@tanstack/react-start";
+import { getRouteApi } from "@tanstack/react-router";
+import { Schema } from "effect";
 import type { Component } from "effect/ui";
 import type { Html } from "effect/ui/html";
-import { Suspense, use, useCallback, type ComponentType } from "react";
+import {
+  Suspense,
+  use,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type ComponentType,
+} from "react";
 import { PlatformExample } from "@/components/registry-example";
 import { getHtmlInstallItem } from "@/lib/registry-installation";
 import {
@@ -11,6 +20,9 @@ import {
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { HtmlPreview, type RenderedHtmlPreview } from "./html-preview";
+import { ReactPreviewDevTools } from "./react-preview-devtools";
+import { tablePreviewQuery } from "@/components/data-table/query.preview";
+import { DataTableQuerySchema } from "@/components/data-table/schema";
 
 type PreviewModule = {
   ReactPreview: ComponentType;
@@ -18,6 +30,7 @@ type PreviewModule = {
   html?: {
     usage: string;
     load: () => Promise<HtmlPreviewModule>;
+    tableQuery: boolean;
   };
 };
 
@@ -45,7 +58,13 @@ const reactPreviews = new Map(
       (pending ??= load().then((Preview) => (loaded = Preview)));
     const Preview = () => {
       const Render = loaded ?? use(preload());
-      return <Render />;
+      return import.meta.env.DEV ? (
+        <ReactPreviewDevTools>
+          <Render />
+        </ReactPreviewDevTools>
+      ) : (
+        <Render />
+      );
     };
     return [path, { preload, Preview }];
   }),
@@ -92,7 +111,10 @@ export const getPlatformPreview = (
   return {
     ReactPreview,
     reactUsage,
-    html: load && htmlUsage ? { load, usage: htmlUsage } : undefined,
+    html:
+      load && htmlUsage
+        ? { load, usage: htmlUsage, tableQuery: html === "data-table" }
+        : undefined,
   };
 };
 
@@ -110,14 +132,29 @@ export const getRenderedHtmlPreview = createIsomorphicFn()
   })
   .client((): undefined => undefined);
 
+const docsRoute = getRouteApi("/docs/{-$slug}");
+const isTableQuery = Schema.is(DataTableQuerySchema);
+
 const HtmlPlatformPreview = ({
   load,
   rendered,
+  tableQuery,
 }: {
   load: NonNullable<PreviewModule["html"]>["load"];
   rendered?: RenderedHtmlPreview | undefined;
+  tableQuery: boolean;
 }) => {
   const locale = getLocale();
+  const search = docsRoute.useSearch();
+  const navigate = docsRoute.useNavigate();
+  const latest = useRef(search);
+  const boundNode = useRef<EventTarget>(null);
+  useLayoutEffect(() => {
+    latest.current = search;
+    boundNode.current?.dispatchEvent(
+      new CustomEvent(tablePreviewQuery.state, { detail: search }),
+    );
+  }, [search]);
   const mount = useCallback(
     async (
       target: HTMLElement,
@@ -129,9 +166,43 @@ const HtmlPlatformPreview = ({
         load(),
       ]);
       signal.throwIfAborted();
-      return mountHtmlPreview(Preview, target, signal, state);
+      const read = ({ target: node }: Event) => {
+        boundNode.current = node;
+        node?.dispatchEvent(
+          new CustomEvent(tablePreviewQuery.state, { detail: latest.current }),
+        );
+      };
+      const change = (event: Event) => {
+        if (!(event instanceof CustomEvent) || !isTableQuery(event.detail))
+          return;
+        const query = event.detail;
+        void navigate({
+          search: (previous) => ({ ...previous, ...query }),
+          replace: true,
+          resetScroll: false,
+        });
+      };
+      const detach = () => {
+        target.removeEventListener(tablePreviewQuery.read, read);
+        target.removeEventListener(tablePreviewQuery.change, change);
+        boundNode.current = null;
+      };
+      if (tableQuery) {
+        target.addEventListener(tablePreviewQuery.read, read);
+        target.addEventListener(tablePreviewQuery.change, change);
+      }
+      try {
+        const cleanup = await mountHtmlPreview(Preview, target, signal, state);
+        return () => {
+          if (tableQuery) detach();
+          cleanup();
+        };
+      } catch (error) {
+        if (tableQuery) detach();
+        throw error;
+      }
     },
-    [load],
+    [load, navigate, tableQuery],
   );
   return <HtmlPreview key={locale} mount={mount} rendered={rendered} />;
 };
@@ -167,6 +238,7 @@ export const RegistryPlatformPreview = ({
                 preview: (
                   <HtmlPlatformPreview
                     load={html.load}
+                    tableQuery={html.tableQuery}
                     rendered={renderedHtml}
                   />
                 ),

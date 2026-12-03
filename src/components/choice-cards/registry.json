@@ -8,10 +8,15 @@
       "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nPresent radio or checkbox choices as cards while retaining native keyboard and form semantics. Supply labels and descriptions in the application locale. Extracted from VolunteerConnector. See /docs/choice-cards for installation, examples, API reference and accessibility guidance.",
       "files": [
+        {
+          "path": "src/components/choice-cards/classes.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/classes.ts"
+        },
         {
           "path": "src/components/choice-cards/react.tsx",
           "type": "registry:component",
@@ -45,10 +50,15 @@
       "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/choice-cards and select Effect UI · HTML for examples and installation.",
       "files": [
+        {
+          "path": "src/components/choice-cards/classes.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/classes.ts"
+        },
         {
           "path": "src/components/choice-cards/html.ts",
           "type": "registry:component",

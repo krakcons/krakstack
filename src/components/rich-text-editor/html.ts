@@ -20,6 +20,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
+import { resolveRichTextEditorClasses } from "./classes";
 import {
   EditorAction,
   RichTextEditorMessage as Message,
@@ -165,6 +166,9 @@ export const makeRichTextEditor = (
     ...richTextEditorBehaviours,
     update: richTextEditorHtmlUpdate,
     view: (h, model) => {
+      const richTextEditorClasses = resolveRichTextEditorClasses(
+        h.props.classes,
+      );
       const props = h.props;
       const copy = richTextEditorMessages(
         props.locale ?? h.reads.localeConfig?.locale ?? "en",
@@ -225,7 +229,7 @@ export const makeRichTextEditor = (
         .children(
           h.div
             .attrs({ role: "group", "aria-label": copy.toolbar })
-            .class("bg-muted/30 flex flex-wrap items-center gap-1 border-b p-2")
+            .class(richTextEditorClasses.toolbar)
             .children(
               iconButton("undo", format("undo"), undefined, !status.undo),
               iconButton("redo", format("redo"), undefined, !status.redo),
@@ -328,8 +332,8 @@ export const makeRichTextEditor = (
                 }),
             ),
           model.linkOpen &&
-            h.div.class("flex flex-wrap items-end gap-2 border-b p-3").children(
-              h.label.class("grid min-w-0 flex-1 gap-1 text-xs").children(
+            h.div.class(richTextEditorClasses.linkForm).children(
+              h.label.class(richTextEditorClasses.linkField).children(
                 copy.linkUrl,
                 Input(h, {
                   props: { value: model.link, disabled },
@@ -353,7 +357,7 @@ export const makeRichTextEditor = (
               model.linkError &&
                 h.p
                   .attr("role", "alert")
-                  .class("text-destructive w-full text-xs")
+                  .class(richTextEditorClasses.linkError)
                   .children(copy.invalidLink),
             ),
           h.div.onMount(
@@ -367,7 +371,7 @@ export const makeRichTextEditor = (
           model.invalid &&
             h.p
               .attrs({ id: errorId, role: "alert" })
-              .class("text-destructive px-4 pb-3 text-xs")
+              .class(richTextEditorClasses.editorError)
               .children(copy.invalid),
         );
     },

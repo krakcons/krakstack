@@ -9,6 +9,11 @@
       "docs": "## Overview\n\n`editing-locale-switcher` provides a small form control for switching the active editing locale in multilingual forms. It is useful for forms that store localized fields in metadata or translation maps.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Arbitrary editing locale strings with English and French defaults\n- Controlled `value` and `onValueChange` props\n- Mobile-friendly icon label with desktop text\n- In-file English and French labels with optional message overrides\n\n## Usage\n\n```tsx\nimport { EditingLocaleSwitcher, type EditingLocale } from \"@/components/ui/editing-locale-switcher\";\nimport { useState } from \"react\";\n\nconst [locale, setLocale] = useState<EditingLocale>(\"en\");\n\n<EditingLocaleSwitcher locale={uiLocale} value={locale} onValueChange={setLocale} />\n<EditingLocaleSwitcher\n  locale={uiLocale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  value={locale}\n  onValueChange={setLocale}\n  messages={{ en: { label: \"Language\", es: \"Spanish\" } }}\n/>\n```",
       "files": [
         {
+          "path": "src/components/editing-locale-switcher/classes.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/classes.ts"
+        },
+        {
           "path": "src/components/editing-locale-switcher/index.ts",
           "type": "registry:lib",
           "target": "components/editing-locale-switcher/index.ts"
@@ -36,7 +41,7 @@
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       }
     }
   },
@@ -47,10 +52,15 @@
       "type": "registry:component",
       "title": "Editing Locale Switcher (Effect UI HTML)",
       "description": "A controlled editing-language selector for Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
+        {
+          "path": "src/components/editing-locale-switcher/classes.ts",
+          "type": "registry:lib",
+          "target": "components/editing-locale-switcher/classes.ts"
+        },
         {
           "path": "src/components/editing-locale-switcher/html.ts",
           "type": "registry:component",

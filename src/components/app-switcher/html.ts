@@ -13,6 +13,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Check, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveAppSwitcherClasses } from "./classes";
 import {
   AppSwitcherMessage as Message,
   appSwitcherBehaviours,
@@ -55,6 +56,7 @@ export const AppSwitcher = Html.component({
 }).make({
   ...appSwitcherBehaviours,
   view: (h, open) => {
+    const appSwitcherClasses = resolveAppSwitcherClasses(h.props.classes);
     const {
       items,
       currentApp,
@@ -106,9 +108,7 @@ export const AppSwitcher = Html.component({
                 MenuGroup(h, menu, { group: "apps" }).children(
                   MenuLabel(h, menu, { group: "apps" }).children(copy.label),
                   items.length === 0 &&
-                    h.p
-                      .class("text-muted-foreground px-2 py-3 text-sm")
-                      .children(copy.empty),
+                    h.p.class(appSwitcherClasses.empty).children(copy.empty),
                   ...items.map((item) =>
                     MenuLinkItem(h, menu, {
                       value: item.id,
@@ -125,20 +125,18 @@ export const AppSwitcher = Html.component({
                       .children(
                         item.icon &&
                           h.span
-                            .class(
-                              "flex size-9 shrink-0 items-center justify-center rounded-md border",
-                            )
+                            .class(appSwitcherClasses.appIcon)
                             .children(
                               createLucideIcon(item.icon)(h, { size: 16 }),
                             ),
                         h.span
-                          .class("flex min-w-0 flex-1 flex-col gap-1")
+                          .class(appSwitcherClasses.appDetails)
                           .children(
                             h.span
                               .class("flex min-w-0 items-center gap-2")
                               .children(
                                 h.span
-                                  .class("truncate font-medium")
+                                  .class(appSwitcherClasses.appName)
                                   .children(item.label),
                                 item.badge &&
                                   h.span
@@ -149,7 +147,7 @@ export const AppSwitcher = Html.component({
                               ),
                             item.description &&
                               h.span
-                                .class("text-muted-foreground text-xs")
+                                .class(appSwitcherClasses.appDescription)
                                 .children(item.description),
                           ),
                         item.id === currentApp && Check(h, { size: 16 }),

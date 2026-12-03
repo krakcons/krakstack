@@ -9,6 +9,7 @@ import type { MarkdownContentProps } from "./schema";
 export type { MarkdownContentProps } from "./schema";
 
 export const MarkdownContent = ({
+  classes,
   className,
   codeBlocks,
   html,
@@ -37,5 +38,9 @@ export const MarkdownContent = ({
       );
   }
 
-  return <div className={cn(markdownClass, className)}>{content}</div>;
+  return (
+    <div className={cn(classes?.root ?? markdownClass, className)}>
+      {content}
+    </div>
+  );
 };

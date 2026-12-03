@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { mapMenuClasses } from "./classes";
 
 export enum MapMenuMode {
   Point = "point",
@@ -57,7 +58,15 @@ export const MapMenuLocationSchema = Schema.Struct({
 }).annotate({ identifier: "MapMenuLocation" });
 export type MapMenuLocation = typeof MapMenuLocationSchema.Type;
 
+const MapMenuClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(mapMenuClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "MapMenuClassesOverrides" });
+
+export type MapMenuClassesOverrides = typeof MapMenuClassesOverridesSchema.Type;
+
 export const MapMenuSharedPropsSchema = Schema.Struct({
+  classes: Schema.optional(MapMenuClassesOverridesSchema),
   input: Schema.String,
   selectedLocation: Schema.NullOr(MapMenuLocationSchema),
   suggestions: Schema.Array(MapMenuLocationSchema),

@@ -9,6 +9,11 @@
       "docs": "## Overview\n\n`VirtualizedCombobox` combines Base UI and TanStack Virtual into a complete searchable selector for large or remotely filtered option sets. It supports single and multiple selection, controlled open and search state, custom item rendering, and custom triggers.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Detailed example\n\n```tsx\nconst [value, setValue] = useState(null);\n\n<VirtualizedCombobox\n  ariaLabel=\"Select a city\"\n  emptyLabel=\"No cities found.\"\n  items={cities}\n  onValueChange={setValue}\n  placeholder=\"Select a city\"\n  value={value}\n/>\n```\n\nSet `multiple` and pass an array value for multi-selection. Use `searchValue` and `onSearchValueChange` for remote search.",
       "files": [
         {
+          "path": "src/components/virtualized-combobox/classes.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/classes.ts"
+        },
+        {
           "path": "src/components/virtualized-combobox/react.tsx",
           "type": "registry:component",
           "target": "components/virtualized-combobox/react.tsx"
@@ -42,7 +47,7 @@
         "react"
       ],
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       }
     }
   },
@@ -57,6 +62,11 @@
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],
       "files": [
+        {
+          "path": "src/components/virtualized-combobox/classes.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/classes.ts"
+        },
         {
           "path": "src/components/virtualized-combobox/html.ts",
           "type": "registry:component",

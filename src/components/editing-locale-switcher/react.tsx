@@ -13,6 +13,7 @@ import {
   useKrakstackLocale,
   useKrakstackLocales,
 } from "@/components/ui/krakstack-provider";
+import { resolveEditingLocaleSwitcherClasses } from "./classes";
 import { editingLocaleMessages } from "./index";
 import type { EditingLocaleSwitcherProps } from "./schema";
 export { editingLocales } from "./index";
@@ -23,6 +24,7 @@ export type {
 export type EditingLocale = string;
 
 export function EditingLocaleSwitcher({
+  classes: classOverrides,
   locale: localeOverride,
   locales: localeOverrides,
   messages,
@@ -31,6 +33,8 @@ export function EditingLocaleSwitcher({
 }: EditingLocaleSwitcherProps & {
   onValueChange: (value: EditingLocale) => void;
 }) {
+  const editingLocaleSwitcherClasses =
+    resolveEditingLocaleSwitcherClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const locales = useKrakstackLocales(localeOverrides);
   const labels = editingLocaleMessages(locale, messages);
@@ -47,7 +51,10 @@ export function EditingLocaleSwitcher({
         if (nextValue !== null) onValueChange(nextValue);
       }}
     >
-      <SelectTrigger id="editing-locale" className="w-full sm:w-fit">
+      <SelectTrigger
+        id="editing-locale"
+        className={editingLocaleSwitcherClasses.root}
+      >
         <Label
           htmlFor="editing-locale"
           className="text-muted-foreground text-sm"

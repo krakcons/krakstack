@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 
+import { resolveNotificationMenuClasses } from "./classes";
 import {
   formatNotificationDate,
   groupNotifications,
@@ -76,6 +77,7 @@ export type NotificationMenuProps<ActionResult = ErrorOptions["cause"]> =
   };
 
 export function NotificationMenu<ActionResult = ErrorOptions["cause"]>({
+  classes: classOverrides,
   className,
   defaultOpen = false,
   error = false,
@@ -92,6 +94,8 @@ export function NotificationMenu<ActionResult = ErrorOptions["cause"]>({
   renderItem,
   renderTrigger,
 }: NotificationMenuProps<ActionResult>) {
+  const notificationMenuClasses =
+    resolveNotificationMenuClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const [tab, setTab] = useState<NotificationMenuTab>("inbox");
@@ -125,12 +129,9 @@ export function NotificationMenu<ActionResult = ErrorOptions["cause"]>({
       )}
       <PopoverContent
         align="end"
-        className={cn(
-          "max-h-[min(32rem,80svh,var(--available-height))] w-96 max-w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0",
-          className,
-        )}
+        className={cn(notificationMenuClasses.popup, className)}
       >
-        <PopoverHeader className="shrink-0 border-b px-4 py-3">
+        <PopoverHeader className={notificationMenuClasses.header}>
           <PopoverTitle>{labels.notifications}</PopoverTitle>
         </PopoverHeader>
         <Tabs

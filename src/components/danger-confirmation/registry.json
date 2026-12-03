@@ -8,10 +8,15 @@
       "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nConfirm a host-owned destructive action, optionally requiring an exact phrase. Keeps failures visible and blocks dismissal while pending. Confirmation is not authorization. See /docs/danger-confirmation.",
       "files": [
+        {
+          "path": "src/components/danger-confirmation/classes.ts",
+          "type": "registry:lib",
+          "target": "components/danger-confirmation/classes.ts"
+        },
         {
           "path": "src/lib/effect-ui-adapter/use-model.ts",
           "type": "registry:lib",
@@ -62,11 +67,16 @@
       "description": "Confirm a host-owned destructive action in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "Compose DangerConfirmation in an Effect UI HTML view and provide the host action with RunConfirmation.layerFromConfirm. See /docs/danger-confirmation and select Effect UI · HTML.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
+        {
+          "path": "src/components/danger-confirmation/classes.ts",
+          "type": "registry:lib",
+          "target": "components/danger-confirmation/classes.ts"
+        },
         {
           "path": "src/components/danger-confirmation/html.ts",
           "type": "registry:component",

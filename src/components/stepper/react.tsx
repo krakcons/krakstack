@@ -11,6 +11,7 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
+import { resolveStepperClasses } from "./classes";
 import {
   canSelectStep,
   stepperMessages,
@@ -36,6 +37,7 @@ export type StepperProps = Omit<ComponentProps<"nav">, "children"> &
 
 /** Controlled progress navigation, not a form or workflow engine. */
 export const Stepper = ({
+  classes: classOverrides,
   steps,
   currentStep,
   onStepSelect,
@@ -47,6 +49,7 @@ export const Stepper = ({
   "aria-label": ariaLabel,
   ...props
 }: StepperProps) => {
+  const stepperClasses = resolveStepperClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const labels = stepperMessages(locale, messages);
   const currentIndex = steps.findIndex((step) => step.id === currentStep);
@@ -67,8 +70,8 @@ export const Stepper = ({
       <ol
         data-slot="stepper-list"
         className={cn(
-          "flex gap-2",
-          variant === "underline" && "flex-wrap gap-x-6 gap-y-1",
+          stepperClasses.steps,
+          variant === "underline" && stepperClasses.underlineSteps,
           variant === "underline" &&
             orientation === "horizontal" &&
             "justify-center",
@@ -99,10 +102,9 @@ export const Stepper = ({
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-medium motion-safe:transition-colors motion-safe:duration-150 [&_svg]:size-4",
                     state === "completed" &&
-                      "border-primary/30 bg-primary/10 text-primary",
-                    active &&
-                      "border-primary bg-primary text-primary-foreground",
-                    state === "error" && "border-destructive text-destructive",
+                      stepperClasses.labelledCompletedIndicator,
+                    active && stepperClasses.labelledActiveIndicator,
+                    state === "error" && stepperClasses.labelledErrorIndicator,
                   )}
                 >
                   {state === "error" ? (
@@ -116,11 +118,11 @@ export const Stepper = ({
               ) : null}
               <span
                 className={cn(
-                  "min-w-0 break-words",
+                  stepperClasses.stepTitle,
                   variant === "segmented" && "sr-only",
                   orientation === "responsive" &&
                     variant === "labelled" &&
-                    "sr-only lg:not-sr-only",
+                    stepperClasses.responsiveStepLabel,
                 )}
               >
                 <span data-slot="stepper-label" className="block">
@@ -146,16 +148,17 @@ export const Stepper = ({
             </>
           );
           const itemClassName = cn(
-            "text-muted-foreground flex min-h-11 w-full min-w-0 items-center rounded-md text-sm",
+            stepperClasses.stepTrigger,
             variant === "labelled" && orientation === "horizontal"
-              ? "flex-col gap-2 text-center sm:flex-row sm:gap-3 sm:text-left"
-              : "gap-3 text-left",
-            variant === "labelled" && "px-2 py-2",
-            orientation === "responsive" && "justify-center lg:justify-start",
+              ? stepperClasses.responsiveStepTrigger
+              : stepperClasses.verticalStepTrigger,
+            variant === "labelled" && stepperClasses.labelledStepPadding,
+            orientation === "responsive" &&
+              stepperClasses.responsiveStepAlignment,
             variant === "underline" &&
               "w-auto justify-start rounded-none border-b-2 border-transparent py-3 text-left motion-safe:transition-colors motion-safe:duration-150",
             variant === "underline" && active && "border-foreground",
-            active && "text-foreground font-medium",
+            active && stepperClasses.currentStep,
             state === "error" && "text-destructive",
           );
           return (
@@ -172,10 +175,7 @@ export const Stepper = ({
                   aria-current={active ? "step" : undefined}
                   aria-disabled={step.disabled || undefined}
                   title={step.disabledReason ?? step.label}
-                  className={cn(
-                    itemClassName,
-                    "focus-visible:ring-ring hover:bg-muted/50 focus-visible:ring-2 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
-                  )}
+                  className={cn(itemClassName, stepperClasses.selectableStep)}
                   onClick={() => {
                     if (canSelectStep(step, currentStep)) onStepSelect(step);
                   }}
@@ -202,6 +202,7 @@ export const Stepper = ({
 export type StepperContentProps = ComponentProps<"div"> & SharedContent;
 
 type StepperPanelProps = {
+  className: string;
   step: string;
   animate: boolean;
   panelRef: RefObject<HTMLDivElement | null>;
@@ -230,7 +231,7 @@ class StepperPanel extends Component<StepperPanelProps> {
       <div
         ref={this.props.panelRef}
         data-slot="stepper-panel"
-        className="flow-root min-w-0"
+        className={this.props.className}
       >
         {this.props.children}
       </div>
@@ -240,6 +241,7 @@ class StepperPanel extends Component<StepperPanelProps> {
 
 /** Keeps content mounted; callers own field state and route transitions. */
 export const StepperContent = ({
+  classes: classOverrides,
   step,
   direction = "none",
   animate = false,
@@ -248,6 +250,7 @@ export const StepperContent = ({
   className,
   ...props
 }: StepperContentProps) => {
+  const stepperClasses = resolveStepperClasses(classOverrides);
   const content = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const exit = useRef<HTMLDivElement>(null);
@@ -327,7 +330,7 @@ export const StepperContent = ({
       ref={content}
       data-slot="stepper-content"
       className={cn(
-        "relative min-w-0",
+        stepperClasses.transitionRoot,
         animate && "overflow-x-clip",
         className,
       )}
@@ -337,9 +340,10 @@ export const StepperContent = ({
         data-slot="stepper-exit"
         inert
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
+        className={stepperClasses.transitionOverlay}
       />
       <StepperPanel
+        className={stepperClasses.transitionContent}
         step={step}
         animate={animate}
         panelRef={panel}

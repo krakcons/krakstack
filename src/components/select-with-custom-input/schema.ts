@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { selectWithCustomInputClasses } from "./classes";
 
 export const SelectWithCustomInputOptionSchema = Schema.Struct({
   value: Schema.String,
@@ -19,7 +20,16 @@ export const SelectWithCustomInputValueSchema = Schema.Struct({
   customValue: Schema.optional(Schema.String),
 }).annotate({ identifier: "SelectWithCustomInputValue" });
 
+const SelectWithCustomInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(selectWithCustomInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "SelectWithCustomInputClassesOverrides" });
+
+export type SelectWithCustomInputClassesOverrides =
+  typeof SelectWithCustomInputClassesOverridesSchema.Type;
+
 export const SelectWithCustomInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(SelectWithCustomInputClassesOverridesSchema),
   label: Schema.String,
   options: Schema.Array(SelectWithCustomInputOptionSchema),
   value: Schema.NullOr(SelectWithCustomInputValueSchema),

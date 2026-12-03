@@ -93,7 +93,7 @@ for (const locale of ["en", "fr"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     // Stable local zone and instant: winter New York is UTC-05:00.
     await page.clock.setFixedTime(new Date("2026-01-15T12:00:00Z"));
-    const demo = await visit(page, locale, "timezone-select");
+    const demo = await visit(page, locale, "timezone-input");
     const trigger = demo.getByRole("combobox", {
       name: french ? "Fuseau horaire préféré" : "Preferred time zone",
       exact: true,

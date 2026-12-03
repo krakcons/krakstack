@@ -119,7 +119,7 @@ const supportForm = SupportHtml.fragment(
                 view: (field) =>
                   FieldRoot(h, field).children(
                     FieldLabel(h, field, {
-                      class: "self-start text-start",
+                      class: classes.closeAction,
                     }).children(
                       messages.replyEmail,
                       h.props.askForReplyEmail !== true &&
@@ -315,6 +315,7 @@ export const SupportPage = SupportHtml.make({
 export const SupportDialog = SupportHtml.make({
   ...supportBehaviours,
   view: (h, model) => {
+    const classes = resolveSupportClasses(h.props.classes);
     const messages =
       h.props.messages ??
       getSupportFormMessages(h.props.locale ?? h.reads.localeConfig?.locale);
@@ -346,7 +347,7 @@ export const SupportDialog = SupportHtml.make({
                     .attr("role", success ? "status" : undefined)
                     .children(
                       DialogTitle(h, dialog)
-                        .class("flex items-center gap-2")
+                        .class(classes.dialogTitle)
                         .children(
                           success ? messages.success : messages.title,
                           success && Check(h, { size: 16 }),

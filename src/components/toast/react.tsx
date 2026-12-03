@@ -12,6 +12,7 @@ import {
 import type { ComponentProps } from "react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
+import { resolveToastClasses } from "./classes";
 import { toastMessages, toastPositions } from "./index";
 import type { ToastSharedProps } from "./schema";
 
@@ -24,12 +25,17 @@ export type ToastProviderProps = ComponentProps<
   ToastSharedProps;
 
 const ToastViewport = ({
+  classes,
   position,
   locale,
   messages,
   classNames,
 }: Required<Pick<ToastProviderProps, "position">> &
-  Pick<ToastProviderProps, "locale" | "messages" | "classNames">) => {
+  Pick<
+    ToastProviderProps,
+    "locale" | "messages" | "classNames" | "classes"
+  >) => {
+  const toastClasses = resolveToastClasses(classes);
   const language = useKrakstackLocale(locale);
   const copy = toastMessages(language, messages);
   const { toasts } = useToast();
@@ -90,7 +96,7 @@ const ToastViewport = ({
                     toast.type === "error" && "text-destructive",
                     toast.type === "warning" &&
                       "text-amber-600 dark:text-amber-400",
-                    toast.type === "loading" && "motion-safe:animate-spin",
+                    toast.type === "loading" && toastClasses.pendingIcon,
                     classNames?.icon,
                   )}
                 />
@@ -144,6 +150,7 @@ const ToastViewport = ({
 
 /** Mount once around a client application or a deliberately isolated subtree. */
 export const ToastProvider = ({
+  classes,
   children,
   position = "bottom-right",
   locale,
@@ -154,6 +161,7 @@ export const ToastProvider = ({
   <ToastPrimitive.Provider {...props}>
     {children}
     <ToastViewport
+      classes={classes}
       position={position}
       locale={locale}
       messages={messages}

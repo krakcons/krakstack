@@ -1,4 +1,5 @@
-import { Option, Schema } from "effect";
+import { Option, Schema, Struct } from "effect";
+import { timeInputClasses } from "./classes";
 
 const TimeOverrides = Schema.Struct({
   label: Schema.optional(Schema.String),
@@ -21,7 +22,16 @@ const TimeOverrides = Schema.Struct({
   offStep: Schema.optional(Schema.String),
 }).annotate({ identifier: "TimeInputMessageOverrides" });
 
+const TimeInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(timeInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "TimeInputClassesOverrides" });
+
+export type TimeInputClassesOverrides =
+  typeof TimeInputClassesOverridesSchema.Type;
+
 export const TimeInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(TimeInputClassesOverridesSchema),
   value: Schema.String,
   min: Schema.optional(Schema.String),
   max: Schema.optional(Schema.String),

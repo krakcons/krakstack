@@ -2,6 +2,8 @@ import { Schema } from "effect";
 import type { DataTableAction, DataTableColumn } from "./schema";
 import type { DataTableEdit } from "./index";
 
+export const previewPageSizes = [20, 50, 100] as const;
+
 export const previewPeople = [
   { value: "ada", label: "Ada" },
   { value: "grace", label: "Grace" },
@@ -13,24 +15,44 @@ export const PreviewRow = Schema.Struct({
   title: Schema.String,
   enabled: Schema.Boolean,
   members: Schema.Array(Schema.String),
+  updated: Schema.String,
 }).annotate({ identifier: "DataTablePreviewRow" });
 
 export type PreviewRow = typeof PreviewRow.Type;
 
 export const previewRows: readonly PreviewRow[] = [
-  { id: "registry", title: "Registry", enabled: false, members: ["ada"] },
-  { id: "docs", title: "Documentation", enabled: true, members: ["grace"] },
-  { id: "forms", title: "Forms", enabled: true, members: ["hedy"] },
+  {
+    id: "registry",
+    title: "Registry",
+    enabled: false,
+    members: ["ada"],
+    updated: "2026-12-03",
+  },
+  {
+    id: "docs",
+    title: "Documentation",
+    enabled: true,
+    members: ["grace"],
+    updated: "2026-11-29",
+  },
+  {
+    id: "forms",
+    title: "Forms",
+    enabled: true,
+    members: ["hedy"],
+    updated: "2026-11-30",
+  },
 ];
 
 const labels = {
   en: {
     title: "Manage projects",
     description:
-      "Sort and select projects, toggle their status, manage members, or archive a selection.",
+      "Search, sort, and select projects, toggle their status, manage members, or archive a selection.",
     project: "Project",
     enabled: "Active",
     members: "Members",
+    updated: "Updated",
     manage: "Manage members",
     archive: "Archive",
     archiveSelected: "Archive selected",
@@ -38,10 +60,11 @@ const labels = {
   fr: {
     title: "Gérer les projets",
     description:
-      "Triez et sélectionnez les projets, modifiez leur statut ou leurs membres, ou archivez la sélection.",
+      "Recherchez, triez et sélectionnez les projets, modifiez leur statut ou leurs membres, ou archivez la sélection.",
     project: "Projet",
     enabled: "Actif",
     members: "Membres",
+    updated: "Mis à jour",
     manage: "Gérer les membres",
     archive: "Archiver",
     archiveSelected: "Archiver la sélection",
@@ -62,7 +85,9 @@ export const previewColumns = (
     type: "list",
     options: previewPeople,
     allowRemove: true,
+    manageLabel: copy.manage,
   },
+  { id: "updated", headerName: copy.updated, type: "date" },
 ];
 
 export const previewActions = (copy: ReturnType<typeof previewLabels>) =>

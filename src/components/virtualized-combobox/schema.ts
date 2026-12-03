@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { virtualizedComboboxClasses } from "./classes";
 
 export const VirtualizedComboboxOptionSchema = Schema.Struct({
   value: Schema.String.pipe(Schema.mutableKey),
@@ -14,7 +15,16 @@ export const VirtualizedComboboxLabelsSchema = Schema.Struct({
   selectMore: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "VirtualizedComboboxLabels" });
 
+const VirtualizedComboboxClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(virtualizedComboboxClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "VirtualizedComboboxClassesOverrides" });
+
+export type VirtualizedComboboxClassesOverrides =
+  typeof VirtualizedComboboxClassesOverridesSchema.Type;
+
 export const VirtualizedComboboxSharedPropsSchema = Schema.Struct({
+  classes: Schema.optional(VirtualizedComboboxClassesOverridesSchema),
   ariaLabel: Schema.String,
   ariaInvalid: Schema.optionalKey(Schema.Boolean),
   contentClassName: Schema.optionalKey(Schema.String),

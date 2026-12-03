@@ -1,4 +1,5 @@
-import { Predicate, Schema } from "effect";
+import { Predicate, Schema, Struct } from "effect";
+import { codeBlockClasses } from "./classes";
 import type { CopyButtonMessages } from "@/components/copy-button/schema";
 
 const CodeDescription = Schema.declare<(language: string) => string>(
@@ -17,7 +18,16 @@ export const CodeBlockMessageTranslationsSchema = Schema.Record(
   ),
 ).annotate({ identifier: "CodeBlockMessageTranslations" });
 
+const CodeBlockClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(codeBlockClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "CodeBlockClassesOverrides" });
+
+export type CodeBlockClassesOverrides =
+  typeof CodeBlockClassesOverridesSchema.Type;
+
 export const CodeBlockPropsSchema = Schema.Struct({
+  classes: Schema.optional(CodeBlockClassesOverridesSchema),
   code: Schema.String,
   language: Schema.optional(Schema.String),
   locale: Schema.optional(Schema.String),

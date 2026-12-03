@@ -12,6 +12,7 @@ import {
   createLucideIcon,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveUploadAttachmentClasses } from "./classes";
 import {
   UploadAttachmentAction,
   getUploadAttachmentPresentation,
@@ -40,6 +41,9 @@ export const UploadAttachment = Html.component({
 }).make({
   ...uploadAttachmentBehaviours,
   view: (h) => {
+    const uploadAttachmentClasses = resolveUploadAttachmentClasses(
+      h.props.classes,
+    );
     const { name, description, state, disabled, className, locale, messages } =
       h.props;
     const { busy, copy, progress, retry, status } =
@@ -81,7 +85,7 @@ export const UploadAttachment = Html.component({
                 : busy
                   ? LoaderCircle(h, {
                       size: 18,
-                      className: "motion-safe:animate-spin",
+                      className: uploadAttachmentClasses.pendingIcon,
                     })
                   : FileIcon(h, { size: 18 }),
           ),
@@ -94,7 +98,7 @@ export const UploadAttachment = Html.component({
               "data-slot": "upload-attachment-status",
               role: state.status === "error" ? "alert" : "status",
             })
-            .class("text-muted-foreground mt-1 text-xs")
+            .class(uploadAttachmentClasses.status)
             .children(status),
           state.status === "uploading" &&
             // The native progress element already exposes a labelled progressbar.
@@ -105,7 +109,7 @@ export const UploadAttachment = Html.component({
                 max: "100",
                 value: progress?.toString(),
               })
-              .class("accent-primary mt-2 h-1.5 w-full"),
+              .class(uploadAttachmentClasses.progress),
         ),
         h.div
           .class("flex items-center gap-1")

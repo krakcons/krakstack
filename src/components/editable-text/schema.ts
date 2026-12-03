@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { editableTextClasses } from "./classes";
 
 const messageFields = {
   edit: Schema.String,
@@ -20,7 +21,16 @@ const overrides = Schema.Struct({
   error: Schema.optional(messageFields.error),
 });
 
+const EditableTextClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(editableTextClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "EditableTextClassesOverrides" });
+
+export type EditableTextClassesOverrides =
+  typeof EditableTextClassesOverridesSchema.Type;
+
 export const EditableTextPropsSchema = Schema.Struct({
+  classes: Schema.optional(EditableTextClassesOverridesSchema),
   value: Schema.String,
   label: Schema.String,
   disabled: Schema.optional(Schema.Boolean),

@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolvePaginationClasses } from "./classes";
 import {
   defaultPageSizes,
   paginationMessages,
@@ -40,6 +41,7 @@ export type PaginationProps = Omit<PaginationSharedProps, "messages"> & {
 };
 
 export function Pagination({
+  classes: classOverrides,
   className,
   pageSizeContentClassName,
   compact = false,
@@ -55,6 +57,7 @@ export function Pagination({
   showResults = true,
   totalRows,
 }: PaginationProps) {
+  const paginationClasses = resolvePaginationClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const labels = paginationMessages(locale, messageOverrides);
   const pageSizeId = useId();
@@ -65,13 +68,13 @@ export function Pagination({
     <div
       data-slot="pagination"
       className={cn(
-        "flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between",
-        compact && "gap-2 px-0 sm:flex-col sm:items-stretch",
+        paginationClasses.root,
+        compact && paginationClasses.compactRoot,
         className,
       )}
     >
       {showResults ? (
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <div className={paginationClasses.summary}>
           <span>{labels.results(totalRows)}</span>
           {selectedRows > 0 ? (
             <span>{labels.selectedOf(selectedRows, totalRows)}</span>
@@ -80,11 +83,11 @@ export function Pagination({
       ) : null}
       <div
         className={cn(
-          "flex items-center gap-4 sm:justify-end",
-          compact && "flex-wrap justify-between gap-2 sm:justify-between",
+          paginationClasses.controls,
+          compact && paginationClasses.compactControls,
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className={paginationClasses.controlGroup}>
           <Label
             htmlFor={pageSizeId}
             className={cn("hidden text-sm sm:block", compact && "block")}
@@ -111,13 +114,13 @@ export function Pagination({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-2">
+        <div className={paginationClasses.controlGroup}>
           {pageLabel !== undefined && (
             <div className="flex items-center justify-center text-sm font-medium sm:block">
               {pageLabel}
             </div>
           )}
-          <div className="flex items-center gap-1">
+          <div className={paginationClasses.navigation}>
             <Button
               className={cn("hidden h-8 w-8 p-0 lg:flex", compact && "!hidden")}
               disabled={navigation.goToFirstPage.disabled}

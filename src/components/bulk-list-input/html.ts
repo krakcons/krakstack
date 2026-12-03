@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/effectcn/button";
 import { inputVariants } from "@/components/effectcn/input";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveBulkListInputClasses } from "./classes";
 import {
   bulkListInputBehaviours,
   bulkListInputOptions,
@@ -18,12 +19,13 @@ const UploadIcon = createLucideIcon(Upload);
 export const BulkListInput = Html.component(bulkListInputOptions).make({
   ...bulkListInputBehaviours,
   view: (h, reset) => {
+    const bulkListInputClasses = resolveBulkListInputClasses(h.props.classes);
     const p = h.props;
     const id = p.id ?? h.id("text");
     const filesDisabled = p.disabled || p.readOnly || p.files?.disabled;
     const root = h.div
       .attr("data-slot", "bulk-list-input")
-      .class(cn("flex min-w-0 flex-col gap-3", p.containerClassName));
+      .class(cn(bulkListInputClasses.root, p.containerClassName));
     return (
       // FileDrop rejects multi-file batches in single mode; this drop target
       // forwards the complete batch for host validation, like the React view.

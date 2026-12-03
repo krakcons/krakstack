@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
+import { resolveSidebarLayoutClasses } from "./classes";
 import {
   SidebarLayoutMessage as Message,
   sidebarLayoutBehaviours,
@@ -132,25 +133,25 @@ type SidebarPageHeaderProps = SharedHeader & {
 };
 
 export function SidebarPageHeader({
+  classes: classOverrides,
   title,
   description,
   badge,
   actions,
 }: SidebarPageHeaderProps) {
+  const sidebarLayoutClasses = resolveSidebarLayoutClasses(classOverrides);
   return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex flex-col gap-2">
+    <header className={sidebarLayoutClasses.header}>
+      <div className={sidebarLayoutClasses.headerMain}>
         {badge ? (
           <Badge className="w-fit" variant={badge.variant ?? "secondary"}>
             {badge.label}
           </Badge>
         ) : null}
-        <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <div className={sidebarLayoutClasses.headerText}>
+          <h1 className={sidebarLayoutClasses.title}>{title}</h1>
           {description ? (
-            <p className="text-muted-foreground max-w-2xl text-sm">
-              {description}
-            </p>
+            <p className={sidebarLayoutClasses.description}>{description}</p>
           ) : null}
         </div>
       </div>
@@ -160,6 +161,7 @@ export function SidebarPageHeader({
 }
 
 export function SidebarLayout({
+  classes: classOverrides,
   groups,
   children,
   sidebarFooter,
@@ -176,6 +178,7 @@ export function SidebarLayout({
   sidebarHeader?: React.ReactNode;
   headerActions?: React.ReactNode;
 }) {
+  const sidebarLayoutClasses = resolveSidebarLayoutClasses(classOverrides);
   const {
     model: { open: sidebarOpen },
     send,
@@ -189,7 +192,7 @@ export function SidebarLayout({
     <SidebarProvider
       open={sidebarOpen}
       onOpenChange={(open) => send(Message.SetOpen({ open }))}
-      className={cn(fullPage && "xl:h-svh xl:min-h-0 xl:overflow-hidden")}
+      className={cn(fullPage && sidebarLayoutClasses.desktopViewport)}
     >
       <AppSidebar
         collapsible={sidebarCollapsible}
@@ -200,7 +203,7 @@ export function SidebarLayout({
       <SidebarInset
         className={cn(
           "min-w-0 overflow-x-clip",
-          fullPage && "xl:h-svh xl:min-h-0 xl:overflow-hidden",
+          fullPage && sidebarLayoutClasses.desktopViewport,
         )}
       >
         {/* Reserve the top bar's space while keeping it outside document overscroll. */}
@@ -219,14 +222,12 @@ export function SidebarLayout({
             )}
           >
             <SidebarTrigger />
-            <div className="ml-auto flex items-center gap-2">
-              {headerActions}
-            </div>
+            <div className={sidebarLayoutClasses.toolbar}>{headerActions}</div>
           </header>
         </div>
         <div
           className={cn(
-            "isolate",
+            sidebarLayoutClasses.content,
             contentClassName ?? "flex flex-col gap-6 px-5 py-6 md:px-8",
           )}
         >

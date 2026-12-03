@@ -18,6 +18,7 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolveVirtualizedComboboxClasses } from "./classes";
 import {
   selectedLabel,
   selectionEntries,
@@ -80,6 +81,7 @@ const optionEquals = <TData,>(
 ) => item.value === selected.value;
 
 const VirtualizedComboboxList = <TData,>({
+  classes,
   emptyLabel,
   groupSelections,
   itemIndexRef,
@@ -89,6 +91,7 @@ const VirtualizedComboboxList = <TData,>({
   selectedValues,
   virtualizerRef,
 }: {
+  classes: SharedProps["classes"];
   emptyLabel: ReactNode;
   groupSelections: boolean;
   itemIndexRef: RefObject<ReadonlyMap<number, number>>;
@@ -99,6 +102,7 @@ const VirtualizedComboboxList = <TData,>({
   selectedValues: ReadonlySet<string>;
   virtualizerRef: RefObject<VirtualizedComboboxVirtualizer | null>;
 }) => {
+  const virtualizedComboboxClasses = resolveVirtualizedComboboxClasses(classes);
   const filteredItems =
     ComboboxPrimitive.useFilteredItems<VirtualizedComboboxOption<TData>>();
   const labels = virtualizedComboboxMessages(locale, messageOverrides);
@@ -201,7 +205,9 @@ const VirtualizedComboboxList = <TData,>({
                 value={entry.item}
               >
                 {renderItem?.(entry.item) ?? (
-                  <span className="min-w-0 truncate">{entry.item.label}</span>
+                  <span className={virtualizedComboboxClasses.itemLabel}>
+                    {entry.item.label}
+                  </span>
                 )}
                 <ComboboxPrimitive.ItemIndicator className="absolute right-2 flex size-4 items-center justify-center">
                   <Check />
@@ -216,6 +222,7 @@ const VirtualizedComboboxList = <TData,>({
 };
 
 const VirtualizedComboboxContent = <TData,>({
+  classes,
   contentClassName,
   emptyLabel,
   groupSelections,
@@ -227,7 +234,12 @@ const VirtualizedComboboxContent = <TData,>({
   virtualizerRef,
 }: Pick<
   VirtualizedComboboxSharedProps<TData>,
-  "contentClassName" | "emptyLabel" | "locale" | "messages" | "renderItem"
+  | "classes"
+  | "contentClassName"
+  | "emptyLabel"
+  | "locale"
+  | "messages"
+  | "renderItem"
 > & {
   groupSelections: boolean;
   itemIndexRef: RefObject<ReadonlyMap<number, number>>;
@@ -259,6 +271,7 @@ const VirtualizedComboboxContent = <TData,>({
             </InputGroup>
           </div>
           <VirtualizedComboboxList
+            classes={classes}
             emptyLabel={emptyLabel}
             groupSelections={groupSelections}
             itemIndexRef={itemIndexRef}

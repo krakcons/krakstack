@@ -10,15 +10,15 @@ Both renderers use Tailwind and the app's CSS theme. The effectcn sources in `sr
 
 Keep each component in one directory under `src/components/`. Add only the files it needs:
 
-| File | What belongs there |
-| --- | --- |
-| `index.ts` | Shared model options and behaviours, and localized defaults and override resolution |
-| `schema.ts` | Shared Effect schemas for component props, inputs, form state, and request payloads, plus their inferred types |
-| `react.tsx` or `react.ts` | React view and event wiring; use `.ts` when there is no JSX |
-| `html.ts` | Effect UI HTML markup and event wiring, using Kit parts where they fit |
-| `classes.ts` | Optional feature layout classes that both web views use internally |
-| `index.test.ts` | Shared model tests without renderer imports |
-| `react.test.tsx`, `html.test.ts` | Renderer-specific tests, when needed |
+| File                             | What belongs there                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `index.ts`                       | Shared model options and behaviours, and localized defaults and override resolution                            |
+| `schema.ts`                      | Shared Effect schemas for component props, inputs, form state, and request payloads, plus their inferred types |
+| `react.tsx` or `react.ts`        | React view and event wiring; use `.ts` when there is no JSX                                                    |
+| `html.ts`                        | Effect UI HTML markup and event wiring, using Kit parts where they fit                                         |
+| `classes.ts`                     | Optional feature layout classes that both web views use internally                                             |
+| `index.test.ts`                  | Shared model tests without renderer imports                                                                    |
+| `react.test.tsx`, `html.test.ts` | Renderer-specific tests, when needed                                                                           |
 
 Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
 
@@ -77,7 +77,9 @@ Use upstream Button, Dialog, and Field rather than KrakStack wrappers. The npm b
 
 Start with each primitive library's defaults. Don't add KrakStack wrappers or shared class presets just to make shadcn and effectcn look identical. Consumers should not have to import styling helpers or undo our overrides to fit their app.
 
-Use Tailwind utilities and semantic theme classes such as `bg-popover`, `border-input`, and `text-muted-foreground` for feature layout. Share class strings internally when they describe the same layout, as in [`support/classes.ts`](../src/components/support/classes.ts), not to force identical primitive styles. Support's optional `className` still targets its form container, page section, or dialog popup, depending on the view.
+Use Tailwind utilities and semantic theme classes such as `bg-popover`, `border-input`, and `text-muted-foreground` for feature layout. When both views use the same classes for a feature or layout slot, define them once in the component's `classes.ts` and import them in both views. For example, [`pagination/classes.ts`](../src/components/pagination/classes.ts) holds the default and compact layouts. Keep renderer-specific styles and incidental utilities such as `sr-only` in the view. List `classes.ts` in both source install items with the same target path.
+
+Expose shared slots through an optional, typed `classes` prop in `schema.ts`. An entry replaces that slot's shared default; omit it to keep the default, or pass `""` to remove it. Existing `className` and `classNames` props still work. For example, pass `classes={{ summary: "text-xs" }}` to React Pagination, or `classes: { summary: "text-xs" }` inside the HTML component's `props`.
 
 Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For packaged React views, import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
 

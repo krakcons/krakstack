@@ -11,6 +11,7 @@ import {
   DialogPortal,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { resolveMapMenuClasses } from "./classes";
 import { MapMenuMap } from "./map";
 import { Input } from "@/components/ui/input";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
@@ -78,6 +79,7 @@ export type MapMenuProps = MapMenuCommonProps &
 
 /** Controlled picker: the host owns lookup, location acquisition and persisted state. */
 export const MapMenu = (props: MapMenuProps) => {
+  const mapMenuClasses = resolveMapMenuClasses(props.classes);
   const {
     apiKey,
     input,
@@ -349,11 +351,11 @@ export const MapMenu = (props: MapMenuProps) => {
                       style={{ color: overlayColor }}
                     />
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium wrap-anywhere">
+                      <span className={mapMenuClasses.resultTitle}>
                         {location.title ?? location.label}
                       </span>
                       {location.details ? (
-                        <span className="text-muted-foreground mt-1 block text-xs wrap-anywhere">
+                        <span className={mapMenuClasses.resultDescription}>
                           {location.details}
                         </span>
                       ) : null}
@@ -361,20 +363,15 @@ export const MapMenu = (props: MapMenuProps) => {
                   </button>
                 ))}
                 {loadingSuggestions ? (
-                  <p
-                    role="status"
-                    className="text-muted-foreground p-3 text-sm"
-                  >
+                  <p role="status" className={mapMenuClasses.status}>
                     {labels.loading}
                   </p>
                 ) : suggestionsError ? (
-                  <p role="alert" className="text-destructive p-3 text-sm">
+                  <p role="alert" className={mapMenuClasses.error}>
                     {suggestionsError}
                   </p>
                 ) : !suggestions.length ? (
-                  <p className="text-muted-foreground p-3 text-sm">
-                    {labels.noResults}
-                  </p>
+                  <p className={mapMenuClasses.status}>{labels.noResults}</p>
                 ) : null}
               </div>
             ) : null}

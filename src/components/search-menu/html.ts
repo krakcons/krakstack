@@ -19,6 +19,7 @@ import {
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon, X } from "@/lib/lucide-effect";
+import { resolveSearchMenuClasses } from "./classes";
 import {
   SearchMenuMessage as Message,
   searchMenuBehaviours,
@@ -116,6 +117,7 @@ export const SearchMenu = Html.component({
       ),
   ],
   view: (h, model) => {
+    const searchMenuClasses = resolveSearchMenuClasses(h.props.classes);
     const props = h.props;
     const locale = props.locale ?? h.reads.localeConfig?.locale;
     const copy = searchMenuMessages(locale, props.messages);
@@ -286,12 +288,14 @@ export const SearchMenu = Html.component({
                                         .class("flex min-w-0 flex-1 flex-col")
                                         .children(
                                           h.span
-                                            .class("truncate font-medium")
+                                            .class(
+                                              searchMenuClasses.resultTitle,
+                                            )
                                             .children(item.label),
                                           item.description &&
                                             h.span
                                               .class(
-                                                "text-muted-foreground truncate text-xs",
+                                                searchMenuClasses.resultDescription,
                                               )
                                               .children(item.description),
                                         ),

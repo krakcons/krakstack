@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
-import { dateInputActionClassName } from "./classes";
+import { resolveDateInputClasses } from "./classes";
 import {
   getDateInputState,
   parseDateOnly,
@@ -45,6 +45,7 @@ export type DateInputProps = DateInputSharedProps & {
 };
 
 export const DateInput = ({
+  classes: classOverrides,
   value,
   onValueChange,
   min,
@@ -65,6 +66,7 @@ export const DateInput = ({
   calendarClassName,
   calendarClassNames,
 }: DateInputProps) => {
+  const dateInputClasses = resolveDateInputClasses(classOverrides);
   const id = useId();
   const language = useKrakstackLocale(override);
   const copy = getDateInputMessages(language, messages);
@@ -75,7 +77,7 @@ export const DateInput = ({
   const minimum = min ? parseDateOnly(min) : undefined;
   const maximum = max ? parseDateOnly(max) : undefined;
   const locked = disabled || readOnly;
-  const actionsClass = cn(dateInputActionClassName, actionClassName);
+  const actionsClass = cn(dateInputClasses.actions, actionClassName);
   const describedBy =
     [description && `${id}-description`, error && `${id}-error`]
       .filter(Boolean)
@@ -84,12 +86,12 @@ export const DateInput = ({
     <div
       data-slot="date-input"
       data-state={status}
-      className={cn("grid min-w-0 gap-2", className)}
+      className={cn(dateInputClasses.root, className)}
     >
       <label
         htmlFor={id}
         data-slot="date-input-label"
-        className="text-sm font-medium"
+        className={dateInputClasses.label}
       >
         {label ?? copy.label}
       </label>
@@ -114,7 +116,7 @@ export const DateInput = ({
           spellCheck={false}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={cn("min-w-0 flex-1 tabular-nums", inputClassName)}
+          className={cn(dateInputClasses.dateText, inputClassName)}
           onChange={(event) => {
             if (!locked) onValueChange(event.target.value);
           }}
@@ -198,7 +200,7 @@ export const DateInput = ({
         <p
           id={`${id}-description`}
           data-slot="date-input-description"
-          className="text-muted-foreground text-xs"
+          className={dateInputClasses.hint}
         >
           {description}
         </p>
@@ -208,7 +210,7 @@ export const DateInput = ({
           id={`${id}-error`}
           data-slot="date-input-error"
           role="status"
-          className="text-destructive text-sm"
+          className={dateInputClasses.error}
         >
           {error}
         </p>

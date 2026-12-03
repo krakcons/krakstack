@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html";
 import { GripVertical } from "lucide";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { resolveAnimatedListClasses } from "./classes";
 import {
   AnimatedListEvent,
   AnimatedListMessage,
@@ -315,6 +316,7 @@ const List = Html.component(options).make({
     return move ? $.set(next).emit(AnimatedListEvent.Reordered(move)) : next;
   }),
   parts: (p, model) => {
+    const animatedListClasses = resolveAnimatedListClasses(p.props.classes);
     const { items, reorderable, duration = 180, dragOverflow = 12 } = p.props;
     const copy = animatedListCopy(
       p.props.locale ?? p.reads.localeConfig?.locale ?? "en",
@@ -329,7 +331,7 @@ const List = Html.component(options).make({
       announcement: listAnnouncement(items, model.announcedKey, copy),
       list: p.part("ul", (b) =>
         b
-          .class("relative grid gap-3", p.props.className)
+          .class(animatedListClasses.list, p.props.className)
           .attrs({ "data-slot": "animated-list", "aria-label": p.props.label })
           .onMount(
             TrackList({
@@ -365,9 +367,7 @@ const List = Html.component(options).make({
             "aria-label": `${copy.reorder}: ${label ?? key}`,
             "aria-describedby": instructions,
           })
-          .class(
-            "text-muted-foreground focus-visible:ring-ring inline-flex size-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md outline-none select-none focus-visible:ring-2 active:cursor-grabbing disabled:cursor-default disabled:opacity-50",
-          )
+          .class(animatedListClasses.dragHandle)
           .on(
             "keydown",
             (event) => {

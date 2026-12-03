@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolveUploadAttachmentClasses } from "./classes";
 import { getUploadAttachmentPresentation } from "./index";
 import type { UploadAttachmentSharedProps } from "./schema";
 export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
@@ -30,6 +31,7 @@ export type UploadAttachmentProps = UploadAttachmentSharedProps & {
 
 /** Controlled presentation. The host owns transport, cancellation and retry policy. */
 export const UploadAttachment = ({
+  classes: classOverrides,
   name,
   description,
   state,
@@ -41,6 +43,8 @@ export const UploadAttachment = ({
   locale: override,
   messages,
 }: UploadAttachmentProps) => {
+  const uploadAttachmentClasses =
+    resolveUploadAttachmentClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const id = useId();
   const { copy, busy, progress, status, retry } =
@@ -60,7 +64,7 @@ export const UploadAttachment = ({
         ) : busy ? (
           <LoaderCircle
             aria-hidden="true"
-            className="motion-safe:animate-spin"
+            className={uploadAttachmentClasses.pendingIcon}
           />
         ) : (
           <File aria-hidden="true" />
@@ -74,14 +78,14 @@ export const UploadAttachment = ({
         <p
           data-slot="upload-attachment-status"
           role={state.status === "error" ? "alert" : "status"}
-          className="text-muted-foreground mt-1 text-xs"
+          className={uploadAttachmentClasses.status}
         >
           {status}
         </p>
         {state.status === "uploading" ? (
           <progress
             data-slot="upload-attachment-progress"
-            className="accent-primary mt-2 h-1.5 w-full"
+            className={uploadAttachmentClasses.progress}
             aria-label={`${copy.uploading}: ${name}`}
             max={100}
             value={progress}

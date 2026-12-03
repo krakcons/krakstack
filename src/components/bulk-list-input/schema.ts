@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { bulkListInputClasses } from "./classes";
 
 export const BulkListFileOptionsSchema = Schema.Struct({
   accept: Schema.String,
@@ -7,7 +8,16 @@ export const BulkListFileOptionsSchema = Schema.Struct({
   disabled: Schema.optional(Schema.Boolean),
 }).annotate({ identifier: "BulkListFileOptions" });
 
+const BulkListInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(bulkListInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "BulkListInputClassesOverrides" });
+
+export type BulkListInputClassesOverrides =
+  typeof BulkListInputClassesOverridesSchema.Type;
+
 export const BulkListInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(BulkListInputClassesOverridesSchema),
   value: Schema.String,
   label: Schema.optional(Schema.String),
   id: Schema.optional(Schema.String),

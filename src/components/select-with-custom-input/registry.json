@@ -8,9 +8,14 @@
       "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/select-with-custom-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/classes.ts"
+        },
         {
           "path": "src/components/select-with-custom-input/react.tsx",
           "type": "registry:component",
@@ -49,10 +54,15 @@
       "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/select-with-custom-input and select Effect UI · HTML for examples and installation.",
       "files": [
+        {
+          "path": "src/components/select-with-custom-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/classes.ts"
+        },
         {
           "path": "src/components/select-with-custom-input/html.ts",
           "type": "registry:component",

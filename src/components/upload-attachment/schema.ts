@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { uploadAttachmentClasses } from "./classes";
 
 export const UploadAttachmentStateSchema = Schema.Union([
   Schema.Struct({
@@ -22,7 +23,16 @@ const Messages = Schema.Struct({
   remove: Schema.String,
 }).annotate({ identifier: "UploadAttachmentMessages" });
 
+const UploadAttachmentClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(uploadAttachmentClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "UploadAttachmentClassesOverrides" });
+
+export type UploadAttachmentClassesOverrides =
+  typeof UploadAttachmentClassesOverridesSchema.Type;
+
 export const UploadAttachmentPropsSchema = Schema.Struct({
+  classes: Schema.optional(UploadAttachmentClassesOverridesSchema),
   name: Schema.String,
   description: Schema.optional(Schema.String),
   state: UploadAttachmentStateSchema,

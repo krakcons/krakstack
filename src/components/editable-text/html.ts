@@ -6,6 +6,7 @@ import { Button } from "@/components/effectcn/button";
 import { Input as TextInput } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon, LoaderCircle, RotateCcw } from "@/lib/lucide-effect";
+import { resolveEditableTextClasses } from "./classes";
 import {
   canSaveEditableText,
   editableTextBehaviours,
@@ -54,6 +55,7 @@ export const EditableText = Html.component({
     return next;
   },
   view: (h, model) => {
+    const editableTextClasses = resolveEditableTextClasses(h.props.classes);
     const p = h.props;
     const copy = editableTextMessages(
       p.locale ?? h.reads.localeConfig?.locale,
@@ -76,7 +78,7 @@ export const EditableText = Html.component({
         model.status === "idle"
           ? Button(h, {
               variant: "ghost",
-              class: "h-auto max-w-full text-left whitespace-normal",
+              class: editableTextClasses.editTrigger,
               props: { type: "button", disabled: p.disabled },
               onPress: Message.Opened(),
             })
@@ -86,11 +88,13 @@ export const EditableText = Html.component({
                 "aria-label": `${copy.edit} ${p.label}`,
               })
               .children(
-                h.span.class("break-all").children(p.value || copy.empty),
+                h.span
+                  .class(editableTextClasses.value)
+                  .children(p.value || copy.empty),
                 PencilIcon(h),
               )
           : h.div
-              .class("grid gap-3")
+              .class(editableTextClasses.form)
               .attr("data-slot", "editable-text-editor")
               .on("keydown", escape, { preventDefault: true })
               .children(
@@ -121,7 +125,7 @@ export const EditableText = Html.component({
                         : escape(event),
                     { preventDefault: true },
                   ),
-                h.div.class("flex flex-wrap items-start gap-2").children(
+                h.div.class(editableTextClasses.actions).children(
                   Button(h, {
                     props: {
                       type: "button",
@@ -133,7 +137,7 @@ export const EditableText = Html.component({
                     .children(
                       pending
                         ? LoaderCircle(h, {
-                            className: "motion-safe:animate-spin",
+                            className: editableTextClasses.pendingIcon,
                           })
                         : failed
                           ? RotateCcw(h)
@@ -148,7 +152,7 @@ export const EditableText = Html.component({
                 ),
                 h.span
                   .attr("role", "status")
-                  .class(failed ? "text-destructive text-sm" : "sr-only")
+                  .class(failed ? editableTextClasses.error : "sr-only")
                   .children(failed ? copy.error : pending ? copy.pending : ""),
               ),
       );

@@ -15,6 +15,7 @@ import {
 } from "@/components/effectcn/select";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { cn } from "@/lib/utils";
+import { resolveSelectWithCustomInputClasses } from "./classes";
 import {
   getSelectedOption,
   selectWithCustomInputBehaviours,
@@ -35,6 +36,9 @@ export const SelectWithCustomInput = Html.component({
 }).make({
   ...selectWithCustomInputBehaviours,
   view: (h, model) => {
+    const selectWithCustomInputClasses = resolveSelectWithCustomInputClasses(
+      h.props.classes,
+    );
     const p = h.props;
     const selected = getSelectedOption(p);
     const descriptionId = h.id("description");
@@ -78,11 +82,14 @@ export const SelectWithCustomInput = Html.component({
             "data-slot": "select-with-custom-input",
             "data-state": selected?.input ? "custom" : "preset",
           })
-          .class(cn("grid min-w-0 gap-2", p.className))
+          .class(cn(selectWithCustomInputClasses.root, p.className))
           .children(
             SelectLabel(h, select).children(p.label),
             SelectTrigger(h, select, {
-              class: cn("w-full min-w-0", p.triggerClassName),
+              class: cn(
+                selectWithCustomInputClasses.select,
+                p.triggerClassName,
+              ),
             })
               .attrs({
                 ...aria,
@@ -105,12 +112,12 @@ export const SelectWithCustomInput = Html.component({
             ),
             selected?.input &&
               h.div
-                .class("grid gap-2")
+                .class(selectWithCustomInputClasses.customField)
                 .attr("data-slot", "select-with-custom-input-field")
                 .children(
                   h.label
                     .attr("for", customId)
-                    .class("text-sm font-medium")
+                    .class(selectWithCustomInputClasses.label)
                     .children(selected.input.label),
                   Input(h, {
                     element: model.focusCustom
@@ -137,12 +144,12 @@ export const SelectWithCustomInput = Html.component({
             p.description &&
               h.p
                 .attr("id", descriptionId)
-                .class("text-muted-foreground text-xs")
+                .class(selectWithCustomInputClasses.hint)
                 .children(p.description),
             p.error &&
               h.p
                 .attrs({ id: errorId, role: "alert" })
-                .class("text-destructive text-sm")
+                .class(selectWithCustomInputClasses.error)
                 .children(p.error),
           ),
     });

@@ -8,9 +8,14 @@
       "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/cron-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/cron-input/classes.ts"
+        },
         {
           "path": "src/components/cron-input/index.ts",
           "type": "registry:lib",
@@ -43,8 +48,13 @@
       "type": "registry:component",
       "title": "Cron Input (Effect UI HTML)",
       "description": "Controlled five-field cron editing with timezone-aware previews.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
       "files": [
+        {
+          "path": "src/components/cron-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/cron-input/classes.ts"
+        },
         {
           "path": "src/components/cron-input/html.ts",
           "type": "registry:component",

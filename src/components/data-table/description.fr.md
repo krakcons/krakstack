@@ -15,11 +15,23 @@ type: reference
 
 Fournissez des colonnes et des lignes avec des identifiants stables. Chaque ligne contient un libellé et un objet `cells` indexé par les identifiants de colonne. Le tableau affiche du texte, des nombres, des références, des booléens et des listes. Activez `editable` pour modifier un booléen. Dans une colonne de liste, fournissez `options` pour ajouter des éléments et `allowRemove` pour les retirer.
 
-L’application gère les données et la sélection. Reportez `SelectionChanged` dans `selection.selectedRowIds`. La case d’en-tête sélectionne les lignes sélectionnables actuellement fournies sans effacer celles des autres pages. `CellEditRequested`, `RowActionRequested` et `BulkActionRequested` transmettent des identifiants stables. L’application confirme et enregistre les changements, puis fournit les lignes mises à jour.
+L’application gère les données et la sélection. Reportez `SelectionChanged` dans `selection.selectedRowIds`. La case d’en-tête ne modifie que les lignes sélectionnables de la page filtrée actuelle. `CellEditRequested`, `RowActionRequested` et `BulkActionRequested` transmettent des identifiants stables. Définissez `primaryActionId` sur une action activée pour rendre les cellules non interactives cliquables et afficher un bouton accessible au clavier. L’application confirme et enregistre les changements, puis fournit les lignes mises à jour.
 
-Sans `sort`, le tri est local. Pour contrôler le tri, transmettez `sort` et traitez `SortChanged`. Avec `sortMode: "server"`, le tableau conserve l’ordre fourni par l’application. Le menu d’en-tête choisit une seule colonne ou efface le tri.
+Le menu des actions groupées compte et cible uniquement les lignes sélectionnées fournies dans `rowData`. En mode serveur, seules les lignes de la page chargée sont ciblées. Les sélections des autres pages sont conservées.
 
-La démonstration **Gérer les projets** est commune aux deux plateformes. La démonstration avancée est réservée à React. HTML ne fournit pas la recherche, les filtres, la pagination, la virtualisation, les regroupements, la galerie, l’export, les préférences de colonnes, le redimensionnement, la réorganisation, le rendu personnalisé React, le formatage avancé des dates, les clics sur les lignes ni les actions imbriquées sur les éléments de liste.
+Comme React, HTML accepte `initialState` pour initialiser la requête ou `state` pour la contrôler depuis l’application. Traitez `StateChanged` pour appliquer une nouvelle page, taille de page, recherche, un tri ou un filtre. `sort`, `sortMode` et `SortChanged` restent disponibles pour le tri seul.
+
+La recherche, le tri, les filtres et la visibilité des colonnes sont activés par défaut. Désactivez ces commandes dans `features` ou individuellement avec `searchable`, `sortable`, `filterable` et `hideable`. Configurez `features.pagination` avec `{ mode: "client" }` pour paginer les résultats triés et filtrés, ou `{ mode: "server", rowCount }` pour afficher une page telle que fournie. En mode serveur, l’application traite `StateChanged` et fournit les lignes et le total.
+
+Si le total fourni par le serveur rend la page actuelle invalide, le tableau émet `StateChanged` pour la dernière page valide.
+
+Filtrez le texte et les références par texte, les nombres par intervalle, les dates et heures par jour UTC, les booléens par valeur et les listes par élément. Utilisez `YYYY-MM-DD` pour les dates calendaires, ou une chaîne ISO avec fuseau horaire ou des millisecondes Unix pour les horodatages. Tous les filtres de colonne doivent correspondre, mais un seul élément sélectionné suffit dans un filtre de liste. En mode client, la recherche et les filtres s’appliquent avant la pagination.
+
+Pour trier, filtrer ou exporter séparément des valeurs d’une colonne combinée, déclarez ses `fields` et fournissez leurs valeurs dans `cells` sous la clé `columnId.fieldId`. Conservez la valeur affichée sous `columnId`. Les champs logiques n’ajoutent pas de colonnes visibles. Activez `rowActivation` et traitez `RowActivated` pour gérer l’activation d’une ligne indépendamment de ses actions.
+
+Les deux plateformes présentent les démonstrations **Gérer les projets** et avancée. En HTML, activez `features.grouping`, `features.gallery`, `features.export` ou `features.reordering` pour afficher ces commandes. Indiquez les groupes dans `groups` pour chaque ligne. Traitez `RowsReordered` et `GroupMoveRequested` dans l’application : le tableau ne modifie pas les lignes fournies. Les actions `itemActions` d’une colonne de liste émettent `ItemActionRequested`.
+
+Les téléchargements CSV et JSON respectent le tri, les filtres et la visibilité des colonnes. Utilisez `scope: "currentPage"` pour exporter uniquement la page actuelle, ou fournissez des `actions` et traitez `ExportRequested`. Les grands tableaux HTML non groupés limitent le rendu aux lignes proches de la zone visible. Redimensionnez une colonne en faisant glisser sa poignée ou en utilisant les flèches du clavier quand elle a le focus.
 
 ## Vue d’ensemble
 

@@ -18,6 +18,7 @@ import {
 } from "@/components/effectcn/toast";
 import { LoaderCircle, X, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveToastClasses } from "./classes";
 import { toastMessages } from "./index";
 import { ToastSharedPropsSchema } from "./schema";
 
@@ -61,8 +62,10 @@ export const ToastProvider = <Msg, R>(
     locale,
     messages,
     classNames,
+    classes,
     ...props
   } = options.props ?? {};
+  const toastClasses = resolveToastClasses(classes);
   const copy = toastMessages(locale, messages);
   return ToastRequests(h, {
     props: {
@@ -105,7 +108,7 @@ export const ToastProvider = <Msg, R>(
                   size: 16,
                   className: cn(
                     "mt-px shrink-0",
-                    type === "loading" && "motion-safe:animate-spin",
+                    type === "loading" && toastClasses.pendingIcon,
                     type === "error" && "text-destructive",
                     type === "warning" && "text-amber-600",
                     type === "success" && "text-emerald-600",

@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { notificationMenuClasses } from "./classes";
 
 export const NotificationMenuTab = Schema.Literals(["inbox", "archive"]);
 const DateLike = Schema.Union([Schema.Date, Schema.String]);
@@ -18,7 +19,16 @@ const NotificationItemSchema = Schema.Struct({
 export type NotificationRecord = typeof NotificationRecordSchema.Type;
 export type NotificationTextItem = typeof NotificationItemSchema.Type;
 
+const NotificationMenuClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(notificationMenuClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "NotificationMenuClassesOverrides" });
+
+export type NotificationMenuClassesOverrides =
+  typeof NotificationMenuClassesOverridesSchema.Type;
+
 export const NotificationMenuSharedPropsSchema = Schema.Struct({
+  classes: Schema.optional(NotificationMenuClassesOverridesSchema),
   className: Schema.optional(Schema.String),
   locale: Schema.optional(Schema.String),
   open: Schema.optional(Schema.Boolean),

@@ -8,11 +8,16 @@
       "description": "Deprecated drag-and-drop email canvas. Use Email Composer, powered by React Email's document-style rich-text editor, for new integrations.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-02",
+        "updatedAt": "2026-12-03",
         "deprecated": true,
         "replacedBy": "email-composer"
       },
       "files": [
+        {
+          "path": "src/components/email-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/classes.ts"
+        },
         {
           "path": "src/components/email-editor/react.tsx",
           "type": "registry:component",
@@ -80,11 +85,16 @@
       "description": "Legacy email canvas with Tiptap text editing, element settings, pointer and keyboard reordering, and host-provided delivery preview. Use Email Composer for new integrations.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02",
+        "updatedAt": "2026-12-03",
         "deprecated": true,
         "replacedBy": "email-composer"
       },
       "files": [
+        {
+          "path": "src/components/email-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/classes.ts"
+        },
         {
           "path": "src/components/email-editor/html.ts",
           "type": "registry:component",

@@ -8,9 +8,14 @@
       "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/phone-number-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/classes.ts"
+        },
         {
           "path": "src/components/phone-number-input/react.tsx",
           "type": "registry:component",
@@ -60,10 +65,15 @@
       "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/phone-number-input and select Effect UI · HTML for examples and installation.",
       "files": [
+        {
+          "path": "src/components/phone-number-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/classes.ts"
+        },
         {
           "path": "src/components/phone-number-input/html.ts",
           "type": "registry:component",

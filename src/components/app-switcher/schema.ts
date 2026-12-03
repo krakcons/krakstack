@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { appSwitcherClasses } from "./classes";
 
 export const AppSwitcherItemSchema = Schema.Struct({
   id: Schema.String,
@@ -16,7 +17,16 @@ const Messages = Schema.Struct({
 });
 export type AppSwitcherMessages = typeof Messages.Type;
 
+const AppSwitcherClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(appSwitcherClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "AppSwitcherClassesOverrides" });
+
+export type AppSwitcherClassesOverrides =
+  typeof AppSwitcherClassesOverridesSchema.Type;
+
 export const AppSwitcherPropsSchema = Schema.Struct({
+  classes: Schema.optional(AppSwitcherClassesOverridesSchema),
   items: Schema.Array(AppSwitcherItemSchema),
   currentApp: Schema.optional(Schema.String),
   disabled: Schema.optional(Schema.Boolean),

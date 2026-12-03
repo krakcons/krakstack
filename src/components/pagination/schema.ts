@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { paginationClasses } from "./classes";
 
 const Labels = Schema.Struct({
   pageSize: Schema.optional(Schema.String),
@@ -11,7 +12,16 @@ const Labels = Schema.Struct({
 const Translations = Schema.Record(Schema.String, Schema.UndefinedOr(Labels));
 export type PaginationLabels = { [K in keyof typeof Labels.Type]-?: string };
 
+const PaginationClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(paginationClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "PaginationClassesOverrides" });
+
+export type PaginationClassesOverrides =
+  typeof PaginationClassesOverridesSchema.Type;
+
 export const PaginationPropsSchema = Schema.Struct({
+  classes: Schema.optional(PaginationClassesOverridesSchema),
   className: Schema.optional(Schema.String),
   pageSizeContentClassName: Schema.optional(Schema.String),
   compact: Schema.optional(Schema.Boolean),

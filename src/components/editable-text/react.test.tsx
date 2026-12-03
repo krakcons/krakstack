@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "@effect/vitest";
+import type { MessageLog } from "effect/ui";
 import {
   act,
   cleanup,
@@ -10,11 +11,30 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, vi } from "vitest";
+import { ModelMessageLogContext } from "@/lib/effect-ui-adapter/use-model";
 import { EditableText } from "./react";
 
 afterEach(cleanup);
 
 describe("EditableText", () => {
+  it("records model updates through the provider without a logging prop", async () => {
+    const record = vi.fn<MessageLog.MessageLog["record"]>();
+    render(
+      <ModelMessageLogContext.Provider value={{ enabled: true, record }}>
+        <EditableText value="Original" label="Name" onSave={vi.fn()} />
+      </ModelMessageLogContext.Provider>,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Edit Name" }));
+    });
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _tag: "Update",
+        message: expect.objectContaining({ _tag: "Opened" }),
+      }),
+    );
+  });
+
   it("does not interpret IME composition keys as save or cancel", async () => {
     const save = vi.fn();
     render(<EditableText value="Original" label="Name" onSave={save} />);

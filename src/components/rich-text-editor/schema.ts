@@ -1,4 +1,5 @@
 import { Schema, Struct } from "effect";
+import { richTextEditorClasses } from "./classes";
 import { RichTextDocument, RichTextVariable } from "@/lib/rich-text/schema";
 
 export const RichTextEditorMessageFields = {
@@ -23,7 +24,16 @@ export const RichTextEditorMessageFields = {
 };
 export type RichTextEditorMessages = typeof RichTextEditorCopy.Type;
 const RichTextEditorCopy = Schema.Struct(RichTextEditorMessageFields);
+const RichTextEditorClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(richTextEditorClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "RichTextEditorClassesOverrides" });
+
+export type RichTextEditorClassesOverrides =
+  typeof RichTextEditorClassesOverridesSchema.Type;
+
 export const RichTextEditorFields = {
+  classes: Schema.optional(RichTextEditorClassesOverridesSchema),
   value: RichTextDocument,
   label: Schema.String,
   variables: Schema.optional(Schema.Array(RichTextVariable)),

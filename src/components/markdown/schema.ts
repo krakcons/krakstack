@@ -2,6 +2,11 @@ import { Schema } from "effect";
 import { CodeBlockMessageTranslationsSchema } from "@/components/code-block/schema";
 
 export const MarkdownContentPropsSchema = Schema.Struct({
+  classes: Schema.optional(
+    Schema.Struct({
+      root: Schema.optionalKey(Schema.String),
+    }).annotate({ identifier: "MarkdownClassOverrides" }),
+  ),
   className: Schema.optional(Schema.String),
   codeBlocks: Schema.Array(
     Schema.Struct({

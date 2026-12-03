@@ -8,9 +8,14 @@
       "description": "Accessible transient notifications with actions, promise updates, scoped managers and configurable placement.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "files": [
+        {
+          "path": "src/components/toast/classes.ts",
+          "type": "registry:lib",
+          "target": "components/toast/classes.ts"
+        },
         {
           "path": "src/components/ui/toast.tsx",
           "type": "registry:component",
@@ -48,9 +53,14 @@
       "type": "registry:component",
       "title": "Toast (Effect UI HTML)",
       "description": "Accessible timeout, dismiss, placement, and actions on Effect Kit Toast.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
+        {
+          "path": "src/components/toast/classes.ts",
+          "type": "registry:lib",
+          "target": "components/toast/classes.ts"
+        },
         {
           "path": "src/components/toast/html.ts",
           "type": "registry:component",

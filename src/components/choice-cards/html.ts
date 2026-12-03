@@ -3,6 +3,7 @@ import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveChoiceCardsClasses } from "./classes";
 import { toggleChoice } from "./index";
 import { ChoiceCardsPropsSchema } from "./schema";
 
@@ -68,6 +69,7 @@ export const ChoiceCards = Definition.make({
     Blurred: ($) => $.set(null).emit(Events.Blurred()),
   }),
   view: (h) => {
+    const choiceCardsClasses = resolveChoiceCardsClasses(h.props.classes);
     const p = h.props;
     const descriptionId = h.id("description");
     const errorId = h.id("error");
@@ -85,16 +87,16 @@ export const ChoiceCards = Definition.make({
         disabled: p.disabled ? "" : undefined,
         "data-slot": "choice-cards",
       })
-      .class(cn("min-w-0 space-y-3", p.containerClassName))
+      .class(cn(choiceCardsClasses.root, p.containerClassName))
       .on("focusout", ({ within }) => (within ? undefined : Message.Blurred()))
       .children(
-        h.legend.class("text-sm font-medium").children(p.label),
+        h.legend.class(choiceCardsClasses.label).children(p.label),
         p.description &&
           h.p
             .attr("id", descriptionId)
-            .class("text-muted-foreground text-sm")
+            .class(choiceCardsClasses.description)
             .children(p.description),
-        h.div.class(cn("grid gap-3 sm:grid-cols-2", p.className)).children(
+        h.div.class(cn(choiceCardsClasses.grid, p.className)).children(
           ...p.options.map((option) => {
             const checked =
               p.mode === "single"
@@ -120,7 +122,7 @@ export const ChoiceCards = Definition.make({
                     required:
                       p.mode === "single" && p.required ? "" : undefined,
                   })
-                  .class("accent-primary mt-0.5 size-4 shrink-0")
+                  .class(choiceCardsClasses.radio)
                   .disabled(Boolean(disabled))
                   .value(option.value)
                   .checked(checked)
@@ -130,7 +132,7 @@ export const ChoiceCards = Definition.make({
                 option.icon &&
                   cardIcon(option.icon)(h, { size: 20, className: "shrink-0" }),
                 h.span
-                  .class("flex min-w-0 flex-col gap-1")
+                  .class(choiceCardsClasses.optionDetails)
                   .children(
                     h.span.class("font-medium").children(option.label),
                     option.description &&
@@ -144,7 +146,7 @@ export const ChoiceCards = Definition.make({
         p.error &&
           h.p
             .attrs({ id: errorId, role: "alert" })
-            .class("text-destructive text-sm")
+            .class(choiceCardsClasses.error)
             .children(p.error),
       );
   },

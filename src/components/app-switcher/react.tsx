@@ -13,6 +13,7 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
+import { resolveAppSwitcherClasses } from "./classes";
 import { appSwitcherMessages } from "./index";
 import type {
   AppSwitcherSharedItem,
@@ -31,6 +32,7 @@ export type AppSwitcherProps = Omit<SharedProps, "items"> & {
 
 /** Navigation only: the host supplies trusted destinations and available apps. */
 export const AppSwitcher = ({
+  classes: classOverrides,
   items,
   currentApp,
   disabled,
@@ -39,6 +41,7 @@ export const AppSwitcher = ({
   locale: override,
   messages,
 }: AppSwitcherProps) => {
+  const appSwitcherClasses = resolveAppSwitcherClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const copy = appSwitcherMessages(locale, messages);
   return (
@@ -66,9 +69,7 @@ export const AppSwitcher = ({
         <DropdownMenuGroup>
           <DropdownMenuLabel>{copy.label}</DropdownMenuLabel>
           {items.length === 0 ? (
-            <p className="text-muted-foreground px-2 py-3 text-sm">
-              {copy.empty}
-            </p>
+            <p className={appSwitcherClasses.empty}>{copy.empty}</p>
           ) : null}
           {items.map((item) => (
             <DropdownMenuItem
@@ -84,20 +85,19 @@ export const AppSwitcher = ({
               className="gap-3 py-3"
             >
               {item.icon ? (
-                <span
-                  aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-md border"
-                >
+                <span aria-hidden="true" className={appSwitcherClasses.appIcon}>
                   {item.icon}
                 </span>
               ) : null}
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className={appSwitcherClasses.appDetails}>
                 <span className="flex items-center gap-2">
-                  <span className="truncate font-medium">{item.label}</span>
+                  <span className={appSwitcherClasses.appName}>
+                    {item.label}
+                  </span>
                   {item.badge}
                 </span>
                 {item.description ? (
-                  <span className="text-muted-foreground text-xs">
+                  <span className={appSwitcherClasses.appDescription}>
                     {item.description}
                   </span>
                 ) : null}

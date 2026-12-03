@@ -4,6 +4,7 @@ import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { resolveBulkListInputClasses } from "./classes";
 import type { BulkListInputSharedProps } from "./schema";
 
 export { parseBulkList, type BulkListResult } from "./index";
@@ -21,6 +22,7 @@ export type BulkListInputProps = Omit<
   };
 
 export const BulkListInput = ({
+  classes: classOverrides,
   value,
   onValueChange,
   label,
@@ -30,12 +32,13 @@ export const BulkListInput = ({
   containerClassName,
   ...props
 }: BulkListInputProps) => {
+  const bulkListInputClasses = resolveBulkListInputClasses(classOverrides);
   const input = useRef<HTMLInputElement>(null);
   const filesDisabled = disabled || readOnly || files?.disabled;
   return (
     <div
       data-slot="bulk-list-input"
-      className={cn("flex min-w-0 flex-col gap-3", containerClassName)}
+      className={cn(bulkListInputClasses.root, containerClassName)}
       onDragOver={(event) => {
         if (files && event.dataTransfer.types.includes("Files"))
           event.preventDefault();

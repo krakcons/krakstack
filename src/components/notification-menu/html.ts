@@ -23,6 +23,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveNotificationMenuClasses } from "./classes";
 import {
   formatNotificationDate,
   groupNotifications,
@@ -53,6 +54,9 @@ export const NotificationMenu = Html.component({
 }).make({
   ...notificationMenuBehaviours,
   view: (h, model) => {
+    const notificationMenuClasses = resolveNotificationMenuClasses(
+      h.props.classes,
+    );
     const props = h.props;
     const locale = props.locale ?? h.reads.locale?.locale ?? "en";
     const labels = notificationMenuMessages(locale, props.messages);
@@ -120,13 +124,10 @@ export const NotificationMenu = Html.component({
             PopoverPositioner(h, popover).children(
               PopoverPopup(h, popover, {
                 size: "auto",
-                class: cn(
-                  "max-h-[min(32rem,80svh,var(--available-height))] w-96 max-w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0",
-                  props.className,
-                ),
+                class: cn(notificationMenuClasses.popup, props.className),
               }).children(
                 PopoverTitle(h, popover, {
-                  class: "shrink-0 border-b px-4 py-3",
+                  class: notificationMenuClasses.header,
                 }).children(labels.notifications),
                 MenuTabs(h, {
                   props: { value: model.tab, tabs },

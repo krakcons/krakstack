@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { statsCardClass, statsCardValueClass } from "./classes";
+import { resolveStatsCardClasses } from "./classes";
 import { StatsCardPropsSchema } from "./schema";
 
 export type { StatsCardProps } from "./schema";
@@ -16,6 +16,7 @@ export const StatsCard = Html.component({
   init: () => null,
   update: () => null,
   view: (h) => {
+    const statsCardClasses = resolveStatsCardClasses(h.props.classes);
     const {
       title,
       value,
@@ -29,7 +30,7 @@ export const StatsCard = Html.component({
       .class(
         "bg-card text-card-foreground ring-foreground/10 flex flex-col rounded-xl py-4 ring-1",
         size === "sm" && "py-3",
-        statsCardClass,
+        statsCardClasses.root,
         className,
       )
       .children(
@@ -42,17 +43,14 @@ export const StatsCard = Html.component({
               )
               .children(title, h.slots.icon),
             h.div
-              .class(statsCardValueClass, valueClassName)
+              .class(statsCardClasses.value, valueClassName)
               .children(String(value)),
           ),
         h.div
           .class("empty:hidden", size === "sm" ? "px-3" : "px-4")
           .children(h.slots.content),
         h.div
-          .class(
-            "text-muted-foreground text-xs",
-            size === "sm" ? "px-3" : "px-4",
-          )
+          .class(statsCardClasses.description, size === "sm" ? "px-3" : "px-4")
           .children(description),
       );
   },

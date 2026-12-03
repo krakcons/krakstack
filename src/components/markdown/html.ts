@@ -99,27 +99,29 @@ export const MarkdownContent = Html.component({
   init: () => null,
   update: () => null,
   view: (h) =>
-    h.div.class(markdownClass, h.props.className).children(
-      markdownSegments(h.props).flatMap(({ html, index, block }) => [
-        h.div
-          .key(`html-${index}`)
-          .children(
-            parseFragment(html).childNodes.map((node) => renderNode(h, node)),
-          ),
-        block &&
+    h.div
+      .class(h.props.classes?.root ?? markdownClass, h.props.className)
+      .children(
+        markdownSegments(h.props).flatMap(({ html, index, block }) => [
           h.div
-            .key(`code-${index}`)
-            .class("my-5")
+            .key(`html-${index}`)
             .children(
-              CodeBlock(h, {
-                key: String(index),
-                props: {
-                  ...block,
-                  locale: h.props.locale,
-                  messages: h.props.messages,
-                },
-              }),
+              parseFragment(html).childNodes.map((node) => renderNode(h, node)),
             ),
-      ]),
-    ),
+          block &&
+            h.div
+              .key(`code-${index}`)
+              .class("my-5")
+              .children(
+                CodeBlock(h, {
+                  key: String(index),
+                  props: {
+                    ...block,
+                    locale: h.props.locale,
+                    messages: h.props.messages,
+                  },
+                }),
+              ),
+        ]),
+      ),
 });

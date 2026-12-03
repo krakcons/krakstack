@@ -62,7 +62,6 @@ const loadComponentDescriptions = async () => {
 const supersededNotificationPages = new Set([
   "service-notification",
   "notification-channel-email-ses",
-  "notification-persistence",
 ]);
 
 const sectionByGroup = {

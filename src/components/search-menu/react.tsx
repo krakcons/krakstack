@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Component, View } from "effect/ui";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { resolveSearchMenuClasses } from "./classes";
 import {
   SearchMenuMessage as Message,
   searchMenuBehaviours,
@@ -57,6 +58,7 @@ export type SearchMenuProps = Omit<SharedProps, "groups"> & {
 };
 
 export function SearchMenu({
+  classes: classOverrides,
   groups,
   locale: localeOverride,
   title,
@@ -75,6 +77,7 @@ export function SearchMenu({
   onQueryChange,
   shouldFilter,
 }: SearchMenuProps) {
+  const searchMenuClasses = resolveSearchMenuClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
   const labels = searchMenuMessages(locale, messages);
   const resolvedTitle = title ?? labels.title;
@@ -248,9 +251,11 @@ export function SearchMenu({
                       </div>
                     ) : null}
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span className="truncate font-medium">{item.label}</span>
+                      <span className={searchMenuClasses.resultTitle}>
+                        {item.label}
+                      </span>
                       {item.description ? (
-                        <span className="text-muted-foreground truncate text-xs">
+                        <span className={searchMenuClasses.resultDescription}>
                           {item.description}
                         </span>
                       ) : null}

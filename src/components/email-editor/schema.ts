@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { emailEditorClasses } from "./classes";
 import { EmailDocument } from "@/lib/email-document/schema";
 import { RichTextVariable } from "@/lib/email-document/legacy-rich-text/schema";
 import { defaultMessages } from "./labels";
@@ -58,7 +59,16 @@ const Overrides = Schema.Struct({
   editElement: Schema.optional(Schema.String),
   local: Schema.optional(Schema.String),
 });
+const EmailEditorClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(emailEditorClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "EmailEditorClassesOverrides" });
+
+export type EmailEditorClassesOverrides =
+  typeof EmailEditorClassesOverridesSchema.Type;
+
 export const EmailEditorPropsSchema = Schema.Struct({
+  classes: Schema.optional(EmailEditorClassesOverridesSchema),
   value: EmailDocument,
   variables: Schema.optional(Schema.Array(RichTextVariable)),
   requiredVariables: Schema.optional(Schema.Array(Schema.String)),

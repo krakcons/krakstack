@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { imageCropEditorClasses } from "./classes";
 
 export const ImageCropStateSchema = Schema.Struct({
   x: Schema.Number,
@@ -22,7 +23,16 @@ const Overrides = Schema.Struct({
 }).annotate({ identifier: "ImageCropEditorMessageOverrides" });
 export type ImageCropEditorMessages = Required<typeof Overrides.Type>;
 
+const ImageCropEditorClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(imageCropEditorClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "ImageCropEditorClassesOverrides" });
+
+export type ImageCropEditorClassesOverrides =
+  typeof ImageCropEditorClassesOverridesSchema.Type;
+
 export const ImageCropEditorPropsSchema = Schema.Struct({
+  classes: Schema.optional(ImageCropEditorClassesOverridesSchema),
   src: Schema.String,
   label: Schema.String,
   value: ImageCropStateSchema,

@@ -11,6 +11,7 @@ import { VirtualizedCombobox } from "@/components/ui/virtualized-combobox";
 import { ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { resolvePhoneNumberInputClasses } from "./classes";
 import {
   changeNational,
   changePhoneDraft,
@@ -32,6 +33,7 @@ export type PhoneNumberInputProps = Omit<
     onValueChange: (value: string, details: PhoneNumberDetails | null) => void;
   };
 export const PhoneNumberInput = ({
+  classes: classOverrides,
   value,
   country,
   onCountryChange,
@@ -49,6 +51,8 @@ export const PhoneNumberInput = ({
   contentClassName,
   ...props
 }: PhoneNumberInputProps) => {
+  const phoneNumberInputClasses =
+    resolvePhoneNumberInputClasses(classOverrides);
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const language = useKrakstackLocale(locale);
@@ -85,12 +89,12 @@ export const PhoneNumberInput = ({
   return (
     <div
       data-slot="phone-number-input"
-      className={cn("grid gap-2", containerClassName)}
+      className={cn(phoneNumberInputClasses.root, containerClassName)}
     >
       <label
         data-slot="phone-number-label"
         htmlFor={inputId}
-        className="text-sm font-medium"
+        className={phoneNumberInputClasses.label}
       >
         {label ?? copy.label}
       </label>
@@ -111,7 +115,7 @@ export const PhoneNumberInput = ({
           placeholder={country}
           emptyLabel={copy.empty}
           contentClassName={cn(
-            "w-72! max-w-[calc(100vw-2rem)]!",
+            phoneNumberInputClasses.countryPopup,
             contentClassName,
           )}
           disabled={props.disabled || props.readOnly}
@@ -152,7 +156,7 @@ export const PhoneNumberInput = ({
           type="tel"
           inputMode="numeric"
           autoComplete={props.autoComplete ?? "tel-national"}
-          className={cn("min-w-0 flex-1", className)}
+          className={cn(phoneNumberInputClasses.numberInput, className)}
           value={nationalValue}
           aria-invalid={Boolean(value) && !valid}
           aria-describedby={`${inputId}-status ${props["aria-describedby"] ?? ""}`}
@@ -217,11 +221,11 @@ export const PhoneNumberInput = ({
       {withExtension || extension ? (
         <div
           data-slot="phone-number-extension"
-          className="grid max-w-32 gap-1.5"
+          className={phoneNumberInputClasses.extension}
         >
           <label
             htmlFor={`${inputId}-extension`}
-            className="text-muted-foreground text-xs"
+            className={phoneNumberInputClasses.hint}
           >
             {copy.extension}
           </label>
@@ -244,7 +248,7 @@ export const PhoneNumberInput = ({
       <p
         data-slot="phone-number-status"
         id={`${inputId}-status`}
-        className="text-muted-foreground text-xs"
+        className={phoneNumberInputClasses.hint}
       >
         {valid
           ? `${valid.e164}${valid.extension ? ` ext. ${valid.extension}` : ""}`

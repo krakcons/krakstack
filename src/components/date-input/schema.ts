@@ -1,6 +1,16 @@
-import { Option, Schema } from "effect";
+import { Option, Schema, Struct } from "effect";
+import { dateInputClasses } from "./classes";
+
+const DateInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(dateInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "DateInputClassesOverrides" });
+
+export type DateInputClassesOverrides =
+  typeof DateInputClassesOverridesSchema.Type;
 
 export const DateInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(DateInputClassesOverridesSchema),
   value: Schema.String,
   min: Schema.optional(Schema.String),
   max: Schema.optional(Schema.String),

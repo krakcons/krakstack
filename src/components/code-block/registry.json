@@ -7,10 +7,15 @@
       "title": "Code Block",
       "description": "A syntax-highlighted code block with TanStack Highlight, semantic light and dark colors, a language label, and a copy action.",
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",
       "files": [
+        {
+          "path": "src/components/code-block/classes.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/classes.ts"
+        },
         {
           "path": "src/components/code-block/react.tsx",
           "type": "registry:component",
@@ -48,7 +53,7 @@
       "description": "Render syntax-highlighted code with localized clipboard feedback and escaped source.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
       "registryDependencies": [
@@ -57,6 +62,11 @@
       ],
       "dependencies": ["effect@^4.2.0", "@tanstack/highlight"],
       "files": [
+        {
+          "path": "src/components/code-block/classes.ts",
+          "type": "registry:lib",
+          "target": "components/code-block/classes.ts"
+        },
         {
           "path": "src/components/code-block/html.ts",
           "type": "registry:component",

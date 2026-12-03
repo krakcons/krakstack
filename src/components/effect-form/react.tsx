@@ -18,9 +18,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  FilePicker,
+  FileInput,
   type FilePickerMessageTranslations,
-} from "@/components/ui/file-picker";
+} from "@/components/file-input/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -531,7 +531,7 @@ export const FileField: FormReact.FieldComponent<
   return (
     <Field data-invalid={invalid}>
       <FieldLabel htmlFor={field.path} options={props} />
-      <FilePicker
+      <FileInput
         accept={props.accept ?? ""}
         canClear={field.value instanceof File}
         {...(field.value ? { file: field.value } : {})}
@@ -1119,7 +1119,7 @@ export const ImageField: FormReact.FieldComponent<
   return (
     <Field data-invalid={invalid}>
       <FieldLabel htmlFor={field.path} options={props} />
-      <FilePicker
+      <FileInput
         accept="image/*"
         onBlur={field.onBlur}
         canClear={Boolean(field.value)}

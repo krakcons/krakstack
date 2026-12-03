@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { sidebarLayoutClasses } from "./classes";
 
 export const SidebarCollapsibleSchema = Schema.Literals([
   "icon",
@@ -19,7 +20,23 @@ const NavGroupSchema = Schema.Struct({
   items: Schema.Array(NavItemSchema),
 }).annotate({ identifier: "SidebarNavGroup" });
 export type NavGroup = typeof NavGroupSchema.Type;
+const layoutSlots = ["toolbar", "content", "desktopViewport"] as const;
+const SidebarLayoutClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(Struct.pick(sidebarLayoutClasses, layoutSlots))),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "SidebarLayoutClassesOverrides" });
+
+const SidebarPageHeaderClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(Struct.omit(sidebarLayoutClasses, layoutSlots))),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "SidebarPageHeaderClassesOverrides" });
+
+export type SidebarLayoutClassesOverrides =
+  typeof SidebarLayoutClassesOverridesSchema.Type &
+    typeof SidebarPageHeaderClassesOverridesSchema.Type;
+
 export const SidebarLayoutPropsSchema = Schema.Struct({
+  classes: Schema.optional(SidebarLayoutClassesOverridesSchema),
   groups: Schema.Array(NavGroupSchema),
   contentClassName: Schema.optional(Schema.String),
   fullPage: Schema.optional(Schema.Boolean),
@@ -28,6 +45,7 @@ export const SidebarLayoutPropsSchema = Schema.Struct({
 }).annotate({ identifier: "SidebarLayoutProps" });
 export type SidebarLayoutProps = typeof SidebarLayoutPropsSchema.Type;
 export const SidebarPageHeaderPropsSchema = Schema.Struct({
+  classes: Schema.optional(SidebarPageHeaderClassesOverridesSchema),
   title: Schema.String,
   description: Schema.optional(Schema.String),
   badge: Schema.optional(

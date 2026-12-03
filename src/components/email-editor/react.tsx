@@ -95,6 +95,7 @@ const EmailEditorSelect = ({
 );
 
 export type { EmailEditorMessages } from "./schema";
+import { resolveEmailEditorClasses } from "./classes";
 import type { EmailEditorSharedProps } from "./schema";
 import {
   createElement,
@@ -121,6 +122,7 @@ const icons = {
 };
 /** @deprecated Use EmailComposer. This canvas is retained only for legacy documents. */
 export const EmailEditor = ({
+  classes: classOverrides,
   value,
   onChange,
   variables = [],
@@ -130,6 +132,7 @@ export const EmailEditor = ({
   locale: override,
   messages,
 }: EmailEditorProps) => {
+  const emailEditorClasses = resolveEmailEditorClasses(classOverrides);
   const locale = useKrakstackLocale(override);
   const copy = emailEditorMessages(locale, messages);
   const [active, setActive] = useState<string | null>(() =>
@@ -174,7 +177,7 @@ export const EmailEditor = ({
     setActive(element.id);
   };
   const field = (label: string, control: ReactNode) => (
-    <label className="grid min-w-0 gap-1.5 text-xs font-medium">
+    <label className={emailEditorClasses.inspectorField}>
       {label}
       {control}
     </label>
@@ -189,7 +192,7 @@ export const EmailEditor = ({
   };
 
   return (
-    <div data-slot="email-editor" className="min-w-0 space-y-4">
+    <div data-slot="email-editor" className={emailEditorClasses.inspector}>
       <Tabs value={view} onValueChange={setView}>
         <TabsList>
           <TabsTrigger value="design">{copy.edit}</TabsTrigger>
@@ -211,7 +214,7 @@ export const EmailEditor = ({
                   aria-label={label}
                   className="min-w-0 space-y-1.5"
                 >
-                  <p className="text-xs font-medium">{label}</p>
+                  <p className={emailEditorClasses.sectionHeading}>{label}</p>
                   <RichTextEditor
                     label={label}
                     value={richTextFromEmailText(value[key])}
@@ -375,7 +378,9 @@ export const EmailEditor = ({
                 }}
               >
                 {!value.elements.length ? (
-                  <p className="p-8 text-center text-sm">{copy.empty}</p>
+                  <p className={emailEditorClasses.previewPlaceholder}>
+                    {copy.empty}
+                  </p>
                 ) : null}
                 <AnimatedList
                   items={value.elements}
@@ -509,7 +514,7 @@ export const EmailEditor = ({
                               src={element.src}
                               alt={element.alt}
                               width={element.width}
-                              className="inline-block max-w-full"
+                              className={emailEditorClasses.image}
                             />
                           ) : (
                             <Image className="mx-auto size-8" />
@@ -561,7 +566,7 @@ export const EmailEditor = ({
                       </Popover.Close>
                     </div>
                     {!selected ? (
-                      <p className="text-muted-foreground text-xs">
+                      <p className={emailEditorClasses.metadata}>
                         {copy.select}
                       </p>
                     ) : (
@@ -589,7 +594,7 @@ export const EmailEditor = ({
                             }
                           />,
                         )}
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className={emailEditorClasses.actionGrid}>
                           {(["paddingTop", "paddingBottom"] as const).map(
                             (key) => (
                               <label
@@ -819,11 +824,11 @@ export const EmailEditor = ({
               </Popover.Portal>
             </Popover.Root>
           </div>
-          <p className="text-muted-foreground text-xs">{copy.local}</p>
+          <p className={emailEditorClasses.metadata}>{copy.local}</p>
         </TabsContent>
       </Tabs>
       {invalid ? (
-        <p role="alert" className="text-destructive text-xs">
+        <p role="alert" className={emailEditorClasses.error}>
           {copy.invalid}
         </p>
       ) : null}

@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
+import { resolveCronInputClasses } from "./classes";
 import {
   formatCronDraft,
   normalizeCronSpacing,
@@ -15,6 +16,7 @@ export type CronInputProps = CronInputSharedProps & {
   onValueChange: (value: string) => void;
 };
 export const CronInput = ({
+  classes: classOverrides,
   value,
   onValueChange,
   timeZone,
@@ -26,6 +28,7 @@ export const CronInput = ({
   className,
   inputClassName,
 }: CronInputProps) => {
+  const cronInputClasses = resolveCronInputClasses(classOverrides);
   const id = useId();
   const language = useKrakstackLocale(locale);
   const copy = getCronMessages(language);
@@ -42,11 +45,14 @@ export const CronInput = ({
   });
   const firstRun = dates?.[0];
   return (
-    <div data-slot="cron-input" className={cn("grid min-w-0 gap-2", className)}>
+    <div
+      data-slot="cron-input"
+      className={cn(cronInputClasses.root, className)}
+    >
       <label
         data-slot="cron-label"
         htmlFor={id}
-        className="text-sm font-medium"
+        className={cronInputClasses.label}
       >
         {label ?? copy.label}
       </label>
@@ -60,7 +66,7 @@ export const CronInput = ({
         autoCapitalize="off"
         spellCheck={false}
         placeholder="*/15 9 * * 1-5"
-        className={cn("font-mono tracking-wide", inputClassName)}
+        className={cn(cronInputClasses.expression, inputClassName)}
         aria-invalid={!dates}
         aria-describedby={`${id}-help`}
         onKeyDown={(event) => {
@@ -88,28 +94,27 @@ export const CronInput = ({
       <p
         data-slot="cron-help"
         id={`${id}-help`}
-        className="text-muted-foreground text-xs"
+        className={cronInputClasses.hint}
       >
         {copy.help}
       </p>
       {dates && firstRun ? (
-        <details
-          data-slot="cron-preview"
-          className="text-muted-foreground min-w-0 text-xs"
-        >
+        <details data-slot="cron-preview" className={cronInputClasses.summary}>
           <summary
             data-slot="cron-summary"
-            className="cursor-pointer rounded-sm outline-offset-4"
+            className={cronInputClasses.examplesToggle}
           >
-            <span className="text-foreground font-medium">{copy.next}</span>
+            <span className={cronInputClasses.examplesHeading}>
+              {copy.next}
+            </span>
             {" · "}
             <time dateTime={firstRun.toISOString()} title={timeZone}>
               {formatCronRun(firstRun, language, timeZone, true)}
             </time>{" "}
             <span>+{dates.length - 1}</span>
           </summary>
-          <p className="mt-2 break-all">{timeZone}</p>
-          <ol data-slot="cron-runs" className="mt-1 grid gap-1">
+          <p className={cronInputClasses.examples}>{timeZone}</p>
+          <ol data-slot="cron-runs" className={cronInputClasses.exampleList}>
             {dates.map((date) => (
               <li key={date.toISOString()}>
                 <time dateTime={date.toISOString()}>
@@ -123,7 +128,7 @@ export const CronInput = ({
         <p
           data-slot="cron-error"
           role="status"
-          className="text-destructive text-sm"
+          className={cronInputClasses.error}
         >
           {copy.error}
         </p>

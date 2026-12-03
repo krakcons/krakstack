@@ -1,0 +1,79 @@
+[
+  {
+    "order": 330,
+    "item": {
+      "name": "color-input",
+      "type": "registry:component",
+      "title": "Color Input",
+      "description": "Editable HEX color with a live swatch and browser-native color selection.",
+      "meta": {
+        "createdAt": "2026-11-05",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\n`ColorInput` combines a HEX input with a swatch that opens the browser’s native color chooser. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorInput } from \"@/components/color-input/react\";\n\n<ColorInput value={color} onValueChange={setColor} />\n<ColorInput defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-input`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group and `contentClassName` styles the swatch. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
+      "files": [
+        {
+          "path": "src/components/color-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/classes.ts"
+        },
+        {
+          "path": "src/components/color-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/index.ts"
+        },
+        {
+          "path": "src/components/color-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/schema.ts"
+        },
+        {
+          "path": "src/components/color-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/color-input/react.tsx"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider", "input-group"],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 331,
+    "item": {
+      "name": "color-input-html",
+      "type": "registry:component",
+      "title": "Color Input (Effect UI HTML)",
+      "description": "Editable HEX color with a live swatch and browser-native color selection.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/color-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/classes.ts"
+        },
+        {
+          "path": "src/components/color-input/html.ts",
+          "type": "registry:component",
+          "target": "components/color-input/html.ts"
+        },
+        {
+          "path": "src/components/color-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/index.ts"
+        },
+        {
+          "path": "src/components/color-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/color-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"]
+    }
+  }
+]

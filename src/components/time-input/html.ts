@@ -13,6 +13,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { X, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveTimeInputClasses } from "./classes";
 import {
   TimeInputMessage,
   getTimeInputColumns,
@@ -86,6 +87,7 @@ export const TimeInput = Html.component({
 }).make({
   ...timeInputBehaviours,
   view: (h, model) => {
+    const timeInputClasses = resolveTimeInputClasses(h.props.classes);
     const p = h.props;
     const { precision = "minute" } = p;
     const copy = getTimeInputMessages(
@@ -102,12 +104,12 @@ export const TimeInput = Html.component({
         .filter(Boolean)
         .join(" ") || undefined;
     return h.div
-      .class(cn("grid min-w-0 gap-2", p.className))
+      .class(cn(timeInputClasses.root, p.className))
       .attrs({ "data-slot": "time-input", "data-state": status })
       .children(
         h.label
           .attr("for", h.id("input"))
-          .class("text-sm font-medium")
+          .class(timeInputClasses.label)
           .children(p.label ?? copy.label),
         h.input
           .attrs({ type: "hidden", name: p.name })
@@ -121,10 +123,7 @@ export const TimeInput = Html.component({
           .children(
             Input(h, {
               props: { value: p.value, disabled: p.disabled },
-              class: cn(
-                "min-w-0 tabular-nums [&::-webkit-calendar-picker-indicator]:hidden",
-                p.inputClassName,
-              ),
+              class: cn(timeInputClasses.input, p.inputClassName),
               onUpdate: TimeInputMessage.Edited,
             })
               .id(h.id("input"))
@@ -176,10 +175,10 @@ export const TimeInput = Html.component({
                           class: cn(
                             "max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto p-3",
                             precision === "millisecond"
-                              ? "w-112"
+                              ? timeInputClasses.widePanel
                               : precision === "second"
-                                ? "w-96"
-                                : "w-72",
+                                ? timeInputClasses.standardPanel
+                                : timeInputClasses.narrowPanel,
                             p.contentClassName,
                           ),
                         }).children(
@@ -208,9 +207,7 @@ export const TimeInput = Html.component({
                                       role: "radiogroup",
                                       "aria-labelledby": h.id(column.key),
                                     })
-                                    .class(
-                                      "relative flex h-56 min-w-0 flex-col gap-1 overflow-y-auto overscroll-contain p-1",
-                                    )
+                                    .class(timeInputClasses.choices)
                                     .onMount(
                                       CenterTimeOption({
                                         selected: column.selected,
@@ -284,13 +281,13 @@ export const TimeInput = Html.component({
         p.description &&
           h.p
             .id(h.id("description"))
-            .class("text-muted-foreground text-xs")
+            .class(timeInputClasses.hint)
             .children(p.description),
         error &&
           h.p
             .id(h.id("error"))
             .attr("role", "status")
-            .class("text-destructive text-sm")
+            .class(timeInputClasses.error)
             .children(error),
       );
   },

@@ -32,7 +32,7 @@ Set the active locale once with `KrakstackProvider`; pass `locale` directly only
 - `MultiSelectField` and `NullableMultiSelectField` — array and nullable array selection
 - `SearchableSelectField` and `SingleSearchableSelectField` — virtualized searchable multiple and single selection
 - `KeyValueField` and `NullableKeyValueField` — record editors
-- `FileField` — clearable native `File` values through the shared `FilePicker`
+- `FileField` — clearable native `File` values through the shared `FileInput`
 - `ImageField` — local file and persisted URL image values with previews
 - `RevertButton` — restores a string field to its original value
 

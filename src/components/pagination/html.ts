@@ -23,6 +23,7 @@ import {
   ChevronsRight,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolvePaginationClasses } from "./classes";
 import {
   defaultPageSizes,
   PaginationMessage as Message,
@@ -48,6 +49,7 @@ export const Pagination = Html.component({
 }).make({
   ...paginationBehaviours,
   view: (h, open) => {
+    const paginationClasses = resolvePaginationClasses(h.props.classes);
     const {
       compact,
       page,
@@ -72,17 +74,15 @@ export const Pagination = Html.component({
       .attr("data-slot", "pagination")
       .class(
         cn(
-          "flex flex-col gap-3 px-2 sm:flex-row sm:items-center sm:justify-between",
-          compact && "gap-2 px-0 sm:flex-col sm:items-stretch",
+          paginationClasses.root,
+          compact && paginationClasses.compactRoot,
           h.props.className,
         ),
       )
       .children(
         showResults &&
           h.div
-            .class(
-              "text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm",
-            )
+            .class(paginationClasses.summary)
             .children(
               h.span.children(labels.results(totalRows)),
               selectedRows > 0 &&
@@ -91,8 +91,8 @@ export const Pagination = Html.component({
         h.div
           .class(
             cn(
-              "flex items-center gap-4 sm:justify-end",
-              compact && "flex-wrap justify-between gap-2 sm:justify-between",
+              paginationClasses.controls,
+              compact && paginationClasses.compactControls,
             ),
           )
           .children(
@@ -121,7 +121,7 @@ export const Pagination = Html.component({
                 Settled: () => undefined,
               },
               view: (select) =>
-                h.div.class("flex items-center gap-2").children(
+                h.div.class(paginationClasses.controlGroup).children(
                   SelectLabel(h, select, {
                     class: cn("mb-0", !compact && "sr-only sm:not-sr-only"),
                   }).children(labels.pageSize),
@@ -148,10 +148,10 @@ export const Pagination = Html.component({
                   ),
                 ),
             }),
-            h.div.class("flex items-center gap-2").children(
+            h.div.class(paginationClasses.controlGroup).children(
               pageLabel !== undefined &&
                 h.div.class("text-sm font-medium").children(pageLabel),
-              h.div.class("flex items-center gap-1").children(
+              h.div.class(paginationClasses.navigation).children(
                 ...(
                   [
                     "goToFirstPage",

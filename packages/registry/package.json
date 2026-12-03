@@ -93,9 +93,9 @@
       "types": "./dist/components/image-crop-editor/react.d.ts",
       "import": "./dist/components/image-crop-editor/react.js"
     },
-    "./timezone-select": {
-      "types": "./dist/components/timezone-select/react.d.ts",
-      "import": "./dist/components/timezone-select/react.js"
+    "./timezone-input": {
+      "types": "./dist/components/timezone-input/react.d.ts",
+      "import": "./dist/components/timezone-input/react.js"
     },
     "./async-action-button": {
       "types": "./dist/components/async-action-button/react.d.ts",
@@ -304,9 +304,9 @@
       "types": "./dist/components/stepper/react.d.ts",
       "import": "./dist/components/stepper/react.js"
     },
-    "./color-picker": {
-      "types": "./dist/components/color-picker/react.d.ts",
-      "import": "./dist/components/color-picker/react.js"
+    "./color-input": {
+      "types": "./dist/components/color-input/react.d.ts",
+      "import": "./dist/components/color-input/react.js"
     },
     "./data-table": {
       "types": "./dist/components/data-table/react.d.ts",
@@ -324,9 +324,9 @@
       "types": "./dist/components/error-component/react.d.ts",
       "import": "./dist/components/error-component/react.js"
     },
-    "./file-picker": {
-      "types": "./dist/components/file-picker/react.d.ts",
-      "import": "./dist/components/file-picker/react.js"
+    "./file-input": {
+      "types": "./dist/components/file-input/react.d.ts",
+      "import": "./dist/components/file-input/react.js"
     },
     "./form": {
       "types": "./dist/components/form/react.d.ts",
@@ -404,18 +404,6 @@
       "types": "./dist/services/notification/channels/ses/schema.d.ts",
       "import": "./dist/services/notification/channels/ses/schema.js"
     },
-    "./service-notification/persistence": {
-      "types": "./dist/services/notification/persistence/index.d.ts",
-      "import": "./dist/services/notification/persistence/index.js"
-    },
-    "./service-notification/persistence/drizzle": {
-      "types": "./dist/services/notification/persistence/drizzle.d.ts",
-      "import": "./dist/services/notification/persistence/drizzle.js"
-    },
-    "./service-notification/persistence/schema": {
-      "types": "./dist/services/notification/persistence/schema.d.ts",
-      "import": "./dist/services/notification/persistence/schema.js"
-    },
     "./clamav": {
       "types": "./dist/services/clamav/index.d.ts",
       "import": "./dist/services/clamav/index.js"
@@ -461,7 +449,6 @@
     "@tiptap/starter-kit": "^3.35.1",
     "@tiptap/static-renderer": "^3.35.1",
     "bowser": "^2.14.1",
-    "date-fns": "^4.4.0",
     "lucide": "^1.83.0",
     "parse5": "^8.0.1",
     "react-day-picker": "^10.0.2",
@@ -485,7 +472,6 @@
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",
-    "drizzle-orm": "^1.0.0-rc.4-5d5b77c",
     "effect": "^4.2.0",
     "libphonenumber-js": "^1.13.16",
     "lucide-react": "^1.18.0",
@@ -512,9 +498,6 @@
       "optional": true
     },
     "cmdk": {
-      "optional": true
-    },
-    "drizzle-orm": {
       "optional": true
     },
     "@lucas-barake/effect-form": {

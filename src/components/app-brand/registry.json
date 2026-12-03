@@ -7,7 +7,7 @@
       "title": "App Brand",
       "description": "A compact, static brand mark with an icon or image, app name, and subtitle.",
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
       "files": [
@@ -42,7 +42,7 @@
       "type": "registry:block",
       "title": "App Brand (Effect UI HTML)",
       "description": "A compact, static brand mark for Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {

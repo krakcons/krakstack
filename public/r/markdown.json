@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/components/markdown/react.tsx",
-      "content": "import type { ReactNode } from \"react\";\n\nimport { CodeBlock } from \"@/components/ui/code-block\";\nimport { cn } from \"@/lib/utils\";\nimport { markdownClass } from \"./classes\";\nimport { markdownSegments } from \"./index\";\nimport type { MarkdownContentProps } from \"./schema\";\n\nexport type { MarkdownContentProps } from \"./schema\";\n\nexport const MarkdownContent = ({\n  className,\n  codeBlocks,\n  html,\n  locale,\n  messages,\n}: MarkdownContentProps) => {\n  const content: ReactNode[] = [];\n  for (const segment of markdownSegments({ html, codeBlocks })) {\n    const { block, index } = segment;\n    content.push(\n      <div\n        key={`html-${index}`}\n        dangerouslySetInnerHTML={{ __html: segment.html }}\n      />,\n    );\n    if (block)\n      content.push(\n        <div className=\"my-5\" key={`code-${index}`}>\n          <CodeBlock\n            code={block.code}\n            language={block.language}\n            locale={locale}\n            messages={messages}\n          />\n        </div>,\n      );\n  }\n\n  return <div className={cn(markdownClass, className)}>{content}</div>;\n};\n",
+      "content": "import type { ReactNode } from \"react\";\n\nimport { CodeBlock } from \"@/components/ui/code-block\";\nimport { cn } from \"@/lib/utils\";\nimport { markdownClass } from \"./classes\";\nimport { markdownSegments } from \"./index\";\nimport type { MarkdownContentProps } from \"./schema\";\n\nexport type { MarkdownContentProps } from \"./schema\";\n\nexport const MarkdownContent = ({\n  classes,\n  className,\n  codeBlocks,\n  html,\n  locale,\n  messages,\n}: MarkdownContentProps) => {\n  const content: ReactNode[] = [];\n  for (const segment of markdownSegments({ html, codeBlocks })) {\n    const { block, index } = segment;\n    content.push(\n      <div\n        key={`html-${index}`}\n        dangerouslySetInnerHTML={{ __html: segment.html }}\n      />,\n    );\n    if (block)\n      content.push(\n        <div className=\"my-5\" key={`code-${index}`}>\n          <CodeBlock\n            code={block.code}\n            language={block.language}\n            locale={locale}\n            messages={messages}\n          />\n        </div>,\n      );\n  }\n\n  return (\n    <div className={cn(classes?.root ?? markdownClass, className)}>\n      {content}\n    </div>\n  );\n};\n",
       "type": "registry:component",
       "target": "components/markdown/react.tsx"
     },
@@ -41,14 +41,14 @@
     },
     {
       "path": "src/components/markdown/schema.ts",
-      "content": "import { Schema } from \"effect\";\nimport { CodeBlockMessageTranslationsSchema } from \"@/components/code-block/schema\";\n\nexport const MarkdownContentPropsSchema = Schema.Struct({\n  className: Schema.optional(Schema.String),\n  codeBlocks: Schema.Array(\n    Schema.Struct({\n      code: Schema.String,\n      language: Schema.String,\n    }),\n  ),\n  html: Schema.String,\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(CodeBlockMessageTranslationsSchema),\n}).annotate({ identifier: \"MarkdownContentProps\" });\n\nexport type MarkdownContentProps = typeof MarkdownContentPropsSchema.Type;\n",
+      "content": "import { Schema } from \"effect\";\nimport { CodeBlockMessageTranslationsSchema } from \"@/components/code-block/schema\";\n\nexport const MarkdownContentPropsSchema = Schema.Struct({\n  classes: Schema.optional(\n    Schema.Struct({\n      root: Schema.optionalKey(Schema.String),\n    }).annotate({ identifier: \"MarkdownClassOverrides\" }),\n  ),\n  className: Schema.optional(Schema.String),\n  codeBlocks: Schema.Array(\n    Schema.Struct({\n      code: Schema.String,\n      language: Schema.String,\n    }),\n  ),\n  html: Schema.String,\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(CodeBlockMessageTranslationsSchema),\n}).annotate({ identifier: \"MarkdownContentProps\" });\n\nexport type MarkdownContentProps = typeof MarkdownContentPropsSchema.Type;\n",
       "type": "registry:lib",
       "target": "components/markdown/schema.ts"
     }
   ],
   "meta": {
     "createdAt": "2026-08-27",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-03"
   },
   "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
   "type": "registry:block"

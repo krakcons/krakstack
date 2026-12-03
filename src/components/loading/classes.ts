@@ -1,11 +1,16 @@
 import { cn } from "@/lib/utils";
-import type { LoadingVariant } from "./index";
+import type { LoadingProps } from "./schema";
 
-export const loadingClass = (variant?: LoadingVariant, className?: string) =>
-  cn(
-    "text-muted-foreground flex items-center justify-center gap-2 text-sm",
-    variant === "centered" && "min-h-[50svh] w-full",
+export const resolveLoadingClasses = ({
+  classes,
+  variant,
+  className,
+}: LoadingProps) => ({
+  root: cn(
+    classes?.root ??
+      "text-muted-foreground flex items-center justify-center gap-2 text-sm",
+    variant === "centered" && (classes?.centered ?? "min-h-[50svh] w-full"),
     className,
-  );
-
-export const loadingIconClass = "size-4 motion-safe:animate-spin";
+  ),
+  icon: classes?.icon ?? "size-4 motion-safe:animate-spin",
+});

@@ -5,6 +5,7 @@ import { CircleAlert } from "lucide";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Check, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveStepperClasses } from "./classes";
 import {
   StepperMessage as Message,
   stepperBehaviours,
@@ -50,6 +51,7 @@ export const Stepper = Html.component({
 }).make({
   ...stepperBehaviours,
   view: (h) => {
+    const stepperClasses = resolveStepperClasses(h.props.classes);
     const {
       steps,
       currentStep,
@@ -83,8 +85,8 @@ export const Stepper = Html.component({
           .attr("data-slot", "stepper-list")
           .class(
             cn(
-              "flex gap-2",
-              variant === "underline" && "flex-wrap gap-x-6 gap-y-1",
+              stepperClasses.steps,
+              variant === "underline" && stepperClasses.underlineSteps,
               variant === "underline" &&
                 orientation === "horizontal" &&
                 "justify-center",
@@ -117,22 +119,22 @@ export const Stepper = Html.component({
                     })
                     .class(
                       cn(
-                        "text-muted-foreground flex min-h-11 w-full min-w-0 items-center rounded-md text-sm",
+                        stepperClasses.stepTrigger,
                         variant === "labelled" && orientation === "horizontal"
-                          ? "flex-col gap-2 text-center sm:flex-row sm:gap-3 sm:text-left"
-                          : "gap-3 text-left",
-                        variant === "labelled" && "px-2 py-2",
+                          ? stepperClasses.responsiveStepTrigger
+                          : stepperClasses.verticalStepTrigger,
+                        variant === "labelled" &&
+                          stepperClasses.labelledStepPadding,
                         orientation === "responsive" &&
-                          "justify-center lg:justify-start",
+                          stepperClasses.responsiveStepAlignment,
                         variant === "underline" &&
                           "w-auto justify-start rounded-none border-b-2 border-transparent py-3 text-left",
                         variant === "underline" &&
                           active &&
                           "border-foreground",
-                        active && "text-foreground font-medium",
+                        active && stepperClasses.currentStep,
                         state === "error" && "text-destructive",
-                        selectable &&
-                          "focus-visible:ring-ring hover:bg-muted/50 focus-visible:ring-2 focus-visible:outline-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
+                        selectable && stepperClasses.selectableStep,
                       ),
                     )
                     .children(
@@ -150,15 +152,15 @@ export const Stepper = Html.component({
                               state === "completed" &&
                                 (variant === "segmented"
                                   ? "bg-primary/50"
-                                  : "border-primary/30 bg-primary/10 text-primary"),
+                                  : stepperClasses.labelledCompletedIndicator),
                               active &&
                                 (variant === "segmented"
                                   ? "bg-primary"
-                                  : "border-primary bg-primary text-primary-foreground"),
+                                  : stepperClasses.labelledActiveIndicator),
                               state === "error" &&
                                 (variant === "segmented"
                                   ? "bg-destructive"
-                                  : "border-destructive text-destructive"),
+                                  : stepperClasses.labelledErrorIndicator),
                             ),
                           )
                           .children(
@@ -176,11 +178,11 @@ export const Stepper = Html.component({
                       h.span
                         .class(
                           cn(
-                            "min-w-0 break-words",
+                            stepperClasses.stepTitle,
                             variant === "segmented" && "sr-only",
                             variant === "labelled" &&
                               orientation === "responsive" &&
-                              "sr-only lg:not-sr-only",
+                              stepperClasses.responsiveStepLabel,
                           ),
                         )
                         .children(
@@ -330,8 +332,9 @@ export const StepperContent = Html.component({
 }).make({
   init: () => null,
   update: () => null,
-  view: (h) =>
-    h.div
+  view: (h) => {
+    const stepperClasses = resolveStepperClasses(h.props.classes);
+    return h.div
       .attrs({
         "data-slot": "stepper-content",
         "data-step": h.props.step,
@@ -339,7 +342,7 @@ export const StepperContent = Html.component({
       })
       .class(
         cn(
-          "relative min-w-0",
+          stepperClasses.transitionRoot,
           h.props.animate && "overflow-x-clip",
           h.props.className,
         ),
@@ -352,10 +355,11 @@ export const StepperContent = Html.component({
             inert: "",
             "aria-hidden": "true",
           })
-          .class("pointer-events-none absolute inset-0 overflow-hidden"),
+          .class(stepperClasses.transitionOverlay),
         h.div
           .attr("data-slot", "stepper-panel")
-          .class("flow-root min-w-0")
+          .class(stepperClasses.transitionContent)
           .children(h.slots.content),
-      ),
+      );
+  },
 });

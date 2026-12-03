@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { searchMenuClasses } from "./classes";
 
 const text = Schema.optional(Schema.String);
 const Messages = Schema.Struct({
@@ -26,7 +27,16 @@ const Group = Schema.Struct({
   items: Schema.Array(SearchMenuItemSchema),
 });
 export type SearchMenuGroup = typeof Group.Type;
+const SearchMenuClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(searchMenuClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "SearchMenuClassesOverrides" });
+
+export type SearchMenuClassesOverrides =
+  typeof SearchMenuClassesOverridesSchema.Type;
+
 export const SearchMenuPropsSchema = Schema.Struct({
+  classes: Schema.optional(SearchMenuClassesOverridesSchema),
   title: text,
   description: text,
   placeholder: text,

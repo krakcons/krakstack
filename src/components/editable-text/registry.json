@@ -8,10 +8,15 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
       "files": [
+        {
+          "path": "src/components/editable-text/classes.ts",
+          "type": "registry:lib",
+          "target": "components/editable-text/classes.ts"
+        },
         {
           "path": "src/components/ui/editable-text.tsx",
           "type": "registry:component",
@@ -61,10 +66,15 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/editable-text and select Effect UI · HTML for examples and installation.",
       "files": [
+        {
+          "path": "src/components/editable-text/classes.ts",
+          "type": "registry:lib",
+          "target": "components/editable-text/classes.ts"
+        },
         {
           "path": "src/components/editable-text/html.ts",
           "type": "registry:component",

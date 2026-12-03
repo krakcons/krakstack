@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { asyncActionButtonClasses } from "./classes";
 
 const Overrides = Schema.Struct({
   pending: Schema.optional(Schema.String),
@@ -16,7 +17,16 @@ export const AsyncActionButtonModelProps = Schema.Struct({
   disabled: Schema.optional(Schema.Boolean),
 }).annotate({ identifier: "AsyncActionButtonModelProps" });
 
+const AsyncActionButtonClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(asyncActionButtonClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "AsyncActionButtonClassesOverrides" });
+
+export type AsyncActionButtonClassesOverrides =
+  typeof AsyncActionButtonClassesOverridesSchema.Type;
+
 export const AsyncActionButtonPropsSchema = Schema.Struct({
+  classes: Schema.optional(AsyncActionButtonClassesOverridesSchema),
   ...AsyncActionButtonModelProps.fields,
   locale: Schema.optional(Schema.String),
   messages: Schema.optional(Translations),

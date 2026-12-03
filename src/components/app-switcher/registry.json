@@ -8,10 +8,15 @@
       "description": "A keyboard-accessible menu for navigating between applications with icons, descriptions, badges and current-app indication.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",
       "files": [
+        {
+          "path": "src/components/app-switcher/classes.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/classes.ts"
+        },
         {
           "path": "src/components/app-switcher/index.ts",
           "type": "registry:lib",
@@ -48,10 +53,15 @@
       "type": "registry:component",
       "title": "App Switcher (Effect UI HTML)",
       "description": "Localized application navigation for Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-02" },
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
+        {
+          "path": "src/components/app-switcher/classes.ts",
+          "type": "registry:lib",
+          "target": "components/app-switcher/classes.ts"
+        },
         {
           "path": "src/components/app-switcher/html.ts",
           "type": "registry:component",

@@ -2,6 +2,7 @@ import { Html } from "effect/ui/html";
 import { Input } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { cn } from "@/lib/utils";
+import { resolveCronInputClasses } from "./classes";
 import {
   CronMessage,
   cronInputBehaviours,
@@ -21,6 +22,7 @@ export const CronInput = Html.component({
 }).make({
   ...cronInputBehaviours,
   view: (h) => {
+    const cronInputClasses = resolveCronInputClasses(h.props.classes);
     const {
       className,
       value,
@@ -36,16 +38,16 @@ export const CronInput = Html.component({
     const dates = getCronPreview(value, timeZone, referenceTime);
     const first = dates?.[0];
     return h.div
-      .class(cn("grid min-w-0 gap-2", className))
+      .class(cn(cronInputClasses.root, className))
       .attr("data-slot", "cron-input")
       .children(
         h.label
-          .class("text-sm font-medium")
+          .class(cronInputClasses.label)
           .attr("for", h.id("input"))
           .children(label ?? copy.label),
         Input(h, {
           props: { value, disabled },
-          class: cn("font-mono tracking-wide", inputClassName),
+          class: cn(cronInputClasses.expression, inputClassName),
         })
           .id(h.id("input"))
           .attrs({
@@ -76,19 +78,16 @@ export const CronInput = Html.component({
               cursor: selectionStart ?? value.length,
             }),
           ),
-        h.p
-          .id(h.id("help"))
-          .class("text-muted-foreground text-xs")
-          .children(copy.help),
+        h.p.id(h.id("help")).class(cronInputClasses.hint).children(copy.help),
         dates && first
           ? h.details
-              .class("text-muted-foreground min-w-0 text-xs")
+              .class(cronInputClasses.summary)
               .children(
                 h.summary
-                  .class("cursor-pointer rounded-sm outline-offset-4")
+                  .class(cronInputClasses.examplesToggle)
                   .children(
                     h.span
-                      .class("text-foreground font-medium")
+                      .class(cronInputClasses.examplesHeading)
                       .children(copy.next),
                     " · ",
                     h.time
@@ -96,9 +95,9 @@ export const CronInput = Html.component({
                       .children(formatCronRun(first, locale, timeZone, true)),
                     ` +${dates.length - 1}`,
                   ),
-                h.p.class("mt-2 break-all").children(timeZone),
+                h.p.class(cronInputClasses.examples).children(timeZone),
                 h.ol
-                  .class("mt-1 grid gap-1")
+                  .class(cronInputClasses.exampleList)
                   .children(
                     dates.map((date) =>
                       h.li
@@ -114,7 +113,7 @@ export const CronInput = Html.component({
           : h.p
               .id(h.id("error"))
               .attr("role", "status")
-              .class("text-destructive text-sm")
+              .class(cronInputClasses.error)
               .children(copy.error),
       );
   },

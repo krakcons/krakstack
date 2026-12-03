@@ -6,6 +6,7 @@ import { Input as TextInput } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { VirtualizedCombobox } from "@/components/virtualized-combobox/html";
 import { cn } from "@/lib/utils";
+import { resolvePhoneNumberInputClasses } from "./classes";
 import {
   changeNational,
   changePhoneDraft,
@@ -77,6 +78,9 @@ export const PhoneNumberInput = Html.component({
     Ignored: () => null,
   }),
   view: (h) => {
+    const phoneNumberInputClasses = resolvePhoneNumberInputClasses(
+      h.props.classes,
+    );
     const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = phoneNumberMessages(locale);
@@ -105,11 +109,11 @@ export const PhoneNumberInput = Html.component({
       });
     return h.div
       .attr("data-slot", "phone-number-input")
-      .class(cn("grid gap-2", p.containerClassName))
+      .class(cn(phoneNumberInputClasses.root, p.containerClassName))
       .children(
         h.label
           .attr("for", id)
-          .class("text-sm font-medium")
+          .class(phoneNumberInputClasses.label)
           .children(p.label ?? copy.label),
         p.name &&
           h.input
@@ -132,7 +136,7 @@ export const PhoneNumberInput = Html.component({
                 placeholder: p.country,
                 emptyLabel: copy.empty,
                 contentClassName: cn(
-                  "w-72! max-w-[calc(100vw-2rem)]!",
+                  phoneNumberInputClasses.countryPopup,
                   p.contentClassName,
                 ),
               },
@@ -155,7 +159,7 @@ export const PhoneNumberInput = Html.component({
             }),
             TextInput(h, {
               props: { value: nationalValue, disabled: p.disabled },
-              class: cn("min-w-0 flex-1", p.className),
+              class: cn(phoneNumberInputClasses.numberInput, p.className),
             })
               .ref(Input)
               .attrs({
@@ -246,12 +250,12 @@ export const PhoneNumberInput = Html.component({
           ),
         (p.withExtension || extension) &&
           h.div
-            .class("grid max-w-32 gap-1.5")
+            .class(phoneNumberInputClasses.extension)
             .attr("data-slot", "phone-number-extension")
             .children(
               h.label
                 .attr("for", h.id("extension"))
-                .class("text-muted-foreground text-xs")
+                .class(phoneNumberInputClasses.hint)
                 .children(copy.extension),
               TextInput(h, {
                 props: { value: extension, disabled: p.disabled },
@@ -273,7 +277,7 @@ export const PhoneNumberInput = Html.component({
             ),
         h.p
           .attrs({ id: statusId, "data-slot": "phone-number-status" })
-          .class("text-muted-foreground text-xs")
+          .class(phoneNumberInputClasses.hint)
           .children(
             valid
               ? `${valid.e164}${valid.extension ? ` ext. ${valid.extension}` : ""}`

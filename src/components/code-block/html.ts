@@ -5,6 +5,7 @@ import { tokenize } from "@tanstack/highlight";
 import { renderTokens } from "@tanstack/highlight/core";
 import { CopyButton } from "@/components/copy-button/html";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { resolveCodeBlockClasses } from "./classes";
 import { codeBlockMessages, codeLanguage, codeThemeCss } from "./index";
 import { CodeBlockPropsSchema } from "./schema";
 
@@ -25,6 +26,7 @@ export const CodeBlock = Html.component({
   init: () => null,
   update: () => null,
   view: (h) => {
+    const codeBlockClasses = resolveCodeBlockClasses(h.props.classes);
     const { code, language, messages } = h.props;
     const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? "en";
     const { lang, tokens } = tokenize(code, { lang: codeLanguage(language) });
@@ -37,39 +39,29 @@ export const CodeBlock = Html.component({
         : h.span.class(...node.classNames).children(node.children.map(render));
     return h.div
       .attr("data-code-theme", "")
-      .class(
-        "not-prose bg-muted overflow-hidden rounded-md border text-[var(--th-token)]",
-      )
+      .class(codeBlockClasses.root)
       .children(
         h.el("style").children(codeThemeCss),
-        h.div
-          .class(
-            "bg-background border-border/60 flex items-center justify-between border-b px-3 py-2",
-          )
-          .children(
-            h.span
-              .class("text-muted-foreground font-mono text-xs")
-              .children(lang),
-            CopyButton(h, {
-              props: {
-                value: Redacted.make(code),
-                valueDescription: labels.codeDescription(lang),
-                variant: "secondary",
-                locale,
-                messages: {
-                  [locale]: {
-                    copy: labels.copy,
-                    copied: labels.copied,
-                    copyFailed: labels.copyFailed,
-                  },
+        h.div.class(codeBlockClasses.header).children(
+          h.span.class(codeBlockClasses.language).children(lang),
+          CopyButton(h, {
+            props: {
+              value: Redacted.make(code),
+              valueDescription: labels.codeDescription(lang),
+              variant: "secondary",
+              locale,
+              messages: {
+                [locale]: {
+                  copy: labels.copy,
+                  copied: labels.copied,
+                  copyFailed: labels.copyFailed,
                 },
               },
-            }),
-          ),
+            },
+          }),
+        ),
         h.div
-          .class(
-            "max-h-full overflow-auto font-mono text-[0.875rem] leading-[1.625]",
-          )
+          .class(codeBlockClasses.viewport)
           .children(
             h.pre
               .class("th-code")

@@ -11,6 +11,7 @@ import {
   TriangleAlert,
   createLucideIcon,
 } from "@/lib/lucide-effect";
+import { resolveErrorComponentClasses } from "./classes";
 import {
   errorComponentBehaviours,
   errorComponentMessages,
@@ -46,6 +47,9 @@ export const makeErrorComponent = (renderFeedback?: FeedbackView) =>
   }).make({
     ...errorComponentBehaviours,
     view: (h, model) => {
+      const errorComponentClasses = resolveErrorComponentClasses(
+        h.props.classes,
+      );
       const locale = h.props.locale ?? h.reads.locale?.locale ?? "en";
       const copy = errorComponentMessages(locale, h.props.messages);
       const report = errorComponentReport(
@@ -73,7 +77,7 @@ export const makeErrorComponent = (renderFeedback?: FeedbackView) =>
               h.p
                 .class("text-muted-foreground text-sm")
                 .children(h.props.error?.message?.trim() || copy.description),
-              h.div.class("flex flex-wrap justify-center gap-2").children(
+              h.div.class(errorComponentClasses.actions).children(
                 h.props.retryable !== false &&
                   Button(h, {
                     props: { type: "button" },

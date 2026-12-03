@@ -44,7 +44,7 @@ for (const locale of ["en", "fr"]) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 1000 });
-      await page.goto(`${origin}/${locale}/docs/timezone-select`);
+      await page.goto(`${origin}/${locale}/docs/timezone-input`);
       const demo = await reactPreview(page);
       await demo
         .getByRole("combobox", {

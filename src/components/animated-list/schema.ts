@@ -1,4 +1,5 @@
-import { Predicate, Schema } from "effect";
+import { Predicate, Schema, Struct } from "effect";
+import { animatedListClasses } from "./classes";
 
 const Position = Schema.declare<
   (label: string, position: number, total: number) => string
@@ -14,7 +15,16 @@ const MessageOverrides = Schema.Struct({
   position: Schema.optional(Position),
 });
 
+const AnimatedListClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(animatedListClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "AnimatedListClassesOverrides" });
+
+export type AnimatedListClassesOverrides =
+  typeof AnimatedListClassesOverridesSchema.Type;
+
 export const AnimatedListPropsSchema = Schema.Struct({
+  classes: Schema.optional(AnimatedListClassesOverridesSchema),
   duration: Schema.optional(Schema.Number),
   className: Schema.optional(Schema.String),
   itemClassName: Schema.optional(Schema.String),

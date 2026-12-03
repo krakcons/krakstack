@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogViewport,
 } from "@/components/effectcn/alert-dialog";
+import { resolveDangerConfirmationClasses } from "./classes";
 import {
   DangerConfirmationMessage as Message,
   dangerConfirmationBehaviours,
@@ -33,6 +34,9 @@ const Definition = Html.component({
 export const DangerConfirmation = Definition.make({
   ...dangerConfirmationBehaviours,
   view: (h, model) => {
+    const dangerConfirmationClasses = resolveDangerConfirmationClasses(
+      h.props.classes,
+    );
     const {
       className,
       confirmation,
@@ -70,25 +74,28 @@ export const DangerConfirmation = Definition.make({
                   AlertDialogDescription(h, dialog).children(description),
                 ),
                 confirmation !== undefined &&
-                  h.div.class("grid gap-2").children(
-                    h.label
-                      .class("text-sm font-medium")
-                      .attr("for", inputId)
-                      .children(copy.typeToConfirm),
-                    h.code
-                      .class("break-all")
-                      .attr("id", phraseId)
-                      .children(confirmation),
-                    Input(h, {
-                      props: { value: model.text, disabled: pending },
-                      onUpdate: ({ value }) => Message.Edited({ text: value }),
-                    }).attrs({
-                      id: inputId,
-                      "aria-describedby": phraseId,
-                      autocomplete: "off",
-                      spellcheck: "false",
-                    }),
-                  ),
+                  h.div
+                    .class(dangerConfirmationClasses.confirmationField)
+                    .children(
+                      h.label
+                        .class("text-sm font-medium")
+                        .attr("for", inputId)
+                        .children(copy.typeToConfirm),
+                      h.code
+                        .class("break-all")
+                        .attr("id", phraseId)
+                        .children(confirmation),
+                      Input(h, {
+                        props: { value: model.text, disabled: pending },
+                        onUpdate: ({ value }) =>
+                          Message.Edited({ text: value }),
+                      }).attrs({
+                        id: inputId,
+                        "aria-describedby": phraseId,
+                        autocomplete: "off",
+                        spellcheck: "false",
+                      }),
+                    ),
                 model.status === "failed" &&
                   h.p
                     .class("text-destructive")

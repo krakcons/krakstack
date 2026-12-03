@@ -20,6 +20,7 @@ import {
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon, X } from "@/lib/lucide-effect";
+import { resolveMapMenuClasses } from "./classes";
 import { googleMapsViewport, mapZoomBounds } from "./google-viewport";
 import {
   CameraRequest,
@@ -211,6 +212,7 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
   }).make({
     ...mapMenuBehaviours,
     view: (h, model) => {
+      const mapMenuClasses = resolveMapMenuClasses(h.props.classes);
       const props = h.props;
       const locale = props.locale ?? h.reads.locale?.locale ?? "en";
       const labels = mapMenuMessages(locale, props.messages);
@@ -365,14 +367,12 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                                           .class("min-w-0")
                                           .children(
                                             h.span
-                                              .class(
-                                                "block text-sm font-medium wrap-anywhere",
-                                              )
+                                              .class(mapMenuClasses.resultTitle)
                                               .children(place?.title ?? label),
                                             place?.details &&
                                               h.span
                                                 .class(
-                                                  "mt-1 block text-xs text-muted-foreground wrap-anywhere",
+                                                  mapMenuClasses.resultDescription,
                                                 )
                                                 .children(place.details),
                                           ),
@@ -382,12 +382,12 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                               props.loadingSuggestions
                                 ? h.p
                                     .attr("role", "status")
-                                    .class("p-3 text-sm text-muted-foreground")
+                                    .class(mapMenuClasses.status)
                                     .children(labels.loading)
                                 : props.suggestionsError
                                   ? h.p
                                       .attr("role", "alert")
-                                      .class("p-3 text-sm text-destructive")
+                                      .class(mapMenuClasses.error)
                                       .children(props.suggestionsError)
                                   : ComboboxEmpty(h, box).children(
                                       labels.noResults,

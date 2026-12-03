@@ -1,4 +1,5 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+import { choiceCardsClasses } from "./classes";
 
 export const ChoiceCardOptionSchema = Schema.Struct({
   value: Schema.String,
@@ -31,13 +32,23 @@ const base = {
   className: Schema.optional(Schema.String),
   containerClassName: Schema.optional(Schema.String),
 };
+const ChoiceCardsClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(choiceCardsClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "ChoiceCardsClassesOverrides" });
+
+export type ChoiceCardsClassesOverrides =
+  typeof ChoiceCardsClassesOverridesSchema.Type;
+
 export const ChoiceCardsSinglePropsSchema = Schema.Struct({
+  classes: Schema.optional(ChoiceCardsClassesOverridesSchema),
   ...base,
   mode: Schema.Literal("single"),
   value: Schema.NullOr(Schema.String),
   required: Schema.optional(Schema.Boolean),
 }).annotate({ identifier: "ChoiceCardsSingleProps" });
 export const ChoiceCardsMultiplePropsSchema = Schema.Struct({
+  classes: Schema.optional(ChoiceCardsClassesOverridesSchema),
   ...base,
   mode: Schema.Literal("multiple"),
   value: Schema.Array(Schema.String),

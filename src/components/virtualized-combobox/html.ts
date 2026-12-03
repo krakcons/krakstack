@@ -11,6 +11,7 @@ import {
   ComboboxSearchInput,
 } from "@/components/effectcn/combobox";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { resolveVirtualizedComboboxClasses } from "./classes";
 import {
   selectedLabel,
   selectionEntries,
@@ -37,6 +38,9 @@ export const VirtualizedCombobox = Html.component({
 }).make({
   ...virtualizedComboboxBehaviours,
   view: (h, model) => {
+    const virtualizedComboboxClasses = resolveVirtualizedComboboxClasses(
+      h.props.classes,
+    );
     const props = h.props;
     const locale = props.locale ?? h.reads.localeConfig?.locale ?? "en";
     const labels = virtualizedComboboxMessages(locale, props.messages);
@@ -173,7 +177,9 @@ export const VirtualizedCombobox = Html.component({
                                   })
                                   .children(
                                     h.span
-                                      .class("min-w-0 truncate")
+                                      .class(
+                                        virtualizedComboboxClasses.itemLabel,
+                                      )
                                       .children(label),
                                     ComboboxItemIndicator(h, combo, { value }),
                                   ),

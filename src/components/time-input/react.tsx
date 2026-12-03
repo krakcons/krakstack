@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/popover";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
+import { resolveTimeInputClasses } from "./classes";
 import {
   getTimeInputState,
   parseTimeValue,
@@ -49,6 +50,7 @@ const actionClassName =
   "bg-clip-padding hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent";
 
 const TimeColumn = ({
+  slotClasses,
   label,
   values,
   selected,
@@ -57,6 +59,7 @@ const TimeColumn = ({
   optionClassName,
   format = pad,
 }: {
+  slotClasses: ReturnType<typeof resolveTimeInputClasses>;
   label: string;
   values: number[];
   selected: number;
@@ -82,7 +85,7 @@ const TimeColumn = ({
   return (
     <div
       data-slot="time-input-column"
-      className={cn("grid min-w-0 gap-2", className)}
+      className={cn(slotClasses.root, className)}
     >
       <p
         id={id}
@@ -96,7 +99,7 @@ const TimeColumn = ({
         role="radiogroup"
         aria-labelledby={id}
         data-slot="time-input-options"
-        className="relative flex h-56 min-w-0 flex-col gap-1 overflow-y-auto overscroll-contain p-1"
+        className={slotClasses.choices}
       >
         {values.map((value) => (
           <Button
@@ -146,6 +149,7 @@ const TimeColumn = ({
 };
 
 export const TimeInput = ({
+  classes: classOverrides,
   value,
   onValueChange,
   min,
@@ -168,6 +172,7 @@ export const TimeInput = ({
   columnClassName,
   optionClassName,
 }: TimeInputProps) => {
+  const timeInputClasses = resolveTimeInputClasses(classOverrides);
   const id = useId();
   const language = useKrakstackLocale(override);
   const copy = getTimeInputMessages(language, messages);
@@ -267,12 +272,12 @@ export const TimeInput = ({
     <div
       data-slot="time-input"
       data-state={status}
-      className={cn("grid min-w-0 gap-2", className)}
+      className={cn(timeInputClasses.root, className)}
     >
       <label
         htmlFor={id}
         data-slot="time-input-label"
-        className="text-sm font-medium"
+        className={timeInputClasses.label}
       >
         {label ?? copy.label}
       </label>
@@ -296,10 +301,7 @@ export const TimeInput = ({
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           data-component="time-input-input"
-          className={cn(
-            "min-w-0 tabular-nums [&::-webkit-calendar-picker-indicator]:hidden",
-            inputClassName,
-          )}
+          className={cn(timeInputClasses.input, inputClassName)}
           onChange={(event) => {
             if (!locked) {
               onValueChange(
@@ -343,10 +345,10 @@ export const TimeInput = ({
             className={cn(
               "max-h-[calc(100dvh-2rem)] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto",
               precision === "millisecond"
-                ? "w-112"
+                ? timeInputClasses.widePanel
                 : precision === "second"
-                  ? "w-96"
-                  : "w-72",
+                  ? timeInputClasses.standardPanel
+                  : timeInputClasses.narrowPanel,
               contentClassName,
             )}
           >
@@ -371,6 +373,7 @@ export const TimeInput = ({
               )}
             >
               <TimeColumn
+                slotClasses={timeInputClasses}
                 label={copy.hours}
                 values={hours}
                 selected={hour}
@@ -389,6 +392,7 @@ export const TimeInput = ({
                 }}
               />
               <TimeColumn
+                slotClasses={timeInputClasses}
                 label={copy.minutes}
                 values={minutes}
                 selected={minute}
@@ -405,6 +409,7 @@ export const TimeInput = ({
               />
               {precision !== "minute" ? (
                 <TimeColumn
+                  slotClasses={timeInputClasses}
                   label={copy.seconds}
                   values={seconds}
                   selected={second}
@@ -426,6 +431,7 @@ export const TimeInput = ({
               ) : null}
               {precision === "millisecond" ? (
                 <TimeColumn
+                  slotClasses={timeInputClasses}
                   label={copy.milliseconds}
                   values={milliseconds}
                   selected={selected % 1000}
@@ -439,6 +445,7 @@ export const TimeInput = ({
               ) : null}
               {hourCycle === 12 ? (
                 <TimeColumn
+                  slotClasses={timeInputClasses}
                   label={copy.period}
                   values={periods}
                   selected={period}
@@ -474,7 +481,7 @@ export const TimeInput = ({
         <p
           id={`${id}-description`}
           data-slot="time-input-description"
-          className="text-muted-foreground text-xs"
+          className={timeInputClasses.hint}
         >
           {description}
         </p>
@@ -484,7 +491,7 @@ export const TimeInput = ({
           id={`${id}-error`}
           data-slot="time-input-error"
           role="status"
-          className="text-destructive text-sm"
+          className={timeInputClasses.error}
         >
           {error}
         </p>

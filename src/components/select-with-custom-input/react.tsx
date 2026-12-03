@@ -12,6 +12,7 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { cn } from "@/lib/utils";
 
+import { resolveSelectWithCustomInputClasses } from "./classes";
 import {
   getSelectedOption,
   optionChange,
@@ -31,6 +32,7 @@ export type SelectWithCustomInputProps = SelectWithCustomInputSharedProps & {
 
 /** Option identifiers and custom text stay separate; the host owns the option catalog. */
 export const SelectWithCustomInput = ({
+  classes: classOverrides,
   label,
   options,
   value,
@@ -49,6 +51,8 @@ export const SelectWithCustomInput = ({
   contentClassName,
   inputClassName,
 }: SelectWithCustomInputProps) => {
+  const selectWithCustomInputClasses =
+    resolveSelectWithCustomInputClasses(classOverrides);
   const id = useId();
   const language = useKrakstackLocale(locale);
   const selected = getSelectedOption({ label, options, value });
@@ -62,12 +66,12 @@ export const SelectWithCustomInput = ({
     <div
       data-slot="select-with-custom-input"
       data-state={selected?.input ? "custom" : "preset"}
-      className={cn("grid min-w-0 gap-2", className)}
+      className={cn(selectWithCustomInputClasses.root, className)}
     >
       <label
         htmlFor={id}
         data-slot="select-with-custom-input-label"
-        className="text-sm font-medium"
+        className={selectWithCustomInputClasses.label}
       >
         {label}
       </label>
@@ -93,7 +97,7 @@ export const SelectWithCustomInput = ({
           data-component="select-with-custom-input-trigger"
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={cn("w-full min-w-0", triggerClassName)}
+          className={cn(selectWithCustomInputClasses.select, triggerClassName)}
         >
           <SelectValue
             placeholder={
@@ -122,8 +126,14 @@ export const SelectWithCustomInput = ({
         </SelectContent>
       </Select>
       {selected?.input ? (
-        <div data-slot="select-with-custom-input-field" className="grid gap-2">
-          <label htmlFor={`${id}-custom`} className="text-sm font-medium">
+        <div
+          data-slot="select-with-custom-input-field"
+          className={selectWithCustomInputClasses.customField}
+        >
+          <label
+            htmlFor={`${id}-custom`}
+            className={selectWithCustomInputClasses.label}
+          >
             {selected.input.label}
           </label>
           <Input
@@ -154,7 +164,7 @@ export const SelectWithCustomInput = ({
         <p
           id={`${id}-description`}
           data-slot="select-with-custom-input-description"
-          className="text-muted-foreground text-xs"
+          className={selectWithCustomInputClasses.hint}
         >
           {description}
         </p>
@@ -164,7 +174,7 @@ export const SelectWithCustomInput = ({
           id={`${id}-error`}
           data-slot="select-with-custom-input-error"
           role="alert"
-          className="text-destructive text-sm"
+          className={selectWithCustomInputClasses.error}
         >
           {error}
         </p>

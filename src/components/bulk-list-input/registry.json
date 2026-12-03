@@ -8,10 +8,15 @@
       "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nPaste or type a list without losing unfinished entries. Optional file selection delegates parsing to the host. parseBulkList splits comma/newline text and deduplicates using optional normalization; it is not a CSV parser or domain validator. Extracted from Kokobi. See /docs/bulk-list-input for examples and API reference.",
       "files": [
+        {
+          "path": "src/components/bulk-list-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/classes.ts"
+        },
         {
           "path": "src/components/bulk-list-input/react.tsx",
           "type": "registry:component",
@@ -46,10 +51,15 @@
       "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/bulk-list-input and select Effect UI · HTML for examples and installation.",
       "files": [
+        {
+          "path": "src/components/bulk-list-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/bulk-list-input/classes.ts"
+        },
         {
           "path": "src/components/bulk-list-input/html.ts",
           "type": "registry:component",

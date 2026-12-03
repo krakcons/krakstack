@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { resolveDangerConfirmationClasses } from "./classes";
 import {
   DangerConfirmationMessage as Message,
   DangerConfirmationModel,
@@ -43,6 +44,9 @@ export type DangerConfirmationProps = DangerConfirmationSharedProps & {
 
 /** Confirmation is a UI safeguard, never an authorization boundary. */
 export const DangerConfirmation = (props: DangerConfirmationProps) => {
+  const dangerConfirmationClasses = resolveDangerConfirmationClasses(
+    props.classes,
+  );
   const { open, onOpenChange, onConfirm, title, description, confirmation } =
     props;
   const copy = getDangerConfirmationMessages(
@@ -94,7 +98,7 @@ export const DangerConfirmation = (props: DangerConfirmationProps) => {
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {confirmation !== undefined ? (
-          <div className="grid gap-2">
+          <div className={dangerConfirmationClasses.confirmationField}>
             <Label htmlFor={id}>{copy.typeToConfirm}</Label>
             <code id={`${id}-phrase`} className="text-sm break-all">
               {confirmation}

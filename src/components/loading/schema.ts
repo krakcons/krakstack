@@ -10,6 +10,13 @@ const Translations = Schema.Record(
 );
 
 export const LoadingPropsSchema = Schema.Struct({
+  classes: Schema.optional(
+    Schema.Struct({
+      root: Schema.optionalKey(Schema.String),
+      centered: Schema.optionalKey(Schema.String),
+      icon: Schema.optionalKey(Schema.String),
+    }).annotate({ identifier: "LoadingClassOverrides" }),
+  ),
   className: Schema.optional(Schema.String),
   label: Schema.optional(Schema.String),
   locale: Schema.optional(Schema.String),

@@ -11,6 +11,7 @@ import {
 } from "@/components/effectcn/dialog";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveSidebarLayoutClasses } from "./classes";
 import {
   isNavItemActive,
   persistSidebar,
@@ -43,14 +44,13 @@ export const SidebarPageHeader = Html.component({
 }).make({
   init: () => null,
   update: () => null,
-  view: (h) =>
-    h.header
-      .class(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
-      )
+  view: (h) => {
+    const sidebarLayoutClasses = resolveSidebarLayoutClasses(h.props.classes);
+    return h.header
+      .class(sidebarLayoutClasses.header)
       .children(
         h.div
-          .class("flex flex-col gap-2")
+          .class(sidebarLayoutClasses.headerMain)
           .children(
             h.props.badge &&
               h.span
@@ -62,19 +62,18 @@ export const SidebarPageHeader = Html.component({
                 )
                 .children(h.props.badge.label),
             h.div
-              .class("flex flex-col gap-1")
+              .class(sidebarLayoutClasses.headerText)
               .children(
-                h.h1
-                  .class("text-3xl font-bold tracking-tight")
-                  .children(h.props.title),
+                h.h1.class(sidebarLayoutClasses.title).children(h.props.title),
                 h.props.description &&
                   h.p
-                    .class("text-muted-foreground max-w-2xl text-sm")
+                    .class(sidebarLayoutClasses.description)
                     .children(h.props.description),
               ),
           ),
         h.div.class("flex gap-2 empty:hidden").children(h.slots.actions),
-      ),
+      );
+  },
 });
 
 const IconNode = Schema.mutable(
@@ -116,6 +115,7 @@ export const SidebarLayout = Html.component({
 }).make({
   ...sidebarLayoutBehaviours,
   view: (h, model) => {
+    const sidebarLayoutClasses = resolveSidebarLayoutClasses(h.props.classes);
     const {
       groups,
       fullPage,
@@ -212,7 +212,7 @@ export const SidebarLayout = Html.component({
           .class(
             cn(
               "flex min-h-svh min-w-0",
-              fullPage && "xl:h-svh xl:min-h-0 xl:overflow-hidden",
+              fullPage && sidebarLayoutClasses.desktopViewport,
             ),
           )
           .children(
@@ -265,13 +265,13 @@ export const SidebarLayout = Html.component({
                       .attr("aria-label", toggleLabel)
                       .children(PanelIcon(h, { size: 16 })),
                   h.div
-                    .class("ml-auto flex items-center gap-2")
+                    .class(sidebarLayoutClasses.toolbar)
                     .children(h.slots.headerActions),
                 ),
               h.div
                 .class(
                   cn(
-                    "isolate",
+                    sidebarLayoutClasses.content,
                     contentClassName ?? "flex flex-col gap-6 px-5 py-6 md:px-8",
                   ),
                 )

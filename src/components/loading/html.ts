@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { LoaderCircle } from "@/lib/lucide-effect";
-import { loadingClass, loadingIconClass } from "./classes";
+import { resolveLoadingClasses } from "./classes";
 import { loadingLabel } from "./index";
 import { LoadingPropsSchema } from "./schema";
 
@@ -19,12 +19,13 @@ export const Loading = Html.component({
   init: () => null,
   update: () => null,
   view: (h) => {
-    const { className, label, locale, messages, variant } = h.props;
+    const { label, locale, messages } = h.props;
+    const slots = resolveLoadingClasses(h.props);
     return h.div
-      .class(loadingClass(variant, className))
+      .class(slots.root)
       .attr("role", "status")
       .children(
-        LoaderCircle(h, { size: 16, className: loadingIconClass }),
+        LoaderCircle(h, { size: 16, className: slots.icon }),
         label ??
           loadingLabel(
             locale ?? h.reads.localeConfig?.locale ?? "en",

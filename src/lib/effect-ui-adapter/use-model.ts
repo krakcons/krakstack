@@ -2,7 +2,9 @@
 
 import { MessageLog } from "effect/ui";
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -18,12 +20,21 @@ import {
   type Snapshot,
 } from "./model-runtime";
 
+// null means the provider is still acquiring its log; undefined means no provider.
+export const ModelMessageLogContext = createContext<
+  MessageLog.MessageLog | null | undefined
+>(undefined);
+
 // Proof of concept for model-driven views, not a DOM host for Html mounts.
 export const useModel = <Name extends string, Props extends object, Model, Msg>(
   component: ModelComponent<Name, Props, Model, Msg>,
   props: NoInfer<Props>,
-  { messageLog = MessageLog.noop }: ModelOptions = {},
+  options: ModelOptions = {},
 ) => {
+  const contextLog = useContext(ModelMessageLogContext);
+  const messageLog =
+    options.messageLog ??
+    (contextLog === undefined ? MessageLog.noop : contextLog);
   const [store] = useState(() => {
     const initial = { model: component.init(props).model };
     let snapshot: Snapshot<Model> = initial;
@@ -73,6 +84,7 @@ export const useModel = <Name extends string, Props extends object, Model, Msg>(
   }, [props]);
 
   useEffect(() => {
+    if (messageLog === null) return;
     const mounted = mountModel(
       component,
       committed.current,

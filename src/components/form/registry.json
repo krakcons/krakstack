@@ -32,7 +32,7 @@
         "field",
         "input",
         "textarea",
-        "@krak-stack/file-picker",
+        "@krak-stack/file-input",
         "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [

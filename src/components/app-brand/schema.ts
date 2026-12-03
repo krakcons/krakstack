@@ -10,6 +10,12 @@ const ClassNames = Schema.Struct({
 }).annotate({ identifier: "AppBrandClassNames" });
 
 export const AppBrandPropsSchema = Schema.Struct({
+  classes: Schema.optional(
+    Schema.Struct({
+      ...ClassNames.fields,
+      root: Schema.optionalKey(Schema.String),
+    }).annotate({ identifier: "AppBrandClassOverrides" }),
+  ),
   label: Schema.String,
   subtitle: Schema.String,
   imageSrc: Schema.optional(Schema.String),

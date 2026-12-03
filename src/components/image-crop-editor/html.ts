@@ -5,6 +5,7 @@ import { Button } from "@/components/effectcn/button";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Check, LoaderCircle, RotateCcw } from "@/lib/lucide-effect";
 import { getAsyncActionButtonMessages } from "@/components/async-action-button/index";
+import { resolveImageCropEditorClasses } from "./classes";
 import {
   ImageCropMessage as Message,
   exportCropPng,
@@ -82,6 +83,9 @@ const CropSession = Html.component({
 }).make({
   ...imageCropEditorBehaviours,
   view: (h, { size, loaded, exportStatus }) => {
+    const imageCropEditorClasses = resolveImageCropEditorClasses(
+      h.props.classes,
+    );
     const p = h.props;
     const { value, src, aspectRatio = 1, maxOutputSize = 2048 } = p;
     const locale = p.locale ?? h.reads.localeConfig?.locale;
@@ -102,12 +106,10 @@ const CropSession = Html.component({
         pending
           ? image.onMount(ExportCrop({ value, aspectRatio, maxOutputSize }))
           : image.onMount(ObserveImage()),
-        h.div.class("grid min-w-0 gap-4").children(
+        h.div.class(imageCropEditorClasses.root).children(
           crop && size
             ? h.svg
-                .class(
-                  "bg-muted mx-auto w-full max-w-md touch-none overflow-hidden rounded-lg border select-none",
-                )
+                .class(imageCropEditorClasses.viewport)
                 .attrs({
                   role: "img",
                   "aria-label": p.label,
@@ -147,15 +149,15 @@ const CropSession = Html.component({
             : h.p
                 .attr("role", loaded ? "alert" : "status")
                 .children(loaded ? copy.loadError : copy.loading),
-          h.p.class("text-muted-foreground text-sm").children(copy.help),
+          h.p.class(imageCropEditorClasses.hint).children(copy.help),
           h.fieldset
-            .class("grid min-w-0 gap-3")
+            .class(imageCropEditorClasses.controls)
             .attr("disabled", locked ? "" : undefined)
             .children(
               (["zoom", "x", "y"] as const).map((control) =>
                 h.label
                   .key(control)
-                  .class("grid gap-1 text-sm")
+                  .class(imageCropEditorClasses.control)
                   .children(
                     control === "zoom"
                       ? copy.zoom
@@ -165,7 +167,7 @@ const CropSession = Html.component({
                     // Match React's native range behavior and fieldset disabling;
                     // Kit Slider would introduce separate pointer and keyboard handling.
                     h.input
-                      .class("accent-primary w-full")
+                      .class(imageCropEditorClasses.slider)
                       .attrs({
                         type: "range",
                         min: control === "zoom" ? "1" : "0",
@@ -181,7 +183,7 @@ const CropSession = Html.component({
                       ),
                   ),
               ),
-              h.div.class("flex flex-wrap gap-2").children(
+              h.div.class(imageCropEditorClasses.actions).children(
                 Button(h, {
                   variant: "outline",
                   props: { type: "button" },

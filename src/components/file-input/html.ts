@@ -1,0 +1,214 @@
+import { Effect, Redacted, Schema, Stream } from "effect";
+import { Component, Mount } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { CloudUpload, File, FileUp, ImageUp, Trash2 } from "lucide";
+import { Button, buttonVariants } from "@/components/effectcn/button";
+import {
+  FileDropHint,
+  FileDropIcon,
+  FileDropTitle,
+  fileDropZoneClass,
+} from "@/components/effectcn/file-drop";
+import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { createLucideIcon } from "@/lib/lucide-effect";
+import { cn } from "@/lib/utils";
+import { resolveFileInputClasses } from "./classes";
+import {
+  FilePickerMessage,
+  fileDescription,
+  filePickerBehaviours,
+  filePickerKey,
+  filePickerMessages,
+  filePickerOptions,
+} from "./index";
+
+export { FilePickerEvents } from "./index";
+export type {
+  FilePickerMessages,
+  FilePickerMessageTranslations,
+  FilePickerMessageOverrides,
+} from "./schema";
+
+const UploadIcon = createLucideIcon(CloudUpload);
+const FileIcon = createLucideIcon(File);
+const ReplaceIcon = createLucideIcon(FileUp);
+const ReplaceImageIcon = createLucideIcon(ImageUp);
+const DeleteIcon = createLucideIcon(Trash2);
+
+const PreviewFile = Mount.make(
+  "FilePickerPreviewFile",
+  { args: { file: Schema.Redacted(Schema.File) } },
+  (image: HTMLImageElement, _, changes) =>
+    Effect.gen(function* () {
+      let url: string | undefined;
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          if (url) URL.revokeObjectURL(url);
+        }),
+      );
+      yield* changes.pipe(
+        Stream.runForEach(({ file }) =>
+          Effect.sync(() => {
+            if (url) URL.revokeObjectURL(url);
+            url = URL.createObjectURL(Redacted.value(file));
+            image.src = url;
+          }),
+        ),
+      );
+      return Component.noop;
+    }),
+);
+
+const props = Schema.Struct({
+  ...filePickerOptions.props.fields,
+  title: Schema.String,
+}).annotate({ identifier: "FilePickerHtmlProps" });
+export type FileInputProps = typeof props.Type;
+
+export const FileInput = Html.component({
+  ...filePickerOptions,
+  props,
+  reads: { localeConfig: krakstackLocaleRead },
+}).make({
+  ...filePickerBehaviours,
+  view: (h, dragDepth) => {
+    const fileInputClasses = resolveFileInputClasses(h.props.classes);
+    const p = h.props;
+    const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
+    const copy = filePickerMessages(locale, p.messages);
+    const files = p.files ?? [];
+    const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
+    const inputLabel = selected
+      ? copy.replaceFile
+      : p.multiple
+        ? copy.chooseFiles
+        : copy.chooseFile;
+    // Kit FileDrop's temporary picker cannot carry this input's form name,
+    // required state, or blur event. `accept` only hints to the native picker;
+    // dropped batches stay unfiltered for the host.
+    const chooser = h.label
+      .class(
+        cn(
+          buttonVariants(
+            selected
+              ? { variant: "ghost", size: "icon-sm" }
+              : { variant: "outline" },
+          ),
+          "focus-within:ring-ring relative cursor-pointer overflow-hidden focus-within:ring-2",
+        ),
+      )
+      .children(
+        selected && p.image ? ReplaceImageIcon(h) : ReplaceIcon(h),
+        selected ? false : inputLabel,
+        h.input
+          .id(p.id)
+          .class("absolute inset-0 z-10 size-full cursor-pointer opacity-0")
+          .attrs({
+            type: "file",
+            name: p.name,
+            accept: p.accept,
+            multiple: p.multiple ? "" : undefined,
+            required:
+              p.required && !p.file && files.length === 0 && !p.image?.src
+                ? ""
+                : undefined,
+            "aria-invalid": p.invalid ? "true" : "false",
+            "aria-label": inputLabel,
+          })
+          .value("")
+          .on("blur", FilePickerMessage.Blurred())
+          .on("change", ({ files }) =>
+            FilePickerMessage.Selected({ files: Redacted.make(files) }),
+          ),
+      );
+    const remove = (label: string, onPress: typeof FilePickerMessage.Type) =>
+      Button(h, {
+        variant: "ghost",
+        size: "icon-sm",
+        props: { type: "button" },
+        onPress,
+      })
+        .attr("aria-label", label)
+        .children(DeleteIcon(h));
+    const attachment = (name: string, file?: globalThis.File) =>
+      h.div
+        .class("min-w-0 flex-1")
+        .children(
+          h.p.class("break-words text-sm font-medium").children(name),
+          file &&
+            h.p
+              .class("text-muted-foreground break-words text-xs")
+              .children(fileDescription(file, locale)),
+        );
+    const dropzone = h.div
+      .class(cn(fileDropZoneClass, "min-h-32 min-w-0"))
+      .attrs({
+        "data-dragging": dragDepth > 0 ? "true" : "false",
+        "data-drag-over": dragDepth > 0 ? "" : undefined,
+      })
+      .dropTarget({ accepts: ["Files"], dropEffect: "copy" })
+      .on("dragenter", FilePickerMessage.DragEntered())
+      .on("dragleave", FilePickerMessage.DragLeft())
+      .on("drop", ({ files }) =>
+        FilePickerMessage.Dropped({ files: Redacted.make(files) }),
+      )
+      .children(
+        FileDropIcon(h).children(UploadIcon(h)),
+        h.div
+          .class("min-w-0")
+          .children(
+            FileDropTitle(h).children(
+              p.multiple ? copy.dropFiles : copy.dropFile,
+            ),
+            FileDropHint(h, { class: "break-words" }).children(
+              copy.accepts(p.accept ?? ""),
+            ),
+          ),
+        chooser,
+      );
+    const preview =
+      p.image && (p.file || p.image.src)
+        ? h.img.class("h-auto max-w-full rounded border object-contain").attrs({
+            alt: p.image.alt,
+            width: String(p.image.width),
+            height: String(p.image.height),
+            src: p.file ? undefined : p.image.src,
+          })
+        : null;
+    return h.div.class(fileInputClasses.root).children(
+      selected
+        ? h.div
+            .class("flex flex-wrap items-center gap-3 rounded-lg border p-3")
+            .children(
+              preview && p.file
+                ? preview.onMount(PreviewFile({ file: Redacted.make(p.file) }))
+                : (preview ?? FileIcon(h, { size: 18 })),
+              attachment(p.file?.name ?? p.title, p.file),
+              chooser,
+              p.canClear &&
+                remove(
+                  `${copy.deleteFile} ${p.title}`,
+                  FilePickerMessage.Cleared(),
+                ),
+            )
+        : dropzone,
+      p.multiple &&
+        files.length > 0 &&
+        h.ul.class("grid gap-2").children(
+          files.map((file, index) =>
+            h.li
+              .key(`${filePickerKey(file)}:${index}`)
+              .class("flex items-center gap-3 rounded-lg border p-3")
+              .children(
+                FileIcon(h, { size: 18 }),
+                attachment(file.name, file),
+                remove(
+                  `${copy.deleteFile} ${file.name}`,
+                  FilePickerMessage.Removed({ index }),
+                ),
+              ),
+          ),
+        ),
+    );
+  },
+});

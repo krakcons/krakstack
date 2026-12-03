@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
 import { cn } from "@/lib/utils";
+import { resolveAsyncActionButtonClasses } from "./classes";
 import {
   AsyncActionButtonMessage,
   AsyncActionButtonModel,
@@ -35,6 +36,7 @@ export type AsyncActionButtonProps = Omit<
 
 /** Runs only on activation. Failures stay local; raw error details are never rendered. */
 export const AsyncActionButton = ({
+  classes: classOverrides,
   onAction,
   onPendingChange,
   children,
@@ -44,6 +46,8 @@ export const AsyncActionButton = ({
   containerClassName,
   ...props
 }: AsyncActionButtonProps) => {
+  const asyncActionButtonClasses =
+    resolveAsyncActionButtonClasses(classOverrides);
   const copy = getAsyncActionButtonMessages(
     useKrakstackLocale(override),
     messages,
@@ -80,10 +84,7 @@ export const AsyncActionButton = ({
     <span
       data-slot="async-action-button"
       data-state={status}
-      className={cn(
-        "inline-flex min-w-0 flex-col items-start gap-2",
-        containerClassName,
-      )}
+      className={cn(asyncActionButtonClasses.root, containerClassName)}
     >
       <Button
         {...props}
@@ -95,7 +96,7 @@ export const AsyncActionButton = ({
         {status === "pending" ? (
           <LoaderCircle
             aria-hidden="true"
-            className="motion-safe:animate-spin"
+            className={asyncActionButtonClasses.pendingIcon}
           />
         ) : status === "success" ? (
           <Check aria-hidden="true" />
@@ -107,7 +108,9 @@ export const AsyncActionButton = ({
       <span
         data-slot="async-action-feedback"
         role="status"
-        className={status === "error" ? "text-destructive text-sm" : "sr-only"}
+        className={
+          status === "error" ? asyncActionButtonClasses.error : "sr-only"
+        }
       >
         {announcement}
       </span>

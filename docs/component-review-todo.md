@@ -30,17 +30,17 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 
 - [x] `bulk-list-input` — Add, paste, validate, and remove entries.
 - [x] `choice-cards` — Single and multiple selection, including keyboard use.
-- [x] `color-picker` — HEX editing and the browser-native color chooser on both platforms.
+- [x] `color-input` — HEX editing and the browser-native color chooser on both platforms.
 - [x] `cron-input` — Editing, validation, and schedule summary.
 - [x] `date-input` — Picking, clearing, and keyboard navigation.
 - [ ] `editable-text` — Save, cancel, failure, and focus restoration.
-- [ ] `file-picker` — Pick, drop, reject, and remove files.
+- [ ] `file-input` — Pick, drop, reject, and remove files.
 - [ ] `icon-input` — Search, selection, and clearing.
 - [ ] `image-crop-editor` — Crop, adjust, save, and cancel.
 - [ ] `phone-number-input` — Country selection, formatting, and keyboard use.
 - [ ] `select-with-custom-input` — Preset and custom values.
 - [ ] `time-input` — Time changes and keyboard behavior in the HTML listboxes.
-- [ ] `timezone-select` — Search, selection, and labels.
+- [ ] `timezone-input` — Search, selection, and labels.
 - [ ] `upload-attachment` — Upload, remove, pending, and failure.
 
 ## Navigation and settings

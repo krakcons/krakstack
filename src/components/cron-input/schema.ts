@@ -1,6 +1,16 @@
-import { Cron, Result, Schema } from "effect";
+import { Cron, Result, Schema, Struct } from "effect";
+import { cronInputClasses } from "./classes";
+
+const CronInputClassesOverridesSchema = Schema.Record(
+  Schema.Literals(Struct.keys(cronInputClasses)),
+  Schema.optionalKey(Schema.String),
+).annotate({ identifier: "CronInputClassesOverrides" });
+
+export type CronInputClassesOverrides =
+  typeof CronInputClassesOverridesSchema.Type;
 
 export const CronInputPropsSchema = Schema.Struct({
+  classes: Schema.optional(CronInputClassesOverridesSchema),
   value: Schema.String,
   timeZone: Schema.String,
   referenceTime: Schema.Date,

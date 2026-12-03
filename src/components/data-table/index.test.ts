@@ -1,8 +1,62 @@
 import { describe, expect, it } from "@effect/vitest";
-import { sortTableRows, updateSelectedRows } from "./index";
+import {
+  readTablePreferences,
+  sortTableRows,
+  tablePreferencesKey,
+  tableVirtualization,
+  updateSelectedRows,
+  writeTablePreferences,
+} from "./index";
 import type { DataTableColumn, DataTableRow } from "./schema";
 
 describe("DataTable model", () => {
+  it("round-trips shared preferences and ignores invalid stored data", () => {
+    const storage = new Map<string, string>();
+    const host = {
+      localStorage: {
+        get length() {
+          return storage.size;
+        },
+        clear: () => storage.clear(),
+        getItem: (key: string) => storage.get(key) ?? null,
+        key: (index: number) => [...storage.keys()][index] ?? null,
+        removeItem: (key: string) => {
+          storage.delete(key);
+        },
+        setItem: (key: string, value: string) => {
+          storage.set(key, value);
+        },
+      },
+    };
+    const key = tablePreferencesKey("/projects", ["name", "score"], true);
+    const preferences = {
+      columnVisibility: { score: false },
+      columnSizing: { name: 240 },
+      grouping: ["status"],
+      view: "gallery",
+    } as const;
+    expect(readTablePreferences(key, host)).toBeNull();
+    writeTablePreferences(key, preferences, host);
+    expect(readTablePreferences(key, host)).toEqual(preferences);
+    storage.set(key, '{"view":"invalid"}');
+    expect(readTablePreferences(key, host)).toBeNull();
+  });
+
+  it("uses shared virtualization defaults and bounds the initial row count", () => {
+    const config = { height: 120, estimateRowHeight: 40, overscan: 0 };
+    expect(tableVirtualization(200, config, true)).toMatchObject({
+      itemSize: 40,
+      initialCount: 3,
+    });
+    expect(tableVirtualization(2, config, true)).toMatchObject({
+      initialCount: 2,
+    });
+    expect(tableVirtualization(200, config, false)).toBeUndefined();
+    expect(tableVirtualization(99, undefined, true)).toBeUndefined();
+    expect(tableVirtualization(100, undefined, true)).toMatchObject({
+      itemSize: 64,
+    });
+  });
   it("sorts numeric cells stably with a secondary key and keeps missing values last in descending order", () => {
     const columns: readonly DataTableColumn[] = [
       { id: "count", headerName: "Count", type: "number" },

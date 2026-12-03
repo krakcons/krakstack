@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { resolveChoiceCardsClasses } from "./classes";
 import { toggleChoice } from "./index";
 import type { ChoiceCardOptionShared, ChoiceCardsSharedProps } from "./schema";
 
@@ -35,6 +36,7 @@ export type ChoiceCardsProps = WithReactContent<ChoiceCardsSharedProps>;
 
 /** Native inputs retain browser keyboard navigation and form submission. */
 export const ChoiceCards = (props: ChoiceCardsProps) => {
+  const choiceCardsClasses = resolveChoiceCardsClasses(props.classes);
   const id = useId();
   const describedBy =
     [
@@ -49,23 +51,26 @@ export const ChoiceCards = (props: ChoiceCardsProps) => {
       disabled={props.disabled}
       aria-describedby={describedBy}
       aria-invalid={props.error ? true : undefined}
-      className={cn("min-w-0 space-y-3", props.containerClassName)}
+      className={cn(choiceCardsClasses.root, props.containerClassName)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
           props.onBlur?.();
       }}
     >
-      <legend data-slot="choice-cards-label" className="text-sm font-medium">
+      <legend
+        data-slot="choice-cards-label"
+        className={choiceCardsClasses.label}
+      >
         {props.label}
       </legend>
       {props.description ? (
-        <p id={`${id}-description`} className="text-muted-foreground text-sm">
+        <p id={`${id}-description`} className={choiceCardsClasses.description}>
           {props.description}
         </p>
       ) : null}
       <div
         data-slot="choice-cards-grid"
-        className={cn("grid gap-3 sm:grid-cols-2", props.className)}
+        className={cn(choiceCardsClasses.grid, props.className)}
       >
         {props.options.map((option) => (
           <label
@@ -96,7 +101,7 @@ export const ChoiceCards = (props: ChoiceCardsProps) => {
               }
               aria-invalid={props.error ? true : undefined}
               aria-describedby={describedBy}
-              className="accent-primary mt-0.5 size-4 shrink-0"
+              className={choiceCardsClasses.radio}
               onChange={(event) => {
                 if (props.mode === "single") props.onValueChange(option.value);
                 else
@@ -114,7 +119,7 @@ export const ChoiceCards = (props: ChoiceCardsProps) => {
                 {option.icon}
               </span>
             ) : null}
-            <span className="flex min-w-0 flex-col gap-1">
+            <span className={choiceCardsClasses.optionDetails}>
               <span className="font-medium">{option.label}</span>
               {option.description ? (
                 <span className="text-muted-foreground">
@@ -126,7 +131,7 @@ export const ChoiceCards = (props: ChoiceCardsProps) => {
         ))}
       </div>
       {props.error ? (
-        <p id={`${id}-error`} role="alert" className="text-destructive text-sm">
+        <p id={`${id}-error`} role="alert" className={choiceCardsClasses.error}>
           {props.error}
         </p>
       ) : null}

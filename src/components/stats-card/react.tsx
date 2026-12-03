@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { statsCardClass, statsCardValueClass } from "./classes";
+import { resolveStatsCardClasses } from "./classes";
 import type { StatsCardProps as SharedProps } from "./schema";
 
 export type StatsCardProps = SharedProps & {
@@ -25,6 +25,7 @@ const normalizeIcon = (icon: ReactNode) => {
 };
 
 export const StatsCard = ({
+  classes: classOverrides,
   title,
   icon,
   value,
@@ -34,12 +35,13 @@ export const StatsCard = ({
   size = "default",
   valueClassName,
 }: StatsCardProps) => {
+  const statsCardClasses = resolveStatsCardClasses(classOverrides);
   const normalizedIcon = normalizeIcon(icon);
 
   return (
     <Card
       size={size}
-      className={[statsCardClass, className].filter(Boolean).join(" ")}
+      className={[statsCardClasses.root, className].filter(Boolean).join(" ")}
       key={title}
     >
       <CardHeader className="relative">
@@ -48,7 +50,7 @@ export const StatsCard = ({
           {normalizedIcon}
         </CardDescription>
         <CardTitle
-          className={[statsCardValueClass, valueClassName]
+          className={[statsCardClasses.value, valueClassName]
             .filter(Boolean)
             .join(" ")}
         >
@@ -57,7 +59,7 @@ export const StatsCard = ({
       </CardHeader>
       {children ? <CardContent>{children}</CardContent> : null}
       <CardFooter className="flex-col items-start gap-1 text-sm">
-        <div className="text-muted-foreground text-xs">{description}</div>
+        <div className={statsCardClasses.description}>{description}</div>
       </CardFooter>
     </Card>
   );

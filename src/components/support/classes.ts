@@ -21,6 +21,8 @@ export const defaultSupportClasses = {
   alert: "m-0 text-sm text-destructive",
   details: "flex items-center gap-2 text-sm font-medium",
   link: "[overflow-wrap:anywhere] underline underline-offset-4",
+  closeAction: "self-start text-start",
+  dialogTitle: "flex items-center gap-2",
   statusHeader: "grid gap-1.5",
   statusTitle: "m-0 text-base font-semibold",
   description: "m-0 text-sm leading-normal text-muted-foreground",

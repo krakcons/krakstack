@@ -1,0 +1,134 @@
+// @vitest-environment jsdom
+import { expect, it } from "@effect/vitest";
+import { fireEvent, waitFor, within } from "@testing-library/dom";
+import { Effect } from "effect";
+import { BrowserHost } from "effect/ui/html";
+import { Preview } from "./html.preview";
+import { DataTable } from "./html";
+import { tablePreviewQuery } from "./query.preview";
+
+it.effect("resizes the table and column together, then resets the width", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const target = document.body.appendChild(document.createElement("div"));
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          target.remove();
+          localStorage.removeItem("data-table:/:resize-test:table:ui");
+        }),
+      );
+      const root = yield* BrowserHost.mountEffect(
+        DataTable,
+        {
+          label: "Resizable",
+          columnDefs: [
+            {
+              id: "resize-test",
+              headerName: "Width",
+              type: "text",
+              width: 180,
+              minWidth: 160,
+              maxWidth: 240,
+            },
+          ],
+          rowData: [{ id: "a", label: "A", cells: { "resize-test": "Test" } }],
+        },
+        target,
+        { head: false },
+      );
+      yield* root.adopted;
+      const view = within(target);
+      const handle = view.getByRole("separator", {
+        name: "Resize column: Width",
+      });
+      const header = view.getByRole("columnheader", { name: "Width" });
+      const dispatch = (type: string, x: number, pointerId = 1) => {
+        const event = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          button: 0,
+        });
+        Object.defineProperties(event, {
+          pointerId: { value: pointerId },
+          pointerType: { value: "mouse" },
+        });
+        fireEvent(handle, event);
+      };
+      fireEvent.keyDown(handle, { key: "ArrowRight" });
+      yield* Effect.promise(() =>
+        waitFor(() => expect(header.style.width).toBe("188px")),
+      );
+      dispatch("pointerdown", 100);
+      dispatch("pointermove", 130, 2);
+      expect(header.style.width).toBe("188px");
+      dispatch("pointermove", 130);
+      yield* Effect.promise(() =>
+        waitFor(() => expect(header.style.width).toBe("218px")),
+      );
+      dispatch("pointermove", 200);
+      yield* Effect.promise(() =>
+        waitFor(() => expect(handle.getAttribute("aria-valuenow")).toBe("240")),
+      );
+      expect(view.getByRole("table").style.minWidth).toBe("240px");
+      dispatch("pointerup", 200);
+      dispatch("pointermove", 80);
+      expect(header.style.width).toBe("240px");
+      fireEvent.doubleClick(handle);
+      yield* Effect.promise(() =>
+        waitFor(() => expect(header.style.width).toBe("180px")),
+      );
+      expect(
+        view
+          .getByRole("button", { name: "Width" })
+          .getAttribute("aria-expanded"),
+      ).toBe("false");
+    }),
+  ),
+);
+
+it.effect(
+  "loads query state from the preview host and emits changes back to it",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const target = document.body.appendChild(document.createElement("div"));
+        yield* Effect.addFinalizer(() => Effect.sync(() => target.remove()));
+        const state = { page: 0, pageSize: 100, globalFilter: "Signup" };
+        const requested: object[] = [];
+        let source: EventTarget | null = null;
+        const publish = (query: typeof state) =>
+          source?.dispatchEvent(
+            new CustomEvent(tablePreviewQuery.state, { detail: query }),
+          );
+        target.addEventListener(tablePreviewQuery.read, (event) => {
+          source = event.target;
+          publish(state);
+        });
+        target.addEventListener(tablePreviewQuery.change, (event) => {
+          if (event instanceof CustomEvent) requested.push(event.detail);
+        });
+        const root = yield* BrowserHost.mountEffect(Preview, {}, target, {
+          head: false,
+        });
+        yield* root.adopted;
+        yield* Effect.promise(() =>
+          within(target).findByDisplayValue("Signup"),
+        );
+        const field = within(target).getByDisplayValue("Signup");
+        fireEvent.input(field, { target: { value: "Billing" } });
+        yield* Effect.promise(() =>
+          waitFor(() =>
+            expect(requested).toContainEqual({
+              ...state,
+              globalFilter: "Billing",
+            }),
+          ),
+        );
+        publish({ ...state, globalFilter: "Release" });
+        yield* Effect.promise(() =>
+          within(target).findByDisplayValue("Release"),
+        );
+      }),
+    ),
+);

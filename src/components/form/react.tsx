@@ -29,9 +29,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
-  FilePicker,
+  FileInput,
   type FilePickerMessageTranslations,
-} from "@/components/ui/file-picker";
+} from "@/components/file-input/react";
 import {
   Field,
   FieldDescription,
@@ -645,7 +645,7 @@ const FileField = ({
   return (
     <Field data-invalid={invalid}>
       <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-      <FilePicker
+      <FileInput
         accept={accept}
         canClear={field.state.value instanceof File}
         {...(field.state.value instanceof File
@@ -719,7 +719,7 @@ const ImageField = ({
   return (
     <Field data-invalid={invalid}>
       <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-      <FilePicker
+      <FileInput
         accept="image/*"
         canClear={Boolean(field.state.value)}
         {...(field.state.value instanceof File

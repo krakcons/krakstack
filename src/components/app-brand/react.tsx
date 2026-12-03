@@ -19,11 +19,19 @@ export function AppBrand({
   imageSrc,
   className,
   classNames,
+  classes: classOverrides,
   variant,
   ...props
 }: AppBrandProps) {
   const classes = appBrandClasses(
-    { label, subtitle, className, classNames, variant },
+    {
+      label,
+      subtitle,
+      className,
+      classNames,
+      classes: classOverrides,
+      variant,
+    },
     Boolean(imageSrc),
   );
   return (

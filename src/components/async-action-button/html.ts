@@ -4,6 +4,7 @@ import { Button } from "@/components/effectcn/button";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Check, LoaderCircle, RotateCcw } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
+import { resolveAsyncActionButtonClasses } from "./classes";
 import {
   AsyncActionButtonMessage,
   asyncActionButtonBehaviours,
@@ -30,6 +31,9 @@ export const AsyncActionButton = Html.component({
 }).make({
   ...asyncActionButtonBehaviours,
   view: (h, { status }) => {
+    const asyncActionButtonClasses = resolveAsyncActionButtonClasses(
+      h.props.classes,
+    );
     const copy = getAsyncActionButtonMessages(
       h.props.locale ?? h.reads.localeConfig?.locale,
       h.props.messages,
@@ -37,12 +41,7 @@ export const AsyncActionButton = Html.component({
     const { label, announcement } = getAsyncActionButtonFeedback(status, copy);
     const pending = status === "pending";
     return h.span
-      .class(
-        cn(
-          "inline-flex min-w-0 flex-col items-start gap-2",
-          h.props.containerClassName,
-        ),
-      )
+      .class(cn(asyncActionButtonClasses.root, h.props.containerClassName))
       .attrs({ "data-slot": "async-action-button", "data-state": status })
       .children(
         Button(h, {
@@ -53,7 +52,9 @@ export const AsyncActionButton = Html.component({
           .attr("aria-busy", pending ? "true" : "false")
           .children(
             status === "pending"
-              ? LoaderCircle(h, { className: "motion-safe:animate-spin" })
+              ? LoaderCircle(h, {
+                  className: asyncActionButtonClasses.pendingIcon,
+                })
               : status === "success"
                 ? Check(h)
                 : status === "error"
@@ -63,7 +64,9 @@ export const AsyncActionButton = Html.component({
           ),
         h.span
           .attrs({ "data-slot": "async-action-feedback", role: "status" })
-          .class(status === "error" ? "text-destructive text-sm" : "sr-only")
+          .class(
+            status === "error" ? asyncActionButtonClasses.error : "sr-only",
+          )
           .children(announcement),
       );
   },
