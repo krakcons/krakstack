@@ -34,7 +34,7 @@ export const mountHtmlPreview = async <Model, Msg>(
           );
           // Keep the inspector alive until the preview unmounts, not just until adoption.
           const inspector = yield* Layer.buildWithScope(
-            DevTools.layer({ webMcp: false }),
+            DevTools.layer({ server: "http://127.0.0.1:4774", webMcp: false }),
             scope,
           );
           yield* Effect.provide(adopted, inspector);

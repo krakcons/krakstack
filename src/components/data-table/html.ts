@@ -673,10 +673,9 @@ export const DataTable = Html.component({
               filterKind === "values" &&
                 h.fieldset.class("grid gap-1").children(
                   h.legend.class("text-sm").children(copy.filterValue),
-                  tableFilterOptions(
-                    props.rowData,
-                    filterColumn.id,
-                    locale,
+                  (filterColumn.type === "list" && filterColumn.filterOptions
+                    ? filterColumn.filterOptions
+                    : tableFilterOptions(props.rowData, filterColumn.id, locale)
                   ).map(({ value, label }) =>
                     h.label
                       .key(value)

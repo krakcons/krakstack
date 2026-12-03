@@ -252,7 +252,10 @@ export function AdvancedPreview() {
   ];
   return (
     <div className="grid gap-6">
-      <Card className="max-w-full min-w-0 overflow-hidden bg-[var(--surface-strong)]">
+      <Card
+        data-preview-frame=""
+        className="max-w-full min-w-0 overflow-hidden bg-[var(--surface-strong)]"
+      >
         <CardHeader>
           <CardTitle>{m.data_table_preview_kitchen_sink()}</CardTitle>
           <CardDescription>
@@ -407,7 +410,10 @@ function CommonPreview() {
     },
   );
   return (
-    <Card className="max-w-full min-w-0 bg-[var(--surface-strong)]">
+    <Card
+      data-preview-frame=""
+      className="max-w-full min-w-0 bg-[var(--surface-strong)]"
+    >
       <CardHeader>
         <CardTitle>{copy.title}</CardTitle>
         <CardDescription>{copy.description}</CardDescription>

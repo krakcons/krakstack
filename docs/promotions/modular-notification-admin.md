@@ -18,9 +18,9 @@ loading state; suppression commands remain authoritative and versioned.
 **Dependencies:** existing React, Effect Atom, notifications backend and registry
 primitives only. No new dashboard framework, router, dependency or database change.
 
-**Documentation/install:** update `packages/notifications-admin/README.md` with
+**Documentation/install:** update `packages/notifications/ADMIN-UI.md` with
 composition, table and query integration examples. Install through
-`bun add @krak-stack/notifications-admin`; these SDK views are not registry items.
+`bun add @krak-stack/notifications @krak-stack/registry`; these SDK views are not registry items.
 No registry source or generated registry output changes are needed.
 
 **Consumer migration:** additive exports/options with backwards-compatible defaults.

@@ -1,11 +1,16 @@
 import { RegistryDocsLayout } from "@/components/registry-docs-layout";
 import {
   getPlatformPreview,
+  getPackagePreview,
   getRenderedHtmlPreview,
+  preloadPackagePreview,
   preloadReactPreview,
   RegistryPlatformPreview,
 } from "@/components/registry-previews/platform-preview";
-import { RegistryInstallation } from "@/components/registry-installation";
+import {
+  NotificationsInstallation,
+  RegistryInstallation,
+} from "@/components/registry-installation";
 import { registryPlatformIcons } from "@/components/registry-platform-icons";
 import { Card } from "@/components/ui/card";
 import {
@@ -44,7 +49,7 @@ import {
   registryDocsShell,
 } from "@/lib/registry-docs";
 import { getLocale } from "@/paraglide/runtime";
-import { TrackingNotice } from "@/services/events/client/tracking-notice";
+import { TrackingNotice } from "@/components/tracking-notice/react";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight, Blocks, Package, PanelsTopLeft } from "lucide-react";
 
@@ -66,11 +71,12 @@ export const Route = createFileRoute("/docs/{-$slug}")({
     if (!page) throw notFound();
     const item = getRegistryItem(resolution.page.slug);
     const tabPreferences =
-      item && hasInstallationTabs(item.name)
+      (item && hasInstallationTabs(item.name)) ||
+      getNotificationsFeature(page.sourceFile)
         ? getRegistryTabPreferences()
         : undefined;
     const [, renderedHtml] = await Promise.all([
-      item && preloadReactPreview(item),
+      item ? preloadReactPreview(item) : preloadPackagePreview(page.sourceFile),
       item && tabPreferences?.platform === "html"
         ? getRenderedHtmlPreview(item)
         : undefined,
@@ -101,6 +107,11 @@ export const Route = createFileRoute("/docs/{-$slug}")({
   ),
 });
 
+const getNotificationsFeature = (sourceFile: string) =>
+  /^packages\/notifications\/src\/components\/([^/]+)\/description\./.exec(
+    sourceFile,
+  )?.[1];
+
 function RegistryDocs() {
   const { tabPreferences } = Route.useLoaderData();
   return (
@@ -117,11 +128,16 @@ function RegistryDocsBody() {
   const { item, pages, resolution, renderedHtml } = Route.useLoaderData();
   const { preference: platform } = useRegistryTabPreference("platform");
   const docs = makeRegistryDocs(pages);
+  const notificationsFeature = getNotificationsFeature(
+    resolution.page.sourceFile,
+  );
   const install = item && hasInstallationTabs(item.name);
   const dependencyGroups = item
     ? getDependencyGroups(getRegistryInstallItem(item, platform))
     : [];
-  const platformPreview = item && getPlatformPreview(item);
+  const platformPreview = item
+    ? getPlatformPreview(item)
+    : getPackagePreview(resolution.page.sourceFile);
   const toHeading = ({
     id,
     title,
@@ -133,7 +149,9 @@ function RegistryDocsBody() {
   const sectionHeadings = [
     ...(platformPreview ? [registryDocsSections.preview] : []),
     ...(platformPreview ? [registryDocsSections.usage] : []),
-    ...(install ? [registryDocsSections.installation] : []),
+    ...(install || notificationsFeature
+      ? [registryDocsSections.installation]
+      : []),
   ].map(toHeading);
   const pageResolution =
     sectionHeadings.length || dependencyGroups.length
@@ -172,6 +190,9 @@ function RegistryDocsBody() {
                 getHtmlInstallItem(item.name) !== undefined
               }
             />
+          )}
+          {notificationsFeature && (
+            <NotificationsInstallation feature={notificationsFeature} />
           )}
         </DocsContent>
         {dependencyGroups.length > 0 && (

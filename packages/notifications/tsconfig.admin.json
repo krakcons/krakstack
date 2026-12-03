@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "rootDir": "../..",
+    "paths": {
+      "@/*": ["../../src/*"],
+      "@krak-stack/registry/form/react": ["../../src/components/form/react.tsx"]
+    }
+  },
+  "include": ["src/admin/client/**/*", "src/components/**/*"]
+}

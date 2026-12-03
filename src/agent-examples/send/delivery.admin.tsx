@@ -8,14 +8,14 @@ import {
   NotificationDeliveries,
   NotificationDeliveryDetails,
   type NotificationDeliveriesProps,
-} from "@krak-stack/notifications-admin/deliveries";
+} from "@krak-stack/notifications/admin/deliveries/react";
 import {
   makeNotificationDeliveryAtoms,
   deliveryQueryKey,
   deliveryInspectionKey,
 } from "./delivery.atom";
 import { sendOperationsMessages } from "./operations.messages";
-import { useNotificationQuery } from "@krak-stack/notifications-admin/hooks";
+import { useNotificationQuery } from "@krak-stack/notifications/admin/hooks";
 import {
   Dialog,
   DialogContent,

@@ -5,7 +5,7 @@ title: Notification Menu
 description: Show unread notifications, inbox items, and archived items in a popover.
 order: 4
 locale: en
-section: components
+section: notifications
 type: reference
 createdAt: "2026-08-17"
 updatedAt: "2026-12-02"
@@ -17,6 +17,6 @@ updatedAt: "2026-12-02"
 
 Opening the menu marks unread inbox items as read by default; use `markReadOnOpen={false}` to opt out. Set `renderItem` or `renderTrigger` to customize how items or the trigger appear. The menu follows `KrakstackProvider` unless you pass `locale`. English and French are built in, and `messages` accepts overrides keyed by locale.
 
-For a source install, import from `@/components/notification-menu/react`. The older `@/services/notification/client` source import and `@krak-stack/registry/service-notification/client` package import still work.
+If you use the Notifications package, import the React menu from `@krak-stack/notifications/client`. It re-exports the same component as `@krak-stack/registry/notification-menu/react`. For a source install, import from `@/components/notification-menu/react`.
 
 In Effect UI HTML, pass plain-text items and host-owned navigation URLs. Handle `MarkRead` and `Archive` events in the host, then refresh the records. Set `canArchive` to expose archive buttons and pass `archivingIds` while a mutation is pending.

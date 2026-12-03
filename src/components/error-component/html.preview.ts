@@ -46,7 +46,7 @@ export const Preview = Html.component({
   init: () => null,
   update: { Retry: ($) => $.run(Reload.make({})) },
   view: (h) =>
-    h.section.class("grid gap-2 rounded-lg border p-6").children(
+    h.section.class("grid gap-2").children(
       h.h3.class("font-semibold").children(m.error_preview_title()),
       h.p
         .class("text-muted-foreground text-sm")

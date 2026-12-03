@@ -28,9 +28,7 @@ export const Preview = Html.component({
         const file = multiple ? undefined : files[0];
         return h.section
           .key(key)
-          .class(
-            `bg-card grid gap-4 rounded-lg border p-4 ${multiple ? "lg:col-span-2" : ""}`,
-          )
+          .class(`grid gap-4 ${multiple ? "lg:col-span-2" : ""}`)
           .children(
             h.div.children(
               h.h2.class("font-medium").children(title),

@@ -3,4 +3,4 @@ export {
   operationsQueryKey,
   makeSendOperationsAtoms,
   type OperationsData,
-} from "@krak-stack/notifications-admin/atoms";
+} from "@krak-stack/notifications/admin/atoms";

@@ -24,6 +24,7 @@ export const Preview = () => {
         return (
           <Card
             key={key}
+            data-preview-frame=""
             className={`bg-[var(--surface-strong)] ${multiple ? "lg:col-span-2" : ""}`}
           >
             <CardHeader>

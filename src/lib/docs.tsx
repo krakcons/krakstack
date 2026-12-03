@@ -385,6 +385,7 @@ export type DocsConfig = {
   }>;
   githubLabel?: string;
   sectionOrder?: ReadonlyArray<DocsSection>;
+  sidebarParents?: Readonly<Record<string, string>>;
   navigation?: (page: DocsPage) => boolean;
   github?: {
     url: `https://${string}`;
@@ -552,6 +553,7 @@ export const makeDocs = (config: DocsConfig) => {
     origin,
     resources: config.resources,
     sidebarGroups: config.sidebarGroups,
+    sidebarParents: config.sidebarParents,
     source,
     pages,
     resolve,
@@ -965,22 +967,33 @@ export const DocsLayout = ({
 }: DocsLayoutProps) => {
   const { brand, resources, sidebarGroups } = docs;
   const resolvedMessages = docs.getMessages(locale);
-  const groups: NavGroup[] = docs.sections(locale).map((section) => ({
-    label: () => resolvedMessages.sectionLabel(section.id),
-    items: section.pages.map((item) => {
-      const navItem: NavGroup["items"][number] = {
-        label: () => item.title,
-        href: item.path,
-        exact: true,
-      };
-      const ItemIcon = iconFor(docs.icons, item.icon);
-      if (ItemIcon) navItem.icon = ItemIcon;
-      if (isDocsPageNew(item.createdAt)) {
-        navItem.badge = () => resolvedMessages.newLabel;
-      }
-      return navItem;
-    }),
-  }));
+  const sections = docs.sections(locale);
+  const visiblePages = sections.flatMap((section) => section.pages);
+  const parentOf = (page: DocsPage) =>
+    visiblePages.find(({ slug }) => slug === docs.sidebarParents?.[page.slug]);
+  const groups: NavGroup[] = sections
+    .map((section) => ({
+      label: () => resolvedMessages.sectionLabel(section.id),
+      items: section.pages
+        .filter((page) => !parentOf(page))
+        .map((item) => {
+          const navItem: NavGroup["items"][number] = {
+            label: () => item.title,
+            href: item.path,
+            exact: true,
+            children: visiblePages
+              .filter((child) => parentOf(child) === item)
+              .map((child) => ({ label: () => child.title, href: child.path })),
+          };
+          const ItemIcon = iconFor(docs.icons, item.icon);
+          if (ItemIcon) navItem.icon = ItemIcon;
+          if (isDocsPageNew(item.createdAt)) {
+            navItem.badge = () => resolvedMessages.newLabel;
+          }
+          return navItem;
+        }),
+    }))
+    .filter(({ items }) => items.length > 0);
 
   if (sidebarGroups) {
     groups.push(

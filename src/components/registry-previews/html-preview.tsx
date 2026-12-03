@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Renderer } from "effect/ui";
 import { m } from "@/paraglide/messages";
 
@@ -21,12 +21,14 @@ export const HtmlPreview = ({
   rendered?: RenderedHtmlPreview | undefined;
 }) => {
   const container = useRef<HTMLDivElement>(null);
-  const adopted = useRef(false);
-  // React owns the container; Effect UI owns its contents after hydration.
-  const markup = useMemo(
-    () => (rendered ? { __html: rendered.html } : undefined),
-    [rendered?.html],
+  // This is a seed, not live markup. A loader refresh must not overwrite
+  // Effect UI's DOM or restart an already-mounted preview.
+  const [seed] = useState(() =>
+    rendered
+      ? { markup: { __html: rendered.html }, state: rendered.state }
+      : undefined,
   );
+  const consumedSeed = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
@@ -37,9 +39,14 @@ export const HtmlPreview = ({
     const controller = new AbortController();
     let dispose: (() => void) | undefined;
     setStatus("loading");
-    const state = adopted.current ? undefined : rendered?.state;
-    adopted.current = true;
-    void mount(target, controller.signal, state)
+    // Give a cancelled setup (e.g. Strict Mode) no chance to consume SSR state.
+    void Promise.resolve()
+      .then(() => {
+        controller.signal.throwIfAborted();
+        const state = consumedSeed.current ? undefined : seed?.state;
+        consumedSeed.current = true;
+        return mount(target, controller.signal, state);
+      })
       .then((cleanup) => {
         if (controller.signal.aborted) {
           cleanup();
@@ -55,16 +62,16 @@ export const HtmlPreview = ({
       controller.abort();
       dispose?.();
     };
-  }, [mount, rendered]);
+  }, [mount, seed]);
 
   return (
     <>
       <div
         ref={container}
         aria-busy={status === "loading"}
-        dangerouslySetInnerHTML={markup}
+        dangerouslySetInnerHTML={seed?.markup}
       />
-      {!rendered && status === "loading" && (
+      {!seed && status === "loading" && (
         <p role="status" className="text-muted-foreground text-sm">
           {m.page_loading()}
         </p>

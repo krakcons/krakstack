@@ -47,10 +47,7 @@ export const Preview = () => {
 
   return (
     <>
-      <div
-        data-example="map-menu"
-        className="bg-card space-y-5 rounded-xl border p-5 sm:p-6"
-      >
+      <div data-example="map-menu" className="space-y-5">
         <div className="space-y-2">
           <h3 className="text-lg font-semibold">
             {m.map_picker_preview_title()}
@@ -154,10 +151,7 @@ const InlineMapMenuPreview = ({ apiKey }: { apiKey: string }) => {
   const [provenance, setProvenance] = useState<"browser" | undefined>();
 
   return (
-    <div
-      data-example="map-menu-inline"
-      className="bg-card mt-6 space-y-5 rounded-xl border p-5 sm:p-6"
-    >
+    <div data-example="map-menu-inline" className="mt-6 space-y-5">
       <div className="space-y-2">
         <h3 className="text-lg font-semibold">
           {m.map_menu_preview_inline_title()}

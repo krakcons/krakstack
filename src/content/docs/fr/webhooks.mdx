@@ -123,24 +123,21 @@ requête ne nécessite aucune migration ni table de statistiques supplémentaire
 
 ## Tableau des envois
 
-Importez le tableau depuis le point d’entrée Webhooks adapté à votre interface :
+Consultez le [tableau des livraisons](/docs/webhook-delivery-table) pour les aperçus et l’installation. Importez le moteur adapté à votre interface :
 
 ```ts
-import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/react";
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/react";
 ```
 
 ```ts
-import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/html";
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/html";
 ```
-
-L’ancien import `@krak-stack/registry/webhooks/client` fonctionne toujours pour
-React. Les éléments autonomes du registre shadcn ont été retirés.
 
 Ne transmettez que les lignes et les champs JSON que la personne connectée est
 autorisée à consulter. En React, fournissez `entries`, `rowCount` et `state`, puis
 chargez une nouvelle page via `onStateChange`. Avec Effect UI, fournissez
 `entries`, `rowCount` et `query`, puis traitez `QueryChanged` pour la recherche,
-le filtrage et la pagination. N’activez `canExport` que si l’application traite
+le filtrage, le tri et la pagination de DataTable. N’activez `canExport` que si l’application traite
 `ExportRequested` en produisant un CSV autorisé et correctement échappé.
 
 ## Protocole et nouvelles tentatives

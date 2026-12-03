@@ -1,5 +1,5 @@
 import * as m from "@/paraglide/messages";
-import type { SendOperationsMessages } from "@krak-stack/notifications-admin/operations";
+import type { SendOperationsMessages } from "@krak-stack/notifications/admin/operations/react";
 export const sendOperationsMessages = (
   locale: "en" | "fr",
 ): SendOperationsMessages => {

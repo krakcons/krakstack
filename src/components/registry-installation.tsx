@@ -7,6 +7,49 @@ import { registryDocsSections } from "@/lib/registry-docs-sections";
 import { m } from "@/paraglide/messages";
 import { RegistryPlatformTabIcon } from "./registry-platform-icons";
 
+export const NotificationsInstallation = ({ feature }: { feature: string }) => {
+  const { preference, select } = useRegistryTabPreference("installation");
+  const { id, title } = registryDocsSections.installation;
+  return (
+    <section className="mb-12 grid gap-4" aria-labelledby={id}>
+      <h2 id={id} className="text-xl font-semibold tracking-tight">
+        {title()}
+      </h2>
+      <Tabs
+        value={preference}
+        onValueChange={(value) => {
+          if (value === "package" || value === "command") select(value);
+        }}
+      >
+        <TabsList variant="line" aria-label={title()}>
+          <TabsTrigger value="package">
+            {m.registry_docs_install_package()}
+          </TabsTrigger>
+          <TabsTrigger value="command">
+            {m.registry_docs_install_command()}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="package" className="grid gap-3">
+          <CodeBlock
+            code={`@krak-stack/notifications/admin/${feature}/react`}
+            language="text"
+          />
+          <CodeBlock
+            code={'@import "@krak-stack/notifications/tailwind.css";'}
+            language="css"
+          />
+        </TabsContent>
+        <TabsContent value="command">
+          <CodeBlock
+            code="bun add @krak-stack/notifications @krak-stack/registry"
+            language="bash"
+          />
+        </TabsContent>
+      </Tabs>
+    </section>
+  );
+};
+
 export const RegistryInstallation = ({
   item,
   showPlatformSelector,

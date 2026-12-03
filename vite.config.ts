@@ -17,8 +17,14 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   optimizeDeps: {
-    // The preview host imports the inspector lazily after hydration.
-    include: ["@effect/ui-devtools"],
+    // The preview host loads lazily. Prebundle its Effect UI entry points
+    // together so Kit parts and HTML builders share the same runtime.
+    include: [
+      "@effect/ui-devtools",
+      "effect/ui",
+      "effect/ui/html",
+      "effect/ui/kit",
+    ],
   },
   server: {
     port: Number(process.env.PORT) || 3000,

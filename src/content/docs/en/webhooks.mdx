@@ -121,23 +121,20 @@ lifetime counters. This query requires no new migration or statistics table.
 
 ## Delivery table
 
-Import the table from the Webhooks entry point for your UI:
+See [Webhook Delivery Table](/docs/webhook-delivery-table) for previews and installation. Import the renderer for your UI:
 
 ```ts
-import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/react";
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/react";
 ```
 
 ```ts
-import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/html";
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/html";
 ```
-
-The previous `@krak-stack/registry/webhooks/client` import still works for React.
-The standalone shadcn registry items have been retired.
 
 Pass only rows and JSON payload fields the current user is authorized to see.
 In React, pass `entries`, `rowCount`, and `state`, and use `onStateChange` to
 fetch a new page. In Effect UI, pass `entries`, `rowCount`, and `query`, and
-handle `QueryChanged` for search, filtering, and pagination. Enable `canExport`
+handle `QueryChanged` for DataTable search, filtering, sorting, and pagination. Enable `canExport`
 only if the host handles `ExportRequested` with an authorized, CSV-safe export.
 
 ## Protocol and retries

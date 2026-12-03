@@ -208,6 +208,7 @@ const DataTableFieldSchema = Schema.Union([
   Schema.Struct({
     ...column,
     type: Schema.Literal("list"),
+    filterOptions: Schema.optionalKey(Schema.Array(DataTableItemSchema)),
     options: Schema.optionalKey(Schema.Array(DataTableItemSchema)),
     allowRemove: Schema.optionalKey(Schema.Boolean),
     itemActions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),

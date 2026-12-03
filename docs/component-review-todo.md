@@ -74,7 +74,7 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 - [ ] `notification-menu` — Read state, actions, and empty state.
 - [ ] `rich-text-editor` — Editing, formatting, and keyboard controls.
 - [ ] `virtualized-combobox` — Single/multiple selection and keyboard navigation in a long list.
-- [ ] `@krak-stack/registry/webhooks/react` and `/webhooks/html` — Status and delivery details; review HTML sorting and column-control gaps.
+- [ ] `@krak-stack/registry/webhook-delivery-table/react` and `/webhook-delivery-table/html` — Status and delivery details; review HTML sorting and column-control gaps.
 
 ## Experimental HTML — no install target yet
 

@@ -1,0 +1,81 @@
+[
+  {
+    "order": 751,
+    "item": {
+      "name": "webhook-delivery-table",
+      "type": "registry:component",
+      "title": "Webhook Delivery Table",
+      "description": "Inspect delivery status, retries and JSON payloads.",
+      "meta": { "createdAt": "2026-12-03", "updatedAt": "2026-12-03" },
+      "registryDependencies": [
+        "@krak-stack/data-table",
+        "@krak-stack/code-block",
+        "@krak-stack/krakstack-provider",
+        "button",
+        "dialog"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
+      "files": [
+        {
+          "path": "src/components/webhook-delivery-table/react.tsx",
+          "type": "registry:component",
+          "target": "@components/webhook-delivery-table/react.tsx"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/index.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/index.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 752,
+    "item": {
+      "name": "webhook-delivery-table-html",
+      "type": "registry:component",
+      "title": "Webhook Delivery Table (Effect UI HTML)",
+      "description": "Inspect delivery status, retries and JSON payloads in Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-03", "updatedAt": "2026-12-03" },
+      "registryDependencies": ["@krak-stack/data-table-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/webhook-delivery-table/html.ts",
+          "type": "registry:component",
+          "target": "@components/webhook-delivery-table/html.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/index.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/index.ts"
+        },
+        {
+          "path": "src/components/webhook-delivery-table/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/webhook-delivery-table/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        }
+      ]
+    }
+  }
+]

@@ -41,11 +41,10 @@ const loadConfigurationExamples = async () => {
   ]);
 };
 
-const loadComponentDescriptions = async () => {
-  const root = "src/components";
+const loadComponentDescriptions = async (root: string, pattern: string) => {
   const pages: DocsPage[] = [];
   for (const locale of locales) {
-    const glob = new Bun.Glob(`*/description.${locale}.md`);
+    const glob = new Bun.Glob(`${pattern}/description.${locale}.md`);
     for await (const file of glob.scan({ cwd: root, onlyFiles: true })) {
       const path = `${root}/${file}`;
       const page = compileMdxDocsPage(path, await Bun.file(path).text());
@@ -126,7 +125,7 @@ const registryPages = (
         locale,
         section:
           item.name === "notification-menu"
-            ? "components"
+            ? "notifications"
             : sectionByGroup[getRegistryGroup(item)],
         type: "reference",
         createdAt: meta?.createdAt?.toISOString(),
@@ -141,19 +140,24 @@ const registryPages = (
 };
 
 export const loadRegistryDocsPages = async () => {
-  const [contentPages, componentDescriptions, configurationExamples] =
-    await Promise.all([
-      loadMdxDocsDirectory("src/content/docs"),
-      loadComponentDescriptions(),
-      loadConfigurationExamples(),
-    ]);
+  const [
+    contentPages,
+    componentDescriptions,
+    packageComponents,
+    configurationExamples,
+  ] = await Promise.all([
+    loadMdxDocsDirectory("src/content/docs"),
+    loadComponentDescriptions("src/components", "*"),
+    loadComponentDescriptions("packages", "*/src/components/*"),
+    loadConfigurationExamples(),
+  ]);
   const registryGuides = [
     ...componentDescriptions,
     ...contentPages.filter((page) => page.sourceFile.includes("/registry/")),
   ];
-  const standalonePages = contentPages.filter(
-    (page) => !page.sourceFile.includes("/registry/"),
-  );
+  const standalonePages = contentPages
+    .filter((page) => !page.sourceFile.includes("/registry/"))
+    .concat(packageComponents);
   return [
     ...standalonePages,
     ...registryPages(standalonePages, registryGuides, configurationExamples),

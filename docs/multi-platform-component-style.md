@@ -22,6 +22,12 @@ Keep each component in one directory under `src/components/`. Add only the files
 
 Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
 
+Use the same layout under `packages/<package>/src/components/` for package-owned
+features. Keep previews, usage snippets, and localized descriptions beside the
+view. Package-only features have no shadcn item; document their npm import and
+install command instead. For example, Notifications exposes
+`@krak-stack/notifications/admin/contacts/react`.
+
 ## Shared props
 
 For every multi-platform component, stateful or not, define common props once as an Effect Schema in `schema.ts`. Export the inferred type with `export type ExampleProps = typeof ExamplePropsSchema.Type`. Effect UI HTML uses the schema directly; React imports the inferred type with `import type`. Don't maintain a second declaration of the common props in either renderer.
@@ -98,6 +104,8 @@ Keep each feature's registry entries in its `registry.json`, including the `-htm
 - Include **Preview**, **Usage**, and **Installation** in the table of contents wherever they appear. Put **Dependencies** at the bottom, before the footer, and list it last in the table of contents.
 
 ### Preview parity
+
+Use the docs preview panel as the outer frame. Avoid borders and shadows on extra demo wrappers; keep borders that belong to the component being demonstrated.
 
 React and Effect UI HTML previews must match one-to-one: show the same examples in the same order, with equivalent localized labels, values, icons and their placement, semantic variants, and states. Compare interactions and feedback too, including keyboard behavior and inline errors where relevant. Render the real component in both previews. Native primitive styling can differ; don't override it just to match pixels.
 

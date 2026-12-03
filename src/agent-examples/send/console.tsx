@@ -16,7 +16,7 @@ import { makeSendOperationsAtoms } from "./operations.atom";
 import { SendContactsPanel } from "./admin";
 import { SendCampaignPanel } from "./campaign.admin";
 import { SendOperationsPanel } from "./operations.admin";
-import { SendContactDetails } from "@krak-stack/notifications-admin/contacts";
+import { SendContactDetails } from "@krak-stack/notifications/admin/contacts/react";
 import { useTableTotal } from "./table";
 import { makeNotificationDeliveryAtoms } from "./delivery.atom";
 import { NotificationDeliveriesPanel } from "./delivery.admin";

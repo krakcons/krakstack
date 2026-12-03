@@ -14,7 +14,8 @@ export type ModelComponent<
   Props extends object,
   Model,
   Msg,
-> = Component.Members<Name, Props, Model, Msg, never, never, Html.Elements>;
+  Events = never,
+> = Component.Members<Name, Props, Model, Msg, Events, never, Html.Elements>;
 
 export type Snapshot<Model> =
   { readonly model: Model } | { readonly error: Error };
@@ -68,8 +69,9 @@ export const mountModel = <
   Props extends object,
   Model,
   Msg,
+  Events,
 >(
-  component: ModelComponent<Name, Props, Model, Msg>,
+  component: ModelComponent<Name, Props, Model, Msg, Events>,
   props: Props,
   publishSnapshot: (snapshot: Snapshot<Model>) => void,
   messageLog: MessageLog.MessageLog,

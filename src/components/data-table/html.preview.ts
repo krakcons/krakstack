@@ -1,5 +1,5 @@
 import { Effect, Schema, Stream } from "effect";
-import { Command, Mount, UiSchema } from "effect/ui";
+import { Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -53,66 +53,60 @@ const CommonPreview = Html.component({
     const locale = getLocale();
     const copy = previewLabels(locale);
     const actions = previewActions(copy);
-    return h.section
-      .class(
-        "bg-[var(--surface-strong)] grid min-w-0 gap-3 rounded-xl border p-4",
-      )
-      .children(
-        h.h3.class("font-medium").children(copy.title),
-        h.p.class("text-muted-foreground text-sm").children(copy.description),
-        DataTable(h, {
-          props: {
-            label: copy.title,
-            locale,
-            columnDefs: previewColumns(copy),
-            initialState: { pageSize: previewPageSizes[0] },
-            features: {
-              pagination: { mode: "client", pageSizes: previewPageSizes },
-            },
-            rowData: model.rows.map((row) => ({
-              id: row.id,
-              label: row.title,
-              cells: {
-                title: row.title,
-                enabled: row.enabled,
-                members: projectMembers(row.members),
-                updated: row.updated,
-              },
-              actions: [actions.row],
-            })),
-            selection: {
-              selectedRowIds: model.selected,
-              bulkActions: [actions.bulk],
-            },
+    return h.section.class("grid min-w-0 gap-3").children(
+      h.h3.class("font-medium").children(copy.title),
+      h.p.class("text-muted-foreground text-sm").children(copy.description),
+      DataTable(h, {
+        props: {
+          label: copy.title,
+          locale,
+          columnDefs: previewColumns(copy),
+          initialState: { pageSize: previewPageSizes[0] },
+          features: {
+            pagination: { mode: "client", pageSizes: previewPageSizes },
           },
-          onEmit: {
-            RowActivated: () => undefined,
-            ItemActionRequested: () => undefined,
-            RefreshRequested: () => undefined,
-            ExportRequested: () => undefined,
-            GroupActionRequested: () => undefined,
-            GroupMoveRequested: () => undefined,
-            RowsReordered: () => undefined,
-            StateChanged: () => undefined,
-            SortChanged: () => undefined,
-            SelectionChanged: ({ selectedRowIds }) =>
-              Message.Selected({ ids: selectedRowIds }),
-            CellEditRequested: ({ rowId, edit }) =>
-              Message.Edited({ id: rowId, edit }),
-            RowActionRequested: ({ rowId }) =>
-              Message.Archived({ ids: [rowId] }),
-            BulkActionRequested: ({ rowIds }) =>
-              Message.Archived({ ids: rowIds }),
+          rowData: model.rows.map((row) => ({
+            id: row.id,
+            label: row.title,
+            cells: {
+              title: row.title,
+              enabled: row.enabled,
+              members: projectMembers(row.members),
+              updated: row.updated,
+            },
+            actions: [actions.row],
+          })),
+          selection: {
+            selectedRowIds: model.selected,
+            bulkActions: [actions.bulk],
           },
-        }),
-      );
+        },
+        onEmit: {
+          RowActivated: () => undefined,
+          ItemActionRequested: () => undefined,
+          RefreshRequested: () => undefined,
+          ExportRequested: () => undefined,
+          GroupActionRequested: () => undefined,
+          GroupMoveRequested: () => undefined,
+          RowsReordered: () => undefined,
+          StateChanged: () => undefined,
+          SortChanged: () => undefined,
+          SelectionChanged: ({ selectedRowIds }) =>
+            Message.Selected({ ids: selectedRowIds }),
+          CellEditRequested: ({ rowId, edit }) =>
+            Message.Edited({ id: rowId, edit }),
+          RowActionRequested: ({ rowId }) => Message.Archived({ ids: [rowId] }),
+          BulkActionRequested: ({ rowIds }) =>
+            Message.Archived({ ids: rowIds }),
+        },
+      }),
+    );
   },
 });
 
 const AdvancedMessage = UiSchema.TaggedEnum({
   RouteQueryReceived: { state: DataTableQuerySchema },
   RouteQueryRequested: { state: DataTableQuerySchema },
-  Loaded: {},
   Selected: { ids: Schema.Array(Schema.String) },
   Reordered: { ids: Schema.Array(Schema.String) },
   Report: { text: Schema.String },
@@ -147,14 +141,9 @@ const RouteQuery = Mount.makeStream(
       ),
     ),
 );
-const PreviewLoad = Command.make("DataTablePreview/Load", {}, () =>
-  Effect.sleep("750 millis").pipe(Effect.as(AdvancedMessage.Loaded())),
-);
-
 const AdvancedPreview = Html.component({
   name: "DataTableAdvancedPreview",
   model: Schema.Struct({
-    loading: Schema.Boolean,
     ids: Schema.Array(Schema.String),
     selected: Schema.Array(Schema.String),
     feedback: Schema.String,
@@ -164,21 +153,18 @@ const AdvancedPreview = Html.component({
   }).annotate({ identifier: "DataTableAdvancedPreviewModel" }),
   message: AdvancedMessage,
 }).make({
-  init: ($) =>
-    $.set({
-      loading: true,
-      ids: projects.map(({ id }) => id),
-      selected: [],
-      feedback: "",
-      members: {},
-      query: null,
-      request: null,
-    }).run(PreviewLoad.make()),
+  init: () => ({
+    ids: projects.map(({ id }) => id),
+    selected: [],
+    feedback: "",
+    members: {},
+    query: null,
+    request: null,
+  }),
   update: {
     RouteQueryReceived: ($, { state }) => $.evolve({ query: state }),
     RouteQueryRequested: ($, { state }) =>
       $.model.query ? $.evolve({ request: state }) : $.model,
-    Loaded: ($) => $.evolve({ loading: false }),
     Selected: ($, { ids }) => $.evolve({ selected: ids }),
     Reordered: ($, { ids }) => $.evolve({ ids }),
     Report: ($, { text }) => $.evolve({ feedback: text }),
@@ -272,9 +258,7 @@ const AdvancedPreview = Html.component({
     const byId = new Map(projects.map((project) => [project.id, project]));
     return h.section
       .onMount(RouteQuery({ request: model.request }))
-      .class(
-        "bg-[var(--surface-strong)] grid min-w-0 gap-3 rounded-xl border p-4",
-      )
+      .class("grid min-w-0 gap-3")
       .children(
         h.h3.class("font-medium").children(title),
         h.p
@@ -287,7 +271,6 @@ const AdvancedPreview = Html.component({
             locale,
             columnDefs: columns,
             ...(model.query ? { state: model.query } : {}),
-            status: { loading: model.loading },
             features: {
               grouping: {
                 initial: ["status"],
@@ -323,67 +306,57 @@ const AdvancedPreview = Html.component({
                   ]
                 : [],
             },
-            rowData: model.loading
-              ? []
-              : model.ids.flatMap((id) => {
-                  const project = byId.get(id);
-                  if (!project) return [];
-                  const {
+            rowData: model.ids.flatMap((id) => {
+              const project = byId.get(id);
+              if (!project) return [];
+              const { name, summary, status, owner, category, score, updated } =
+                project;
+              const members = model.members[id];
+              return [
+                {
+                  id,
+                  label: name,
+                  groups: { status: [status], owner: [owner] },
+                  actions: [
+                    { id: "open", name: "Open" },
+                    { id: "edit", name: "Edit" },
+                    ...(status === "Shipped"
+                      ? []
+                      : [
+                          {
+                            id: "archive",
+                            name: copy.archive,
+                            variant: "destructive" as const,
+                          },
+                        ]),
+                  ],
+                  cells: {
                     name,
                     summary,
                     status,
-                    owner,
                     category,
                     score,
                     updated,
-                  } = project;
-                  const members = model.members[id];
-                  return [
-                    {
-                      id,
-                      label: name,
-                      groups: { status: [status], owner: [owner] },
-                      actions: [
-                        { id: "open", name: "Open" },
-                        { id: "edit", name: "Edit" },
-                        ...(status === "Shipped"
-                          ? []
-                          : [
-                              {
-                                id: "archive",
-                                name: copy.archive,
-                                variant: "destructive" as const,
-                              },
-                            ]),
-                      ],
-                      cells: {
-                        name,
-                        summary,
-                        status,
-                        category,
-                        score,
-                        updated,
-                        ownerProfile: {
-                          label: owner,
-                          description: `${owner.toLowerCase()}@example.com`,
-                          imageSrc:
-                            owner === "Hedy" ? null : "/demo-member.svg",
-                        },
-                        owner: [{ value: owner, label: owner }],
-                        members: members
-                          ? members.flatMap(
-                              (value) =>
-                                exampleMembers.find(
-                                  (item) => item.value === value,
-                                ) ?? [],
-                            )
-                          : getProjectMembers(project),
-                        shipped: status === "Shipped",
-                        updatedAt: `${updated}T14:30:00Z`,
-                      },
+                    ownerProfile: {
+                      label: owner,
+                      description: `${owner.toLowerCase()}@example.com`,
+                      imageSrc: owner === "Hedy" ? null : "/demo-member.svg",
                     },
-                  ];
-                }),
+                    owner: [{ value: owner, label: owner }],
+                    members: members
+                      ? members.flatMap(
+                          (value) =>
+                            exampleMembers.find(
+                              (item) => item.value === value,
+                            ) ?? [],
+                        )
+                      : getProjectMembers(project),
+                    shipped: status === "Shipped",
+                    updatedAt: `${updated}T14:30:00Z`,
+                  },
+                },
+              ];
+            }),
           },
           onEmit: (event) => {
             switch (event._tag) {

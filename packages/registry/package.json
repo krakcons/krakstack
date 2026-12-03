@@ -145,18 +145,6 @@
       "types": "./dist/components/upload-attachment/react.d.ts",
       "import": "./dist/components/upload-attachment/react.js"
     },
-    "./webhooks/client": {
-      "types": "./dist/services/webhooks/client/react.d.ts",
-      "import": "./dist/services/webhooks/client/react.js"
-    },
-    "./webhooks/react": {
-      "types": "./dist/services/webhooks/client/react.d.ts",
-      "import": "./dist/services/webhooks/client/react.js"
-    },
-    "./webhooks/html": {
-      "types": "./dist/services/webhooks/client/html.d.ts",
-      "import": "./dist/services/webhooks/client/html.js"
-    },
     "./webhooks/http-client": {
       "types": "./dist/services/webhooks/http-client.d.ts",
       "import": "./dist/services/webhooks/http-client.js"
@@ -188,14 +176,6 @@
     "./speech/api": {
       "types": "./dist/services/speech/api.d.ts",
       "import": "./dist/services/speech/api.js"
-    },
-    "./events/tracking-notice": {
-      "types": "./dist/services/events/client/tracking-notice.d.ts",
-      "import": "./dist/services/events/client/tracking-notice.js"
-    },
-    "./events/client": {
-      "types": "./dist/services/events/client/audit-log-table.d.ts",
-      "import": "./dist/services/events/client/audit-log-table.js"
     },
     "./events/schema": {
       "types": "./dist/services/events/schema.d.ts",

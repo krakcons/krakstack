@@ -174,7 +174,7 @@ export const Preview = Html.component({
     h.div.class("grid gap-6").children(
       h.section
         .attr("data-example", "map-menu")
-        .class("grid gap-5 rounded-xl border bg-card p-5 sm:p-6")
+        .class("grid gap-5")
         .children(
           h.div
             .class("grid gap-2")
@@ -204,7 +204,7 @@ export const Preview = Html.component({
         ),
       h.section
         .attr("data-example", "map-menu-inline")
-        .class("grid gap-5 rounded-xl border bg-card p-5 sm:p-6")
+        .class("grid gap-5")
         .children(
           h.div
             .class("grid gap-2")

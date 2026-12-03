@@ -13,23 +13,11 @@ account unsubscribe, inbox and APNs/FCM integrations are unchanged.
 
 ## Frontend
 
-Install the optional `@krak-stack/notifications-admin` package for React web views
-and Effect Atom factories. Import `NotificationContacts`, `NotificationCampaigns`,
-`NotificationOperations` and `NotificationDeliveries` from that package or its
-`/contacts`, `/campaigns`, `/operations` and `/deliveries` subpaths. Effect Atom
-factories live in `/atoms`. See its [setup guide](../notifications-admin/README.md)
-for shared KrakStack primitives, styles, localization and peer dependencies.
-
-The backend SDK owns no React dependency. Its `/admin/*` subpaths remain Effect
-contracts, persistence and protected handlers. Hosts own authentication, routing,
-authorization and the decision to use these views or reconstruct custom screens
-from KrakStack primitives. No TanStack Start runtime is required by the backend.
-
-Import administration screens and Atom helpers exclusively from
-`@krak-stack/notifications-admin`. They are not registry exports or shadcn items.
-The UI uses shared registry primitives available in the published 0.2.2 release;
-registry does not depend on either notification SDK. Already published packages
-and legacy engines are unchanged.
+Import optional views from `@krak-stack/notifications/admin/<feature>/react`
+and Effect Atom factories from `@krak-stack/notifications/admin/atoms`.
+See the [UI setup guide](./ADMIN-UI.md) for styles, locale and optional peers.
+Backend entry points do not load React or require a TanStack Start runtime.
+These views are npm exports, not registry items.
 
 `src/agent-examples/send/console.tsx` exports `NotificationsAdminPanel` and
 `makeNotificationsAdminAtoms` for a unified English/French host integration.
@@ -204,7 +192,7 @@ into the scope-aware overview.
 
 ### Staff frontend
 
-`NotificationDeliveries` is exported by `@krak-stack/notifications-admin/deliveries`.
+`NotificationDeliveries` is exported by `@krak-stack/notifications/admin/deliveries/react`.
 It provides overview, shared
 activity tables and attempt inspection, without consent, suppression or resend
 controls. Contact/campaign links require real associations and their existing host

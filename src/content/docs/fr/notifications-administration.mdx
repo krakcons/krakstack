@@ -19,58 +19,58 @@ et les workers.
 | Package                             | Responsabilité                                                                                           |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `@krak-stack/notifications/admin/*` | Services Effect, schémas, contrats et handlers API protégés, workflows et politique d'envoi              |
-| `@krak-stack/notifications-admin`   | Vues React contrôlées et helpers Effect Atom facultatifs                                                 |
+| `/admin/<feature>/react`, `/admin/atoms` | Vues React contrôlées et aides Effect Atom facultatives de `@krak-stack/notifications`               |
 | Application hôte                    | Authentification, autorisation, isolation des installations, routes, traductions et secrets fournisseurs |
 
-Le backend reste limité à Effect. Vous pouvez utiliser les API administratives
-sans React ou créer vos propres vues. Aucun package ne crée de route
-d'administration publique et aucun n'accorde de droit par lui-même.
+Les points d’entrée serveur restent limités à Effect. Vous pouvez utiliser les
+API administratives sans React ou créer vos propres vues. Le package ne crée pas
+de route d’administration publique et n’accorde aucun droit par lui-même.
 
 ## Installation
 
-Pour l'administration web, ajoutez le package d'interface facultatif au backend :
+Pour les vues React, installez Notifications et les composants du registre :
 
 ```bash
-bun add @krak-stack/notifications@0.3.0 @krak-stack/notifications-admin@0.2.0 @krak-stack/registry@0.2.2
+bun add @krak-stack/notifications @krak-stack/registry
 ```
 
 Installez ses dépendances homologues React, Effect Atom, plateforme navigateur Effect, TanStack, Base UI et icônes
-indiquées dans le [README de l'interface](https://github.com/krakcons/krakstack/blob/main/packages/notifications-admin/README.md).
+indiquées dans le [guide de configuration de l’interface](https://github.com/krakcons/krakstack/blob/main/packages/notifications/ADMIN-UI.md).
 L'interface réutilise les tableaux et formulaires génériques du registre, pas un
 second moteur de notifications.
 
 Ajoutez sa source Tailwind aux styles de base et au thème de l'hôte :
 
 ```css
-@import "@krak-stack/notifications-admin/tailwind.css";
+@import "@krak-stack/notifications/tailwind.css";
 ```
 
 ```tsx
-import {
-  NotificationContacts,
-  NotificationCampaigns,
-  NotificationOperations,
-  NotificationDeliveries,
-} from "@krak-stack/notifications-admin";
+import { NotificationContacts } from "@krak-stack/notifications/admin/contacts/react";
+import { NotificationCampaigns } from "@krak-stack/notifications/admin/campaigns/react";
+import { NotificationOperations } from "@krak-stack/notifications/admin/operations/react";
+import { NotificationDeliveries } from "@krak-stack/notifications/admin/deliveries/react";
 import {
   makeNotificationContactAtoms,
   makeNotificationCampaignAtoms,
   makeNotificationOperationsAtoms,
   makeNotificationDeliveryAtoms,
-} from "@krak-stack/notifications-admin/atoms";
+} from "@krak-stack/notifications/admin/atoms";
 import { KrakstackProvider } from "@krak-stack/registry/krakstack-provider";
 ```
 
-Les vues sont aussi disponibles depuis `/contacts`, `/campaigns`, `/operations`
-et `/deliveries`. Fournissez les données, l'état de tableau, les callbacks et les
+Consultez les exemples interactifs des [contacts](/docs/notifications-admin-contacts),
+des [campagnes](/docs/notifications-admin-campaigns),
+des [opérations](/docs/notifications-admin-operations) et
+des [envois](/docs/notifications-admin-deliveries). Fournissez les données, l'état de tableau, les callbacks et les
 messages anglais/français avec Paraglide côté hôte. Partagez le
 `KrakstackProvider` du registre pour la langue et les valeurs par défaut.
 Les sélecteurs de langue doivent afficher `English` et `Français` dans les deux langues.
 
 ## Présentation des tableaux et des références
 
-La version 0.2.0 ajoute `NotificationPresentationProvider` depuis
-`@krak-stack/notifications-admin/presentation`. Entourez les vues de livraison et
+Importez [`NotificationPresentationProvider`](/docs/notifications-admin-presentation)
+depuis `@krak-stack/notifications/admin/presentation/react`. Entourez les vues de livraison et
 d'opérations pour réutiliser les styles de tableau de votre application et
 afficher les noms des objets plutôt que leurs références internes. Sans provider,
 le tableau du registre et l'affichage des références restent inchangés.
@@ -201,7 +201,7 @@ après révocation. C'est un exemple d'intégration, pas une route publique ou u
 ## Frontière des packages
 
 Importez les vues administratives et les helpers Atom exclusivement depuis
-`@krak-stack/notifications-admin`. Ce ne sont ni des exports du registre ni des
+`@krak-stack/notifications`. Ce ne sont ni des exports du registre ni des
 éléments shadcn. Le registre fournit uniquement les primitives partagées et ne
 dépend d'aucun SDK de notifications. Sa version publiée 0.2.2 est prise en charge ;
 aucune nouvelle publication du registre n'est nécessaire. Les packages déjà
@@ -211,5 +211,5 @@ publiés et les anciens moteurs de notifications restent inchangés.
 
 - [Notifications](/docs/notifications)
 - [Guide d'administration backend](https://github.com/krakcons/krakstack/blob/main/packages/notifications/ADMIN.md)
-- [README de l'interface](https://github.com/krakcons/krakstack/blob/main/packages/notifications-admin/README.md)
+- [Guide de configuration de l’interface](https://github.com/krakcons/krakstack/blob/main/packages/notifications/ADMIN-UI.md)
 - [Publication canonique et consentement](https://github.com/krakcons/krakstack/blob/main/packages/notifications/PUBLICATION.md)

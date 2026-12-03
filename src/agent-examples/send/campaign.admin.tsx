@@ -6,7 +6,7 @@ import {
 } from "@krak-stack/notifications/admin/table.schema";
 import { AsyncResult } from "effect/reactivity";
 import { useEffect, useState } from "react";
-import { SendCampaignAdmin } from "@krak-stack/notifications-admin/campaigns";
+import { SendCampaignAdmin } from "@krak-stack/notifications/admin/campaigns/react";
 import { sendCampaignMessages } from "./campaign.messages";
 import type { makeSendCampaignAtoms } from "./campaign.atom";
 import { useTableTotal } from "./table";

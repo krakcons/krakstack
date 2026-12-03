@@ -14,17 +14,15 @@ export const Preview = Html.component({
   update: { ValueChanged: (_, { value }) => value },
   view: (h, value) => {
     const { title, description, className } = colorPreviewProps();
-    return h.section
-      .class("bg-card grid gap-4 rounded-lg border p-4")
-      .children(
-        h.div.children(
-          h.h2.class("font-medium").children(title),
-          h.p.class("text-muted-foreground text-sm").children(description),
-        ),
-        ColorInput(h, {
-          props: { className, value, locale: getLocale() },
-          onEmit: (event) => event,
-        }),
-      );
+    return h.section.class("grid gap-4").children(
+      h.div.children(
+        h.h2.class("font-medium").children(title),
+        h.p.class("text-muted-foreground text-sm").children(description),
+      ),
+      ColorInput(h, {
+        props: { className, value, locale: getLocale() },
+        onEmit: (event) => event,
+      }),
+    );
   },
 });

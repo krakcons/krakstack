@@ -26,8 +26,14 @@ export const ModelMessageLogContext = createContext<
 >(undefined);
 
 // Proof of concept for model-driven views, not a DOM host for Html mounts.
-export const useModel = <Name extends string, Props extends object, Model, Msg>(
-  component: ModelComponent<Name, Props, Model, Msg>,
+export const useModel = <
+  Name extends string,
+  Props extends object,
+  Model,
+  Msg,
+  Events,
+>(
+  component: ModelComponent<Name, Props, Model, Msg, Events>,
   props: NoInfer<Props>,
   options: ModelOptions = {},
 ) => {

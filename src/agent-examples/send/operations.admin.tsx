@@ -8,10 +8,10 @@ import {
 import {
   SendOperationsAdmin,
   type SendOperationsProps,
-} from "@krak-stack/notifications-admin/operations";
+} from "@krak-stack/notifications/admin/operations/react";
 import { makeSendOperationsAtoms, operationsQueryKey } from "./operations.atom";
 import { sendOperationsMessages } from "./operations.messages";
-import { useNotificationQuery } from "@krak-stack/notifications-admin/hooks";
+import { useNotificationQuery } from "@krak-stack/notifications/admin/hooks";
 
 type Atoms = ReturnType<typeof makeSendOperationsAtoms>;
 export const SendOperationsPanel = ({

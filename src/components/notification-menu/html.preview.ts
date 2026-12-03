@@ -28,34 +28,30 @@ export const Preview = Html.component({
     Reset: ($) => $.evolve({ ...initial, revision: $.model.revision + 1 }),
   },
   view: (h, model) =>
-    h.section
-      .class("grid gap-2 rounded-lg border bg-[var(--surface-strong)] p-6")
-      .children(
-        h.h3
-          .class("font-semibold")
-          .children(m.notification_menu_preview_title()),
-        h.p
-          .class("text-muted-foreground text-sm")
-          .children(m.notification_menu_preview_description()),
-        h.div.class("flex min-h-40 items-center justify-center gap-4").children(
-          NotificationMenu(h, {
-            key: String(model.revision),
-            props: {
-              locale: getLocale(),
-              notifications: notificationExamples(model.read, model.archived),
-              canArchive: true,
-            },
-            onEmit: {
-              OpenChanged: () => undefined,
-              MarkRead: ({ ids }) => Message.Read({ ids }),
-              Archive: ({ ids }) => Message.Archive({ ids }),
-            },
-          }),
-          Button(h, {
-            variant: "outline",
-            props: { type: "button" },
-            onPress: Message.Reset(),
-          }).children(m.notification_menu_preview_reset()),
-        ),
+    h.section.class("grid gap-2").children(
+      h.h3.class("font-semibold").children(m.notification_menu_preview_title()),
+      h.p
+        .class("text-muted-foreground text-sm")
+        .children(m.notification_menu_preview_description()),
+      h.div.class("flex min-h-40 items-center justify-center gap-4").children(
+        NotificationMenu(h, {
+          key: String(model.revision),
+          props: {
+            locale: getLocale(),
+            notifications: notificationExamples(model.read, model.archived),
+            canArchive: true,
+          },
+          onEmit: {
+            OpenChanged: () => undefined,
+            MarkRead: ({ ids }) => Message.Read({ ids }),
+            Archive: ({ ids }) => Message.Archive({ ids }),
+          },
+        }),
+        Button(h, {
+          variant: "outline",
+          props: { type: "button" },
+          onPress: Message.Reset(),
+        }).children(m.notification_menu_preview_reset()),
       ),
+    ),
 });

@@ -3,7 +3,7 @@
 > This private workspace now contains only compatibility adapters and regression
 > tests. The implementation is part of `@krak-stack/notifications/admin`.
 > Use [the notification administration guide](../notifications/ADMIN.md) and
-> `@krak-stack/notifications-admin` for React screens and Atom helpers.
+> [Notifications UI setup](../notifications/ADMIN-UI.md) for React screens and Atom helpers.
 > The historical notes below describe the original implementation;
 > old package names and custom cursor UI integration are no longer installation guidance.
 

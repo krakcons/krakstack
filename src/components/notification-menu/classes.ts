@@ -6,6 +6,10 @@ export const notificationMenuClasses = {
   header: "shrink-0 border-b px-4 py-3",
 } as const;
 
+export const notificationRowLayout =
+  "w-full min-w-0 px-3 py-4 text-start [overflow-wrap:anywhere] whitespace-normal";
+export const notificationArchiveInset = "pe-14";
+
 export const resolveNotificationMenuClasses = (
   overrides?: NotificationMenuClassesOverrides,
 ) => ({

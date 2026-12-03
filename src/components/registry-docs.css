@@ -14,20 +14,22 @@
     margin-block: 2rem 3rem;
   }
 
-  & .registry-example-preview > [data-slot="card"] {
+  /* Only strip demo frames, not borders on the components being demonstrated. */
+  & .registry-example-preview > [data-slot="card"],
+  & .registry-example-preview [data-preview-frame] {
     border: 0;
     background: transparent;
     box-shadow: none;
   }
 
-  & .registry-example-preview > [data-slot="card"] > [data-slot="card-header"] {
-    padding-inline: 0;
-  }
-
   &
     .registry-example-preview
     > [data-slot="card"]
-    > [data-slot="card-content"] {
+    > :is([data-slot="card-header"], [data-slot="card-content"]),
+  &
+    .registry-example-preview
+    [data-preview-frame]
+    > :is([data-slot="card-header"], [data-slot="card-content"]) {
     padding-inline: 0;
   }
 

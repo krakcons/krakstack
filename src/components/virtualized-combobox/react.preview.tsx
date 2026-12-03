@@ -16,7 +16,11 @@ export function Preview() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {previewExamples().map(({ key, title, description, props }) => (
-        <Card key={key} className="bg-[var(--surface-strong)]">
+        <Card
+          key={key}
+          data-preview-frame=""
+          className="bg-[var(--surface-strong)]"
+        >
           <CardHeader>
             <CardTitle>{title}</CardTitle>
             <CardDescription>{description}</CardDescription>

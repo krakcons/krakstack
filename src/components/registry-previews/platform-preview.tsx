@@ -48,9 +48,13 @@ type HtmlPreviewModule = {
 
 const reactPreviews = new Map(
   Object.entries(
-    import.meta.glob<ComponentType>("../*/react.preview.tsx", {
-      import: "Preview",
-    }),
+    import.meta.glob<ComponentType>(
+      [
+        "/src/components/*/react.preview.tsx",
+        "/packages/*/src/components/*/react.preview.tsx",
+      ],
+      { import: "Preview" },
+    ),
   ).map(([path, load]) => {
     let loaded: ComponentType | undefined;
     let pending: Promise<ComponentType> | undefined;
@@ -70,9 +74,13 @@ const reactPreviews = new Map(
   }),
 );
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
-  import.meta.glob<HtmlPreviewModule>("../*/html.preview.ts");
+  import.meta.glob<HtmlPreviewModule>("/src/components/*/html.preview.ts");
 const usage = import.meta.glob<string>(
-  ["../*/react.usage.tsx", "../*/html.usage.ts"],
+  [
+    "/src/components/*/react.usage.tsx",
+    "/src/components/*/html.usage.ts",
+    "/packages/*/src/components/*/react.usage.tsx",
+  ],
   {
     eager: true,
     import: "default",
@@ -80,12 +88,36 @@ const usage = import.meta.glob<string>(
   },
 );
 
+const packageComponentDirectory = (sourceFile: string) =>
+  sourceFile.startsWith("packages/")
+    ? `/${sourceFile.slice(0, sourceFile.lastIndexOf("/"))}`
+    : undefined;
+
+export const preloadPackagePreview = (sourceFile: string) =>
+  reactPreviews
+    .get(`${packageComponentDirectory(sourceFile)}/react.preview.tsx`)
+    ?.preload();
+
+export const getPackagePreview = (
+  sourceFile: string,
+): PreviewModule | undefined => {
+  const directory = packageComponentDirectory(sourceFile);
+  if (!directory) return;
+  const ReactPreview = reactPreviews.get(
+    `${directory}/react.preview.tsx`,
+  )?.Preview;
+  const reactUsage = usage[`${directory}/react.usage.tsx`];
+  if (ReactPreview && reactUsage) return { ReactPreview, reactUsage };
+};
+
 const getReactPreview = (item: RegistryItem) => {
   const directory = getRegistryRendererDirectory(item, "react");
   return directory
     ? {
-        module: reactPreviews.get(`../${directory}/react.preview.tsx`),
-        usage: usage[`../${directory}/react.usage.tsx`],
+        module: reactPreviews.get(
+          `/src/components/${directory}/react.preview.tsx`,
+        ),
+        usage: usage[`/src/components/${directory}/react.usage.tsx`],
       }
     : undefined;
 };
@@ -106,8 +138,8 @@ export const getPlatformPreview = (
     getHtmlInstallItem(item.name),
     "html",
   );
-  const load = html && htmlPreviews[`../${html}/html.preview.ts`];
-  const htmlUsage = html && usage[`../${html}/html.usage.ts`];
+  const load = html && htmlPreviews[`/src/components/${html}/html.preview.ts`];
+  const htmlUsage = html && usage[`/src/components/${html}/html.usage.ts`];
   return {
     ReactPreview,
     reactUsage,

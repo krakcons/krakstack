@@ -145,7 +145,7 @@ const Interactive = Html.component({
     ] as const;
     return h.section
       .attr("data-example", form ? "form-stepper" : "compact-stepper")
-      .class("bg-card text-card-foreground space-y-6 rounded-xl border p-6")
+      .class("space-y-6")
       .children(
         h.header.children(
           h.h2.class("font-semibold").children(title),
@@ -184,7 +184,7 @@ export const Preview = Html.component({
       Interactive(h, { key: "form", props: { form: true } }),
       h.section
         .attr("data-example", "vertical-stepper")
-        .class("bg-card text-card-foreground space-y-6 rounded-xl border p-6")
+        .class("space-y-6")
         .children(
           h.header.children(
             h.h2

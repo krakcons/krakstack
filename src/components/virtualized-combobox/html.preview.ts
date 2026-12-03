@@ -29,7 +29,7 @@ export const Preview = Html.component({
       ...previewExamples().map(({ key, title, description, props }) =>
         h.section
           .key(key)
-          .class("bg-[var(--surface-strong)] grid gap-3 rounded-xl border p-4")
+          .class("grid gap-3")
           .children(
             h.h3.class("font-medium").children(title),
             h.p.class("text-muted-foreground text-sm").children(description),

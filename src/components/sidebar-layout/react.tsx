@@ -15,6 +15,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarRail,
   SidebarInset,
   SidebarProvider,
@@ -47,6 +50,7 @@ type NavItem = Omit<SharedItem, "label" | "badge"> & {
   label: () => string;
   icon?: LucideIcon;
   badge?: () => string;
+  children?: ReadonlyArray<Pick<SharedItem, "href"> & { label: () => string }>;
 };
 
 type NavGroup = Omit<SharedGroup, "label" | "items"> & {
@@ -83,7 +87,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
           <SidebarGroup key={group.label()}>
             <SidebarGroupLabel>{group.label()}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu aria-label={group.label()}>
                 {group.items.map((item) => {
                   const render = item.external ? (
                     <a href={item.href} target="_blank" rel="noreferrer" />
@@ -114,6 +118,29 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
                           </Badge>
                         ) : null}
                       </SidebarMenuButton>
+                      {item.children?.length ? (
+                        <SidebarMenuSub aria-label={item.label()}>
+                          {item.children.map((child) => (
+                            <SidebarMenuSubItem key={child.href}>
+                              <SidebarMenuSubButton
+                                onClick={closeMobileSidebar}
+                                render={
+                                  <Link
+                                    to={child.href}
+                                    activeOptions={{
+                                      exact: true,
+                                      includeSearch: false,
+                                    }}
+                                    activeProps={{ "data-active": "" }}
+                                  />
+                                }
+                              >
+                                <span>{child.label()}</span>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      ) : null}
                     </SidebarMenuItem>
                   );
                 })}

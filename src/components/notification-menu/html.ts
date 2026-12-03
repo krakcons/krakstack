@@ -23,7 +23,11 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
-import { resolveNotificationMenuClasses } from "./classes";
+import {
+  notificationArchiveInset,
+  notificationRowLayout,
+  resolveNotificationMenuClasses,
+} from "./classes";
 import {
   formatNotificationDate,
   groupNotifications,
@@ -77,6 +81,7 @@ export const NotificationMenu = Html.component({
       Button(h, {
         variant: showLabel ? "outline" : "ghost",
         size: showLabel ? "default" : "icon",
+        class: showLabel ? "w-full" : "absolute end-2 top-2",
         props: { type: "button", disabled: pending(ids) },
         onPress: Message.Archive({ ids }),
       })
@@ -236,14 +241,24 @@ export const NotificationMenu = Html.component({
                                         class:
                                           "h-auto min-h-0 max-h-[min(24rem,60svh)]",
                                       }).children(
-                                        ScrollAreaContent(h, area).children(
+                                        ScrollAreaContent(h, area, {
+                                          class: "w-full min-w-0",
+                                        }).children(
                                           h.ul
-                                            .class("divide-y pe-2.5")
+                                            .class("w-full min-w-0 divide-y")
                                             .children(
                                               rows.map((item) => {
                                                 const unread =
                                                   !item.readAt &&
                                                   !item.archivedAt;
+                                                const canArchive =
+                                                  props.canArchive &&
+                                                  model.tab === "inbox";
+                                                const rowClass = cn(
+                                                  notificationRowLayout,
+                                                  canArchive &&
+                                                    notificationArchiveInset,
+                                                );
                                                 const details = h.span
                                                   .class(
                                                     "grid min-w-0 gap-1 text-sm",
@@ -288,13 +303,19 @@ export const NotificationMenu = Html.component({
                                                 return h.li
                                                   .key(item.id)
                                                   .class(
-                                                    `flex items-start gap-2 px-3 py-2 ${unread ? "bg-muted/70" : ""}`,
+                                                    cn(
+                                                      "relative w-full min-w-0",
+                                                      unread && "bg-muted/70",
+                                                    ),
                                                   )
                                                   .children(
                                                     item.href
                                                       ? h.a
                                                           .class(
-                                                            "min-w-0 flex-1 rounded p-2 hover:bg-muted",
+                                                            cn(
+                                                              "hover:bg-muted block focus-visible:outline-offset-[-2px]",
+                                                              rowClass,
+                                                            ),
                                                           )
                                                           .attr(
                                                             "href",
@@ -302,12 +323,9 @@ export const NotificationMenu = Html.component({
                                                           )
                                                           .children(details)
                                                       : h.div
-                                                          .class(
-                                                            "min-w-0 flex-1 p-2",
-                                                          )
+                                                          .class(rowClass)
                                                           .children(details),
-                                                    props.canArchive &&
-                                                      model.tab === "inbox" &&
+                                                    canArchive &&
                                                       archiveButton(
                                                         [item.id],
                                                         labels.archiveItem(

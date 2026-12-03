@@ -46,7 +46,7 @@ const CompactStepperPreview = () => {
   };
 
   return (
-    <Card data-example="compact-stepper">
+    <Card data-example="compact-stepper" data-preview-frame="">
       <CardHeader>
         <CardTitle>{m.stepper_preview_title()}</CardTitle>
         <CardDescription>{m.stepper_preview_description()}</CardDescription>
@@ -126,7 +126,7 @@ const FormStepperPreview = () => {
   };
 
   return (
-    <Card data-example="form-stepper">
+    <Card data-example="form-stepper" data-preview-frame="">
       <CardHeader>
         <CardTitle>{m.stepper_example_form_title()}</CardTitle>
         <CardDescription>
@@ -220,7 +220,7 @@ const FormStepperPreview = () => {
 };
 
 const VerticalStepperPreview = () => (
-  <Card data-example="vertical-stepper">
+  <Card data-example="vertical-stepper" data-preview-frame="">
     <CardHeader>
       <CardTitle>{m.stepper_example_vertical_title()}</CardTitle>
       <CardDescription>

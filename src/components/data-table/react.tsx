@@ -39,6 +39,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
@@ -4407,10 +4408,19 @@ const HydratedDataTable = <TData extends RowData>({
   );
 };
 
+const subscribeToHydration = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 export const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
 ) => {
   const locale = useKrakstackLocale(props.locale);
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    clientSnapshot,
+    serverSnapshot,
+  );
   const [initialColumnVisibility] = useState(
     () => props.initialState?.columnVisibility ?? {},
   );
@@ -4449,7 +4459,9 @@ export const DataTable = <TData extends RowData>(
         : undefined,
     [initialColumnVisibility, persistedUiResult],
   );
-  if (!persistedUiState || AsyncResult.isWaiting(persistedUiResult)) {
+  // A browser atom can resolve before React hydrates this Suspense boundary.
+  // Match the SSR placeholder until hydration, then keep the live table on writes.
+  if (!hydrated || !persistedUiState) {
     return (
       <div
         aria-busy="true"

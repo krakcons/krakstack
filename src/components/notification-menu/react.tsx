@@ -32,7 +32,11 @@ import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 
-import { resolveNotificationMenuClasses } from "./classes";
+import {
+  notificationArchiveInset,
+  notificationRowLayout,
+  resolveNotificationMenuClasses,
+} from "./classes";
 import {
   formatNotificationDate,
   groupNotifications,
@@ -311,8 +315,9 @@ export function NotificationListItem<ActionResult>({
   const { href } = notification;
   const canArchive = !notification.archivedAt && onArchive;
   const rowClassName = cn(
-    "h-auto w-full min-w-0 justify-start rounded-none px-3 py-4 text-start [overflow-wrap:anywhere] whitespace-normal",
-    canArchive && "pe-14",
+    "h-auto justify-start rounded-none",
+    notificationRowLayout,
+    canArchive && notificationArchiveInset,
   );
   const actionClassName = cn(
     rowClassName,
