@@ -44,6 +44,21 @@ afterEach(() => {
 });
 
 describe("ThemeSwitcher", () => {
+  it("shows the controlled theme icon independently of the document theme", () => {
+    document.documentElement.dataset.theme = "dark";
+    const onChange = vi.fn();
+    const view = render(<ThemeSwitcher value="system" onChange={onChange} />);
+    const trigger = screen.getByRole("button");
+
+    expect(trigger.querySelectorAll("svg")).toHaveLength(1);
+    expect(trigger.querySelector("svg.lucide-monitor")).not.toBeNull();
+    view.rerender(<ThemeSwitcher value="light" onChange={onChange} />);
+    expect(trigger.querySelector("svg.lucide-sun")).not.toBeNull();
+    view.rerender(<ThemeSwitcher value="dark" onChange={onChange} />);
+    expect(trigger.querySelector("svg.lucide-moon")).not.toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it.each(["en", "fr"])(
     "preserves %s choices, callbacks and theme persistence with styling hooks",
     async (locale) => {

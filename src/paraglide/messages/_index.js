@@ -2215,7 +2215,7 @@ export const time_picker_demo_label = /** @type {((inputs?: Time_Picker_Demo_Lab
 /**
 * | output |
 * | --- |
-* | "Scroll to choose hours, minutes and AM/PM, or type a time such as 09:30 AM. Try either 12- or 24-hour display. This example accepts 09:00–17:30, without a da..." |
+* | "Edit the time directly or use the clock menu. The 24-hour toggle changes the menu, not the browser’s input format. This example accepts 09:00–17:30, without ..." |
 *
 * @param {Time_Picker_Demo_HelpInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -2229,7 +2229,7 @@ export const time_picker_demo_help = /** @type {((inputs?: Time_Picker_Demo_Help
 /**
 * | output |
 * | --- |
-* | "24-hour format" |
+* | "24-hour menu" |
 *
 * @param {Time_Picker_Demo_24_HourInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options

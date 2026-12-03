@@ -105,7 +105,10 @@ export const VirtualizedCombobox = Html.component({
             ComboboxClear(h, combo, {
               class: "absolute right-7 top-1/2 -translate-y-1/2",
             })?.attrs({ "aria-label": labels.clear, tabindex: "0" }),
-          ComboboxPositioner(h, combo).children(
+          // Only the inner popup should paint a background, not the native popover.
+          ComboboxPositioner(h, combo, {
+            class: "overflow-visible border-0 bg-transparent p-0 text-inherit",
+          }).children(
             ComboboxPopup(h, combo, { class: props.contentClassName })
               .attr("aria-label", props.ariaLabel)
               .children(

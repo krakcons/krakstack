@@ -155,7 +155,10 @@ export const SupportFormView = ({
           <fieldset disabled={pending} className={classes.fieldset}>
             {askForReplyEmail !== false && (
               <Field>
-                <FieldLabel htmlFor={`${id}-email`}>
+                <FieldLabel
+                  className="self-start text-start"
+                  htmlFor={`${id}-email`}
+                >
                   {copy.replyEmail}
                   {askForReplyEmail !== true && copy.optional && (
                     <span className={classes.optional}> ({copy.optional})</span>

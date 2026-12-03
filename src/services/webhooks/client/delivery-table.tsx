@@ -1,1 +1,1 @@
-export * from "../../../components/webhook-delivery-table/react";
+export * from "./react";

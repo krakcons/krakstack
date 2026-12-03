@@ -75,18 +75,7 @@ export const ThemeSwitcher = Html.component({
         h.div.children(
           MenuTrigger(h, menu, { class: className, size: "icon" })
             .attr("aria-label", copy.title)
-            .children(
-              icons.light(h, {
-                className: "hidden [[data-theme=light]_&]:block",
-              }),
-              icons.dark(h, {
-                className: "hidden [[data-theme=dark]_&]:block",
-              }),
-              icons.system(h, {
-                className:
-                  "[[data-theme=dark]_&]:hidden [[data-theme=light]_&]:hidden",
-              }),
-            ),
+            .children(icons[value](h)),
           MenuPositioner(h, menu, { class: "z-50" }).children(
             MenuPopup(h, menu, {
               class: cn(

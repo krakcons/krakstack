@@ -13,16 +13,9 @@ type: reference
 
 ## Effect UI HTML
 
-Use `EffectForm` from `@krak-stack/registry/effect-form/html` and provide
-`layerFromEffectSchema(schema, save)`. The schema validates and decodes the
-draft before the save effect runs. The form starts with submission disabled
-until the draft changes; a successful save establishes a new baseline. Set
-`dirtyOnly: false` to allow submitting unchanged initial values.
-
-HTML uses the [`Form` field contract](/docs/form), not React’s `FormBuilder`,
-Atoms, or React field adapters. It validates on submit, uses native controls
-and local search, and reports a generic save failure unless the host supplies
-a display-safe `formatError`. It does not automatically localize HTTP statuses.
+This component is React-only. For HTML, follow the
+[Effect UI form guide](https://github.com/Effect-TS/effect/tree/main/ai-docs/src/90_ui/06_forms)
+and use `Validation` from `effect/ui` directly.
 
 ## Overview
 

@@ -20,7 +20,7 @@ for (const locale of ["en", "fr"]) {
       serverFunctions.push(route.request().url());
       await route.abort();
     });
-    const response = await page.goto(`${origin}/${locale}/docs/time-picker`);
+    const response = await page.goto(`${origin}/${locale}/docs/time-input`);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["cache-control"]).toBe("private, no-store");
 

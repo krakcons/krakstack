@@ -119,6 +119,27 @@ tenant-scoped and returns `undefined` for a missing endpoint. Unlike `get`, tota
 are not limited to 100 deliveries; deleted history is excluded, so these are not
 lifetime counters. This query requires no new migration or statistics table.
 
+## Delivery table
+
+Import the table from the Webhooks entry point for your UI:
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/react";
+```
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhooks/html";
+```
+
+The previous `@krak-stack/registry/webhooks/client` import still works for React.
+The standalone shadcn registry items have been retired.
+
+Pass only rows and JSON payload fields the current user is authorized to see.
+In React, pass `entries`, `rowCount`, and `state`, and use `onStateChange` to
+fetch a new page. In Effect UI, pass `entries`, `rowCount`, and `query`, and
+handle `QueryChanged` for search, filtering, and pagination. Enable `canExport`
+only if the host handles `ExportRequested` with an authorized, CSV-safe export.
+
 ## Protocol and retries
 
 Receivers get an HTTP `POST` with `{ "event": string, "data": ... }` and these headers:

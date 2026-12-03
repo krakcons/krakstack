@@ -96,16 +96,7 @@ const applyDocumentTheme = ({ theme, systemTheme }: ThemePayload) => {
   document.documentElement.classList.add(resolvedTheme);
 };
 
-const getInitialTheme = (initialTheme?: ThemePayload): ThemePayload => {
-  if (!globalThis.window) {
-    return (
-      initialTheme ?? {
-        theme: DEFAULT_THEME,
-        systemTheme: DEFAULT_SYSTEM_THEME,
-      }
-    );
-  }
-
+const readBrowserTheme = (initialTheme?: ThemePayload): ThemePayload => {
   const theme = window.localStorage.getItem("theme") ?? undefined;
 
   return {
@@ -123,8 +114,10 @@ export const ThemeProvider = ({
   initialTheme,
   scriptDisabled,
 }: ThemeProviderProps) => {
-  const [{ theme, systemTheme }, setThemeState] = useState(() =>
-    getInitialTheme(initialTheme),
+  const [startupTheme] = useState(() => initialTheme);
+  const [{ theme, systemTheme }, setThemeState] = useState<ThemePayload>(
+    () =>
+      startupTheme ?? { theme: DEFAULT_THEME, systemTheme: DEFAULT_SYSTEM_THEME },
   );
 
   const updateTheme = useCallback((payload: ThemePayload) => {
@@ -134,6 +127,10 @@ export const ThemeProvider = ({
   }, []);
 
   useEffect(() => {
+    const initial = readBrowserTheme(startupTheme);
+    setThemeState(initial);
+    applyDocumentTheme(initial);
+
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const syncSystemTheme = () => {
       const nextSystemTheme = currentSystemTheme();
@@ -147,11 +144,10 @@ export const ThemeProvider = ({
       });
     };
 
-    syncSystemTheme();
     media.addEventListener("change", syncSystemTheme);
 
     return () => media.removeEventListener("change", syncSystemTheme);
-  }, []);
+  }, [startupTheme]);
 
   const value = useMemo(
     () => ({
@@ -191,6 +187,7 @@ export const ThemeSwitcher = ({
 }: ThemeSwitcherProps) => {
   const locale = useKrakstackLocale(localeOverride);
   const labels = themeMessages(locale, messages);
+  const Icon = iconForTheme[value];
 
   return (
     <DropdownMenu>
@@ -202,18 +199,7 @@ export const ThemeSwitcher = ({
             aria-label={labels.title}
             className={className}
           >
-            <Sun
-              aria-hidden="true"
-              className="hidden [[data-theme=light]_&]:block"
-            />
-            <Moon
-              aria-hidden="true"
-              className="hidden [[data-theme=dark]_&]:block"
-            />
-            <Monitor
-              aria-hidden="true"
-              className="[[data-theme=dark]_&]:hidden [[data-theme=light]_&]:hidden"
-            />
+            <Icon aria-hidden="true" />
             <span className="sr-only">{labels.title}</span>
           </Button>
         }

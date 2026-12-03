@@ -65,13 +65,13 @@
       "types": "./dist/lib/email-document/render.d.ts",
       "import": "./dist/lib/email-document/render.js"
     },
-    "./time-picker": {
-      "types": "./dist/components/time-picker/react.d.ts",
-      "import": "./dist/components/time-picker/react.js"
+    "./time-input": {
+      "types": "./dist/components/time-input/react.d.ts",
+      "import": "./dist/components/time-input/react.js"
     },
-    "./date-picker": {
-      "types": "./dist/components/date-picker/react.d.ts",
-      "import": "./dist/components/date-picker/react.js"
+    "./date-input": {
+      "types": "./dist/components/date-input/react.d.ts",
+      "import": "./dist/components/date-input/react.js"
     },
     "./select-with-custom-input": {
       "types": "./dist/components/select-with-custom-input/react.d.ts",
@@ -146,8 +146,16 @@
       "import": "./dist/components/upload-attachment/react.js"
     },
     "./webhooks/client": {
-      "types": "./dist/services/webhooks/client/delivery-table.d.ts",
-      "import": "./dist/services/webhooks/client/delivery-table.js"
+      "types": "./dist/services/webhooks/client/react.d.ts",
+      "import": "./dist/services/webhooks/client/react.js"
+    },
+    "./webhooks/react": {
+      "types": "./dist/services/webhooks/client/react.d.ts",
+      "import": "./dist/services/webhooks/client/react.js"
+    },
+    "./webhooks/html": {
+      "types": "./dist/services/webhooks/client/html.d.ts",
+      "import": "./dist/services/webhooks/client/html.js"
     },
     "./webhooks/http-client": {
       "types": "./dist/services/webhooks/http-client.d.ts",

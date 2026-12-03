@@ -118,7 +118,9 @@ const supportForm = SupportHtml.fragment(
                 props: { invalid: Boolean(emailError), disabled: pending },
                 view: (field) =>
                   FieldRoot(h, field).children(
-                    FieldLabel(h, field).children(
+                    FieldLabel(h, field, {
+                      class: "self-start text-start",
+                    }).children(
                       messages.replyEmail,
                       h.props.askForReplyEmail !== true &&
                         messages.optional &&

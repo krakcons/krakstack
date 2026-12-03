@@ -26,6 +26,8 @@ it.effect(
         yield* root.adopted;
         const page = within(document.body);
         const trigger = within(target).getByRole("button");
+        expect(trigger.querySelectorAll("svg")).toHaveLength(1);
+        const systemIcon = trigger.querySelector("svg")?.innerHTML;
         trigger.focus();
         fireEvent.keyDown(trigger, { key: "ArrowDown" });
         const light = yield* Effect.promise(() =>
@@ -47,6 +49,7 @@ it.effect(
           waitFor(() => {
             expect(trigger.getAttribute("aria-expanded")).toBe("false");
             expect(document.activeElement).toBe(trigger);
+            expect(trigger.querySelector("svg")?.innerHTML).not.toBe(systemIcon);
           }),
         );
         fireEvent.keyDown(trigger, { key: "ArrowDown" });

@@ -13,18 +13,9 @@ type: reference
 
 ## HTML Effect UI
 
-Utilisez `EffectForm` depuis `@krak-stack/registry/effect-form/html` et
-fournissez `layerFromEffectSchema(schema, save)`. Le schéma valide et décode
-le brouillon avant l’exécution de l’effet de sauvegarde. L’envoi est désactivé
-tant que le brouillon n’a pas changé. Une sauvegarde réussie établit la
-nouvelle référence. Utilisez `dirtyOnly: false` pour autoriser un envoi sans
-modification.
-
-La version HTML reprend les [champs de `Form`](/fr/docs/form), sans
-`FormBuilder`, atomes ou adaptateurs React. Elle valide à l’envoi et utilise
-des contrôles natifs avec une recherche locale. Les échecs affichent un
-message générique, sauf si l’application fournit un `formatError` destiné à
-l’affichage. Les statuts HTTP ne sont pas localisés automatiquement.
+Ce composant est réservé à React. Pour le HTML, suivez le
+[guide des formulaires Effect UI](https://github.com/Effect-TS/effect/tree/main/ai-docs/src/90_ui/06_forms)
+et utilisez directement `Validation` depuis `effect/ui`.
 
 ## Vue d’ensemble
 

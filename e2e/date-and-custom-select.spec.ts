@@ -68,7 +68,7 @@ for (const locale of ["en", "fr"]) {
     test("calendar selection stays date-only across time zones, with keyboard access and typed validation", async ({
       page,
     }) => {
-      const demo = await visit(page, locale, "date-picker");
+      const demo = await visit(page, locale, "date-input");
       const input = demo.getByRole("textbox", {
         name: french ? "Date souhaitée" : "Preferred date",
         exact: true,

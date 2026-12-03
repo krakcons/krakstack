@@ -32,14 +32,14 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 - [x] `choice-cards` — Single and multiple selection, including keyboard use.
 - [x] `color-picker` — HEX editing and the browser-native color chooser on both platforms.
 - [x] `cron-input` — Editing, validation, and schedule summary.
-- [x] `date-picker` — Picking, clearing, and keyboard navigation.
+- [x] `date-input` — Picking, clearing, and keyboard navigation.
 - [ ] `editable-text` — Save, cancel, failure, and focus restoration.
 - [ ] `file-picker` — Pick, drop, reject, and remove files.
 - [ ] `icon-input` — Search, selection, and clearing.
 - [ ] `image-crop-editor` — Crop, adjust, save, and cancel.
 - [ ] `phone-number-input` — Country selection, formatting, and keyboard use.
 - [ ] `select-with-custom-input` — Preset and custom values.
-- [ ] `time-picker` — Time changes and keyboard behavior in the HTML listboxes.
+- [ ] `time-input` — Time changes and keyboard behavior in the HTML listboxes.
 - [ ] `timezone-select` — Search, selection, and labels.
 - [ ] `upload-attachment` — Upload, remove, pending, and failure.
 
@@ -74,7 +74,7 @@ Record findings as `component / platform / steps / expected / actual`. See the [
 - [ ] `notification-menu` — Read state, actions, and empty state.
 - [ ] `rich-text-editor` — Editing, formatting, and keyboard controls.
 - [ ] `virtualized-combobox` — Single/multiple selection and keyboard navigation in a long list.
-- [ ] `webhook-delivery-table` — Status and delivery details; review HTML sorting and column-control gaps.
+- [ ] `@krak-stack/registry/webhooks/react` and `/webhooks/html` — Status and delivery details; review HTML sorting and column-control gaps.
 
 ## Experimental HTML — no install target yet
 
