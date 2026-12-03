@@ -64,7 +64,6 @@ export const getRegistryRendererDirectory = (
 export function getRegistryGroup(item: RegistryItem) {
   if (
     [
-      "service-database",
       "service-opentelemetry",
       "service-cloudflare-ai-gateway",
       "embedding-layer",

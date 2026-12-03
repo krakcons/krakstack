@@ -111,7 +111,6 @@
     "@typescript/native-preview": "latest",
     "@vitejs/plugin-react": "^6.0.2",
     "better-auth": "^1.6.18",
-    "drizzle-kit": "^1.0.0-rc.4-ca0f029",
     "jsdom": "^28.1.0",
     "oxlint": "1.90.0",
     "oxlint-tsgolint": "7.0.2005",
