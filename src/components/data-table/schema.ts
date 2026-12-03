@@ -389,7 +389,7 @@ export const DataTablePropsSchema = Schema.Struct({
   pagination: Schema.optionalKey(PaginationSchema),
   selection: Schema.optionalKey(
     Schema.Struct({
-      selectedRowIds: Schema.Array(Schema.String),
+      selectedRowIds: Schema.optionalKey(Schema.Array(Schema.String)),
       bulkActionsLabel: Schema.optionalKey(Schema.String),
       bulkActions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),
     }),

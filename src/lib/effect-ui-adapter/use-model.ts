@@ -35,7 +35,7 @@ export const useModel = <
 >(
   component: ModelComponent<Name, Props, Model, Msg, Events>,
   props: NoInfer<Props>,
-  options: ModelOptions = {},
+  options: ModelOptions & { readonly onEmit?: (event: Events) => void } = {},
 ) => {
   const contextLog = useContext(ModelMessageLogContext);
   const messageLog =
@@ -78,6 +78,7 @@ export const useModel = <
     store.getServerSnapshot,
   );
   const committed = useRef(props);
+  const onEmit = useRef(options.onEmit);
   const runtime = useRef<ModelRuntime<Props, Msg> | undefined>(undefined);
   const send = useCallback(
     (message: Msg) => runtime.current?.send(message),
@@ -85,9 +86,10 @@ export const useModel = <
   );
 
   useLayoutEffect(() => {
+    onEmit.current = options.onEmit;
     committed.current = props;
     runtime.current?.setProps(props);
-  }, [props]);
+  }, [props, options.onEmit]);
 
   useEffect(() => {
     if (messageLog === null) return;
@@ -96,6 +98,7 @@ export const useModel = <
       committed.current,
       store.publish,
       messageLog,
+      (event) => onEmit.current?.(event),
     );
     runtime.current = mounted;
     return () => {

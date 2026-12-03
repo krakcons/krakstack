@@ -11,7 +11,8 @@ import {
   useRef,
   type ComponentType,
 } from "react";
-import { PlatformExample } from "@/components/registry-example";
+import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
+import { ComponentExample } from "./component-example";
 import { getHtmlInstallItem } from "@/lib/registry-installation";
 import {
   getRegistryRendererDirectory,
@@ -236,7 +237,17 @@ const HtmlPlatformPreview = ({
     },
     [load, navigate, tableQuery],
   );
-  return <HtmlPreview key={locale} mount={mount} rendered={rendered} />;
+  return (
+    <HtmlPreview
+      key={locale}
+      mount={mount}
+      rendered={rendered}
+      labels={{
+        loading: m.page_loading(),
+        failed: m.support_preview_load_failed(),
+      }}
+    />
+  );
 };
 
 export const RegistryPlatformPreview = ({
@@ -246,8 +257,16 @@ export const RegistryPlatformPreview = ({
   preview: PreviewModule;
   renderedHtml?: RenderedHtmlPreview | undefined;
 }) => {
+  const { preference, select } = useRegistryTabPreference("platform");
   return (
-    <PlatformExample
+    <ComponentExample
+      platform={preference}
+      onPlatformChange={select}
+      labels={{
+        platform: m.registry_docs_platform(),
+        preview: m.registry_docs_preview(),
+        usage: m.registry_docs_usage(),
+      }}
       platforms={[
         {
           id: "react",

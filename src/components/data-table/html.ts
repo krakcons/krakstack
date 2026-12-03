@@ -156,8 +156,8 @@ export const DataTable = Html.component({
     );
     const sort = query.sort ?? [];
     const selection = props.selection;
-    const selected = new Set(selection?.selectedRowIds);
-    const selectedCount = tableSelectedRowIds(props).length;
+    const selected = new Set(tableSelectedRowIds(props, model));
+    const selectedCount = selected.size;
     const {
       rows,
       page,
@@ -1544,7 +1544,7 @@ export const DataTable = Html.component({
                         ],
                         true,
                         undefined,
-                        features.export.pending,
+                        features.export.pending || model.exporting,
                         { toolbarIcon: "export" },
                       ),
                   ),

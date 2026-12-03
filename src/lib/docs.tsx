@@ -1196,6 +1196,62 @@ export const DocsFooter = ({ docs, resolution }: DocsPageSectionProps) => {
   );
 };
 
+export const ComponentDocsPage = ({
+  docs,
+  resolution,
+  example,
+  installation,
+  dependencies,
+  afterFooter,
+  labels,
+}: DocsPageSectionProps & {
+  example?: ReactNode;
+  installation?: ReactNode;
+  dependencies?: ReactNode;
+  afterFooter?: ReactNode;
+  labels: {
+    preview: string;
+    usage: string;
+    installation: string;
+    dependencies?: string;
+  };
+}) => {
+  const heading = (id: string, title: string): DocsHeading => ({
+    id,
+    title,
+    depth: 2,
+  });
+  const { page } = resolution;
+  const withHeadings = {
+    ...resolution,
+    page: {
+      ...page,
+      headings: [
+        ...(example
+          ? [heading("preview", labels.preview), heading("usage", labels.usage)]
+          : []),
+        ...(installation ? [heading("installation", labels.installation)] : []),
+        ...page.headings,
+        ...(dependencies && labels.dependencies
+          ? [heading("dependencies", labels.dependencies)]
+          : []),
+      ],
+    },
+  };
+  return (
+    <DocsPage docs={docs} resolution={withHeadings}>
+      <DocsHeader docs={docs} resolution={resolution} />
+      <DocsContent docs={docs} resolution={withHeadings}>
+        {example}
+        {installation}
+      </DocsContent>
+      {dependencies}
+      <DocsFooter docs={docs} resolution={resolution} />
+      {afterFooter}
+    </DocsPage>
+  );
+};
+
 export const DocsPage = ({ children, docs, resolution }: DocsPageProps) => {
   const { page } = resolution;
   const resolvedMessages = docs.getMessages(page.locale);

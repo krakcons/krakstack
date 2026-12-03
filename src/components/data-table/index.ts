@@ -250,14 +250,45 @@ export const matchesFilterText = (
   }
 };
 
-export const tableFilterKind = (column: DataTableColumn) =>
-  column.type === "list"
+export const tableFilterKind = (
+  column: { type?: DataTableColumn["type"] },
+  hasOptions = false,
+): ColumnFilter["kind"] =>
+  hasOptions || column.type === "list"
     ? "values"
     : column.type === "reference"
       ? "text"
       : column.type === "dateTime"
         ? "date"
-        : column.type;
+        : (column.type ?? "text");
+
+export const matchesTableFilter = <Value>(
+  filter: ColumnFilter,
+  value: Value,
+  type: DataTableColumn["type"] | undefined,
+  text: () => string,
+  values: () => readonly string[],
+) => {
+  switch (filter.kind) {
+    case "text":
+      return matchesFilterText(text(), filter);
+    case "number":
+      return (
+        isTableNumber(value) &&
+        (filter.min === undefined || value >= filter.min) &&
+        (filter.max === undefined || value <= filter.max)
+      );
+    case "boolean":
+      return value === filter.value;
+    case "values":
+      return values().some((value) => filter.values.includes(value));
+    case "date":
+      return matchesDateFilter(
+        resolveDate(value, type === "dateTime" ? "dateTime" : "date"),
+        filter,
+      );
+  }
+};
 
 /** Resolve the same public field IDs as React without adding visible cells. */
 export const tableDataColumns = (
@@ -312,38 +343,18 @@ export const filterTableColumns = (
   return rows.filter((row) =>
     active.every((filter) => {
       const value = row.cells[filter.id];
-      switch (filter.kind) {
-        case "text":
-          return matchesFilterText(
-            isTableText(value)
-              ? value
-              : isTableReference(value)
-                ? `${value.label} ${value.description ?? ""}`.trim()
-                : "",
-            filter,
-          );
-        case "number":
-          return (
-            isTableNumber(value) &&
-            (filter.min === undefined || value >= filter.min) &&
-            (filter.max === undefined || value <= filter.max)
-          );
-        case "boolean":
-          return value === filter.value;
-        case "values":
-          return (
-            isTableList(value) &&
-            value.some((item) => filter.values.includes(item.value))
-          );
-        case "date":
-          return matchesDateFilter(
-            resolveDate(
-              value,
-              byId.get(filter.id)?.type === "dateTime" ? "dateTime" : "date",
-            ),
-            filter,
-          );
-      }
+      return matchesTableFilter(
+        filter,
+        value,
+        byId.get(filter.id)?.type,
+        () =>
+          isTableText(value)
+            ? value
+            : isTableReference(value)
+              ? `${value.label} ${value.description ?? ""}`.trim()
+              : "",
+        () => (isTableList(value) ? value.map(({ value }) => value) : []),
+      );
     }),
   );
 };
@@ -356,21 +367,45 @@ const columnValue = (
     case "text":
       return isTableText(value) ? value : null;
     case "number":
-      return isTableNumber(value) ? value : null;
     case "boolean":
-      return isTableBoolean(value) ? Number(value) : null;
+    case "date":
+    case "dateTime":
+      return tableSortScalar(column.type, value);
     case "reference":
       return isTableReference(value) ? value.label : null;
     case "list":
       return isTableList(value)
         ? value.map(({ label }) => label).join(", ")
         : null;
-    case "date":
-    case "dateTime": {
-      const date = resolveDate(value, column.type);
-      return date ? DateTime.toEpochMillis(date.instant) : null;
-    }
   }
+};
+
+export const tableSortScalar = <Value>(
+  type: "number" | "boolean" | "date" | "dateTime",
+  value: Value,
+) => {
+  if (type === "number") return isTableNumber(value) ? value : null;
+  if (type === "boolean") return isTableBoolean(value) ? Number(value) : null;
+  const date = resolveDate(value, type);
+  return date ? DateTime.toEpochMillis(date.instant) : null;
+};
+
+export const compareTableSortValues = (
+  left: string | number | null,
+  right: string | number | null,
+  direction: DataTableSort["direction"],
+  nulls?: "first" | "last",
+  locale?: string,
+) => {
+  if (left === right) return 0;
+  const nullOrder = nulls === "first" ? -1 : 1;
+  if (left === null) return nullOrder;
+  if (right === null) return -nullOrder;
+  const comparison =
+    isTableNumber(left) && isTableNumber(right)
+      ? left - right
+      : compareTableText(String(left), String(right), locale);
+  return direction === "asc" ? comparison : -comparison;
 };
 
 export const sortTableRows = (
@@ -386,17 +421,14 @@ export const sortTableRows = (
       if (!column || column.sortable === false) continue;
       const left = columnValue(column, leftRow.cells[id]);
       const right = columnValue(column, rightRow.cells[id]);
-      if (left === null || right === null) {
-        if (left === right) continue;
-        const nullOrder = column.nulls === "first" ? -1 : 1;
-        return left === null ? nullOrder : -nullOrder;
-      }
-      const comparison =
-        isTableNumber(left) && isTableNumber(right)
-          ? left - right
-          : compareTableText(String(left), String(right), locale);
-      if (comparison !== 0)
-        return direction === "asc" ? comparison : -comparison;
+      const comparison = compareTableSortValues(
+        left,
+        right,
+        direction,
+        column.nulls,
+        locale,
+      );
+      if (comparison !== 0) return comparison;
     }
     return 0;
   });
@@ -513,6 +545,7 @@ export const DataTableMessage = UiSchema.TaggedEnum({
     format: Schema.Literals(["csv", "json"]),
     locale: Schema.optionalKey(Schema.String),
   },
+  ExportStarted: {},
   ExportFinished: { failed: Schema.Boolean },
   RefreshRequested: {},
   ExportRequested: eventFields.ExportRequested,
@@ -555,6 +588,10 @@ export const DataTableMessage = UiSchema.TaggedEnum({
   FilterOperatorChanged: { operator: TextFilterOperator },
   FilterValueToggled: { value: Schema.String, checked: Schema.Boolean },
   FilterApplied: {},
+  ColumnFilterChanged: {
+    id: Schema.String,
+    filter: Schema.NullOr(ColumnFilter),
+  },
   FilterCleared: {},
   FiltersCleared: {},
   PageRequested: { page: Schema.Int },
@@ -580,6 +617,7 @@ export const dataTableOptions = {
     submenu: Schema.NullOr(Schema.String),
     menuQuery: Schema.String,
     failedImages: Schema.Array(Schema.String),
+    selectedRowIds: Schema.Array(Schema.String),
     query: DataTableQuerySchema,
     preferencesLoaded: Schema.Boolean,
     columnVisibility: Schema.Record(Schema.String, Schema.Boolean),
@@ -588,6 +626,7 @@ export const dataTableOptions = {
     grouping: Schema.Array(Schema.String),
     collapsedGroups: Schema.Record(Schema.String, Schema.Boolean),
     dragging: Schema.NullOr(Schema.String),
+    exporting: Schema.Boolean,
     exportFailed: Schema.Boolean,
     resizing: Schema.NullOr(
       Schema.Struct({
@@ -609,7 +648,7 @@ const available = (props: DataTableProps) =>
   props.status?.error === undefined &&
   (!props.status?.loading || props.rowData.length > 0);
 
-type TableModel = typeof dataTableOptions.model.Type;
+export type TableModel = typeof dataTableOptions.model.Type;
 type TableMessage = typeof DataTableMessage.Type;
 type TableEvent = typeof DataTableEvents.Type;
 type TableUpdate = Component.Update<
@@ -634,11 +673,14 @@ export const tableFeatures = (props: DataTableProps) => ({
   pagination: props.features?.pagination ?? props.pagination,
 });
 
-export const tableSelectedRowIds = (props: DataTableProps) => {
+export const tableSelectedRowIds = (
+  props: DataTableProps,
+  model: TableModel,
+) => {
   const supplied = new Set(props.rowData.map(({ id }) => id));
-  return [...new Set(props.selection?.selectedRowIds)].filter((id) =>
-    supplied.has(id),
-  );
+  return [
+    ...new Set(props.selection?.selectedRowIds ?? model.selectedRowIds),
+  ].filter((id) => supplied.has(id));
 };
 
 const serverPageCorrection = (props: DataTableProps, model: TableModel) => {
@@ -685,7 +727,16 @@ export const writeTablePreferences = (
   }
 };
 
-export const tablePreferences = (model: TableModel): TablePreferences | null =>
+export const tablePreferences = (
+  model: Pick<
+    TableModel,
+    | "preferencesLoaded"
+    | "columnVisibility"
+    | "columnSizing"
+    | "grouping"
+    | "view"
+  >,
+): TablePreferences | null =>
   model.preferencesLoaded
     ? {
         columnVisibility: model.columnVisibility,
@@ -781,11 +832,13 @@ export const tableLayoutWidth = (
 export const tableResizeStep = (key: string) =>
   key === "ArrowLeft" ? -8 : key === "ArrowRight" ? 8 : 0;
 
+export const activeTableGroups = <Field extends { readonly id: string }>(
+  grouping: readonly string[],
+  fields: readonly Field[],
+) => grouping.flatMap((id) => fields.find((field) => field.id === id) ?? []);
+
 export const tableGrouping = (props: DataTableProps, model: TableModel) =>
-  model.grouping.flatMap(
-    (id) =>
-      props.features?.grouping?.fields.find((field) => field.id === id) ?? [],
-  );
+  activeTableGroups(model.grouping, props.features?.grouping?.fields ?? []);
 
 export const canReorderTableRows = (props: DataTableProps, model: TableModel) =>
   !!props.features?.reordering &&
@@ -870,7 +923,16 @@ const changeQuery = (
   ui: Partial<TableModel> = {},
   legacy?: TableEvent,
 ) => {
-  const state = { ...tableQuery($.props, $.model), ...patch };
+  const current = tableQuery($.props, $.model);
+  const state = { ...current, ...patch };
+  if (
+    state.page === current.page &&
+    state.pageSize === current.pageSize &&
+    state.globalFilter === current.globalFilter &&
+    state.filters === current.filters &&
+    state.sort === current.sort
+  )
+    return $.evolve(ui);
   const step = $.evolve({
     ...ui,
     query: $.props.state
@@ -880,7 +942,7 @@ const changeQuery = (
   return legacy ? step.emit(legacy) : step;
 };
 
-const filterDraft = (
+export const tableFilterDraft = (
   id: string,
   current?: ColumnFilter,
 ): typeof DataTableFilterDraftSchema.Type => ({
@@ -904,47 +966,141 @@ const filterDraft = (
 });
 
 const decodeFilter = Schema.decodeUnknownOption(ColumnFilter);
-const numberBound = (value: string) =>
-  value.trim() ? Number(value) : undefined;
+const decodeBound = Schema.decodeOption(Schema.FiniteFromString);
+
+export const parseTableFilterDraft = (
+  kind: ColumnFilter["kind"],
+  {
+    id,
+    primary,
+    secondary,
+    operator,
+    values,
+  }: typeof DataTableFilterDraftSchema.Type,
+): Option.Option<ColumnFilter> => {
+  switch (kind) {
+    case "number": {
+      const min = primary.trim()
+        ? decodeBound(primary)
+        : Option.some(undefined);
+      const max = secondary.trim()
+        ? decodeBound(secondary)
+        : Option.some(undefined);
+      return Option.isNone(min) || Option.isNone(max)
+        ? Option.none()
+        : decodeFilter({ id, kind, min: min.value, max: max.value });
+    }
+    case "boolean":
+      return decodeFilter({
+        id,
+        kind,
+        value:
+          primary === "true" ? true : primary === "false" ? false : undefined,
+      });
+    case "values":
+      return decodeFilter({ id, kind, values });
+    case "date":
+      return decodeFilter({
+        id,
+        kind,
+        from: primary || undefined,
+        to: secondary || undefined,
+      });
+    case "text":
+      return decodeFilter({ id, kind, operator, value: primary.trim() });
+  }
+};
+
+const changeColumnFilter = (
+  $: TableUpdate,
+  id: string,
+  filter: ColumnFilter | null,
+  ui?: Partial<TableModel>,
+) => {
+  const filters = (tableQuery($.props, $.model).filters ?? []).filter(
+    (current) => current.id !== id,
+  );
+  if (filter) filters.push(filter);
+  return changeQuery(
+    $,
+    { filters: filters.length ? filters : undefined, page: 0 },
+    ui,
+  );
+};
+
+/** Derive visible rows without storing a second copy in the model. */
+export const projectDataTableRows = <Row>(
+  source: readonly Row[],
+  query: DataTablePublicState,
+  {
+    pagination,
+    grouped,
+    sortMode,
+    search,
+    filter,
+    sort,
+  }: {
+    pagination:
+      | false
+      | { mode?: "client" }
+      | { mode: "server"; rowCount: number }
+      | undefined;
+    grouped: boolean;
+    sortMode?: DataTableProps["sortMode"];
+    search: (rows: readonly Row[], value: string) => readonly Row[];
+    filter: (
+      rows: readonly Row[],
+      filters: readonly ColumnFilter[],
+    ) => readonly Row[];
+    sort: (
+      rows: readonly Row[],
+      sorting: readonly DataTableSort[],
+    ) => readonly Row[];
+  },
+) => {
+  const server = pagination && pagination.mode === "server";
+  const filtered = server
+    ? source
+    : filter(search(source, query.globalFilter ?? ""), query.filters ?? []);
+  const ordered =
+    !server && sortMode !== "server" && query.sort?.length
+      ? sort(filtered, query.sort)
+      : filtered;
+  const { pageSize } = query;
+  const totalRows = server ? pagination.rowCount : ordered.length;
+  const { page, pageCount, start, end } = resolveTablePage(totalRows, query);
+  const paginationVisible = !!pagination && (server || !grouped);
+  const rows =
+    paginationVisible && !server ? ordered.slice(start, end) : ordered;
+  return {
+    rows,
+    filtered,
+    ordered,
+    pageSize,
+    totalRows,
+    pageCount,
+    page,
+    paginationVisible,
+  };
+};
 
 export const dataTablePage = (
   props: DataTableProps,
   model: TableModel,
   locale: string,
 ) => {
-  const query = tableQuery(props, model);
-  const pagination = tableFeatures(props).pagination || undefined;
-  const server = pagination?.mode === "server";
+  const pagination = tableFeatures(props).pagination;
   const columns = tableDataColumns(props.columnDefs);
-  const searched = server
-    ? props.rowData
-    : filterTableRows(props.rowData, columns, query.globalFilter ?? "", locale);
-  const filtered = server
-    ? searched
-    : filterTableColumns(searched, columns, query.filters ?? []);
-  const sort = query.sort ?? [];
-  const ordered =
-    server || props.sortMode === "server" || !sort.length
-      ? filtered
-      : sortTableRows(filtered, columns, sort, locale);
-  const pageSizes = pagination?.pageSizes ?? defaultPageSizes;
-  const { pageSize } = query;
-  const totalRows =
-    pagination?.mode === "server" ? pagination.rowCount : ordered.length;
-  const { page, pageCount, start, end } = resolveTablePage(totalRows, query);
-  const paginationVisible =
-    !!pagination && (server || !tableGrouping(props, model).length);
-  const rows =
-    paginationVisible && !server ? ordered.slice(start, end) : ordered;
   return {
-    rows,
-    ordered,
-    pageSizes,
-    pageSize,
-    totalRows,
-    pageCount,
-    page,
-    paginationVisible,
+    ...projectDataTableRows(props.rowData, tableQuery(props, model), {
+      pagination,
+      grouped: tableGrouping(props, model).length > 0,
+      sortMode: props.sortMode,
+      search: (rows, value) => filterTableRows(rows, columns, value, locale),
+      filter: (rows, filters) => filterTableColumns(rows, columns, filters),
+      sort: (rows, sorting) => sortTableRows(rows, columns, sorting, locale),
+    }),
+    pageSizes: (pagination && pagination.pageSizes) || defaultPageSizes,
   };
 };
 
@@ -1099,7 +1255,9 @@ const update: (
         ? $.emit(DataTableEvents.ItemActionRequested(request))
         : $.model;
     },
-    ExportFinished: ($, { failed }) => $.evolve({ exportFailed: failed }),
+    ExportStarted: ($) => $.evolve({ exporting: true, exportFailed: false }),
+    ExportFinished: ($, { failed }) =>
+      $.evolve({ exporting: false, exportFailed: failed }),
     BuiltInExportRequested: (
       $,
       { format, locale = $.props.locale ?? "en" },
@@ -1108,6 +1266,7 @@ const update: (
       if (
         !feature ||
         feature.pending ||
+        $.model.exporting ||
         feature.builtIn === false ||
         !available($.props)
       )
@@ -1142,7 +1301,7 @@ const update: (
               null,
               2,
             );
-      return $.evolve({ menu: null, exportFailed: false }).run(
+      return $.evolve({ menu: null, exporting: true, exportFailed: false }).run(
         DownloadTable.make({
           content: Redacted.make(content),
           filename: tableExportFilename(feature.baseName, format),
@@ -1320,7 +1479,7 @@ const update: (
         ...(filterColumnId === undefined
           ? {}
           : {
-              filterDraft: filterDraft(
+              filterDraft: tableFilterDraft(
                 filterColumnId,
                 tableQuery($.props, $.model).filters?.find(
                   ({ id }) => id === filterColumnId,
@@ -1376,60 +1535,31 @@ const update: (
         ({ id, filterable }) => id === draft.id && filterable !== false,
       );
       if (!column) return $.model;
-      const { id, primary, secondary, operator, values } = draft;
-      const kind = tableFilterKind(column);
-      const candidate =
-        kind === "number"
-          ? { id, kind, min: numberBound(primary), max: numberBound(secondary) }
-          : kind === "boolean"
-            ? {
-                id,
-                kind,
-                value:
-                  primary === "true"
-                    ? true
-                    : primary === "false"
-                      ? false
-                      : undefined,
-              }
-            : kind === "values"
-              ? { id, kind, values }
-              : kind === "date"
-                ? {
-                    id,
-                    kind,
-                    from: primary || undefined,
-                    to: secondary || undefined,
-                  }
-                : { id, kind, operator, value: primary.trim() };
-      const decoded = decodeFilter(candidate);
+      const decoded = parseTableFilterDraft(tableFilterKind(column), draft);
       return Option.isNone(decoded)
         ? $.evolve({ invalidFilter: true })
-        : changeQuery(
-            $,
-            {
-              filters: [
-                ...(tableQuery($.props, $.model).filters ?? []).filter(
-                  (filter) => filter.id !== id,
-                ),
-                decoded.value,
-              ],
-              page: 0,
-            },
-            { invalidFilter: false },
-          );
+        : changeColumnFilter($, draft.id, decoded.value, {
+            invalidFilter: false,
+          });
     },
     FilterCleared: ($) => {
       const draft = $.model.filterDraft;
       if (!draft) return $.model;
-      const filters = tableQuery($.props, $.model).filters?.filter(
-        ({ id }) => id !== draft.id,
-      );
-      return changeQuery(
-        $,
-        { filters: filters?.length ? filters : undefined, page: 0 },
-        { filterDraft: filterDraft(draft.id), invalidFilter: false },
-      );
+      return changeColumnFilter($, draft.id, null, {
+        filterDraft: tableFilterDraft(draft.id),
+        invalidFilter: false,
+      });
+    },
+    ColumnFilterChanged: ($, { id, filter }) => {
+      if (
+        !tableFeatures($.props).filtering ||
+        !tableDataColumns($.props.columnDefs).some(
+          (column) => column.id === id && column.filterable !== false,
+        ) ||
+        (filter && filter.id !== id)
+      )
+        return $.model;
+      return changeColumnFilter($, id, filter);
     },
     FiltersCleared: ($) =>
       changeQuery(
@@ -1492,14 +1622,14 @@ const update: (
         .filter((row) => row.selectable !== false && requested.has(row.id))
         .map(({ id }) => id);
       if (targets.length === 0) return $.model;
-      return $.emit(
-        DataTableEvents.SelectionChanged({
-          selectedRowIds: updateSelectedRows(
-            $.props.selection.selectedRowIds,
-            targets,
-            checked,
-          ),
-        }),
+      const controlled = $.props.selection.selectedRowIds;
+      const selectedRowIds = updateSelectedRows(
+        controlled ?? $.model.selectedRowIds,
+        targets,
+        checked,
+      );
+      return $.evolve(controlled ? {} : { selectedRowIds }).emit(
+        DataTableEvents.SelectionChanged({ selectedRowIds }),
       );
     },
     CellEditRequested: ($, { rowId, columnId, edit }) => {
@@ -1551,7 +1681,7 @@ const update: (
         )
       )
         return $.model;
-      const rowIds = tableSelectedRowIds($.props);
+      const rowIds = tableSelectedRowIds($.props, $.model);
       return rowIds.length > 0
         ? $.emit(DataTableEvents.BulkActionRequested({ actionId, rowIds }))
         : $.model;
@@ -1582,6 +1712,7 @@ export const dataTableBehaviours = {
     submenu: null,
     menuQuery: "",
     failedImages: [],
+    selectedRowIds: [],
     query: {
       globalFilter: props.initialState?.globalFilter,
       filters: props.initialState?.filters,
@@ -1601,6 +1732,7 @@ export const dataTableBehaviours = {
     grouping: props.features?.grouping?.initial ?? [],
     collapsedGroups: {},
     dragging: null,
+    exporting: false,
     exportFailed: false,
     resizing: null,
     filterDraft: null,

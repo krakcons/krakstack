@@ -2,7 +2,7 @@
 slug: data-table
 path: /docs/data-table
 title: "Data Table"
-description: "A table engine powered by one Effect Atom, with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering."
+description: "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering."
 order: 4
 locale: en
 section: components
@@ -39,7 +39,7 @@ CSV and JSON downloads respect filtering, sorting, and column visibility. Set `s
 
 Set the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.
 
-Its public state is `QueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. Column visibility, sizing, and view preferences remain internal and persist with `Atom.kvs`.
+Its public state is `QueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. React and HTML share the Effect UI model and persist column visibility, sizing, grouping, and view preferences in browser storage.
 
 ## Detailed example
 

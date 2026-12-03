@@ -30,15 +30,17 @@ describe("HtmlPreview", () => {
       container.textContent = "Filtered preview";
       return dispose;
     });
+    const labels = { loading: "Loading", failed: "Preview failed" };
     const { rerender } = render(
       <HtmlPreview
         mount={mount}
+        labels={labels}
         rendered={{ html: "<p>Server preview</p>", state }}
       />,
     );
     await screen.findByText("Filtered preview");
 
-    rerender(<HtmlPreview mount={mount} rendered={undefined} />);
+    rerender(<HtmlPreview mount={mount} rendered={undefined} labels={labels} />);
 
     expect(screen.getByText("Filtered preview")).toBeTruthy();
     expect(mount).toHaveBeenCalledTimes(1);

@@ -48,7 +48,7 @@ export const CodeBlock = Html.component({
             props: {
               value: Redacted.make(code),
               valueDescription: labels.codeDescription(lang),
-              variant: "secondary",
+              variant: "ghost",
               locale,
               messages: {
                 [locale]: {

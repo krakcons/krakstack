@@ -1,5 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
+import { Component, View } from "effect/ui";
 import {
+  dataTableBehaviours,
+  DataTableMessage,
+  dataTableOptions,
+  parseTableFilterDraft,
+  projectDataTableRows,
+  tableFilterDraft,
   readTablePreferences,
   sortTableRows,
   tablePreferencesKey,
@@ -10,6 +17,121 @@ import {
 import type { DataTableColumn, DataTableRow } from "./schema";
 
 describe("DataTable model", () => {
+  it("searches, filters, and sorts before paging, and leaves grouped rows together", () => {
+    const source = ["b2", "c2", "b1", "b3"];
+    const query = {
+      globalFilter: "b",
+      filters: [{ id: "name", kind: "text", operator: "endsWith", value: "3" }],
+      sort: [{ id: "name", direction: "asc" }],
+      page: 1,
+      pageSize: 1,
+    } satisfies Parameters<typeof projectDataTableRows>[1];
+    const project = (grouped: boolean) =>
+      projectDataTableRows(source, query, {
+        pagination: { mode: "client" },
+        grouped,
+        search: (rows, value) => rows.filter((row) => row.startsWith(value)),
+        filter: (rows, [filter]) =>
+          filter?.kind === "text"
+            ? rows.filter((row) => !row.endsWith(filter.value))
+            : rows,
+        sort: (rows) => [...rows].sort(),
+      });
+
+    expect(project(false)).toMatchObject({
+      filtered: ["b2", "b1"],
+      ordered: ["b1", "b2"],
+      rows: ["b2"],
+      totalRows: 2,
+      page: 1,
+    });
+    expect(project(true)).toMatchObject({
+      rows: ["b1", "b2"],
+      paginationVisible: false,
+    });
+  });
+
+  it("does not reprocess a server page and uses the server's total", () => {
+    const localOperation = () => {
+      throw new Error("Server rows should not be processed locally");
+    };
+    const result = projectDataTableRows(
+      ["server row"],
+      { page: 6, pageSize: 5, sort: [{ id: "name", direction: "asc" }] },
+      {
+        pagination: { mode: "server", rowCount: 17 },
+        grouped: true,
+        search: localOperation,
+        filter: localOperation,
+        sort: localOperation,
+      },
+    );
+    expect(result).toMatchObject({
+      rows: ["server row"],
+      totalRows: 17,
+      pageCount: 4,
+      page: 3,
+      paginationVisible: true,
+    });
+  });
+
+  it("validates shared filter drafts before applying them", () => {
+    const draft = tableFilterDraft("score", {
+      id: "score",
+      kind: "number",
+      min: 0,
+    });
+    expect(draft.primary).toBe("0");
+    expect(parseTableFilterDraft("number", draft)).toMatchObject({
+      _tag: "Some",
+      value: { id: "score", kind: "number", min: 0 },
+    });
+    expect(
+      parseTableFilterDraft("number", { ...draft, secondary: "-1" })._tag,
+    ).toBe("None");
+    expect(
+      parseTableFilterDraft("number", { ...draft, secondary: "invalid" })._tag,
+    ).toBe("None");
+  });
+
+  it("keeps selection in the model only when it is uncontrolled", () => {
+    const component = Component.define(dataTableOptions).make({
+      ...dataTableBehaviours,
+      view: () => View.text(""),
+    });
+    const props = {
+      label: "Projects",
+      columnDefs: [],
+      rowData: [
+        { id: "a", label: "A", cells: {} },
+        { id: "b", label: "B", cells: {}, selectable: false },
+      ],
+      selection: {},
+    };
+    const message = DataTableMessage.SelectionRequested({
+      rowIds: ["a", "b"],
+      checked: true,
+    });
+    const selected = component.update(
+      component.init(props).model,
+      message,
+      props,
+    );
+    expect(selected.model.selectedRowIds).toEqual(["a"]);
+    expect(selected.events).toEqual([
+      { _tag: "SelectionChanged", selectedRowIds: ["a"] },
+    ]);
+
+    const controlled = { ...props, selection: { selectedRowIds: [] } };
+    const requested = component.update(
+      component.init(controlled).model,
+      message,
+      controlled,
+    );
+    expect(requested.model.selectedRowIds).toEqual([]);
+    expect(requested.events).toEqual(selected.events);
+  });
+
   it("round-trips shared preferences and ignores invalid stored data", () => {
     const storage = new Map<string, string>();
     const host = {

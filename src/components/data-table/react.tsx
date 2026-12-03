@@ -1,9 +1,7 @@
-import { useAtom, useAtomSet } from "@effect/atom-react";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
-import { BrowserKeyValueStore } from "@effect/platform-browser";
 import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
-import { DateTime, Formatter, Option, Schema } from "effect";
-import { AsyncResult, Atom } from "effect/reactivity";
+import { Formatter, Option, Schema } from "effect";
+import { Component, View } from "effect/ui";
 import {
   ArrowDown,
   ArrowUp,
@@ -34,6 +32,7 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -111,17 +110,18 @@ import {
 } from "@/components/ui/tooltip";
 import {
   ColumnFilter,
-  DEFAULT_PAGE_SIZE,
   TextFilterOperator,
   type QueryType,
   type SortDirection,
 } from "@/lib/query";
 import { cn } from "@/lib/utils";
+import { useModel } from "@/lib/effect-ui-adapter/use-model";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { resolveTableClasses } from "./classes";
 import {
   compareTableText,
+  compareTableSortValues,
   clampTableWidth,
   dateIsoValue,
   downloadTableBlob,
@@ -129,9 +129,15 @@ import {
   defaultMessages,
   formatDateValue,
   formatNumberValue,
-  matchesDateFilter,
-  matchesFilterText,
+  matchesTableFilter,
+  parseTableFilterDraft,
+  tableFilterDraft,
+  tableFilterKind,
+  tableSortScalar,
+  updateSelectedRows,
   partitionTableGroups,
+  activeTableGroups,
+  projectDataTableRows,
   resolveTablePage,
   resolveDate,
   tableExportFilename,
@@ -141,6 +147,13 @@ import {
   tableLayoutWidth,
   tableResizeStep,
   tablePreferencesKey,
+  dataTableOptions,
+  dataTableBehaviours,
+  DataTableMessage as Message,
+  type TableModel,
+  readTablePreferences,
+  writeTablePreferences,
+  tablePreferences,
 } from "./index";
 import type {
   DataTableCommonFeatures,
@@ -148,8 +161,10 @@ import type {
   DataTableDateFormat,
   DataTableDateTimeFormat,
   DataTablePublicState,
+  DataTableColumn as ModelColumn,
+  DataTableProps as ModelProps,
 } from "./schema";
-import { DataTablePreferencesSchema } from "./schema";
+import { DataTableViewSchema } from "./schema";
 
 /** Presentation only. Popup classes are applied inside portals, not to their triggers. */
 export type DataTableClassNames = {
@@ -333,23 +348,6 @@ interface DataTableUiState {
 export type { DataTablePublicState } from "./schema";
 
 type DataTableState = QueryType & DataTableUiState;
-
-type DataTablePersistedUiState = Pick<
-  DataTableUiState,
-  "columnVisibility" | "columnSizing" | "view"
-> &
-  Partial<Pick<DataTableUiState, "grouping">>;
-
-type DataTableTransientUiState = Omit<
-  DataTableUiState,
-  keyof DataTablePersistedUiState
->;
-
-const DataTablePersistedUiStateSchema = DataTablePreferencesSchema;
-
-const dataTableStorageRuntime = Atom.runtime(
-  BrowserKeyValueStore.layerLocalStorage,
-);
 
 export interface DataTableValueGetterParams<TData extends RowData> {
   data: TData;
@@ -924,36 +922,6 @@ export interface DataTableModel<TData extends RowData> {
   totalRows: number;
 }
 
-const DEFAULT_QUERY: DataTablePublicState = {
-  page: 0,
-  pageSize: DEFAULT_PAGE_SIZE,
-};
-
-const DEFAULT_UI_STATE: DataTableUiState = {
-  columnVisibility: {},
-  columnSizing: {},
-  rowSelection: {},
-  grouping: [],
-  collapsedGroups: {},
-  view: "table",
-};
-
-const persistedUiFromState = (
-  state: DataTableUiState,
-): DataTablePersistedUiState => ({
-  columnVisibility: state.columnVisibility,
-  columnSizing: state.columnSizing,
-  grouping: state.grouping,
-  view: state.view,
-});
-
-const transientUiFromState = (
-  state: DataTableUiState,
-): DataTableTransientUiState => ({
-  rowSelection: state.rowSelection,
-  collapsedGroups: state.collapsedGroups,
-});
-
 export const normalizeDataTableColumns = <TData extends RowData>(
   columnDefs: readonly DataTableColDef<TData>[],
   columnSizing: Readonly<Record<string, number>> = {},
@@ -1190,16 +1158,7 @@ export const getDataTableFilterColumns = <TData extends RowData>(
 
 const getDataTableFilterKind = <TData extends RowData>({
   colDef,
-}: DataTableColumn<TData>) =>
-  colDef.filterOptions || colDef.type === "list"
-    ? "values"
-    : colDef.type === "number"
-      ? "number"
-      : colDef.type === "date" || colDef.type === "dateTime"
-        ? "date"
-        : colDef.type === "boolean"
-          ? "boolean"
-          : "text";
+}: DataTableColumn<TData>) => tableFilterKind(colDef, !!colDef.filterOptions);
 
 const getDataTableFilterOptions = <TData extends RowData>(
   rows: readonly DataTableModelRow<TData>[],
@@ -1243,39 +1202,19 @@ export const filterDataTableColumnRows = <TData extends RowData>(
             colDef: column.colDef,
           })
         : row.values.get(column.id);
-      switch (filter.kind) {
-        case "text":
-          return matchesFilterText(dataTableValueText(value), filter);
-        case "number": {
-          const number = Option.getOrUndefined(decodeNumberValue(value));
-          return (
-            number !== undefined &&
-            (filter.min === undefined || number >= filter.min) &&
-            (filter.max === undefined || number <= filter.max)
-          );
-        }
-        case "date":
-          return matchesDateFilter(
-            resolveDate(
-              value,
-              column.colDef.type === "dateTime" ? "dateTime" : "date",
-            ),
-            filter,
-          );
-        case "boolean":
-          return (
-            Option.getOrUndefined(decodeBooleanValue(value)) === filter.value
-          );
-        case "values": {
-          const values =
-            column.colDef.type === "list"
-              ? column.colDef.typeOptions
-                  .getItems(row.data)
-                  .map((item) => item.value ?? item.label)
-              : [dataTableValueText(value)];
-          return filter.values.some((selected) => values.includes(selected));
-        }
-      }
+      const { colDef } = column;
+      return matchesTableFilter(
+        filter,
+        value,
+        colDef.type,
+        () => dataTableValueText(value),
+        () =>
+          colDef.type === "list"
+            ? colDef.typeOptions
+                .getItems(row.data)
+                .map((item) => item.value ?? item.label)
+            : [dataTableValueText(value)],
+      );
     }),
   );
 };
@@ -1302,46 +1241,18 @@ export const sortDataTableRows = <TData extends RowData>(
         const colDef = column.colDef;
         if (
           !colDef.comparator &&
-          (colDef.type === "number" || colDef.type === "boolean")
+          (colDef.type === "number" ||
+            colDef.type === "boolean" ||
+            colDef.type === "date" ||
+            colDef.type === "dateTime")
         ) {
-          const leftScalar =
-            colDef.type === "number"
-              ? Option.getOrUndefined(decodeNumberValue(leftValue))
-              : Option.getOrUndefined(
-                  Option.map(decodeBooleanValue(leftValue), Number),
-                );
-          const rightScalar =
-            colDef.type === "number"
-              ? Option.getOrUndefined(decodeNumberValue(rightValue))
-              : Option.getOrUndefined(
-                  Option.map(decodeBooleanValue(rightValue), Number),
-                );
-          if (leftScalar === undefined || rightScalar === undefined) {
-            if (leftScalar === undefined && rightScalar === undefined) continue;
-            const nullOrder = colDef.typeOptions?.nulls === "first" ? -1 : 1;
-            return leftScalar === undefined ? nullOrder : -nullOrder;
-          }
-          const comparison = leftScalar - rightScalar;
-          if (comparison !== 0)
-            return sort.direction === "desc" ? -comparison : comparison;
-          continue;
-        }
-        if (
-          !colDef.comparator &&
-          (colDef.type === "date" || colDef.type === "dateTime")
-        ) {
-          const leftDate = resolveDate(leftValue, colDef.type);
-          const rightDate = resolveDate(rightValue, colDef.type);
-          if (!leftDate || !rightDate) {
-            if (!leftDate && !rightDate) continue;
-            const nullOrder = colDef.typeOptions?.nulls === "first" ? -1 : 1;
-            return !leftDate ? nullOrder : -nullOrder;
-          }
-          const comparison =
-            DateTime.toEpochMillis(leftDate.instant) -
-            DateTime.toEpochMillis(rightDate.instant);
-          if (comparison !== 0)
-            return sort.direction === "desc" ? -comparison : comparison;
+          const comparison = compareTableSortValues(
+            tableSortScalar(colDef.type, leftValue),
+            tableSortScalar(colDef.type, rightValue),
+            sort.direction,
+            colDef.typeOptions?.nulls,
+          );
+          if (comparison !== 0) return comparison;
           continue;
         }
         const comparison = column.colDef.comparator
@@ -1380,19 +1291,6 @@ export const paginateDataTableRows = <TData extends RowData>(
   return rows.slice(start, end);
 };
 
-const sameDataTableState = (left: DataTableState, right: DataTableState) =>
-  left.page === right.page &&
-  left.pageSize === right.pageSize &&
-  left.globalFilter === right.globalFilter &&
-  left.filters === right.filters &&
-  left.sort === right.sort &&
-  left.columnVisibility === right.columnVisibility &&
-  left.columnSizing === right.columnSizing &&
-  left.rowSelection === right.rowSelection &&
-  left.grouping === right.grouping &&
-  left.collapsedGroups === right.collapsedGroups &&
-  left.view === right.view;
-
 export const reorderDataTableRows = <TData extends RowData>(
   rows: readonly DataTableModelRow<TData>[],
   sourceRowId: string,
@@ -1411,8 +1309,6 @@ export const reorderDataTableRows = <TData extends RowData>(
 
 type ResolvedConfig<TData extends RowData> = {
   getRowId?: ((row: TData) => string) | undefined;
-  onStateChange?: ((state: DataTablePublicState) => void) | undefined;
-  onUiStateChange: (state: DataTableUiState) => void;
   status: DataTableStatus;
   features: DataTableFeatures<TData>;
   onRowClicked?: ((row: TData) => void) | undefined;
@@ -1434,11 +1330,12 @@ type DataTableStore<TData extends RowData> = {
   columnDefs: readonly DataTableColDef<TData>[];
   config: ResolvedConfig<TData>;
   state: DataTableState;
-  controlledState?: DataTablePublicState | undefined;
-  model: DataTableModel<TData>;
+  model: DataTableModel<TData> & { page: number; paginationVisible: boolean };
+  ui: Pick<TableModel, "exporting" | "exportFailed" | "failedImages">;
 };
 
-type TableAtom<TData extends RowData> = Atom.Writable<DataTableStore<TData>>;
+type Send = (message: typeof Message.Type) => void;
+type TableView<TData extends RowData> = readonly [DataTableStore<TData>, Send];
 
 const RowIdContext = createContext<string | null>(null);
 const ColumnIdContext = createContext<string | null>(null);
@@ -1487,7 +1384,6 @@ const clearDragPresentation = (root: HTMLElement | null) => {
 
 const resolveConfig = <TData extends RowData>(
   props: DataTableProps<TData>,
-  onUiStateChange: (state: DataTableUiState) => void,
 ): ResolvedConfig<TData> => {
   const features = props.features ?? {};
   const selection = features.selection;
@@ -1500,8 +1396,6 @@ const resolveConfig = <TData extends RowData>(
   }
   return {
     getRowId,
-    onStateChange: props.onStateChange,
-    onUiStateChange,
     status: props.status ?? {},
     features,
     onRowClicked: props.onRowClicked,
@@ -1519,38 +1413,6 @@ const queryFromState = (state: DataTablePublicState): DataTablePublicState => ({
   sort: state.sort,
 });
 
-const uiFromState = (state: DataTableState): DataTableUiState => ({
-  columnVisibility: state.columnVisibility,
-  columnSizing: state.columnSizing,
-  rowSelection: state.rowSelection,
-  grouping: state.grouping,
-  collapsedGroups: state.collapsedGroups,
-  view: state.view,
-});
-
-const sameUiState = (left: DataTableUiState, right: DataTableUiState) =>
-  left.columnVisibility === right.columnVisibility &&
-  left.columnSizing === right.columnSizing &&
-  left.rowSelection === right.rowSelection &&
-  left.grouping === right.grouping &&
-  left.collapsedGroups === right.collapsedGroups &&
-  left.view === right.view;
-
-const sameQueryState = (left: QueryType, right: QueryType) =>
-  left.page === right.page &&
-  left.pageSize === right.pageSize &&
-  left.globalFilter === right.globalFilter &&
-  left.filters === right.filters &&
-  left.sort === right.sort;
-
-const initialPublicState = <TData extends RowData>(
-  props: DataTableProps<TData>,
-  uiState: DataTableUiState,
-): DataTableState => ({
-  ...queryFromState(props.state ?? { ...DEFAULT_QUERY, ...props.initialState }),
-  ...uiState,
-});
-
 type ModelSource<TData extends RowData> = Pick<
   DataTableStore<TData>,
   "columnDefs" | "config" | "rowData" | "state"
@@ -1558,7 +1420,7 @@ type ModelSource<TData extends RowData> = Pick<
 
 const buildDataTableModel = <TData extends RowData>(
   store: ModelSource<TData>,
-): DataTableModel<TData> => {
+): DataTableStore<TData>["model"] => {
   const columns = normalizeDataTableColumns(
     store.columnDefs,
     store.state.columnSizing,
@@ -1567,75 +1429,34 @@ const buildDataTableModel = <TData extends RowData>(
   const rowId =
     (selection && selection.getRowId) || store.config.getRowId || undefined;
   const rows = buildDataTableRows(store.rowData, columns, rowId);
-  const pagination = store.config.features.pagination ?? false;
-  const server = pagination !== false && pagination.mode === "server";
-  const filteredRows = server
-    ? [...rows]
-    : filterDataTableColumnRows(
-        filterDataTableRows(
-          rows,
-          columns,
-          store.state.globalFilter ?? "",
-          store.config.locale,
-        ),
-        columns,
-        store.state.filters ?? [],
-      );
-  const sortedRows = server
-    ? filteredRows
-    : sortDataTableRows(filteredRows, columns, store.state.sort ?? []);
-  const pageRows =
-    pagination === false || server
-      ? sortedRows
-      : paginateDataTableRows(sortedRows, store.state);
-  const totalRows = server ? pagination.rowCount : sortedRows.length;
+  const page = projectDataTableRows(rows, store.state, {
+    pagination: store.config.features.pagination,
+    grouped: getActiveGrouping(store).length > 0,
+    search: (rows, value) =>
+      filterDataTableRows(rows, columns, value, store.config.locale),
+    filter: (rows, filters) =>
+      filterDataTableColumnRows(rows, columns, filters),
+    sort: (rows, sorting) => sortDataTableRows(rows, columns, sorting),
+  });
   return {
     columns,
     visibleColumns: columns.filter(
       ({ id }) => store.state.columnVisibility[id] !== false,
     ),
     rows,
-    filteredRows,
-    sortedRows,
-    pageRows,
-    pageCount: pagination
-      ? resolveTablePage(totalRows, store.state).pageCount
-      : 1,
-    totalRows,
+    filteredRows: page.filtered,
+    sortedRows: page.ordered,
+    pageRows: page.rows,
+    page: page.page,
+    pageCount: page.pageCount,
+    paginationVisible: page.paginationVisible,
+    totalRows: page.totalRows,
   };
-};
-
-const useTableAtom = <TData extends RowData>(tableAtom: TableAtom<TData>) =>
-  useAtom(tableAtom);
-
-const changeState = <TData extends RowData>(
-  setStore: (
-    update: (store: DataTableStore<TData>) => DataTableStore<TData>,
-  ) => void,
-  update: (state: DataTableState) => DataTableState,
-) => {
-  setStore((store) => {
-    const proposed = update(store.state);
-    const query = queryFromState(proposed);
-    if (!sameQueryState(query, store.state)) {
-      store.config.onStateChange?.(query);
-    }
-    const uiState = uiFromState(proposed);
-    if (!sameUiState(uiState, store.state)) {
-      store.config.onUiStateChange(uiState);
-    }
-    const state = store.controlledState
-      ? { ...proposed, ...queryFromState(store.controlledState) }
-      : proposed;
-    if (sameDataTableState(state, store.state)) return store;
-    const next = { ...store, state };
-    return { ...next, model: buildDataTableModel(next) };
-  });
 };
 
 const deriveModel = <TData extends RowData>(
   store: DataTableStore<TData>,
-): DataTableModel<TData> => store.model;
+): DataTableStore<TData>["model"] => store.model;
 
 type GroupSection<TData extends RowData> = {
   key: string;
@@ -1682,14 +1503,13 @@ export const getDataTableSelectableRows = <TData extends RowData>(
   );
 
 const getActiveGrouping = <TData extends RowData>(
-  store: DataTableStore<TData>,
+  store: Pick<ModelSource<TData>, "config" | "state">,
 ) => {
   const grouping = store.config.features.grouping;
-  if (!grouping) return [];
-  return store.state.grouping.flatMap((id) => {
-    const field = grouping.fields.find((candidate) => candidate.id === id);
-    return field ? [field] : [];
-  });
+  return activeTableGroups(
+    store.state.grouping,
+    (grouping && grouping.fields) || [],
+  );
 };
 
 const canReorderRows = <TData extends RowData>(
@@ -1958,13 +1778,13 @@ export const DataTableRowActions = <TData,>({
 };
 
 const DataTableRowActionMenu = <TData extends RowData>({
-  tableAtom,
+  table,
   row,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   row: DataTableModelRow<TData>;
 }) => {
-  const [store] = useTableAtom(tableAtom);
+  const [store] = table;
   const rowId = row.id;
   const rowActions = store.config.features.rowActions || undefined;
   const reordering = store.config.features.reordering;
@@ -2007,15 +1827,14 @@ const DataTableRowActionMenu = <TData extends RowData>({
 };
 
 const DataTableToolbar = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const exportPending = useRef(false);
-  const [exporting, setExporting] = useState(false);
-  const [exportFailed, setExportFailed] = useState(false);
+  const { exporting, exportFailed } = store.ui;
   const { features, labels } = store.config;
   const model = deriveModel(store);
   const selectedRows = getSelectedRows(store, model);
@@ -2035,8 +1854,6 @@ const DataTableToolbar = <TData extends RowData>({
     (!!bulkActions && selectedRows.length > 0);
   if (!hasToolbar) return null;
 
-  const update = (next: (state: DataTableState) => DataTableState) =>
-    changeState(setStore, next);
   const visibleBulkActions = bulkActions
     ? bulkActions.items.filter(
         (action) => !action.visible || action.visible(selectedRows),
@@ -2057,16 +1874,16 @@ const DataTableToolbar = <TData extends RowData>({
   const runExport = async (action: DataTableExportAction) => {
     if (exportPending.current || action.disabled) return;
     exportPending.current = true;
-    setExporting(true);
-    setExportFailed(false);
+    send(Message.ExportStarted());
+    let failed = false;
     try {
       await action.onExport();
     } catch (error) {
-      setExportFailed(true);
+      failed = true;
       if (exportFeature) exportFeature.onError?.(error, action);
     } finally {
       exportPending.current = false;
-      setExporting(false);
+      send(Message.ExportFinished({ failed }));
     }
   };
 
@@ -2078,11 +1895,7 @@ const DataTableToolbar = <TData extends RowData>({
           <Input
             className="px-9"
             onChange={(event) =>
-              update((state) => ({
-                ...state,
-                globalFilter: event.target.value,
-                page: 0,
-              }))
+              send(Message.SearchChanged({ value: event.target.value }))
             }
             placeholder={labels.filter}
             value={store.state.globalFilter ?? ""}
@@ -2091,13 +1904,7 @@ const DataTableToolbar = <TData extends RowData>({
             <Button
               aria-label={labels.filter}
               className="absolute top-1/2 right-1 size-7 -translate-y-1/2 active:not-aria-[haspopup]:-translate-y-1/2"
-              onClick={() =>
-                update((state) => ({
-                  ...state,
-                  globalFilter: undefined,
-                  page: 0,
-                }))
-              }
+              onClick={() => send(Message.SearchChanged({ value: "" }))}
               size="icon"
               variant="ghost"
             >
@@ -2151,9 +1958,7 @@ const DataTableToolbar = <TData extends RowData>({
             </MenubarMenu>
           ) : null}
           {toolbar && toolbar.items}
-          {features.filtering !== false ? (
-            <FilterMenu tableAtom={tableAtom} />
-          ) : null}
+          {features.filtering !== false ? <FilterMenu table={table} /> : null}
           {grouping ? (
             <MenubarMenu>
               <MenubarTrigger aria-label={labels.groupBy}>
@@ -2168,13 +1973,8 @@ const DataTableToolbar = <TData extends RowData>({
                     <MenubarCheckboxItem
                       checked={store.state.grouping.includes(field.id)}
                       key={field.id}
-                      onCheckedChange={(checked) =>
-                        update((state) => ({
-                          ...state,
-                          grouping: checked
-                            ? [...state.grouping, field.id]
-                            : state.grouping.filter((id) => id !== field.id),
-                        }))
+                      onCheckedChange={() =>
+                        send(Message.GroupingToggled({ fieldId: field.id }))
                       }
                     >
                       {field.label}
@@ -2184,12 +1984,10 @@ const DataTableToolbar = <TData extends RowData>({
               </MenubarContent>
             </MenubarMenu>
           ) : null}
-          {features.sorting !== false ? (
-            <SortMenu tableAtom={tableAtom} />
-          ) : null}
-          {features.gallery ? <ViewMenu tableAtom={tableAtom} /> : null}
+          {features.sorting !== false ? <SortMenu table={table} /> : null}
+          {features.gallery ? <ViewMenu table={table} /> : null}
           {features.columnVisibility !== false ? (
-            <ColumnMenu tableAtom={tableAtom} />
+            <ColumnMenu table={table} />
           ) : null}
           {features.refresh ? (
             <MenubarMenu>
@@ -2305,28 +2103,6 @@ const DataTableToolbar = <TData extends RowData>({
   );
 };
 
-type DataTableFilterDraft = {
-  id: string;
-  kind: ColumnFilter["kind"];
-  operator?: typeof TextFilterOperator.Type;
-  value?: string | boolean;
-  min?: number;
-  max?: number;
-  from?: string;
-  to?: string;
-  values?: readonly string[];
-};
-
-const withColumnFilter = (
-  state: DataTableState,
-  id: string,
-  filter: ColumnFilter | undefined,
-): DataTableState => {
-  const filters = (state.filters ?? []).filter((current) => current.id !== id);
-  if (filter) filters.push(filter);
-  return { ...state, page: 0, filters: filters.length ? filters : undefined };
-};
-
 const FilterEditor = <TData extends RowData>({
   column,
   rows,
@@ -2342,25 +2118,10 @@ const FilterEditor = <TData extends RowData>({
 }) => {
   const inputId = useId();
   const kind = getDataTableFilterKind(column);
-  const [primary, setPrimary] = useState(
-    current?.kind === "text"
-      ? current.value
-      : current?.kind === "number"
-        ? String(current.min ?? "")
-        : current?.kind === "date"
-          ? (current.from ?? "")
-          : "",
+  const [draft, setDraft] = useState(() =>
+    tableFilterDraft(column.id, current),
   );
-  const [secondary, setSecondary] = useState(
-    current?.kind === "number"
-      ? String(current.max ?? "")
-      : current?.kind === "date"
-        ? (current.to ?? "")
-        : "",
-  );
-  const [operator, setOperator] = useState<typeof TextFilterOperator.Type>(
-    current?.kind === "text" ? current.operator : "contains",
-  );
+  const { primary, secondary, operator } = draft;
   const operatorOptions = [
     { value: "contains", label: labels.filterContains },
     { value: "equals", label: labels.filterEquals },
@@ -2369,8 +2130,8 @@ const FilterEditor = <TData extends RowData>({
   ];
   const [invalid, setInvalid] = useState(false);
   const [optionSearch, setOptionSearch] = useState("");
-  const apply = (candidate: DataTableFilterDraft) => {
-    const decoded = Schema.decodeUnknownOption(ColumnFilter)(candidate);
+  const apply = (candidate: typeof draft) => {
+    const decoded = parseTableFilterDraft(kind, candidate);
     if (Option.isNone(decoded)) {
       setInvalid(true);
       return;
@@ -2383,9 +2144,7 @@ const FilterEditor = <TData extends RowData>({
       <MenubarGroup>
         <MenubarRadioGroup
           value={current?.kind === "boolean" ? String(current.value) : ""}
-          onValueChange={(value) =>
-            apply({ id: column.id, kind, value: value === "true" })
-          }
+          onValueChange={(value) => apply({ ...draft, primary: value })}
         >
           <MenubarRadioItem value="true" closeOnClick={false}>
             {column.colDef.type === "boolean"
@@ -2435,10 +2194,12 @@ const FilterEditor = <TData extends RowData>({
             checked={selected.includes(option.value)}
             closeOnClick={false}
             onCheckedChange={(checked) => {
-              const values = checked
-                ? [...selected, option.value]
-                : selected.filter((value) => value !== option.value);
-              if (values.length) apply({ id: column.id, kind, values });
+              const values = updateSelectedRows(
+                selected,
+                [option.value],
+                checked,
+              );
+              if (values.length) apply({ ...draft, values });
               else onChange(undefined);
             }}
           >
@@ -2470,29 +2231,7 @@ const FilterEditor = <TData extends RowData>({
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        if (kind === "text")
-          apply({ id: column.id, kind, operator, value: primary.trim() });
-        else if (kind === "date") {
-          const draft: DataTableFilterDraft = { id: column.id, kind };
-          if (primary) draft.from = primary;
-          if (secondary) draft.to = secondary;
-          apply(draft);
-        } else {
-          const min = primary
-            ? Schema.decodeOption(Schema.FiniteFromString)(primary)
-            : Option.some(undefined);
-          const max = secondary
-            ? Schema.decodeOption(Schema.FiniteFromString)(secondary)
-            : Option.some(undefined);
-          if (Option.isNone(min) || Option.isNone(max)) {
-            setInvalid(true);
-            return;
-          }
-          const draft: DataTableFilterDraft = { id: column.id, kind };
-          if (min.value !== undefined) draft.min = min.value;
-          if (max.value !== undefined) draft.max = max.value;
-          apply(draft);
-        }
+        apply(draft);
       }}
     >
       <FieldGroup>
@@ -2507,7 +2246,8 @@ const FilterEditor = <TData extends RowData>({
               onValueChange={(value) => {
                 const decoded =
                   Schema.decodeUnknownOption(TextFilterOperator)(value);
-                if (Option.isSome(decoded)) setOperator(decoded.value);
+                if (Option.isSome(decoded))
+                  setDraft({ ...draft, operator: decoded.value });
               }}
             >
               <SelectTrigger id={`${inputId}-operator`}>
@@ -2542,7 +2282,7 @@ const FilterEditor = <TData extends RowData>({
             value={primary}
             aria-invalid={invalid || undefined}
             onChange={(event) => {
-              setPrimary(event.target.value);
+              setDraft({ ...draft, primary: event.target.value });
               setInvalid(false);
             }}
           />
@@ -2559,7 +2299,7 @@ const FilterEditor = <TData extends RowData>({
               value={secondary}
               aria-invalid={invalid || undefined}
               onChange={(event) => {
-                setSecondary(event.target.value);
+                setDraft({ ...draft, secondary: event.target.value });
                 setInvalid(false);
               }}
             />
@@ -2580,8 +2320,7 @@ const FilterEditor = <TData extends RowData>({
           size="sm"
           variant="outline"
           onClick={() => {
-            setPrimary("");
-            setSecondary("");
+            setDraft({ ...draft, primary: "", secondary: "" });
             setInvalid(false);
             onChange(undefined);
           }}
@@ -2594,11 +2333,11 @@ const FilterEditor = <TData extends RowData>({
 };
 
 const FilterMenu = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const model = deriveModel(store);
   const columns = model.columns.flatMap((parent) =>
     getDataTableFilterColumns([parent]).map((column) => ({
@@ -2612,7 +2351,7 @@ const FilterMenu = <TData extends RowData>({
   if (!columns.length) return null;
   const filters = store.state.filters ?? [];
   const update = (id: string, filter: ColumnFilter | undefined) =>
-    changeState(setStore, (state) => withColumnFilter(state, id, filter));
+    send(Message.ColumnFilterChanged({ id, filter: filter ?? null }));
   return (
     <MenubarMenu>
       <MenubarTrigger aria-label={store.config.labels.filters}>
@@ -2648,15 +2387,7 @@ const FilterMenu = <TData extends RowData>({
           {filters.length ? (
             <>
               <MenubarSeparator />
-              <MenubarItem
-                onClick={() =>
-                  changeState(setStore, (state) => ({
-                    ...state,
-                    page: 0,
-                    filters: undefined,
-                  }))
-                }
-              >
+              <MenubarItem onClick={() => send(Message.FiltersCleared())}>
                 <X />
                 {store.config.labels.filtersClear}
               </MenubarItem>
@@ -2669,11 +2400,11 @@ const FilterMenu = <TData extends RowData>({
 };
 
 const SortMenu = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const columns = deriveModel(store).columns.flatMap((column) =>
     getDataTableSortColumns([column]).map((field) =>
       field.id === column.id
@@ -2690,11 +2421,7 @@ const SortMenu = <TData extends RowData>({
   if (!columns.length) return null;
   const current = store.state.sort?.[0];
   const sort = (id: string, direction: SortDirection) =>
-    changeState(setStore, (state) => ({
-      ...state,
-      sort: [{ id, direction }],
-      page: 0,
-    }));
+    send(Message.SortRequested({ columnId: id, direction }));
   return (
     <MenubarMenu>
       <MenubarTrigger aria-label={store.config.labels.sortBy}>
@@ -2741,12 +2468,12 @@ const SortMenu = <TData extends RowData>({
                       <MenubarSeparator />
                       <MenubarItem
                         onClick={() =>
-                          changeState(setStore, (state) => ({
-                            ...state,
-                            sort: state.sort?.filter(
-                              ({ id }) => id !== column.id,
-                            ),
-                          }))
+                          send(
+                            Message.SortRequested({
+                              columnId: column.id,
+                              direction: null,
+                            }),
+                          )
                         }
                       >
                         <X /> {store.config.labels.sortClear}
@@ -2764,11 +2491,11 @@ const SortMenu = <TData extends RowData>({
 };
 
 const ViewMenu = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   return (
     <MenubarMenu>
       <MenubarTrigger aria-label={store.config.labels.view}>
@@ -2781,14 +2508,10 @@ const ViewMenu = <TData extends RowData>({
           <MenubarSeparator />
           <MenubarRadioGroup
             onValueChange={(input) => {
-              const view = Schema.decodeUnknownOption(
-                DataTablePersistedUiStateSchema.fields.view,
-              )(input);
+              const view =
+                Schema.decodeUnknownOption(DataTableViewSchema)(input);
               if (Option.isSome(view)) {
-                changeState(setStore, (state) => ({
-                  ...state,
-                  view: view.value,
-                }));
+                send(Message.ViewPicked({ view: view.value }));
               }
             }}
             value={store.state.view}
@@ -2807,11 +2530,11 @@ const ViewMenu = <TData extends RowData>({
 };
 
 const ColumnMenu = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const columns = deriveModel(store).columns.filter(
     ({ colDef }) => colDef.hideable !== false,
   );
@@ -2831,13 +2554,9 @@ const ColumnMenu = <TData extends RowData>({
               checked={store.state.columnVisibility[column.id] !== false}
               key={column.id}
               onCheckedChange={(visible) =>
-                changeState(setStore, (state) => ({
-                  ...state,
-                  columnVisibility: {
-                    ...state.columnVisibility,
-                    [column.id]: visible,
-                  },
-                }))
+                send(
+                  Message.ColumnVisibilityChanged({ id: column.id, visible }),
+                )
               }
             >
               {columnLabel(column)}
@@ -2850,47 +2569,33 @@ const ColumnMenu = <TData extends RowData>({
 };
 
 const ResizeHandle = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const columnId = useRequiredId(ColumnIdContext);
-  const resizeRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startWidth: number;
-  } | null>(null);
   const column = deriveModel(store).columns.find(({ id }) => id === columnId);
   if (!column || column.colDef.resizable === false) return null;
   const { min, max } = tableColumnLimits(column.colDef);
-  const resize = (width: number) =>
-    changeState(setStore, (state) => ({
-      ...state,
-      columnSizing: {
-        ...state.columnSizing,
-        [column.id]: clampTableWidth(column.colDef, width),
-      },
-    }));
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    resizeRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startWidth: column.width,
-    };
+    send(
+      Message.ResizeStarted({
+        id: column.id,
+        x: event.clientX,
+        pointerId: event.pointerId,
+      }),
+    );
   };
   const onPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = resizeRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    resize(drag.startWidth + event.clientX - drag.startX);
+    send(Message.ResizeMoved({ x: event.clientX, pointerId: event.pointerId }));
   };
-  const reset = () => {
-    resizeRef.current = null;
-  };
+  const reset = (event: ReactPointerEvent<HTMLButtonElement>) =>
+    send(Message.ResizeEnded({ pointerId: event.pointerId }));
   return (
     <button
       aria-label={store.config.labels.resizeColumn(columnLabel(column))}
@@ -2899,12 +2604,12 @@ const ResizeHandle = <TData extends RowData>({
       aria-valuemin={min}
       aria-valuenow={column.width}
       className={tableClasses.resizeHandle}
-      onDoubleClick={() => resize(clampTableWidth(column.colDef))}
+      onDoubleClick={() => send(Message.ColumnResizeReset({ id: column.id }))}
       onKeyDown={(event) => {
         const delta = tableResizeStep(event.key);
         if (delta) {
           event.preventDefault();
-          resize(column.width + delta);
+          send(Message.ColumnResized({ id: column.id, delta }));
         }
       }}
       onPointerDown={onPointerDown}
@@ -2919,11 +2624,11 @@ const ResizeHandle = <TData extends RowData>({
 };
 
 const DragHandle = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store] = table;
   const rowId = useRequiredId(RowIdContext);
   const dragRef = useRef<PointerDragState | null>(null);
   const [overlay, setOverlay] = useState<{
@@ -3005,7 +2710,8 @@ const DragHandle = <TData extends RowData>({
       "[data-table-group]",
       root,
     );
-    setStore((current) => {
+    if (drag.active) {
+      const current = store;
       const targetRowId = rowTarget?.dataset.tableRow;
       const targetGroupKey = groupTarget?.dataset.tableGroup;
       const model = deriveModel(current);
@@ -3034,8 +2740,7 @@ const DragHandle = <TData extends RowData>({
           reorderDataTableRows(model.rows, source.id, targetRowId),
         );
       }
-      return current;
-    });
+    }
     reset(event.currentTarget);
   };
   const cancel = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -3098,39 +2803,22 @@ const DragHandle = <TData extends RowData>({
   );
 };
 
-const toggleRow = <TData extends RowData>(
-  store: DataTableStore<TData>,
-  setStore: (
-    update: (store: DataTableStore<TData>) => DataTableStore<TData>,
-  ) => void,
-  rowId: string,
-  selected: boolean,
-) =>
-  changeState(setStore, (state) => {
-    const rowSelection = { ...state.rowSelection, [rowId]: selected };
-    const selection = store.config.features.selection;
-    if (selection) {
-      const model = deriveModel(store);
-      selection.onSelectionChange?.(
-        model.rows.filter((row) => rowSelection[row.id]).map((row) => row.data),
-      );
-    }
-    return { ...state, rowSelection };
-  });
+const toggleRow = (send: Send, rowId: string, checked: boolean) =>
+  send(Message.SelectionRequested({ rowIds: [rowId], checked }));
 
 const TableDataRow = <TData extends RowData>({
-  tableAtom,
+  table,
   row,
   virtualIndex,
   measureRef,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   row: DataTableModelRow<TData>;
   virtualIndex?: number;
   measureRef?: ((element: HTMLTableRowElement | null) => void) | undefined;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const model = deriveModel(store);
   const selection = store.config.features.selection;
   const selectable =
@@ -3170,16 +2858,14 @@ const TableDataRow = <TData extends RowData>({
               aria-label={store.config.labels.selectRow}
               checked={!!store.state.rowSelection[row.id]}
               disabled={!selectable}
-              onCheckedChange={(checked) =>
-                toggleRow(store, setStore, row.id, checked)
-              }
+              onCheckedChange={(checked) => toggleRow(send, row.id, checked)}
             />
           </div>
         </TableCell>
       ) : null}
       {draggable ? (
         <TableCell className="w-10 pr-0">
-          <DragHandle tableAtom={tableAtom} />
+          <DragHandle table={table} />
         </TableCell>
       ) : null}
       {model.visibleColumns.map((column) => (
@@ -3211,7 +2897,7 @@ const TableDataRow = <TData extends RowData>({
           onClick={(event) => event.stopPropagation()}
         >
           <div className={tableClasses.actionsAlign}>
-            <DataTableRowActionMenu row={row} tableAtom={tableAtom} />
+            <DataTableRowActionMenu row={row} table={table} />
           </div>
         </TableCell>
       ) : null}
@@ -3264,20 +2950,20 @@ const GroupActions = ({
 };
 
 const GroupHeaderRow = <TData extends RowData>({
-  tableAtom,
+  table,
   section,
   colSpan,
   virtualIndex,
   measureRef,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   section: GroupSection<TData>;
   colSpan: number;
   virtualIndex?: number;
   measureRef?: (element: HTMLTableRowElement | null) => void;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const collapsed = !!store.state.collapsedGroups[section.key];
   return (
     <TableRow
@@ -3285,15 +2971,7 @@ const GroupHeaderRow = <TData extends RowData>({
       data-index={virtualIndex}
       aria-rowindex={virtualIndex === undefined ? undefined : virtualIndex + 2}
       className={cn(tableClasses.group, "cursor-pointer")}
-      onClick={() =>
-        changeState(setStore, (state) => ({
-          ...state,
-          collapsedGroups: {
-            ...state.collapsedGroups,
-            [section.key]: !collapsed,
-          },
-        }))
-      }
+      onClick={() => send(Message.GroupToggled({ key: section.key }))}
     >
       <TableCell className="p-0" colSpan={colSpan}>
         <div
@@ -3330,13 +3008,13 @@ const GroupHeaderRow = <TData extends RowData>({
 };
 
 const GroupedTable = <TData extends RowData>({
-  tableAtom,
+  table,
   sections,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   sections: GroupSection<TData>[];
 }) => {
-  const [store] = useTableAtom(tableAtom);
+  const [store] = table;
   const model = deriveModel(store);
   const extra =
     (store.config.features.selection ? 1 : 0) +
@@ -3353,7 +3031,7 @@ const GroupedTable = <TData extends RowData>({
           key={section.key}
         >
           <GroupHeaderRow
-            tableAtom={tableAtom}
+            table={table}
             section={section}
             colSpan={model.visibleColumns.length + extra}
           />
@@ -3364,7 +3042,7 @@ const GroupedTable = <TData extends RowData>({
                     key={`${section.key}:${row.id}`}
                     value={row.id}
                   >
-                    <TableDataRow row={row} tableAtom={tableAtom} />
+                    <TableDataRow row={row} table={table} />
                   </RowIdContext.Provider>
                 ))
               : [
@@ -3389,12 +3067,12 @@ const GroupedTable = <TData extends RowData>({
 };
 
 const ColumnHeaderMenu = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const columnId = useRequiredId(ColumnIdContext);
   const model = deriveModel(store);
   const column = model.columns.find(({ id }) => id === columnId);
@@ -3416,8 +3094,8 @@ const ColumnHeaderMenu = <TData extends RowData>({
       current={store.state.filters?.find((filter) => filter.id === field.id)}
       labels={store.config.labels}
       onChange={(filter) =>
-        changeState(setStore, (state) =>
-          withColumnFilter(state, field.id, filter),
+        send(
+          Message.ColumnFilterChanged({ id: field.id, filter: filter ?? null }),
         )
       }
     />
@@ -3430,14 +3108,8 @@ const ColumnHeaderMenu = <TData extends RowData>({
   const ownsSort = (id: string) =>
     id === column.id || sortColumns.some((field) => field.id === id);
   const sort = store.state.sort?.find(({ id }) => ownsSort(id));
-  const update = (next: (state: DataTableState) => DataTableState) =>
-    changeState(setStore, next);
   const setSort = (id: string, direction: SortDirection) =>
-    update((state) => ({
-      ...state,
-      sort: [{ id, direction }],
-      page: 0,
-    }));
+    send(Message.SortRequested({ columnId: id, direction }));
   const label = columnLabel(column);
   const sortItems = (field: DataTableColumn<TData>) => (
     <>
@@ -3501,10 +3173,7 @@ const ColumnHeaderMenu = <TData extends RowData>({
               {sort ? (
                 <DropdownMenuItem
                   onClick={() =>
-                    update((state) => ({
-                      ...state,
-                      sort: state.sort?.filter(({ id }) => !ownsSort(id)),
-                    }))
+                    send(Message.ColumnSortCleared({ id: column.id }))
                   }
                 >
                   <X /> {store.config.labels.sortClear}
@@ -3549,16 +3218,7 @@ const ColumnHeaderMenu = <TData extends RowData>({
               {activeFilters.length ? (
                 <DropdownMenuItem
                   onClick={() =>
-                    update((state) => {
-                      const filters = state.filters?.filter(
-                        ({ id }) => !ownsFilter(id),
-                      );
-                      return {
-                        ...state,
-                        page: 0,
-                        filters: filters?.length ? filters : undefined,
-                      };
-                    })
+                    send(Message.ColumnFiltersCleared({ id: column.id }))
                   }
                 >
                   <X />
@@ -3573,13 +3233,12 @@ const ColumnHeaderMenu = <TData extends RowData>({
           {hidingEnabled ? (
             <DropdownMenuItem
               onClick={() =>
-                update((state) => ({
-                  ...state,
-                  columnVisibility: {
-                    ...state.columnVisibility,
-                    [column.id]: false,
-                  },
-                }))
+                send(
+                  Message.ColumnVisibilityChanged({
+                    id: column.id,
+                    visible: false,
+                  }),
+                )
               }
             >
               <EyeOff /> {store.config.labels.hideColumn}
@@ -3592,22 +3251,19 @@ const ColumnHeaderMenu = <TData extends RowData>({
 };
 
 const DataTableHeader = <TData extends RowData>({
-  tableAtom,
+  table,
   sticky,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   sticky?: boolean;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const model = deriveModel(store);
   const selection = store.config.features.selection;
-  const grouped = getActiveGrouping(store).length > 0;
   const draggable = canDragRows(store);
-  const selectableRows = getDataTableSelectableRows(
-    model,
-    grouped,
-    selection ? selection.isRowSelectable : undefined,
+  const selectableRows = model.pageRows.filter(
+    (row) => !selection || (selection.isRowSelectable?.(row.data) ?? true),
   );
   const allSelected =
     selectableRows.length > 0 &&
@@ -3636,18 +3292,12 @@ const DataTableHeader = <TData extends RowData>({
                 checked={allSelected}
                 indeterminate={someSelected && !allSelected}
                 onCheckedChange={(checked) => {
-                  changeState(setStore, (state) => {
-                    const rowSelection = { ...state.rowSelection };
-                    selectableRows.forEach(
-                      (row) => (rowSelection[row.id] = checked),
-                    );
-                    selection.onSelectionChange?.(
-                      model.rows
-                        .filter((row) => rowSelection[row.id])
-                        .map((row) => row.data),
-                    );
-                    return { ...state, rowSelection };
-                  });
+                  send(
+                    Message.SelectionRequested({
+                      rowIds: selectableRows.map(({ id }) => id),
+                      checked,
+                    }),
+                  );
                 }}
               />
             </div>
@@ -3673,8 +3323,8 @@ const DataTableHeader = <TData extends RowData>({
               style={{ width: column.width }}
             >
               <ColumnIdContext.Provider value={column.id}>
-                <ColumnHeaderMenu tableAtom={tableAtom} />
-                <ResizeHandle tableAtom={tableAtom} />
+                <ColumnHeaderMenu table={table} />
+                <ResizeHandle table={table} />
               </ColumnIdContext.Provider>
             </TableHead>
           );
@@ -3697,19 +3347,19 @@ type VirtualRow<TData extends RowData> =
   | { key: string; kind: "header" | "empty"; section: GroupSection<TData> };
 
 const VirtualTableRows = <TData extends RowData>({
-  tableAtom,
+  table,
   rows,
   sections,
   viewport,
   colSpan,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   rows: readonly DataTableModelRow<TData>[];
   sections: GroupSection<TData>[];
   viewport: DataTableVirtualViewport;
   colSpan: number;
 }) => {
-  const [{ state, config }] = useTableAtom(tableAtom);
+  const [{ state, config }] = table;
   const { element: scrollElement, headerHeight } = viewport;
   const pageScroll = viewport.options.scroll === "page";
   const scrollMargin = viewport.pageOffset ?? headerHeight;
@@ -3802,7 +3452,7 @@ const VirtualTableRows = <TData extends RowData>({
               key={key}
               measureRef={virtualizer.measureElement}
               row={entry.row}
-              tableAtom={tableAtom}
+              table={table}
               virtualIndex={index}
             />
           );
@@ -3813,7 +3463,7 @@ const VirtualTableRows = <TData extends RowData>({
               measureRef={virtualizer.measureElement}
               section={entry.section}
               colSpan={colSpan}
-              tableAtom={tableAtom}
+              table={table}
               virtualIndex={index}
             />
           );
@@ -3837,18 +3487,17 @@ const VirtualTableRows = <TData extends RowData>({
 };
 
 const DataTableBody = <TData extends RowData>({
-  tableAtom,
+  table,
   viewport,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
   viewport?: DataTableVirtualViewport;
 }) => {
   const styles = useContext(DataTableStylesContext);
-  const [store] = useTableAtom(tableAtom);
+  const [store] = table;
   const model = deriveModel(store);
   const fields = getActiveGrouping(store);
-  const grouped = fields.length > 0;
-  const rows = grouped ? model.sortedRows : model.pageRows;
+  const rows = model.pageRows;
   const sections = useMemo(
     () => groupDataTableRows(rows, fields),
     [rows, fields],
@@ -3863,7 +3512,7 @@ const DataTableBody = <TData extends RowData>({
     (rows.length || !store.config.status.loading) &&
     !store.config.status.error;
   if (showGroups && !viewport) {
-    return <GroupedTable tableAtom={tableAtom} sections={sections} />;
+    return <GroupedTable table={table} sections={sections} />;
   }
   return (
     <TableBody>
@@ -3903,32 +3552,17 @@ const DataTableBody = <TData extends RowData>({
           colSpan={colSpan}
           rows={rows}
           sections={sections}
-          tableAtom={tableAtom}
+          table={table}
           viewport={viewport}
         />
       ) : (
         rows.map((row) => (
           <RowIdContext.Provider key={row.id} value={row.id}>
-            <TableDataRow row={row} tableAtom={tableAtom} />
+            <TableDataRow row={row} table={table} />
           </RowIdContext.Provider>
         ))
       )}
     </TableBody>
-  );
-};
-
-const GalleryImage = ({ src, alt }: { src: string; alt: string }) => {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className="aspect-video w-full object-cover"
-      onError={() => setFailed(true)}
-    />
   );
 };
 
@@ -3965,11 +3599,11 @@ const GalleryTag = <TData extends RowData>({
 };
 
 const GalleryCard = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const rowId = useRequiredId(RowIdContext);
   const model = deriveModel(store);
   const row = model.sortedRows.find((candidate) => candidate.id === rowId);
@@ -4007,11 +3641,14 @@ const GalleryCard = <TData extends RowData>({
       }}
       tabIndex={store.config.onRowClicked ? 0 : undefined}
     >
-      {imageSrc ? (
-        <GalleryImage
-          key={imageSrc}
+      {imageSrc && !store.ui.failedImages.includes(imageSrc) ? (
+        <img
           src={imageSrc}
           alt={gallery.image?.getAlt?.(row.data) ?? ""}
+          loading="lazy"
+          decoding="async"
+          className="aspect-video w-full object-cover"
+          onError={() => send(Message.ReferenceImageFailed({ src: imageSrc }))}
         />
       ) : null}
       <CardHeader
@@ -4024,13 +3661,11 @@ const GalleryCard = <TData extends RowData>({
                 aria-label={store.config.labels.selectRow}
                 checked={!!store.state.rowSelection[row.id]}
                 disabled={!selectable}
-                onCheckedChange={(checked) =>
-                  toggleRow(store, setStore, row.id, checked)
-                }
+                onCheckedChange={(checked) => toggleRow(send, row.id, checked)}
                 onClick={(event) => event.stopPropagation()}
               />
             ) : null}
-            {draggable ? <DragHandle tableAtom={tableAtom} /> : null}
+            {draggable ? <DragHandle table={table} /> : null}
           </div>
         ) : null}
         <CardTitle>
@@ -4070,7 +3705,7 @@ const GalleryCard = <TData extends RowData>({
             className="absolute top-0 right-4"
             onClick={(event) => event.stopPropagation()}
           >
-            <DataTableRowActionMenu row={row} tableAtom={tableAtom} />
+            <DataTableRowActionMenu row={row} table={table} />
           </div>
         ) : null}
       </CardHeader>
@@ -4079,15 +3714,15 @@ const GalleryCard = <TData extends RowData>({
 };
 
 const DataTableGallery = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
   const styles = useContext(DataTableStylesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const model = deriveModel(store);
   const fields = getActiveGrouping(store);
-  const rows = fields.length ? model.sortedRows : model.pageRows;
+  const rows = model.pageRows;
   const sections = groupDataTableRows(rows, fields);
   if (store.config.status.error) {
     return (
@@ -4139,7 +3774,7 @@ const DataTableGallery = <TData extends RowData>({
       >
         {rows.map((row) => (
           <RowIdContext.Provider key={row.id} value={row.id}>
-            <GalleryCard tableAtom={tableAtom} />
+            <GalleryCard table={table} />
           </RowIdContext.Provider>
         ))}
       </div>
@@ -4150,13 +3785,7 @@ const DataTableGallery = <TData extends RowData>({
       const collapsed = !!store.state.collapsedGroups[section.key];
       const targetKey = getGroupDropKey(section.field.id, section.groupId);
       const toggleCollapsed = () =>
-        changeState(setStore, (state) => ({
-          ...state,
-          collapsedGroups: {
-            ...state.collapsedGroups,
-            [section.key]: !collapsed,
-          },
-        }));
+        send(Message.GroupToggled({ key: section.key }));
       return (
         <section
           className="data-[drop-target=true]:ring-primary space-y-3 rounded-lg transition-shadow data-[drop-target=true]:ring-2"
@@ -4207,7 +3836,7 @@ const DataTableGallery = <TData extends RowData>({
                     key={`${section.key}:${row.id}`}
                     value={row.id}
                   >
-                    <GalleryCard tableAtom={tableAtom} />
+                    <GalleryCard table={table} />
                   </RowIdContext.Provider>
                 ))}
               </div>
@@ -4225,35 +3854,30 @@ const DataTableGallery = <TData extends RowData>({
 };
 
 const DataTablePagination = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
   const styles = useContext(DataTableStylesContext);
-  const [store, setStore] = useTableAtom(tableAtom);
+  const [store, send] = table;
   const model = deriveModel(store);
   const pagination = store.config.features.pagination ?? false;
-  const clientGrouping =
-    pagination !== false &&
-    pagination.mode === "client" &&
-    getActiveGrouping(store).length > 0;
-  const paginationVisible = pagination !== false && !clientGrouping;
+  const { paginationVisible, page } = model;
   const pageIndex = store.state.page;
-  const maxPageIndex = model.pageCount - 1;
   useLayoutEffect(() => {
-    if (paginationVisible && pageIndex > maxPageIndex) {
-      changeState(setStore, (state) => ({
-        ...state,
-        page: maxPageIndex,
-      }));
+    if (
+      paginationVisible &&
+      pagination &&
+      pagination.mode === "client" &&
+      pageIndex > page
+    ) {
+      send(Message.PageRequested({ page }));
     }
-  }, [maxPageIndex, pageIndex, paginationVisible, setStore]);
-  if (!paginationVisible) return null;
+  }, [page, pageIndex, pagination, paginationVisible, send]);
+  if (!paginationVisible || !pagination) return null;
   const selected = model.rows.filter(
     (row) => store.state.rowSelection[row.id],
   ).length;
-  const setPagination = (next: Pick<QueryType, "page" | "pageSize">) =>
-    changeState(setStore, (state) => ({ ...state, ...next }));
   return (
     <div
       data-table-slot="pagination"
@@ -4263,11 +3887,11 @@ const DataTablePagination = <TData extends RowData>({
         pageSizeContentClassName={styles?.popup?.select}
         locale={store.config.locale}
         messages={{ [store.config.locale]: store.config.labels }}
-        onPageChange={(page) =>
-          setPagination({ page, pageSize: store.state.pageSize })
+        onPageChange={(page) => send(Message.PageRequested({ page }))}
+        onPageSizeChange={(pageSize) =>
+          send(Message.PageSizeRequested({ pageSize }))
         }
-        onPageSizeChange={(pageSize) => setPagination({ page: 0, pageSize })}
-        page={Math.min(store.state.page, model.pageCount - 1)}
+        page={page}
         pageCount={model.pageCount}
         pageSize={store.state.pageSize}
         pageSizes={pagination.pageSizes}
@@ -4278,10 +3902,49 @@ const DataTablePagination = <TData extends RowData>({
   );
 };
 
-type HydratedDataTableProps<TData extends RowData> = DataTableProps<TData> & {
-  persistedUiState: DataTablePersistedUiState;
-  setPersistedUiState: (state: DataTablePersistedUiState) => void;
+const ReactTableModel = Component.define(dataTableOptions).make({
+  ...dataTableBehaviours,
+  view: () => View.text(""),
+});
+
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+type ModelColumnInput = Mutable<ModelColumn>;
+type ModelFeaturesInput = Mutable<NonNullable<ModelProps["features"]>>;
+type ModelPropsInput = Mutable<ModelProps>;
+
+const modelField = (
+  id: string,
+  definition: {
+    type?: ModelColumn["type"];
+    sortable?: boolean;
+    filterable?: boolean;
+  },
+): ModelColumnInput => {
+  const field: ModelColumnInput = {
+    id,
+    headerName: id,
+    type: definition.type ?? "text",
+  };
+  if (definition.sortable !== undefined) field.sortable = definition.sortable;
+  if (definition.filterable !== undefined)
+    field.filterable = definition.filterable;
+  return field;
 };
+
+const modelColumns = <TData extends RowData>(
+  definitions: readonly DataTableColDef<TData>[],
+): ModelColumn[] =>
+  normalizeDataTableColumns(definitions).map(({ id, colDef }) => {
+    const column = modelField(id, colDef);
+    if (colDef.width !== undefined) column.width = colDef.width;
+    if (colDef.minWidth !== undefined) column.minWidth = colDef.minWidth;
+    if (colDef.maxWidth !== undefined) column.maxWidth = colDef.maxWidth;
+    if (colDef.hideable !== undefined) column.hideable = colDef.hideable;
+    if (colDef.resizable !== undefined) column.resizable = colDef.resizable;
+    if (colDef.fields)
+      column.fields = colDef.fields.map((field) => modelField(field.id, field));
+    return column;
+  });
 
 const getTableLayoutClass = (
   virtualization: DataTableFeatures<RowData>["virtualization"],
@@ -4292,106 +3955,155 @@ const getTableLayoutClass = (
     ? "flex min-h-0 flex-1 flex-col"
     : undefined;
 
-const HydratedDataTable = <TData extends RowData>({
-  persistedUiState,
-  setPersistedUiState,
-  ...props
-}: HydratedDataTableProps<TData>) => {
-  const [initialGrouping] = useState(() => {
-    const grouping = props.features?.grouping;
-    return grouping && grouping.initial ? grouping.initial : [];
-  });
-  const [transientUiAtom] = useState(() =>
-    Atom.make<DataTableTransientUiState>(
-      transientUiFromState(DEFAULT_UI_STATE),
-    ),
+const HydratedDataTable = <TData extends RowData>(
+  props: DataTableProps<TData>,
+) => {
+  // The shared model owns state. React retains the original row and column
+  // objects for custom cell renderers, getters, and comparators.
+  const config = useMemo(() => resolveConfig(props), [props]);
+  const columns = useMemo(
+    () => modelColumns(props.columnDefs),
+    [props.columnDefs],
   );
-  const [transientUiState, setTransientUiState] = useAtom(transientUiAtom);
-  const uiState: DataTableUiState = useMemo(
-    () => ({
-      ...persistedUiState,
-      ...transientUiState,
-      grouping: persistedUiState.grouping ?? initialGrouping,
-    }),
-    [persistedUiState, transientUiState, initialGrouping],
-  );
-  const setUiState = useCallback(
-    (state: DataTableUiState) => {
-      setPersistedUiState(persistedUiFromState(state));
-      setTransientUiState(transientUiFromState(state));
-    },
-    [setPersistedUiState, setTransientUiState],
-  );
-  const validatedConfig = resolveConfig(props, (state) => setUiState(state));
-  const [tableAtom] = useState(() => {
-    const initial = {
-      rowData: props.rowData,
-      columnDefs: props.columnDefs,
-      config: validatedConfig,
-      state: initialPublicState(props, uiState),
-      controlledState: props.state,
+  const selection = config.features.selection;
+  const modelProps = useMemo((): ModelProps => {
+    const { features } = config;
+    const grouping = features.grouping;
+    const pagination = features.pagination;
+    const [firstSize, ...otherSizes] =
+      (pagination && pagination.pageSizes) || [];
+    const modelFeatures: ModelFeaturesInput = {
+      search: features.search !== false,
+      filtering: features.filtering !== false,
+      sorting: features.sorting !== false,
+      columnVisibility: features.columnVisibility !== false,
+      pagination: pagination
+        ? {
+            ...pagination,
+            pageSizes:
+              firstSize === undefined ? undefined : [firstSize, ...otherSizes],
+          }
+        : false,
     };
-    return Atom.make<DataTableStore<TData>>({
-      ...initial,
-      model: buildDataTableModel(initial),
-    });
-  });
-  const setStore = useAtomSet(tableAtom);
-
-  useLayoutEffect(() => {
-    setStore((store) => {
-      const features = props.features ?? {};
-      const selection = features.selection;
-      const config: ResolvedConfig<TData> = {
-        getRowId:
-          (selection && selection.getRowId) || props.getRowId || undefined,
-        onStateChange: props.onStateChange,
-        onUiStateChange: (state) => setUiState(state),
-        status: props.status ?? {},
-        features,
-        onRowClicked: props.onRowClicked,
-        labels: dataTableMessages(props.locale, props.messages),
-        locale: props.locale ?? "en",
+    if (features.gallery)
+      modelFeatures.gallery = { name: features.gallery.name };
+    if (grouping) {
+      modelFeatures.grouping = {
+        initial: grouping.initial ?? [],
+        fields: grouping.fields.map(({ id }) => ({ id, label: id })),
       };
-      const state = {
-        ...store.state,
-        ...uiState,
-        ...queryFromState(props.state ?? store.state),
-      };
-      const modelChanged =
-        store.rowData !== props.rowData ||
-        store.columnDefs !== props.columnDefs ||
-        !sameDataTableState(store.state, state) ||
-        store.config.getRowId !== config.getRowId ||
-        store.config.features.pagination !== config.features.pagination;
-      const next = {
-        ...store,
-        rowData: props.rowData,
-        columnDefs: props.columnDefs,
-        config,
-        controlledState: props.state,
-        state,
-      };
-      return modelChanged
-        ? { ...next, model: buildDataTableModel(next) }
-        : next;
-    });
+    }
+    const input: ModelPropsInput = {
+      label: "",
+      columnDefs: columns,
+      rowData: selection
+        ? props.rowData.map((row, index) => ({
+            id: config.getRowId?.(row) ?? String(index),
+            label: "",
+            cells: {},
+            selectable: selection.isRowSelectable?.(row) ?? true,
+          }))
+        : [],
+      features: modelFeatures,
+    };
+    if (selection) input.selection = {};
+    if (props.state) input.state = props.state;
+    if (props.initialState) input.initialState = props.initialState;
+    return input;
   }, [
-    props.columnDefs,
-    props.features,
-    props.getRowId,
-    props.locale,
-    props.messages,
-    props.onRowClicked,
-    props.onStateChange,
+    columns,
+    config,
+    props.initialState,
     props.rowData,
     props.state,
-    props.status,
-    setStore,
-    setUiState,
-    uiState,
+    selection,
   ]);
+  const { model, send } = useModel(ReactTableModel, modelProps, {
+    onEmit: (event) => {
+      if (event._tag === "StateChanged") {
+        props.onStateChange?.(queryFromState(event.state));
+      } else if (event._tag === "SelectionChanged" && selection) {
+        const selected = new Set(event.selectedRowIds);
+        selection.onSelectionChange?.(
+          props.rowData.filter((_, index) => {
+            const id = modelProps.rowData[index]?.id;
+            return id !== undefined && selected.has(id);
+          }),
+        );
+      }
+    },
+  });
+  const [storageKey] = useState(() =>
+    tablePreferencesKey(
+      globalThis.window?.location.pathname ?? "/",
+      columns.map(({ id }) => id),
+      !!props.features?.gallery,
+    ),
+  );
+  useEffect(() => {
+    if (!model.preferencesLoaded) {
+      send(
+        Message.PreferencesLoaded({
+          preferences: readTablePreferences(storageKey),
+        }),
+      );
+    }
+  }, [model, send, storageKey]);
+  const { columnVisibility, columnSizing, grouping, view, preferencesLoaded } =
+    model;
+  useEffect(() => {
+    const preferences = tablePreferences({
+      columnVisibility,
+      columnSizing,
+      grouping,
+      view,
+      preferencesLoaded,
+    });
+    if (preferences) writeTablePreferences(storageKey, preferences);
+  }, [
+    columnVisibility,
+    columnSizing,
+    grouping,
+    view,
+    preferencesLoaded,
+    storageKey,
+  ]);
+  const query = modelProps.state ?? model.query;
+  const { collapsedGroups, selectedRowIds } = model;
+  const galleryEnabled = !!props.features?.gallery;
+  const state = useMemo(
+    (): DataTableState => ({
+      ...query,
+      columnVisibility,
+      columnSizing,
+      grouping,
+      view: galleryEnabled ? view : "table",
+      collapsedGroups,
+      rowSelection: Object.fromEntries(selectedRowIds.map((id) => [id, true])),
+    }),
+    [
+      query,
+      columnVisibility,
+      columnSizing,
+      grouping,
+      view,
+      galleryEnabled,
+      collapsedGroups,
+      selectedRowIds,
+    ],
+  );
+  const store = useMemo(() => {
+    const source = {
+      rowData: props.rowData,
+      columnDefs: props.columnDefs,
+      config,
+      state,
+    };
+    return { ...source, model: buildDataTableModel(source) };
+  }, [props.rowData, props.columnDefs, config, state]);
+  const table: TableView<TData> = [{ ...store, ui: model }, send];
 
+  if (!preferencesLoaded) return <TablePlaceholder props={props} />;
   return (
     <div
       className={cn(
@@ -4401,9 +4113,9 @@ const HydratedDataTable = <TData extends RowData>({
       )}
       data-table-root=""
     >
-      <DataTableToolbar tableAtom={tableAtom} />
-      <DataTableContent tableAtom={tableAtom} />
-      <DataTablePagination tableAtom={tableAtom} />
+      <DataTableToolbar table={table} />
+      <DataTableContent table={table} />
+      <DataTablePagination table={table} />
     </div>
   );
 };
@@ -4411,6 +4123,22 @@ const HydratedDataTable = <TData extends RowData>({
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
+
+const TablePlaceholder = <TData extends RowData>({
+  props,
+}: {
+  props: DataTableProps<TData>;
+}) => (
+  <div
+    aria-busy="true"
+    className={cn(
+      "invisible w-full max-w-full min-w-0 rounded-md",
+      getTableLayoutClass(props.features?.virtualization),
+      props.className,
+    )}
+    data-table-root=""
+  />
+);
 
 export const DataTable = <TData extends RowData>(
   props: DataTableProps<TData>,
@@ -4421,81 +4149,24 @@ export const DataTable = <TData extends RowData>(
     clientSnapshot,
     serverSnapshot,
   );
-  const [initialColumnVisibility] = useState(
-    () => props.initialState?.columnVisibility ?? {},
-  );
-  const [persistedUiAtom] = useState(() => {
-    const pathname = globalThis.window?.location.pathname ?? "/";
-    const columnIds = normalizeDataTableColumns(props.columnDefs).map(
-      ({ id }) => id,
-    );
-    return Atom.kvs({
-      mode: "async",
-      runtime: dataTableStorageRuntime,
-      key: tablePreferencesKey(pathname, columnIds, !!props.features?.gallery),
-      schema: DataTablePersistedUiStateSchema,
-      defaultValue: () => ({
-        ...persistedUiFromState(DEFAULT_UI_STATE),
-        view: props.features?.gallery
-          ? (props.initialState?.view ?? "table")
-          : "table",
-        grouping: props.features?.grouping
-          ? (props.features.grouping.initial ?? [])
-          : [],
-      }),
-    });
-  });
-  const [persistedUiResult, setPersistedUiState] = useAtom(persistedUiAtom);
-  const persistedUiState = useMemo(
-    () =>
-      AsyncResult.isSuccess(persistedUiResult)
-        ? {
-            ...persistedUiResult.value,
-            columnVisibility: {
-              ...initialColumnVisibility,
-              ...persistedUiResult.value.columnVisibility,
-            },
-          }
-        : undefined,
-    [initialColumnVisibility, persistedUiResult],
-  );
-  // A browser atom can resolve before React hydrates this Suspense boundary.
-  // Match the SSR placeholder until hydration, then keep the live table on writes.
-  if (!hydrated || !persistedUiState) {
-    return (
-      <div
-        aria-busy="true"
-        className={cn(
-          "invisible w-full max-w-full min-w-0 rounded-md",
-          getTableLayoutClass(props.features?.virtualization),
-          props.className,
-        )}
-        data-table-root=""
-      />
-    );
-  }
+  if (!hydrated) return <TablePlaceholder props={props} />;
   return (
     <DataTableStylesContext.Provider value={props.classNames}>
       <DataTableSlotClassesContext.Provider
         value={resolveTableClasses(props.classes)}
       >
-        <HydratedDataTable
-          {...props}
-          locale={locale}
-          persistedUiState={persistedUiState}
-          setPersistedUiState={setPersistedUiState}
-        />
+        <HydratedDataTable {...props} locale={locale} />
       </DataTableSlotClassesContext.Provider>
     </DataTableStylesContext.Provider>
   );
 };
 
 const DataTableContent = <TData extends RowData>({
-  tableAtom,
+  table,
 }: {
-  tableAtom: TableAtom<TData>;
+  table: TableView<TData>;
 }) => {
-  const [store] = useTableAtom(tableAtom);
+  const [store] = table;
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
     null,
   );
@@ -4531,7 +4202,7 @@ const DataTableContent = <TData extends RowData>({
     return () => observer.disconnect();
   }, [scrollElement]);
   if (store.config.features.gallery && store.state.view === "gallery") {
-    return <DataTableGallery tableAtom={tableAtom} />;
+    return <DataTableGallery table={table} />;
   }
   const model = deriveModel(store);
   const width = getDataTableWidth(
@@ -4582,9 +4253,9 @@ const DataTableContent = <TData extends RowData>({
               className="table-fixed"
               style={{ width: `max(100%, ${width}px)` }}
             >
-              <DataTableHeader tableAtom={tableAtom} />
+              <DataTableHeader table={table} />
               <DataTableBody
-                tableAtom={tableAtom}
+                table={table}
                 viewport={{
                   element: null,
                   headerHeight: 0,
@@ -4624,9 +4295,9 @@ const DataTableContent = <TData extends RowData>({
               className="table-fixed"
               style={{ width: `max(100%, ${width}px)` }}
             >
-              <DataTableHeader sticky tableAtom={tableAtom} />
+              <DataTableHeader sticky table={table} />
               <DataTableBody
-                tableAtom={tableAtom}
+                table={table}
                 viewport={{ element: scrollElement, headerHeight, options }}
               />
             </Table>
@@ -4644,8 +4315,8 @@ const DataTableContent = <TData extends RowData>({
   return (
     <ScrollArea className="@container max-w-full min-w-0">
       <Table className="table-fixed" style={{ width: `max(100%, ${width}px)` }}>
-        <DataTableHeader tableAtom={tableAtom} />
-        <DataTableBody tableAtom={tableAtom} />
+        <DataTableHeader table={table} />
+        <DataTableBody table={table} />
       </Table>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>

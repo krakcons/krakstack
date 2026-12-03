@@ -281,6 +281,18 @@
       "types": "./dist/lib/docs.server.d.ts",
       "import": "./dist/lib/docs.server.js"
     },
+    "./docs/component-example": {
+      "types": "./dist/components/registry-previews/component-example.d.ts",
+      "import": "./dist/components/registry-previews/component-example.js"
+    },
+    "./docs/html-preview": {
+      "types": "./dist/components/registry-previews/html-preview.d.ts",
+      "import": "./dist/components/registry-previews/html-preview.js"
+    },
+    "./effectcn/form": {
+      "types": "./dist/lib/effectcn-form.d.ts",
+      "import": "./dist/lib/effectcn-form.js"
+    },
     "./docs/integrations": {
       "types": "./dist/lib/docs.integrations.server.d.ts",
       "import": "./dist/lib/docs.integrations.server.js"

@@ -75,6 +75,7 @@ export const mountModel = <
   props: Props,
   publishSnapshot: (snapshot: Snapshot<Model>) => void,
   messageLog: MessageLog.MessageLog,
+  onEmit?: (event: Events) => void,
 ): ModelRuntime<Props, Msg> => {
   let currentProps = props;
   let root: Renderer.Root<Model, Msg, Props> | undefined;
@@ -98,6 +99,7 @@ export const mountModel = <
           node(),
           {
             head: false,
+            onEmit,
             fallback: ({ cause }) => {
               failure = new Error("Effect UI root failed", {
                 cause: Cause.squash(cause),
@@ -110,7 +112,7 @@ export const mountModel = <
         root = mounted;
         if (props !== currentProps) mounted.setProps(currentProps);
         publish();
-        yield* Effect.never;
+        return yield* Effect.never;
       }).pipe(
         Effect.provide(Renderer.layer(modelHost(publish))),
         Effect.provideService(Html.Host, BrowserHost.htmlHost),
@@ -119,7 +121,10 @@ export const mountModel = <
     ),
   );
   return {
-    send: (message) => root?.send(message),
+    send: (message) => {
+      root?.send(message);
+      publish();
+    },
     setProps: (next) => {
       currentProps = next;
       root?.setProps(next);

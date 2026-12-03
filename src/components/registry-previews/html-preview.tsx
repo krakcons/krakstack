@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { Renderer } from "effect/ui";
-import { m } from "@/paraglide/messages";
+import { Effect, Exit, Scope } from "effect";
+import type { Component, Renderer } from "effect/ui";
+import { BrowserHost, HtmlHydrate, type Html } from "effect/ui/html";
 
 export type RenderedHtmlPreview = {
   html: string;
@@ -13,12 +14,57 @@ type MountPreview = (
   state?: Renderer.State,
 ) => Promise<() => void>;
 
+export const makeHtmlPreviewMount =
+  <Name extends string, Props, Model, Msg>(
+    preview: Component.Members<
+      Name,
+      Props,
+      Model,
+      Msg,
+      never,
+      never,
+      Html.Elements
+    >,
+    props: Props,
+  ): MountPreview =>
+  async (target, signal, state) => {
+    const scope = Scope.makeUnsafe();
+    const close = () => Effect.runPromise(Scope.close(scope, Exit.void));
+    const input = Effect.succeed(props);
+    const mount = state
+      ? HtmlHydrate.hydrateEffect(preview, input, target, state, {
+          head: false,
+        })
+      : Effect.sync(() => target.replaceChildren()).pipe(
+          Effect.andThen(
+            BrowserHost.mountEffect(preview, input, target, { head: false }),
+          ),
+        );
+    try {
+      await Effect.runPromise(
+        Scope.provide(
+          mount.pipe(Effect.flatMap((root) => root.adopted)),
+          scope,
+        ),
+        { signal },
+      );
+      return () => {
+        void close();
+      };
+    } catch (error) {
+      await close();
+      throw error;
+    }
+  };
+
 export const HtmlPreview = ({
   mount,
   rendered,
+  labels,
 }: {
   mount: MountPreview;
   rendered?: RenderedHtmlPreview | undefined;
+  labels: { loading: string; failed: string };
 }) => {
   const container = useRef<HTMLDivElement>(null);
   // This is a seed, not live markup. A loader refresh must not overwrite
@@ -73,12 +119,12 @@ export const HtmlPreview = ({
       />
       {!seed && status === "loading" && (
         <p role="status" className="text-muted-foreground text-sm">
-          {m.page_loading()}
+          {labels.loading}
         </p>
       )}
       {status === "failed" && (
         <p role="alert" className="text-destructive text-sm">
-          {m.support_preview_load_failed()}
+          {labels.failed}
         </p>
       )}
     </>

@@ -34,14 +34,7 @@ import {
   getRegistryRendererDirectory,
   type RegistryItem,
 } from "@/lib/registry";
-import {
-  DocsContent,
-  DocsFooter,
-  DocsHeader,
-  DocsNotFound,
-  DocsPage,
-  type DocsHeading,
-} from "@krak-stack/registry/docs";
+import { ComponentDocsPage, DocsNotFound } from "@krak-stack/registry/docs";
 import {
   getRegistryDocsPage,
   getRegistryDocsPages,
@@ -138,51 +131,28 @@ function RegistryDocsBody() {
   const platformPreview = item
     ? getPlatformPreview(item)
     : getPackagePreview(resolution.page.sourceFile);
-  const toHeading = ({
-    id,
-    title,
-  }: (typeof registryDocsSections)[keyof typeof registryDocsSections]): DocsHeading => ({
-    id,
-    title: title(),
-    depth: 2,
-  });
-  const sectionHeadings = [
-    ...(platformPreview ? [registryDocsSections.preview] : []),
-    ...(platformPreview ? [registryDocsSections.usage] : []),
-    ...(install || notificationsFeature
-      ? [registryDocsSections.installation]
-      : []),
-  ].map(toHeading);
-  const pageResolution =
-    sectionHeadings.length || dependencyGroups.length
-      ? {
-          ...resolution,
-          page: {
-            ...resolution.page,
-            headings: [
-              ...sectionHeadings,
-              ...resolution.page.headings,
-              ...(dependencyGroups.length
-                ? [toHeading(registryDocsSections.dependencies)]
-                : []),
-            ],
-          },
-        }
-      : resolution;
-
   return (
     <RegistryDocsLayout docs={docs}>
-      <DocsPage docs={docs} resolution={pageResolution}>
-        <DocsHeader docs={docs} resolution={resolution} />
-        <DocsContent docs={docs} resolution={pageResolution}>
-          {platformPreview && (
+      <ComponentDocsPage
+        docs={docs}
+        resolution={resolution}
+        labels={{
+          preview: registryDocsSections.preview.title(),
+          usage: registryDocsSections.usage.title(),
+          installation: registryDocsSections.installation.title(),
+          dependencies: registryDocsSections.dependencies.title(),
+        }}
+        example={
+          platformPreview && (
             <RegistryPlatformPreview
               key={resolution.page.slug}
               preview={platformPreview}
               renderedHtml={renderedHtml}
             />
-          )}
-          {install && (
+          )
+        }
+        installation={
+          install ? (
             <RegistryInstallation
               item={item}
               showPlatformSelector={
@@ -190,19 +160,21 @@ function RegistryDocsBody() {
                 getHtmlInstallItem(item.name) !== undefined
               }
             />
-          )}
-          {notificationsFeature && (
+          ) : notificationsFeature ? (
             <NotificationsInstallation feature={notificationsFeature} />
-          )}
-        </DocsContent>
-        {dependencyGroups.length > 0 && (
-          <Dependencies groups={dependencyGroups} />
-        )}
-        <DocsFooter docs={docs} resolution={resolution} />
-        {item?.name === "service-events" ? (
-          <TrackingNotice locale={getLocale()} />
-        ) : null}
-      </DocsPage>
+          ) : null
+        }
+        dependencies={
+          dependencyGroups.length > 0 && (
+            <Dependencies groups={dependencyGroups} />
+          )
+        }
+        afterFooter={
+          item?.name === "service-events" ? (
+            <TrackingNotice locale={getLocale()} />
+          ) : null
+        }
+      />
     </RegistryDocsLayout>
   );
 }

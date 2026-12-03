@@ -34,7 +34,7 @@ export function CodeBlock({
         <CopyButton
           value={code}
           valueDescription={labels.codeDescription(highlighted.lang)}
-          variant="secondary"
+          variant="ghost"
           locale={locale}
           messages={{ [locale]: labels }}
         />
