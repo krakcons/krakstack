@@ -96,15 +96,25 @@ const props = (): NotificationDeliveriesProps => ({
 
 describe("composable delivery administration", () => {
   it("opens separate details and preview dialogs and loads email only for preview", async () => {
-    const fetchPreview = vi.fn(async (_input: Parameters<typeof fetch>[0]) =>
-      Response.json({
+    const fetchPreview = vi.fn(async (_input: Parameters<typeof fetch>[0]) => {
+      const response = Response.json({
         from: "notifications@example.com",
         fromName: "Example Team",
         subject: "Saved subject",
         text: "Saved body",
         html: null,
-      }),
-    );
+      });
+      const readBody = response.arrayBuffer.bind(response);
+      // Bun's Response uses a different realm from Effect's jsdom decoder.
+      return Object.assign(response, {
+        arrayBuffer: async () => {
+          const bytes = new Uint8Array(await readBody());
+          const buffer = new ArrayBuffer(bytes.byteLength);
+          new Uint8Array(buffer).set(bytes);
+          return buffer;
+        },
+      });
+    });
     vi.stubGlobal("fetch", fetchPreview);
     const customizeColumns = vi.fn();
     const activityProps: NotificationDeliveryActivityProps = {

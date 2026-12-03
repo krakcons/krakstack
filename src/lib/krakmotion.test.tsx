@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "@effect/vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { PresenceTransition } from "@/components/ui/presence-transition";
 import { AnimatedList } from "@/components/ui/animated-list";
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe("KrakMotion lifecycle", () => {
-  it("preserves initial content and makes exiting content inert until completion", () => {
+  it("preserves initial content and makes exiting content inert until completion", async () => {
     const content = (open: boolean) => (
       <PresenceTransition open={open}>
         <button>Details</button>
@@ -47,7 +47,7 @@ describe("KrakMotion lifecycle", () => {
     expect(wrapper?.getAttribute("aria-hidden")).toBe("true");
     expect(pending).toHaveLength(1);
     act(() => pending[0]?.onfinish?.());
-    expect(screen.queryByText("Details")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("Details")).toBeNull());
   });
 
   it("cancels an interrupted exit without unmounting reopened content", () => {
@@ -68,7 +68,7 @@ describe("KrakMotion lifecycle", () => {
     expect(screen.getByRole("textbox")).toBe(draft);
   });
 
-  it("retains removed list children inertly and preserves keyed state across reordering", () => {
+  it("retains removed list children inertly and preserves keyed state across reordering", async () => {
     const content = (items: string[]) => (
       <AnimatedList items={items} getKey={String}>
         {(item) => <input aria-label={item} defaultValue={item} />}
@@ -84,7 +84,9 @@ describe("KrakMotion lifecycle", () => {
     act(() => {
       for (const transition of pending) transition.onfinish?.();
     });
-    expect(document.querySelectorAll("li")).toHaveLength(1);
+    await waitFor(() =>
+      expect(document.querySelectorAll("li")).toHaveLength(1),
+    );
     expect(screen.getByRole("textbox", { name: "b" })).toBe(retained);
   });
 
@@ -105,7 +107,7 @@ describe("KrakMotion lifecycle", () => {
     expect(complete).toHaveBeenCalledOnce();
   });
 
-  it("applies numeric targets immediately under reduced motion", () => {
+  it("settles on the numeric target without animating under reduced motion", async () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: true,
       addEventListener: vi.fn(),
@@ -113,6 +115,7 @@ describe("KrakMotion lifecycle", () => {
     }));
     const { rerender } = render(<AnimatedNumber value={10} locale="en" />);
     rerender(<AnimatedNumber value={25} locale="en" />);
-    expect(screen.getAllByText("25")).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByText("25")).toHaveLength(2));
+    expect(pending).toHaveLength(0);
   });
 });

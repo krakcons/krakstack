@@ -19,6 +19,9 @@ export const Deliveries = Html.component({
   view: (h, query) =>
     WebhookDeliveryTable(h, {
       props: { entries: [], rowCount: 0, query },
-      onEmit: { QueryChanged: ({ query }) => Message.QueryChanged({ query }) },
+      onEmit: {
+        QueryChanged: ({ query }) => Message.QueryChanged({ query }),
+        ExportRequested: () => undefined,
+      },
     }),
 });

@@ -5,6 +5,7 @@ import { BrowserCrypto } from "@effect/platform-browser";
 import { Config, DateTime, Effect, Layer, Redacted, Schema } from "effect";
 import { HttpServerRequest } from "effect/http";
 import { SqlClient, SqlSchema } from "effect/sql";
+import type { SqlError } from "effect/sql/SqlError";
 import { TestClock } from "effect/testing";
 
 import { Events, type EventsOptions } from "./index";
@@ -33,7 +34,11 @@ const options = {
   secret: Redacted.make("test-secret-at-least-thirty-two-characters"),
   geolocation: "cloudflare",
 } satisfies EventsOptions;
-const databases = [
+const databases: ReadonlyArray<{
+  name: string;
+  enabled: boolean;
+  layer: Layer.Layer<SqlClient.SqlClient, SqlError | Config.ConfigError>;
+}> = [
   {
     name: "SQLite",
     enabled: true,

@@ -478,6 +478,7 @@
     "@lucas-barake/effect-form-react": "1.1.0",
     "@react-email/editor": "^1.8.13",
     "@tanstack/highlight": "^0.0.10",
+    "@tanstack/form-core": "^1.33.0",
     "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-router": "^1.170.15",
     "@tanstack/react-virtual": "^3.14.5",
@@ -547,6 +548,9 @@
       "optional": true
     },
     "@tanstack/highlight": {
+      "optional": true
+    },
+    "@tanstack/form-core": {
       "optional": true
     },
     "@tanstack/react-form": {

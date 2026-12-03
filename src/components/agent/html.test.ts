@@ -65,7 +65,7 @@ it.effect("streams scoped snapshots and sends only host-owned intents", () =>
                   ...message,
                   tools: message.tools.map((tool) => ({
                     ...tool,
-                    status: "denied",
+                    status: "denied" as const,
                   })),
                 })),
               }));

@@ -117,31 +117,40 @@ describe("time picker", () => {
       render(<PreciseHarness />);
       const input = screen.getByLabelText<HTMLInputElement>("Time");
       fireEvent.click(screen.getByRole("button", { name: "Open time picker" }));
-      const seconds = await screen.findByRole("radiogroup", {
-        name: "Seconds",
-      });
-      fireEvent.keyDown(within(seconds).getByRole("radio", { name: "15" }), {
-        key: "ArrowDown",
-      });
+      // Scope option lookup to its column; an unrestricted millisecond picker
+      // renders 1,000 radios, and jsdom computes a name for each role match.
+      const column = async (name: string) => {
+        const label = await screen.findByText(name);
+        const choices = label.parentElement?.querySelector<HTMLElement>(
+          '[role="radiogroup"]',
+        );
+        if (!choices) throw new Error(`Missing ${name} time column`);
+        return within(choices);
+      };
+      const seconds = await column("Seconds");
+      fireEvent.keyDown(
+        seconds.getByText("15", { selector: '[role="radio"]' }),
+        {
+          key: "ArrowDown",
+        },
+      );
       expect(new FormData(input.form!).get("time")).toBe(
         precision === "second" ? "09:30:16" : "09:30:16.123",
       );
       if (precision === "millisecond") {
-        const milliseconds = screen.getByRole("radiogroup", {
-          name: "Milliseconds",
-        });
+        const milliseconds = await column("Milliseconds");
         fireEvent.keyDown(
-          within(milliseconds).getByRole("radio", { name: "123" }),
+          milliseconds.getByText("123", { selector: '[role="radio"]' }),
           { key: "End" },
         );
         expect(new FormData(input.form!).get("time")).toBe("09:30:16.999");
       }
-      const periods = screen.getByRole("radiogroup", { name: "AM/PM" });
-      fireEvent.click(within(periods).getByRole("radio", { name: "PM" }));
+      const periods = await column("AM/PM");
+      fireEvent.click(periods.getByText("PM", { selector: '[role="radio"]' }));
       expect(new FormData(input.form!).get("time")).toBe(
         precision === "second" ? "21:30:16" : "21:30:16.999",
       );
-      fireEvent.click(screen.getByRole("button", { name: "Done" }));
+      fireEvent.click(screen.getByText("Done", { selector: "button" }));
       const typed = precision === "second" ? "13:02" : "13:02:03.4";
       fireEvent.change(input, { target: { value: typed } });
       expect(input.validity.valid).toBe(true);
@@ -149,6 +158,8 @@ describe("time picker", () => {
         precision === "second" ? "13:02:00" : "13:02:03.400",
       );
     },
+    // jsdom renders all 1,000 millisecond buttons after each value change.
+    20_000,
   );
 
   it("restricts fractional columns to inclusive bounds and clamps hour changes", async () => {

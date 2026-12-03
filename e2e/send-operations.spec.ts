@@ -8,6 +8,7 @@ import { NodeHttpServer, NodeServices } from "@effect/platform-node";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
 import { HttpApiError } from "effect/http-api";
+import { SqlClient } from "effect/sql";
 import { CurrentSendAdmin, SendAdmin } from "../packages/send/src/api";
 import { KrakSend } from "../packages/send/src/index";
 import { SendCampaigns } from "../packages/send/src/campaign";
@@ -26,7 +27,7 @@ import {
 } from "../packages/notifications/src/admin/delivery.api";
 import { deliveryAdminRoutes } from "../packages/notifications/src/admin/delivery.api.builder";
 import { NotificationDeliveryAdmin } from "../packages/notifications/src/admin/deliveries";
-import { notificationDeliveryMessages } from "../src/agent-examples/send/delivery.messages";
+import { notificationDeliveryMessages } from "@krak-stack/notifications/admin/deliveries/react";
 
 for (const locale of ["en", "fr"] as const) {
   test(`operations console exposes bounce evidence, audited suppression changes and recipient history in ${locale}`, async ({
@@ -191,6 +192,7 @@ for (const locale of ["en", "fr"] as const) {
                 Layer.succeed(SendCampaigns, f.campaigns),
                 Layer.succeed(SendOperations, f.operations),
                 Layer.succeed(NotificationDeliveryAdmin, f.deliveries),
+                Layer.succeed(SqlClient.SqlClient, f.sql),
               ),
             ),
           );

@@ -3,6 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { Effect, Schema } from "effect";
+import { UiSchema } from "effect/ui";
 import { Html, HtmlServer } from "effect/ui/html";
 import { HtmlPreview } from "./html-preview";
 
@@ -12,9 +13,13 @@ describe("HtmlPreview", () => {
   it("keeps the live preview when the docs loader refreshes its SSR seed", async () => {
     const preview = Html.component({
       name: "PreviewSeedTest",
-      model: Schema.Null,
+      model: Schema.Struct({}).annotate({ identifier: "PreviewSeedModel" }),
+      message: UiSchema.TaggedEnum({ Noop: {} }).annotate({
+        identifier: "PreviewSeedMessage",
+      }),
     }).make({
-      init: () => null,
+      init: () => ({}),
+      update: { Noop: ({ model }) => model },
       view: (h) => h.p.children("Server preview"),
     });
     const { state } = await Effect.runPromise(

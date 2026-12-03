@@ -483,10 +483,13 @@ const messages = {
   },
 } as const satisfies Record<"en" | "fr", DeliveryMessages>;
 
-const useDeliveryMessages = (): DeliveryMessages =>
-  useKrakstackLocale().toLowerCase().split("-")[0] === "fr"
-    ? messages.fr
-    : messages.en;
+export const notificationDeliveryMessages = (
+  locale: string,
+): DeliveryMessages =>
+  locale.toLowerCase().split("-")[0] === "fr" ? messages.fr : messages.en;
+
+const useDeliveryMessages = () =>
+  notificationDeliveryMessages(useKrakstackLocale());
 
 const activityColumnVisibility = {
   source: false,
