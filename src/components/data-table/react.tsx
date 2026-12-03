@@ -4051,6 +4051,7 @@ const HydratedDataTable = <TData extends RowData>(
   }, [model, send, storageKey]);
   const { columnVisibility, columnSizing, grouping, view, preferencesLoaded } =
     model;
+  const loadedPreferences = useRef(false);
   useEffect(() => {
     const preferences = tablePreferences({
       columnVisibility,
@@ -4059,7 +4060,13 @@ const HydratedDataTable = <TData extends RowData>(
       view,
       preferencesLoaded,
     });
-    if (preferences) writeTablePreferences(storageKey, preferences);
+    if (!preferences) return;
+    // Do not save host defaults as user preferences on mount.
+    if (!loadedPreferences.current) {
+      loadedPreferences.current = true;
+      return;
+    }
+    writeTablePreferences(storageKey, preferences);
   }, [
     columnVisibility,
     columnSizing,

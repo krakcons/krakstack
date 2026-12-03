@@ -2732,6 +2732,7 @@ describe("DataTable model", () => {
       />,
     );
 
+    expect(localStorage.getItem(storageKey)).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Columns" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: "Name" }),
