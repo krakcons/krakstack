@@ -47,7 +47,8 @@ export const CopyValue = Html.component({
         h.label.class("text-sm font-medium").attr("for", id).children(label),
       InputGroup(h, {
         class: cn(
-          "min-w-0 gap-1 pe-1",
+          "min-w-0 gap-1 [&>span:not(:empty)+input]:ps-1",
+          (props.secret || props.copyable !== false) && "pe-1",
           props.variant === "ghost" &&
             "border-transparent bg-transparent shadow-none",
           props.className,
@@ -57,7 +58,10 @@ export const CopyValue = Html.component({
         .children(
           h.span
             .class(
-              "ms-2.5 inline-flex shrink-0 text-muted-foreground empty:hidden [&_svg]:size-[15px]",
+              cn(
+                "text-muted-foreground inline-flex shrink-0 empty:hidden [&_svg]:size-[15px]",
+                props.variant !== "ghost" && "ms-2",
+              ),
             )
             .attr("aria-hidden", "true")
             .children(h.slots.icon),
@@ -67,7 +71,7 @@ export const CopyValue = Html.component({
               disabled: props.disabled,
             },
             class: cn(
-              "[&[readonly]]:bg-transparent",
+              "[&[readonly]]:text-foreground [&[readonly]]:bg-transparent",
               props.variant === "ghost" && "ps-0 font-mono",
             ),
           })
@@ -101,7 +105,7 @@ export const CopyValue = Html.component({
               props: {
                 value: props.value,
                 valueDescription: label,
-                copyVariant: props.variant === "ghost" ? "default" : "large",
+                copyVariant: props.variant === "ghost" ? "sm" : "large",
                 locale,
                 disabled: props.disabled ?? false,
                 messages: props.copyMessages ?? {},

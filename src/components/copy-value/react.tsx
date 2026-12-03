@@ -60,7 +60,6 @@ export const CopyValue = ({
   const input = (
     <InputGroup
       className={cn(
-        "min-w-0",
         variant === "ghost" &&
           "border-0 bg-transparent shadow-none dark:bg-transparent",
         className,
@@ -88,37 +87,39 @@ export const CopyValue = ({
           <Icon aria-hidden="true" />
         </InputGroupAddon>
       )}
-      <InputGroupAddon align="inline-end" className="gap-0">
-        {secret ? (
-          <InputGroupButton
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            disabled={disabled}
-            aria-label={`${revealed ? copy.hide : copy.show} ${label}`}
-            aria-pressed={revealed}
-            onClick={() => send(CopyValueMessage.Toggled())}
-          >
-            {revealed ? (
-              <EyeOff aria-hidden="true" />
-            ) : (
-              <Eye aria-hidden="true" />
-            )}
-          </InputGroupButton>
-        ) : null}
-        {copyable ? (
-          <CopyButton
-            type="button"
-            value={value}
-            valueDescription={label}
-            disabled={disabled}
-            variant="ghost"
-            copyVariant={variant === "ghost" ? "default" : "large"}
-            locale={locale}
-            messages={copyMessages}
-          />
-        ) : null}
-      </InputGroupAddon>
+      {(secret || copyable) && (
+        <InputGroupAddon align="inline-end">
+          {secret ? (
+            <InputGroupButton
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={disabled}
+              aria-label={`${revealed ? copy.hide : copy.show} ${label}`}
+              aria-pressed={revealed}
+              onClick={() => send(CopyValueMessage.Toggled())}
+            >
+              {revealed ? (
+                <EyeOff aria-hidden="true" />
+              ) : (
+                <Eye aria-hidden="true" />
+              )}
+            </InputGroupButton>
+          ) : null}
+          {copyable ? (
+            <CopyButton
+              type="button"
+              value={value}
+              valueDescription={label}
+              disabled={disabled}
+              variant="ghost"
+              copyVariant={variant === "ghost" ? "default" : "large"}
+              locale={locale}
+              messages={copyMessages}
+            />
+          ) : null}
+        </InputGroupAddon>
+      )}
     </InputGroup>
   );
   return showLabel ? (
