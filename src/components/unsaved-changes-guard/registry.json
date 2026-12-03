@@ -20,7 +20,7 @@
         {
           "path": "src/components/unsaved-changes-guard/react.tsx",
           "type": "registry:component",
-          "target": "components/unsaved-changes-guard/react.tsx"
+          "target": "@components/unsaved-changes-guard/react.tsx"
         },
         {
           "path": "src/components/unsaved-changes-guard/schema.ts",

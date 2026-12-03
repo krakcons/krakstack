@@ -10,6 +10,12 @@ bun add @krak-stack/registry
 
 Install the peer dependencies required by the items you use. Each item's registry documentation lists its dependencies and setup.
 
+Effect UI HTML consumers do not need React or React DOM. React consumers
+install the React peers required by their components, including
+`react-day-picker` for Date Input, `@tiptap/react` and
+`@tiptap/static-renderer` for Rich Text Editor, and `@react-email/editor`
+for Email Composer.
+
 Animation components require the optional `motion` peer; the phone-number input
 requires the optional `libphonenumber-js` peer. Install these only when using the
 corresponding components. Notification-menu consumers do not need either package.
@@ -17,6 +23,24 @@ corresponding components. Notification-menu consumers do not need either package
 Les composants animés nécessitent la dépendance paire facultative `motion` ; le
 champ de numéro de téléphone nécessite `libphonenumber-js`. Installez ces paquets
 uniquement pour les composants concernés. Le menu de notifications n'en a pas besoin.
+
+## Select popup positioning
+
+Use `@krak-stack/registry/select`, or install `@krak-stack/select` with shadcn
+and import from `@/components/ui/select`. This shared Base UI composition serves
+KrakStack forms/tables and consumer applications without product copy or policy.
+Menus default to start alignment, trigger width, available viewport bounds and
+`alignItemWithTrigger={false}`. Existing props can override those defaults.
+Update this registry item rather than bare shadcn `select`; existing consumers
+can update Select alone without upgrading tables or forms.
+
+## Map radius selection
+
+React Map Menu uses the shared KrakStack Select in inline and dialog presentations.
+Default presets are 1, 2, 5, 10, 20, 40, 50, 60, 80, 100, 250 and 500 Km.
+`radiusOptions` still overrides presets; values and callbacks remain numeric.
+The radius popup exposes `data-map-menu-radius-popup` for host styling outside
+the map root. Point mode has no radius control.
 
 ## Shared integration documentation
 

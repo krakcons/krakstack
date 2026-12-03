@@ -18,7 +18,7 @@ export const mapMenuSelectionMatches = ({
   selectedLocation?.label === input.trim();
 
 export const mapMenuRadiiKm = [
-  1, 2, 5, 10, 20, 40, 60, 80, 100, 250, 500,
+  1, 2, 5, 10, 20, 40, 50, 60, 80, 100, 250, 500,
 ] as const;
 
 /** The HTML renderer acquires this resource against its mounted element. */

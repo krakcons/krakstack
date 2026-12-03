@@ -10,7 +10,7 @@
       "path": "src/components/async-action-button/classes.ts",
       "content": "import type { AsyncActionButtonClassesOverrides } from \"./schema\";\n\nexport const asyncActionButtonClasses = {\n  root: \"inline-flex min-w-0 flex-col items-start gap-2\",\n  pendingIcon: \"motion-safe:animate-spin\",\n  error: \"text-destructive text-sm\",\n} as const;\n\nexport const resolveAsyncActionButtonClasses = (\n  overrides?: AsyncActionButtonClassesOverrides,\n) => ({\n  ...asyncActionButtonClasses,\n  ...overrides,\n});\n",
       "type": "registry:lib",
-      "target": "components/async-action-button/classes.ts"
+      "target": "@components/async-action-button/classes.ts"
     },
     {
       "path": "src/components/ui/async-action-button.tsx",

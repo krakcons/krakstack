@@ -260,10 +260,9 @@ example, not a public route or a mandatory router integration.
 
 Notification administration screens and Atom helpers are available exclusively
 from this package, not registry exports or shadcn registry items. Registry supplies
-only the shared primitives used by these screens and does not depend on either
-notification SDK. Existing supported registry releases work; no new registry
-release is required. Already published packages and legacy notification engine exports
-remain unchanged.
+the shared primitives used by these screens and does not depend on the
+notification SDK. Install registry `^0.11.0` for the inbox and administration
+views. Backend-only consumers do not need the registry.
 
 See the backend's [administration guide](https://github.com/krakcons/krakstack/blob/main/packages/notifications/ADMIN.md)
 for grants, feedback coverage, consent and suppression semantics.

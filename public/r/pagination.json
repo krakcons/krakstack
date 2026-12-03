@@ -8,7 +8,7 @@
     "@krak-stack/krakstack-provider",
     "button",
     "label",
-    "select"
+    "@krak-stack/select"
   ],
   "files": [
     {

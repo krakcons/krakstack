@@ -15,7 +15,7 @@
         {
           "path": "src/components/danger-confirmation/classes.ts",
           "type": "registry:lib",
-          "target": "components/danger-confirmation/classes.ts"
+          "target": "@components/danger-confirmation/classes.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/use-model.ts",
@@ -75,7 +75,7 @@
         {
           "path": "src/components/danger-confirmation/classes.ts",
           "type": "registry:lib",
-          "target": "components/danger-confirmation/classes.ts"
+          "target": "@components/danger-confirmation/classes.ts"
         },
         {
           "path": "src/components/danger-confirmation/html.ts",

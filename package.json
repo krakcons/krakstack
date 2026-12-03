@@ -38,7 +38,7 @@
     "version:packages": "changeset version",
     "lint": "oxlint",
     "prepare": "bun run registry:package:build && effect-tsgo patch --oxlint",
-    "shadcn:update": "for file in src/components/ui/*.tsx; do bunx shadcn@latest add -y -o $(basename \"$file\" .tsx); done"
+    "shadcn:update": "for file in src/components/ui/*.tsx; do item=$(basename \"$file\" .tsx); if [ \"$item\" != select ]; then bunx shadcn@latest add -y -o \"$item\"; fi; done"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1068.0",

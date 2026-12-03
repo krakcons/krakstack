@@ -98,7 +98,7 @@
         "@krak-stack/krakstack-provider",
         "button",
         "input",
-        "select",
+        "@krak-stack/select",
         "dropdown-menu"
       ],
       "dependencies": [
@@ -291,7 +291,7 @@
         "input",
         "popover",
         "tabs",
-        "select",
+        "@krak-stack/select",
         "dropdown-menu"
       ],
       "dependencies": [
@@ -400,6 +400,11 @@
           "path": "src/components/rich-text-editor/labels.ts",
           "type": "registry:lib",
           "target": "components/rich-text-editor/labels.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/classes.ts"
         },
         {
           "path": "src/components/rich-text-editor/schema.ts",
@@ -741,7 +746,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "select",
+        "@krak-stack/select",
         "input"
       ],
       "dependencies": ["react", "effect@^4.2.0"]
@@ -819,12 +824,12 @@
         {
           "path": "src/components/toast/schema.ts",
           "type": "registry:lib",
-          "target": "@components/toast/schema.ts"
+          "target": "components/toast/schema.ts"
         },
         {
           "path": "src/components/toast/index.ts",
           "type": "registry:lib",
-          "target": "@components/toast/index.ts"
+          "target": "components/toast/index.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider"],
@@ -854,17 +859,17 @@
         {
           "path": "src/components/toast/html.ts",
           "type": "registry:component",
-          "target": "@components/toast/html.ts"
+          "target": "components/toast/html.ts"
         },
         {
           "path": "src/components/toast/schema.ts",
           "type": "registry:lib",
-          "target": "@components/toast/schema.ts"
+          "target": "components/toast/schema.ts"
         },
         {
           "path": "src/components/toast/index.ts",
           "type": "registry:lib",
-          "target": "@components/toast/index.ts"
+          "target": "components/toast/index.ts"
         },
         {
           "path": "src/components/effectcn/toast.ts",
@@ -1250,7 +1255,7 @@
         {
           "path": "src/components/async-action-button/classes.ts",
           "type": "registry:lib",
-          "target": "components/async-action-button/classes.ts"
+          "target": "@components/async-action-button/classes.ts"
         },
         {
           "path": "src/components/ui/async-action-button.tsx",
@@ -1301,7 +1306,7 @@
         {
           "path": "src/components/async-action-button/classes.ts",
           "type": "registry:lib",
-          "target": "components/async-action-button/classes.ts"
+          "target": "@components/async-action-button/classes.ts"
         },
         {
           "path": "src/components/async-action-button/html.ts",
@@ -1350,7 +1355,7 @@
         {
           "path": "src/components/unsaved-changes-guard/react.tsx",
           "type": "registry:component",
-          "target": "components/unsaved-changes-guard/react.tsx"
+          "target": "@components/unsaved-changes-guard/react.tsx"
         },
         {
           "path": "src/components/unsaved-changes-guard/schema.ts",
@@ -1426,7 +1431,7 @@
         {
           "path": "src/components/danger-confirmation/classes.ts",
           "type": "registry:lib",
-          "target": "components/danger-confirmation/classes.ts"
+          "target": "@components/danger-confirmation/classes.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/use-model.ts",
@@ -1483,7 +1488,7 @@
         {
           "path": "src/components/danger-confirmation/classes.ts",
           "type": "registry:lib",
-          "target": "components/danger-confirmation/classes.ts"
+          "target": "@components/danger-confirmation/classes.ts"
         },
         {
           "path": "src/components/danger-confirmation/html.ts",
@@ -1532,7 +1537,7 @@
         {
           "path": "src/components/editable-text/classes.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/classes.ts"
+          "target": "@components/editable-text/classes.ts"
         },
         {
           "path": "src/components/ui/editable-text.tsx",
@@ -1587,22 +1592,22 @@
         {
           "path": "src/components/editable-text/classes.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/classes.ts"
+          "target": "@components/editable-text/classes.ts"
         },
         {
           "path": "src/components/editable-text/html.ts",
           "type": "registry:component",
-          "target": "components/editable-text/html.ts"
+          "target": "@components/editable-text/html.ts"
         },
         {
           "path": "src/components/editable-text/index.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/index.ts"
+          "target": "@components/editable-text/index.ts"
         },
         {
           "path": "src/components/editable-text/schema.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/schema.ts"
+          "target": "@components/editable-text/schema.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",
@@ -2690,12 +2695,12 @@
         {
           "path": "src/components/error-component/schema.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/schema.ts"
+          "target": "components/error-component/schema.ts"
         },
         {
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/index.ts"
+          "target": "components/error-component/index.ts"
         }
       ],
       "registryDependencies": [
@@ -2731,17 +2736,17 @@
         {
           "path": "src/components/error-component/html.ts",
           "type": "registry:component",
-          "target": "@components/error-component/html.ts"
+          "target": "components/error-component/html.ts"
         },
         {
           "path": "src/components/error-component/schema.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/schema.ts"
+          "target": "components/error-component/schema.ts"
         },
         {
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/index.ts"
+          "target": "components/error-component/index.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",
@@ -3074,6 +3079,25 @@
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
+      "name": "select",
+      "type": "registry:component",
+      "title": "Anchored Select",
+      "description": "A Base UI Select with shadcn-compatible styling and trigger-aligned, viewport-bounded popup defaults.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nInstall `@krak-stack/select`, then import the Select family from `@/components/ui/select` (registry) or `@krak-stack/registry/select` (package). This Base UI composition preserves the shadcn-compatible interface, appearance and accessibility behavior. Menus default to start alignment, trigger width, available viewport width, and `alignItemWithTrigger={false}` so opening a menu does not cover its field or expand a narrow trigger to an arbitrary minimum width.\n\nKeep `SelectContent` inside `Select`, with the existing `SelectTrigger`, `SelectValue` and `SelectItem` components. `side`, `sideOffset`, `align`, `alignOffset`, `alignItemWithTrigger` and `className` remain overrideable. Set `alignItemWithTrigger` explicitly only when selected-item overlap is intentional. Collision handling can flip the menu above its trigger when space below is limited. Option labels and accessibility names remain caller-owned; no product copy or locale policy is introduced.\n\nForms, tables, pagination and editing-locale selectors depend on this registry item. It owns the installed `components/ui/select.tsx`; update through `@krak-stack/select`, not the bare shadcn `select` item. Existing consumers can install only this item without upgrading their tables or forms.",
+      "files": [
+        {
+          "path": "src/components/ui/select.tsx",
+          "type": "registry:component",
+          "target": "components/ui/select.tsx"
+        }
+      ],
+      "dependencies": ["@base-ui/react", "cn", "lucide-react", "react"]
+    },
+    {
       "name": "loading",
       "type": "registry:component",
       "title": "Loading",
@@ -3175,12 +3199,12 @@
         {
           "path": "src/components/map-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/schema.ts"
+          "target": "components/map-menu/schema.ts"
         },
         {
           "path": "src/components/map-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/index.ts"
+          "target": "components/map-menu/index.ts"
         },
         {
           "path": "src/components/map-menu/map.tsx",
@@ -3190,7 +3214,7 @@
         {
           "path": "src/components/map-menu/google-maps.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-maps.ts"
+          "target": "components/map-menu/google-maps.ts"
         },
         {
           "path": "src/components/ui/map-menu.tsx",
@@ -3213,7 +3237,8 @@
         "@krak-stack/krakstack-provider",
         "button",
         "dialog",
-        "input"
+        "input",
+        "@krak-stack/select"
       ]
     },
     {
@@ -3236,27 +3261,27 @@
         {
           "path": "src/components/map-menu/html.ts",
           "type": "registry:component",
-          "target": "@components/map-menu/html.ts"
+          "target": "components/map-menu/html.ts"
         },
         {
           "path": "src/components/map-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/index.ts"
+          "target": "components/map-menu/index.ts"
         },
         {
           "path": "src/components/map-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/schema.ts"
+          "target": "components/map-menu/schema.ts"
         },
         {
           "path": "src/components/map-menu/google-maps.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-maps.ts"
+          "target": "components/map-menu/google-maps.ts"
         },
         {
           "path": "src/components/map-menu/google-viewport.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-viewport.ts"
+          "target": "components/map-menu/google-viewport.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",
@@ -3426,7 +3451,7 @@
         "@krak-stack/krakstack-provider",
         "button",
         "label",
-        "select"
+        "@krak-stack/select"
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     },
@@ -3523,7 +3548,7 @@
         "card",
         "checkbox",
         "field",
-        "select",
+        "@krak-stack/select",
         "dropdown-menu",
         "button",
         "input",
@@ -3716,7 +3741,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "select",
+        "@krak-stack/select",
         "alert-dialog",
         "button",
         "badge",
@@ -3763,7 +3788,7 @@
         "checkbox",
         "field",
         "input",
-        "select",
+        "@krak-stack/select",
         "textarea",
         "@krak-stack/file-input",
         "@krak-stack/virtualized-combobox"
@@ -3983,7 +4008,7 @@
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "label",
-        "select"
+        "@krak-stack/select"
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
@@ -4058,12 +4083,12 @@
         {
           "path": "src/components/notification-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/schema.ts"
+          "target": "components/notification-menu/schema.ts"
         },
         {
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/index.ts"
+          "target": "components/notification-menu/index.ts"
         },
         {
           "path": "src/services/notification/client/index.ts",
@@ -4108,17 +4133,17 @@
         {
           "path": "src/components/notification-menu/html.ts",
           "type": "registry:component",
-          "target": "@components/notification-menu/html.ts"
+          "target": "components/notification-menu/html.ts"
         },
         {
           "path": "src/components/notification-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/schema.ts"
+          "target": "components/notification-menu/schema.ts"
         },
         {
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/index.ts"
+          "target": "components/notification-menu/index.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",
@@ -4432,12 +4457,12 @@
         {
           "path": "src/components/agent/schema.ts",
           "type": "registry:lib",
-          "target": "@components/agent/schema.ts"
+          "target": "components/agent/schema.ts"
         },
         {
           "path": "src/components/agent/index.ts",
           "type": "registry:lib",
-          "target": "@components/agent/index.ts"
+          "target": "components/agent/index.ts"
         },
         {
           "path": "src/services/agent/schema.ts",

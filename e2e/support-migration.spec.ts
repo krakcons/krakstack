@@ -269,11 +269,18 @@ for (const { method, html } of [
             "--no-audit",
             "--no-fund",
             "--ignore-scripts",
-            "--legacy-peer-deps",
             tarball,
           ],
           { cwd: root, timeout: 90_000 },
         );
+        if (html) {
+          await expect(
+            readFile(join(root, "node_modules/react/package.json"), "utf8"),
+          ).rejects.toMatchObject({ code: "ENOENT" });
+          await expect(
+            readFile(join(root, "node_modules/react-dom/package.json"), "utf8"),
+          ).rejects.toMatchObject({ code: "ENOENT" });
+        }
         const css = await readFile(join(root, "support.css"), "utf8");
         await writeFile(
           join(root, "support.css"),

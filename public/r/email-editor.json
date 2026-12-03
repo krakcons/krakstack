@@ -20,7 +20,7 @@
     "input",
     "popover",
     "tabs",
-    "select",
+    "@krak-stack/select",
     "dropdown-menu"
   ],
   "files": [

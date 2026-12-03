@@ -444,7 +444,7 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                               h.option
                                 .key(String(option))
                                 .attr("value", String(option))
-                                .children(`${option} km`),
+                                .children(`${option} Km`),
                           ),
                         ),
                     ),

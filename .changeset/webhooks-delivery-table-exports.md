@@ -2,4 +2,4 @@
 "@krak-stack/registry": patch
 ---
 
-Move `WebhookDeliveryTable` to `@krak-stack/registry/webhooks/react` and `@krak-stack/registry/webhooks/html`. The existing `@krak-stack/registry/webhooks/client` React import remains available. Replace the standalone delivery-table source installs and package imports with the Webhooks exports.
+Use `@krak-stack/registry/webhook-delivery-table/react` or `@krak-stack/registry/webhook-delivery-table/html` for `WebhookDeliveryTable`. The equivalent `/webhooks/react` and `/webhooks/html` aliases and the existing `/webhooks/client` React import are also available. The source install items are `@krak-stack/webhook-delivery-table` and `@krak-stack/webhook-delivery-table-html`.

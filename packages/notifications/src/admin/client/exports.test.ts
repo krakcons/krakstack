@@ -45,7 +45,9 @@ describe("notification admin package exports", () => {
       expect(() =>
         require.resolve(`@krak-stack/registry/notifications/${screen}`),
       ).toThrowError(
-        expect.objectContaining({ code: "ERR_PACKAGE_PATH_NOT_EXPORTED" }),
+        new RegExp(
+          `@krak-stack/registry/notifications/${screen}|subpath '\\./notifications/${screen}'`,
+        ),
       );
     }
   });

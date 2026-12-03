@@ -69,6 +69,7 @@ const InlineHarness = ({
   submit = () => undefined,
   mode = MapMenuMode.Point,
   locating = false,
+  radiusOptions,
 }: {
   confirm?: (selection: {
     location: GoogleMapPickerLocation;
@@ -78,6 +79,7 @@ const InlineHarness = ({
   submit?: () => void;
   mode?: MapMenuMode;
   locating?: boolean;
+  radiusOptions?: readonly number[];
 }) => {
   const [input, setInput] = useState(toronto.label);
   const [selected, setSelected] = useState(toronto);
@@ -108,20 +110,47 @@ const InlineHarness = ({
         }}
         {...(mode === MapMenuMode.Point
           ? { mode: MapMenuMode.Point }
-          : { mode: MapMenuMode.Radius, radiusKm, onRadiusChange: setRadiusKm })}
+          : {
+              mode: MapMenuMode.Radius,
+              radiusKm,
+              radiusOptions,
+              onRadiusChange: setRadiusKm,
+            })}
       />
     </form>
   );
 };
 
 describe("MapMenu", () => {
+  it("preserves custom presets and disables the radius while saving", async () => {
+    const pending = Promise.withResolvers<void>();
+    const confirm = vi.fn(() => pending.promise);
+    render(<InlineHarness mode={MapMenuMode.Radius} radiusOptions={[20, 25]} confirm={confirm} />);
+    const radius = screen.getByRole("combobox", { name: "Search within" });
+    fireEvent.click(radius);
+    const option = await screen.findByRole("option", { name: "25 Km" });
+    expect(screen.queryByRole("option", { name: "50 Km" })).toBeNull();
+    fireEvent.pointerDown(option, { pointerType: "mouse", button: 0 });
+    fireEvent.click(option, { detail: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Use this location" }));
+    expect(confirm).toHaveBeenCalledExactlyOnceWith({
+      location: toronto,
+      radiusKm: 25,
+    });
+    expect(radius.hasAttribute("disabled")).toBe(true);
+    await act(async () => pending.resolve());
+    expect(radius.hasAttribute("disabled")).toBe(false);
+  });
+
   it("selects inline suggestions without a dialog, implicit save or parent form submission", () => {
     const confirm = vi.fn();
     const submit = vi.fn();
     render(<InlineHarness confirm={confirm} submit={submit} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByRole("group", { name: "Choose your location" })).toBeDefined();
-    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "City or address" });
+    const input = screen.getByRole<HTMLInputElement>("combobox", {
+      name: "City or address",
+    });
     expect(document.activeElement).not.toBe(input);
     fireEvent.change(input, { target: { value: "Cal" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -132,7 +161,11 @@ describe("MapMenu", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(input.value).toBe(calgary.label);
     expect(screen.queryByRole("listbox")).toBeNull();
-    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
     fireEvent(input, enter);
     expect(enter.defaultPrevented).toBe(true);
     expect(confirm).not.toHaveBeenCalled();
@@ -145,16 +178,17 @@ describe("MapMenu", () => {
       const confirm = vi.fn();
       render(<InlineHarness mode={mode} confirm={confirm} />);
       if (mode === MapMenuMode.Radius) {
-        fireEvent.change(screen.getByRole("combobox", { name: "Search within" }), {
-          target: { value: "5" },
-        });
+        fireEvent.click(screen.getByRole("combobox", { name: "Search within" }));
+        const option = await screen.findByRole("option", { name: "50 Km" });
+        fireEvent.pointerDown(option, { pointerType: "mouse", button: 0 });
+        fireEvent.click(option, { detail: 1 });
       } else {
         expect(screen.queryByRole("combobox", { name: "Search within" })).toBeNull();
       }
       fireEvent.click(screen.getByRole("button", { name: "Use this location" }));
       await waitFor(() =>
         expect(confirm).toHaveBeenCalledExactlyOnceWith(
-          mode === MapMenuMode.Point ? { location: toronto } : { location: toronto, radiusKm: 5 },
+          mode === MapMenuMode.Point ? { location: toronto } : { location: toronto, radiusKm: 50 },
         ),
       );
       expect(screen.getByRole("group", { name: "Choose your location" })).toBeDefined();
@@ -167,16 +201,24 @@ describe("MapMenu", () => {
     const confirm = vi.fn(() => pending.promise);
     const cancel = vi.fn();
     render(<InlineHarness confirm={confirm} cancel={cancel} />);
-    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "City or address" });
+    const input = screen.getByRole<HTMLInputElement>("combobox", {
+      name: "City or address",
+    });
     fireEvent.change(input, { target: { value: "Cal" } });
     expect(
-      screen.getByRole<HTMLButtonElement>("button", { name: "Use this location" }).disabled,
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Use this location",
+      }).disabled,
     ).toBe(true);
     fireEvent.click(screen.getByRole("option", { name: calgary.label }));
-    const action = screen.getByRole<HTMLButtonElement>("button", { name: "Use this location" });
+    const action = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Use this location",
+    });
     fireEvent.click(action);
     fireEvent.click(action);
-    const cancelAction = screen.getByRole<HTMLButtonElement>("button", { name: "Cancel" });
+    const cancelAction = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Cancel",
+    });
     expect(cancelAction.disabled).toBe(true);
     fireEvent.click(cancelAction);
     expect(cancel).not.toHaveBeenCalled();
@@ -199,7 +241,9 @@ describe("MapMenu", () => {
   it("blocks inline confirmation while acquiring a location", () => {
     const confirm = vi.fn();
     render(<InlineHarness locating confirm={confirm} />);
-    const action = screen.getByRole<HTMLButtonElement>("button", { name: "Use this location" });
+    const action = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Use this location",
+    });
     expect(action.disabled).toBe(true);
     fireEvent.click(action);
     expect(confirm).not.toHaveBeenCalled();
@@ -282,24 +326,29 @@ describe("MapMenu", () => {
     const radius = within(dialog).getByRole("combobox", {
       name: "Search within",
     });
+    fireEvent.click(radius);
+    await screen.findByRole("option", { name: "50 Km" });
     expect(
-      within(radius)
+      within(screen.getByRole("listbox"))
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual([
-      "1 km",
-      "2 km",
-      "5 km",
-      "10 km",
-      "20 km",
-      "40 km",
-      "60 km",
-      "80 km",
-      "100 km",
-      "250 km",
-      "500 km",
+      "1 Km",
+      "2 Km",
+      "5 Km",
+      "10 Km",
+      "20 Km",
+      "40 Km",
+      "50 Km",
+      "60 Km",
+      "80 Km",
+      "100 Km",
+      "250 Km",
+      "500 Km",
     ]);
-    fireEvent.change(radius, { target: { value: "2" } });
+    const option = screen.getByRole("option", { name: "50 Km" });
+    fireEvent.pointerDown(option, { pointerType: "mouse", button: 0 });
+    fireEvent.click(option, { detail: 1 });
     const input = screen.getByRole("combobox", { name: "City or address" });
     fireEvent.change(input, { target: { value: "Cal" } });
     expect(screen.getByRole("status").textContent).toContain("IP address");
@@ -321,7 +370,7 @@ describe("MapMenu", () => {
     expect(action.className).toContain("bg-[oklch(0.9247_0.0524_66.1732)]");
     fireEvent.click(action);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(confirm).toHaveBeenCalledWith({ location: calgary, radiusKm: 2 });
+    expect(confirm).toHaveBeenCalledWith({ location: calgary, radiusKm: 50 });
   });
 
   it("cancels without confirmation and distinguishes browser feedback", () => {

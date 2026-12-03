@@ -11,7 +11,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "select",
+    "@krak-stack/select",
     "alert-dialog",
     "button",
     "badge",

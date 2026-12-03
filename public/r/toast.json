@@ -33,13 +33,13 @@
       "path": "src/components/toast/schema.ts",
       "content": "import { Schema, Struct } from \"effect\";\nimport { toastClasses } from \"./classes\";\n\nexport const ToastPositionSchema = Schema.Literals([\n  \"top-left\",\n  \"top-center\",\n  \"top-right\",\n  \"bottom-left\",\n  \"bottom-center\",\n  \"bottom-right\",\n]);\nexport type ToastPosition = typeof ToastPositionSchema.Type;\nconst ToastCopy = Schema.Struct({\n  notifications: Schema.String,\n  dismiss: Schema.String,\n});\nexport type ToastMessages = typeof ToastCopy.Type;\nconst Overrides = Schema.Struct({\n  notifications: Schema.optional(Schema.String),\n  dismiss: Schema.optional(Schema.String),\n});\nconst ClassNames = Schema.Record(\n  Schema.Literals([\n    \"viewport\",\n    \"toast\",\n    \"content\",\n    \"icon\",\n    \"body\",\n    \"title\",\n    \"description\",\n    \"action\",\n    \"close\",\n  ]),\n  Schema.optionalKey(Schema.String),\n);\nexport type ToastClassNames = typeof ClassNames.Type;\nconst ToastClassesOverridesSchema = Schema.Record(\n  Schema.Literals(Struct.keys(toastClasses)),\n  Schema.optionalKey(Schema.String),\n).annotate({ identifier: \"ToastClassesOverrides\" });\n\nexport type ToastClassesOverrides = typeof ToastClassesOverridesSchema.Type;\n\nexport const ToastSharedPropsSchema = Schema.Struct({\n  classes: Schema.optional(ToastClassesOverridesSchema),\n  position: Schema.optional(ToastPositionSchema),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(\n    Schema.Record(Schema.String, Schema.UndefinedOr(Overrides)),\n  ),\n  classNames: Schema.optional(ClassNames),\n}).annotate({ identifier: \"ToastSharedProps\" });\nexport type ToastSharedProps = typeof ToastSharedPropsSchema.Type;\n",
       "type": "registry:lib",
-      "target": "@components/toast/schema.ts"
+      "target": "components/toast/schema.ts"
     },
     {
       "path": "src/components/toast/index.ts",
       "content": "import type { ToastMessages, ToastSharedProps } from \"./schema\";\n\nexport const toastPositions = {\n  \"top-left\": \"top-4 left-4\",\n  \"top-center\": \"top-4 left-1/2 -translate-x-1/2\",\n  \"top-right\": \"top-4 right-4\",\n  \"bottom-left\": \"bottom-4 left-4\",\n  \"bottom-center\": \"bottom-4 left-1/2 -translate-x-1/2\",\n  \"bottom-right\": \"bottom-4 right-4\",\n};\nexport const toastMessages = (\n  locale = \"en\",\n  messages?: ToastSharedProps[\"messages\"],\n): ToastMessages => {\n  const base = locale.split(\"-\")[0] ?? locale;\n  return {\n    notifications: \"Notifications\",\n    dismiss: base === \"fr\" ? \"Fermer la notification\" : \"Dismiss notification\",\n    ...messages?.[base],\n    ...messages?.[locale],\n  };\n};\n",
       "type": "registry:lib",
-      "target": "@components/toast/index.ts"
+      "target": "components/toast/index.ts"
     }
   ],
   "meta": {

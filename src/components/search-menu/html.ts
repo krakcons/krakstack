@@ -8,7 +8,6 @@ import {
   ComboboxClear,
   ComboboxEmpty,
   ComboboxItem,
-  ComboboxSearchInput,
 } from "@/components/effectcn/combobox";
 import {
   DialogBackdrop,
@@ -229,9 +228,16 @@ export const SearchMenu = Html.component({
                             className: "text-muted-foreground",
                           }),
                           dialog.initialFocus(
-                            ComboboxSearchInput(h, combo, {
-                              placeholder: inputPlaceholder,
-                            }),
+                            combo.input(
+                              h.input
+                                .attrs({
+                                  placeholder: inputPlaceholder,
+                                  "aria-label": inputPlaceholder,
+                                })
+                                .class(
+                                  "text-foreground placeholder:text-muted-foreground h-9 min-w-0 flex-1 bg-transparent px-2 text-[13px] outline-none",
+                                ),
+                            ),
                           ),
                           ComboboxClear(h, combo, {
                             class:

@@ -15,7 +15,7 @@
         {
           "path": "src/components/editable-text/classes.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/classes.ts"
+          "target": "@components/editable-text/classes.ts"
         },
         {
           "path": "src/components/ui/editable-text.tsx",
@@ -73,22 +73,22 @@
         {
           "path": "src/components/editable-text/classes.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/classes.ts"
+          "target": "@components/editable-text/classes.ts"
         },
         {
           "path": "src/components/editable-text/html.ts",
           "type": "registry:component",
-          "target": "components/editable-text/html.ts"
+          "target": "@components/editable-text/html.ts"
         },
         {
           "path": "src/components/editable-text/index.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/index.ts"
+          "target": "@components/editable-text/index.ts"
         },
         {
           "path": "src/components/editable-text/schema.ts",
           "type": "registry:lib",
-          "target": "components/editable-text/schema.ts"
+          "target": "@components/editable-text/schema.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",

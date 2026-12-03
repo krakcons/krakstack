@@ -15,7 +15,7 @@
       "path": "src/components/editable-text/classes.ts",
       "content": "import type { EditableTextClassesOverrides } from \"./schema\";\n\nexport const editableTextClasses = {\n  form: \"grid gap-3\",\n  actions: \"flex flex-wrap items-start gap-2\",\n  pendingIcon: \"motion-safe:animate-spin\",\n  error: \"text-destructive text-sm\",\n  editTrigger: \"h-auto max-w-full text-left whitespace-normal\",\n  value: \"break-all\",\n} as const;\n\nexport const resolveEditableTextClasses = (\n  overrides?: EditableTextClassesOverrides,\n) => ({\n  ...editableTextClasses,\n  ...overrides,\n});\n",
       "type": "registry:lib",
-      "target": "components/editable-text/classes.ts"
+      "target": "@components/editable-text/classes.ts"
     },
     {
       "path": "src/components/ui/editable-text.tsx",

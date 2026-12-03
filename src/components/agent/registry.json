@@ -43,12 +43,12 @@
         {
           "path": "src/components/agent/schema.ts",
           "type": "registry:lib",
-          "target": "@components/agent/schema.ts"
+          "target": "components/agent/schema.ts"
         },
         {
           "path": "src/components/agent/index.ts",
           "type": "registry:lib",
-          "target": "@components/agent/index.ts"
+          "target": "components/agent/index.ts"
         },
         {
           "path": "src/services/agent/schema.ts",

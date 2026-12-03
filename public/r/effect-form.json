@@ -20,7 +20,7 @@
     "checkbox",
     "field",
     "input",
-    "select",
+    "@krak-stack/select",
     "textarea",
     "@krak-stack/file-input",
     "@krak-stack/virtualized-combobox"

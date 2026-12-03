@@ -25,12 +25,12 @@
         {
           "path": "src/components/map-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/schema.ts"
+          "target": "components/map-menu/schema.ts"
         },
         {
           "path": "src/components/map-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/index.ts"
+          "target": "components/map-menu/index.ts"
         },
         {
           "path": "src/components/map-menu/map.tsx",
@@ -40,7 +40,7 @@
         {
           "path": "src/components/map-menu/google-maps.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-maps.ts"
+          "target": "components/map-menu/google-maps.ts"
         },
         {
           "path": "src/components/ui/map-menu.tsx",
@@ -63,7 +63,8 @@
         "@krak-stack/krakstack-provider",
         "button",
         "dialog",
-        "input"
+        "input",
+        "@krak-stack/select"
       ]
     }
   },
@@ -86,27 +87,27 @@
         {
           "path": "src/components/map-menu/html.ts",
           "type": "registry:component",
-          "target": "@components/map-menu/html.ts"
+          "target": "components/map-menu/html.ts"
         },
         {
           "path": "src/components/map-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/index.ts"
+          "target": "components/map-menu/index.ts"
         },
         {
           "path": "src/components/map-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/schema.ts"
+          "target": "components/map-menu/schema.ts"
         },
         {
           "path": "src/components/map-menu/google-maps.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-maps.ts"
+          "target": "components/map-menu/google-maps.ts"
         },
         {
           "path": "src/components/map-menu/google-viewport.ts",
           "type": "registry:lib",
-          "target": "@components/map-menu/google-viewport.ts"
+          "target": "components/map-menu/google-viewport.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",

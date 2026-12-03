@@ -19,7 +19,7 @@
     "card",
     "checkbox",
     "field",
-    "select",
+    "@krak-stack/select",
     "dropdown-menu",
     "button",
     "input",

@@ -29,12 +29,12 @@
         {
           "path": "src/components/toast/schema.ts",
           "type": "registry:lib",
-          "target": "@components/toast/schema.ts"
+          "target": "components/toast/schema.ts"
         },
         {
           "path": "src/components/toast/index.ts",
           "type": "registry:lib",
-          "target": "@components/toast/index.ts"
+          "target": "components/toast/index.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider"],
@@ -64,17 +64,17 @@
         {
           "path": "src/components/toast/html.ts",
           "type": "registry:component",
-          "target": "@components/toast/html.ts"
+          "target": "components/toast/html.ts"
         },
         {
           "path": "src/components/toast/schema.ts",
           "type": "registry:lib",
-          "target": "@components/toast/schema.ts"
+          "target": "components/toast/schema.ts"
         },
         {
           "path": "src/components/toast/index.ts",
           "type": "registry:lib",
-          "target": "@components/toast/index.ts"
+          "target": "components/toast/index.ts"
         },
         {
           "path": "src/components/effectcn/toast.ts",

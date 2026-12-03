@@ -10,7 +10,7 @@
       "path": "src/components/danger-confirmation/classes.ts",
       "content": "import type { DangerConfirmationClassesOverrides } from \"./schema\";\n\nexport const dangerConfirmationClasses = {\n  confirmationField: \"grid gap-2\",\n} as const;\n\nexport const resolveDangerConfirmationClasses = (\n  overrides?: DangerConfirmationClassesOverrides,\n) => ({\n  ...dangerConfirmationClasses,\n  ...overrides,\n});\n",
       "type": "registry:lib",
-      "target": "components/danger-confirmation/classes.ts"
+      "target": "@components/danger-confirmation/classes.ts"
     },
     {
       "path": "src/components/danger-confirmation/html.ts",

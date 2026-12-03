@@ -41,7 +41,7 @@
         "@krak-stack/krakstack-provider",
         "button",
         "label",
-        "select"
+        "@krak-stack/select"
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     }

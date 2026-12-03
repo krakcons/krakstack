@@ -15,7 +15,7 @@
         {
           "path": "src/components/async-action-button/classes.ts",
           "type": "registry:lib",
-          "target": "components/async-action-button/classes.ts"
+          "target": "@components/async-action-button/classes.ts"
         },
         {
           "path": "src/components/ui/async-action-button.tsx",
@@ -69,7 +69,7 @@
         {
           "path": "src/components/async-action-button/classes.ts",
           "type": "registry:lib",
-          "target": "components/async-action-button/classes.ts"
+          "target": "@components/async-action-button/classes.ts"
         },
         {
           "path": "src/components/async-action-button/html.ts",

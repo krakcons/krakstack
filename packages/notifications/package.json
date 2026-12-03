@@ -168,7 +168,7 @@
     "@effect/platform-browser": "^4.2.0",
     "@effect/platform-node": "^4.1.0",
     "@effect/sql-pg": "^4.1.0",
-    "@krak-stack/registry": "^0.10.14",
+    "@krak-stack/registry": "^0.11.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.3.0",
     "effect": "^4.1.0",

@@ -30,12 +30,12 @@
         {
           "path": "src/components/error-component/schema.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/schema.ts"
+          "target": "components/error-component/schema.ts"
         },
         {
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/index.ts"
+          "target": "components/error-component/index.ts"
         }
       ],
       "registryDependencies": [
@@ -71,17 +71,17 @@
         {
           "path": "src/components/error-component/html.ts",
           "type": "registry:component",
-          "target": "@components/error-component/html.ts"
+          "target": "components/error-component/html.ts"
         },
         {
           "path": "src/components/error-component/schema.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/schema.ts"
+          "target": "components/error-component/schema.ts"
         },
         {
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
-          "target": "@components/error-component/index.ts"
+          "target": "components/error-component/index.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",

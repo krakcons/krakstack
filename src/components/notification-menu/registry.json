@@ -25,12 +25,12 @@
         {
           "path": "src/components/notification-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/schema.ts"
+          "target": "components/notification-menu/schema.ts"
         },
         {
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/index.ts"
+          "target": "components/notification-menu/index.ts"
         },
         {
           "path": "src/services/notification/client/index.ts",
@@ -75,17 +75,17 @@
         {
           "path": "src/components/notification-menu/html.ts",
           "type": "registry:component",
-          "target": "@components/notification-menu/html.ts"
+          "target": "components/notification-menu/html.ts"
         },
         {
           "path": "src/components/notification-menu/schema.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/schema.ts"
+          "target": "components/notification-menu/schema.ts"
         },
         {
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
-          "target": "@components/notification-menu/index.ts"
+          "target": "components/notification-menu/index.ts"
         },
         {
           "path": "src/components/effectcn/button.ts",
