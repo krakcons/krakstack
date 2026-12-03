@@ -2,7 +2,7 @@
 
 For rollout order and release checks, see the [component migration plan](./component-migration-plan.md).
 
-**Share behavior, not the exact look.** Use shadcn/ui for React primitives and [effectcn](https://effectcn.com/) for Effect UI HTML primitives. Each renderer should look at home in the consumer's app. Spacing, sizing, focus rings, and error styling can differ; labels, validation, and submission behavior should work consistently.
+**Share behavior, not the exact look.** Use shadcn/ui for React primitives and [Effect-TS/effectcn](https://github.com/Effect-TS/effectcn) for Effect UI HTML primitives. Each renderer should look at home in the consumer's app. Spacing, sizing, focus rings, and error styling can differ; labels, validation, and submission behavior should work consistently.
 
 Both renderers use Tailwind and the app's CSS theme. The effectcn sources in `src/components/effectcn/` use the Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages. Once the upstream registry ships compatible sources, use those for new primitives and drop local compatibility copies as they are refreshed.
 
