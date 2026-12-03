@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.2
+
+### Patch Changes
+
+- Export the React `useModel` hook at `@krak-stack/registry/effect-ui-adapter/react`.
+
 ## 0.11.1
 
 ### Patch Changes

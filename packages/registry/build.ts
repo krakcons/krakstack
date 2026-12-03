@@ -51,6 +51,13 @@ const sourceAliasPlugin: Bun.BunPlugin = {
   name: "source-alias",
   setup(build) {
     build.onResolve({ filter: /^@\// }, ({ path }) => {
+      // Share the message-log context with consumers of the public hook.
+      if (path === "@/lib/effect-ui-adapter/use-model") {
+        return {
+          path: "@krak-stack/registry/effect-ui-adapter/react",
+          external: true,
+        };
+      }
       const resolved = sourcePath(resolve(sourceRoot, path.slice(2)));
       return resolved ? { path: resolved } : undefined;
     });
