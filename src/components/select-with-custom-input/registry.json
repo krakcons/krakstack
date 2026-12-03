@@ -1,0 +1,96 @@
+[
+  {
+    "order": 80,
+    "item": {
+      "name": "select-with-custom-input",
+      "type": "registry:component",
+      "title": "Select With Custom Input",
+      "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-03"
+      },
+      "files": [
+        {
+          "path": "src/components/select-with-custom-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/classes.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/select-with-custom-input/react.tsx"
+        },
+        {
+          "path": "src/components/ui/select-with-custom-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/select-with-custom-input.tsx"
+        },
+        {
+          "path": "src/components/select-with-custom-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/index.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/select",
+        "input"
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 81,
+    "item": {
+      "name": "select-with-custom-input-html",
+      "type": "registry:component",
+      "title": "Select With Custom Input (Effect UI HTML)",
+      "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/select-with-custom-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/select-with-custom-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/classes.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/html.ts",
+          "type": "registry:component",
+          "target": "components/select-with-custom-input/html.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/index.ts"
+        },
+        {
+          "path": "src/components/select-with-custom-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/select-with-custom-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/select.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/select.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"]
+    }
+  }
+]

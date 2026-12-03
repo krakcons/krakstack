@@ -8,7 +8,7 @@ locale: en
 section: layers
 type: how-to
 createdAt: "2026-10-09"
-updatedAt: "2026-10-09"
+updatedAt: "2026-12-03"
 ---
 
 # Workflow Engine
@@ -19,8 +19,13 @@ updatedAt: "2026-10-09"
 bunx shadcn@latest add @krak-stack/workflow-layer
 ```
 
-Installs `src/services/workflow.ts` and its database dependency. Workflow examples
-are application-owned; adapt them to your service.
+Installs the shared engine in `src/services/workflow.ts`. Compose it with a
+runner and an Effect SQL PostgreSQL client at your application entry point. Set
+`DATABASE_URL` before starting the application.
+
+If you installed an earlier version, move the runner and database setup to your
+application entry point as shown below. You can delete `services/database.ts`
+from your app once nothing else imports it.
 
 ## Workflow examples
 
@@ -63,18 +68,18 @@ export const examplesWorkflowLayer = CreateExampleV1.toLayer(
 `Examples` is your domain service. Pass validated actor identifiers from the API.
 Reuse `requestId` when retrying the same operation; external side effects must tolerate replay.
 
-Register the implementation with the shared engine at startup:
+Register the implementation with the configured `engineLayer` shown in
+[Runners](#runners):
 
 ```ts
 import { Layer } from "effect";
 
 import { Examples } from "@/services/example/service";
 import { examplesWorkflowLayer } from "@/services/example/workflows";
-import { workflowEngineLayer } from "@/services/workflow";
 
 export const workflowsLayer = examplesWorkflowLayer.pipe(
   Layer.provide(Examples.layer),
-  Layer.provide(workflowEngineLayer),
+  Layer.provide(engineLayer),
 );
 ```
 
@@ -83,23 +88,26 @@ with HTTP handlers, dispose both on shutdown, and preserve interruptions as reco
 
 ## Runners
 
-Both options keep durable workflow state in Postgres. Choose the runner in
-`src/services/workflow.ts`.
+Both options keep durable workflow state in PostgreSQL. Choose the runner at
+your application entry point.
 
 ### Single (Simple)
 
-The installed default: one process, no RPC listener. Use for isolated local
+One process, no RPC listener. Use for isolated local
 development or a deployment that never overlaps executors.
 
 ```ts
-import { Layer } from "effect";
-import { ClusterWorkflowEngine, SingleRunner } from "effect/cluster";
+import { PgClient } from "@effect/sql-pg";
+import { Config, Layer } from "effect";
+import { SingleRunner } from "effect/cluster";
+import { Digest } from "effect/crypto";
 
-import { DB } from "@/services/database";
+import { workflowEngineLayer } from "@/services/workflow";
 
-export const workflowEngineLayer = ClusterWorkflowEngine.layer.pipe(
+const engineLayer = workflowEngineLayer.pipe(
   Layer.provide(SingleRunner.layer({ runnerStorage: "memory" })),
-  Layer.provide(DB.clientLayer),
+  Layer.provide(PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })),
+  Layer.provide(Digest.layerWebCrypto),
 );
 ```
 
@@ -116,10 +124,12 @@ bun add @effect/platform-bun
 
 ```ts
 import { BunClusterHttp } from "@effect/platform-bun";
+import { PgClient } from "@effect/sql-pg";
 import { Config, Effect, Layer, Option, Schema } from "effect";
-import { ClusterWorkflowEngine, RunnerAddress } from "effect/cluster";
+import { RunnerAddress } from "effect/cluster";
+import { Digest } from "effect/crypto";
 
-import { DB } from "@/services/database";
+import { workflowEngineLayer } from "@/services/workflow";
 
 const runnersLayer = Layer.unwrap(
   Effect.gen(function* () {
@@ -136,9 +146,10 @@ const runnersLayer = Layer.unwrap(
   }),
 );
 
-export const workflowEngineLayer = ClusterWorkflowEngine.layer.pipe(
+const engineLayer = workflowEngineLayer.pipe(
   Layer.provide(runnersLayer),
-  Layer.provide(DB.clientLayer),
+  Layer.provide(PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })),
+  Layer.provide(Digest.layerWebCrypto),
 );
 ```
 

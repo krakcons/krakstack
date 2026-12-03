@@ -1,0 +1,96 @@
+[
+  {
+    "order": 120,
+    "item": {
+      "name": "image-crop-editor",
+      "type": "registry:component",
+      "title": "Image Crop Editor",
+      "description": "Crop, zoom, position and rotate images with accessible controls and bounded PNG export.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/image-crop-editor for controlled cropping, cross-origin image requirements and PNG export.",
+      "files": [
+        {
+          "path": "src/components/image-crop-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/classes.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/index.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/schema.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/react.tsx",
+          "type": "registry:component",
+          "target": "components/image-crop-editor/react.tsx"
+        },
+        {
+          "path": "src/components/ui/image-crop-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/image-crop-editor.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/async-action-button",
+        "button"
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 121,
+    "item": {
+      "name": "image-crop-editor-html",
+      "type": "registry:component",
+      "title": "Image Crop Editor (Effect UI HTML)",
+      "description": "Crop, zoom, position and rotate images with keyboard-accessible controls and PNG export.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/image-crop-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/classes.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/image-crop-editor/html.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/index.ts"
+        },
+        {
+          "path": "src/components/image-crop-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/image-crop-editor/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/async-action-button-html"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

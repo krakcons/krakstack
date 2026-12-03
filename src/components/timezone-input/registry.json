@@ -1,0 +1,100 @@
+[
+  {
+    "order": 130,
+    "item": {
+      "name": "timezone-input",
+      "type": "registry:component",
+      "title": "Timezone Input",
+      "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",
+      "files": [
+        {
+          "path": "src/components/timezone-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-input/classes.ts"
+        },
+        {
+          "path": "src/components/timezone-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/timezone-input/react.tsx"
+        },
+        {
+          "path": "src/components/timezone-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/timezone-input/schema.ts"
+        },
+        {
+          "path": "src/components/timezone-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-input/index.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/virtualized-combobox",
+        "button"
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 131,
+    "item": {
+      "name": "timezone-input-html",
+      "type": "registry:component",
+      "title": "Timezone Input (Effect UI HTML)",
+      "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/timezone-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/timezone-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-input/classes.ts"
+        },
+        {
+          "path": "src/components/timezone-input/html.ts",
+          "type": "registry:component",
+          "target": "components/timezone-input/html.ts"
+        },
+        {
+          "path": "src/components/timezone-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-input/index.ts"
+        },
+        {
+          "path": "src/components/timezone-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/timezone-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
+      ]
+    }
+  }
+]

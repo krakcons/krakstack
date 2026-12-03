@@ -1,7 +1,6 @@
 import { Schema } from "effect";
 import {
   DocsFrontmatter,
-  DocsCodeBlockSchema,
   DocsHeadingSchema,
   type DocsPage,
 } from "@krak-stack/registry/docs";
@@ -21,12 +20,6 @@ export const RegistryDocsPageRequest = Schema.Struct({
   slug: Schema.String,
   locale: Schema.Literals(["en", "fr"]),
 }).annotate({ identifier: "RegistryDocsPageRequest" });
-
-export const RegistryAgentsPreview = Schema.Struct({
-  html: Schema.String,
-  source: Schema.String,
-  codeBlocks: Schema.Array(DocsCodeBlockSchema),
-}).annotate({ identifier: "RegistryAgentsPreview" });
 
 export const toRegistryDocsIndex = (pages: ReadonlyArray<DocsPage>) =>
   pages.map(

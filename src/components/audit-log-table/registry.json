@@ -1,0 +1,25 @@
+[
+  {
+    "order": 753,
+    "item": {
+      "name": "audit-log-table",
+      "type": "registry:component",
+      "title": "Audit Log Table",
+      "description": "Display recorded actions, actors, targets and authentication methods.",
+      "meta": { "createdAt": "2026-12-03", "updatedAt": "2026-12-03" },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": ["react"],
+      "files": [
+        {
+          "path": "src/components/audit-log-table/react.tsx",
+          "type": "registry:component",
+          "target": "@components/audit-log-table/react.tsx"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "order": 350,
+    "item": {
+      "name": "search-menu",
+      "type": "registry:block",
+      "title": "Search Menu",
+      "description": "A reusable command-palette search menu with grouped items, icons, descriptions, keyboard shortcut support, and a responsive search trigger.",
+      "docs": "## Overview\n\n`SearchMenu` is a reusable command-palette component built on shadcn's `Command` primitive. Pass it grouped items and it renders a responsive search trigger, `⌘K`/`Ctrl+K` shortcut handling, searchable groups, optional item icons, descriptions, and shortcuts. Labels are stored in the component file and can be overridden with props or the `messages` prop.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Generic grouped item input\n- Optional item icons, descriptions, keywords, disabled state, and shortcuts\n- Per-item `onSelect` handlers plus a top-level `onSelect` callback\n- Controlled or uncontrolled open state\n- Mobile icon-only trigger and desktop search-bar trigger\n\n## Usage\n\n```tsx\nimport { SearchMenu, type SearchMenuGroup } from \"@/components/ui/search-menu\";\nimport { FileText, Settings } from \"lucide-react\";\n\nconst groups: SearchMenuGroup[] = [\n  {\n    heading: \"Pages\",\n    items: [\n      {\n        id: \"docs\",\n        label: \"Docs\",\n        description: \"Open documentation\",\n        icon: <FileText className=\"size-4\" />,\n        onSelect: () => navigate({ to: \"/docs\" }),\n      },\n    ],\n  },\n  {\n    heading: \"Settings\",\n    items: [\n      {\n        id: \"profile\",\n        label: \"Profile\",\n        icon: <Settings className=\"size-4\" />,\n      },\n    ],\n  },\n];\n\n<SearchMenu\n  groups={groups}\n  locale={locale}\n  messages={{ [locale]: { title: \"Search\", description: \"Search pages and actions.\" } }}\n/>\n```",
+      "files": [
+        {
+          "path": "src/components/search-menu/classes.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/classes.ts"
+        },
+        {
+          "path": "src/components/search-menu/index.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/index.ts"
+        },
+        {
+          "path": "src/components/search-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
+        {
+          "path": "src/components/search-menu/react.tsx",
+          "type": "registry:component",
+          "target": "components/search-menu/react.tsx"
+        },
+        {
+          "path": "src/components/ui/search-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/search-menu.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "button",
+        "command"
+      ],
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
+      "meta": {
+        "updatedAt": "2026-12-03"
+      }
+    }
+  },
+  {
+    "order": 351,
+    "item": {
+      "name": "search-menu-html",
+      "type": "registry:component",
+      "title": "Search Menu (Effect UI HTML)",
+      "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/search-menu/classes.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/classes.ts"
+        },
+        {
+          "path": "src/components/search-menu/html.ts",
+          "type": "registry:component",
+          "target": "components/search-menu/html.ts"
+        },
+        {
+          "path": "src/components/search-menu/index.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/index.ts"
+        },
+        {
+          "path": "src/components/search-menu/schema.ts",
+          "type": "registry:lib",
+          "target": "components/search-menu/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/combobox.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
+    }
+  }
+]

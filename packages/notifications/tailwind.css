@@ -1,0 +1,3 @@
+@import "@krak-stack/registry/tailwind.css";
+@source "./dist/components";
+@source "./dist/admin-ui";

@@ -1,7 +1,7 @@
 {
   "name": "@krak-stack/notifications",
   "version": "0.4.7",
-  "description": "PostgreSQL-backed Effect notification inbox, delivery, and reminder primitives.",
+  "description": "PostgreSQL-backed Effect notifications with optional React administration.",
   "homepage": "https://krakstack.net/docs/notifications",
   "license": "MIT",
   "repository": {
@@ -13,12 +13,29 @@
     "dist",
     "README.md",
     "ADMIN.md",
+    "ADMIN-UI.md",
+    "tailwind.css",
     "PUBLICATION.md",
     "CHANGELOG.md"
   ],
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./tailwind.css"
+  ],
   "exports": {
+    "./admin/*/react": {
+      "types": "./dist/components/*/react.d.ts",
+      "import": "./dist/components/*/react.js"
+    },
+    "./admin/atoms": {
+      "types": "./dist/admin/client/atoms.d.ts",
+      "import": "./dist/admin/client/atoms.js"
+    },
+    "./admin/hooks": {
+      "types": "./dist/admin/client/hooks.d.ts",
+      "import": "./dist/admin/client/hooks.js"
+    },
+    "./tailwind.css": "./tailwind.css",
     "./client": {
       "types": "./dist/client.d.ts",
       "import": "./dist/client.js"
@@ -120,39 +137,71 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "check": "bun run typecheck && bun run test && bun run build",
+    "build": "tsc -p tsconfig.build.json && NODE_ENV=production bun run build-admin.ts",
+    "check": "bun run build && bun run typecheck && bun run test",
     "check:release": "bun -e 'if (!process.env.TEST_DATABASE_URL) { console.error(\"TEST_DATABASE_URL is required for notification release checks\"); process.exit(1); }' && bun run check && bun run --cwd ../send typecheck && bun run --cwd ../send test",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.admin.json",
     "test": "vitest run",
     "prepack": "bun run check:release"
   },
   "dependencies": {
-    "@effect/platform-node-shared": "4.1.0",
+    "@effect/platform-node-shared": "4.2.0",
     "sanitize-html": "2.18.2"
   },
   "devDependencies": {
     "@aws-sdk/client-sesv2": "^3.1068.0",
-    "@effect/platform-node": "4.1.0",
-    "@effect/sql-pg": "4.1.0",
-    "@effect/vitest": "4.1.0",
+    "@effect/platform-node": "4.2.0",
+    "@effect/sql-pg": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@types/node": "^22.19.21",
     "@types/nodemailer": "^8.0.1",
     "@types/sanitize-html": "2.16.2",
-    "effect": "4.1.0",
+    "effect": "4.2.0",
     "nodemailer": "^9.0.6",
     "typescript": "7.0.1-rc",
     "vitest": "^5.0.3"
   },
   "peerDependencies": {
     "@aws-sdk/client-sesv2": "^3.1068.0",
+    "@base-ui/react": "^1.5.0",
+    "@effect/atom-react": "^4.2.0",
+    "@effect/platform-browser": "^4.2.0",
     "@effect/platform-node": "^4.1.0",
     "@effect/sql-pg": "^4.1.0",
-    "@krak-stack/registry": "^0.10.14",
+    "@krak-stack/registry": "^0.11.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.3.0",
     "effect": "^4.1.0",
-    "nodemailer": "^9.0.6"
+    "lucide-react": "^1.18.0",
+    "nodemailer": "^9.0.6",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "peerDependenciesMeta": {
+    "@base-ui/react": {
+      "optional": true
+    },
+    "@effect/atom-react": {
+      "optional": true
+    },
+    "@effect/platform-browser": {
+      "optional": true
+    },
+    "class-variance-authority": {
+      "optional": true
+    },
+    "cn": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
     "@krak-stack/registry": {
       "optional": true
     },

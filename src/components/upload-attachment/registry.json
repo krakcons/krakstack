@@ -1,0 +1,93 @@
+[
+  {
+    "order": 310,
+    "item": {
+      "name": "upload-attachment",
+      "type": "registry:component",
+      "title": "Upload Attachment",
+      "description": "A controlled attachment showing upload progress, processing, failure, cancellation and state-appropriate retry actions.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
+      "files": [
+        {
+          "path": "src/components/upload-attachment/classes.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/classes.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/index.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/index.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/schema.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/schema.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/react.tsx",
+          "type": "registry:component",
+          "target": "components/upload-attachment/react.tsx"
+        },
+        {
+          "path": "src/components/ui/upload-attachment.tsx",
+          "type": "registry:component",
+          "target": "components/ui/upload-attachment.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "attachment",
+        "button"
+      ],
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 311,
+    "item": {
+      "name": "upload-attachment-html",
+      "type": "registry:component",
+      "title": "Upload Attachment (Effect UI HTML)",
+      "description": "Controlled upload status, progress, cancellation, and retry.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/upload-attachment/classes.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/classes.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/html.ts",
+          "type": "registry:component",
+          "target": "components/upload-attachment/html.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/index.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/index.ts"
+        },
+        {
+          "path": "src/components/upload-attachment/schema.ts",
+          "type": "registry:lib",
+          "target": "components/upload-attachment/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

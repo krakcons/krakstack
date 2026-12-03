@@ -21,7 +21,16 @@ export type RegistryItem = (typeof registry.items)[number] & {
   docs?: string;
 };
 
-export const registryItems: readonly RegistryItem[] = registry.items;
+const installItems: readonly RegistryItem[] = registry.items;
+const installItemsByName = new Map(
+  installItems.map((item) => [item.name, item]),
+);
+
+// Platform variants are install targets, not separate catalog entries.
+export const registryItems = installItems.filter(
+  ({ name }) =>
+    !name.endsWith("-html") || !installItemsByName.has(name.slice(0, -5)),
+);
 
 export const isRegistryItemNew = (
   item: { meta?: unknown },
@@ -38,13 +47,23 @@ export const getRegistryItemMeta = (item: { meta?: unknown }) =>
   Option.getOrUndefined(decodeRegistryItemMeta(item.meta));
 
 export function getRegistryItem(slug: string) {
-  return registryItems.find((item) => item.name === slug);
+  return installItemsByName.get(slug);
 }
+
+export const getRegistryRendererDirectory = (
+  item: Pick<RegistryItem, "files"> | undefined,
+  platform: "react" | "html",
+) => {
+  for (const { path } of item?.files ?? []) {
+    const [, directory, renderer] =
+      /^src\/components\/([^/]+)\/(react\.tsx?|html\.ts)$/.exec(path) ?? [];
+    if (renderer?.startsWith(`${platform}.`)) return directory;
+  }
+};
 
 export function getRegistryGroup(item: RegistryItem) {
   if (
     [
-      "service-database",
       "service-opentelemetry",
       "service-cloudflare-ai-gateway",
       "embedding-layer",
@@ -72,56 +91,17 @@ export function getRegistryGroup(item: RegistryItem) {
   }
   if (
     [
-      "copy-button",
-      "date-picker",
-      "time-picker",
-      "select-with-custom-input",
-      "toast",
-      "cron-expression-editor",
-      "phone-number-input",
-      "image-crop-editor",
-      "timezone-select",
-      "async-action-button",
-      "unsaved-changes-guard",
-      "danger-confirmation",
-      "editable-text",
-      "rich-text-editor",
-      "email-editor",
-      "email-composer",
-      "presence-transition",
-      "auto-height",
-      "animated-list",
-      "animated-number",
-      "app-switcher",
-      "copy-value",
-      "bulk-list-input",
-      "choice-cards",
-      "upload-attachment",
-      "color-picker",
-      "error-component",
-      "file-picker",
-      "map-menu",
-      "icon-input",
-      "loading",
-      "pagination",
-      "stepper",
-      "virtualized-combobox",
-    ].includes(item.name)
-  ) {
-    return "Components";
-  }
-  if (
-    [
       "notification-menu",
       "service-notification",
       "notification-channel-email-ses",
-      "notification-persistence",
     ].includes(item.name)
   ) {
     return "Notifications";
   }
   if (["agents", "lint-format"].includes(item.name)) return "Configuration";
-  if (item.type === "registry:block") return "Components";
+  if (item.type === "registry:block" || item.type === "registry:component") {
+    return "Components";
+  }
   if (item.type === "registry:lib") return "Services";
   return "Registry";
 }

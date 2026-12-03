@@ -1,0 +1,83 @@
+[
+  {
+    "order": 210,
+    "item": {
+      "name": "presence-transition",
+      "type": "registry:component",
+      "title": "Presence Transition",
+      "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
+      "files": [
+        {
+          "path": "src/components/ui/presence-transition.tsx",
+          "type": "registry:component",
+          "target": "components/ui/presence-transition.tsx"
+        },
+        {
+          "path": "src/components/presence-transition/react.tsx",
+          "type": "registry:component",
+          "target": "components/presence-transition/react.tsx"
+        },
+        {
+          "path": "src/components/presence-transition/index.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/index.ts"
+        },
+        {
+          "path": "src/components/presence-transition/schema.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": [],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 211,
+    "item": {
+      "name": "presence-transition-html",
+      "title": "Presence Transition (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately. See /docs/presence-transition.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/presence-transition/html.ts",
+          "type": "registry:component",
+          "target": "components/presence-transition/html.ts"
+        },
+        {
+          "path": "src/components/presence-transition/index.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/index.ts"
+        },
+        {
+          "path": "src/components/presence-transition/schema.ts",
+          "type": "registry:lib",
+          "target": "components/presence-transition/schema.ts"
+        }
+      ]
+    }
+  }
+]

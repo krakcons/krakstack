@@ -1,5 +1,28 @@
 # @krak-stack/assets
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [638519a]
+- Updated dependencies [74bceea]
+- Updated dependencies [82519d5]
+- Updated dependencies [b1871af]
+- Updated dependencies [9f769d7]
+- Updated dependencies [82519d5]
+- Updated dependencies [6b8496b]
+- Updated dependencies [9f769d7]
+- Updated dependencies [be41f07]
+- Updated dependencies [805d5bd]
+- Updated dependencies [294ec12]
+- Updated dependencies [247eb93]
+- Updated dependencies [9f769d7]
+- Updated dependencies [9f769d7]
+- Updated dependencies [f382af2]
+- Updated dependencies [247eb93]
+- Updated dependencies [2aeb055]
+  - @krak-stack/registry@0.11.0
+
 ## 0.1.4
 
 ### Patch Changes

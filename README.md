@@ -11,7 +11,7 @@ KrakStack Site is the public registry and documentation site for KrakStack. It p
 
 - A TanStack Start site for browsing KrakStack registry items.
 - Public registry JSON under `public/r/` for shadcn-compatible installation.
-- Source registry definitions in `registry.json` and implementation files under `src/` and `templates/`.
+- Registry metadata beside each feature in `src/components/*/registry.json`, with non-component entries in `registry.catalog.json`. Run `bun run registry:build` to regenerate the root manifest and public install files.
 - Documentation pages for UI blocks, services, layers, notifications, agents, lint/format config, and the KrakStack template.
 
 ## Packages
@@ -20,7 +20,7 @@ KrakStack Site is the public registry and documentation site for KrakStack. It p
 - [`@krak-stack/notifications`](./packages/notifications) is the recommended durable notification package. It owns PostgreSQL migrations, inbox and preference operations, delivery attempts, Effect persisted-queue jobs, workers, scheduling, and one-shot reminders.
 - [`@krak-stack/registry`](./packages/registry) publishes tree-shakable components and source-compatible Effect services.
 
-The registry items `service-notification`, `notification-channel-email-ses`, and `notification-persistence` remain available for applications that already vendor and operate the legacy dispatcher and persistence model. New durable notification systems should use `@krak-stack/notifications`; `notification-menu` remains a backend-neutral UI option for either model.
+The registry items `service-notification` and `notification-channel-email-ses` remain available for applications that already use the legacy dispatcher. The legacy `notification-persistence` adapter has been removed. Use `@krak-stack/notifications` for durable persistence and follow the [migration guide](https://krakstack.net/en/docs/notifications) to adopt existing tables. `notification-menu` remains backend-neutral.
 
 Package versions and changelogs are managed with Changesets. Run `bun run changeset`
 with package changes, then `bun run version:packages` when preparing a release.

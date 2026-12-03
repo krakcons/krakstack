@@ -8,7 +8,7 @@ locale: fr
 section: layers
 type: how-to
 createdAt: "2026-10-09"
-updatedAt: "2026-10-09"
+updatedAt: "2026-12-03"
 ---
 
 # Moteur de workflows
@@ -19,8 +19,14 @@ updatedAt: "2026-10-09"
 bunx shadcn@latest add @krak-stack/workflow-layer
 ```
 
-Installe `src/services/workflow.ts` et sa dépendance de base de données. Les exemples
-de workflows appartiennent à l'application ; adaptez-les à votre service.
+Installe le moteur partagé dans `src/services/workflow.ts`. Associez-le à un
+runner et à un client PostgreSQL Effect SQL au point d'entrée de l'application.
+Configurez `DATABASE_URL` avant de démarrer l'application.
+
+Si vous avez installé une version précédente, déplacez la configuration du
+runner et de la base de données vers le point d'entrée, comme ci-dessous. Vous
+pouvez supprimer `services/database.ts` de votre application lorsqu'il n'est
+plus importé.
 
 ## Exemples de workflows
 
@@ -63,18 +69,18 @@ export const examplesWorkflowLayer = CreateExampleV1.toLayer(
 `Examples` est votre service métier. Transmettez les identifiants d'acteur validés par l'API.
 Réutilisez `requestId` pour retenter la même opération ; les effets externes doivent supporter le rejeu.
 
-Enregistrez l'implémentation avec le moteur partagé au démarrage :
+Enregistrez l'implémentation avec la layer `engineLayer` configurée dans
+[Runners](#runners) :
 
 ```ts
 import { Layer } from "effect";
 
 import { Examples } from "@/services/example/service";
 import { examplesWorkflowLayer } from "@/services/example/workflows";
-import { workflowEngineLayer } from "@/services/workflow";
 
 export const workflowsLayer = examplesWorkflowLayer.pipe(
   Layer.provide(Examples.layer),
-  Layer.provide(workflowEngineLayer),
+  Layer.provide(engineLayer),
 );
 ```
 
@@ -83,23 +89,26 @@ les handlers HTTP, libérez les deux à l'arrêt et gardez les interruptions ré
 
 ## Runners
 
-Les deux options conservent l'état durable des workflows dans Postgres. Choisissez
-le runner dans `src/services/workflow.ts`.
+Les deux options conservent l'état durable des workflows dans PostgreSQL.
+Choisissez le runner au point d'entrée de l'application.
 
 ### Single (Simple)
 
-Configuration installée par défaut : un processus, sans écoute RPC. Utilisez-la
+Un processus, sans écoute RPC. Utilisez cette configuration
 en développement local isolé ou sans chevauchement entre exécuteurs au déploiement.
 
 ```ts
-import { Layer } from "effect";
-import { ClusterWorkflowEngine, SingleRunner } from "effect/cluster";
+import { PgClient } from "@effect/sql-pg";
+import { Config, Layer } from "effect";
+import { SingleRunner } from "effect/cluster";
+import { Digest } from "effect/crypto";
 
-import { DB } from "@/services/database";
+import { workflowEngineLayer } from "@/services/workflow";
 
-export const workflowEngineLayer = ClusterWorkflowEngine.layer.pipe(
+const engineLayer = workflowEngineLayer.pipe(
   Layer.provide(SingleRunner.layer({ runnerStorage: "memory" })),
-  Layer.provide(DB.clientLayer),
+  Layer.provide(PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })),
+  Layer.provide(Digest.layerWebCrypto),
 );
 ```
 
@@ -117,10 +126,12 @@ bun add @effect/platform-bun
 
 ```ts
 import { BunClusterHttp } from "@effect/platform-bun";
+import { PgClient } from "@effect/sql-pg";
 import { Config, Effect, Layer, Option, Schema } from "effect";
-import { ClusterWorkflowEngine, RunnerAddress } from "effect/cluster";
+import { RunnerAddress } from "effect/cluster";
+import { Digest } from "effect/crypto";
 
-import { DB } from "@/services/database";
+import { workflowEngineLayer } from "@/services/workflow";
 
 const runnersLayer = Layer.unwrap(
   Effect.gen(function* () {
@@ -137,9 +148,10 @@ const runnersLayer = Layer.unwrap(
   }),
 );
 
-export const workflowEngineLayer = ClusterWorkflowEngine.layer.pipe(
+const engineLayer = workflowEngineLayer.pipe(
   Layer.provide(runnersLayer),
-  Layer.provide(DB.clientLayer),
+  Layer.provide(PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })),
+  Layer.provide(Digest.layerWebCrypto),
 );
 ```
 

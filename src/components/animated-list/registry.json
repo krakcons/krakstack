@@ -1,0 +1,101 @@
+[
+  {
+    "order": 230,
+    "item": {
+      "name": "animated-list",
+      "type": "registry:component",
+      "title": "Animated List",
+      "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
+      "files": [
+        {
+          "path": "src/components/animated-list/classes.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/classes.ts"
+        },
+        {
+          "path": "src/components/ui/animated-list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/animated-list.tsx"
+        },
+        {
+          "path": "src/components/animated-list/react.tsx",
+          "type": "registry:component",
+          "target": "components/animated-list/react.tsx"
+        },
+        {
+          "path": "src/components/animated-list/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/index.ts"
+        },
+        {
+          "path": "src/components/animated-list/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/krakmotion"
+      ],
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0", "cn"]
+    }
+  },
+  {
+    "order": 231,
+    "item": {
+      "name": "animated-list-html",
+      "title": "Animated List (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nAnimate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message. See /docs/animated-list.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/components/animated-list/classes.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/classes.ts"
+        },
+        {
+          "path": "src/components/animated-list/html.ts",
+          "type": "registry:component",
+          "target": "components/animated-list/html.ts"
+        },
+        {
+          "path": "src/components/animated-list/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/index.ts"
+        },
+        {
+          "path": "src/components/animated-list/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-list/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
+    }
+  }
+]

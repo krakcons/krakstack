@@ -1,0 +1,83 @@
+[
+  {
+    "order": 240,
+    "item": {
+      "name": "animated-number",
+      "type": "registry:component",
+      "title": "Animated Number",
+      "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
+      "files": [
+        {
+          "path": "src/components/ui/animated-number.tsx",
+          "type": "registry:component",
+          "target": "components/ui/animated-number.tsx"
+        },
+        {
+          "path": "src/components/animated-number/react.tsx",
+          "type": "registry:component",
+          "target": "components/animated-number/react.tsx"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 241,
+    "item": {
+      "name": "animated-number-html",
+      "title": "Animated Number (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/animated-number/html.ts",
+          "type": "registry:component",
+          "target": "components/animated-number/html.ts"
+        },
+        {
+          "path": "src/components/animated-number/index.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/index.ts"
+        },
+        {
+          "path": "src/components/animated-number/schema.ts",
+          "type": "registry:lib",
+          "target": "components/animated-number/schema.ts"
+        }
+      ]
+    }
+  }
+]

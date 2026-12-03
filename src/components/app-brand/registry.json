@@ -1,0 +1,66 @@
+[
+  {
+    "order": 360,
+    "item": {
+      "name": "app-brand",
+      "type": "registry:block",
+      "title": "App Brand",
+      "description": "A compact, static brand mark with an icon or image, app name, and subtitle.",
+      "meta": {
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
+      "files": [
+        {
+          "path": "src/components/app-brand/react.tsx",
+          "type": "registry:component",
+          "target": "components/app-brand/react.tsx"
+        },
+        {
+          "path": "src/components/ui/app-brand.tsx",
+          "type": "registry:component",
+          "target": "components/ui/app-brand.tsx"
+        },
+        {
+          "path": "src/components/app-brand/classes.ts",
+          "type": "registry:lib",
+          "target": "components/app-brand/classes.ts"
+        },
+        {
+          "path": "src/components/app-brand/schema.ts",
+          "type": "registry:lib",
+          "target": "components/app-brand/schema.ts"
+        }
+      ],
+      "dependencies": ["lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 361,
+    "item": {
+      "name": "app-brand-html",
+      "type": "registry:block",
+      "title": "App Brand (Effect UI HTML)",
+      "description": "A compact, static brand mark for Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/app-brand/html.ts",
+          "type": "registry:component",
+          "target": "components/app-brand/html.ts"
+        },
+        {
+          "path": "src/components/app-brand/classes.ts",
+          "type": "registry:lib",
+          "target": "components/app-brand/classes.ts"
+        },
+        {
+          "path": "src/components/app-brand/schema.ts",
+          "type": "registry:lib",
+          "target": "components/app-brand/schema.ts"
+        }
+      ]
+    }
+  }
+]

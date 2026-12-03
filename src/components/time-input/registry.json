@@ -1,0 +1,108 @@
+[
+  {
+    "order": 60,
+    "item": {
+      "name": "time-input",
+      "type": "registry:component",
+      "title": "Time Input",
+      "description": "A localized time-only input with optional second and millisecond precision, scrolling columns, AM/PM and 24-hour display, bounds and configurable minute steps.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-03"
+      },
+      "files": [
+        {
+          "path": "src/components/time-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/time-input/classes.ts"
+        },
+        {
+          "path": "src/components/time-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-input/index.ts"
+        },
+        {
+          "path": "src/components/time-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/time-input/react.tsx"
+        },
+        {
+          "path": "src/components/time-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/time-input/schema.ts"
+        },
+        {
+          "path": "src/components/ui/time-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/time-input.tsx"
+        },
+        {
+          "path": "src/components/ui/time-input.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/time-input.schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "popover",
+        "input-group",
+        "button"
+      ],
+      "dependencies": ["react", "effect@^4.2.0", "lucide-react"]
+    }
+  },
+  {
+    "order": 61,
+    "item": {
+      "name": "time-input-html",
+      "type": "registry:component",
+      "title": "Time Input (Effect UI HTML)",
+      "description": "Localized wall-clock time editing with bounds and minute, second, or millisecond precision.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/time-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/time-input/classes.ts"
+        },
+        {
+          "path": "src/components/time-input/html.ts",
+          "type": "registry:component",
+          "target": "components/time-input/html.ts"
+        },
+        {
+          "path": "src/components/time-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/time-input/index.ts"
+        },
+        {
+          "path": "src/components/time-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/time-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

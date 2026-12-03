@@ -18,7 +18,7 @@ updatedAt: 2026-10-31
 Utilisez l'archive de développement tant que ces exports ne sont pas publiés :
 
 ```bash
-bun add /chemin/vers/krak-stack-registry-dev.tgz @effect/sql-pg @effect/platform-bun effect@^4.1.0
+bun add /chemin/vers/krak-stack-registry-dev.tgz @effect/sql-pg @effect/platform-bun effect@^4.2.0
 ```
 
 ## Fournir une seule couche
@@ -120,6 +120,25 @@ au locataire et retourne `undefined` si l'endpoint est introuvable. Contrairemen
 à `get`, les totaux ne sont pas limités à 100 livraisons ; l'historique supprimé
 est exclu, il ne s'agit donc pas de compteurs historiques permanents. Cette
 requête ne nécessite aucune migration ni table de statistiques supplémentaire.
+
+## Tableau des envois
+
+Consultez le [tableau des livraisons](/docs/webhook-delivery-table) pour les aperçus et l’installation. Importez le moteur adapté à votre interface :
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/react";
+```
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/html";
+```
+
+Ne transmettez que les lignes et les champs JSON que la personne connectée est
+autorisée à consulter. En React, fournissez `entries`, `rowCount` et `state`, puis
+chargez une nouvelle page via `onStateChange`. Avec Effect UI, fournissez
+`entries`, `rowCount` et `query`, puis traitez `QueryChanged` pour la recherche,
+le filtrage, le tri et la pagination de DataTable. N’activez `canExport` que si l’application traite
+`ExportRequested` en produisant un CSV autorisé et correctement échappé.
 
 ## Protocole et nouvelles tentatives
 

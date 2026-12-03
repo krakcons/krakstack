@@ -1,1 +1,1 @@
-export { makeSendCampaignAtoms } from "@krak-stack/notifications-admin/atoms";
+export { makeSendCampaignAtoms } from "@krak-stack/notifications/admin/atoms";

@@ -23,7 +23,7 @@ The application is divided into two areas: frontend and backend.
 ### Frontend
 
 - React with TanStack Start and TanStack Router.
-- shadcn UI primitives and installed registry components.
+- shadcn UI primitives, installed registry components, and KrakStack-owned multi-platform components built on Effect UI Kit where appropriate.
 - Effect service state for data loading and mutations.
 - Prefer existing app form, table, dialog, and data-fetching patterns before adding new abstractions.
 
@@ -51,7 +51,7 @@ The application is divided into two areas: frontend and backend.
 - `public/` contains static assets.
 - `scripts/` contains build and utility scripts.
 - `tmp/` contains local temporary files that should not be committed.
-- `src/components/` contains React components.
+- `src/components/` contains UI components.
 - `src/components/ui/` contains shadcn-managed primitives. Do not edit directly.
 - `src/db/` contains the Effect SQL migration runner.
 - `src/db/migrations/` contains versioned SQL migrations.
@@ -63,6 +63,27 @@ The application is divided into two areas: frontend and backend.
 - `src/routes/docs/` contains documentation pages.
 - `src/services/` contains Effect service definitions, API handlers, schemas, and client state.
 - `src/api.ts` defines the root Effect API.
+
+### Multi-platform Components
+
+Keep shared code and platform views in one component directory. Add only the files the component needs.
+
+```text
+src/components/<name>/
+├── index.ts    # Shared model, behavior, and localized defaults
+├── schema.ts  # Shared Effect prop schemas and inferred types
+├── react.tsx  # React view
+├── html.ts    # Effect UI HTML view
+└── classes.ts # Shared Tailwind classes, when needed
+```
+
+Keep renderer-specific rendering and event wiring in the platform files. Export the same component name from each platform module and let the import path select the renderer. If a caller needs both, alias them at the import site.
+
+Define common props for multi-platform components once in `schema.ts`. Effect UI HTML uses the schema directly, and React imports its inferred type. Add renderer-specific props at the platform boundary.
+
+For every new or ported multi-platform component with local state, start from the [shared model pattern](docs/multi-platform-component-style.md#shared-models): export `<component>Options` and `<component>Behaviours` from `index.ts`. Renderer files wire those exports to the view; don't define a separate model for each renderer. Keep controlled values host-owned, and import upstream primitives instead of rebuilding them.
+
+Follow the [multi-platform component style guide](docs/multi-platform-component-style.md) for web style overrides, shared form validation, package exports, and registry previews.
 
 ## Code Practices
 

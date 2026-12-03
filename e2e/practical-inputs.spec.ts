@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3016";
 const visit = async (page: Page, locale: string, slug: string) => {
@@ -7,14 +8,7 @@ const visit = async (page: Page, locale: string, slug: string) => {
     height: 1000,
   });
   await page.goto(`${origin}/${locale}/docs/${slug}`);
-  await page.getByRole("tab", { name: "Code", exact: true }).click();
-  const name = locale === "fr" ? "Aperçu" : "Preview";
-  await page.getByRole("tab", { name, exact: true }).click();
-  await expect(page.getByRole("tab", { name, exact: true })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  return page.getByRole("tabpanel", { name, exact: true });
+  return reactPreview(page);
 };
 
 for (const locale of ["en", "fr"]) {
@@ -22,7 +16,7 @@ for (const locale of ["en", "fr"]) {
   test(`restricted typed cron editing and previews in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visit(page, locale, "cron-expression-editor");
+    const demo = await visit(page, locale, "cron-input");
     const input = demo.getByRole("textbox", {
       name: french ? "Expression cron" : "Cron expression",
     });

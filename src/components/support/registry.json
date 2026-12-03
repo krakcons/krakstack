@@ -1,0 +1,145 @@
+[
+  {
+    "order": 270,
+    "item": {
+      "name": "support-dialog",
+      "type": "registry:component",
+      "title": "Support Dialog",
+      "description": "A localized form for bug reports and support requests with host-owned delivery.",
+      "meta": {
+        "createdAt": "2026-11-23",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "Use SupportPage for a standalone support page, SupportForm for a custom layout, or SupportDialog for a popup. Supply an onSubmit callback to deliver feedback. Pass errorDetails to let users include or exclude diagnostics with a checkbox. See /docs/support-dialog for examples.",
+      "files": [
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
+        {
+          "path": "src/components/support-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/support-dialog.tsx"
+        },
+        {
+          "path": "src/components/support.tsx",
+          "type": "registry:component",
+          "target": "components/support.tsx"
+        },
+        {
+          "path": "src/components/support/schema.ts",
+          "type": "registry:lib",
+          "target": "components/support/schema.ts"
+        },
+        {
+          "path": "src/components/support/form.ts",
+          "type": "registry:lib",
+          "target": "components/support/form.ts"
+        },
+        {
+          "path": "src/components/support/react.tsx",
+          "type": "registry:component",
+          "target": "components/support/react.tsx"
+        },
+        {
+          "path": "src/components/support/classes.ts",
+          "type": "registry:lib",
+          "target": "components/support/classes.ts"
+        },
+        {
+          "path": "src/components/support/index.ts",
+          "type": "registry:lib",
+          "target": "components/support/index.ts"
+        },
+        {
+          "path": "src/components/support/multipart.ts",
+          "type": "registry:lib",
+          "target": "components/support/multipart.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "button",
+        "dialog",
+        "field",
+        "input",
+        "textarea"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide-react", "react"]
+    }
+  },
+  {
+    "order": 280,
+    "item": {
+      "name": "support-dialog-html",
+      "type": "registry:component",
+      "title": "Support Dialog (Effect UI HTML)",
+      "description": "Localized support forms and dialogs for Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/support/html.ts",
+          "type": "registry:component",
+          "target": "components/support/html.ts"
+        },
+        {
+          "path": "src/components/support/index.ts",
+          "type": "registry:lib",
+          "target": "components/support/index.ts"
+        },
+        {
+          "path": "src/components/support/schema.ts",
+          "type": "registry:lib",
+          "target": "components/support/schema.ts"
+        },
+        {
+          "path": "src/components/support/form.ts",
+          "type": "registry:lib",
+          "target": "components/support/form.ts"
+        },
+        {
+          "path": "src/components/support/classes.ts",
+          "type": "registry:lib",
+          "target": "components/support/classes.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/dialog.ts"
+        },
+        {
+          "path": "src/components/effectcn/field.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/field.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "order": 370,
+    "item": {
+      "name": "krakstack-provider",
+      "type": "registry:component",
+      "title": "KrakStack Provider",
+      "description": "Provides shared KrakStack component configuration, including the active locale.",
+      "meta": {
+        "createdAt": "2026-09-28",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
+      "files": [
+        {
+          "path": "src/components/ui/krakstack-provider.tsx",
+          "type": "registry:component",
+          "target": "components/ui/krakstack-provider.tsx"
+        },
+        {
+          "path": "src/components/krakstack-provider/react.tsx",
+          "type": "registry:component",
+          "target": "@components/krakstack-provider/react.tsx"
+        },
+        {
+          "path": "src/components/krakstack-provider/index.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/index.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/schema.ts"
+        }
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 380,
+    "item": {
+      "name": "krakstack-provider-html",
+      "type": "registry:component",
+      "title": "KrakStack Provider (Effect UI HTML)",
+      "description": "Shares locale configuration with descendant Effect UI HTML components.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "files": [
+        {
+          "path": "src/components/krakstack-provider/html.ts",
+          "type": "registry:component",
+          "target": "@components/krakstack-provider/html.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/index.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/index.ts"
+        },
+        {
+          "path": "src/components/krakstack-provider/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/krakstack-provider/schema.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
+    }
+  }
+]

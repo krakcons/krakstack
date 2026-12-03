@@ -11,12 +11,12 @@
     "check": "bun run typecheck && bun run test && bun run build"
   },
   "devDependencies": {
-    "@effect/platform-node": "4.1.0",
+    "@effect/platform-node": "4.2.0",
+    "@effect/sql-pg": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@krak-stack/notifications": "workspace:*",
-    "@effect/sql-pg": "4.1.0",
-    "@effect/vitest": "4.1.0",
     "@types/node": "^22.19.21",
-    "effect": "4.1.0",
+    "effect": "4.2.0",
     "typescript": "7.0.1-rc",
     "vitest": "^5.0.3"
   }

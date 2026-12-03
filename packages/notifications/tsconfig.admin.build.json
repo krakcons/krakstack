@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.admin.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "./dist/.admin-declarations",
+    "sourceMap": false
+  },
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.preview.tsx",
+    "src/**/*.usage.tsx"
+  ]
+}

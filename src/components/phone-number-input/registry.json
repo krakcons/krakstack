@@ -1,0 +1,105 @@
+[
+  {
+    "order": 110,
+    "item": {
+      "name": "phone-number-input",
+      "type": "registry:component",
+      "title": "Phone Number Input",
+      "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "files": [
+        {
+          "path": "src/components/phone-number-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/classes.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/phone-number-input/react.tsx"
+        },
+        {
+          "path": "src/components/phone-number-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/phone-number-input/schema.ts"
+        },
+        {
+          "path": "src/components/ui/phone-number-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/phone-number-input.tsx"
+        },
+        {
+          "path": "src/components/ui/phone-number-input.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/phone-number-input.schema.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/virtualized-combobox",
+        "input",
+        "button"
+      ],
+      "dependencies": [
+        "react",
+        "lucide-react",
+        "libphonenumber-js@^1.13.16",
+        "effect@^4.2.0"
+      ]
+    }
+  },
+  {
+    "order": 111,
+    "item": {
+      "name": "phone-number-input-html",
+      "type": "registry:component",
+      "title": "Phone Number Input (Effect UI HTML)",
+      "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/phone-number-input and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/phone-number-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/classes.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/html.ts",
+          "type": "registry:component",
+          "target": "components/phone-number-input/html.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/index.ts"
+        },
+        {
+          "path": "src/components/phone-number-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/phone-number-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "libphonenumber-js@^1.13.16"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/virtualized-combobox-html"
+      ]
+    }
+  }
+]

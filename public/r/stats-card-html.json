@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stats-card-html",
+  "title": "Stats Card (Effect UI HTML)",
+  "description": "Display a metric, title, and description with optional icon and content slots.",
+  "dependencies": ["effect@^4.2.0"],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/stats-card/html.ts",
+      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { resolveStatsCardClasses } from \"./classes\";\nimport { StatsCardPropsSchema } from \"./schema\";\n\nexport type { StatsCardProps } from \"./schema\";\n\nexport const StatsCard = Html.component({\n  name: \"StatsCard\",\n  props: StatsCardPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  slots: [\"icon\", \"content\"],\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const statsCardClasses = resolveStatsCardClasses(h.props.classes);\n    const {\n      title,\n      value,\n      description,\n      className,\n      size = \"default\",\n      valueClassName,\n    } = h.props;\n    return h.div\n      .attrs({ \"data-slot\": \"card\", \"data-size\": size })\n      .class(\n        \"bg-card text-card-foreground ring-foreground/10 flex flex-col rounded-xl py-4 ring-1\",\n        size === \"sm\" && \"py-3\",\n        statsCardClasses.root,\n        className,\n      )\n      .children(\n        h.div\n          .class(size === \"sm\" ? \"px-3\" : \"px-4\")\n          .children(\n            h.div\n              .class(\n                \"text-muted-foreground flex items-center justify-between gap-2 text-sm [&_svg]:size-4\",\n              )\n              .children(title, h.slots.icon),\n            h.div\n              .class(statsCardClasses.value, valueClassName)\n              .children(String(value)),\n          ),\n        h.div\n          .class(\"empty:hidden\", size === \"sm\" ? \"px-3\" : \"px-4\")\n          .children(h.slots.content),\n        h.div\n          .class(statsCardClasses.description, size === \"sm\" ? \"px-3\" : \"px-4\")\n          .children(description),\n      );\n  },\n});\n",
+      "type": "registry:component",
+      "target": "components/stats-card/html.ts"
+    },
+    {
+      "path": "src/components/stats-card/classes.ts",
+      "content": "import type { StatsCardClassesOverrides } from \"./schema\";\n\nexport const statsCardClasses = {\n  value:\n    \"justify-center font-semibold text-2xl tabular-nums @[250px]/card:text-3xl\",\n  root: \"group-hover/card-link:ring-foreground/20 @container/card h-full flex-1 gap-4 transition-all duration-200 motion-reduce:transition-none group-hover/card-link:-translate-y-0.5 group-hover/card-link:shadow-md\",\n  description: \"text-muted-foreground text-xs\",\n} as const;\n\nexport const resolveStatsCardClasses = (\n  overrides?: StatsCardClassesOverrides,\n) => ({\n  ...statsCardClasses,\n  ...overrides,\n});\n",
+      "type": "registry:lib",
+      "target": "components/stats-card/classes.ts"
+    },
+    {
+      "path": "src/components/stats-card/schema.ts",
+      "content": "import { Schema, Struct } from \"effect\";\nimport { statsCardClasses } from \"./classes\";\n\nconst StatsCardClassesOverridesSchema = Schema.Record(\n  Schema.Literals(Struct.keys(statsCardClasses)),\n  Schema.optionalKey(Schema.String),\n).annotate({ identifier: \"StatsCardClassesOverrides\" });\n\nexport type StatsCardClassesOverrides =\n  typeof StatsCardClassesOverridesSchema.Type;\n\nexport const StatsCardPropsSchema = Schema.Struct({\n  classes: Schema.optional(StatsCardClassesOverridesSchema),\n  title: Schema.String,\n  value: Schema.Union([Schema.String, Schema.Number]),\n  description: Schema.String,\n  className: Schema.optional(Schema.String),\n  size: Schema.optional(Schema.Literals([\"default\", \"sm\"])),\n  valueClassName: Schema.optional(Schema.String),\n}).annotate({ identifier: \"StatsCardProps\" });\n\nexport type StatsCardProps = typeof StatsCardPropsSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "components/stats-card/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-03"
+  },
+  "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
+  "type": "registry:block"
+}

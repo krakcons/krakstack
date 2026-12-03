@@ -1,1 +1,1 @@
-export { makeSendContactAtoms } from "@krak-stack/notifications-admin/atoms";
+export { makeSendContactAtoms } from "@krak-stack/notifications/admin/atoms";

@@ -1,0 +1,93 @@
+[
+  {
+    "order": 830,
+    "item": {
+      "name": "virtualized-combobox",
+      "type": "registry:component",
+      "title": "Virtualized Combobox",
+      "description": "A searchable, virtualized Base UI combobox with single and multiple selection, controlled search, custom triggers, and localized labels.",
+      "docs": "## Overview\n\n`VirtualizedCombobox` combines Base UI and TanStack Virtual into a complete searchable selector for large or remotely filtered option sets. It supports single and multiple selection, controlled open and search state, custom item rendering, and custom triggers.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Detailed example\n\n```tsx\nconst [value, setValue] = useState(null);\n\n<VirtualizedCombobox\n  ariaLabel=\"Select a city\"\n  emptyLabel=\"No cities found.\"\n  items={cities}\n  onValueChange={setValue}\n  placeholder=\"Select a city\"\n  value={value}\n/>\n```\n\nSet `multiple` and pass an array value for multi-selection. Use `searchValue` and `onSearchValueChange` for remote search.",
+      "files": [
+        {
+          "path": "src/components/virtualized-combobox/classes.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/classes.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/react.tsx",
+          "type": "registry:component",
+          "target": "components/virtualized-combobox/react.tsx"
+        },
+        {
+          "path": "src/components/virtualized-combobox/index.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/index.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/schema.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/schema.ts"
+        },
+        {
+          "path": "src/components/ui/virtualized-combobox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/virtualized-combobox.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "button",
+        "input-group"
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "@tanstack/react-virtual",
+        "effect@^4.2.0",
+        "lucide-react",
+        "react"
+      ],
+      "meta": {
+        "updatedAt": "2026-12-03"
+      }
+    }
+  },
+  {
+    "order": 831,
+    "item": {
+      "name": "virtualized-combobox-html",
+      "type": "registry:component",
+      "title": "Virtualized Combobox (Effect UI HTML)",
+      "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/virtualized-combobox/classes.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/classes.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/html.ts",
+          "type": "registry:component",
+          "target": "components/virtualized-combobox/html.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/index.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/index.ts"
+        },
+        {
+          "path": "src/components/virtualized-combobox/schema.ts",
+          "type": "registry:lib",
+          "target": "components/virtualized-combobox/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/combobox.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/combobox.ts"
+        }
+      ]
+    }
+  }
+]

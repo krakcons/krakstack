@@ -1,0 +1,93 @@
+[
+  {
+    "order": 450,
+    "item": {
+      "name": "file-input",
+      "type": "registry:component",
+      "title": "File Input",
+      "description": "An accessible controlled file picker with drag-and-drop, attachment metadata, image previews, and replace and delete actions.",
+      "meta": {
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\n`FileInput` is a form-library-independent controlled file input. It combines a visually hidden native input with an accessible choose button, drag-and-drop selection, shadcn Attachment presentation, file metadata, image previews, and replace/delete actions. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
+      "files": [
+        {
+          "path": "src/components/file-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/classes.ts"
+        },
+        {
+          "path": "src/components/file-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/index.ts"
+        },
+        {
+          "path": "src/components/file-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/schema.ts"
+        },
+        {
+          "path": "src/components/file-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/file-input/react.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "attachment",
+        "button",
+        "input"
+      ],
+      "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 451,
+    "item": {
+      "name": "file-input-html",
+      "type": "registry:component",
+      "title": "File Input (Effect UI HTML)",
+      "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/file-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/classes.ts"
+        },
+        {
+          "path": "src/components/file-input/html.ts",
+          "type": "registry:component",
+          "target": "components/file-input/html.ts"
+        },
+        {
+          "path": "src/components/file-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/index.ts"
+        },
+        {
+          "path": "src/components/file-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/file-drop.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/file-drop.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

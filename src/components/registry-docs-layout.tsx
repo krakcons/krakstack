@@ -15,11 +15,23 @@ export const RegistryDocsLayout = ({
 }) => {
   const { theme, setTheme } = useTheme();
   const locale = getLocale();
+  const sidebarDocs: DocsCatalog = {
+    ...docs,
+    sections: (locale) => {
+      const collator = new Intl.Collator(locale);
+      return docs.sections(locale).map((section) => ({
+        ...section,
+        pages: [...section.pages].sort((a, b) =>
+          collator.compare(a.title, b.title),
+        ),
+      }));
+    },
+  };
 
   return (
     <div className="registry-docs">
       <DocsLayout
-        docs={docs}
+        docs={sidebarDocs}
         locale={locale}
         sidebarCollapsible="offcanvas"
         headerActions={

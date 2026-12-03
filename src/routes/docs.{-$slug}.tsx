@@ -1,395 +1,50 @@
 import { RegistryDocsLayout } from "@/components/registry-docs-layout";
-import { AgentsPreview } from "@/components/registry-previews/agents-preview";
-import { RegistryExample } from "@/components/registry-example";
-import { getRegistryPreviewSource } from "@/lib/registry-preview";
+import {
+  getPlatformPreview,
+  getPackagePreview,
+  getRenderedHtmlPreview,
+  preloadPackagePreview,
+  preloadReactPreview,
+  RegistryPlatformPreview,
+} from "@/components/registry-previews/platform-preview";
+import {
+  NotificationsInstallation,
+  RegistryInstallation,
+} from "@/components/registry-installation";
+import { registryPlatformIcons } from "@/components/registry-platform-icons";
+import { Card } from "@/components/ui/card";
+import {
+  RegistryTabPreferencesProvider,
+  useRegistryTabPreference,
+} from "@/hooks/use-registry-tab-preference";
+import { registryDocsSections } from "@/lib/registry-docs-sections";
+import {
+  getHtmlInstallItem,
+  getRegistryInstallItem,
+  hasInstallationTabs,
+} from "@/lib/registry-installation";
+import {
+  defaultRegistryTabPreferences,
+  getRegistryTabPreferences,
+} from "@/lib/registry-tab-preferences";
 import { m } from "@/paraglide/messages";
 import { QueryStandard } from "@/lib/query";
-import type { RegistryItem } from "@/lib/registry";
-import { getRegistryItem } from "@/lib/registry";
 import {
-  DocsContent,
-  DocsFooter,
-  DocsHeader,
-  DocsNotFound,
-  DocsPage,
-} from "@krak-stack/registry/docs";
+  getRegistryItem,
+  getRegistryRendererDirectory,
+  type RegistryItem,
+} from "@/lib/registry";
+import { ComponentDocsPage, DocsNotFound } from "@krak-stack/registry/docs";
 import {
-  getAgentsPreviewMarkdown,
   getRegistryDocsPage,
   getRegistryDocsPages,
   makeRegistryDocs,
   registryDocsShell,
 } from "@/lib/registry-docs";
 import { getLocale } from "@/paraglide/runtime";
-import { TrackingNotice } from "@/services/events/client/tracking-notice";
-import {
-  Await,
-  createFileRoute,
-  notFound,
-  redirect,
-} from "@tanstack/react-router";
-import {
-  lazy,
-  Suspense,
-  type ComponentType,
-  type LazyExoticComponent,
-} from "react";
-
-const mapMenuPreview = lazy(() =>
-  import("@/components/registry-previews/map-menu-preview").then(
-    ({ MapMenuPreview }) => ({
-      default: MapMenuPreview,
-    }),
-  ),
-);
-
-const registryPreviews: Readonly<
-  Record<string, LazyExoticComponent<ComponentType> | undefined>
-> = Object.fromEntries([
-  [
-    "time-picker",
-    lazy(() =>
-      import("@/components/registry-previews/time-picker-preview").then(
-        ({ TimePickerPreview }) => ({ default: TimePickerPreview }),
-      ),
-    ),
-  ],
-  [
-    "date-picker",
-    lazy(() =>
-      import("@/components/registry-previews/date-picker-preview").then(
-        ({ DatePickerPreview }) => ({ default: DatePickerPreview }),
-      ),
-    ),
-  ],
-  [
-    "select-with-custom-input",
-    lazy(() =>
-      import("@/components/registry-previews/select-with-custom-input-preview").then(
-        ({ SelectWithCustomInputPreview }) => ({
-          default: SelectWithCustomInputPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "toast",
-    lazy(() =>
-      import("@/components/registry-previews/toast-preview").then(
-        ({ ToastPreview }) => ({ default: ToastPreview }),
-      ),
-    ),
-  ],
-  [
-    "cron-expression-editor",
-    lazy(() =>
-      import("@/components/registry-previews/cron-expression-editor-preview").then(
-        ({ CronExpressionEditorPreview }) => ({
-          default: CronExpressionEditorPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "phone-number-input",
-    lazy(() =>
-      import("@/components/registry-previews/phone-number-input-preview").then(
-        ({ PhoneNumberInputPreview }) => ({ default: PhoneNumberInputPreview }),
-      ),
-    ),
-  ],
-  [
-    "image-crop-editor",
-    lazy(() =>
-      import("@/components/registry-previews/image-crop-editor-preview").then(
-        ({ ImageCropEditorPreview }) => ({ default: ImageCropEditorPreview }),
-      ),
-    ),
-  ],
-  [
-    "timezone-select",
-    lazy(() =>
-      import("@/components/registry-previews/timezone-select-preview").then(
-        ({ TimezoneSelectPreview }) => ({ default: TimezoneSelectPreview }),
-      ),
-    ),
-  ],
-  [
-    "async-action-button",
-    lazy(() =>
-      import("@/components/registry-previews/async-action-button-preview").then(
-        ({ AsyncActionButtonPreview }) => ({
-          default: AsyncActionButtonPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "unsaved-changes-guard",
-    lazy(() =>
-      import("@/components/registry-previews/unsaved-changes-guard-preview").then(
-        ({ UnsavedChangesGuardPreview }) => ({
-          default: UnsavedChangesGuardPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "danger-confirmation",
-    lazy(() =>
-      import("@/components/registry-previews/danger-confirmation-preview").then(
-        ({ DangerConfirmationPreview }) => ({
-          default: DangerConfirmationPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "editable-text",
-    lazy(() =>
-      import("@/components/registry-previews/editable-text-preview").then(
-        ({ EditableTextPreview }) => ({ default: EditableTextPreview }),
-      ),
-    ),
-  ],
-  [
-    "presence-transition",
-    lazy(() =>
-      import("@/components/registry-previews/presence-transition-preview").then(
-        ({ PresenceTransitionPreview }) => ({
-          default: PresenceTransitionPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "auto-height",
-    lazy(() =>
-      import("@/components/registry-previews/auto-height-preview").then(
-        ({ AutoHeightPreview }) => ({ default: AutoHeightPreview }),
-      ),
-    ),
-  ],
-  [
-    "rich-text-editor",
-    lazy(() =>
-      import("@/components/registry-previews/rich-text-editor-preview").then(
-        ({ RichTextEditorPreview }) => ({ default: RichTextEditorPreview }),
-      ),
-    ),
-  ],
-  [
-    "email-editor",
-    lazy(() =>
-      import("@/components/registry-previews/email-editor-preview").then(
-        ({ EmailEditorPreview }) => ({ default: EmailEditorPreview }),
-      ),
-    ),
-  ],
-  [
-    "email-composer",
-    lazy(() =>
-      import("@/components/registry-previews/email-composer-preview").then(
-        ({ EmailComposerPreview }) => ({ default: EmailComposerPreview }),
-      ),
-    ),
-  ],
-  [
-    "animated-list",
-    lazy(() =>
-      import("@/components/registry-previews/animated-list-preview").then(
-        ({ AnimatedListPreview }) => ({ default: AnimatedListPreview }),
-      ),
-    ),
-  ],
-  [
-    "animated-number",
-    lazy(() =>
-      import("@/components/registry-previews/animated-number-preview").then(
-        ({ AnimatedNumberPreview }) => ({ default: AnimatedNumberPreview }),
-      ),
-    ),
-  ],
-  [
-    "app-switcher",
-    lazy(() =>
-      import("@/components/registry-previews/app-switcher-preview").then(
-        ({ AppSwitcherPreview }) => ({ default: AppSwitcherPreview }),
-      ),
-    ),
-  ],
-  [
-    "copy-value",
-    lazy(() =>
-      import("@/components/registry-previews/copy-value-preview").then(
-        ({ CopyValuePreview }) => ({ default: CopyValuePreview }),
-      ),
-    ),
-  ],
-  [
-    "support-dialog",
-    lazy(() =>
-      import("@/components/registry-previews/support-dialog-preview").then(
-        ({ SupportDialogPreview }) => ({ default: SupportDialogPreview }),
-      ),
-    ),
-  ],
-  [
-    "bulk-list-input",
-    lazy(() =>
-      import("@/components/registry-previews/bulk-list-input-preview").then(
-        ({ BulkListInputPreview }) => ({ default: BulkListInputPreview }),
-      ),
-    ),
-  ],
-  [
-    "choice-cards",
-    lazy(() =>
-      import("@/components/registry-previews/choice-cards-preview").then(
-        ({ ChoiceCardsPreview }) => ({ default: ChoiceCardsPreview }),
-      ),
-    ),
-  ],
-  [
-    "upload-attachment",
-    lazy(() =>
-      import("@/components/registry-previews/upload-attachment-preview").then(
-        ({ UploadAttachmentPreview }) => ({ default: UploadAttachmentPreview }),
-      ),
-    ),
-  ],
-  ["map-menu", mapMenuPreview],
-  [
-    "stepper",
-    lazy(() =>
-      import("@/components/registry-previews/stepper-preview").then(
-        ({ StepperPreview }) => ({
-          default: StepperPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "error-component",
-    lazy(() =>
-      import("@/components/registry-previews/error-component-preview").then(
-        ({ ErrorComponentPreview }) => ({ default: ErrorComponentPreview }),
-      ),
-    ),
-  ],
-  [
-    "data-table",
-    lazy(() =>
-      import("@/components/registry-previews/data-table-preview").then(
-        ({ DataTablePreview }) => ({ default: DataTablePreview }),
-      ),
-    ),
-  ],
-  [
-    "form",
-    lazy(() =>
-      import("@/components/registry-previews/form-preview").then(
-        ({ FormPreview }) => ({
-          default: FormPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "effect-form",
-    lazy(() =>
-      import("@/components/registry-previews/effect-form-preview").then(
-        ({ EffectFormPreview }) => ({ default: EffectFormPreview }),
-      ),
-    ),
-  ],
-  [
-    "file-picker",
-    lazy(() =>
-      import("@/components/registry-previews/file-picker-preview").then(
-        ({ FilePickerPreview }) => ({ default: FilePickerPreview }),
-      ),
-    ),
-  ],
-  [
-    "lint-format",
-    lazy(() =>
-      import("@/components/registry-previews/lint-format-preview").then(
-        ({ LintFormatPreview }) => ({ default: LintFormatPreview }),
-      ),
-    ),
-  ],
-  [
-    "copy-button",
-    lazy(() =>
-      import("@/components/registry-previews/copy-button-preview").then(
-        ({ CopyButtonPreview }) => ({ default: CopyButtonPreview }),
-      ),
-    ),
-  ],
-  [
-    "agent",
-    lazy(() =>
-      import("@/components/registry-previews/agent-preview").then(
-        ({ AgentPreview }) => ({
-          default: AgentPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "loading",
-    lazy(() =>
-      import("@/components/registry-previews/loading-preview").then(
-        ({ LoadingPreview }) => ({
-          default: LoadingPreview,
-        }),
-      ),
-    ),
-  ],
-  [
-    "pagination",
-    lazy(() =>
-      import("@/components/registry-previews/pagination-preview").then(
-        ({ PaginationPreview }) => ({ default: PaginationPreview }),
-      ),
-    ),
-  ],
-  [
-    "notification-menu",
-    lazy(() =>
-      import("@/components/registry-previews/notification-menu-preview").then(
-        ({ NotificationMenuPreview }) => ({ default: NotificationMenuPreview }),
-      ),
-    ),
-  ],
-  [
-    "icon-input",
-    lazy(() =>
-      import("@/components/registry-previews/icon-input-preview").then(
-        ({ IconInputPreview }) => ({ default: IconInputPreview }),
-      ),
-    ),
-  ],
-  [
-    "color-picker",
-    lazy(() =>
-      import("@/components/registry-previews/color-picker-preview").then(
-        ({ ColorPickerPreview }) => ({ default: ColorPickerPreview }),
-      ),
-    ),
-  ],
-  [
-    "virtualized-combobox",
-    lazy(() =>
-      import("@/components/registry-previews/virtualized-combobox-preview").then(
-        ({ VirtualizedComboboxPreview }) => ({
-          default: VirtualizedComboboxPreview,
-        }),
-      ),
-    ),
-  ],
-]);
+import { TrackingNotice } from "@/components/tracking-notice/react";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { ArrowUpRight, Blocks, Package, PanelsTopLeft } from "lucide-react";
 
 export const Route = createFileRoute("/docs/{-$slug}")({
   validateSearch: QueryStandard,
@@ -408,20 +63,29 @@ export const Route = createFileRoute("/docs/{-$slug}")({
     });
     if (!page) throw notFound();
     const item = getRegistryItem(resolution.page.slug);
-    const agentsPreviewMarkdown =
-      item?.name === "agents" ? await getAgentsPreviewMarkdown() : undefined;
-    const previewSource =
-      item && registryPreviews[item.name]
-        ? getRegistryPreviewSource({ data: item.name })
-        : Promise.resolve(null);
+    const tabPreferences =
+      (item && hasInstallationTabs(item.name)) ||
+      getNotificationsFeature(page.sourceFile)
+        ? getRegistryTabPreferences()
+        : undefined;
+    const [, renderedHtml] = await Promise.all([
+      item ? preloadReactPreview(item) : preloadPackagePreview(page.sourceFile),
+      item && tabPreferences?.platform === "html"
+        ? getRenderedHtmlPreview(item)
+        : undefined,
+    ]);
     return {
-      agentsPreviewMarkdown,
       item,
       pages,
       resolution: { ...resolution, page },
-      previewSource,
+      tabPreferences,
+      renderedHtml,
     };
   },
+  headers: ({ loaderData }) =>
+    loaderData?.tabPreferences
+      ? { "Cache-Control": "private, no-store" }
+      : undefined,
   head: ({ loaderData }) => {
     const docs = makeRegistryDocs(loaderData?.pages ?? []);
     const options: Parameters<typeof docs.getHead>[0] = {
@@ -436,106 +100,162 @@ export const Route = createFileRoute("/docs/{-$slug}")({
   ),
 });
 
-function RegistryDocs() {
-  const { agentsPreviewMarkdown, item, pages, resolution, previewSource } =
-    Route.useLoaderData();
-  const docs = makeRegistryDocs(pages);
+const getNotificationsFeature = (sourceFile: string) =>
+  /^packages\/notifications\/src\/components\/([^/]+)\/description\./.exec(
+    sourceFile,
+  )?.[1];
 
+function RegistryDocs() {
+  const { tabPreferences } = Route.useLoaderData();
+  return (
+    <RegistryTabPreferencesProvider
+      key={tabPreferences ? "preferences" : "default"}
+      initial={tabPreferences ?? defaultRegistryTabPreferences}
+    >
+      <RegistryDocsBody />
+    </RegistryTabPreferencesProvider>
+  );
+}
+
+function RegistryDocsBody() {
+  const { item, pages, resolution, renderedHtml } = Route.useLoaderData();
+  const { preference: platform } = useRegistryTabPreference("platform");
+  const docs = makeRegistryDocs(pages);
+  const notificationsFeature = getNotificationsFeature(
+    resolution.page.sourceFile,
+  );
+  const install = item && hasInstallationTabs(item.name);
+  const dependencyGroups = item
+    ? getDependencyGroups(getRegistryInstallItem(item, platform))
+    : [];
+  const platformPreview = item
+    ? getPlatformPreview(item)
+    : getPackagePreview(resolution.page.sourceFile);
   return (
     <RegistryDocsLayout docs={docs}>
-      <DocsPage docs={docs} resolution={resolution}>
-        <DocsHeader docs={docs} resolution={resolution} />
-        {item ? (
-          <Suspense
-            fallback={
-              <RegistryPreview
-                agentsMarkdown={agentsPreviewMarkdown}
-                slug={item.name}
-              />
-            }
-          >
-            <Await promise={previewSource} key={item.name}>
-              {(source) => (
-                <RegistryPreview
-                  agentsMarkdown={agentsPreviewMarkdown}
-                  slug={item.name}
-                  source={source}
-                />
-              )}
-            </Await>
-          </Suspense>
-        ) : null}
-        <DocsContent docs={docs} resolution={resolution} />
-        {item ? (
-          <div className="mt-12">
-            <Dependencies item={item} />
-          </div>
-        ) : null}
-        <DocsFooter docs={docs} resolution={resolution} />
-        {item?.name === "service-events" ? (
-          <TrackingNotice locale={getLocale()} />
-        ) : null}
-      </DocsPage>
+      <ComponentDocsPage
+        docs={docs}
+        resolution={resolution}
+        labels={{
+          preview: registryDocsSections.preview.title(),
+          usage: registryDocsSections.usage.title(),
+          installation: registryDocsSections.installation.title(),
+          dependencies: registryDocsSections.dependencies.title(),
+        }}
+        example={
+          platformPreview && (
+            <RegistryPlatformPreview
+              key={resolution.page.slug}
+              preview={platformPreview}
+              renderedHtml={renderedHtml}
+            />
+          )
+        }
+        installation={
+          install ? (
+            <RegistryInstallation
+              item={item}
+              showPlatformSelector={
+                !platformPreview?.html &&
+                getHtmlInstallItem(item.name) !== undefined
+              }
+            />
+          ) : notificationsFeature ? (
+            <NotificationsInstallation feature={notificationsFeature} />
+          ) : null
+        }
+        dependencies={
+          dependencyGroups.length > 0 && (
+            <Dependencies groups={dependencyGroups} />
+          )
+        }
+        afterFooter={
+          item?.name === "service-events" ? (
+            <TrackingNotice locale={getLocale()} />
+          ) : null
+        }
+      />
     </RegistryDocsLayout>
   );
 }
 
-function Dependencies({ item }: { item: RegistryItem }) {
-  const sections = [
+const getDependencyGroups = (item: RegistryItem) =>
+  [
     {
-      title: m.registry_docs_dependencies(),
+      title: m.registry_docs_packages(),
       items: item.dependencies,
-      getHref: getNpmHref,
+      describe: describePackage,
     },
     {
       title: m.registry_docs_dev_dependencies(),
       items: item.devDependencies,
-      getHref: getNpmHref,
+      describe: describePackage,
     },
     {
       title: m.registry_docs_registry_dependencies(),
       items: item.registryDependencies,
-      getHref: getRegistryDependencyHref,
+      describe: describeRegistryDependency,
     },
   ].filter((section) => section.items?.length);
 
-  if (sections.length === 0) return null;
-  const columnsClass =
-    sections.length === 1
-      ? "md:grid-cols-1"
-      : sections.length === 2
-        ? "md:grid-cols-2"
-        : "md:grid-cols-3";
-
+function Dependencies({
+  groups,
+}: {
+  groups: ReturnType<typeof getDependencyGroups>;
+}) {
+  const { id, title } = registryDocsSections.dependencies;
   return (
-    <section
-      className="border-t pt-8"
-      aria-label={m.registry_docs_dependencies()}
-    >
-      <h2 className="text-xl font-semibold tracking-tight">
-        {m.registry_docs_dependencies()}
+    <section className="mt-12 border-t pt-8" aria-labelledby={id}>
+      <h2 id={id} className="text-xl font-semibold tracking-tight">
+        {title()}
       </h2>
       <p className="text-muted-foreground mt-2 text-sm">
         {m.registry_docs_dependencies_description()}
       </p>
-      <div className={`mt-5 grid gap-6 ${columnsClass}`}>
-        {sections.map((section) => (
-          <section className="grid content-start gap-2" key={section.title}>
+      <div className="mt-5 grid gap-6">
+        {groups.map((section) => (
+          <section className="grid min-w-0 gap-3" key={section.title}>
             <h3 className="text-sm font-medium">{section.title}</h3>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {section.items?.map((dependency) => {
-                const href = section.getHref(dependency);
+                const {
+                  href,
+                  title,
+                  detail,
+                  icon: Icon,
+                } = section.describe(dependency);
                 const external = !href.startsWith("/");
 
                 return (
-                  <li key={dependency}>
+                  <li className="min-w-0" key={dependency}>
                     <a
-                      className="bg-background text-foreground hover:border-primary hover:text-primary inline-flex rounded-md border px-2 py-1 font-mono text-xs transition-colors"
+                      className="group focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
                       href={href}
                       rel={external ? "noreferrer" : undefined}
                       target={external ? "_blank" : undefined}
                     >
-                      {dependency}
+                      <Card
+                        size="sm"
+                        className="group-hover:bg-accent/50 h-full gap-2 px-4 transition-colors"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-md">
+                            <Icon aria-hidden="true" className="size-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium wrap-anywhere">
+                              {title}
+                            </div>
+                            <div className="text-muted-foreground font-mono text-xs wrap-anywhere">
+                              {detail}
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className="text-muted-foreground size-4 shrink-0"
+                          />
+                        </div>
+                      </Card>
                     </a>
                   </li>
                 );
@@ -548,50 +268,54 @@ function Dependencies({ item }: { item: RegistryItem }) {
   );
 }
 
-function getNpmHref(dependency: string) {
-  return `https://www.npmjs.com/package/${encodeURIComponent(getPackageName(dependency))}`;
-}
-
-function getPackageName(dependency: string) {
+function describePackage(dependency: string) {
   const versionSeparator = dependency.indexOf(
     "@",
     dependency.startsWith("@") ? 1 : 0,
   );
-  return versionSeparator === -1
-    ? dependency
-    : dependency.slice(0, versionSeparator);
+  const title =
+    versionSeparator === -1
+      ? dependency
+      : dependency.slice(0, versionSeparator);
+  const version =
+    versionSeparator === -1
+      ? undefined
+      : dependency.slice(versionSeparator + 1);
+  return {
+    href: `https://www.npmjs.com/package/${encodeURIComponent(title)}`,
+    title,
+    detail: version ? `npm · ${version}` : "npm",
+    icon: Package,
+  };
 }
 
-function getRegistryDependencyHref(dependency: string) {
+function describeRegistryDependency(dependency: string) {
   const registryPrefix = "@krak-stack/";
   if (dependency.startsWith(registryPrefix)) {
-    return `/docs/${encodeURIComponent(dependency.slice(registryPrefix.length))}`;
+    const name = dependency.slice(registryPrefix.length);
+    const item = getRegistryItem(name);
+    const platform = getRegistryRendererDirectory(item, "html")
+      ? "html"
+      : getRegistryRendererDirectory(item, "react")
+        ? "react"
+        : undefined;
+    return {
+      href: `/docs/${encodeURIComponent(name)}`,
+      title: platform
+        ? (item?.title ?? name).replace(
+            / \((?:Effect UI HTML|HTML|React)\)$/,
+            "",
+          )
+        : (item?.title ?? name),
+      detail: "KrakStack",
+      icon: platform ? registryPlatformIcons[`platform-${platform}`] : Blocks,
+    };
   }
 
-  return `https://ui.shadcn.com/docs/components/${dependency}`;
-}
-
-function RegistryPreview({
-  agentsMarkdown,
-  slug,
-  source,
-}: {
-  agentsMarkdown?: Awaited<ReturnType<typeof getAgentsPreviewMarkdown>>;
-  slug: string;
-  source?: string | null;
-}) {
-  const Preview = registryPreviews[slug];
-  if (!Preview && !(slug === "agents" && agentsMarkdown)) return null;
-
-  return (
-    <RegistryExample source={source}>
-      <Suspense fallback={null}>
-        {slug === "agents" && agentsMarkdown ? (
-          <AgentsPreview markdown={agentsMarkdown} />
-        ) : Preview ? (
-          <Preview />
-        ) : null}
-      </Suspense>
-    </RegistryExample>
-  );
+  return {
+    href: `https://ui.shadcn.com/docs/components/${dependency}`,
+    title: dependency,
+    detail: "shadcn/ui",
+    icon: PanelsTopLeft,
+  };
 }

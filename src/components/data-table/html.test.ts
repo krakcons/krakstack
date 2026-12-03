@@ -1,0 +1,677 @@
+import { describe, expect, it } from "@effect/vitest";
+import { Effect } from "effect";
+import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
+import { TestHost } from "effect/ui/testing";
+import { DataTable, DataTableEdit, DataTableEvents } from "./html";
+import { DataTableMessage } from "./index";
+import { Preview } from "./html.preview";
+import type { DataTableProps } from "./schema";
+
+const props: DataTableProps = {
+  label: "Projects",
+  columnDefs: [
+    { id: "name", headerName: "Project", type: "text" },
+    { id: "active", headerName: "Active", type: "boolean", editable: true },
+  ],
+  rowData: [
+    { id: "beta", label: "Beta", cells: { name: "Beta", active: false } },
+    {
+      id: "alpha",
+      label: "Alpha",
+      cells: { name: "Alpha", active: true },
+      selectable: false,
+      disabledColumnIds: ["active"],
+    },
+  ],
+  selection: {
+    selectedRowIds: ["off-page"],
+    bulkActions: [{ id: "archive", name: "Archive selected" }],
+  },
+};
+
+const button = (name: string) => HtmlLocator.role("button", { name });
+const checkbox = (name: string) => HtmlLocator.role("checkbox", { name });
+const item = (name: string) => HtmlLocator.role("menuitem", { name });
+
+describe("DataTable HTML", () => {
+  it.effect(
+    "sends bulk actions only for selected rows supplied to the table",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          features: { pagination: { mode: "server", rowCount: 200 } },
+          selection: {
+            ...props.selection,
+            selectedRowIds: ["off-page", "beta", "beta"],
+          },
+        });
+        yield* play.click(item("Selected 1"));
+        yield* play.click(item("Archive selected"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.BulkActionRequested({
+            actionId: "archive",
+            rowIds: ["beta"],
+          }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "activates a row without treating its selection checkbox as activation",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          rowActivation: true,
+        });
+        yield* play.click(checkbox("Select row: Beta"));
+        expect(play.root.emitted).not.toContainEqual(
+          DataTableEvents.RowActivated({ rowId: "beta" }),
+        );
+        yield* play.click(button("Beta"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.RowActivated({ rowId: "beta" }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+  it.effect(
+    "suppresses custom exports while the host is busy and reports failures",
+    () =>
+      Effect.gen(function* () {
+        const custom = { id: "download", name: "Download all" };
+        const busy = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          features: {
+            export: {
+              baseName: "projects",
+              builtIn: false,
+              actions: [custom],
+              pending: true,
+            },
+          },
+        });
+        yield* busy.expect(item("Export")).toBeDisabled();
+        yield* busy.expect(item("Export")).toHaveAttribute("aria-busy", "true");
+        const failed = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          rowData: [],
+          features: {
+            export: {
+              baseName: "projects",
+              builtIn: false,
+              actions: [custom],
+              failed: true,
+            },
+          },
+        });
+        yield* failed.expect(HtmlLocator.role("alert")).toExist();
+        yield* failed.click(item("Export"));
+        yield* failed.click(item("Download all"));
+        expect(failed.root.emitted).toContainEqual(
+          DataTableEvents.ExportRequested({ actionId: custom.id }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+  it.effect("searches formatted numeric values as well as raw values", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, {
+        ...props,
+        columnDefs: [
+          {
+            id: "amount",
+            headerName: "Amount",
+            type: "number",
+            typeOptions: { style: "currency", currency: "USD" },
+          },
+        ],
+        rowData: [
+          { id: "a", label: "A", cells: { amount: 50 } },
+          { id: "b", label: "B", cells: { amount: 25 } },
+        ],
+      });
+      yield* play.type(
+        HtmlLocator.role("searchbox", { name: "Search" }),
+        "$50.00",
+      );
+      yield* play
+        .expect(HtmlLocator.role("cell", { name: "$50.00" }))
+        .toExist();
+      yield* play.expect(checkbox("Select row: B")).toBeAbsent();
+      yield* play.click(button("Search"));
+      yield* play.expect(checkbox("Select row: B")).toExist();
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+  it.effect(
+    "sorts a combined column by a namespaced field without rendering an extra column",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          columnDefs: [
+            {
+              id: "name",
+              headerName: "Project",
+              type: "text",
+              fields: [{ id: "code", headerName: "Code", type: "number" }],
+            },
+          ],
+          rowData: props.rowData.map((row, i) => ({
+            ...row,
+            cells: { ...row.cells, "name.code": 2 - i },
+          })),
+        });
+        yield* play.click(button("Project"));
+        yield* play.keydown(item("Project / Code"), "ArrowRight");
+        yield* play.click(item("Ascending"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SortChanged({
+            sort: [{ id: "name.code", direction: "asc" }],
+          }),
+        );
+        yield* play
+          .expect(HtmlLocator.role("columnheader", { name: "Code" }))
+          .toBeAbsent();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+  it.effect("sorts from a keyboard-opened column submenu", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, props);
+      yield* play.click(item("Sort by"));
+      yield* play.keydown(item("Project"), "ArrowRight");
+      const ascending = item("Ascending");
+      yield* play.click(ascending);
+      expect(play.root.emitted).toContainEqual(
+        DataTableEvents.SortChanged({
+          sort: [{ id: "name", direction: "asc" }],
+        }),
+      );
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+  it.effect(
+    "sorts locally with an accessible sort indicator and emits the selected order",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, props);
+        yield* play.click(button("Project"));
+        yield* play.click(item("Ascending"));
+        yield* play
+          .expect(HtmlLocator.role("columnheader", { name: "Project" }))
+          .toHaveAttribute("aria-sort", "ascending");
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SortChanged({
+            sort: [{ id: "name", direction: "asc" }],
+          }),
+        );
+        yield* play.click(button("Project"));
+        yield* play.click(item("Clear sorting"));
+        yield* play
+          .expect(HtmlLocator.role("columnheader", { name: "Project" }))
+          .toHaveAttribute("aria-sort", false);
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "emits controlled selection and cell edits without mutating the supplied rows",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, props);
+        yield* play.expect(checkbox("Select row: Alpha")).toBeDisabled();
+        yield* play.click(checkbox("Select all rows on this page"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SelectionChanged({
+            selectedRowIds: ["off-page", "beta"],
+          }),
+        );
+        yield* play
+          .expect(checkbox("Select row: Beta"))
+          .toHaveAttribute("aria-checked", "false");
+        yield* play.click(checkbox("Active: Beta"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.CellEditRequested({
+            rowId: "beta",
+            columnId: "active",
+            edit: DataTableEdit.SetBoolean({ value: true }),
+          }),
+        );
+        yield* play
+          .expect(checkbox("Active: Beta"))
+          .toHaveAttribute("aria-checked", "false");
+        yield* play
+          .expect(checkbox("Active: Alpha"))
+          .toHaveAttribute("aria-readonly", "true");
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect("requests a new sort without replacing host-owned sorting", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, {
+        ...props,
+        sort: [{ id: "name", direction: "desc" }],
+        sortMode: "server",
+      });
+      yield* play.click(button("Project"));
+      yield* play.click(item("Ascending"));
+      expect(play.root.emitted).toContainEqual(
+        DataTableEvents.SortChanged({
+          sort: [{ id: "name", direction: "asc" }],
+        }),
+      );
+      yield* play
+        .expect(HtmlLocator.role("columnheader", { name: "Project" }))
+        .toHaveAttribute("aria-sort", "descending");
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "sorts and searches before paging and selects only visible rows",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          search: true,
+          pagination: { pageSizes: [1, 2] },
+          rowData: [
+            ...props.rowData,
+            { id: "gamma", label: "Gamma", cells: { name: "Gamma" } },
+          ],
+        });
+        yield* play.click(button("Project"));
+        yield* play.click(item("Ascending"));
+        yield* play.expect(checkbox("Select row: Alpha")).toExist();
+        yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
+        yield* play.click(button("Go to next page"));
+        yield* play.click(checkbox("Select all rows on this page"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SelectionChanged({
+            selectedRowIds: ["off-page", "beta"],
+          }),
+        );
+        yield* play.type(
+          HtmlLocator.role("searchbox", { name: "Search" }),
+          "gam",
+        );
+        yield* play.expect(checkbox("Select row: Gamma")).toExist();
+        yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
+        yield* play.expect(button("Go to next page")).toBeDisabled();
+        yield* play.click(checkbox("Select all rows on this page"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SelectionChanged({
+            selectedRowIds: ["off-page", "gamma"],
+          }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "activates the primary action without intercepting cell edits",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          rowData: props.rowData.map((row) => ({
+            ...row,
+            primaryActionId: "edit",
+            actions: [
+              { id: "edit", name: "Edit", disabled: row.id === "alpha" },
+            ],
+          })),
+        });
+        const event = DataTableEvents.RowActionRequested({
+          rowId: "beta",
+          actionId: "edit",
+        });
+        yield* play.click(checkbox("Active: Beta"));
+        expect(play.root.emitted).not.toContainEqual(event);
+        yield* play.click(HtmlLocator.role("cell", { name: "Beta" }));
+        yield* play.click(button("Edit: Beta"));
+        expect(
+          play.root.emitted.filter(
+            (event) => event._tag === "RowActionRequested",
+          ),
+        ).toEqual([event, event]);
+        yield* play.expect(button("Edit: Alpha")).toBeAbsent();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "combines column filters and resets pagination when a filter is applied",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          columnFilters: true,
+          pagination: { pageSizes: [1] },
+        });
+        yield* play.click(button("Go to next page"));
+        yield* play.click(item("Filters"));
+        yield* play.keydown(item("Project"), "ArrowRight");
+        yield* play.change(
+          HtmlLocator.role("combobox", { name: "Operator" }),
+          "startsWith",
+        );
+        yield* play.type(HtmlLocator.role("textbox", { name: "Value" }), "Be");
+        yield* play.click(button("Apply filter"));
+        yield* play.expect(checkbox("Select row: Beta")).toExist();
+        yield* play.expect(button("Go to previous page")).toBeDisabled();
+        yield* play.keydown(item("Active"), "ArrowRight");
+        yield* play.change(
+          HtmlLocator.role("combobox", { name: "Value" }),
+          "true",
+        );
+        yield* play.click(button("Apply filter"));
+        yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
+        yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
+        yield* play.click(button("Clear all filters"));
+        yield* play.expect(checkbox("Select row: Beta")).toExist();
+        yield* play.click(button("Go to next page"));
+        yield* play.expect(checkbox("Select row: Alpha")).toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect("validates numeric ranges and matches any selected list item", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, {
+        ...props,
+        columnFilters: true,
+        columnDefs: [
+          { id: "score", headerName: "Score", type: "number" },
+          { id: "members", headerName: "Members", type: "list" },
+        ],
+        rowData: [
+          {
+            id: "a",
+            label: "A",
+            cells: { score: 2, members: [{ value: "ada", label: "Ada" }] },
+          },
+          {
+            id: "b",
+            label: "B",
+            cells: { score: 4, members: [{ value: "grace", label: "Grace" }] },
+          },
+          { id: "c", label: "C", cells: { score: 6, members: [] } },
+        ],
+      });
+      yield* play.click(item("Filters"));
+      yield* play.keydown(item("Score"), "ArrowRight");
+      const minimum = HtmlLocator.role("spinbutton", { name: "Minimum" });
+      const maximum = HtmlLocator.role("spinbutton", { name: "Maximum" });
+      yield* play.type(minimum, "5");
+      yield* play.type(maximum, "2");
+      yield* play.click(button("Apply filter"));
+      yield* play.expect(HtmlLocator.role("alert")).toExist();
+      yield* play.expect(checkbox("Select row: C")).toExist();
+      yield* play.type(minimum, "2");
+      yield* play.type(maximum, "");
+      yield* play.click(button("Apply filter"));
+      yield* play.expect(HtmlLocator.role("alert")).toBeAbsent();
+      yield* play.keydown(item("Members"), "ArrowRight");
+      yield* play.change(checkbox("Ada"), { checked: true });
+      yield* play.change(checkbox("Grace"), { checked: true });
+      yield* play.click(button("Apply filter"));
+      yield* play.expect(checkbox("Select row: A")).toExist();
+      yield* play.expect(checkbox("Select row: B")).toExist();
+      yield* play.expect(checkbox("Select row: C")).toBeAbsent();
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "hides and restores a column without excluding it from search",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, props);
+        yield* play.click(button("Project"));
+        yield* play.click(item("Hide column"));
+        yield* play
+          .expect(HtmlLocator.role("columnheader", { name: "Project" }))
+          .toBeAbsent();
+        yield* play.type(
+          HtmlLocator.role("searchbox", { name: "Search" }),
+          "beta",
+        );
+        yield* play.expect(checkbox("Select row: Beta")).toExist();
+        yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
+        yield* play.click(item("Columns"));
+        yield* play.click(
+          HtmlLocator.role("menuitemcheckbox", { name: "Project" }),
+        );
+        yield* play
+          .expect(HtmlLocator.role("menuitemcheckbox", { name: "Project" }))
+          .toHaveAttribute("aria-checked", "true");
+        yield* play
+          .expect(HtmlLocator.role("columnheader", { name: "Project" }))
+          .toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "requests changes to controlled server query state without filtering the fetched page",
+    () =>
+      Effect.gen(function* () {
+        const state = {
+          page: 1,
+          pageSize: 2,
+          globalFilter: "not present in the returned rows",
+          filters: [{ id: "active", kind: "boolean", value: false }] as const,
+        };
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          state,
+          features: {
+            pagination: { mode: "server", rowCount: 10, pageSizes: [2, 5] },
+          },
+        });
+        yield* play.expect(checkbox("Select row: Alpha")).toExist();
+        yield* play.expect(checkbox("Select row: Beta")).toExist();
+        yield* play.click(button("Go to next page"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.StateChanged({ state: { ...state, page: 2 } }),
+        );
+        yield* play.type(
+          HtmlLocator.role("searchbox", { name: "Search" }),
+          "draft",
+        );
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.StateChanged({
+            state: { ...state, page: 0, globalFilter: "draft" },
+          }),
+        );
+        yield* play.expect(checkbox("Select row: Alpha")).toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "requests the last valid server page once when the total shrinks",
+    () =>
+      Effect.gen(function* () {
+        const state = { page: 2, pageSize: 2, globalFilter: "project" };
+        const server = {
+          ...props,
+          state,
+          features: { pagination: { mode: "server" as const, rowCount: 5 } },
+        };
+        const play = yield* HtmlPlay.make(DataTable, server);
+        const shrunk = {
+          ...server,
+          rowData: [],
+          features: { pagination: { mode: "server" as const, rowCount: 4 } },
+        };
+        play.root.setProps(shrunk);
+        yield* TestHost.settle;
+        play.root.setProps({ ...shrunk, rowData: [...shrunk.rowData] });
+        yield* TestHost.settle;
+        expect(
+          play.root.emitted.filter((event) => event._tag === "StateChanged"),
+        ).toEqual([
+          DataTableEvents.StateChanged({ state: { ...state, page: 1 } }),
+        ]);
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "renders calendar dates without timezone shifts and filters timestamps by UTC day",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          columnDefs: [
+            {
+              id: "day",
+              headerName: "Day",
+              type: "date",
+              typeOptions: { timeZone: "America/Los_Angeles" },
+            },
+            { id: "instant", headerName: "Timestamp", type: "dateTime" },
+          ],
+          rowData: [
+            {
+              id: "a",
+              label: "A",
+              cells: {
+                day: "2026-12-03",
+                instant: "2026-12-02T23:30:00-05:00",
+              },
+            },
+            {
+              id: "b",
+              label: "B",
+              cells: { day: "2026-02-30", instant: "2026-12-04" },
+            },
+          ],
+        });
+        yield* play
+          .expect(HtmlLocator.role("cell", { name: "Dec 3, 2026" }))
+          .toExist();
+        yield* play.click(item("Filters"));
+        yield* play.keydown(item("Timestamp"), "ArrowRight");
+        yield* play.type(HtmlLocator.label("From (UTC)"), "2026-12-03");
+        yield* play.type(HtmlLocator.label("To (UTC)"), "2026-12-03");
+        yield* play.click(button("Apply filter"));
+        yield* play.expect(checkbox("Select row: A")).toExist();
+        yield* play.expect(checkbox("Select row: B")).toBeAbsent();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "moves rows between groups when dropped onto a table row or gallery card",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          rowData: props.rowData.map((row, index) => ({
+            ...row,
+            groups: { team: [index === 0 ? "one" : "two"] },
+          })),
+          features: {
+            grouping: {
+              initial: ["team"],
+              fields: [
+                {
+                  id: "team",
+                  label: "Team",
+                  movable: true,
+                  groups: [
+                    { id: "one", label: "Team one" },
+                    { id: "two", label: "Team two" },
+                  ],
+                },
+              ],
+            },
+            gallery: { name: "name" },
+            reordering: true,
+            pagination: { mode: "client" },
+          },
+        });
+        const dropOnAlpha = (role: "cell" | "heading") => {
+          // HtmlPlay simulates the drop, but not dragstart.
+          play.root.send(DataTableMessage.DragStarted({ rowId: "beta" }));
+          return play.drop(HtmlLocator.role(role, { name: "Alpha" }), {
+            data: { "application/x-krakstack-table-row": "beta" },
+          });
+        };
+        const move = DataTableEvents.GroupMoveRequested({
+          rowId: "beta",
+          fieldId: "team",
+          groupId: "two",
+        });
+        yield* dropOnAlpha("cell");
+        expect(play.root.emitted).toContainEqual(move);
+        yield* play.expect(button("Go to next page")).toBeAbsent();
+        yield* play.click(button("Team one"));
+        yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
+        yield* play.click(item("View"));
+        yield* play.click(
+          HtmlLocator.role("menuitemradio", { name: "Gallery" }),
+        );
+        yield* play.expect(HtmlLocator.role("table")).toBeAbsent();
+        yield* play.click(button("Team one"));
+        yield* play.click(checkbox("Select row: Beta"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SelectionChanged({
+            selectedRowIds: ["off-page", "beta"],
+          }),
+        );
+        yield* dropOnAlpha("heading");
+        expect(
+          play.root.emitted.filter(
+            (event) => event._tag === "GroupMoveRequested",
+          ),
+        ).toEqual([move, move]);
+        expect(
+          play.root.emitted.some((event) => event._tag === "RowsReordered"),
+        ).toBe(false);
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "virtualizes rendered rows without limiting select all to the viewport",
+    () =>
+      Effect.gen(function* () {
+        const rowData = Array.from({ length: 120 }, (_, index) => ({
+          id: String(index),
+          label: `Project ${index}`,
+          cells: { name: `Project ${index}`, active: false },
+        }));
+        const play = yield* HtmlPlay.make(DataTable, {
+          ...props,
+          rowData,
+          features: { virtualization: { height: 128, overscan: 0 } },
+        });
+        yield* play.expect(checkbox("Select row: Project 0")).toExist();
+        yield* play.expect(checkbox("Select row: Project 119")).toBeAbsent();
+        yield* play.click(checkbox("Select all rows on this page"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.SelectionChanged({
+            selectedRowIds: ["off-page", ...rowData.map(({ id }) => id)],
+          }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "applies list edits and row and bulk actions in the shared interactive preview",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(Preview, {});
+        yield* play.click(button("Manage members: Registry"));
+        yield* play.keydown(item("Add item..."), "ArrowRight");
+        yield* play.type(
+          HtmlLocator.role("searchbox", { name: "Add item..." }),
+          "gr",
+        );
+        yield* play.expect(item("Hedy")).toBeAbsent();
+        yield* play.click(item("Grace"));
+        yield* play.keydown(item("Grace"), "ArrowRight");
+        yield* play.click(item("Remove"));
+        yield* play.expect(item("Grace")).toBeAbsent();
+        yield* play.click(button("Actions: Forms"));
+        yield* play.click(item("Archive"));
+        yield* play.expect(checkbox("Select row: Forms")).toBeAbsent();
+        yield* play.click(checkbox("Select row: Registry"));
+        yield* play.click(item("Selected 1"));
+        yield* play.click(item("Archive selected"));
+        yield* play.expect(checkbox("Select row: Registry")).toBeAbsent();
+        yield* play.expect(checkbox("Select row: Documentation")).toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+});

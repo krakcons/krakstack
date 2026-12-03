@@ -1,0 +1,202 @@
+[
+  {
+    "order": 40,
+    "item": {
+      "name": "email-editor",
+      "type": "registry:component",
+      "title": "Email Editor (Deprecated)",
+      "description": "Deprecated drag-and-drop email canvas. Use Email Composer, powered by React Email's document-style rich-text editor, for new integrations.",
+      "meta": {
+        "createdAt": "2026-11-16",
+        "updatedAt": "2026-12-03",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
+      "files": [
+        {
+          "path": "src/components/email-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/classes.ts"
+        },
+        {
+          "path": "src/components/email-editor/react.tsx",
+          "type": "registry:component",
+          "target": "components/email-editor/react.tsx"
+        },
+        {
+          "path": "src/components/ui/email-editor.tsx",
+          "type": "registry:component",
+          "target": "components/ui/email-editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/editor.tsx",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/editor.tsx"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/tiptap.ts"
+        },
+        {
+          "path": "src/components/email-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/index.ts"
+        },
+        {
+          "path": "src/components/email-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/schema.ts"
+        },
+        {
+          "path": "src/components/email-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/labels.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/email-document",
+        "@krak-stack/animated-list",
+        "@krak-stack/krakstack-provider",
+        "button",
+        "input",
+        "popover",
+        "tabs",
+        "@krak-stack/select",
+        "dropdown-menu"
+      ],
+      "dependencies": [
+        "react",
+        "effect@^4.2.0",
+        "lucide-react",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1"
+      ]
+    }
+  },
+  {
+    "order": 41,
+    "item": {
+      "name": "email-editor-html",
+      "type": "registry:component",
+      "title": "Email Editor (Deprecated) (Effect UI HTML)",
+      "description": "Legacy email canvas with Tiptap text editing, element settings, pointer and keyboard reordering, and host-provided delivery preview. Use Email Composer for new integrations.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03",
+        "deprecated": true,
+        "replacedBy": "email-composer"
+      },
+      "files": [
+        {
+          "path": "src/components/email-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/classes.ts"
+        },
+        {
+          "path": "src/components/email-editor/html.ts",
+          "type": "registry:component",
+          "target": "components/email-editor/html.ts"
+        },
+        {
+          "path": "src/components/email-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/index.ts"
+        },
+        {
+          "path": "src/components/email-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/schema.ts"
+        },
+        {
+          "path": "src/components/email-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/email-editor/labels.ts"
+        },
+        {
+          "path": "src/components/email-editor/legacy-editor.html.ts",
+          "type": "registry:component",
+          "target": "components/email-editor/legacy-editor.html.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:lib",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        },
+        {
+          "path": "src/lib/email-document/model.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/model.ts"
+        },
+        {
+          "path": "src/lib/email-document/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/schema.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/model.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/model.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/schema.ts"
+        },
+        {
+          "path": "src/lib/email-document/legacy-rich-text/tiptap.ts",
+          "type": "registry:lib",
+          "target": "lib/email-document/legacy-rich-text/tiptap.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/index.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/index.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/labels.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/labels.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/classes.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/classes.ts"
+        },
+        {
+          "path": "src/components/rich-text-editor/schema.ts",
+          "type": "registry:lib",
+          "target": "components/rich-text-editor/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/rich-text"
+      ],
+      "dependencies": [
+        "effect@^4.2.0",
+        "lucide@^1.83.0",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/pm@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1"
+      ]
+    }
+  }
+]

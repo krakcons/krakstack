@@ -4,14 +4,14 @@ Host-protected contacts, consent, campaigns and email operations are available
 through `@krak-stack/notifications/admin`. See [Notification administration](./ADMIN.md)
 for KrakStack table integration, server search/filter/pagination and safety boundaries.
 
-This is the Effect backend SDK. Optional React/TanStack web administration lives in
-[`@krak-stack/notifications-admin`](../notifications-admin/README.md), including its
-Effect Atom helpers. Installing the backend does not install React or registry.
-The backend `/admin/*` subpaths are server contracts and handlers, not React screens.
+Optional [React administration](./ADMIN-UI.md) is available through
+`@krak-stack/notifications/admin/<feature>/react`, with Effect Atom helpers
+at `@krak-stack/notifications/admin/atoms`. Backend entry points do not load React
+or registry.
 
 PostgreSQL-backed Effect primitives for notification inboxes, preferences,
 durable deliveries, and one-shot reminders. The package owns no product auth,
-HTTP API, UI, provider credentials, or rendered product copy.
+HTTP API, provider credentials, or rendered product copy.
 
 ## Exports
 

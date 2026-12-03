@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
@@ -43,15 +44,9 @@ for (const locale of ["en", "fr"]) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 1000 });
-      await page.goto(`${origin}/${locale}/docs/timezone-select`);
-      await page.getByRole("tab", { name: "Code", exact: true }).click();
-      await page
-        .getByRole("tab", {
-          name: locale === "fr" ? "Aperçu" : "Preview",
-          exact: true,
-        })
-        .click();
-      await page
+      await page.goto(`${origin}/${locale}/docs/timezone-input`);
+      const demo = await reactPreview(page);
+      await demo
         .getByRole("combobox", {
           name:
             locale === "fr" ? "Fuseau horaire préféré" : "Preferred time zone",

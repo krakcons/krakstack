@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
@@ -14,21 +15,7 @@ for (const locale of ["en", "fr"]) {
         height: 1200,
       });
       await page.goto(`${origin}/${locale}/docs/animated-list`);
-      const code = page.getByRole("tab", { name: "Code", exact: true });
-      // SSR tabs can be visible before hydration installs their handlers.
-      await expect
-        .poll(async () => {
-          await code.click();
-          return code.getAttribute("aria-selected");
-        })
-        .toBe("true");
-      await page
-        .getByRole("tab", { name: french ? "Aperçu" : "Preview", exact: true })
-        .click();
-      const demo = page.getByRole("tabpanel", {
-        name: french ? "Aperçu" : "Preview",
-        exact: true,
-      });
+      const demo = await reactPreview(page);
       const list = demo.getByRole("list");
       const itemName = french ? "Élément 1" : "Item 1";
       const handle = list.getByRole("button", {
@@ -113,15 +100,7 @@ test.describe("touch reordering", () => {
     page,
   }) => {
     await page.goto(`${origin}/en/docs/animated-list`);
-    const code = page.getByRole("tab", { name: "Code", exact: true });
-    await expect
-      .poll(async () => {
-        await code.click();
-        return code.getAttribute("aria-selected");
-      })
-      .toBe("true");
-    await page.getByRole("tab", { name: "Preview", exact: true }).click();
-    const demo = page.getByRole("tabpanel", { name: "Preview", exact: true });
+    const demo = await reactPreview(page);
     const list = demo.getByRole("list");
     const handle = list.getByRole("button", {
       name: "Reorder: Item 1",

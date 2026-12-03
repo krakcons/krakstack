@@ -1,5 +1,5 @@
 import { Effect, FiberSet, Layer, Predicate, Schema, Stream } from "effect";
-import { FetchHttpClient, HttpClientRequest } from "effect/http";
+import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import {
   type Otlp,
   OtlpExporter,
@@ -98,37 +98,44 @@ const BrowserExceptionTrackingLive = Layer.effectDiscard(
   ).pipe(Stream.runForEach(reportBrowserException), Effect.forkScoped),
 );
 
-const BrowserLifecycleFlushingLive = Layer.effectDiscard(
-  Effect.gen(function* () {
-    const flusher = yield* OtlpExporter.Flusher;
-    const fibers = yield* FiberSet.make();
-    const run = yield* FiberSet.runtime(fibers)();
-    const flush = () => {
-      run(
-        flusher.flush.pipe(
-          Effect.provideService(FetchHttpClient.RequestInit, {
-            keepalive: true,
-          }),
-        ),
-      );
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
+const browserLifecycleFlushing = (
+  beginFlush: () => void,
+  endFlush: () => void,
+) =>
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const flusher = yield* OtlpExporter.Flusher;
+      const fibers = yield* FiberSet.make();
+      const run = yield* FiberSet.runtime(fibers)();
+      const flush = () => {
+        run(
+          Effect.acquireUseRelease(
+            Effect.sync(beginFlush),
+            () => flusher.flush,
+            () => Effect.sync(endFlush),
+          ),
+        );
+      };
+      const onVisibilityChange = () => {
+        if (document.visibilityState === "hidden") flush();
+      };
 
-    yield* Effect.acquireRelease(
-      Effect.sync(() => {
-        document.addEventListener("visibilitychange", onVisibilityChange);
-        globalThis.addEventListener("pagehide", flush);
-      }),
-      () =>
+      yield* Effect.acquireRelease(
         Effect.sync(() => {
-          document.removeEventListener("visibilitychange", onVisibilityChange);
-          globalThis.removeEventListener("pagehide", flush);
+          document.addEventListener("visibilitychange", onVisibilityChange);
+          globalThis.addEventListener("pagehide", flush);
         }),
-    );
-  }),
-);
+        () =>
+          Effect.sync(() => {
+            document.removeEventListener(
+              "visibilitychange",
+              onVisibilityChange,
+            );
+            globalThis.removeEventListener("pagehide", flush);
+          }),
+      );
+    }),
+  );
 
 type OtlpOptions = Parameters<typeof Otlp.layerJson>[0];
 
@@ -165,65 +172,96 @@ export class BrowserOtlp {
     traces = {},
     urls,
     headers,
-  }: BrowserOtlpOptions) => {
-    const eventOptions = events === false ? undefined : events;
-    const resource = { attributes, serviceName, serviceVersion };
-    const request =
-      baseUrl === undefined ? undefined : HttpClientRequest.get(baseUrl);
-    const signalUrl = (signal: "logs" | "metrics" | "traces") =>
-      urls?.[signal] ??
-      (request
-        ? HttpClientRequest.appendUrl(request, `/v1/${signal}`).url
-        : defaultTelemetryPaths[signal]);
-    const exporters = Layer.mergeAll(
-      events !== false
-        ? OtlpEvents.layer({
-            exportInterval: "30 seconds",
-            maxBatchSize: 100,
-            shutdownTimeout: "3 seconds",
-            ...eventOptions,
-            url: signalUrl("logs"),
-            resource,
-            headers,
-          })
-        : OtlpEvents.disabledLayer,
-      traces !== false
-        ? OtlpTracer.layer({
-            exportInterval: "30 seconds",
-            ...traces,
-            url: signalUrl("traces"),
-            resource,
-            headers,
-          })
-        : Layer.empty,
-      metrics !== false
-        ? OtlpMetrics.layer({
-            exportInterval: "60 seconds",
-            ...metrics,
-            url: signalUrl("metrics"),
-            resource,
-            headers,
-          })
-        : Layer.empty,
-      logs !== false
-        ? OtlpLogger.layer({
-            excludeLogSpans: true,
-            mergeWithExisting: true,
-            ...logs,
-            url: signalUrl("logs"),
-            resource,
-            headers,
-          })
-        : Layer.empty,
-    ).pipe(
-      Layer.provideMerge(OtlpExporter.layerFlusher),
-      Layer.provide(OtlpSerialization.layerJson),
-      Layer.provide(FetchHttpClient.layer),
-    );
+  }: BrowserOtlpOptions) =>
+    Layer.suspend(() => {
+      // Export workers use the context captured when the exporter was built,
+      // rather than the context of the caller waiting for a flush.
+      let lifecycleFlushes = 0;
+      const transport = Layer.effect(
+        HttpClient.HttpClient,
+        Effect.map(HttpClient.HttpClient, (client) =>
+          client.pipe(
+            HttpClient.transformResponse((response) =>
+              Effect.suspend(() =>
+                lifecycleFlushes > 0
+                  ? Effect.provideService(
+                      response,
+                      FetchHttpClient.RequestInit,
+                      {
+                        keepalive: true,
+                      },
+                    )
+                  : response,
+              ),
+            ),
+          ),
+        ),
+      ).pipe(Layer.provide(FetchHttpClient.layer));
+      const eventOptions = events === false ? undefined : events;
+      const resource = { attributes, serviceName, serviceVersion };
+      const request =
+        baseUrl === undefined ? undefined : HttpClientRequest.get(baseUrl);
+      const signalUrl = (signal: "logs" | "metrics" | "traces") =>
+        urls?.[signal] ??
+        (request
+          ? HttpClientRequest.appendUrl(request, `/v1/${signal}`).url
+          : defaultTelemetryPaths[signal]);
+      const exporters = Layer.mergeAll(
+        events !== false
+          ? OtlpEvents.layer({
+              exportInterval: "30 seconds",
+              maxBatchSize: 100,
+              shutdownTimeout: "3 seconds",
+              ...eventOptions,
+              url: signalUrl("logs"),
+              resource,
+              headers,
+            })
+          : OtlpEvents.disabledLayer,
+        traces !== false
+          ? OtlpTracer.layer({
+              exportInterval: "30 seconds",
+              ...traces,
+              url: signalUrl("traces"),
+              resource,
+              headers,
+            })
+          : Layer.empty,
+        metrics !== false
+          ? OtlpMetrics.layer({
+              exportInterval: "60 seconds",
+              ...metrics,
+              url: signalUrl("metrics"),
+              resource,
+              headers,
+            })
+          : Layer.empty,
+        logs !== false
+          ? OtlpLogger.layer({
+              excludeLogSpans: true,
+              mergeWithExisting: true,
+              ...logs,
+              url: signalUrl("logs"),
+              resource,
+              headers,
+            })
+          : Layer.empty,
+      ).pipe(
+        Layer.provideMerge(OtlpExporter.layerFlusher),
+        Layer.provide(OtlpSerialization.layerJson),
+        Layer.provide(transport),
+      );
 
-    return Layer.mergeAll(
-      BrowserLifecycleFlushingLive,
-      traces !== false ? BrowserExceptionTrackingLive : Layer.empty,
-    ).pipe(Layer.provideMerge(exporters));
-  };
+      return Layer.mergeAll(
+        browserLifecycleFlushing(
+          () => {
+            lifecycleFlushes += 1;
+          },
+          () => {
+            lifecycleFlushes -= 1;
+          },
+        ),
+        traces !== false ? BrowserExceptionTrackingLive : Layer.empty,
+      ).pipe(Layer.provideMerge(exporters));
+    });
 }

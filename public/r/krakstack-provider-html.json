@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "krakstack-provider-html",
+  "title": "KrakStack Provider (Effect UI HTML)",
+  "description": "Shares locale configuration with descendant Effect UI HTML components.",
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/krakstack-provider/html.ts",
+      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { resolveKrakstackLocaleConfig } from \"./index\";\nimport { KrakstackLocaleConfigSchema } from \"./schema\";\n\nexport const KrakstackProvider = Html.component({\n  name: \"KrakstackProvider\",\n  props: KrakstackLocaleConfigSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  shares: { value: ({ props }) => resolveKrakstackLocaleConfig(props) },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n});\n\nexport const krakstackLocaleRead = {\n  owner: KrakstackProvider,\n  optional: true,\n} as const;\n",
+      "type": "registry:component",
+      "target": "@components/krakstack-provider/html.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/index.ts",
+      "content": "import type { KrakstackLocaleConfig } from \"./schema\";\n\nexport type { KrakstackLocaleConfig } from \"./schema\";\n\nexport const defaultKrakstackLocale = \"en\";\n\nexport const resolveKrakstackLocaleConfig = ({\n  locale,\n  locales = [locale],\n}: KrakstackLocaleConfig) => ({ locale, locales });\n",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/index.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nexport const KrakstackLocaleConfigSchema = Schema.Struct({\n  locale: Schema.String,\n  locales: Schema.optional(Schema.Array(Schema.String)),\n}).annotate({ identifier: \"KrakstackLocaleConfig\" });\n\nexport type KrakstackLocaleConfig = typeof KrakstackLocaleConfigSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-02"
+  },
+  "type": "registry:component"
+}

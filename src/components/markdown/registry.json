@@ -1,0 +1,96 @@
+[
+  {
+    "order": 680,
+    "item": {
+      "name": "markdown",
+      "title": "Markdown",
+      "description": "A Bun Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
+      "meta": {
+        "createdAt": "2026-08-27",
+        "updatedAt": "2026-12-03"
+      },
+      "type": "registry:block",
+      "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/code-block"
+      ],
+      "dependencies": ["react", "effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/markdown/react.tsx",
+          "type": "registry:component",
+          "target": "components/markdown/react.tsx"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:file",
+          "target": "lib/markdown/server.ts"
+        },
+        {
+          "path": "src/lib/markdown/content.tsx",
+          "type": "registry:component",
+          "target": "lib/markdown/content.tsx"
+        },
+        {
+          "path": "src/components/markdown/classes.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/classes.ts"
+        },
+        {
+          "path": "src/components/markdown/index.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/index.ts"
+        },
+        {
+          "path": "src/components/markdown/schema.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/schema.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 681,
+    "item": {
+      "name": "markdown-html",
+      "title": "Markdown (Effect UI HTML)",
+      "type": "registry:block",
+      "description": "Render trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
+      "registryDependencies": ["@krak-stack/code-block-html"],
+      "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
+      "files": [
+        {
+          "path": "src/components/markdown/html.ts",
+          "type": "registry:component",
+          "target": "components/markdown/html.ts"
+        },
+        {
+          "path": "src/components/markdown/classes.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/classes.ts"
+        },
+        {
+          "path": "src/components/markdown/index.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/index.ts"
+        },
+        {
+          "path": "src/components/markdown/schema.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/schema.ts"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:lib",
+          "target": "lib/markdown/server.ts"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,73 @@
+[
+  {
+    "order": 220,
+    "item": {
+      "name": "auto-height",
+      "type": "registry:component",
+      "title": "Auto Height",
+      "description": "Content-driven height transitions using ResizeObserver with SSR and reduced-motion fallbacks.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
+      "files": [
+        {
+          "path": "src/components/ui/auto-height.tsx",
+          "type": "registry:component",
+          "target": "components/ui/auto-height.tsx"
+        },
+        {
+          "path": "src/components/auto-height/react.tsx",
+          "type": "registry:component",
+          "target": "components/auto-height/react.tsx"
+        },
+        {
+          "path": "src/components/auto-height/index.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/index.ts"
+        },
+        {
+          "path": "src/components/auto-height/schema.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/schema.ts"
+        }
+      ],
+      "registryDependencies": [],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 221,
+    "item": {
+      "name": "auto-height-html",
+      "title": "Auto Height (Effect UI HTML)",
+      "type": "registry:component",
+      "description": "Animate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-02"
+      },
+      "docs": "## Overview\n\nAnimate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized. See /docs/auto-height.",
+      "registryDependencies": [],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/auto-height/html.ts",
+          "type": "registry:component",
+          "target": "components/auto-height/html.ts"
+        },
+        {
+          "path": "src/components/auto-height/index.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/index.ts"
+        },
+        {
+          "path": "src/components/auto-height/schema.ts",
+          "type": "registry:lib",
+          "target": "components/auto-height/schema.ts"
+        }
+      ]
+    }
+  }
+]

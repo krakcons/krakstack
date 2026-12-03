@@ -17,21 +17,19 @@ const locales = ["en", "fr"] as const;
 const sectionLabels = {
   en: {
     "getting-started": "Getting started",
-    components: "Components",
     configuration: "Configuration",
     layers: "Layers",
     libraries: "Libraries",
-    notifications: "Notifications",
+    notifications: "@krak-stack/notifications",
     registry: "Registry",
     services: "Services",
   },
   fr: {
     "getting-started": "Pour commencer",
-    components: "Composants",
     configuration: "Configuration",
     layers: "Couches",
     libraries: "Bibliothèques",
-    notifications: "Notifications",
+    notifications: "@krak-stack/notifications",
     registry: "Registre",
     services: "Services",
   },
@@ -50,6 +48,11 @@ export const makeRegistryDocs = (pages: ReadonlyArray<unknown>) =>
     },
     editable: (page) => !page.sourceFile.includes("/registry/"),
     navigation: (page) => page.slug !== "service-persistence",
+    sidebarParents: {
+      "webhook-delivery-table": "webhooks",
+      "audit-log-table": "events",
+      "tracking-notice": "events",
+    },
     sectionOrder: [
       "getting-started",
       "components",
@@ -115,6 +118,12 @@ export const makeRegistryDocs = (pages: ReadonlyArray<unknown>) =>
           { locale: locale === "fr" ? "fr" : "en" },
         ),
       sectionLabel: (section) => {
+        if (section === "components") {
+          return m.home_stats_components_title(
+            {},
+            { locale: locale === "fr" ? "fr" : "en" },
+          );
+        }
         const labels = sectionLabels[locale === "fr" ? "fr" : "en"];
         return (
           Object.entries(labels).find(([key]) => key === section)?.[1] ??
@@ -165,21 +174,4 @@ export const getRegistryDocsPage = async (
   const { loadCompiledRegistryDocsPage } =
     await import("./registry-docs.compiled");
   return loadCompiledRegistryDocsPage(data.slug, data.locale);
-};
-
-const fetchAgentsPreviewMarkdown = createServerFn({
-  method: "GET",
-}).handler(async () => {
-  if (import.meta.env.PROD) {
-    return (
-      await import("./registry-docs.compiled")
-    ).loadCompiledAgentsPreview();
-  }
-  const { loadAgentsPreviewMarkdown } = await import("./registry-docs.server");
-  return loadAgentsPreviewMarkdown();
-});
-
-export const getAgentsPreviewMarkdown = async () => {
-  if (import.meta.env.DEV) return fetchAgentsPreviewMarkdown();
-  return (await import("./registry-docs.compiled")).loadCompiledAgentsPreview();
 };

@@ -10,7 +10,7 @@ import { useState } from "react";
 import {
   SendContacts,
   type SendContactsMessages,
-} from "@krak-stack/notifications-admin/contacts";
+} from "@krak-stack/notifications/admin/contacts/react";
 import * as m from "@/paraglide/messages";
 import type { makeSendContactAtoms } from "./atom";
 import { useTableTotal } from "./table";

@@ -1,0 +1,114 @@
+[
+  {
+    "order": 170,
+    "item": {
+      "name": "danger-confirmation",
+      "type": "registry:component",
+      "title": "Danger Confirmation",
+      "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nConfirm a host-owned destructive action, optionally requiring an exact phrase. Keeps failures visible and blocks dismissal while pending. Confirmation is not authorization. See /docs/danger-confirmation.",
+      "files": [
+        {
+          "path": "src/components/danger-confirmation/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/classes.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        },
+        {
+          "path": "src/components/ui/danger-confirmation.tsx",
+          "type": "registry:component",
+          "target": "components/ui/danger-confirmation.tsx"
+        },
+        {
+          "path": "src/components/danger-confirmation/react.tsx",
+          "type": "registry:component",
+          "target": "@components/danger-confirmation/react.tsx"
+        },
+        {
+          "path": "src/components/danger-confirmation/index.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/index.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "alert-dialog",
+        "button",
+        "input",
+        "label"
+      ],
+      "dependencies": ["effect@^4.2.0", "react"]
+    }
+  },
+  {
+    "order": 180,
+    "item": {
+      "name": "danger-confirmation-html",
+      "type": "registry:component",
+      "title": "Danger Confirmation (Effect UI HTML)",
+      "description": "Confirm a host-owned destructive action in Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "Compose DangerConfirmation in an Effect UI HTML view and provide the host action with RunConfirmation.layerFromConfirm. See /docs/danger-confirmation and select Effect UI · HTML.",
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "files": [
+        {
+          "path": "src/components/danger-confirmation/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/classes.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/html.ts",
+          "type": "registry:component",
+          "target": "@components/danger-confirmation/html.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/index.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/index.ts"
+        },
+        {
+          "path": "src/components/danger-confirmation/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/danger-confirmation/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/alert-dialog.ts",
+          "type": "registry:component",
+          "target": "@components/effectcn/alert-dialog.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
+    }
+  }
+]

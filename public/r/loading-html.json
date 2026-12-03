@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "loading-html",
+  "title": "Loading (Effect UI HTML)",
+  "description": "A loading spinner with localized status text for Effect UI HTML.",
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "files": [
+    {
+      "path": "src/components/loading/html.ts",
+      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { LoaderCircle } from \"@/lib/lucide-effect\";\nimport { resolveLoadingClasses } from \"./classes\";\nimport { loadingLabel } from \"./index\";\nimport { LoadingPropsSchema } from \"./schema\";\n\nexport type { LoadingProps } from \"./schema\";\n\nexport const Loading = Html.component({\n  name: \"Loading\",\n  props: LoadingPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  reads: { localeConfig: krakstackLocaleRead },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { label, locale, messages } = h.props;\n    const slots = resolveLoadingClasses(h.props);\n    return h.div\n      .class(slots.root)\n      .attr(\"role\", \"status\")\n      .children(\n        LoaderCircle(h, { size: 16, className: slots.icon }),\n        label ??\n          loadingLabel(\n            locale ?? h.reads.localeConfig?.locale ?? \"en\",\n            messages,\n          ),\n      );\n  },\n});\n",
+      "type": "registry:component",
+      "target": "components/loading/html.ts"
+    },
+    {
+      "path": "src/components/loading/index.ts",
+      "content": "import type { LoadingMessageTranslations } from \"./schema\";\n\nexport type { LoadingMessageTranslations, LoadingVariant } from \"./schema\";\nexport type LoadingMessages = { loading: string };\n\nconst labels = {\n  en: \"Loading...\",\n  fr: \"Chargement...\",\n};\n\nexport const loadingLabel = (\n  locale: string,\n  messages?: LoadingMessageTranslations,\n) =>\n  messages?.[locale]?.loading ??\n  messages?.[locale.split(\"-\")[0] ?? locale]?.loading ??\n  (locale.startsWith(\"fr\") ? labels.fr : labels.en);\n",
+      "type": "registry:lib",
+      "target": "components/loading/index.ts"
+    },
+    {
+      "path": "src/components/loading/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nconst Variant = Schema.Literals([\"centered\", \"inline\"]);\nconst MessageOverrides = Schema.Struct({\n  loading: Schema.optional(Schema.String),\n}).annotate({ identifier: \"LoadingMessageOverrides\" });\nconst Translations = Schema.Record(\n  Schema.String,\n  Schema.UndefinedOr(MessageOverrides),\n);\n\nexport const LoadingPropsSchema = Schema.Struct({\n  classes: Schema.optional(\n    Schema.Struct({\n      root: Schema.optionalKey(Schema.String),\n      centered: Schema.optionalKey(Schema.String),\n      icon: Schema.optionalKey(Schema.String),\n    }).annotate({ identifier: \"LoadingClassOverrides\" }),\n  ),\n  className: Schema.optional(Schema.String),\n  label: Schema.optional(Schema.String),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(Translations),\n  variant: Schema.optional(Variant),\n}).annotate({ identifier: \"LoadingProps\" });\n\nexport type LoadingProps = typeof LoadingPropsSchema.Type;\nexport type LoadingVariant = typeof Variant.Type;\nexport type LoadingMessageTranslations = typeof Translations.Type;\n",
+      "type": "registry:lib",
+      "target": "components/loading/schema.ts"
+    },
+    {
+      "path": "src/components/loading/classes.ts",
+      "content": "import { cn } from \"@/lib/utils\";\nimport type { LoadingProps } from \"./schema\";\n\nexport const resolveLoadingClasses = ({\n  classes,\n  variant,\n  className,\n}: LoadingProps) => ({\n  root: cn(\n    classes?.root ??\n      \"text-muted-foreground flex items-center justify-center gap-2 text-sm\",\n    variant === \"centered\" && (classes?.centered ?? \"min-h-[50svh] w-full\"),\n    className,\n  ),\n  icon: classes?.icon ?? \"size-4 motion-safe:animate-spin\",\n});\n",
+      "type": "registry:lib",
+      "target": "components/loading/classes.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "content": "import type { Html } from \"effect/ui/html\";\nimport {\n  ArrowDown as arrowDown,\n  ArrowUp as arrowUp,\n  ListFilter as listFilter,\n  Check as check,\n  ChevronLeft as chevronLeft,\n  ChevronDown as chevronDown,\n  ChevronRight as chevronRight,\n  ChevronsLeft as chevronsLeft,\n  ChevronsRight as chevronsRight,\n  ChevronsUpDown as chevronsUpDown,\n  Copy as copy,\n  Download as download,\n  Eye as eye,\n  EyeOff as eyeOff,\n  Ellipsis as ellipsis,\n  FileJson as fileJson,\n  FileText as fileText,\n  GripVertical as gripVertical,\n  Image as image,\n  LayoutGrid as layoutGrid,\n  LoaderCircle as loaderCircle,\n  Mail as mail,\n  Paperclip as paperclip,\n  RefreshCw as refreshCw,\n  RotateCcw as rotateCcw,\n  Rows3 as rows3,\n  Search as search,\n  Settings2 as settings2,\n  TriangleAlert as triangleAlert,\n  X as x,\n  type IconNode,\n} from \"lucide\";\n\nexport type LucideIconProps = {\n  size?: number | string;\n  color?: string;\n  strokeWidth?: number | string;\n  className?: string | undefined;\n};\n\nexport const createLucideIcon =\n  (icon: IconNode) =>\n  <Msg>(\n    h: Html.H<Msg>,\n    {\n      size = 24,\n      color = \"currentColor\",\n      strokeWidth = 2,\n      className,\n    }: LucideIconProps = {},\n  ) =>\n    h.svg\n      .attrs({\n        class: className,\n        width: String(size),\n        height: String(size),\n        viewBox: \"0 0 24 24\",\n        fill: \"none\",\n        stroke: color,\n        \"stroke-width\": String(strokeWidth),\n        \"stroke-linecap\": \"round\",\n        \"stroke-linejoin\": \"round\",\n        \"aria-hidden\": \"true\",\n      })\n      .children(\n        ...icon.map(([tag, attributes]) => {\n          const attrs: Record<string, string> = Object.fromEntries(\n            Object.entries(attributes).flatMap(([name, value]) =>\n              value === undefined ? [] : [[name, String(value)]],\n            ),\n          );\n          switch (tag) {\n            case \"path\":\n              return h.path.attrs(attrs);\n            case \"circle\":\n              return h.circle.attrs(attrs);\n            case \"ellipse\":\n              return h.ellipse.attrs(attrs);\n            case \"line\":\n              return h.line.attrs(attrs);\n            case \"polyline\":\n              return h.polyline.attrs(attrs);\n            case \"polygon\":\n              return h.polygon.attrs(attrs);\n            case \"rect\":\n              return h.rect.attrs(attrs);\n            default:\n              throw new Error(`Unsupported Lucide SVG element: ${tag}`);\n          }\n        }),\n      );\n\nexport const Check = createLucideIcon(check);\nexport const ArrowDown = createLucideIcon(arrowDown);\nexport const ArrowUp = createLucideIcon(arrowUp);\nexport const ListFilter = createLucideIcon(listFilter);\nexport const ChevronLeft = createLucideIcon(chevronLeft);\nexport const ChevronDown = createLucideIcon(chevronDown);\nexport const ChevronRight = createLucideIcon(chevronRight);\nexport const ChevronsLeft = createLucideIcon(chevronsLeft);\nexport const ChevronsRight = createLucideIcon(chevronsRight);\nexport const ChevronsUpDown = createLucideIcon(chevronsUpDown);\nexport const Copy = createLucideIcon(copy);\nexport const Download = createLucideIcon(download);\nexport const Eye = createLucideIcon(eye);\nexport const EyeOff = createLucideIcon(eyeOff);\nexport const Ellipsis = createLucideIcon(ellipsis);\nexport const FileJson = createLucideIcon(fileJson);\nexport const FileText = createLucideIcon(fileText);\nexport const GripVertical = createLucideIcon(gripVertical);\nexport const Image = createLucideIcon(image);\nexport const LayoutGrid = createLucideIcon(layoutGrid);\nexport const LoaderCircle = createLucideIcon(loaderCircle);\nexport const Mail = createLucideIcon(mail);\nexport const Paperclip = createLucideIcon(paperclip);\nexport const RefreshCw = createLucideIcon(refreshCw);\nexport const RotateCcw = createLucideIcon(rotateCcw);\nexport const Rows3 = createLucideIcon(rows3);\nexport const Search = createLucideIcon(search);\nexport const Settings2 = createLucideIcon(settings2);\nexport const TriangleAlert = createLucideIcon(triangleAlert);\nexport const X = createLucideIcon(x);\n",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-03"
+  },
+  "type": "registry:component"
+}

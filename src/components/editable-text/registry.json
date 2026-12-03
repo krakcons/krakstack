@@ -1,0 +1,113 @@
+[
+  {
+    "order": 190,
+    "item": {
+      "name": "editable-text",
+      "type": "registry:component",
+      "title": "Editable Text",
+      "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
+      "files": [
+        {
+          "path": "src/components/editable-text/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/classes.ts"
+        },
+        {
+          "path": "src/components/ui/editable-text.tsx",
+          "type": "registry:component",
+          "target": "components/ui/editable-text.tsx"
+        },
+        {
+          "path": "src/components/editable-text/react.tsx",
+          "type": "registry:component",
+          "target": "@components/editable-text/react.tsx"
+        },
+        {
+          "path": "src/components/editable-text/index.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/index.ts"
+        },
+        {
+          "path": "src/components/editable-text/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "button",
+        "input",
+        "label"
+      ],
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 191,
+    "item": {
+      "name": "editable-text-html",
+      "type": "registry:component",
+      "title": "Editable Text (Effect UI HTML)",
+      "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/editable-text and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/editable-text/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/classes.ts"
+        },
+        {
+          "path": "src/components/editable-text/html.ts",
+          "type": "registry:component",
+          "target": "@components/editable-text/html.ts"
+        },
+        {
+          "path": "src/components/editable-text/index.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/index.ts"
+        },
+        {
+          "path": "src/components/editable-text/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/editable-text/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"]
+    }
+  }
+]

@@ -18,7 +18,7 @@ updatedAt: 2026-10-31
 Use the development registry tarball until these exports are published:
 
 ```bash
-bun add /path/to/krak-stack-registry-dev.tgz @effect/sql-pg @effect/platform-bun effect@^4.1.0
+bun add /path/to/krak-stack-registry-dev.tgz @effect/sql-pg @effect/platform-bun effect@^4.2.0
 ```
 
 ## Provide one layer
@@ -118,6 +118,24 @@ HTTP attempt counts. Total includes in-progress deliveries. The method is
 tenant-scoped and returns `undefined` for a missing endpoint. Unlike `get`, totals
 are not limited to 100 deliveries; deleted history is excluded, so these are not
 lifetime counters. This query requires no new migration or statistics table.
+
+## Delivery table
+
+See [Webhook Delivery Table](/docs/webhook-delivery-table) for previews and installation. Import the renderer for your UI:
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/react";
+```
+
+```ts
+import { WebhookDeliveryTable } from "@krak-stack/registry/webhook-delivery-table/html";
+```
+
+Pass only rows and JSON payload fields the current user is authorized to see.
+In React, pass `entries`, `rowCount`, and `state`, and use `onStateChange` to
+fetch a new page. In Effect UI, pass `entries`, `rowCount`, and `query`, and
+handle `QueryChanged` for DataTable search, filtering, sorting, and pagination. Enable `canExport`
+only if the host handles `ExportRequested` with an authorized, CSV-safe export.
 
 ## Protocol and retries
 

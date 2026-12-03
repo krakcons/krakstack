@@ -1,0 +1,119 @@
+[
+  {
+    "order": 70,
+    "item": {
+      "name": "date-input",
+      "type": "registry:component",
+      "title": "Date Input",
+      "description": "A localized calendar and typed date-only input with range constraints, clearing and accessible validation.",
+      "meta": {
+        "createdAt": "2026-11-11",
+        "updatedAt": "2026-12-03"
+      },
+      "files": [
+        {
+          "path": "src/components/date-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-input/classes.ts"
+        },
+        {
+          "path": "src/components/date-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/date-input/index.ts"
+        },
+        {
+          "path": "src/components/date-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/date-input/react.tsx"
+        },
+        {
+          "path": "src/components/date-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/date-input/schema.ts"
+        },
+        {
+          "path": "src/components/ui/date-input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/date-input.tsx"
+        },
+        {
+          "path": "src/components/ui/date-input.schema.ts",
+          "type": "registry:component",
+          "target": "components/ui/date-input.schema.ts"
+        }
+      ],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "calendar",
+        "popover",
+        "input-group",
+        "button"
+      ],
+      "dependencies": [
+        "react",
+        "effect@^4.2.0",
+        "react-day-picker@^10.0.2",
+        "lucide-react"
+      ]
+    }
+  },
+  {
+    "order": 71,
+    "item": {
+      "name": "date-input-html",
+      "type": "registry:component",
+      "title": "Date Input (Effect UI HTML)",
+      "description": "A date-only text field with a keyboard-accessible bounded calendar.",
+      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "files": [
+        {
+          "path": "src/components/date-input/classes.ts",
+          "type": "registry:lib",
+          "target": "components/date-input/classes.ts"
+        },
+        {
+          "path": "src/components/date-input/html.ts",
+          "type": "registry:component",
+          "target": "components/date-input/html.ts"
+        },
+        {
+          "path": "src/components/date-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/date-input/index.ts"
+        },
+        {
+          "path": "src/components/date-input/schema.ts",
+          "type": "registry:file",
+          "target": "components/date-input/schema.ts"
+        },
+        {
+          "path": "src/components/effectcn/button.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/button.ts"
+        },
+        {
+          "path": "src/components/effectcn/calendar.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/calendar.ts"
+        },
+        {
+          "path": "src/components/effectcn/input.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/input.ts"
+        },
+        {
+          "path": "src/components/effectcn/popover.ts",
+          "type": "registry:component",
+          "target": "components/effectcn/popover.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

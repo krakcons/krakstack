@@ -1,0 +1,1940 @@
+import { Schema, Stream } from "effect";
+import { Mount, type Component, type View } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { Checkbox, Menu, Menubar, VirtualList } from "effect/ui/kit";
+import { Button, buttonVariants } from "@/components/effectcn/button";
+import {
+  CheckboxIndicator,
+  CheckboxRoot,
+} from "@/components/effectcn/checkbox";
+import { Input } from "@/components/effectcn/input";
+import {
+  MenuEmpty,
+  MenuInput,
+  MenuItem,
+  MenuPopup,
+  MenuPositioner,
+  MenuSeparator,
+  MenuSubTrigger,
+} from "@/components/effectcn/menu";
+import { MenubarRoot, MenubarTrigger } from "@/components/effectcn/menubar";
+import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { Pagination } from "@/components/pagination/html";
+import { TextFilterOperator } from "@/lib/query";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  ChevronsUpDown,
+  Download,
+  Ellipsis,
+  EyeOff,
+  FileJson,
+  FileText,
+  GripVertical,
+  LayoutGrid,
+  ListFilter,
+  RefreshCw,
+  Rows3,
+  Search,
+  Settings2,
+  X,
+} from "@/lib/lucide-effect";
+import { cn } from "@/lib/utils";
+import {
+  DataTableEdit as Edit,
+  DataTableMessage as Message,
+  dataTableBehaviours,
+  dataTableOptions,
+  dataTablePage,
+  tableSelectedRowIds,
+  canReorderTableRows,
+  tableColumnWidth,
+  tableColumnLimits,
+  tableLayoutWidth,
+  tableResizeStep,
+  tableGrouping,
+  partitionTableGroups,
+  tableGroupKey,
+  dateIsoValue,
+  formatDateValue,
+  formatNumberValue,
+  htmlDataTableMessages,
+  isTableBoolean,
+  isTableList,
+  isTableNumber,
+  isTableReference,
+  isTableText,
+  resolveDate,
+  tableFilterKind,
+  tableFilterOptions,
+  tableFeatures,
+  tableQuery,
+  tableDataColumns,
+  tableInitials,
+  tablePreferences,
+  tablePreferencesKey,
+  readTablePreferences,
+  writeTablePreferences,
+  tableVirtualization,
+  tableRowActions,
+} from "./index";
+import type { DataTableAction, DataTableColumn, DataTableRow } from "./schema";
+import { DataTablePreferencesSchema } from "./schema";
+import { resolveTableClasses } from "./classes";
+
+export { DataTableEdit, DataTableEvents } from "./index";
+export type {
+  DataTableAction,
+  DataTableCellValue,
+  DataTableColumn,
+  DataTableProps,
+  DataTablePublicState,
+  DataTableRow,
+  DataTableSort,
+} from "./schema";
+
+const keyOf = (...parts: string[]) => JSON.stringify(parts);
+const cellClass = "px-3 py-2 align-middle";
+const isTextFilterOperator = Schema.is(TextFilterOperator);
+const RowDrag = "application/x-krakstack-table-row";
+type VirtualTableParts = Component.Headless.Parts<typeof VirtualList>;
+type GroupDropTarget = { fieldId: string; groupId: string };
+const PersistPreferences = Mount.makeStream(
+  "DataTable/PersistPreferences",
+  {
+    args: {
+      columns: Schema.Array(Schema.String),
+      gallery: Schema.Boolean,
+      preferences: Schema.NullOr(DataTablePreferencesSchema),
+    },
+  },
+  (element: HTMLElement, initial, changes) =>
+    Stream.make(initial).pipe(
+      Stream.concat(changes),
+      Stream.map(({ columns, gallery, preferences }) => {
+        const host = element.ownerDocument.defaultView;
+        const storageKey = tablePreferencesKey(
+          host?.location.pathname ?? "/",
+          columns,
+          gallery,
+        );
+        if (preferences) {
+          writeTablePreferences(storageKey, preferences, host);
+          return undefined;
+        }
+        return Message.PreferencesLoaded({
+          preferences: readTablePreferences(storageKey, host),
+        });
+      }),
+      Stream.filter((message) => message !== undefined),
+    ),
+);
+
+export const DataTable = Html.component({
+  ...dataTableOptions,
+  reads: { localeConfig: krakstackLocaleRead },
+}).make({
+  ...dataTableBehaviours,
+  view: (h, model) => {
+    const tableClasses = resolveTableClasses(h.props.classes);
+    const props = h.props;
+    const locale = props.locale ?? h.reads.localeConfig?.locale ?? "en";
+    const copy = htmlDataTableMessages(locale, props.messages);
+    const query = tableQuery(props, model);
+    const features = tableFeatures(props);
+    const columns = props.columnDefs.filter(
+      ({ id }) => model.columnVisibility[id] !== false,
+    );
+    const dataColumns = tableDataColumns(props.columnDefs);
+    const sortableColumns = dataColumns.filter(
+      ({ sortable }) => sortable !== false,
+    );
+    const hideableColumns = props.columnDefs.filter(
+      ({ hideable }) => hideable !== false,
+    );
+    const sort = query.sort ?? [];
+    const selection = props.selection;
+    const selected = new Set(tableSelectedRowIds(props, model));
+    const selectedCount = selected.size;
+    const {
+      rows,
+      page,
+      pageSize,
+      pageSizes,
+      pageCount,
+      totalRows,
+      paginationVisible,
+    } = dataTablePage(props, model, locale);
+    const grouping = tableGrouping(props, model);
+    const gallery = model.view === "gallery" && features.gallery;
+    const reorder = canReorderTableRows(props, model);
+    const draggable = reorder || grouping.some(({ movable }) => movable);
+    const dropOnRow = (rowId: string, group?: GroupDropTarget) =>
+      group
+        ? Message.GroupDropped(group)
+        : reorder
+          ? Message.DragDropped({ targetId: rowId })
+          : undefined;
+    const rowActions =
+      reorder || props.rowData.some(({ actions }) => actions?.length);
+    const span = Math.max(
+      1,
+      columns.length +
+        Number(!!selection) +
+        Number(rowActions) +
+        Number(draggable),
+    );
+    const virtual = tableVirtualization(
+      rows.length,
+      features.virtualization,
+      !grouping.length &&
+        !gallery &&
+        !features.reordering &&
+        props.status?.error === undefined &&
+        rows.length > 0,
+    );
+    const ids = rows
+      .filter(({ selectable }) => selectable !== false)
+      .map(({ id }) => id);
+    const selectedHere = ids.filter((id) => selected.has(id)).length;
+    const status = props.status;
+    const blocked =
+      status?.error !== undefined ||
+      (status?.loading === true && rows.length === 0);
+    const widths = columns.map((column) =>
+      tableColumnWidth(column, model.columnSizing),
+    );
+    const layoutWidth = tableLayoutWidth(
+      widths,
+      Number(!!selection) + Number(rowActions) + Number(draggable),
+    );
+    const icons = {
+      asc: ArrowUp,
+      desc: ArrowDown,
+      clear: X,
+      filter: ListFilter,
+      hide: EyeOff,
+      sort: ChevronsUpDown,
+      columns: Settings2,
+      refresh: RefreshCw,
+      table: Rows3,
+      gallery: LayoutGrid,
+      export: Download,
+      csv: FileText,
+      json: FileJson,
+    };
+    type MenuIcon = keyof typeof icons;
+    const indicator = (icon?: MenuIcon) =>
+      icon ? icons[icon](h, { size: 16, className: "shrink-0" }) : undefined;
+    const menu = (
+      key: string,
+      label: string,
+      accessibleLabel: string,
+      items: readonly (DataTableAction & {
+        message?: typeof Message.Type;
+        checked?: boolean;
+        radio?: boolean;
+        filterEditor?: () => View.Input<typeof Message.Type>;
+        filterColumnId?: string;
+        childSearch?: boolean;
+        icon?: MenuIcon;
+        separatorBefore?: boolean;
+        children?: readonly (DataTableAction & {
+          message: typeof Message.Type;
+          keepOpen?: boolean;
+          icon?: MenuIcon;
+        })[];
+      })[],
+      inBar = false,
+      searchLabel?: string,
+      pending = false,
+      presentation?:
+        | { filtered: number; sort?: "asc" | "desc" | undefined }
+        | { selectedCount: number }
+        | { relationship: View.Content<typeof Message.Type> }
+        | { toolbarIcon: MenuIcon }
+        | "actions",
+    ) =>
+      Menu(h, {
+        key,
+        props: {
+          disabled: pending,
+          open: model.menu === key,
+          query: searchLabel
+            ? model.menu === key
+              ? model.menuQuery
+              : ""
+            : undefined,
+          filter: searchLabel ? "contains" : undefined,
+          items: items.map(({ id, name, disabled, checked }) => ({
+            value: id,
+            label: name,
+            disabled,
+            checked,
+          })),
+          modal: false,
+          align:
+            presentation === "actions" ||
+            (presentation && "selectedCount" in presentation)
+              ? "end"
+              : "start",
+          sideOffset: 4,
+          locale,
+        },
+        onEmit: {
+          RequestedOpen: () => Message.MenuOpened({ key }),
+          RequestedClose: () => Message.MenuClosed({ key }),
+          Picked: ({ value }) =>
+            items.find(({ id, disabled }) => id === value && !disabled)
+              ?.message,
+          Highlighted: () => undefined,
+          RequestedQuery: ({ query }) =>
+            searchLabel ? Message.MenuQueryChanged({ key, query }) : undefined,
+          Settled: () => undefined,
+        },
+        view: (menu) => {
+          const relationship =
+            presentation &&
+            presentation !== "actions" &&
+            "relationship" in presentation;
+          const showTitle =
+            relationship ||
+            presentation === "actions" ||
+            (presentation && "selectedCount" in presentation);
+          return h.div
+            .attr(
+              "data-slot",
+              relationship ? "data-table-list-cell" : undefined,
+            )
+            .class(relationship ? tableClasses.relationshipCell : "")
+            .children(
+              (inBar
+                ? MenubarTrigger(
+                    h,
+                    menu,
+                    accessibleLabel,
+                    presentation &&
+                      presentation !== "actions" &&
+                      "selectedCount" in presentation
+                      ? cn(
+                          tableClasses.selectedTrigger,
+                          "data-[popup-open]:bg-primary/90 data-[popup-open]:text-primary-foreground",
+                        )
+                      : undefined,
+                  )
+                : menu.trigger({
+                    element: h.button
+                      .class(
+                        cn(
+                          buttonVariants({
+                            variant: "ghost",
+                            size: presentation === "actions" ? "icon" : "sm",
+                          }),
+                          presentation === "actions" &&
+                            tableClasses.actionTrigger,
+                          presentation &&
+                            presentation !== "actions" &&
+                            "filtered" in presentation &&
+                            tableClasses.headerTrigger,
+                          presentation &&
+                            presentation !== "actions" &&
+                            "relationship" in presentation &&
+                            tableClasses.relationshipTrigger,
+                        ),
+                      )
+                      .attrs({
+                        "aria-label": accessibleLabel,
+                        "aria-description":
+                          presentation &&
+                          presentation !== "actions" &&
+                          "filtered" in presentation &&
+                          presentation.filtered
+                            ? `${copy.filters}: ${presentation.filtered}`
+                            : undefined,
+                      }),
+                  })
+              )
+                .attr("aria-busy", pending ? "true" : undefined)
+                .children(
+                  presentation === "actions"
+                    ? Ellipsis(h, { size: 16 })
+                    : presentation && "selectedCount" in presentation
+                      ? [
+                          copy.selected,
+                          h.span
+                            .class(tableClasses.count)
+                            .children(String(presentation.selectedCount)),
+                          ChevronDown(h, { size: 16 }),
+                        ]
+                      : presentation && "relationship" in presentation
+                        ? [
+                            presentation.relationship,
+                            ChevronDown(h, { size: 16, className: "shrink-0" }),
+                          ]
+                        : presentation && "toolbarIcon" in presentation
+                          ? [indicator(presentation.toolbarIcon), label]
+                          : presentation
+                            ? [
+                                h.span.class("truncate").children(label),
+                                presentation.filtered > 0 &&
+                                  indicator("filter"),
+                                indicator(presentation.sort),
+                              ]
+                            : label,
+                ),
+              MenuPositioner(h, menu).children(
+                MenuPopup(h, menu, {
+                  class:
+                    presentation === "actions" ||
+                    (presentation && "selectedCount" in presentation)
+                      ? "w-max min-w-36"
+                      : presentation && "filtered" in presentation
+                        ? "w-48 min-w-0"
+                        : undefined,
+                }).children(
+                  showTitle &&
+                    h.div
+                      .class(
+                        "px-2 py-1.5 text-xs font-medium text-muted-foreground",
+                      )
+                      .children(label),
+                  showTitle && MenuSeparator(h, menu),
+                  searchLabel &&
+                    MenuInput(h, menu, { placeholder: searchLabel }),
+                  searchLabel && MenuEmpty(h, menu)?.children(copy.empty),
+                  menu.list(h.div.class("outline-none")).children(
+                    items.map(
+                      ({
+                        id,
+                        name,
+                        variant,
+                        checked,
+                        radio,
+                        children,
+                        filterEditor,
+                        filterColumnId,
+                        childSearch,
+                        icon,
+                        separatorBefore,
+                      }) => {
+                        if (children || filterEditor) {
+                          const subitems = children ?? [];
+                          const subkey = keyOf(key, id);
+                          return Menu(h, {
+                            key: subkey,
+                            props: {
+                              parentItem: id,
+                              query: childSearch ? model.menuQuery : undefined,
+                              filter: childSearch ? "contains" : undefined,
+                              open:
+                                model.menu === key && model.submenu === subkey,
+                              items: subitems.map(({ id, name, disabled }) => ({
+                                value: id,
+                                label: name,
+                                disabled,
+                              })),
+                              locale,
+                            },
+                            onEmit: {
+                              RequestedOpen: () =>
+                                Message.SubmenuOpened({
+                                  key: subkey,
+                                  ...(filterEditor
+                                    ? { filterColumnId: filterColumnId ?? id }
+                                    : {}),
+                                }),
+                              RequestedClose: () =>
+                                Message.SubmenuClosed({ key: subkey }),
+                              Picked: ({ value }) =>
+                                subitems.find(
+                                  ({ id, disabled }) =>
+                                    id === value && !disabled,
+                                )?.message,
+                              Highlighted: () => undefined,
+                              RequestedQuery: ({ query }) =>
+                                childSearch
+                                  ? Message.MenuQueryChanged({ key, query })
+                                  : undefined,
+                              Settled: () => undefined,
+                            },
+                            view: (submenu) =>
+                              h.div.children(
+                                separatorBefore && MenuSeparator(h, menu),
+                                MenuSubTrigger(h, menu, submenu, {
+                                  value: id,
+                                }).children(indicator(icon), name),
+                                MenuPositioner(h, submenu).children(
+                                  MenuPopup(h, submenu).children(
+                                    childSearch &&
+                                      MenuInput(h, submenu, {
+                                        placeholder: copy.addItem,
+                                      }),
+                                    childSearch &&
+                                      MenuEmpty(h, submenu)?.children(
+                                        copy.empty,
+                                      ),
+                                    filterEditor &&
+                                      model.submenu === subkey &&
+                                      filterEditor(),
+                                    submenu.list(h.div).children(
+                                      subitems.map(
+                                        ({
+                                          id,
+                                          name,
+                                          variant,
+                                          keepOpen,
+                                          icon,
+                                        }) =>
+                                          MenuItem(h, submenu, {
+                                            value: id,
+                                            variant,
+                                            closeOnClick: keepOpen
+                                              ? false
+                                              : undefined,
+                                          }).children(indicator(icon), name),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          });
+                        }
+                        const element = h.div.class(
+                          cn(
+                            "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex min-h-[30px] cursor-default items-center gap-2 rounded-sm px-2 whitespace-nowrap outline-none select-none data-[disabled]:opacity-45",
+                            variant === "destructive" &&
+                              "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive",
+                          ),
+                        );
+                        const part = radio
+                          ? menu.radioItem({ element, value: id })
+                          : checked !== undefined
+                            ? menu.checkboxItem({
+                                element,
+                                value: id,
+                                closeOnClick: false,
+                              })
+                            : menu.item({
+                                element,
+                                value: id,
+                                closeOnClick: !searchLabel,
+                              });
+                        const content = part.children(
+                          checked !== undefined &&
+                            h.span
+                              .attr("aria-hidden", "true")
+                              .class("w-3")
+                              .children(checked ? "✓" : ""),
+                          indicator(icon),
+                          name,
+                        );
+                        return separatorBefore
+                          ? h.div.children(MenuSeparator(h, menu), content)
+                          : content;
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            );
+        },
+      });
+    const check = (
+      key: string,
+      label: string,
+      checked: boolean,
+      onToggle: (checked: boolean) => typeof Message.Type,
+      options?: {
+        readonly disabled?: boolean;
+        readonly indeterminate?: boolean;
+        readonly readOnly?: boolean;
+      },
+    ) =>
+      Checkbox(h, {
+        key,
+        props: { checked, ...options },
+        onEmit: { Toggled: ({ checked }) => onToggle(checked) },
+        view: (checkbox) =>
+          h.span.class("grid size-4 shrink-0 place-items-center").children(
+            CheckboxRoot(h, checkbox)
+              .attr("aria-label", label)
+              .children(
+                CheckboxIndicator(h, checkbox, {
+                  class: "pointer-events-none",
+                }),
+              ),
+          ),
+      });
+    const filterColumns = dataColumns.filter(
+      ({ filterable }) => filterable !== false,
+    );
+    const draft = model.filterDraft;
+    const filterColumn =
+      draft && filterColumns.find(({ id }) => id === draft.id);
+    const filterKind = filterColumn && tableFilterKind(filterColumn);
+    const activeFilters = (query.filters ?? []).filter((filter) =>
+      filterColumns.some(
+        (column) =>
+          column.id === filter.id && tableFilterKind(column) === filter.kind,
+      ),
+    );
+    const selectFilter = (
+      label: string,
+      value: string,
+      options: readonly { value: string; label: string }[],
+      change: (value: string) => typeof Message.Type | undefined,
+    ) =>
+      h.label.class("grid gap-1 text-sm").children(
+        label,
+        h.select
+          .class("border-input bg-background rounded-md border px-2 py-1")
+          .value(value)
+          .on("change", ({ value }) => change(value))
+          .children(
+            options.map(({ value, label }) =>
+              h.option.key(value).attr("value", value).children(label),
+            ),
+          ),
+      );
+    const filterInput = (
+      label: string,
+      field: "primary" | "secondary",
+      value: string,
+      type: "text" | "number" | "date" = "text",
+    ) =>
+      h.label.class("grid gap-1 text-sm").children(
+        label,
+        Input(h, {
+          element:
+            type === "number"
+              ? h.input.attrs({ type: "number", step: "any" })
+              : h.input.attr("type", type),
+          props: { value },
+          onUpdate: ({ value }) => Message.FilterInputChanged({ field, value }),
+        }),
+      );
+    const filterPanel = () =>
+      h.div.class("grid w-64 max-w-[80vw] gap-2 p-2").children(
+        draft &&
+          filterColumn &&
+          h.div
+            .key(filterColumn.id)
+            .class("grid gap-2")
+            .children(
+              filterKind === "text" && [
+                selectFilter(
+                  copy.filterOperator,
+                  draft.operator,
+                  [
+                    { value: "contains", label: copy.filterContains },
+                    { value: "equals", label: copy.filterEquals },
+                    { value: "startsWith", label: copy.filterStartsWith },
+                    { value: "endsWith", label: copy.filterEndsWith },
+                  ],
+                  (operator) =>
+                    isTextFilterOperator(operator)
+                      ? Message.FilterOperatorChanged({ operator })
+                      : undefined,
+                ),
+                filterInput(copy.filterValue, "primary", draft.primary),
+              ],
+              filterKind === "number" && [
+                filterInput(copy.filterMin, "primary", draft.primary, "number"),
+                filterInput(
+                  copy.filterMax,
+                  "secondary",
+                  draft.secondary,
+                  "number",
+                ),
+              ],
+              filterKind === "date" && [
+                filterInput(copy.filterFrom, "primary", draft.primary, "date"),
+                filterInput(
+                  copy.filterTo,
+                  "secondary",
+                  draft.secondary,
+                  "date",
+                ),
+              ],
+              filterKind === "boolean" &&
+                selectFilter(
+                  copy.filterValue,
+                  draft.primary,
+                  [
+                    { value: "", label: "—" },
+                    { value: "true", label: copy.filterTrue },
+                    { value: "false", label: copy.filterFalse },
+                  ],
+                  (value) =>
+                    Message.FilterInputChanged({ field: "primary", value }),
+                ),
+              filterKind === "values" &&
+                h.fieldset.class("grid gap-1").children(
+                  h.legend.class("text-sm").children(copy.filterValue),
+                  (filterColumn.type === "list" && filterColumn.filterOptions
+                    ? filterColumn.filterOptions
+                    : tableFilterOptions(props.rowData, filterColumn.id, locale)
+                  ).map(({ value, label }) =>
+                    h.label
+                      .key(value)
+                      .class("flex items-center gap-2 text-sm")
+                      .children(
+                        h.input
+                          .attr("type", "checkbox")
+                          .checked(draft.values.includes(value))
+                          .on("change", ({ checked }) =>
+                            Message.FilterValueToggled({ value, checked }),
+                          ),
+                        label,
+                      ),
+                  ),
+                ),
+              model.invalidFilter &&
+                h.p
+                  .attr("role", "alert")
+                  .class("text-destructive text-sm")
+                  .children(copy.filterInvalid),
+              h.div.class("flex flex-wrap gap-2").children(
+                Button(h, {
+                  size: "sm",
+                  onPress: Message.FilterApplied(),
+                }).children(copy.filterApply),
+                Button(h, {
+                  size: "sm",
+                  variant: "outline",
+                  onPress: Message.FilterCleared(),
+                }).children(copy.filterClear),
+              ),
+            ),
+        activeFilters.length > 0 &&
+          Button(h, {
+            size: "sm",
+            variant: "ghost",
+            onPress: Message.FiltersCleared(),
+          }).children(copy.filtersClear),
+      );
+    const cell = (column: DataTableColumn, row: DataTableRow) => {
+      const value = row.cells[column.id];
+      const empty = column.emptyLabel ?? "—";
+      const disabled = row.disabledColumnIds?.includes(column.id);
+      const edit = (edit: typeof Edit.Type) =>
+        Message.CellEditRequested({ rowId: row.id, columnId: column.id, edit });
+      switch (column.type) {
+        case "number":
+          return isTableNumber(value)
+            ? formatNumberValue(value, column.typeOptions, locale)
+            : empty;
+        case "date":
+        case "dateTime": {
+          const date = resolveDate(value, column.type);
+          return date
+            ? h.time
+                .attr("datetime", dateIsoValue(date))
+                .children(formatDateValue(date, column, locale))
+            : empty;
+        }
+        case "boolean":
+          return isTableBoolean(value)
+            ? check(
+                keyOf("edit", row.id, column.id),
+                `${column.headerName}: ${row.label}`,
+                value,
+                (value) => edit(Edit.SetBoolean({ value })),
+                { readOnly: !column.editable || disabled },
+              )
+            : empty;
+        case "reference":
+          return isTableReference(value)
+            ? h.div.class(tableClasses.reference).children(
+                h.span
+                  .class(cn(tableClasses.referenceAvatar, "rounded-full"))
+                  .children(
+                    h.span
+                      .attr("aria-hidden", "true")
+                      .children(tableInitials(value.label)),
+                    value.imageSrc &&
+                      !model.failedImages.includes(value.imageSrc) &&
+                      h.img
+                        .attrs({
+                          src: value.imageSrc,
+                          alt: "",
+                          loading: "lazy",
+                        })
+                        .class("absolute inset-0 size-full object-cover")
+                        .on(
+                          "error",
+                          Message.ReferenceImageFailed({ src: value.imageSrc }),
+                        ),
+                  ),
+                h.div
+                  .class(tableClasses.referenceText)
+                  .children(
+                    h.span
+                      .class(tableClasses.referenceName)
+                      .children(value.label),
+                    value.description &&
+                      h.span
+                        .class(tableClasses.referenceDescription)
+                        .children(value.description),
+                  ),
+              )
+            : empty;
+        case "list": {
+          const current: readonly { value: string; label: string }[] =
+            isTableList(value) ? value : [];
+          if (
+            column.manageLabel &&
+            !disabled &&
+            (column.options || column.allowRemove)
+          ) {
+            const used = new Set(current.map(({ value }) => value));
+            const available = (column.options ?? []).filter(
+              ({ value }) => !used.has(value),
+            );
+            const items = current.map(({ value, label }) => ({
+              id: keyOf("member", value),
+              name: label,
+              disabled: !column.allowRemove,
+              ...(column.allowRemove
+                ? {
+                    children: [
+                      {
+                        id: "remove",
+                        name: copy.removeItem,
+                        keepOpen: true,
+                        message: edit(Edit.RemoveItem({ itemId: value })),
+                      },
+                    ],
+                  }
+                : {}),
+            }));
+            return h.div.class("min-w-0").children(
+              menu(
+                keyOf("manage", row.id, column.id),
+                column.manageLabel,
+                `${column.manageLabel}: ${row.label}`,
+                [
+                  ...items,
+                  ...(available.length
+                    ? [
+                        {
+                          id: "add",
+                          name: copy.addItem,
+                          childSearch: true,
+                          separatorBefore: items.length > 0,
+                          children: available.map(({ value, label }) => ({
+                            id: value,
+                            name: label,
+                            keepOpen: true,
+                            message: edit(Edit.AddItem({ itemId: value })),
+                          })),
+                        },
+                      ]
+                    : []),
+                ],
+                false,
+                undefined,
+                false,
+                {
+                  relationship: h.span.class("min-w-0 truncate").children(
+                    current.length
+                      ? `${current
+                          .slice(0, column.visibleCount ?? 3)
+                          .map(({ label }) => label)
+                          .join(
+                            ", ",
+                          )}${current.length > (column.visibleCount ?? 3) ? ` +${current.length - (column.visibleCount ?? 3)}` : ""}`
+                      : empty,
+                  ),
+                },
+              ),
+            );
+          }
+          if (column.display && !column.options && !column.allowRemove) {
+            const visible = current.slice(0, column.visibleCount ?? 3);
+            const overflow = current.length - visible.length;
+            const label =
+              column.actionsLabel ??
+              (column.itemActions?.length ? copy.actions : copy.listDetails);
+            const summary =
+              column.display === "icon"
+                ? h.span
+                    .class("flex min-w-0 items-center gap-1 overflow-hidden")
+                    .children(
+                      visible.map(({ value, label }) =>
+                        h.span
+                          .key(value)
+                          .attr("title", label)
+                          .class(
+                            "inline-grid size-7 place-items-center rounded-full bg-muted text-xs",
+                          )
+                          .children(tableInitials(label)),
+                      ),
+                      overflow > 0 && `+${overflow}`,
+                    )
+                : h.span
+                    .class("min-w-0 truncate")
+                    .children(
+                      `${visible.map(({ label }) => label).join(", ")}${overflow > 0 ? ` +${overflow}` : ""}`,
+                    );
+            return !current.length
+              ? empty
+              : overflow > 0 || column.itemActions?.length
+                ? h.div.class("min-w-0").children(
+                    menu(
+                      keyOf("items", row.id, column.id),
+                      label,
+                      `${label}: ${row.label}`,
+                      current.map(({ value, label }) => ({
+                        id: value,
+                        name: label,
+                        ...(column.itemActions?.length
+                          ? {
+                              children: column.itemActions.map((action) => ({
+                                ...action,
+                                message: Message.ItemActionRequested({
+                                  rowId: row.id,
+                                  columnId: column.id,
+                                  itemId: value,
+                                  actionId: action.id,
+                                }),
+                              })),
+                            }
+                          : { disabled: true }),
+                      })),
+                      false,
+                      undefined,
+                      false,
+                      { relationship: summary },
+                    ),
+                  )
+                : summary;
+          }
+          const used = new Set(current.map(({ value }) => value));
+          const add = (column.options ?? []).filter(
+            ({ value }) => !used.has(value),
+          );
+          return h.div.class("grid gap-1").children(
+            current.length > 0
+              ? h.ul.class("flex flex-wrap gap-1").children(
+                  current.map(({ value, label }) =>
+                    h.li
+                      .key(value)
+                      .class(
+                        "bg-muted rounded-sm ps-2 inline-flex items-center gap-1",
+                      )
+                      .children(
+                        label,
+                        !!column.itemActions?.length &&
+                          menu(
+                            keyOf("item", row.id, column.id, value),
+                            copy.actions,
+                            `${copy.actions}: ${label} — ${row.label}`,
+                            column.itemActions.map((action) => ({
+                              ...action,
+                              message: Message.ItemActionRequested({
+                                rowId: row.id,
+                                columnId: column.id,
+                                itemId: value,
+                                actionId: action.id,
+                              }),
+                            })),
+                          ),
+                        column.allowRemove &&
+                          !disabled &&
+                          Button(h, {
+                            variant: "ghost",
+                            size: "sm",
+                            onPress: edit(Edit.RemoveItem({ itemId: value })),
+                          })
+                            .attr(
+                              "aria-label",
+                              `${copy.removeItem}: ${label} — ${row.label}`,
+                            )
+                            .children("×"),
+                      ),
+                  ),
+                )
+              : empty,
+            !disabled &&
+              add.length > 0 &&
+              menu(
+                keyOf("add", row.id, column.id),
+                copy.addItem,
+                `${copy.addItem} ${column.headerName}: ${row.label}`,
+                add.map(({ value, label }) => ({
+                  id: value,
+                  name: label,
+                  message: edit(Edit.AddItem({ itemId: value })),
+                })),
+                false,
+                copy.addItem,
+              ),
+          );
+        }
+        case "text":
+          return isTableText(value) ? value : empty;
+      }
+    };
+    const dragHandle = (row: DataTableRow) =>
+      draggable &&
+      h.span
+        .attr("aria-hidden", "true")
+        .class(
+          "inline-flex size-8 cursor-grab items-center justify-center text-muted-foreground",
+        )
+        .draggable({ [RowDrag]: row.id }, { effectAllowed: "move" })
+        .on("dragstart", Message.DragStarted({ rowId: row.id }))
+        .on("dragend", Message.DragEnded())
+        .children(GripVertical(h, { size: 16 }));
+    const rowControls = (
+      row: DataTableRow,
+      siblings: readonly DataTableRow[],
+      key: string,
+    ) => {
+      const items = tableRowActions(row, siblings, reorder, copy);
+      return (
+        items.length > 0 &&
+        menu(
+          keyOf("row", key, row.id),
+          copy.actions,
+          `${copy.actions}: ${row.label}`,
+          items,
+          false,
+          undefined,
+          false,
+          "actions",
+        )
+      );
+    };
+    const renderRow = (
+      row: DataTableRow,
+      siblings: readonly DataTableRow[],
+      key: string,
+      group?: GroupDropTarget,
+    ) => {
+      const primary = row.actions?.find(
+        ({ id, disabled }) => id === row.primaryActionId && !disabled,
+      );
+      const activate = props.rowActivation
+        ? Message.RowActivated({ rowId: row.id })
+        : primary &&
+          Message.RowActionRequested({ rowId: row.id, actionId: primary.id });
+      const activationColumn = columns.find(
+        ({ type }) => type !== "list" && type !== "boolean",
+      );
+      const tr = h.tr
+        .key(keyOf(key, row.id))
+        .class(
+          "group/row border-b last:border-0 hover:bg-muted/50 data-[selected]:bg-muted/40",
+        )
+        .attr("data-selected", selected.has(row.id) ? "" : undefined);
+      const drop = dropOnRow(row.id, group);
+      return (
+        drop
+          ? tr
+              .dropTarget({ accepts: [RowDrag], dropEffect: "move" })
+              .on("drop", drop)
+          : tr
+      ).children(
+        selection &&
+          h.td
+            .class(tableClasses.selectionCell)
+            .children(
+              h.div
+                .class(tableClasses.selectionCenter)
+                .children(
+                  check(
+                    keyOf("select", key, row.id),
+                    `${copy.selectRow}: ${row.label}`,
+                    selected.has(row.id),
+                    (checked) =>
+                      Message.SelectionRequested({ rowIds: [row.id], checked }),
+                    { disabled: row.selectable === false },
+                  ),
+                ),
+            ),
+        draggable && h.td.class("w-10 ps-1").children(dragHandle(row)),
+        columns.map((column) => {
+          const td = h.td
+            .key(column.id)
+            .attr("data-slot", "table-cell")
+            .class(
+              cn(
+                cellClass,
+                tableClasses.cell,
+                column.truncate ? "whitespace-nowrap" : "whitespace-normal",
+                column.type === "list" && "p-0",
+                "has-[[data-slot=data-table-list-cell]]:relative has-[[data-slot=data-table-list-cell]]:h-16",
+              ),
+            );
+          const content = () =>
+            h.div
+              .class(
+                cn(tableClasses.cellContent, column.truncate && "truncate"),
+              )
+              .children(cell(column, row));
+          if (props.rowActivation && activate && column === activationColumn) {
+            return td.children(
+              Button(h, { variant: "ghost", onPress: activate })
+                .attr("aria-label", row.label)
+                .class("w-full min-w-0 justify-start px-0")
+                .children(content()),
+            );
+          }
+          return (
+            activate && column.type !== "list" && column.type !== "boolean"
+              ? td.class("cursor-pointer").on("click", activate)
+              : td
+          ).children(content());
+        }),
+        rowActions &&
+          h.td
+            .class(
+              cn(
+                tableClasses.actionsCell,
+                "group-data-[selected]/row:bg-muted",
+              ),
+            )
+            .children(
+              h.div.class(tableClasses.actionsAlign).children(
+                primary &&
+                  activate &&
+                  Button(h, {
+                    variant:
+                      primary.variant === "destructive"
+                        ? "destructive"
+                        : "ghost",
+                    size: "sm",
+                    onPress: activate,
+                  })
+                    .attr("aria-label", `${primary.name}: ${row.label}`)
+                    .children(primary.name),
+                rowControls(row, siblings, key),
+              ),
+            ),
+      );
+    };
+    const galleryValue = (id: string, row: DataTableRow) => {
+      const column = props.columnDefs.find((column) => column.id === id);
+      return column ? cell(column, row) : "";
+    };
+    const renderCard = (
+      row: DataTableRow,
+      siblings: readonly DataTableRow[],
+      key: string,
+      group?: GroupDropTarget,
+    ) => {
+      if (!gallery) return h.div;
+      const image = gallery.image && row.cells[gallery.image];
+      const primary = row.actions?.find(
+        ({ id, disabled }) => row.primaryActionId === id && !disabled,
+      );
+      const name = galleryValue(gallery.name, row) || row.label;
+      const activate = props.rowActivation
+        ? Message.RowActivated({ rowId: row.id })
+        : primary &&
+          Message.RowActionRequested({ rowId: row.id, actionId: primary.id });
+      const card = h.article
+        .key(keyOf(key, row.id))
+        .class("grid content-start gap-2 rounded-lg border p-3");
+      const drop = dropOnRow(row.id, group);
+      return (
+        drop
+          ? card
+              .dropTarget({ accepts: [RowDrag], dropEffect: "move" })
+              .on("drop", drop)
+          : card
+      ).children(
+        isTableText(image) &&
+          h.img
+            .attrs({ src: image, alt: "", loading: "lazy" })
+            .class("aspect-video w-full rounded object-cover"),
+        h.h3.class("font-medium").children(
+          activate
+            ? Button(h, {
+                variant: "ghost",
+                onPress: activate,
+              }).children(name)
+            : name,
+        ),
+        gallery.description &&
+          h.div
+            .class("text-muted-foreground text-sm")
+            .children(galleryValue(gallery.description, row)),
+        h.div
+          .class("flex flex-wrap gap-2")
+          .children(
+            gallery.tags?.map((id) =>
+              h.span
+                .key(id)
+                .class("bg-muted rounded px-2 py-1 text-xs")
+                .children(galleryValue(id, row)),
+            ),
+          ),
+        selection &&
+          check(
+            keyOf("select", key, row.id),
+            `${copy.selectRow}: ${row.label}`,
+            selected.has(row.id),
+            (checked) =>
+              Message.SelectionRequested({ rowIds: [row.id], checked }),
+            { disabled: row.selectable === false },
+          ),
+        h.div
+          .class("flex items-center justify-end gap-1")
+          .children(dragHandle(row), rowControls(row, siblings, key)),
+      );
+    };
+    const renderGroups = (
+      members: readonly DataTableRow[],
+      depth: number,
+      parent: string,
+      parentTarget?: GroupDropTarget,
+    ): View.Children<typeof Message.Type> => {
+      const field = grouping[depth];
+      if (!field)
+        return members.map((row) =>
+          gallery
+            ? renderCard(row, members, parent, parentTarget)
+            : renderRow(row, members, parent, parentTarget),
+        );
+      const groups = partitionTableGroups(
+        members,
+        field.groups?.map(({ id }) => id) ?? [],
+        (row) => row.groups?.[field.id] ?? [],
+      );
+      return [...groups].flatMap(([groupId, children]) => {
+        const key = tableGroupKey(parent, field.id, groupId);
+        const definition = field.groups?.find(({ id }) => id === groupId);
+        const label = definition?.label ?? groupId;
+        const open = !model.collapsedGroups[key];
+        const title = h.div
+          .class(
+            cn(tableClasses.groupContent, !gallery && tableClasses.groupSticky),
+          )
+          .children(
+            h.button
+              .attr("type", "button")
+              .class(tableClasses.groupTrigger)
+              .style({ paddingInlineStart: `${depth * 20}px` })
+              .on("click", Message.GroupToggled({ key }))
+              .attr("aria-expanded", open ? "true" : "false")
+              .attr("aria-label", label)
+              .children(
+                (open ? ChevronDown : ChevronRight)(h, {
+                  size: 16,
+                  className: "shrink-0",
+                }),
+                h.span.class("min-w-0 flex-1 truncate").children(label),
+                h.span
+                  .class(tableClasses.count)
+                  .children(String(children.length)),
+              ),
+            !!field.actions?.length &&
+              menu(
+                keyOf("group", key),
+                field.actionsLabel ?? copy.actions,
+                `${field.actionsLabel ?? copy.actions}: ${label}`,
+                field.actions.map((action) => ({
+                  ...action,
+                  message: Message.GroupActionRequested({
+                    fieldId: field.id,
+                    groupId,
+                    actionId: action.id,
+                  }),
+                })),
+                false,
+                undefined,
+                false,
+                "actions",
+              ),
+          );
+        const header = gallery
+          ? h.div
+              .key(key)
+              .class(cn("col-span-full rounded-md border", tableClasses.group))
+              .children(title)
+          : h.tr
+              .key(key)
+              .class(tableClasses.group)
+              .children(
+                h.td.class("p-0").attr("colspan", String(span)).children(title),
+              );
+        const groupTarget = field.movable
+          ? { fieldId: field.id, groupId }
+          : parentTarget;
+        const target = groupTarget
+          ? header
+              .dropTarget({ accepts: [RowDrag], dropEffect: "move" })
+              .on("drop", Message.GroupDropped(groupTarget))
+          : header;
+        const empty = definition?.empty ?? copy.empty;
+        return [
+          target,
+          ...(open
+            ? children.length
+              ? renderGroups(children, depth + 1, key, groupTarget)
+              : [
+                  gallery
+                    ? h.p
+                        .key(keyOf(key, "empty"))
+                        .class("col-span-full text-sm")
+                        .children(empty)
+                    : h.tr
+                        .key(keyOf(key, "empty"))
+                        .children(
+                          h.td
+                            .attr("colspan", String(span))
+                            .class("p-3")
+                            .children(empty),
+                        ),
+                ]
+            : []),
+        ];
+      });
+    };
+    return h.section
+      .class(cn("grid min-w-0 gap-2", props.className))
+      .onMount(
+        PersistPreferences({
+          columns: props.columnDefs.map(({ id }) => id),
+          gallery: !!features.gallery,
+          preferences: tablePreferences(model),
+        }),
+      )
+      .children(
+        h.div.class(tableClasses.toolbar).children(
+          features.search &&
+            h.div.class(tableClasses.toolbarSearch).children(
+              Search(h, {
+                size: 16,
+                className:
+                  "text-muted-foreground pointer-events-none absolute top-1/2 start-3 -translate-y-1/2",
+              }),
+              Input(h, {
+                class: cn("ps-9", query.globalFilter && "pe-10"),
+                element: h.input.attrs({
+                  type: "search",
+                  placeholder: copy.search,
+                }),
+                props: { value: query.globalFilter ?? "" },
+                onUpdate: ({ value }) => Message.SearchChanged({ value }),
+              }).attr("aria-label", copy.search),
+              !!query.globalFilter &&
+                Button(h, {
+                  class: "absolute end-1 top-1/2 -translate-y-1/2",
+                  size: "icon-sm",
+                  variant: "ghost",
+                  onPress: Message.SearchChanged({ value: "" }),
+                })
+                  .attr("aria-label", copy.search)
+                  .children(X(h, { size: 16 })),
+            ),
+          ((features.filtering && filterColumns.length > 0) ||
+            (features.sorting && sortableColumns.length > 0) ||
+            (features.columnVisibility && hideableColumns.length > 0) ||
+            (!blocked &&
+              selectedCount > 0 &&
+              !!selection?.bulkActions?.length) ||
+            features.refresh ||
+            !!features.grouping?.fields.length ||
+            !!features.gallery ||
+            !!features.export) &&
+            Menubar(h, {
+              props: { modal: false },
+              view: (bar) =>
+                h.div.class(tableClasses.toolbarMenus).children(
+                  MenubarRoot(h, bar, tableClasses.menubar).children(
+                    !blocked &&
+                      selectedCount > 0 &&
+                      selection &&
+                      selection.bulkActions &&
+                      selection.bulkActions.length > 0 &&
+                      menu(
+                        keyOf("bulk"),
+                        selection.bulkActionsLabel ?? copy.actions,
+                        `${copy.selected} ${selectedCount}`,
+                        selection.bulkActions.map((action) => ({
+                          ...action,
+                          message: Message.BulkActionRequested({
+                            actionId: action.id,
+                          }),
+                        })),
+                        true,
+                        undefined,
+                        false,
+                        { selectedCount },
+                      ),
+                    features.filtering &&
+                      filterColumns.length > 0 &&
+                      menu(
+                        keyOf("filters"),
+                        activeFilters.length
+                          ? `${copy.filters} (${activeFilters.length})`
+                          : copy.filters,
+                        copy.filters,
+                        [
+                          ...filterColumns.map(({ id, headerName }) => ({
+                            id,
+                            name: headerName,
+                            filterEditor: filterPanel,
+                          })),
+                          ...(activeFilters.length > 0
+                            ? [
+                                {
+                                  id: keyOf("clear-filters"),
+                                  name: copy.filtersClear,
+                                  icon: "clear" as const,
+                                  message: Message.FiltersCleared(),
+                                },
+                              ]
+                            : []),
+                        ],
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: "filter" },
+                      ),
+                    features.sorting &&
+                      sortableColumns.length > 0 &&
+                      menu(
+                        keyOf("sort-toolbar"),
+                        copy.sortBy,
+                        copy.sortBy,
+                        sortableColumns.map((column) => ({
+                          id: column.id,
+                          name: column.headerName,
+                          children: (["asc", "desc", null] as const)
+                            .filter(
+                              (direction) =>
+                                direction !== null ||
+                                sort.some(({ id }) => id === column.id),
+                            )
+                            .map((direction) => ({
+                              id: keyOf(column.id, direction ?? "clear"),
+                              name:
+                                direction === "asc"
+                                  ? copy.sortAsc
+                                  : direction === "desc"
+                                    ? copy.sortDesc
+                                    : copy.sortClear,
+                              icon: direction ?? "clear",
+                              message: Message.SortRequested({
+                                columnId: column.id,
+                                direction,
+                              }),
+                            })),
+                        })),
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: sort[0]?.direction ?? "sort" },
+                      ),
+                    features.columnVisibility &&
+                      hideableColumns.length > 0 &&
+                      menu(
+                        keyOf("columns"),
+                        copy.columns,
+                        copy.columns,
+                        hideableColumns.map(({ id, headerName }) => ({
+                          id,
+                          name: headerName,
+                          checked: model.columnVisibility[id] !== false,
+                          message: Message.ColumnVisibilityChanged({
+                            id,
+                            visible: model.columnVisibility[id] === false,
+                          }),
+                        })),
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: "columns" },
+                      ),
+                    features.refresh &&
+                      menu(
+                        keyOf("refresh"),
+                        copy.refresh,
+                        copy.refresh,
+                        [
+                          {
+                            id: "refresh",
+                            name: copy.refresh,
+                            icon: "refresh",
+                            message: Message.RefreshRequested(),
+                          },
+                        ],
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: "refresh" },
+                      ),
+                    features.grouping &&
+                      features.grouping.fields.length > 0 &&
+                      menu(
+                        keyOf("group-by"),
+                        copy.groupBy,
+                        copy.groupBy,
+                        features.grouping.fields.map(({ id, label }) => ({
+                          id,
+                          name: label,
+                          checked: model.grouping.includes(id),
+                          message: Message.GroupingToggled({ fieldId: id }),
+                        })),
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: "table" },
+                      ),
+                    features.gallery &&
+                      menu(
+                        keyOf("view"),
+                        copy.view,
+                        copy.view,
+                        [
+                          {
+                            id: "table",
+                            name: copy.tableView,
+                            icon: "table",
+                            checked: !gallery,
+                            radio: true,
+                            message: Message.ViewPicked({ view: "table" }),
+                          },
+                          {
+                            id: "gallery",
+                            name: copy.galleryView,
+                            icon: "gallery",
+                            checked: !!gallery,
+                            radio: true,
+                            message: Message.ViewPicked({ view: "gallery" }),
+                          },
+                        ],
+                        true,
+                        undefined,
+                        false,
+                        { toolbarIcon: gallery ? "gallery" : "table" },
+                      ),
+                    features.export &&
+                      menu(
+                        keyOf("export"),
+                        copy.export,
+                        copy.export,
+                        [
+                          ...(features.export.builtIn === false
+                            ? []
+                            : (["csv", "json"] as const).map((format) => ({
+                                id: keyOf("built-in", format),
+                                name: format.toUpperCase(),
+                                icon: format,
+                                disabled: blocked || !rows.length,
+                                message: Message.BuiltInExportRequested({
+                                  format,
+                                  locale,
+                                }),
+                              }))),
+                          ...(features.export.actions ?? []).map((action) => ({
+                            ...action,
+                            id: keyOf("custom", action.id),
+                            message: Message.ExportRequested({
+                              actionId: action.id,
+                            }),
+                          })),
+                        ],
+                        true,
+                        undefined,
+                        features.export.pending || model.exporting,
+                        { toolbarIcon: "export" },
+                      ),
+                  ),
+                ),
+            }),
+        ),
+        (model.exportFailed || features.export?.failed) &&
+          h.p
+            .attr("role", "alert")
+            .class("text-destructive text-sm")
+            .children(copy.exportFailed),
+        gallery
+          ? h.div
+              .class("grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3")
+              .children(
+                blocked
+                  ? h.p
+                      .attr(
+                        "role",
+                        status?.error !== undefined ? "alert" : "status",
+                      )
+                      .children(status?.error ?? copy.loading)
+                  : !rows.length && !grouping.length
+                    ? h.p
+                        .attr("role", "status")
+                        .children(status?.empty ?? copy.empty)
+                    : renderGroups(rows, 0, ""),
+              )
+          : (() => {
+              const renderTable = (list?: VirtualTableParts) => {
+                const table = h.table
+                  .class(
+                    "table-fixed border-separate border-spacing-0 text-start text-sm",
+                  )
+                  .style({ width: "100%", minWidth: `${layoutWidth}px` })
+                  .attr("aria-busy", status?.loading ? "true" : undefined);
+                return (list ? list.table(table) : table).children(
+                  h.caption.class("sr-only").children(props.label),
+                  h.thead
+                    .class(
+                      list
+                        ? cn(
+                            tableClasses.stickyHeader,
+                            tableClasses.stickyHeaderRule,
+                          )
+                        : "[&_th]:border-b",
+                    )
+                    .children(
+                      h.tr.children(
+                        selection &&
+                          h.th
+                            .attr("scope", "col")
+                            .class(tableClasses.selectionCell)
+                            .children(
+                              h.div
+                                .class(tableClasses.selectionCenter)
+                                .children(
+                                  check(
+                                    keyOf("select-all"),
+                                    copy.selectAllRows,
+                                    selectedHere > 0 &&
+                                      selectedHere === ids.length,
+                                    (checked) =>
+                                      Message.SelectionRequested({
+                                        rowIds: ids,
+                                        checked,
+                                      }),
+                                    {
+                                      disabled: blocked || ids.length === 0,
+                                      indeterminate:
+                                        selectedHere > 0 &&
+                                        selectedHere < ids.length,
+                                    },
+                                  ),
+                                ),
+                            ),
+                        draggable && h.th.attr("scope", "col").class("w-10"),
+                        columns.map((column, index) => {
+                          const fields = tableDataColumns([column]);
+                          const owns = (id: string) =>
+                            id === column.id ||
+                            fields.some((field) => field.id === id);
+                          const active = sort.find(({ id }) =>
+                            owns(id),
+                          )?.direction;
+                          const filtered = activeFilters.filter(({ id }) =>
+                            owns(id),
+                          ).length;
+                          const sorting =
+                            features.sorting &&
+                            fields.some(({ sortable }) => sortable !== false);
+                          const filtering =
+                            features.filtering &&
+                            fields.some(
+                              ({ filterable }) => filterable !== false,
+                            );
+                          const hiding =
+                            features.columnVisibility &&
+                            column.hideable !== false;
+                          const width =
+                            widths[index] ??
+                            tableColumnWidth(column, model.columnSizing);
+                          const { min, max } = tableColumnLimits(column);
+                          return h.th
+                            .key(column.id)
+                            .class(
+                              cn(tableClasses.header, "text-start font-medium"),
+                            )
+                            .style({
+                              width: `${width}px`,
+                            })
+                            .attrs({
+                              scope: "col",
+                              "aria-label": column.headerName,
+                              "aria-sort":
+                                active === "asc"
+                                  ? "ascending"
+                                  : active === "desc"
+                                    ? "descending"
+                                    : undefined,
+                            })
+                            .children(
+                              !sorting && !filtering && !hiding
+                                ? h.div
+                                    .class("truncate px-2 pe-4")
+                                    .children(column.headerName)
+                                : menu(
+                                    keyOf("sort", column.id),
+                                    column.headerName,
+                                    column.headerName,
+                                    [
+                                      ...(sorting && column.fields?.length
+                                        ? tableDataColumns([column])
+                                            .filter(
+                                              ({ sortable }) =>
+                                                sortable !== false,
+                                            )
+                                            .map((field) => ({
+                                              id: keyOf("sort", field.id),
+                                              name: field.headerName,
+                                              children: (
+                                                ["asc", "desc"] as const
+                                              ).map((direction) => ({
+                                                id: direction,
+                                                name:
+                                                  direction === "asc"
+                                                    ? copy.sortAsc
+                                                    : direction === "desc"
+                                                      ? copy.sortDesc
+                                                      : copy.sortDesc,
+                                                message: Message.SortRequested({
+                                                  columnId: field.id,
+                                                  direction,
+                                                }),
+                                              })),
+                                            }))
+                                        : sorting
+                                          ? [
+                                              {
+                                                id: "asc",
+                                                name: copy.sortAsc,
+                                                icon: "asc" as const,
+                                                message: Message.SortRequested({
+                                                  columnId: column.id,
+                                                  direction: "asc",
+                                                }),
+                                              },
+                                              {
+                                                id: "desc",
+                                                name: copy.sortDesc,
+                                                icon: "desc" as const,
+                                                message: Message.SortRequested({
+                                                  columnId: column.id,
+                                                  direction: "desc",
+                                                }),
+                                              },
+                                            ]
+                                          : []),
+                                      ...(sorting && active
+                                        ? [
+                                            {
+                                              id: "clear-sort",
+                                              name: copy.sortClear,
+                                              icon: "clear" as const,
+                                              message:
+                                                Message.ColumnSortCleared({
+                                                  id: column.id,
+                                                }),
+                                            },
+                                          ]
+                                        : []),
+                                      ...(filtering
+                                        ? tableDataColumns([column])
+                                            .filter(
+                                              ({ filterable }) =>
+                                                filterable !== false,
+                                            )
+                                            .map((field, index) => ({
+                                              id: keyOf("filter", field.id),
+                                              name: column.fields?.length
+                                                ? `${copy.filters}: ${field.headerName}`
+                                                : copy.filters,
+                                              filterColumnId: field.id,
+                                              filterEditor: filterPanel,
+                                              icon: "filter" as const,
+                                              separatorBefore:
+                                                sorting && index === 0,
+                                            }))
+                                        : []),
+                                      ...(filtering && filtered
+                                        ? [
+                                            {
+                                              id: "clear-filter",
+                                              name: copy.filterClear,
+                                              icon: "clear" as const,
+                                              message:
+                                                Message.ColumnFiltersCleared({
+                                                  id: column.id,
+                                                }),
+                                            },
+                                          ]
+                                        : []),
+                                      ...(hiding
+                                        ? [
+                                            {
+                                              id: "hide",
+                                              name: copy.hideColumn,
+                                              icon: "hide" as const,
+                                              separatorBefore:
+                                                sorting || filtering,
+                                              message:
+                                                Message.ColumnVisibilityChanged(
+                                                  {
+                                                    id: column.id,
+                                                    visible: false,
+                                                  },
+                                                ),
+                                            },
+                                          ]
+                                        : []),
+                                    ],
+                                    false,
+                                    undefined,
+                                    false,
+                                    { filtered, sort: active },
+                                  ),
+                              column.resizable !== false &&
+                                h.button
+                                  .attr("type", "button")
+                                  .attr("role", "separator")
+                                  .attr("aria-orientation", "vertical")
+                                  .attr("aria-valuemin", String(min))
+                                  .attr("aria-valuemax", String(max))
+                                  .attr("aria-valuenow", String(width))
+                                  .attr(
+                                    "aria-label",
+                                    `${copy.resize}: ${column.headerName}`,
+                                  )
+                                  .class(tableClasses.resizeHandle)
+                                  .on(
+                                    "pointerdown",
+                                    ({ x, button, pointerId }) =>
+                                      button === 0
+                                        ? Message.ResizeStarted({
+                                            id: column.id,
+                                            x,
+                                            pointerId,
+                                          })
+                                        : undefined,
+                                    {
+                                      capturePointer: true,
+                                      preventDefault: true,
+                                    },
+                                  )
+                                  .on("pointermove", ({ x, pointerId }) =>
+                                    model.resizing?.id === column.id
+                                      ? Message.ResizeMoved({ x, pointerId })
+                                      : undefined,
+                                  )
+                                  .on("pointerup", ({ pointerId }) =>
+                                    Message.ResizeEnded({ pointerId }),
+                                  )
+                                  .on("pointercancel", ({ pointerId }) =>
+                                    Message.ResizeEnded({ pointerId }),
+                                  )
+                                  .on(
+                                    "dblclick",
+                                    Message.ColumnResizeReset({
+                                      id: column.id,
+                                    }),
+                                  )
+                                  .on(
+                                    "keydown",
+                                    ({ key }) => {
+                                      const delta = tableResizeStep(key);
+                                      return delta
+                                        ? Message.ColumnResized({
+                                            id: column.id,
+                                            delta,
+                                          })
+                                        : undefined;
+                                    },
+                                    { preventDefault: true },
+                                  ),
+                            );
+                        }),
+                        rowActions &&
+                          h.th
+                            .attr("scope", "col")
+                            .class("w-10")
+                            .attr("aria-label", copy.actions),
+                      ),
+                    ),
+                  (list ? list.list(h.tbody) : h.tbody).children(
+                    blocked || (rows.length === 0 && grouping.length === 0)
+                      ? h.tr.children(
+                          h.td
+                            .attr("colspan", String(span))
+                            .class("py-8 text-center")
+                            .children(
+                              status?.error !== undefined
+                                ? h.p
+                                    .attr("role", "alert")
+                                    .class("text-destructive")
+                                    .children(status.error)
+                                : h.p
+                                    .attr("role", "status")
+                                    .children(
+                                      status?.loading
+                                        ? copy.loading
+                                        : (status?.empty ?? copy.empty),
+                                    ),
+                            ),
+                        )
+                      : list
+                        ? list.items.flatMap((index) => {
+                            const row = rows[index];
+                            return row
+                              ? [
+                                  list.item({
+                                    element: renderRow(row, rows, ""),
+                                    index,
+                                  }),
+                                ]
+                              : [];
+                          })
+                        : renderGroups(rows, 0, ""),
+                  ),
+                );
+              };
+              const viewport = () => h.div.class("@container overflow-auto");
+              if (!virtual) return viewport().children(renderTable());
+              return VirtualList(h, {
+                props: {
+                  keys: rows.map(({ id }) => id),
+                  count: rows.length,
+                  itemSize: virtual.itemSize,
+                  measure: true,
+                  overscan: virtual.overscan,
+                  initialCount: virtual.initialCount,
+                },
+                view: (list) =>
+                  virtual.scroll === "page"
+                    ? h.div.children(renderTable(list))
+                    : list
+                        .viewport(
+                          viewport().style({
+                            maxHeight: `${virtual.height}px`,
+                          }),
+                        )
+                        .children(renderTable(list)),
+              });
+            })(),
+        paginationVisible &&
+          Pagination(h, {
+            props: {
+              locale,
+              page,
+              pageSize,
+              pageSizes,
+              pageCount,
+              totalRows,
+              selectedRows: selectedCount,
+            },
+            onEmit: {
+              PageChanged: ({ page }) => Message.PageRequested({ page }),
+              PageSizeChanged: ({ pageSize }) =>
+                Message.PageSizeRequested({ pageSize }),
+            },
+          }),
+      );
+  },
+});

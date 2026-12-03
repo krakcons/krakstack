@@ -11,6 +11,11 @@
 
 ## Registry Metadata
 
-- When changing a registry item, set its `meta.updatedAt` value in `registry.json` to the current date in `YYYY-MM-DD` format.
+- Edit registry item metadata in `src/components/<feature>/registry.json` or, for non-component items, in `registry.catalog.json`. The root `registry.json` is generated.
+- When changing a registry item, set its source `meta.updatedAt` value to the current date in `YYYY-MM-DD` format.
 - When adding a registry item, set both `meta.createdAt` and `meta.updatedAt` to the current date in `YYYY-MM-DD` format.
 - Run `bun run registry:build` after changing registry source or metadata so generated registry artifacts stay current.
+
+## Multi-platform Components
+
+- Follow the [multi-platform component style guide](docs/multi-platform-component-style.md) for file layout, platform exports, and registry docs.

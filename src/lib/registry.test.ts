@@ -1,6 +1,21 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { getRegistryItemMeta, isRegistryItemNew } from "./registry";
+import {
+  getRegistryGroup,
+  getRegistryItemMeta,
+  isRegistryItemNew,
+  registryItems,
+} from "./registry";
+
+it("groups registry components under Components without a name allowlist", () => {
+  const components = registryItems.filter(
+    ({ type }) => type === "registry:component",
+  );
+  expect(components).not.toHaveLength(0);
+  expect([...new Set(components.map(getRegistryGroup))]).toEqual([
+    "Components",
+  ]);
+});
 
 describe("isRegistryItemNew", () => {
   const now = new Date("2026-08-13T12:00:00.000Z");

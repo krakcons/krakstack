@@ -1,0 +1,215 @@
+import { describe, expect, it } from "@effect/vitest";
+import { Component, View } from "effect/ui";
+import {
+  dataTableBehaviours,
+  DataTableMessage,
+  dataTableOptions,
+  parseTableFilterDraft,
+  projectDataTableRows,
+  tableFilterDraft,
+  readTablePreferences,
+  sortTableRows,
+  tablePreferencesKey,
+  tableVirtualization,
+  updateSelectedRows,
+  writeTablePreferences,
+} from "./index";
+import type { DataTableColumn, DataTableRow } from "./schema";
+
+describe("DataTable model", () => {
+  it("searches, filters, and sorts before paging, and leaves grouped rows together", () => {
+    const source = ["b2", "c2", "b1", "b3"];
+    const query = {
+      globalFilter: "b",
+      filters: [{ id: "name", kind: "text", operator: "endsWith", value: "3" }],
+      sort: [{ id: "name", direction: "asc" }],
+      page: 1,
+      pageSize: 1,
+    } satisfies Parameters<typeof projectDataTableRows>[1];
+    const project = (grouped: boolean) =>
+      projectDataTableRows(source, query, {
+        pagination: { mode: "client" },
+        grouped,
+        search: (rows, value) => rows.filter((row) => row.startsWith(value)),
+        filter: (rows, [filter]) =>
+          filter?.kind === "text"
+            ? rows.filter((row) => !row.endsWith(filter.value))
+            : rows,
+        sort: (rows) => [...rows].sort(),
+      });
+
+    expect(project(false)).toMatchObject({
+      filtered: ["b2", "b1"],
+      ordered: ["b1", "b2"],
+      rows: ["b2"],
+      totalRows: 2,
+      page: 1,
+    });
+    expect(project(true)).toMatchObject({
+      rows: ["b1", "b2"],
+      paginationVisible: false,
+    });
+  });
+
+  it("does not reprocess a server page and uses the server's total", () => {
+    const localOperation = () => {
+      throw new Error("Server rows should not be processed locally");
+    };
+    const result = projectDataTableRows(
+      ["server row"],
+      { page: 6, pageSize: 5, sort: [{ id: "name", direction: "asc" }] },
+      {
+        pagination: { mode: "server", rowCount: 17 },
+        grouped: true,
+        search: localOperation,
+        filter: localOperation,
+        sort: localOperation,
+      },
+    );
+    expect(result).toMatchObject({
+      rows: ["server row"],
+      totalRows: 17,
+      pageCount: 4,
+      page: 3,
+      paginationVisible: true,
+    });
+  });
+
+  it("validates shared filter drafts before applying them", () => {
+    const draft = tableFilterDraft("score", {
+      id: "score",
+      kind: "number",
+      min: 0,
+    });
+    expect(draft.primary).toBe("0");
+    expect(parseTableFilterDraft("number", draft)).toMatchObject({
+      _tag: "Some",
+      value: { id: "score", kind: "number", min: 0 },
+    });
+    expect(
+      parseTableFilterDraft("number", { ...draft, secondary: "-1" })._tag,
+    ).toBe("None");
+    expect(
+      parseTableFilterDraft("number", { ...draft, secondary: "invalid" })._tag,
+    ).toBe("None");
+  });
+
+  it("keeps selection in the model only when it is uncontrolled", () => {
+    const component = Component.define(dataTableOptions).make({
+      ...dataTableBehaviours,
+      view: () => View.text(""),
+    });
+    const props = {
+      label: "Projects",
+      columnDefs: [],
+      rowData: [
+        { id: "a", label: "A", cells: {} },
+        { id: "b", label: "B", cells: {}, selectable: false },
+      ],
+      selection: {},
+    };
+    const message = DataTableMessage.SelectionRequested({
+      rowIds: ["a", "b"],
+      checked: true,
+    });
+    const selected = component.update(
+      component.init(props).model,
+      message,
+      props,
+    );
+    expect(selected.model.selectedRowIds).toEqual(["a"]);
+    expect(selected.events).toEqual([
+      { _tag: "SelectionChanged", selectedRowIds: ["a"] },
+    ]);
+
+    const controlled = { ...props, selection: { selectedRowIds: [] } };
+    const requested = component.update(
+      component.init(controlled).model,
+      message,
+      controlled,
+    );
+    expect(requested.model.selectedRowIds).toEqual([]);
+    expect(requested.events).toEqual(selected.events);
+  });
+
+  it("round-trips shared preferences and ignores invalid stored data", () => {
+    const storage = new Map<string, string>();
+    const host = {
+      localStorage: {
+        get length() {
+          return storage.size;
+        },
+        clear: () => storage.clear(),
+        getItem: (key: string) => storage.get(key) ?? null,
+        key: (index: number) => [...storage.keys()][index] ?? null,
+        removeItem: (key: string) => {
+          storage.delete(key);
+        },
+        setItem: (key: string, value: string) => {
+          storage.set(key, value);
+        },
+      },
+    };
+    const key = tablePreferencesKey("/projects", ["name", "score"], true);
+    const preferences = {
+      columnVisibility: { score: false },
+      columnSizing: { name: 240 },
+      grouping: ["status"],
+      view: "gallery",
+    } as const;
+    expect(readTablePreferences(key, host)).toBeNull();
+    writeTablePreferences(key, preferences, host);
+    expect(readTablePreferences(key, host)).toEqual(preferences);
+    storage.set(key, '{"view":"invalid"}');
+    expect(readTablePreferences(key, host)).toBeNull();
+  });
+
+  it("uses shared virtualization defaults and bounds the initial row count", () => {
+    const config = { height: 120, estimateRowHeight: 40, overscan: 0 };
+    expect(tableVirtualization(200, config, true)).toMatchObject({
+      itemSize: 40,
+      initialCount: 3,
+    });
+    expect(tableVirtualization(2, config, true)).toMatchObject({
+      initialCount: 2,
+    });
+    expect(tableVirtualization(200, config, false)).toBeUndefined();
+    expect(tableVirtualization(99, undefined, true)).toBeUndefined();
+    expect(tableVirtualization(100, undefined, true)).toMatchObject({
+      itemSize: 64,
+    });
+  });
+  it("sorts numeric cells stably with a secondary key and keeps missing values last in descending order", () => {
+    const columns: readonly DataTableColumn[] = [
+      { id: "count", headerName: "Count", type: "number" },
+      { id: "label", headerName: "Label", type: "text" },
+    ];
+    const rows: readonly DataTableRow[] = [
+      { id: "a", label: "A", cells: { count: 2, label: "Item 10" } },
+      { id: "b", label: "B", cells: { count: null } },
+      { id: "c", label: "C", cells: { count: 10 } },
+      { id: "d", label: "D", cells: { count: 2, label: "Item 2" } },
+      { id: "e", label: "E", cells: { count: 2, label: "Item 2" } },
+    ];
+    const sorted = sortTableRows(
+      rows,
+      columns,
+      [
+        { id: "count", direction: "desc" },
+        { id: "label", direction: "asc" },
+      ],
+      "en",
+    );
+    expect(sorted.map(({ id }) => id)).toEqual(["c", "d", "e", "a", "b"]);
+    expect(rows.map(({ id }) => id)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("updates only the requested selection IDs", () => {
+    expect(
+      updateSelectedRows(["off-page", "a", "a"], ["a", "b"], true),
+    ).toEqual(["off-page", "a", "b"]);
+    expect(
+      updateSelectedRows(["off-page", "a", "b"], ["a", "b"], false),
+    ).toEqual(["off-page"]);
+  });
+});

@@ -1,35 +1,35 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
-const visitExample = async (page: Page, locale: string, slug: string) => {
+const visitReactExample = async (
+  page: Page,
+  locale: string,
+  slug: string,
+  platformCount = 1,
+) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
-  // Exercise a hydrated control before editing server-rendered inputs.
-  const code = page.getByRole("tab", { name: "Code", exact: true });
-  await expect
-    .poll(async () => {
-      await code.click();
-      return code.getAttribute("aria-selected");
-    })
-    .toBe("true");
-  const preview = page.getByRole("tab", {
+  const preview = page.getByRole("region", {
     name: locale === "fr" ? "Aperçu" : "Preview",
     exact: true,
   });
-  await preview.click();
-  await expect(preview).toHaveAttribute("aria-selected", "true");
-  return page.getByRole("tabpanel", {
-    name: locale === "fr" ? "Aperçu" : "Preview",
+  const platforms = preview.getByRole("tablist", {
+    name: locale === "fr" ? "Plateforme" : "Platform",
     exact: true,
   });
+  await expect(platforms.getByRole("tab")).toHaveCount(platformCount);
+  await expect(platforms.getByRole("tab", { name: "React" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  return reactPreview(page);
 };
 
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
-  test(`async actions, editable drafts and typed confirmation in ${locale}`, async ({
-    page,
-  }) => {
-    let demo = await visitExample(page, locale, "async-action-button");
+  test(`async actions and editable drafts in ${locale}`, async ({ page }) => {
+    let demo = await visitReactExample(page, locale, "async-action-button", 2);
     await demo.getByRole("checkbox").check();
     await demo
       .getByRole("button", {
@@ -51,7 +51,7 @@ for (const locale of ["en", "fr"]) {
       }),
     ).toBeVisible();
 
-    demo = await visitExample(page, locale, "editable-text");
+    demo = await visitReactExample(page, locale, "editable-text");
     await demo.getByRole("checkbox").check();
     await demo
       .getByRole("button", {
@@ -72,8 +72,86 @@ for (const locale of ["en", "fr"]) {
     await expect(demo.getByRole("textbox")).toHaveCount(0);
     await expect(demo.getByRole("button")).toHaveText("Updated project");
     await expect(demo.getByRole("button")).toBeFocused();
+  });
 
-    demo = await visitExample(page, locale, "danger-confirmation");
+  test(`server renders both preview platforms in ${locale}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      for (const [value, name] of [
+        ["react", "React"],
+        ["html", "Effect UI · HTML"],
+      ]) {
+        await context.addCookies([
+          { name: "krakstack_docs_platform", value, url: origin },
+        ]);
+        await page.goto(`${origin}/${locale}/docs/async-action-button`);
+        await expect(
+          page.getByRole("tabpanel", { name }).getByRole("button", {
+            name: french ? "Lancer l’action d’exemple" : "Run example action",
+          }),
+        ).toBeVisible();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`typed confirmation on both platforms in ${locale}`, async ({
+    page,
+  }) => {
+    await page
+      .context()
+      .addCookies([
+        { name: "krakstack_docs_platform", value: "native", url: origin },
+      ]);
+    await page.goto(`${origin}/${locale}/docs/danger-confirmation`);
+    const react = page.getByRole("tab", { name: "React", exact: true });
+    await expect(react).toHaveAttribute("aria-selected", "true");
+    const html = page.getByRole("tab", {
+      name: "Effect UI · HTML",
+      exact: true,
+    });
+    await expect
+      .poll(async () => {
+        await html.click();
+        return html.getAttribute("aria-selected");
+      })
+      .toBe("true");
+    await expect(
+      page
+        .getByText("RunConfirmation.layerFromConfirm", { exact: false })
+        .first(),
+    ).toBeVisible();
+    const commandLabel = french ? "Commande" : "Command";
+    await page.getByRole("tab", { name: commandLabel, exact: true }).click();
+    const command = page.getByRole("tabpanel", {
+      name: commandLabel,
+      exact: true,
+    });
+    await expect(command).toContainText(
+      "add @krak-stack/danger-confirmation-html",
+    );
+    await page.reload();
+    const htmlTrigger = page
+      .getByRole("tabpanel", { name: "Effect UI · HTML" })
+      .getByRole("button", {
+        name: french
+          ? "Supprimer l’espace d’exemple"
+          : "Delete example workspace",
+        exact: true,
+      });
+    await htmlTrigger.click();
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("alertdialog")).toBeHidden();
+    await expect(htmlTrigger).toBeFocused();
+    await react.click();
+    await expect(command).toContainText("add @krak-stack/danger-confirmation");
+    await expect(command).not.toContainText("danger-confirmation-html");
+    const demo = page.getByRole("tabpanel", { name: "React", exact: true });
     const trigger = demo.getByRole("button");
     await trigger.click();
     const dialog = page.getByRole("alertdialog");
@@ -105,7 +183,7 @@ for (const locale of ["en", "fr"]) {
   test(`dirty navigation and native close protection in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visitExample(page, locale, "unsaved-changes-guard");
+    const demo = await visitReactExample(page, locale, "unsaved-changes-guard");
     await demo.getByRole("textbox").fill("Unsaved draft");
     await demo.getByRole("link").click({ noWaitAfter: true });
     const dialog = page.getByRole("alertdialog");
@@ -126,7 +204,11 @@ for (const locale of ["en", "fr"]) {
       .click();
     await expect(page).toHaveURL(/\/docs$/);
 
-    const freshDemo = await visitExample(page, locale, "unsaved-changes-guard");
+    const freshDemo = await visitReactExample(
+      page,
+      locale,
+      "unsaved-changes-guard",
+    );
     await freshDemo.getByRole("textbox").fill("Unsaved draft");
     const nativePrompt = page.waitForEvent("dialog");
     await page.close({ runBeforeUnload: true });
@@ -143,7 +225,7 @@ for (const locale of ["en", "fr"]) {
     }) => {
       await page.emulateMedia({ reducedMotion });
       await page.setViewportSize({ width: 320, height: 900 });
-      let demo = await visitExample(page, locale, "presence-transition");
+      let demo = await visitReactExample(page, locale, "presence-transition");
       const toggle = demo.getByRole("button");
       await toggle.click();
       await expect(
@@ -155,7 +237,7 @@ for (const locale of ["en", "fr"]) {
       ).toBeVisible();
       await expect(toggle).toBeFocused();
 
-      demo = await visitExample(page, locale, "auto-height");
+      demo = await visitReactExample(page, locale, "auto-height");
       const container = demo.locator('[data-slot="auto-height"]');
       await expect
         .poll(() =>
@@ -189,7 +271,7 @@ for (const locale of ["en", "fr"]) {
         )
         .toBeLessThan(initialHeight + 2);
 
-      demo = await visitExample(page, locale, "animated-list");
+      demo = await visitReactExample(page, locale, "animated-list");
       const list = demo.getByRole("list");
       await expect(list.getByRole("listitem")).toHaveCount(3);
 
@@ -230,7 +312,7 @@ for (const locale of ["en", "fr"]) {
         }),
       ).toBeFocused();
 
-      demo = await visitExample(page, locale, "animated-number");
+      demo = await visitReactExample(page, locale, "animated-number");
       await demo
         .getByRole("button", {
           name: french ? "Augmenter le total" : "Increase total",

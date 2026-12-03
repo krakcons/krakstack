@@ -1,0 +1,86 @@
+[
+  {
+    "order": 300,
+    "item": {
+      "name": "choice-cards",
+      "type": "registry:component",
+      "title": "Choice Cards",
+      "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
+      "meta": {
+        "createdAt": "2026-11-10",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "## Overview\n\nPresent radio or checkbox choices as cards while retaining native keyboard and form semantics. Supply labels and descriptions in the application locale. Extracted from VolunteerConnector. See /docs/choice-cards for installation, examples, API reference and accessibility guidance.",
+      "files": [
+        {
+          "path": "src/components/choice-cards/classes.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/classes.ts"
+        },
+        {
+          "path": "src/components/choice-cards/react.tsx",
+          "type": "registry:component",
+          "target": "components/choice-cards/react.tsx"
+        },
+        {
+          "path": "src/components/ui/choice-cards.tsx",
+          "type": "registry:component",
+          "target": "components/ui/choice-cards.tsx"
+        },
+        {
+          "path": "src/components/choice-cards/index.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/index.ts"
+        },
+        {
+          "path": "src/components/choice-cards/schema.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/schema.ts"
+        }
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 301,
+    "item": {
+      "name": "choice-cards-html",
+      "type": "registry:component",
+      "title": "Choice Cards (Effect UI HTML)",
+      "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
+      "docs": "See /docs/choice-cards and select Effect UI · HTML for examples and installation.",
+      "files": [
+        {
+          "path": "src/components/choice-cards/classes.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/classes.ts"
+        },
+        {
+          "path": "src/components/choice-cards/html.ts",
+          "type": "registry:component",
+          "target": "components/choice-cards/html.ts"
+        },
+        {
+          "path": "src/components/choice-cards/index.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/index.ts"
+        },
+        {
+          "path": "src/components/choice-cards/schema.ts",
+          "type": "registry:lib",
+          "target": "components/choice-cards/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    }
+  }
+]

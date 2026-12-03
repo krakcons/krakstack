@@ -385,6 +385,7 @@ export type DocsConfig = {
   }>;
   githubLabel?: string;
   sectionOrder?: ReadonlyArray<DocsSection>;
+  sidebarParents?: Readonly<Record<string, string>>;
   navigation?: (page: DocsPage) => boolean;
   github?: {
     url: `https://${string}`;
@@ -552,6 +553,7 @@ export const makeDocs = (config: DocsConfig) => {
     origin,
     resources: config.resources,
     sidebarGroups: config.sidebarGroups,
+    sidebarParents: config.sidebarParents,
     source,
     pages,
     resolve,
@@ -965,22 +967,33 @@ export const DocsLayout = ({
 }: DocsLayoutProps) => {
   const { brand, resources, sidebarGroups } = docs;
   const resolvedMessages = docs.getMessages(locale);
-  const groups: NavGroup[] = docs.sections(locale).map((section) => ({
-    label: () => resolvedMessages.sectionLabel(section.id),
-    items: section.pages.map((item) => {
-      const navItem: NavGroup["items"][number] = {
-        label: () => item.title,
-        href: item.path,
-        exact: true,
-      };
-      const ItemIcon = iconFor(docs.icons, item.icon);
-      if (ItemIcon) navItem.icon = ItemIcon;
-      if (isDocsPageNew(item.createdAt)) {
-        navItem.badge = () => resolvedMessages.newLabel;
-      }
-      return navItem;
-    }),
-  }));
+  const sections = docs.sections(locale);
+  const visiblePages = sections.flatMap((section) => section.pages);
+  const parentOf = (page: DocsPage) =>
+    visiblePages.find(({ slug }) => slug === docs.sidebarParents?.[page.slug]);
+  const groups: NavGroup[] = sections
+    .map((section) => ({
+      label: () => resolvedMessages.sectionLabel(section.id),
+      items: section.pages
+        .filter((page) => !parentOf(page))
+        .map((item) => {
+          const navItem: NavGroup["items"][number] = {
+            label: () => item.title,
+            href: item.path,
+            exact: true,
+            children: visiblePages
+              .filter((child) => parentOf(child) === item)
+              .map((child) => ({ label: () => child.title, href: child.path })),
+          };
+          const ItemIcon = iconFor(docs.icons, item.icon);
+          if (ItemIcon) navItem.icon = ItemIcon;
+          if (isDocsPageNew(item.createdAt)) {
+            navItem.badge = () => resolvedMessages.newLabel;
+          }
+          return navItem;
+        }),
+    }))
+    .filter(({ items }) => items.length > 0);
 
   if (sidebarGroups) {
     groups.push(
@@ -1025,13 +1038,14 @@ export const DocsLayout = ({
       groups={groups}
       sidebarCollapsible={sidebarCollapsible}
       sidebarHeader={
-        <AppBrand
-          label={brand.label}
-          subtitle={brand.subtitle()}
-          icon={brand.icon}
-          href={brand.href}
-          variant="sidebar"
-        />
+        <a href={brand.href}>
+          <AppBrand
+            label={brand.label}
+            subtitle={brand.subtitle()}
+            icon={brand.icon}
+            variant="sidebar"
+          />
+        </a>
       }
       headerActions={
         <>
@@ -1096,7 +1110,11 @@ export const DocsHeader = ({ docs, resolution }: DocsPageSectionProps) => {
   );
 };
 
-export const DocsContent = ({ docs, resolution }: DocsPageSectionProps) => {
+export const DocsContent = ({
+  children,
+  docs,
+  resolution,
+}: DocsPageSectionProps & { children?: ReactNode }) => {
   const { page } = resolution;
   const resolvedMessages = docs.getMessages(page.locale);
 
@@ -1106,6 +1124,7 @@ export const DocsContent = ({ docs, resolution }: DocsPageSectionProps) => {
         headings={page.headings}
         label={resolvedMessages.onThisPage}
       />
+      {children}
       <DocsArticle
         locale={page.locale}
         messages={resolvedMessages}
@@ -1174,6 +1193,62 @@ export const DocsFooter = ({ docs, resolution }: DocsPageSectionProps) => {
         ) : null}
       </nav>
     </footer>
+  );
+};
+
+export const ComponentDocsPage = ({
+  docs,
+  resolution,
+  example,
+  installation,
+  dependencies,
+  afterFooter,
+  labels,
+}: DocsPageSectionProps & {
+  example?: ReactNode;
+  installation?: ReactNode;
+  dependencies?: ReactNode;
+  afterFooter?: ReactNode;
+  labels: {
+    preview: string;
+    usage: string;
+    installation: string;
+    dependencies?: string;
+  };
+}) => {
+  const heading = (id: string, title: string): DocsHeading => ({
+    id,
+    title,
+    depth: 2,
+  });
+  const { page } = resolution;
+  const withHeadings = {
+    ...resolution,
+    page: {
+      ...page,
+      headings: [
+        ...(example
+          ? [heading("preview", labels.preview), heading("usage", labels.usage)]
+          : []),
+        ...(installation ? [heading("installation", labels.installation)] : []),
+        ...page.headings,
+        ...(dependencies && labels.dependencies
+          ? [heading("dependencies", labels.dependencies)]
+          : []),
+      ],
+    },
+  };
+  return (
+    <DocsPage docs={docs} resolution={withHeadings}>
+      <DocsHeader docs={docs} resolution={resolution} />
+      <DocsContent docs={docs} resolution={withHeadings}>
+        {example}
+        {installation}
+      </DocsContent>
+      {dependencies}
+      <DocsFooter docs={docs} resolution={resolution} />
+      {afterFooter}
+    </DocsPage>
   );
 };
 

@@ -13,4 +13,4 @@ export {
   type NotificationMenuProps,
   type NotificationMenuState,
   type NotificationMenuTab,
-} from "@krak-stack/registry/service-notification/client";
+} from "@krak-stack/registry/notification-menu/react";

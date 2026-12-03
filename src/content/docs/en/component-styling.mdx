@@ -72,7 +72,7 @@ Groups are `table` (`content`, `header`, `body`, `row`, `head`, `cell`), `toolba
 
 Primitive `data-slot` attributes remain intact. Additional `data-table-slot` attributes identify table parts and portalled surfaces; scope them through your own classes. Separate tables do not inherit each other's overrides.
 
-`AppBrand.classNames` exposes `visual`, `image`, `icon`, `content`, `label` and `subtitle`. Their selectors are `data-slot="app-brand-<part>"`; the root is `app-brand`. All static, anchor and router-link forms support these hooks.
+`AppBrand.classNames` exposes `visual`, `image`, `icon`, `content`, `label` and `subtitle`. Their selectors are `data-slot="app-brand-<part>"`; the root is `app-brand`. These hooks also work when you wrap the component in a link.
 
 `Pagination.className` targets its root; `pageSizeContentClassName` targets the portalled page-size options. Effect Form's `SelectField`, `FolderField`, `SearchableSelectField` and `SingleSearchableSelectField` accept `contentClassName` in their field options for the options popup.
 

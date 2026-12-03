@@ -1,28 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3013";
 const visit = async (page: Page, locale: string, slug: string) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
-  const code = page.getByRole("tab", { name: "Code", exact: true });
-  await expect
-    .poll(async () => {
-      await code.click();
-      return code.getAttribute("aria-selected");
-    })
-    .toBe("true");
-  await page
-    .getByRole("tab", {
-      name: locale === "fr" ? "Aperçu" : "Preview",
-      exact: true,
-    })
-    .first()
-    .click();
-  return page
-    .getByRole("tabpanel", {
-      name: locale === "fr" ? "Aperçu" : "Preview",
-      exact: true,
-    })
-    .first();
+  return reactPreview(page);
 };
 
 test("subject and preview variables insert at the selection and respect length limits", async ({
@@ -339,12 +321,12 @@ for (const locale of ["en", "fr"]) {
       .click();
     await page
       .getByRole("menuitem", {
-        name: french ? "Nom de l’application" : "App name",
+        name: french ? "Prénom" : "First name",
         exact: true,
       })
       .click();
     await expect(editor).toContainText(
-      french ? "{{Nom de l’application}}" : "{{App name}}",
+      french ? "{{Prénom}}" : "{{First name}}",
     );
     await editor.press("Backspace");
     await expect(editor).not.toContainText("{{");
@@ -354,8 +336,7 @@ for (const locale of ["en", "fr"]) {
     await expect(editor).not.toContainText("{{");
     await editor.evaluate((element) => {
       const clipboard = new DataTransfer();
-      clipboard.setData("text/plain", "<img src=x onerror=alert(1)>");
-      clipboard.setData("text/html", "<img src=x onerror=alert(1)>");
+      clipboard.setData("text/plain", "<img src=x>");
       element.dispatchEvent(
         new ClipboardEvent("paste", {
           clipboardData: clipboard,
@@ -364,7 +345,19 @@ for (const locale of ["en", "fr"]) {
         }),
       );
     });
-    await expect(editor).toContainText("<img src=x onerror=alert(1)>");
+    await expect(editor).toContainText("<img src=x>");
+    await editor.evaluate((element) => {
+      const clipboard = new DataTransfer();
+      clipboard.setData("text/html", '<p>Pasted content<img src="x"></p>');
+      element.dispatchEvent(
+        new ClipboardEvent("paste", {
+          clipboardData: clipboard,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    await expect(editor).toContainText("Pasted content");
     await expect(editor.getByRole("img")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -374,7 +367,8 @@ for (const locale of ["en", "fr"]) {
   }) => {
     const demo = await visit(page, locale, "rich-text-editor");
     const editor = demo.getByRole("textbox", { name: "Message", exact: true });
-    await editor.fill("Selected heading");
+    const text = await editor.innerText();
+    expect(text.trim()).not.toBe("");
     await editor.press("ControlOrMeta+A");
     await demo
       .getByRole("combobox", {
@@ -386,14 +380,14 @@ for (const locale of ["en", "fr"]) {
       .getByRole("option", { name: french ? "Titre" : "Heading", exact: true })
       .click();
     await expect(
-      editor.getByRole("heading", { name: "Selected heading" }),
+      editor.getByRole("heading", { name: text, exact: true }),
     ).toBeVisible();
     await expect(editor).toBeFocused();
     await demo
       .getByRole("button", { name: french ? "Annuler" : "Undo", exact: true })
       .click();
     await expect(editor.getByRole("heading")).toHaveCount(0);
-    await expect(editor).toHaveText("Selected heading");
+    await expect(editor).toHaveText(text);
   });
 
   test(`email element reordering and delivery preview in ${locale}`, async ({
