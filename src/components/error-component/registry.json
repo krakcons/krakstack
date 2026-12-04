@@ -40,9 +40,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "button",
-        "empty",
-        "textarea",
         "@krak-stack/copy-button"
       ],
       "dependencies": [
@@ -59,7 +56,10 @@
       "type": "registry:component",
       "title": "Error Component (Effect UI HTML)",
       "description": "Localized error view with router-owned retry and copyable diagnostics.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
@@ -82,16 +82,6 @@
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
           "target": "components/error-component/index.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

@@ -32,6 +32,8 @@ const openFixture = async (
     plugins: htmlOnly ? [tailwind()] : [tailwind(), react()],
     resolve: { alias: { "@": join(root, "src") } },
     optimizeDeps: {
+      exclude: ["@krak-stack/registry"],
+      include: ["effect", "effect/ui", "effect/ui/html", "effect/ui/kit"],
       entries: [
         root === repo ? "e2e/fixtures/support-html.html" : "index.html",
       ],
@@ -203,6 +205,9 @@ test("the Effect UI HTML preview can dismiss, validate and retry", async ({
   }
 });
 
+// Both npm fixtures pack from the same build output directory.
+test.describe.configure({ mode: "default" });
+
 for (const { method, html } of [
   { method: "npm tarball", html: false },
   { method: "shadcn source", html: false },
@@ -222,7 +227,52 @@ for (const { method, html } of [
     test.setTimeout(240_000); // Includes dependency installation, not browser assertions.
     const root = await mkdtemp(join(tmpdir(), "krak-support-"));
     try {
-      await mkdir(join(root, "src"));
+      const packaged = method === "npm tarball";
+      const primitiveDir = html
+        ? packaged
+          ? "components/effectcn"
+          : "components/ui/effectcn"
+        : "components/ui";
+      const primitives = html
+        ? ["alert-dialog", "button", "dialog", "field", "input", "select"].map(
+            (name) => `${name}.ts`,
+          )
+        : [
+            "alert-dialog",
+            "button",
+            "dialog",
+            "field",
+            "input",
+            "input-group",
+            "label",
+            "separator",
+            "textarea",
+          ].map((name) => `${name}.tsx`);
+      await mkdir(join(root, "src", primitiveDir), {
+        recursive: true,
+      });
+      await mkdir(join(root, "src/lib"));
+      await writeFile(
+        join(root, "src/lib/utils.ts"),
+        'export { cn } from "cn";\n',
+      );
+      const consumerModules = await Promise.all(
+        primitives.map(async (file) => {
+          const source = await readFile(
+            join(
+              repo,
+              "src",
+              html ? "components/effectcn" : "components/ui",
+              file,
+            ),
+            "utf8",
+          );
+          const path = join(primitiveDir, file);
+          const content = `// App-owned primitive\n${source}`;
+          await writeFile(join(root, "src", path), content);
+          return { path, content };
+        }),
+      );
       await writeFile(
         join(root, "package.json"),
         JSON.stringify({
@@ -254,7 +304,6 @@ for (const { method, html } of [
         join(repo, "e2e/fixtures/support.css"),
         join(root, "support.css"),
       );
-      const packaged = method === "npm tarball";
       if (packaged) {
         const tarball = join(root, "registry.tgz");
         await run(
@@ -264,13 +313,7 @@ for (const { method, html } of [
         );
         await run(
           "npm",
-          [
-            "install",
-            "--no-audit",
-            "--no-fund",
-            "--ignore-scripts",
-            tarball,
-          ],
+          ["install", "--no-audit", "--no-fund", "--ignore-scripts", tarball],
           { cwd: root, timeout: 90_000 },
         );
         if (html) {
@@ -287,12 +330,6 @@ for (const { method, html } of [
           `@import "@krak-stack/registry/tailwind.css";\n${css}`,
         );
       } else {
-        // A shadcn app already has the helper referenced by its utils alias.
-        await mkdir(join(root, "src/lib"));
-        await writeFile(
-          join(root, "src/lib/utils.ts"),
-          'export { cn } from "cn";\n',
-        );
         await installSource(
           root,
           html
@@ -313,6 +350,9 @@ for (const { method, html } of [
                 "@krak-stack/copy-value",
               ],
         );
+      }
+      for (const { path, content } of consumerModules) {
+        expect(await readFile(join(root, "src", path), "utf8")).toBe(content);
       }
       await writeFile(
         join(root, "index.html"),

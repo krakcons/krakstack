@@ -4,16 +4,7 @@
   "title": "Notification Menu",
   "description": "A backend-neutral notification popover with English/French defaults, arbitrary locale packs, unread state, and inbox/archive views.",
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "badge",
-    "button",
-    "empty",
-    "popover",
-    "scroll-area",
-    "skeleton",
-    "tabs"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/notification-menu/classes.ts",

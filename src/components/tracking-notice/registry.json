@@ -6,12 +6,13 @@
       "type": "registry:component",
       "title": "Tracking Notice",
       "description": "Explain optional analytics and let visitors change their preference.",
-      "meta": { "createdAt": "2026-12-03", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-03",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": ["effect@^4.2.0", "lucide-react", "react", "react-dom"],
       "files": [

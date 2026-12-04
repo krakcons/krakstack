@@ -2,7 +2,6 @@ import { Effect, Redacted, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Combobox, Dialog } from "effect/ui/kit";
-import { LocateFixed, MapPin, Minus, Plus, Search } from "lucide";
 import { Button } from "@/components/effectcn/button";
 import {
   ComboboxClear,
@@ -19,7 +18,14 @@ import {
   DialogViewport,
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon, X } from "@/lib/lucide-effect";
+import {
+  LocateFixed as LocateIcon,
+  MapPin as Pin,
+  Minus as ZoomOut,
+  Plus as ZoomIn,
+  Search as SearchIcon,
+  X,
+} from "@/lib/lucide-effect";
 import { resolveMapMenuClasses } from "./classes";
 import { googleMapsViewport, mapZoomBounds } from "./google-viewport";
 import {
@@ -57,11 +63,6 @@ export {
   type MapMenuSelection,
 } from "./schema";
 
-const LocateIcon = createLucideIcon(LocateFixed);
-const Pin = createLucideIcon(MapPin);
-const ZoomIn = createLucideIcon(Plus);
-const ZoomOut = createLucideIcon(Minus);
-const SearchIcon = createLucideIcon(Search);
 const isOptionId = Schema.is(Schema.String);
 // Kit handles Enter when an option is highlighted. Suppress implicit form
 // submission for the other Enter presses without intercepting the Kit event.

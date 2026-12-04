@@ -4,7 +4,7 @@
   "title": "Color Input",
   "description": "Editable HEX color with a live swatch and browser-native color selection.",
   "dependencies": ["react", "effect@^4.2.0"],
-  "registryDependencies": ["@krak-stack/krakstack-provider", "input-group"],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/color-input/classes.ts",

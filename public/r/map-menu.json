@@ -4,13 +4,7 @@
   "title": "Map Menu",
   "description": "A controlled inline or dialog location picker with enum-based point or radius selection, red pins, floating suggestions and explicit confirmation.",
   "dependencies": ["@base-ui/react", "effect@^4.2.0", "lucide-react", "react"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "button",
-    "dialog",
-    "input",
-    "@krak-stack/select"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/map-menu/classes.ts",

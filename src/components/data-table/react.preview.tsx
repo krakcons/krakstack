@@ -7,7 +7,6 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -18,10 +17,13 @@ import {
 import {
   Archive,
   Ban,
-  CircleDot,
+  CircleCheck,
+  Clock,
   ExternalLink,
+  Eye,
   Info,
   LogIn,
+  Minus,
   Pencil,
 } from "lucide-react";
 import { useState, type Dispatch, type SetStateAction } from "react";
@@ -30,7 +32,9 @@ import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import {
   exampleMembers,
+  getProjectCategories,
   getProjectMembers,
+  projectStatusOptions,
   projects,
   type Project,
 } from "./projects.preview";
@@ -49,6 +53,12 @@ import {
 } from "./index.preview";
 
 const routeApi = getRouteApi("/docs/{-$slug}");
+const statusIcons = {
+  Backlog: Minus,
+  "In Progress": Clock,
+  Review: Eye,
+  Shipped: CircleCheck,
+};
 
 const projectColumns = ({
   setMemberAction,
@@ -96,15 +106,14 @@ const projectColumns = ({
   {
     field: "status",
     headerName: "Status",
-    cellRenderer: ({ data }) => (
-      <Badge
-        className="gap-1"
-        variant={data.status === "Shipped" ? "default" : "secondary"}
-      >
-        <CircleDot className="size-3" />
-        {data.status}
-      </Badge>
-    ),
+    type: "text",
+    display: "badge",
+    typeOptions: {
+      options: projectStatusOptions.map((option) => {
+        const Icon = statusIcons[option.value];
+        return { ...option, icon: <Icon /> };
+      }),
+    },
   },
   {
     field: "owner",
@@ -141,8 +150,14 @@ const projectColumns = ({
     },
   },
   {
-    field: "category",
-    headerName: "Category",
+    colId: "categories",
+    headerName: m.data_table_preview_categories(),
+    type: "list",
+    typeOptions: {
+      display: "badge",
+      emptyLabel: m.data_table_preview_no_items(),
+      getItems: getProjectCategories,
+    },
   },
   {
     colId: "members",
@@ -285,7 +300,7 @@ export function AdvancedPreview() {
               gallery: {
                 name: "name",
                 description: "summary",
-                tags: ["status", "category"],
+                tags: ["status", "categories"],
               },
               rowActions: { items: rowActions },
               selection: {

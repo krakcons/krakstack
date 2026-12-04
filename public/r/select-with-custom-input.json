@@ -4,11 +4,7 @@
   "title": "Select With Custom Input",
   "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
   "dependencies": ["react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/select",
-    "input"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/select-with-custom-input/classes.ts",

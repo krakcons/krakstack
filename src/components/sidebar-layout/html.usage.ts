@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { LayoutDashboard, Users } from "lucide";
+import { LayoutDashboard, Users } from "@krak-stack/registry/lucide-effect";
 import {
   SidebarLayout,
   SidebarPageHeader,

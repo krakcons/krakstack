@@ -38,7 +38,6 @@
           "target": "components/bulk-list-input/schema.ts"
         }
       ],
-      "registryDependencies": ["button", "textarea"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     }
   },
@@ -74,16 +73,6 @@
           "path": "src/components/bulk-list-input/schema.ts",
           "type": "registry:lib",
           "target": "components/bulk-list-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

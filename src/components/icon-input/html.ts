@@ -2,7 +2,6 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Combobox, VirtualList } from "effect/ui/kit";
-import { ExternalLink, Search } from "lucide";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   ComboboxButton,
@@ -14,7 +13,10 @@ import {
   ComboboxSearchInput,
 } from "@/components/effectcn/combobox";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import {
+  ExternalLink as ExternalLinkIcon,
+  Search as SearchIcon,
+} from "@/lib/lucide-effect";
 import {
   iconifyCollectionUrl,
   iconInputBehaviours,
@@ -26,8 +28,6 @@ import {
 
 export type { IconInputSharedProps as IconInputProps } from "./schema";
 export type { IconInputMessages, IconInputMessageTranslations } from "./index";
-const SearchIcon = createLucideIcon(Search);
-const ExternalLinkIcon = createLucideIcon(ExternalLink);
 const Events = UiSchema.TaggedEnum({
   ValueChanged: { value: Schema.String },
 }).annotate({ identifier: "IconInputEvents" });

@@ -1,7 +1,6 @@
 import { Effect, Redacted, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { CloudUpload, File, FileUp, ImageUp, Trash2 } from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   FileDropHint,
@@ -10,7 +9,13 @@ import {
   fileDropZoneClass,
 } from "@/components/effectcn/file-drop";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import {
+  CloudUpload as UploadIcon,
+  File as FileIcon,
+  FileUp as ReplaceIcon,
+  ImageUp as ReplaceImageIcon,
+  Trash2 as DeleteIcon,
+} from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveFileInputClasses } from "./classes";
 import {
@@ -28,12 +33,6 @@ export type {
   FilePickerMessageTranslations,
   FilePickerMessageOverrides,
 } from "./schema";
-
-const UploadIcon = createLucideIcon(CloudUpload);
-const FileIcon = createLucideIcon(File);
-const ReplaceIcon = createLucideIcon(FileUp);
-const ReplaceImageIcon = createLucideIcon(ImageUp);
-const DeleteIcon = createLucideIcon(Trash2);
 
 const PreviewFile = Mount.make(
   "FilePickerPreviewFile",

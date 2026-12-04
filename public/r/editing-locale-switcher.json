@@ -4,11 +4,7 @@
   "title": "Editing Locale Switcher",
   "description": "A compact localized select for choosing which locale is being edited in multilingual forms.",
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "label",
-    "@krak-stack/select"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/editing-locale-switcher/classes.ts",

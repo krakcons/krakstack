@@ -44,11 +44,7 @@
           "target": "components/ui/search-menu.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "command"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-03"
@@ -62,7 +58,10 @@
       "type": "registry:component",
       "title": "Search Menu (Effect UI HTML)",
       "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
@@ -85,21 +84,6 @@
           "path": "src/components/search-menu/schema.ts",
           "type": "registry:lib",
           "target": "components/search-menu/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

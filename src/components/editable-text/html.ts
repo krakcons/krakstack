@@ -1,11 +1,14 @@
 import { Redacted } from "effect";
 import { Command } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
-import { Pencil } from "lucide";
 import { Button } from "@/components/effectcn/button";
 import { Input as TextInput } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon, LoaderCircle, RotateCcw } from "@/lib/lucide-effect";
+import {
+  LoaderCircle,
+  Pencil as PencilIcon,
+  RotateCcw,
+} from "@/lib/lucide-effect";
 import { resolveEditableTextClasses } from "./classes";
 import {
   canSaveEditableText,
@@ -24,7 +27,6 @@ export type {
   EditableTextSharedProps as EditableTextProps,
 } from "./schema";
 
-const PencilIcon = createLucideIcon(Pencil);
 const Input = Html.ref("EditableTextInput", "input");
 const Trigger = Html.ref("EditableTextTrigger", "button");
 

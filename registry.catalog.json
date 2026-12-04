@@ -6,33 +6,6 @@
   },
   "entries": [
     {
-      "order": 396,
-      "item": {
-        "name": "select",
-        "type": "registry:component",
-        "title": "Anchored Select",
-        "description": "A Base UI Select with shadcn-compatible styling and trigger-aligned, viewport-bounded popup defaults.",
-        "meta": {
-          "createdAt": "2026-12-02",
-          "updatedAt": "2026-12-02"
-        },
-        "docs": "## Overview\n\nInstall `@krak-stack/select`, then import the Select family from `@/components/ui/select` (registry) or `@krak-stack/registry/select` (package). This Base UI composition preserves the shadcn-compatible interface, appearance and accessibility behavior. Menus default to start alignment, trigger width, available viewport width, and `alignItemWithTrigger={false}` so opening a menu does not cover its field or expand a narrow trigger to an arbitrary minimum width.\n\nKeep `SelectContent` inside `Select`, with the existing `SelectTrigger`, `SelectValue` and `SelectItem` components. `side`, `sideOffset`, `align`, `alignOffset`, `alignItemWithTrigger` and `className` remain overrideable. Set `alignItemWithTrigger` explicitly only when selected-item overlap is intentional. Collision handling can flip the menu above its trigger when space below is limited. Option labels and accessibility names remain caller-owned; no product copy or locale policy is introduced.\n\nForms, tables, pagination and editing-locale selectors depend on this registry item. It owns the installed `components/ui/select.tsx`; update through `@krak-stack/select`, not the bare shadcn `select` item. Existing consumers can install only this item without upgrading their tables or forms.",
-        "files": [
-          {
-            "path": "src/components/ui/select.tsx",
-            "type": "registry:component",
-            "target": "components/ui/select.tsx"
-          }
-        ],
-        "dependencies": [
-          "@base-ui/react",
-          "cn",
-          "lucide-react",
-          "react"
-        ]
-      }
-    },
-    {
       "order": 10,
       "item": {
         "name": "rich-text",
@@ -456,7 +429,6 @@
         "registryDependencies": [
           "@krak-stack/app-brand",
           "@krak-stack/markdown",
-          "collapsible",
           "@krak-stack/search-menu",
           "@krak-stack/sidebar-layout",
           "@krak-stack/seo"
@@ -472,7 +444,46 @@
             "path": "src/lib/docs.tsx",
             "type": "registry:file",
             "target": "lib/docs.tsx"
+          },
+          {
+            "path": "src/components/docs/react.tsx",
+            "type": "registry:component",
+            "target": "components/docs/react.tsx"
+          },
+          {
+            "path": "src/components/docs/index.ts",
+            "type": "registry:lib",
+            "target": "components/docs/index.ts"
+          },
+          {
+            "path": "src/components/docs/schema.ts",
+            "type": "registry:lib",
+            "target": "components/docs/schema.ts"
+          },
+          {
+            "path": "src/components/docs/classes.ts",
+            "type": "registry:lib",
+            "target": "components/docs/classes.ts"
           }
+        ]
+      }
+    },
+    {
+      "order": 682,
+      "item": {
+        "name": "docs-html",
+        "title": "Documentation (Effect UI HTML)",
+        "description": "A documentation layout and article shell with responsive navigation, search, and a table of contents.",
+        "type": "registry:component",
+        "meta": { "createdAt": "2026-12-03", "updatedAt": "2026-12-03" },
+        "registryDependencies": ["@krak-stack/app-brand-html", "@krak-stack/search-menu-html", "@krak-stack/sidebar-layout-html"],
+        "dependencies": ["effect@^4.2.0"],
+        "files": [
+          { "path": "src/components/docs/html.ts", "type": "registry:component", "target": "components/docs/html.ts" },
+          { "path": "src/components/docs/index.ts", "type": "registry:lib", "target": "components/docs/index.ts" },
+          { "path": "src/components/docs/schema.ts", "type": "registry:lib", "target": "components/docs/schema.ts" },
+          { "path": "src/components/docs/classes.ts", "type": "registry:lib", "target": "components/docs/classes.ts" },
+          { "path": "src/lib/lucide-effect.ts", "type": "registry:lib", "target": "lib/lucide-effect.ts" }
         ]
       }
     },
@@ -600,8 +611,7 @@
         },
         "registryDependencies": [
           "@krak-stack/service-opentelemetry",
-          "@krak-stack/query-helpers",
-          "menubar"
+          "@krak-stack/query-helpers"
         ],
         "dependencies": [
           "effect@latest",

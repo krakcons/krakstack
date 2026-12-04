@@ -1,6 +1,5 @@
 import { Html } from "effect/ui/html";
 import { Menu } from "effect/ui/kit";
-import { Monitor, Moon, Sun } from "lucide";
 import {
   MenuGroup,
   MenuLabel,
@@ -11,7 +10,7 @@ import {
   MenuTrigger,
 } from "@/components/effectcn/menu";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { Monitor, Moon, Sun } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import {
   ThemeSwitcherMessage as Message,
@@ -29,9 +28,9 @@ export type {
 } from "./schema";
 
 const icons = {
-  light: createLucideIcon(Sun),
-  dark: createLucideIcon(Moon),
-  system: createLucideIcon(Monitor),
+  light: Sun,
+  dark: Moon,
+  system: Monitor,
 };
 export const ThemeSwitcher = Html.component({
   ...themeSwitcherOptions,

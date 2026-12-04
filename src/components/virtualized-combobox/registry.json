@@ -34,11 +34,7 @@
           "target": "components/ui/virtualized-combobox.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input-group"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": [
         "@base-ui/react",
         "@tanstack/react-virtual",
@@ -58,7 +54,10 @@
       "type": "registry:component",
       "title": "Virtualized Combobox (Effect UI HTML)",
       "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],
       "files": [
@@ -81,11 +80,6 @@
           "path": "src/components/virtualized-combobox/schema.ts",
           "type": "registry:lib",
           "target": "components/virtualized-combobox/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
         }
       ]
     }

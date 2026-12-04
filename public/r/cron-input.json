@@ -4,7 +4,7 @@
   "title": "Cron Input",
   "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
   "dependencies": ["react", "effect@^4.2.0"],
-  "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/cron-input/classes.ts",

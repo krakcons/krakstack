@@ -1,5 +1,13 @@
 # @krak-stack/registry
 
+## 0.11.3
+
+### Patch Changes
+
+- Expose the full Lucide icon catalog as typed Effect UI HTML renderers at `@krak-stack/registry/lucide-effect`, including aliases and `createLucideIcon` for custom icons.
+
+  Use the shared renderers for built-in icons in packaged HTML components and show how to use them in component examples. Copied-source installs stay self-contained.
+
 ## 0.11.2
 
 ### Patch Changes

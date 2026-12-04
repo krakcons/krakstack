@@ -10,8 +10,15 @@ import {
   PopoverTitle,
 } from "@/components/effectcn/popover";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { Copy, Image, X, createLucideIcon } from "@/lib/lucide-effect";
-import { GripVertical, Pencil, Plus, Trash2 } from "lucide";
+import {
+  Copy,
+  GripVertical as Grip,
+  Image,
+  Pencil as Edit,
+  Plus as Add,
+  Trash2 as Remove,
+  X,
+} from "@/lib/lucide-effect";
 import {
   emailElementTypes,
   richTextFromEmailText,
@@ -38,11 +45,6 @@ export type {
 } from "./schema";
 export { EmailEditorPropsSchema } from "./schema";
 export { EmailEditorEvents } from "./index";
-
-const Grip = createLucideIcon(GripVertical);
-const Edit = createLucideIcon(Pencil);
-const Add = createLucideIcon(Plus);
-const Remove = createLucideIcon(Trash2);
 
 /** @deprecated Use EmailComposer for new integrations. */
 export const EmailEditor = Html.component({

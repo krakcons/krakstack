@@ -41,6 +41,8 @@ export const isNavItemActive = (path: string | undefined, item: NavItem) => {
 export const SidebarLayoutMessage = UiSchema.TaggedEnum({
   SetOpen: { open: Schema.Boolean },
   SetMobileOpen: { open: Schema.Boolean },
+  SetMobileViewport: { mobile: Schema.Boolean },
+  SetItemTooltip: { href: Schema.String, open: Schema.Boolean },
 }).annotate({ identifier: "SidebarLayoutMessage" });
 export const sidebarLayoutOptions = {
   name: "SidebarLayout",
@@ -48,6 +50,8 @@ export const sidebarLayoutOptions = {
   model: Schema.Struct({
     open: Schema.Boolean,
     mobileOpen: Schema.Boolean,
+    mobile: Schema.Boolean,
+    tooltipHref: Schema.NullOr(Schema.String),
   }).annotate({ identifier: "SidebarLayoutModel" }),
   message: SidebarLayoutMessage,
   restore: false,
@@ -59,14 +63,26 @@ const update: (
   context: Component.Update<Model, Message, never, Props>,
   message: Message,
 ) => Model = Component.define(sidebarLayoutOptions).update({
-  SetOpen: ($, { open }) => ({ ...$.model, open }),
+  SetOpen: ($, { open }) => ({ ...$.model, open, tooltipHref: null }),
   SetMobileOpen: ($, { open }) => ({ ...$.model, mobileOpen: open }),
+  SetMobileViewport: ($, { mobile }) =>
+    $.model.mobile === mobile
+      ? $.model
+      : { ...$.model, mobile, mobileOpen: false, tooltipHref: null },
+  SetItemTooltip: ($, { href, open }) =>
+    open && !$.model.open && !$.model.mobile
+      ? { ...$.model, tooltipHref: href }
+      : $.model.tooltipHref === href
+        ? { ...$.model, tooltipHref: null }
+        : $.model,
 });
 
 export const sidebarLayoutBehaviours = {
   init: ({ props }: { props: Props }): Model => ({
     open: getSidebarDefaultOpen(props.defaultOpen ?? true),
     mobileOpen: false,
+    mobile: false,
+    tooltipHref: null,
   }),
   update,
 };

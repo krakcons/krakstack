@@ -37,12 +37,7 @@
           "target": "components/pagination/schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "label",
-        "@krak-stack/select"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     }
   },
@@ -53,7 +48,10 @@
       "type": "registry:component",
       "title": "Pagination (Effect UI HTML)",
       "description": "Controlled page navigation with effectcn buttons and a scrollable page-size select for Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
@@ -76,16 +74,6 @@
           "path": "src/components/pagination/schema.ts",
           "type": "registry:lib",
           "target": "components/pagination/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/select.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

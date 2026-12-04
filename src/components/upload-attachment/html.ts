@@ -1,15 +1,14 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { File } from "lucide";
 import { Button } from "@/components/effectcn/button";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   Check,
+  File as FileIcon,
   LoaderCircle,
   RotateCcw,
   TriangleAlert,
   X,
-  createLucideIcon,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveUploadAttachmentClasses } from "./classes";
@@ -23,8 +22,6 @@ import {
 export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
 export { UploadAttachmentStateSchema } from "./schema";
 export { UploadAttachmentAction } from "./index";
-
-const FileIcon = createLucideIcon(File);
 
 const props = Schema.Struct({
   ...uploadAttachmentOptions.props.fields,

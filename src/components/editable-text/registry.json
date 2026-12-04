@@ -48,12 +48,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input",
-        "label"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     }
   },
@@ -89,16 +84,6 @@
           "path": "src/components/editable-text/schema.ts",
           "type": "registry:lib",
           "target": "@components/editable-text/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

@@ -24,7 +24,7 @@ export const Preview = Html.component({
       SearchMenu(h, {
         props: {
           locale: getLocale(),
-          enableShortcut: false,
+          shortcutScope: "trigger",
           placeholder: m.home_browse_registry(),
           groups: [
             {

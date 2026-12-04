@@ -1,7 +1,6 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { Menu } from "effect/ui/kit";
-import { Grip } from "lucide";
 import {
   MenuGroup,
   MenuLabel,
@@ -11,7 +10,7 @@ import {
   MenuTrigger,
 } from "@/components/effectcn/menu";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { Check, createLucideIcon } from "@/lib/lucide-effect";
+import { Check, Grip as GripIcon, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveAppSwitcherClasses } from "./classes";
 import {
@@ -23,7 +22,6 @@ import {
 import { AppSwitcherItemSchema, AppSwitcherPropsSchema } from "./schema";
 
 export type { AppSwitcherMessages } from "./schema";
-const GripIcon = createLucideIcon(Grip);
 const IconNode = Schema.mutable(
   Schema.Array(
     Schema.mutable(

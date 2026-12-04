@@ -48,7 +48,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     }
   },
@@ -85,11 +85,6 @@
           "path": "src/components/async-action-button/schema.ts",
           "type": "registry:lib",
           "target": "@components/async-action-button/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

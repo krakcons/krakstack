@@ -4,12 +4,16 @@ import {
   dataTableBehaviours,
   DataTableMessage,
   dataTableOptions,
+  filterTableColumns,
+  filterTableRows,
   parseTableFilterDraft,
   projectDataTableRows,
   tableFilterDraft,
   readTablePreferences,
   sortTableRows,
+  tableExportValue,
   tablePreferencesKey,
+  tableBadgeFilterOptions,
   tableVirtualization,
   updateSelectedRows,
   writeTablePreferences,
@@ -17,6 +21,53 @@ import {
 import type { DataTableColumn, DataTableRow } from "./schema";
 
 describe("DataTable model", () => {
+  it("uses status labels for discovery and keeps keys for filtering, sorting, and export", () => {
+    const column = {
+      id: "status",
+      headerName: "Status",
+      type: "text",
+      display: "badge",
+      typeOptions: {
+        options: [{ value: "active", label: "Ready", variant: "default" }],
+      },
+    } satisfies DataTableColumn;
+    const rows = [
+      { id: "1", label: "One", cells: { status: "paused" } },
+      { id: "2", label: "Two", cells: { status: "active" } },
+      { id: "3", label: "Three", cells: { status: null } },
+    ] satisfies DataTableRow[];
+
+    expect(
+      tableBadgeFilterOptions(
+        rows.map(({ cells }) => cells.status),
+        column.typeOptions,
+      ),
+    ).toEqual([
+      { value: "active", label: "Ready" },
+      { value: "paused", label: "paused" },
+    ]);
+    expect(
+      filterTableRows(rows, [column], "Ready", "en").map(({ id }) => id),
+    ).toEqual(["2"]);
+    expect(
+      filterTableColumns(
+        rows,
+        [column],
+        [{ id: "status", kind: "values", values: ["active"] }],
+      ).map(({ id }) => id),
+    ).toEqual(["2"]);
+    expect(
+      sortTableRows(rows, [column], [{ id: "status", direction: "asc" }]).map(
+        ({ id }) => id,
+      ),
+    ).toEqual(["2", "1", "3"]);
+    expect(rows.map((row) => tableExportValue(column, row, "en"))).toEqual([
+      "paused",
+      "active",
+      null,
+    ]);
+  });
+
   it("searches, filters, and sorts before paging, and leaves grouped rows together", () => {
     const source = ["b2", "c2", "b1", "b3"];
     const query = {

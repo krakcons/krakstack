@@ -4,12 +4,7 @@
   "title": "File Input",
   "description": "An accessible controlled file picker with drag-and-drop, attachment metadata, image previews, and replace and delete actions.",
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "attachment",
-    "button",
-    "input"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/file-input/classes.ts",

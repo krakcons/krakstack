@@ -13,6 +13,7 @@
   "files": [
     "../../src/components/support-dialog.tsx",
     "../../src/lib/effect-ui-adapter/use-model.ts",
+    "../../src/lib/lucide-effect.ts",
     "../../src/lib/rich-text/model.ts",
     "../../src/lib/email-document/render.tsx",
     "../../src/services/webhooks/http-client.ts",
@@ -32,7 +33,6 @@
     "../../src/lib/httpapi-cli.ts",
     "../../src/lib/httpapi-adapter.ts",
     "../../src/lib/docs.tsx",
-    "../../src/lib/effectcn-form.ts",
     "../../src/components/registry-previews/component-example.tsx",
     "../../src/components/registry-previews/html-preview.tsx",
     "../../src/lib/docs.server.ts",

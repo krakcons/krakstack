@@ -15,13 +15,7 @@
   "registryDependencies": [
     "@krak-stack/email-document",
     "@krak-stack/animated-list",
-    "@krak-stack/krakstack-provider",
-    "button",
-    "input",
-    "popover",
-    "tabs",
-    "@krak-stack/select",
-    "dropdown-menu"
+    "@krak-stack/krakstack-provider"
   ],
   "files": [
     {

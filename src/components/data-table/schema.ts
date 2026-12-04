@@ -1,4 +1,5 @@
-import { DateTime, Option, Schema, Struct, Tuple } from "effect";
+import { DateTime, Option, Predicate, Schema, Struct, Tuple } from "effect";
+import type { createLucideIcon } from "@/lib/lucide-effect";
 import { tableClasses } from "./classes";
 import { ColumnFilter, TextFilterOperator } from "@/lib/query";
 
@@ -156,8 +157,48 @@ const column = {
   nulls: Schema.optionalKey(Schema.Literals(["first", "last"])),
 };
 
+const DataTableBadgeOptionSchema = Schema.Struct({
+  value: Schema.NonEmptyString,
+  label: Schema.optionalKey(Schema.String),
+  variant: Schema.optionalKey(
+    Schema.Literals([
+      "default",
+      "secondary",
+      "outline",
+      "destructive",
+      "success",
+      "info",
+      "muted",
+    ]),
+  ),
+}).annotate({ identifier: "DataTableBadgeOption" });
+
+export type DataTableBadgeOption = typeof DataTableBadgeOptionSchema.Type;
+
+type BadgeIcon = ReturnType<typeof createLucideIcon>;
+const BadgeIcon = Schema.declare((value): value is BadgeIcon =>
+  Predicate.isFunction(value),
+).annotate({ identifier: "DataTableBadgeIcon" });
+const DataTableBadgeOptionsSchema = Schema.Struct({
+  options: Schema.optionalKey(
+    Schema.Array(
+      DataTableBadgeOptionSchema.mapFields((fields) => ({
+        ...fields,
+        icon: Schema.optionalKey(BadgeIcon),
+      })),
+    ),
+  ),
+}).annotate({ identifier: "DataTableBadgeOptions" });
+
+export type DataTableBadgeOptions = typeof DataTableBadgeOptionsSchema.Type;
+
 const DataTableFieldSchema = Schema.Union([
-  Schema.Struct({ ...column, type: Schema.Literal("text") }),
+  Schema.Struct({
+    ...column,
+    type: Schema.Literal("text"),
+    display: Schema.optionalKey(Schema.Literal("badge")),
+    typeOptions: Schema.optionalKey(DataTableBadgeOptionsSchema),
+  }),
   Schema.Struct({
     ...column,
     type: Schema.Literal("number"),
@@ -212,7 +253,7 @@ const DataTableFieldSchema = Schema.Union([
     options: Schema.optionalKey(Schema.Array(DataTableItemSchema)),
     allowRemove: Schema.optionalKey(Schema.Boolean),
     itemActions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),
-    display: Schema.optionalKey(Schema.Literals(["list", "icon"])),
+    display: Schema.optionalKey(Schema.Literals(["list", "icon", "badge"])),
     visibleCount: Schema.optionalKey(
       Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
     ),

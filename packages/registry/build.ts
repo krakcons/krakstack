@@ -1,4 +1,5 @@
 import {
+  appendFileSync,
   existsSync,
   readdirSync,
   readFileSync,
@@ -8,10 +9,33 @@ import {
 } from "node:fs";
 import { dirname, extname, relative, resolve } from "node:path";
 import { Schema } from "effect";
+import { icons } from "lucide";
+import * as sourceLucide from "../../src/lib/lucide-effect";
+import { isConsumerPrimitive } from "../../scripts/consumer-primitives";
 
 const packageRoot = import.meta.dir;
 const sourceRoot = resolve(packageRoot, "../../src");
 const outputRoot = resolve(packageRoot, "dist");
+
+// Expand the catalog only for the public npm entry, not for copied sources
+// or for components that use the small built-in icon set.
+const extraIcons = Object.keys(icons)
+  .filter((name) => !Object.hasOwn(sourceLucide, name))
+  .sort();
+const catalogSource = (source: string) =>
+  source.replaceAll(
+    " = createLucideIcon(",
+    " = /* @__PURE__ */ createLucideIcon(",
+  ) +
+  "\nimport {\n" +
+  extraIcons.map((name) => `  ${name} as _lucide_${name},\n`).join("") +
+  '} from "lucide";\n' +
+  extraIcons
+    .map(
+      (name) =>
+        `export const ${name} = /* @__PURE__ */ createLucideIcon(_lucide_${name});\n`,
+    )
+    .join("");
 
 rmSync(outputRoot, { force: true, recursive: true });
 
@@ -50,11 +74,26 @@ const sourcePath = (path: string) =>
 const sourceAliasPlugin: Bun.BunPlugin = {
   name: "source-alias",
   setup(build) {
+    build.onResolve({ filter: /^\.{1,2}\// }, ({ path, importer }) => {
+      const resolved = relative(sourceRoot, resolve(dirname(importer), path));
+      if (isConsumerPrimitive(resolved)) {
+        return { path: `@/${resolved}`, external: true };
+      }
+    });
     build.onResolve({ filter: /^@\// }, ({ path }) => {
+      if (isConsumerPrimitive(path.slice(2))) {
+        return { path, external: true };
+      }
       // Share the message-log context with consumers of the public hook.
       if (path === "@/lib/effect-ui-adapter/use-model") {
         return {
           path: "@krak-stack/registry/effect-ui-adapter/react",
+          external: true,
+        };
+      }
+      if (path === "@/lib/lucide-effect") {
+        return {
+          path: "@krak-stack/registry/lucide-effect",
           external: true,
         };
       }
@@ -63,8 +102,10 @@ const sourceAliasPlugin: Bun.BunPlugin = {
     });
   },
 };
-const providerExternalPlugin: Bun.BunPlugin = {
-  name: "provider-external",
+const sourceTransformPlugin = (
+  includeLucideCatalog: boolean,
+): Bun.BunPlugin => ({
+  name: "source-transform",
   setup(build) {
     build.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, ({ path }) => {
       const contents = readFileSync(path, "utf8")
@@ -85,10 +126,17 @@ const providerExternalPlugin: Bun.BunPlugin = {
             : extension === ".jsx"
               ? "jsx"
               : "js";
-      return { contents, loader };
+      return {
+        contents:
+          includeLucideCatalog &&
+          path === resolve(sourceRoot, "lib/lucide-effect.ts")
+            ? catalogSource(contents)
+            : contents,
+        loader,
+      };
     });
   },
-};
+});
 const entries = Object.values(packageJson.exports)
   .filter(Schema.is(RegistryPackageExport))
   .flatMap(({ import: output }) => {
@@ -134,7 +182,12 @@ for (const entry of new Map(
     naming: "[name].[ext]",
     outdir: dirname(entry.output),
     packages: "external",
-    plugins: [providerExternalPlugin, sourceAliasPlugin],
+    plugins: [
+      sourceTransformPlugin(
+        entry.output === resolve(outputRoot, "lib/lucide-effect.js"),
+      ),
+      sourceAliasPlugin,
+    ],
     target: entry.output.endsWith(".server.js")
       ? "bun"
       : entry.output.includes("/oxlint/") ||
@@ -148,6 +201,11 @@ for (const entry of new Map(
     process.exit(1);
   }
 }
+
+appendFileSync(
+  resolve(outputRoot, "lib/lucide-effect.d.ts"),
+  `\n${extraIcons.map((name) => `export declare const ${name}: ReturnType<typeof createLucideIcon>;\n`).join("")}`,
+);
 
 const files = (directory: string): string[] =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -187,9 +245,14 @@ const emittedSpecifier = (
 
   if (!sourceTarget) return specifier;
 
+  const relativeSource = relative(sourceRoot, sourceTarget);
+  if (isConsumerPrimitive(relativeSource)) {
+    return `@/${relativeSource.replace(/\.(?:tsx?|jsx?)$/, "")}`;
+  }
+
   const outputTarget = resolve(
     outputRoot,
-    relative(sourceRoot, sourceTarget).replace(/\.(?:tsx?|jsx?)$/, ".js"),
+    relativeSource.replace(/\.(?:tsx?|jsx?)$/, ".js"),
   );
   let rewritten = relative(dirname(outputFile), outputTarget).replaceAll(
     "\\",
@@ -200,6 +263,10 @@ const emittedSpecifier = (
 };
 
 for (const file of files(outputRoot)) {
+  if (isConsumerPrimitive(relative(outputRoot, file))) {
+    rmSync(file);
+    continue;
+  }
   if (extname(file) !== ".ts") continue;
 
   const sourceFile = resolve(sourceRoot, relative(outputRoot, file));

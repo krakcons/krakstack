@@ -9,11 +9,7 @@
     "@tanstack/react-router",
     "effect@^4.2.0"
   ],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "button",
-    "dropdown-menu"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/theme-switcher/index.ts",

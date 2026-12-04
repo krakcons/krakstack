@@ -4,12 +4,7 @@
   "title": "Editable Text",
   "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "button",
-    "input",
-    "label"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/editable-text/classes.ts",

@@ -4,12 +4,7 @@
   "title": "Pagination",
   "description": "Controlled pagination controls with page-size selection, result summaries, compact layouts, and localized labels.",
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "button",
-    "label",
-    "@krak-stack/select"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/pagination/classes.ts",

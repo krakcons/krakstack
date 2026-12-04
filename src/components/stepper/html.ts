@@ -1,9 +1,12 @@
 import { Effect, Schema, Stream } from "effect";
 import { Component, Mount, View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { CircleAlert } from "lucide";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { Check, createLucideIcon } from "@/lib/lucide-effect";
+import {
+  Check,
+  CircleAlert as ErrorIcon,
+  createLucideIcon,
+} from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveStepperClasses } from "./classes";
 import {
@@ -19,7 +22,6 @@ import {
 } from "./schema";
 
 export type { StepperContentProps } from "./schema";
-const ErrorIcon = createLucideIcon(CircleAlert);
 const IconNode = Schema.mutable(
   Schema.Array(
     Schema.mutable(

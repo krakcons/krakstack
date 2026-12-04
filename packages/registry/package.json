@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -17,13 +17,13 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./select": {
-      "types": "./dist/components/ui/select.d.ts",
-      "import": "./dist/components/ui/select.js"
-    },
     "./effect-ui-adapter/react": {
       "types": "./dist/lib/effect-ui-adapter/use-model.d.ts",
       "import": "./dist/lib/effect-ui-adapter/use-model.js"
+    },
+    "./lucide-effect": {
+      "types": "./dist/lib/lucide-effect.d.ts",
+      "import": "./dist/lib/lucide-effect.js"
     },
     "./*/react": {
       "types": "./dist/components/*/react.d.ts",
@@ -293,10 +293,6 @@
       "types": "./dist/components/registry-previews/html-preview.d.ts",
       "import": "./dist/components/registry-previews/html-preview.js"
     },
-    "./effectcn/form": {
-      "types": "./dist/lib/effectcn-form.d.ts",
-      "import": "./dist/lib/effectcn-form.js"
-    },
     "./docs/integrations": {
       "types": "./dist/lib/docs.integrations.server.d.ts",
       "import": "./dist/lib/docs.integrations.server.js"
@@ -478,7 +474,7 @@
     "@tiptap/pm": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
     "bowser": "^2.14.1",
-    "lucide": "^1.83.0",
+    "lucide": "1.84.0",
     "parse5": "^8.0.1",
     "web-vitals": "^5.1.0"
   },

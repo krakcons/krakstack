@@ -6,9 +6,7 @@
   "dependencies": ["effect@^4.2.0", "lucide-react", "react", "react-dom"],
   "registryDependencies": [
     "@krak-stack/service-opentelemetry",
-    "@krak-stack/krakstack-provider",
-    "button",
-    "dialog"
+    "@krak-stack/krakstack-provider"
   ],
   "files": [
     {

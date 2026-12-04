@@ -6,7 +6,6 @@
   "dependencies": ["@iconify/react", "lucide-react", "react", "effect@^4.2.0"],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "button",
     "@krak-stack/virtualized-combobox"
   ],
   "files": [

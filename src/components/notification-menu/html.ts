@@ -1,13 +1,5 @@
 import { Html } from "effect/ui/html";
 import { Popover, ScrollArea, makeTabs } from "effect/ui/kit";
-import {
-  Archive,
-  ArchiveRestore,
-  Bell,
-  BellDot,
-  Inbox,
-  TriangleAlert,
-} from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   PopoverPopup,
@@ -21,7 +13,14 @@ import {
   ScrollAreaViewport,
 } from "@/components/effectcn/scroll-area";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import {
+  Archive as ArchiveIcon,
+  ArchiveRestore as ArchiveTabIcon,
+  Bell as BellIcon,
+  BellDot as BellDotIcon,
+  Inbox as InboxIcon,
+  TriangleAlert as AlertIcon,
+} from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import {
   notificationArchiveInset,
@@ -38,12 +37,6 @@ import {
 } from "./index";
 import { NotificationMenuTab } from "./schema";
 
-const BellIcon = createLucideIcon(Bell);
-const BellDotIcon = createLucideIcon(BellDot);
-const ArchiveIcon = createLucideIcon(Archive);
-const InboxIcon = createLucideIcon(Inbox);
-const ArchiveTabIcon = createLucideIcon(ArchiveRestore);
-const AlertIcon = createLucideIcon(TriangleAlert);
 const MenuTabs = makeTabs({ value: NotificationMenuTab });
 // Segmented Tabs from effectcn, using the typed Kit tabs' native parts.
 const tabClass =

@@ -1,6 +1,5 @@
 import { Html } from "effect/ui/html";
 import { Menu } from "effect/ui/kit";
-import { Languages } from "lucide";
 import {
   MenuGroup,
   MenuLabel,
@@ -11,7 +10,7 @@ import {
   MenuTrigger,
 } from "@/components/effectcn/menu";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { Languages as LanguagesIcon } from "@/lib/lucide-effect";
 import {
   LocaleSwitcherMessage as Message,
   localeMessages,
@@ -25,7 +24,6 @@ export type {
   LocaleSwitcherMessages,
   LocaleSwitcherMessageTranslations,
 } from "./schema";
-const LanguagesIcon = createLucideIcon(Languages);
 
 export const LocaleSwitcher = Html.component({
   ...localeSwitcherOptions,

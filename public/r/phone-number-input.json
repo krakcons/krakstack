@@ -11,9 +11,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "@krak-stack/virtualized-combobox",
-    "input",
-    "button"
+    "@krak-stack/virtualized-combobox"
   ],
   "files": [
     {

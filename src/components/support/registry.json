@@ -63,14 +63,7 @@
           "target": "components/support/multipart.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "textarea"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["effect@^4.2.0", "lucide-react", "react"]
     }
   },
@@ -112,26 +105,6 @@
           "path": "src/components/support/classes.ts",
           "type": "registry:lib",
           "target": "components/support/classes.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
-        },
-        {
-          "path": "src/components/effectcn/field.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/field.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

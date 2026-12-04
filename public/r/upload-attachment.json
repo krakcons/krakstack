@@ -4,11 +4,7 @@
   "title": "Upload Attachment",
   "description": "A controlled attachment showing upload progress, processing, failure, cancellation and state-appropriate retry actions.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "attachment",
-    "button"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/upload-attachment/classes.ts",

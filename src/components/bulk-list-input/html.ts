@@ -1,9 +1,8 @@
 import { Redacted } from "effect";
 import { Html } from "effect/ui/html";
-import { Upload } from "lucide";
 import { buttonVariants } from "@/components/effectcn/button";
 import { inputVariants } from "@/components/effectcn/input";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { Upload as UploadIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveBulkListInputClasses } from "./classes";
 import {
@@ -15,7 +14,6 @@ import {
 export { parseBulkList, type BulkListResult } from "./index";
 export type { BulkListInputSharedProps as BulkListInputProps } from "./schema";
 
-const UploadIcon = createLucideIcon(Upload);
 export const BulkListInput = Html.component(bulkListInputOptions).make({
   ...bulkListInputBehaviours,
   view: (h, reset) => {

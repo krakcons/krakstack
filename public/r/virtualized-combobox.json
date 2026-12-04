@@ -10,11 +10,7 @@
     "lucide-react",
     "react"
   ],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "button",
-    "input-group"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/virtualized-combobox/classes.ts",

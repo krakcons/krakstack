@@ -503,6 +503,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Data_Table_Preview_Manage_MembersInputs */
 /** @typedef {{}} Data_Table_Preview_Member_ActionsInputs */
 /** @typedef {{}} Data_Table_Preview_UserInputs */
+/** @typedef {{}} Data_Table_Preview_CategoriesInputs */
+/** @typedef {{}} Data_Table_Preview_Category_ProductInputs */
+/** @typedef {{}} Data_Table_Preview_Category_GrowthInputs */
+/** @typedef {{}} Data_Table_Preview_Category_PlatformInputs */
 /** @typedef {{}} Data_Table_Preview_ImpersonateInputs */
 /** @typedef {{}} Data_Table_Preview_BanInputs */
 /** @typedef {{ action: NonNullable<unknown>, name: NonNullable<unknown>, row: NonNullable<unknown> }} Data_Table_Preview_Member_Action_StatusInputs */
@@ -7643,6 +7647,62 @@ export const data_table_preview_user = /** @type {((inputs?: Data_Table_Preview_
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.data_table_preview_user(inputs)
 	return __fr.data_table_preview_user(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Categories" |
+*
+* @param {Data_Table_Preview_CategoriesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_categories = /** @type {((inputs?: Data_Table_Preview_CategoriesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_CategoriesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_categories(inputs)
+	return __fr.data_table_preview_categories(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Product" |
+*
+* @param {Data_Table_Preview_Category_ProductInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_category_product = /** @type {((inputs?: Data_Table_Preview_Category_ProductInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Category_ProductInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_category_product(inputs)
+	return __fr.data_table_preview_category_product(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Growth" |
+*
+* @param {Data_Table_Preview_Category_GrowthInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_category_growth = /** @type {((inputs?: Data_Table_Preview_Category_GrowthInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Category_GrowthInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_category_growth(inputs)
+	return __fr.data_table_preview_category_growth(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Platform" |
+*
+* @param {Data_Table_Preview_Category_PlatformInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const data_table_preview_category_platform = /** @type {((inputs?: Data_Table_Preview_Category_PlatformInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Data_Table_Preview_Category_PlatformInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.data_table_preview_category_platform(inputs)
+	return __fr.data_table_preview_category_platform(inputs)
 });
 /**
 * | output |

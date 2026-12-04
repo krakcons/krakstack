@@ -17,15 +17,19 @@ const config = defineConfig({
     tsconfigPaths: true,
   },
   optimizeDeps: {
+    // Resolve packaged UI imports against this app's primitive modules.
+    exclude: ["@krak-stack/registry", "@krak-stack/notifications"],
     // The preview host loads lazily. Prebundle its Effect UI entry points
     // together so Kit parts and HTML builders share the same runtime.
     include: [
       "@effect/ui-devtools",
+      "effect",
       "effect/ui",
       "effect/ui/html",
       "effect/ui/kit",
     ],
   },
+  ssr: { noExternal: ["@krak-stack/registry", "@krak-stack/notifications"] },
   server: {
     port: Number(process.env.PORT) || 3000,
   },
