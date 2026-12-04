@@ -2,6 +2,12 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Hint_Demo_LabelInputs */
+/** @typedef {{}} Hint_Demo_HelpInputs */
+/** @typedef {{}} Hint_Demo_TriggerInputs */
+/** @typedef {{}} Hint_Demo_Icon_LabelInputs */
+/** @typedef {{}} Hint_Demo_Icon_HelpInputs */
+/** @typedef {{}} Hint_Demo_Icon_TriggerInputs */
 /** @typedef {{}} Rich_Text_BoldInputs */
 /** @typedef {{}} Rich_Text_ItalicInputs */
 /** @typedef {{}} Rich_Text_UnderlineInputs */
@@ -630,6 +636,90 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Multiple_PlaceholderInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Summary" |
+*
+* @param {Hint_Demo_LabelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_label = /** @type {((inputs?: Hint_Demo_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_label(inputs)
+	return __fr.hint_demo_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Keep your summary short and clear. Explain what someone can expect." |
+*
+* @param {Hint_Demo_HelpInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_help = /** @type {((inputs?: Hint_Demo_HelpInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_HelpInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_help(inputs)
+	return __fr.hint_demo_help(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Summary help" |
+*
+* @param {Hint_Demo_TriggerInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_trigger = /** @type {((inputs?: Hint_Demo_TriggerInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_TriggerInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_trigger(inputs)
+	return __fr.hint_demo_trigger(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Icon-only hint" |
+*
+* @param {Hint_Demo_Icon_LabelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_icon_label = /** @type {((inputs?: Hint_Demo_Icon_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_Icon_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_icon_label(inputs)
+	return __fr.hint_demo_icon_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Hover, focus or tap the lightbulb to read this guidance." |
+*
+* @param {Hint_Demo_Icon_HelpInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_icon_help = /** @type {((inputs?: Hint_Demo_Icon_HelpInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_Icon_HelpInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_icon_help(inputs)
+	return __fr.hint_demo_icon_help(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "More information" |
+*
+* @param {Hint_Demo_Icon_TriggerInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const hint_demo_icon_trigger = /** @type {((inputs?: Hint_Demo_Icon_TriggerInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Hint_Demo_Icon_TriggerInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.hint_demo_icon_trigger(inputs)
+	return __fr.hint_demo_icon_trigger(inputs)
+});
 /**
 * | output |
 * | --- |

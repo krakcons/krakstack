@@ -17,6 +17,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./hint": {
+      "types": "./dist/components/hint/react.d.ts",
+      "import": "./dist/components/hint/react.js"
+    },
     "./select": {
       "types": "./dist/components/ui/select.d.ts",
       "import": "./dist/components/ui/select.js"
