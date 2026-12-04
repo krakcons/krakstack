@@ -1,10 +1,10 @@
 import { expect, it } from "@effect/vitest";
-import { Effect, Schema } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
-import { Story, TestHost } from "effect/ui/testing";
+import { HtmlLocator, HtmlPlay, TestMediaQueries } from "effect/ui/html/testing";
+import { Locator, Story, TestHost } from "effect/ui/testing";
 import { Check } from "@/lib/lucide-effect";
-import { SidebarLayout } from "./html";
+import { desktopSidebarQuery, SidebarLayout } from "./html";
 import { SidebarLayoutMessage } from "./index";
 
 it.effect("toggles between the expanded and collapsed sidebar model", () =>
@@ -39,12 +39,55 @@ it.effect("renders navigation icons supplied as render functions", () =>
                 "aria-label": "Task icon",
                 role: "img",
               }),
-            }],
+            }, { label: "Settings", href: "/settings" }],
           }],
         },
       }),
     });
+    yield* TestMediaQueries.set(desktopSidebarQuery, true);
     const play = yield* HtmlPlay.make(TestLayout, {});
     yield* play.expect(HtmlLocator.role("img", { name: "Task icon" })).toHaveAttribute("width", "16");
-  }).pipe(Effect.provide(TestHost.layer())),
+    yield* play.click(Locator.attr("data-sidebar", "rail"));
+    yield* play.expect(HtmlLocator.role("link", { name: "Tasks" })).toExist();
+    yield* play.expect(HtmlLocator.role("link", { name: "Settings" })).toExist();
+  }).pipe(Effect.provide(Layer.merge(TestHost.layer(), TestMediaQueries.layer))),
+);
+
+it.effect("opens one mobile drawer and closes it when returning to desktop", () =>
+  Effect.gen(function* () {
+    const TestLayout = Html.component({
+      name: "MobileSidebarTest",
+      model: Schema.Null,
+      message: Schema.Never,
+    }).make({
+      init: () => null,
+      update: () => null,
+      view: (h) => SidebarLayout(h, {
+        props: { groups: [{ label: "Workspace", items: [{ label: "Tasks", href: "/admin" }] }] },
+        slots: { sidebarHeader: h.button.children("Organization") },
+      }),
+    });
+    yield* TestMediaQueries.set(desktopSidebarQuery, false);
+    const play = yield* HtmlPlay.make(TestLayout, {});
+    const toggle = HtmlLocator.role("button", { name: "Toggle sidebar" });
+    const organization = HtmlLocator.role("button", { name: "Organization", hidden: true });
+    const drawer = HtmlLocator.role("dialog", { name: "Toggle sidebar" });
+    yield* play.expect(toggle).toHaveCount(1);
+    yield* play.expect(organization).toHaveCount(0);
+    yield* play.click(toggle);
+    yield* play.expect(drawer).toExist();
+    yield* play.expect(organization).toHaveCount(1);
+    yield* TestMediaQueries.set(desktopSidebarQuery, true);
+    yield* play.expect(drawer).toBeAbsent();
+    yield* play.expect(toggle).toHaveCount(2);
+    yield* play.expect(organization).toHaveCount(1);
+    const rail = Locator.attr("data-sidebar", "rail");
+    yield* play.click(rail);
+    yield* play.expect(rail).toHaveAttribute("aria-expanded", "false");
+    yield* play.click(rail);
+    yield* play.expect(rail).toHaveAttribute("aria-expanded", "true");
+    yield* TestMediaQueries.set(desktopSidebarQuery, false);
+    yield* play.expect(drawer).toBeAbsent();
+    yield* play.expect(toggle).toHaveCount(1);
+  }).pipe(Effect.provide(Layer.merge(TestHost.layer(), TestMediaQueries.layer))),
 );

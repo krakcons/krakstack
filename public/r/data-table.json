@@ -13,19 +13,7 @@
     "@krak-stack/krakstack-provider",
     "@krak-stack/query-helpers",
     "@krak-stack/pagination",
-    "badge",
-    "card",
-    "checkbox",
-    "field",
-    "@krak-stack/select",
-    "dropdown-menu",
-    "button",
-    "input",
-    "@krak-stack/loading",
-    "menubar",
-    "scroll-area",
-    "table",
-    "tooltip"
+    "@krak-stack/loading"
   ],
   "files": [
     {

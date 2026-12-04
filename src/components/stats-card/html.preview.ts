@@ -1,11 +1,8 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { Layers } from "lucide";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { Layers as LayersIcon } from "@/lib/lucide-effect";
 import { StatsCard } from "./html";
 import { statsCardPreviewProps } from "./index.preview";
-
-const LayersIcon = createLucideIcon(Layers);
 
 export const Preview = Html.component({
   name: "StatsCardPreview",

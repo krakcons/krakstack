@@ -32,7 +32,6 @@
           "target": "components/stats-card/schema.ts"
         }
       ],
-      "registryDependencies": ["card"],
       "dependencies": ["react", "effect@^4.2.0"]
     }
   },

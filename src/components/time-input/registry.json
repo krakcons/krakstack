@@ -42,12 +42,7 @@
           "target": "components/ui/time-input.schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "popover",
-        "input-group",
-        "button"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0", "lucide-react"]
     }
   },
@@ -58,7 +53,10 @@
       "type": "registry:component",
       "title": "Time Input (Effect UI HTML)",
       "description": "Localized wall-clock time editing with bounds and minute, second, or millisecond precision.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "files": [
         {
           "path": "src/components/time-input/classes.ts",
@@ -79,21 +77,6 @@
           "path": "src/components/time-input/schema.ts",
           "type": "registry:file",
           "target": "components/time-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/popover.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

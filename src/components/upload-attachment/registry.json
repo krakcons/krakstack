@@ -38,11 +38,7 @@
           "target": "components/ui/upload-attachment.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "attachment",
-        "button"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     }
   },
@@ -53,7 +49,10 @@
       "type": "registry:component",
       "title": "Upload Attachment (Effect UI HTML)",
       "description": "Controlled upload status, progress, cancellation, and retry.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "files": [
         {
           "path": "src/components/upload-attachment/classes.ts",
@@ -74,11 +73,6 @@
           "path": "src/components/upload-attachment/schema.ts",
           "type": "registry:lib",
           "target": "components/upload-attachment/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

@@ -1,13 +1,13 @@
 import type { Html } from "effect/ui/html";
-import type { View } from "effect/ui";
+import { Users } from "@krak-stack/registry/lucide-effect";
 import { StatsCard } from "@krak-stack/registry/stats-card/html";
 
-export const metric = <Msg>(h: Html.H<Msg>, icon: View.Content<Msg>) =>
+export const metric = <Msg>(h: Html.H<Msg>) =>
   StatsCard(h, {
     props: {
       title: "Users",
       value: 128,
       description: "Active users this month",
     },
-    slots: { icon },
+    slots: { icon: Users(h, { size: 16 }) },
   });

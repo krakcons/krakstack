@@ -6,8 +6,7 @@
   "dependencies": ["react", "effect@^4.2.0"],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "@krak-stack/virtualized-combobox",
-    "button"
+    "@krak-stack/virtualized-combobox"
   ],
   "files": [
     {

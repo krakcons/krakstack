@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { Schema } from "effect";
+import { isConsumerPrimitive, shadcnPrimitives } from "./consumer-primitives";
 
 const RegistryFields = Schema.Record(Schema.String, Schema.Unknown);
 const OrderedItem = Schema.Struct({
@@ -13,6 +14,10 @@ const Catalog = Schema.Struct({
 const ItemName = Schema.Struct({ name: Schema.NonEmptyString }).annotate({
   identifier: "RegistryItemName",
 });
+const ItemOwnership = Schema.Struct({
+  files: Schema.optional(Schema.Array(Schema.Struct({ path: Schema.String }))),
+  registryDependencies: Schema.optional(Schema.Array(Schema.String)),
+}).annotate({ identifier: "RegistryItemOwnership" });
 
 const root = new URL("../", import.meta.url);
 const cwd = fileURLToPath(root);
@@ -46,6 +51,21 @@ const items = entries.map(({ order, item }) => {
   if (names.has(name)) throw new Error(`Duplicate registry item: ${name}`);
   if (orders.has(order))
     throw new Error(`Duplicate registry order ${order}: ${name}`);
+  const { files, registryDependencies } =
+    Schema.decodeUnknownSync(ItemOwnership)(item);
+  for (const file of files ?? []) {
+    if (isConsumerPrimitive(file.path.replace(/^src\//, ""))) {
+      throw new Error(`${name} must use the consumer's ${file.path}`);
+    }
+  }
+  for (const dependency of registryDependencies ?? []) {
+    if (
+      shadcnPrimitives.has(dependency) ||
+      dependency === "@krak-stack/select"
+    ) {
+      throw new Error(`${name} must not install the consumer's ${dependency}`);
+    }
+  }
   names.add(name);
   orders.add(order);
   return item;

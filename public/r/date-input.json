@@ -9,13 +9,7 @@
     "react-day-picker@^10.0.2",
     "lucide-react"
   ],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "calendar",
-    "popover",
-    "input-group",
-    "button"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/date-input/classes.ts",

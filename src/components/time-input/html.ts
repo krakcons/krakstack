@@ -2,7 +2,6 @@ import { Effect, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Popover } from "effect/ui/kit";
-import { Clock } from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import { Input, InputGroup } from "@/components/effectcn/input";
 import {
@@ -11,7 +10,7 @@ import {
   PopoverTitle,
 } from "@/components/effectcn/popover";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { X, createLucideIcon } from "@/lib/lucide-effect";
+import { Clock as ClockIcon, X } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveTimeInputClasses } from "./classes";
 import {
@@ -42,7 +41,6 @@ export type {
   TimePrecision,
 } from "./schema";
 
-const ClockIcon = createLucideIcon(Clock);
 const actionButton = {
   variant: "ghost",
   size: "icon-sm",

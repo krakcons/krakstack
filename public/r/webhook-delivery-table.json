@@ -7,9 +7,7 @@
   "registryDependencies": [
     "@krak-stack/data-table",
     "@krak-stack/code-block",
-    "@krak-stack/krakstack-provider",
-    "button",
-    "dialog"
+    "@krak-stack/krakstack-provider"
   ],
   "files": [
     {

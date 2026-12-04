@@ -2,7 +2,6 @@ import { DateTime, Effect, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Calendar, Popover } from "effect/ui/kit";
-import { CalendarDays } from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   CalendarGrid,
@@ -16,7 +15,7 @@ import {
   PopoverTitle,
 } from "@/components/effectcn/popover";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { X, createLucideIcon } from "@/lib/lucide-effect";
+import { CalendarDays as CalendarIcon, X } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveDateInputClasses } from "./classes";
 import {
@@ -34,7 +33,6 @@ export type {
   DateInputMessages,
 } from "./schema";
 
-const CalendarIcon = createLucideIcon(CalendarDays);
 const ApplyDateValidity = Mount.make(
   "ApplyDateValidity",
   { args: { error: Schema.String } },

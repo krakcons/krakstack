@@ -1,7 +1,6 @@
 import { Predicate, Schema } from "effect";
-import { Html } from "effect/ui/html";
-import { Dialog } from "effect/ui/kit";
-import { PanelLeft } from "lucide";
+import { Html, HtmlSubscription } from "effect/ui/html";
+import { Dialog, Tooltip } from "effect/ui/kit";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   DialogBackdrop,
@@ -9,7 +8,7 @@ import {
   DialogTitle,
   DialogViewport,
 } from "@/components/effectcn/dialog";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { PanelLeft as PanelIcon, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveSidebarLayoutClasses } from "./classes";
 import {
@@ -26,7 +25,6 @@ import {
 } from "./schema";
 
 export type { SidebarPageHeaderProps, SidebarCollapsible } from "./schema";
-const PanelIcon = createLucideIcon(PanelLeft);
 const badges = {
   default: "bg-primary text-primary-foreground",
   secondary: "bg-secondary text-secondary-foreground",
@@ -90,16 +88,16 @@ const IconNode = Schema.mutable(
   ),
 );
 type IconRenderer = ReturnType<typeof createLucideIcon>;
-const IconRenderer = Schema.declare(
-  (value): value is IconRenderer => Predicate.isFunction(value),
+const IconRenderer = Schema.declare((value): value is IconRenderer =>
+  Predicate.isFunction(value),
 ).annotate({ identifier: "SidebarIconRenderer" });
-const Item = NavItemSchema.mapFields((fields) => ({
+export const SidebarHtmlNavItem = NavItemSchema.mapFields((fields) => ({
   ...fields,
   icon: Schema.optional(Schema.Union([IconRenderer, IconNode])),
 }));
 const Group = Schema.Struct({
   label: Schema.String,
-  items: Schema.Array(Item),
+  items: Schema.Array(SidebarHtmlNavItem),
 });
 const props = SidebarLayoutPropsSchema.mapFields((fields) => ({
   ...fields,
@@ -110,7 +108,9 @@ const props = SidebarLayoutPropsSchema.mapFields((fields) => ({
 }));
 export type SidebarLayoutProps = typeof props.Type;
 export type NavGroup = typeof Group.Type;
-export type NavItem = typeof Item.Type;
+export type NavItem = typeof SidebarHtmlNavItem.Type;
+
+export const desktopSidebarQuery = "(min-width: 48rem)";
 
 export const SidebarLayout = Html.component({
   ...sidebarLayoutOptions,
@@ -118,6 +118,11 @@ export const SidebarLayout = Html.component({
   slots: ["content", "sidebarHeader", "sidebarFooter", "headerActions"],
 }).make({
   ...sidebarLayoutBehaviours,
+  subscriptions: () => [
+    HtmlSubscription.onMediaQuery(desktopSidebarQuery, (desktop) =>
+      Message.SetMobileViewport({ mobile: !desktop }),
+    ),
+  ],
   view: (h, model) => {
     const sidebarLayoutClasses = resolveSidebarLayoutClasses(h.props.classes);
     const {
@@ -132,83 +137,167 @@ export const SidebarLayout = Html.component({
         : "Toggle sidebar",
     } = h.props;
     const fixed = sidebarCollapsible === "none";
+    const mobile = model.mobile && !fixed;
     const compact = !model.open && sidebarCollapsible === "icon";
+    const offcanvasClosed = !model.open && sidebarCollapsible === "offcanvas";
     const rail = (narrow: boolean, mobile: boolean) =>
       h.nav
         .attr("aria-label", toggleLabel)
-        .class("flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-2")
+        .attr("inert", !mobile && offcanvasClosed ? "" : undefined)
+        .class("flex min-h-0 min-w-0 flex-1 flex-col")
         .children(
-          h.div.class("empty:hidden").children(h.slots.sidebarHeader),
-          ...groups.map((group) =>
-            h.section.key(group.label).children(
-              h.h2
+          h.div
+            .class("shrink-0 overflow-x-clip")
+            .children(
+              h.div
                 .class(
                   cn(
-                    "text-muted-foreground px-2 text-xs font-medium",
-                    narrow && "sr-only",
+                    "flex flex-col gap-2 p-2 empty:hidden",
+                    !mobile &&
+                      "[&_[data-slot=app-brand]]:transition-[padding] [&_[data-slot=app-brand]]:duration-200 [&_[data-slot=app-brand]]:ease-in-out motion-reduce:[&_[data-slot=app-brand]]:transition-none",
+                    narrow && "[&_[data-slot=app-brand]]:px-0",
+                    !mobile && "w-64",
                   ),
                 )
-                .children(group.label),
-              h.ul.class("grid gap-1").children(
-                ...group.items.map((item) => {
-                  const active = isNavItemActive(currentPath, item);
-                  const icon = Predicate.isFunction(item.icon)
-                    ? item.icon
-                    : item.icon && createLucideIcon(item.icon);
-                  const link = h.a
-                    .attrs({
-                      href: item.href,
-                      target: item.external ? "_blank" : undefined,
-                      rel: item.external ? "noreferrer" : undefined,
-                      "aria-current": active ? "page" : undefined,
-                      "data-active": active ? "" : undefined,
-                      title: narrow ? item.label : undefined,
-                    })
-                    .class(
-                      "hover:bg-sidebar-accent data-[active]:bg-sidebar-accent flex min-h-8 items-center gap-2 rounded-md px-2 text-sm",
-                    );
-                  return h.li.key(item.href).children(
-                    (mobile
-                      ? link.on("click", Message.SetMobileOpen({ open: false }))
-                      : link
-                    ).children(
-                      icon
-                        ? icon(h, {
-                            size: 16,
-                            className: "shrink-0",
+                .children(h.slots.sidebarHeader),
+            ),
+          h.div
+            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .class(
+              "group no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden",
+            )
+            .children(
+              groups.map((group) =>
+                h.section
+                  .key(group.label)
+                  .class("flex min-w-0 flex-col p-2")
+                  .children(
+                    h.h2
+                      .class(
+                        cn(
+                          "text-sidebar-foreground/70 flex h-8 shrink-0 items-center px-2 text-xs font-medium",
+                          narrow && "sr-only",
+                        ),
+                      )
+                      .children(group.label),
+                    h.ul.class("grid gap-1").children(
+                      ...group.items.map((item) => {
+                        const active = isNavItemActive(currentPath, item);
+                        const icon = Predicate.isFunction(item.icon)
+                          ? item.icon
+                          : item.icon && createLucideIcon(item.icon);
+                        const link = h.a
+                          .attrs({
+                            href: item.href,
+                            target: item.external ? "_blank" : undefined,
+                            rel: item.external ? "noreferrer" : undefined,
+                            "aria-current": active ? "page" : undefined,
+                            "aria-label": narrow ? item.label : undefined,
+                            "data-active": active ? "" : undefined,
                           })
-                        : narrow &&
-                            h.span
-                              .attr("aria-hidden", "true")
-                              .children(item.label.slice(0, 1)),
-                      h.span
-                        .class(narrow ? "sr-only" : "truncate")
-                        .children(item.label),
-                      item.badge &&
-                        !narrow &&
-                        h.span
                           .class(
-                            "bg-secondary text-secondary-foreground ml-auto rounded px-2 py-0.5 text-xs",
-                          )
-                          .children(item.badge),
+                            cn(
+                              "hover:bg-sidebar-accent data-[active]:bg-sidebar-accent flex items-center rounded-md text-sm data-[active]:font-medium",
+                              narrow
+                                ? "size-8 justify-center"
+                                : "min-h-8 gap-2 p-2",
+                            ),
+                          );
+                        const renderLink = (element: typeof link) =>
+                          element.children(
+                            icon
+                              ? icon(h, {
+                                  size: 16,
+                                  className: "shrink-0",
+                                })
+                              : narrow &&
+                                  h.span
+                                    .attr("aria-hidden", "true")
+                                    .children(item.label.slice(0, 1)),
+                            h.span
+                              .class(narrow ? "sr-only" : "truncate")
+                              .children(item.label),
+                            item.badge &&
+                              !narrow &&
+                              h.span
+                                .class(
+                                  "bg-secondary text-secondary-foreground ml-auto rounded px-2 py-0.5 text-xs",
+                                )
+                                .children(item.badge),
+                          );
+                        return h.li.key(item.href).children(
+                          narrow
+                            ? Tooltip(h, {
+                                key: JSON.stringify([group.label, item.href]),
+                                props: {
+                                  open: model.tooltipHref === item.href,
+                                  side: "right",
+                                  sideOffset: 8,
+                                  describesTrigger: false,
+                                },
+                                onEmit: {
+                                  RequestedOpen: () =>
+                                    Message.SetItemTooltip({
+                                      href: item.href,
+                                      open: true,
+                                    }),
+                                  RequestedClose: () =>
+                                    Message.SetItemTooltip({
+                                      href: item.href,
+                                      open: false,
+                                    }),
+                                },
+                                view: (tooltip) =>
+                                  h.div.children(
+                                    renderLink(tooltip.trigger(link)),
+                                    tooltip
+                                      .positioner(
+                                        h.div.class(
+                                          "z-50 overflow-visible border-0 bg-transparent p-0",
+                                        ),
+                                      )
+                                      .children(
+                                        tooltip
+                                          .popup(
+                                            h.div.class(
+                                              "bg-foreground text-background rounded-md px-2 py-1 text-xs",
+                                            ),
+                                          )
+                                          .children(item.label),
+                                      ),
+                                  ),
+                              })
+                            : renderLink(
+                                mobile
+                                  ? link.on(
+                                      "click",
+                                      Message.SetMobileOpen({ open: false }),
+                                    )
+                                  : link,
+                              ),
+                        );
+                      }),
                     ),
-                  );
-                }),
+                  ),
               ),
             ),
-          ),
-          h.div.class("mt-auto empty:hidden").children(h.slots.sidebarFooter),
+          h.div
+            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .class("group flex flex-col gap-2 p-2 empty:hidden")
+            .children(h.slots.sidebarFooter),
         );
+    const toggleDesktop = () => {
+      persistSidebar(!model.open);
+      return Message.SetOpen({ open: !model.open });
+    };
     const toggle = h.button
       .class(buttonVariants({ variant: "ghost", size: "icon-sm" }))
       .attrs({
         type: "button",
         "aria-label": toggleLabel,
-        "aria-controls": h.id("sidebar"),
-        "aria-expanded": model.open ? "true" : "false",
       });
     return Dialog(h, {
-      props: { open: model.mobileOpen && !fixed },
+      props: { open: mobile && model.mobileOpen },
       onEmit: {
         RequestedOpen: () => Message.SetMobileOpen({ open: true }),
         RequestedClose: () => Message.SetMobileOpen({ open: false }),
@@ -223,21 +312,42 @@ export const SidebarLayout = Html.component({
             ),
           )
           .children(
-            h.aside
-              .attr("id", h.id("sidebar"))
-              .class(
-                cn(
-                  "bg-sidebar text-sidebar-foreground sticky top-0 h-svh shrink-0 flex-col border-r",
-                  fixed
-                    ? "flex w-64"
-                    : model.open
-                      ? "hidden w-64 md:flex"
-                      : compact
-                        ? "hidden w-14 md:flex"
-                        : "hidden",
+            !mobile &&
+              h.aside
+                .attr("id", h.id("sidebar"))
+                .class(
+                  cn(
+                    "bg-sidebar text-sidebar-foreground sticky top-0 z-20 h-svh shrink-0 flex-col border-r transition-[width] duration-200 ease-in-out motion-reduce:transition-none",
+                    fixed
+                      ? "flex w-64"
+                      : model.open
+                        ? "hidden w-64 md:flex"
+                        : compact
+                          ? "hidden w-12 md:flex"
+                          : "hidden w-0 border-r-0 md:flex",
+                  ),
+                )
+                .children(
+                  rail(compact, false),
+                  !fixed &&
+                    h.button
+                      .attrs({
+                        type: "button",
+                        tabindex: "-1",
+                        title: toggleLabel,
+                        "aria-label": toggleLabel,
+                        "aria-controls": h.id("sidebar"),
+                        "aria-expanded": model.open ? "true" : "false",
+                        "data-sidebar": "rail",
+                      })
+                      .class(
+                        cn(
+                          "hover:after:bg-sidebar-border absolute inset-y-0 -right-2 w-4 after:absolute after:inset-y-0 after:left-1/2 after:w-0.5",
+                          model.open ? "cursor-w-resize" : "cursor-e-resize",
+                        ),
+                      )
+                      .on("click", toggleDesktop),
                 ),
-              )
-              .children(rail(compact, false)),
             h.main.class("min-w-0 flex-1 overflow-x-clip").children(
               h.header
                 .class(
@@ -245,32 +355,15 @@ export const SidebarLayout = Html.component({
                 )
                 .children(
                   !fixed &&
-                    toggle
-                      .class(
-                        buttonVariants({
-                          variant: "ghost",
-                          size: "icon-sm",
-                          class: "hidden md:inline-flex",
-                        }),
-                      )
-                      .on("click", () => {
-                        persistSidebar(!model.open);
-                        return Message.SetOpen({ open: !model.open });
-                      })
-                      .children(PanelIcon(h, { size: 16 })),
-                  !fixed &&
-                    dialog
-                      .trigger(
-                        h.button.class(
-                          buttonVariants({
-                            variant: "ghost",
-                            size: "icon-sm",
-                            class: "md:hidden",
-                          }),
-                        ),
-                      )
-                      .attr("aria-label", toggleLabel)
-                      .children(PanelIcon(h, { size: 16 })),
+                    (mobile
+                      ? dialog.trigger(toggle)
+                      : toggle
+                          .attrs({
+                            "aria-controls": h.id("sidebar"),
+                            "aria-expanded": model.open ? "true" : "false",
+                          })
+                          .on("click", toggleDesktop)
+                    ).children(PanelIcon(h, { size: 16 })),
                   h.div
                     .class(sidebarLayoutClasses.toolbar)
                     .children(h.slots.headerActions),
@@ -284,24 +377,25 @@ export const SidebarLayout = Html.component({
                 )
                 .children(h.slots.content),
             ),
-            dialog.portal(h.div.class("md:hidden"))?.children(
-              DialogBackdrop(h, dialog, {
-                class: "motion-reduce:transition-none",
-              }),
-              DialogViewport(h, dialog, {
-                class: "place-items-stretch justify-items-start p-0",
-              }).children(
-                DialogPopup(h, dialog, {
-                  class:
-                    "bg-sidebar text-sidebar-foreground h-full w-64 max-w-full rounded-none p-0 data-[starting-style]:-translate-x-10 data-[ending-style]:-translate-x-10 data-[starting-style]:scale-100 data-[ending-style]:scale-100 motion-reduce:transition-none",
+            mobile &&
+              dialog.portal(h.div)?.children(
+                DialogBackdrop(h, dialog, {
+                  class: "motion-reduce:transition-none",
+                }),
+                DialogViewport(h, dialog, {
+                  class: "place-items-stretch justify-items-start p-0",
                 }).children(
-                  DialogTitle(h, dialog, { class: "sr-only" }).children(
-                    toggleLabel,
+                  DialogPopup(h, dialog, {
+                    class:
+                      "bg-sidebar text-sidebar-foreground h-full w-72 max-w-full rounded-none p-0 transition-transform duration-200 ease-in-out data-[starting-style]:-translate-x-full data-[ending-style]:-translate-x-full data-[starting-style]:scale-100 data-[ending-style]:scale-100 data-[starting-style]:opacity-100 data-[ending-style]:opacity-100 motion-reduce:transition-none",
+                  }).children(
+                    DialogTitle(h, dialog, { class: "sr-only" }).children(
+                      toggleLabel,
+                    ),
+                    rail(false, true),
                   ),
-                  rail(false, true),
                 ),
               ),
-            ),
           ),
     });
   },

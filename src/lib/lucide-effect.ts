@@ -30,6 +30,44 @@ import {
   Settings2 as settings2,
   TriangleAlert as triangleAlert,
   X as x,
+  Archive as archive,
+  ArchiveRestore as archiveRestore,
+  Bell as bell,
+  BellDot as bellDot,
+  Blocks as blocks,
+  Bold as bold,
+  Braces as braces,
+  CalendarDays as calendarDays,
+  CircleAlert as circleAlert,
+  CircleCheck as circleCheck,
+  Clock as clock,
+  CloudUpload as cloudUpload,
+  ExternalLink as externalLink,
+  File as file,
+  FileUp as fileUp,
+  Grip as grip,
+  ImageUp as imageUp,
+  Inbox as inbox,
+  Info as info,
+  Italic as italic,
+  Languages as languages,
+  Layers as layers,
+  Link2 as link2,
+  LocateFixed as locateFixed,
+  MapPin as mapPin,
+  Minus as minus,
+  Monitor as monitor,
+  Moon as moon,
+  PanelLeft as panelLeft,
+  Pencil as pencil,
+  Plus as plus,
+  Redo2 as redo2,
+  SquarePen as squarePen,
+  Sun as sun,
+  Trash2 as trash2,
+  Underline as underline,
+  Undo2 as undo2,
+  Upload as upload,
   type IconNode,
 } from "lucide";
 
@@ -122,3 +160,41 @@ export const Search = createLucideIcon(search);
 export const Settings2 = createLucideIcon(settings2);
 export const TriangleAlert = createLucideIcon(triangleAlert);
 export const X = createLucideIcon(x);
+export const Archive = createLucideIcon(archive);
+export const ArchiveRestore = createLucideIcon(archiveRestore);
+export const Bell = createLucideIcon(bell);
+export const BellDot = createLucideIcon(bellDot);
+export const Blocks = createLucideIcon(blocks);
+export const Bold = createLucideIcon(bold);
+export const Braces = createLucideIcon(braces);
+export const CalendarDays = createLucideIcon(calendarDays);
+export const CircleAlert = createLucideIcon(circleAlert);
+export const CircleCheck = createLucideIcon(circleCheck);
+export const Clock = createLucideIcon(clock);
+export const CloudUpload = createLucideIcon(cloudUpload);
+export const ExternalLink = createLucideIcon(externalLink);
+export const File = createLucideIcon(file);
+export const FileUp = createLucideIcon(fileUp);
+export const Grip = createLucideIcon(grip);
+export const ImageUp = createLucideIcon(imageUp);
+export const Inbox = createLucideIcon(inbox);
+export const Info = createLucideIcon(info);
+export const Italic = createLucideIcon(italic);
+export const Languages = createLucideIcon(languages);
+export const Layers = createLucideIcon(layers);
+export const Link2 = createLucideIcon(link2);
+export const LocateFixed = createLucideIcon(locateFixed);
+export const MapPin = createLucideIcon(mapPin);
+export const Minus = createLucideIcon(minus);
+export const Monitor = createLucideIcon(monitor);
+export const Moon = createLucideIcon(moon);
+export const PanelLeft = createLucideIcon(panelLeft);
+export const Pencil = createLucideIcon(pencil);
+export const Plus = createLucideIcon(plus);
+export const Redo2 = createLucideIcon(redo2);
+export const SquarePen = createLucideIcon(squarePen);
+export const Sun = createLucideIcon(sun);
+export const Trash2 = createLucideIcon(trash2);
+export const Underline = createLucideIcon(underline);
+export const Undo2 = createLucideIcon(undo2);
+export const Upload = createLucideIcon(upload);

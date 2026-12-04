@@ -33,7 +33,7 @@
           "target": "components/color-input/react.tsx"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "input-group"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0"]
     }
   },
@@ -44,7 +44,10 @@
       "type": "registry:component",
       "title": "Color Input (Effect UI HTML)",
       "description": "Editable HEX color with a live swatch and browser-native color selection.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "files": [
         {
           "path": "src/components/color-input/classes.ts",
@@ -65,11 +68,6 @@
           "path": "src/components/color-input/schema.ts",
           "type": "registry:lib",
           "target": "components/color-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],

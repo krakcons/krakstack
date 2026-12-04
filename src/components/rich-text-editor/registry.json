@@ -59,11 +59,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/rich-text",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input",
-        "@krak-stack/select",
-        "dropdown-menu"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": [
         "react",
@@ -119,26 +115,6 @@
           "path": "src/components/rich-text-editor/engine.ts",
           "type": "registry:lib",
           "target": "components/rich-text-editor/engine.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/menu.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/select.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

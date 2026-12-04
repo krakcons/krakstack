@@ -95,11 +95,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/rich-text",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input",
-        "@krak-stack/select",
-        "dropdown-menu"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": [
         "react",
@@ -152,26 +148,6 @@
           "path": "src/components/rich-text-editor/engine.ts",
           "type": "registry:lib",
           "target": "components/rich-text-editor/engine.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/menu.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/select.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -286,13 +262,7 @@
       "registryDependencies": [
         "@krak-stack/email-document",
         "@krak-stack/animated-list",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input",
-        "popover",
-        "tabs",
-        "@krak-stack/select",
-        "dropdown-menu"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": [
         "react",
@@ -345,21 +315,6 @@
           "path": "src/components/email-editor/legacy-editor.html.ts",
           "type": "registry:component",
           "target": "components/email-editor/legacy-editor.html.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:lib",
-          "target": "components/effectcn/popover.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -532,12 +487,7 @@
           "target": "components/ui/time-input.schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "popover",
-        "input-group",
-        "button"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0", "lucide-react"]
     },
     {
@@ -569,21 +519,6 @@
           "path": "src/components/time-input/schema.ts",
           "type": "registry:file",
           "target": "components/time-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/popover.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -635,13 +570,7 @@
           "target": "components/ui/date-input.schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "calendar",
-        "popover",
-        "input-group",
-        "button"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": [
         "react",
         "effect@^4.2.0",
@@ -678,26 +607,6 @@
           "path": "src/components/date-input/schema.ts",
           "type": "registry:file",
           "target": "components/date-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/calendar.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/calendar.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/popover.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -744,11 +653,7 @@
           "target": "components/select-with-custom-input/schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "@krak-stack/select",
-        "input"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0"]
     },
     {
@@ -781,16 +686,6 @@
           "path": "src/components/select-with-custom-input/schema.ts",
           "type": "registry:lib",
           "target": "components/select-with-custom-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/select.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"],
@@ -872,11 +767,6 @@
           "target": "components/toast/index.ts"
         },
         {
-          "path": "src/components/effectcn/toast.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/toast.ts"
-        },
-        {
           "path": "src/lib/lucide-effect.ts",
           "type": "registry:lib",
           "target": "lib/lucide-effect.ts"
@@ -919,7 +809,7 @@
           "target": "components/ui/cron-input.tsx"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0"]
     },
     {
@@ -951,11 +841,6 @@
           "path": "src/components/cron-input/schema.ts",
           "type": "registry:file",
           "target": "components/cron-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -1004,9 +889,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/virtualized-combobox",
-        "input",
-        "button"
+        "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [
         "react",
@@ -1045,11 +928,6 @@
           "path": "src/components/phone-number-input/schema.ts",
           "type": "registry:lib",
           "target": "components/phone-number-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0", "libphonenumber-js@^1.13.16"],
@@ -1097,8 +975,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/async-action-button",
-        "button"
+        "@krak-stack/async-action-button"
       ],
       "dependencies": ["react", "effect@^4.2.0"]
     },
@@ -1131,11 +1008,6 @@
           "path": "src/components/image-crop-editor/schema.ts",
           "type": "registry:lib",
           "target": "components/image-crop-editor/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -1193,8 +1065,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/virtualized-combobox",
-        "button"
+        "@krak-stack/virtualized-combobox"
       ],
       "dependencies": ["react", "effect@^4.2.0"]
     },
@@ -1228,11 +1099,6 @@
           "path": "src/components/timezone-input/schema.ts",
           "type": "registry:lib",
           "target": "components/timezone-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"],
@@ -1288,7 +1154,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
     {
@@ -1324,11 +1190,6 @@
           "target": "@components/async-action-button/schema.ts"
         },
         {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
           "path": "src/lib/lucide-effect.ts",
           "type": "registry:lib",
           "target": "lib/lucide-effect.ts"
@@ -1343,7 +1204,7 @@
       "description": "TanStack Router navigation confirmation with optional native browser-close protection for dirty forms.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
       "files": [
@@ -1368,10 +1229,7 @@
           "target": "@components/unsaved-changes-guard/index.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "alert-dialog"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": [
         "react",
         "@tanstack/react-router@^1.170.41",
@@ -1385,7 +1243,7 @@
       "description": "Confirmation for a suspended host navigation, with optional native unload protection.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],
@@ -1404,16 +1262,6 @@
           "path": "src/components/unsaved-changes-guard/index.ts",
           "type": "registry:lib",
           "target": "@components/unsaved-changes-guard/index.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/alert-dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/alert-dialog.ts"
         }
       ]
     },
@@ -1464,13 +1312,7 @@
           "target": "@components/danger-confirmation/schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "alert-dialog",
-        "button",
-        "input",
-        "label"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["effect@^4.2.0", "react"]
     },
     {
@@ -1504,21 +1346,6 @@
           "path": "src/components/danger-confirmation/schema.ts",
           "type": "registry:lib",
           "target": "@components/danger-confirmation/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/alert-dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/alert-dialog.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]
@@ -1570,12 +1397,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input",
-        "label"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
     {
@@ -1608,16 +1430,6 @@
           "path": "src/components/editable-text/schema.ts",
           "type": "registry:lib",
           "target": "@components/editable-text/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -1991,11 +1803,7 @@
           "target": "components/ui/app-switcher.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dropdown-menu"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
     {
@@ -2029,16 +1837,6 @@
           "path": "src/components/app-switcher/schema.ts",
           "type": "registry:lib",
           "target": "components/app-switcher/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menu.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -2081,9 +1879,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/copy-button",
-        "input-group",
-        "label"
+        "@krak-stack/copy-button"
       ],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
@@ -2112,11 +1908,6 @@
           "path": "src/components/copy-value/schema.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]
@@ -2183,14 +1974,7 @@
           "target": "components/support/multipart.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "textarea"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["effect@^4.2.0", "lucide-react", "react"]
     },
     {
@@ -2229,26 +2013,6 @@
           "path": "src/components/support/classes.ts",
           "type": "registry:lib",
           "target": "components/support/classes.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
-        },
-        {
-          "path": "src/components/effectcn/field.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/field.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -2295,7 +2059,6 @@
           "target": "components/bulk-list-input/schema.ts"
         }
       ],
-      "registryDependencies": ["button", "textarea"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
     {
@@ -2328,16 +2091,6 @@
           "path": "src/components/bulk-list-input/schema.ts",
           "type": "registry:lib",
           "target": "components/bulk-list-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -2462,11 +2215,7 @@
           "target": "components/ui/upload-attachment.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "attachment",
-        "button"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     },
     {
@@ -2498,11 +2247,6 @@
           "path": "src/components/upload-attachment/schema.ts",
           "type": "registry:lib",
           "target": "components/upload-attachment/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -2624,7 +2368,7 @@
           "target": "components/color-input/react.tsx"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "input-group"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0"]
     },
     {
@@ -2656,11 +2400,6 @@
           "path": "src/components/color-input/schema.ts",
           "type": "registry:lib",
           "target": "components/color-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -2705,9 +2444,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "button",
-        "empty",
-        "textarea",
         "@krak-stack/copy-button"
       ],
       "dependencies": [
@@ -2747,16 +2483,6 @@
           "path": "src/components/error-component/index.ts",
           "type": "registry:lib",
           "target": "components/error-component/index.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -2808,11 +2534,7 @@
           "target": "components/ui/search-menu.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "command"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-03"
@@ -2849,21 +2571,6 @@
           "path": "src/components/search-menu/schema.ts",
           "type": "registry:lib",
           "target": "components/search-menu/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -3036,7 +2743,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     },
     {
@@ -3046,7 +2753,7 @@
       "description": "Copy text with accessible clipboard feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
@@ -3066,36 +2773,12 @@
           "target": "@components/copy-button/schema.ts"
         },
         {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
           "path": "src/lib/lucide-effect.ts",
           "type": "registry:lib",
           "target": "lib/lucide-effect.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
-    },
-    {
-      "name": "select",
-      "type": "registry:component",
-      "title": "Anchored Select",
-      "description": "A Base UI Select with shadcn-compatible styling and trigger-aligned, viewport-bounded popup defaults.",
-      "meta": {
-        "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
-      },
-      "docs": "## Overview\n\nInstall `@krak-stack/select`, then import the Select family from `@/components/ui/select` (registry) or `@krak-stack/registry/select` (package). This Base UI composition preserves the shadcn-compatible interface, appearance and accessibility behavior. Menus default to start alignment, trigger width, available viewport width, and `alignItemWithTrigger={false}` so opening a menu does not cover its field or expand a narrow trigger to an arbitrary minimum width.\n\nKeep `SelectContent` inside `Select`, with the existing `SelectTrigger`, `SelectValue` and `SelectItem` components. `side`, `sideOffset`, `align`, `alignOffset`, `alignItemWithTrigger` and `className` remain overrideable. Set `alignItemWithTrigger` explicitly only when selected-item overlap is intentional. Collision handling can flip the menu above its trigger when space below is limited. Option labels and accessibility names remain caller-owned; no product copy or locale policy is introduced.\n\nForms, tables, pagination and editing-locale selectors depend on this registry item. It owns the installed `components/ui/select.tsx`; update through `@krak-stack/select`, not the bare shadcn `select` item. Existing consumers can install only this item without upgrading their tables or forms.",
-      "files": [
-        {
-          "path": "src/components/ui/select.tsx",
-          "type": "registry:component",
-          "target": "components/ui/select.tsx"
-        }
-      ],
-      "dependencies": ["@base-ui/react", "cn", "lucide-react", "react"]
     },
     {
       "name": "loading",
@@ -3233,13 +2916,7 @@
         "lucide-react",
         "react"
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog",
-        "input",
-        "@krak-stack/select"
-      ]
+      "registryDependencies": ["@krak-stack/krakstack-provider"]
     },
     {
       "name": "map-menu-html",
@@ -3282,26 +2959,6 @@
           "path": "src/components/map-menu/google-viewport.ts",
           "type": "registry:lib",
           "target": "components/map-menu/google-viewport.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -3353,7 +3010,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "button",
         "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [
@@ -3370,7 +3026,7 @@
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
       "files": [
@@ -3388,16 +3044,6 @@
           "path": "src/components/icon-input/schema.ts",
           "type": "registry:lib",
           "target": "components/icon-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/combobox.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -3447,12 +3093,7 @@
           "target": "components/pagination/schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "label",
-        "@krak-stack/select"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     },
     {
@@ -3486,16 +3127,6 @@
           "path": "src/components/pagination/schema.ts",
           "type": "registry:lib",
           "target": "components/pagination/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/select.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -3554,19 +3185,7 @@
         "@krak-stack/krakstack-provider",
         "@krak-stack/query-helpers",
         "@krak-stack/pagination",
-        "badge",
-        "card",
-        "checkbox",
-        "field",
-        "@krak-stack/select",
-        "dropdown-menu",
-        "button",
-        "input",
-        "@krak-stack/loading",
-        "menubar",
-        "scroll-area",
-        "table",
-        "tooltip"
+        "@krak-stack/loading"
       ],
       "dependencies": [
         "@tanstack/react-virtual",
@@ -3610,31 +3229,6 @@
           "path": "src/components/data-table/schema.ts",
           "type": "registry:lib",
           "target": "components/data-table/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/checkbox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/checkbox.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menu.ts"
-        },
-        {
-          "path": "src/components/effectcn/menubar.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menubar.ts"
         }
       ]
     },
@@ -3669,12 +3263,7 @@
           "target": "components/file-input/react.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "attachment",
-        "button",
-        "input"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     },
     {
@@ -3708,16 +3297,6 @@
           "target": "components/file-input/schema.ts"
         },
         {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/file-drop.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/file-drop.ts"
-        },
-        {
           "path": "src/lib/lucide-effect.ts",
           "type": "registry:lib",
           "target": "lib/lucide-effect.ts"
@@ -3749,14 +3328,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/select",
-        "alert-dialog",
-        "button",
-        "badge",
-        "checkbox",
-        "field",
-        "input",
-        "textarea",
         "@krak-stack/file-input",
         "@krak-stack/virtualized-combobox"
       ],
@@ -3790,14 +3361,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "alert-dialog",
-        "badge",
-        "button",
-        "checkbox",
-        "field",
-        "input",
-        "@krak-stack/select",
-        "textarea",
         "@krak-stack/file-input",
         "@krak-stack/virtualized-combobox"
       ],
@@ -3817,7 +3380,7 @@
       "title": "Locale Switcher",
       "description": "An i18n-library-agnostic dropdown for switching between arbitrary locales with localized language labels.",
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "## Overview\n\n`locale-switcher` provides a compact, i18n-library-agnostic language switcher. The caller provides the current locale, available locales, and a change callback.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Accepts any locale strings and delegates locale changes to the caller\n- In-file English and French labels\n- Optional message overrides\n- Icon-only trigger with accessible screen-reader text\n\n## Usage\n\n```tsx\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\n\n<LocaleSwitcher\n  locale={locale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  onLocaleChange={setLocale}\n  messages={{ es: { title: \"Idioma\", es: \"Español\" } }}\n/>\n```",
       "files": [
@@ -3842,11 +3405,7 @@
           "target": "components/ui/locale-switcher.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dropdown-menu"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "effect@^4.2.0"]
     },
     {
@@ -3856,7 +3415,7 @@
       "description": "A controlled UI-language menu that displays language autonyms.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
@@ -3875,16 +3434,6 @@
           "path": "src/components/locale-switcher/schema.ts",
           "type": "registry:lib",
           "target": "components/locale-switcher/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menu.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -3924,11 +3473,7 @@
           "target": "components/ui/theme-switcher.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dropdown-menu"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": [
         "lucide-react",
         "react",
@@ -3962,16 +3507,6 @@
           "path": "src/components/theme-switcher/schema.ts",
           "type": "registry:lib",
           "target": "components/theme-switcher/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menu.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -4013,11 +3548,7 @@
           "target": "components/ui/editing-locale-switcher.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "label",
-        "@krak-stack/select"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-03"
@@ -4054,11 +3585,6 @@
           "path": "src/components/editing-locale-switcher/schema.ts",
           "type": "registry:lib",
           "target": "components/editing-locale-switcher/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/select.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/select.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -4109,16 +3635,7 @@
           "target": "services/notification/client/notification-menu.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "badge",
-        "button",
-        "empty",
-        "popover",
-        "scroll-area",
-        "skeleton",
-        "tabs"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     },
     {
@@ -4152,21 +3669,6 @@
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
           "target": "components/notification-menu/index.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/popover.ts"
-        },
-        {
-          "path": "src/components/effectcn/scroll-area.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/scroll-area.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -4428,27 +3930,13 @@
       "title": "Agent",
       "description": "A generic Effect AI agent service, typed streaming API, client atoms, and localized assistant widget with tools, approvals, context, and references.",
       "meta": {
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "type": "registry:block",
       "docs": "## Overview\n\n`agent` installs a complete generic agent foundation: Effect request and event schemas, a streaming AI service, scoped client atoms, and a controlled React widget. It supports serializable history, multi-round tool execution, approval responses, contextual resources, `@` references, streamed Markdown, tool activity, and English and French labels. Authentication, model selection, toolkit composition, and application-specific resources remain application-owned.\n\n## Included Files\n\n- `services/agent/schema.ts` - generic resource schemas and the `/agent` SSE HttpApi group\n- `services/agent/index.ts` - `AgentService` streaming implementation\n- `services/agent/client/atom.ts` - scoped state, event reduction, submit, reset, and interruption-ready effects\n- `services/agent/client/widget.tsx` - controlled localized assistant widget\n\n## API Setup\n\nCreate the group with your application's resource schema and add it to the root API.\n\n```ts\nexport const AgentApiGroup = makeAgentApiGroup(Resource);\nexport class AppApi extends HttpApi.make(\"app\").add(AgentApiGroup) {}\n```\n\nIn the handler, authenticate the request, build a request-scoped toolkit and system prompt, then return `AgentService.stream`. Provide the selected `LanguageModel` and `AgentService.layer` where the API layers are assembled.\n\n## Client Setup\n\nAdapt your generated SSE client to the atom factory, then bind a scope to the widget.\n\n```tsx\nconst agent = makeAgentAtoms({\n  stream: (get, request) => apiClient.agent.stream({ payload: request }),\n});\n\nconst state = useAtomValue(agent.state(scope));\nconst submit = useAtomSet(agent.submit, { mode: \"promiseExit\" });\n\n<AgentWidget\n  state={state}\n  locale={locale}\n  messages={{ es: { send: \"Enviar mensaje\" } }}\n  onSubmit={(action) => submit({ action, scope })}\n  onInterrupt={() => interrupt()}\n  onReset={() => reset(scope)}\n/>\n```\n\nPass `context` for the resource currently being viewed and `availableReferences` to enable searchable `@reference` mentions. Resource values are generic and validated by the schema supplied to `makeAgentApiGroup`.\n\n## Localization\n\nThe widget receives the active locale through its `locale` prop. English and French defaults are built in, while the locale-keyed `messages` map supports any additional language without requiring an i18n provider.",
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/markdown",
-        "alert",
-        "attachment",
-        "badge",
-        "bubble",
-        "button",
-        "command",
-        "dialog",
-        "empty",
-        "input-group",
-        "item",
-        "message",
-        "message-scroller",
-        "popover",
-        "trace"
+        "@krak-stack/markdown"
       ],
       "dependencies": [
         "@base-ui/react",
@@ -4531,7 +4019,6 @@
       "registryDependencies": [
         "@krak-stack/app-brand",
         "@krak-stack/markdown",
-        "collapsible",
         "@krak-stack/search-menu",
         "@krak-stack/sidebar-layout",
         "@krak-stack/seo"
@@ -4547,6 +4034,26 @@
           "path": "src/lib/docs.tsx",
           "type": "registry:file",
           "target": "lib/docs.tsx"
+        },
+        {
+          "path": "src/components/docs/react.tsx",
+          "type": "registry:component",
+          "target": "components/docs/react.tsx"
+        },
+        {
+          "path": "src/components/docs/index.ts",
+          "type": "registry:lib",
+          "target": "components/docs/index.ts"
+        },
+        {
+          "path": "src/components/docs/schema.ts",
+          "type": "registry:lib",
+          "target": "components/docs/schema.ts"
+        },
+        {
+          "path": "src/components/docs/classes.ts",
+          "type": "registry:lib",
+          "target": "components/docs/classes.ts"
         }
       ]
     },
@@ -4635,6 +4142,49 @@
           "path": "src/lib/markdown/server.ts",
           "type": "registry:lib",
           "target": "lib/markdown/server.ts"
+        }
+      ]
+    },
+    {
+      "name": "docs-html",
+      "title": "Documentation (Effect UI HTML)",
+      "description": "A documentation layout and article shell with responsive navigation, search, and a table of contents.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-03",
+        "updatedAt": "2026-12-03"
+      },
+      "registryDependencies": [
+        "@krak-stack/app-brand-html",
+        "@krak-stack/search-menu-html",
+        "@krak-stack/sidebar-layout-html"
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/docs/html.ts",
+          "type": "registry:component",
+          "target": "components/docs/html.ts"
+        },
+        {
+          "path": "src/components/docs/index.ts",
+          "type": "registry:lib",
+          "target": "components/docs/index.ts"
+        },
+        {
+          "path": "src/components/docs/schema.ts",
+          "type": "registry:lib",
+          "target": "components/docs/schema.ts"
+        },
+        {
+          "path": "src/components/docs/classes.ts",
+          "type": "registry:lib",
+          "target": "components/docs/classes.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
         }
       ]
     },
@@ -4745,8 +4295,7 @@
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
-        "@krak-stack/query-helpers",
-        "menubar"
+        "@krak-stack/query-helpers"
       ],
       "dependencies": [
         "effect@latest",
@@ -4801,9 +4350,7 @@
       "registryDependencies": [
         "@krak-stack/data-table",
         "@krak-stack/code-block",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
       "files": [
@@ -4860,11 +4407,6 @@
           "path": "src/components/webhook-delivery-table/schema.ts",
           "type": "registry:lib",
           "target": "@components/webhook-delivery-table/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
         }
       ]
     },
@@ -4902,9 +4444,7 @@
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog"
+        "@krak-stack/krakstack-provider"
       ],
       "dependencies": ["effect@^4.2.0", "lucide-react", "react", "react-dom"],
       "files": [
@@ -5174,7 +4714,6 @@
           "target": "components/ui/sidebar-layout.tsx"
         }
       ],
-      "registryDependencies": ["badge", "sidebar"],
       "dependencies": [
         "@tanstack/react-router",
         "effect@^4.2.0",
@@ -5212,16 +4751,6 @@
           "path": "src/components/sidebar-layout/schema.ts",
           "type": "registry:lib",
           "target": "components/sidebar-layout/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",
@@ -5341,7 +4870,6 @@
           "target": "components/stats-card/schema.ts"
         }
       ],
-      "registryDependencies": ["card"],
       "dependencies": ["react", "effect@^4.2.0"]
     },
     {
@@ -5407,11 +4935,7 @@
           "target": "components/ui/virtualized-combobox.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "input-group"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": [
         "@base-ui/react",
         "@tanstack/react-virtual",
@@ -5454,11 +4978,6 @@
           "path": "src/components/virtualized-combobox/schema.ts",
           "type": "registry:lib",
           "target": "components/virtualized-combobox/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
         }
       ]
     }

@@ -40,8 +40,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/async-action-button",
-        "button"
+        "@krak-stack/async-action-button"
       ],
       "dependencies": ["react", "effect@^4.2.0"]
     }
@@ -53,7 +52,10 @@
       "type": "registry:component",
       "title": "Image Crop Editor (Effect UI HTML)",
       "description": "Crop, zoom, position and rotate images with keyboard-accessible controls and PNG export.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "files": [
         {
           "path": "src/components/image-crop-editor/classes.ts",
@@ -74,11 +76,6 @@
           "path": "src/components/image-crop-editor/schema.ts",
           "type": "registry:lib",
           "target": "components/image-crop-editor/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

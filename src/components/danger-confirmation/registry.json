@@ -48,13 +48,7 @@
           "target": "@components/danger-confirmation/schema.ts"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "alert-dialog",
-        "button",
-        "input",
-        "label"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["effect@^4.2.0", "react"]
     }
   },
@@ -91,21 +85,6 @@
           "path": "src/components/danger-confirmation/schema.ts",
           "type": "registry:lib",
           "target": "@components/danger-confirmation/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/alert-dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/alert-dialog.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

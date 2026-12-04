@@ -3,7 +3,6 @@ import { Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Menu, Select } from "effect/ui/kit";
 import { Editor, type Extensions } from "@tiptap/core";
-import { Bold, Braces, Italic, Link2, Redo2, Underline, Undo2 } from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import { Input } from "@/components/effectcn/input";
 import { MenuPopup, MenuPositioner } from "@/components/effectcn/menu";
@@ -18,7 +17,15 @@ import {
   SelectValue,
 } from "@/components/effectcn/select";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import {
+  Bold,
+  Braces as VariableIcon,
+  Italic,
+  Link2,
+  Redo2,
+  Underline,
+  Undo2,
+} from "@/lib/lucide-effect";
 import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
 import { resolveRichTextEditorClasses } from "./classes";
 import {
@@ -54,14 +61,13 @@ const contentArgs = {
 };
 
 const icons = {
-  bold: createLucideIcon(Bold),
-  italic: createLucideIcon(Italic),
-  underline: createLucideIcon(Underline),
-  undo: createLucideIcon(Undo2),
-  redo: createLucideIcon(Redo2),
-  link: createLucideIcon(Link2),
+  bold: Bold,
+  italic: Italic,
+  underline: Underline,
+  undo: Undo2,
+  redo: Redo2,
+  link: Link2,
 };
-const VariableIcon = createLucideIcon(Braces);
 const blocks = ["paragraph", "heading", "bullet", "numbered"] as const;
 
 export const makeRichTextEditor = (

@@ -59,13 +59,7 @@
         "lucide-react",
         "react"
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "button",
-        "dialog",
-        "input",
-        "@krak-stack/select"
-      ]
+      "registryDependencies": ["@krak-stack/krakstack-provider"]
     }
   },
   {
@@ -75,7 +69,10 @@
       "type": "registry:component",
       "title": "Map Menu (Effect UI HTML)",
       "description": "Controlled inline and dialog Google Maps location picker with keyboard search, scoped map resources, and host-owned saving.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
@@ -108,26 +105,6 @@
           "path": "src/components/map-menu/google-viewport.ts",
           "type": "registry:lib",
           "target": "components/map-menu/google-viewport.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/dialog.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/dialog.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/combobox.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

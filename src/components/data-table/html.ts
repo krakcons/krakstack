@@ -1,7 +1,7 @@
-import { Schema, Stream } from "effect";
-import { Mount, type Component, type View } from "effect/ui";
+import { Array as Arr, Schema, Stream } from "effect";
+import { Mount, UiSchema, type Component, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { Checkbox, Menu, Menubar, VirtualList } from "effect/ui/kit";
+import { Checkbox, Menu, Menubar, Select, VirtualList } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   CheckboxIndicator,
@@ -9,15 +9,29 @@ import {
 } from "@/components/effectcn/checkbox";
 import { Input } from "@/components/effectcn/input";
 import {
+  MenuCheckboxItem,
   MenuEmpty,
   MenuInput,
   MenuItem,
   MenuPopup,
   MenuPositioner,
+  MenuRadioItem,
   MenuSeparator,
   MenuSubTrigger,
 } from "@/components/effectcn/menu";
 import { MenubarRoot, MenubarTrigger } from "@/components/effectcn/menubar";
+import {
+  SelectIcon,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectLabel,
+  SelectList,
+  SelectPopup,
+  SelectPositioner,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/effectcn/select";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Pagination } from "@/components/pagination/html";
 import { TextFilterOperator } from "@/lib/query";
@@ -79,6 +93,7 @@ import {
   writeTablePreferences,
   tableVirtualization,
   tableRowActions,
+  updateSelectedRows,
 } from "./index";
 import type { DataTableAction, DataTableColumn, DataTableRow } from "./schema";
 import { DataTablePreferencesSchema } from "./schema";
@@ -131,6 +146,76 @@ const PersistPreferences = Mount.makeStream(
       Stream.filter((message) => message !== undefined),
     ),
 );
+
+const FilterSelectMessage = UiSchema.TaggedEnum({
+  OpenChanged: { open: Schema.Boolean },
+  Picked: { value: Schema.String },
+});
+const FilterSelectEvent = UiSchema.TaggedEnum({
+  Changed: { value: Schema.String },
+});
+const FilterSelect = Html.component({
+  name: "DataTableFilterSelect",
+  props: Schema.Struct({
+    label: Schema.String,
+    value: Schema.String,
+    items: Schema.Array(
+      Schema.Struct({ value: Schema.String, label: Schema.String }),
+    ),
+  }),
+  model: Schema.Boolean,
+  message: FilterSelectMessage,
+  events: FilterSelectEvent,
+  restore: false,
+}).make({
+  init: () => false,
+  update: {
+    OpenChanged: ($, { open }) => $.set(open),
+    Picked: ($, { value }) =>
+      $.set(false).emit(FilterSelectEvent.Changed({ value })),
+  },
+  view: (h, open) =>
+    Select(h, {
+      props: {
+        open,
+        items: h.props.items,
+        value: h.props.value || null,
+        placeholder: "—",
+        alignItemWithTrigger: false,
+      },
+      onEmit: {
+        RequestedOpen: () => FilterSelectMessage.OpenChanged({ open: true }),
+        RequestedClose: () => FilterSelectMessage.OpenChanged({ open: false }),
+        Picked: ({ value }) => {
+          const item = h.props.items.find((item) => item.value === value);
+          return item && FilterSelectMessage.Picked({ value: item.value });
+        },
+        Settled: () => undefined,
+      },
+      view: (select) =>
+        h.div
+          .class("grid gap-1")
+          .children(
+            SelectLabel(h, select, { class: "mb-0" }).children(h.props.label),
+            SelectTrigger(h, select, {
+              size: "sm",
+              class: "w-full min-w-0",
+            }).children(SelectValue(h, select), SelectIcon(h, select)),
+            SelectPositioner(h, select).children(
+              SelectPopup(h, select, { size: "sm" }).children(
+                SelectList(h, select).children(
+                  h.props.items.map(({ value, label }) =>
+                    SelectItem(h, select, { value }).children(
+                      SelectItemText(h, select).children(label),
+                      SelectItemIndicator(h, select, { value }),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    }),
+});
 
 export const DataTable = Html.component({
   ...dataTableOptions,
@@ -228,6 +313,14 @@ export const DataTable = Html.component({
     type MenuIcon = keyof typeof icons;
     const indicator = (icon?: MenuIcon) =>
       icon ? icons[icon](h, { size: 16, className: "shrink-0" }) : undefined;
+    type SubmenuItem = DataTableAction & {
+      message: typeof Message.Type;
+      keepOpen?: boolean;
+      checked?: boolean;
+      radio?: boolean;
+      separatorBefore?: boolean;
+      icon?: MenuIcon;
+    };
     const menu = (
       key: string,
       label: string,
@@ -241,11 +334,7 @@ export const DataTable = Html.component({
         childSearch?: boolean;
         icon?: MenuIcon;
         separatorBefore?: boolean;
-        children?: readonly (DataTableAction & {
-          message: typeof Message.Type;
-          keepOpen?: boolean;
-          icon?: MenuIcon;
-        })[];
+        children?: readonly SubmenuItem[];
       })[],
       inBar = false,
       searchLabel?: string,
@@ -254,7 +343,7 @@ export const DataTable = Html.component({
         | { filtered: number; sort?: "asc" | "desc" | undefined }
         | { selectedCount: number }
         | { relationship: View.Content<typeof Message.Type> }
-        | { toolbarIcon: MenuIcon }
+        | { toolbarIcon: MenuIcon; filterCount?: number }
         | "actions",
     ) =>
       Menu(h, {
@@ -344,19 +433,24 @@ export const DataTable = Html.component({
                             tableClasses.relationshipTrigger,
                         ),
                       )
-                      .attrs({
-                        "aria-label": accessibleLabel,
-                        "aria-description":
-                          presentation &&
-                          presentation !== "actions" &&
-                          "filtered" in presentation &&
-                          presentation.filtered
-                            ? `${copy.filters}: ${presentation.filtered}`
-                            : undefined,
-                      }),
+                      .attr("aria-label", accessibleLabel),
                   })
               )
                 .attr("aria-busy", pending ? "true" : undefined)
+                .attr(
+                  "aria-description",
+                  presentation &&
+                    presentation !== "actions" &&
+                    "toolbarIcon" in presentation &&
+                    presentation.filterCount
+                    ? `${copy.filters}: ${presentation.filterCount}`
+                    : presentation &&
+                        presentation !== "actions" &&
+                        "filtered" in presentation &&
+                        presentation.filtered
+                      ? `${copy.filters}: ${presentation.filtered}`
+                      : undefined,
+                )
                 .children(
                   presentation === "actions"
                     ? Ellipsis(h, { size: 16 })
@@ -374,7 +468,15 @@ export const DataTable = Html.component({
                             ChevronDown(h, { size: 16, className: "shrink-0" }),
                           ]
                         : presentation && "toolbarIcon" in presentation
-                          ? [indicator(presentation.toolbarIcon), label]
+                          ? [
+                              indicator(presentation.toolbarIcon),
+                              label,
+                              !!presentation.filterCount &&
+                                h.span
+                                  .attr("data-slot", "badge")
+                                  .class(tableClasses.count)
+                                  .children(String(presentation.filterCount)),
+                            ]
                           : presentation
                             ? [
                                 h.span.class("truncate").children(label),
@@ -430,11 +532,14 @@ export const DataTable = Html.component({
                               filter: childSearch ? "contains" : undefined,
                               open:
                                 model.menu === key && model.submenu === subkey,
-                              items: subitems.map(({ id, name, disabled }) => ({
-                                value: id,
-                                label: name,
-                                disabled,
-                              })),
+                              items: subitems.map(
+                                ({ id, name, disabled, checked }) => ({
+                                  value: id,
+                                  label: name,
+                                  disabled,
+                                  checked,
+                                }),
+                              ),
                               locale,
                             },
                             onEmit: {
@@ -486,14 +591,39 @@ export const DataTable = Html.component({
                                           variant,
                                           keepOpen,
                                           icon,
-                                        }) =>
-                                          MenuItem(h, submenu, {
+                                          checked,
+                                          radio,
+                                          separatorBefore,
+                                        }) => {
+                                          const options = {
                                             value: id,
-                                            variant,
                                             closeOnClick: keepOpen
                                               ? false
                                               : undefined,
-                                          }).children(indicator(icon), name),
+                                          };
+                                          const part = radio
+                                            ? MenuRadioItem(h, submenu, options)
+                                            : checked !== undefined
+                                              ? MenuCheckboxItem(
+                                                  h,
+                                                  submenu,
+                                                  options,
+                                                )
+                                              : MenuItem(h, submenu, {
+                                                  ...options,
+                                                  variant,
+                                                });
+                                          const content = part.children(
+                                            indicator(icon),
+                                            name,
+                                          );
+                                          return separatorBefore
+                                            ? h.div.children(
+                                                MenuSeparator(h, submenu),
+                                                content,
+                                              )
+                                            : content;
+                                        },
                                       ),
                                     ),
                                   ),
@@ -586,18 +716,10 @@ export const DataTable = Html.component({
       options: readonly { value: string; label: string }[],
       change: (value: string) => typeof Message.Type | undefined,
     ) =>
-      h.label.class("grid gap-1 text-sm").children(
-        label,
-        h.select
-          .class("border-input bg-background rounded-md border px-2 py-1")
-          .value(value)
-          .on("change", ({ value }) => change(value))
-          .children(
-            options.map(({ value, label }) =>
-              h.option.key(value).attr("value", value).children(label),
-            ),
-          ),
-      );
+      FilterSelect(h, {
+        props: { label, value, items: options },
+        onEmit: { Changed: ({ value }) => change(value) },
+      });
     const filterInput = (
       label: string,
       field: "primary" | "secondary",
@@ -658,39 +780,6 @@ export const DataTable = Html.component({
                   "date",
                 ),
               ],
-              filterKind === "boolean" &&
-                selectFilter(
-                  copy.filterValue,
-                  draft.primary,
-                  [
-                    { value: "", label: "—" },
-                    { value: "true", label: copy.filterTrue },
-                    { value: "false", label: copy.filterFalse },
-                  ],
-                  (value) =>
-                    Message.FilterInputChanged({ field: "primary", value }),
-                ),
-              filterKind === "values" &&
-                h.fieldset.class("grid gap-1").children(
-                  h.legend.class("text-sm").children(copy.filterValue),
-                  (filterColumn.type === "list" && filterColumn.filterOptions
-                    ? filterColumn.filterOptions
-                    : tableFilterOptions(props.rowData, filterColumn.id, locale)
-                  ).map(({ value, label }) =>
-                    h.label
-                      .key(value)
-                      .class("flex items-center gap-2 text-sm")
-                      .children(
-                        h.input
-                          .attr("type", "checkbox")
-                          .checked(draft.values.includes(value))
-                          .on("change", ({ checked }) =>
-                            Message.FilterValueToggled({ value, checked }),
-                          ),
-                        label,
-                      ),
-                  ),
-                ),
               model.invalidFilter &&
                 h.p
                   .attr("role", "alert")
@@ -708,13 +797,58 @@ export const DataTable = Html.component({
                 }).children(copy.filterClear),
               ),
             ),
-        activeFilters.length > 0 &&
-          Button(h, {
-            size: "sm",
-            variant: "ghost",
-            onPress: Message.FiltersCleared(),
-          }).children(copy.filtersClear),
       );
+    const filterSubmenu = (column: DataTableColumn) => {
+      const { id } = column;
+      const current = activeFilters.find((filter) => filter.id === id);
+      let children: SubmenuItem[];
+      if (column.type === "boolean") {
+        children = [true, false].map((value) => ({
+          id: String(value),
+          name: value
+            ? (column.typeOptions?.trueLabel ?? copy.filterTrue)
+            : (column.typeOptions?.falseLabel ?? copy.filterFalse),
+          radio: true,
+          checked: current?.kind === "boolean" && current.value === value,
+          keepOpen: true,
+          message: Message.ColumnFilterChanged({
+            id,
+            filter: { id, kind: "boolean", value },
+          }),
+        }));
+      } else if (column.type === "list") {
+        const selected: readonly string[] =
+          current?.kind === "values" ? current.values : [];
+        const options =
+          column.filterOptions ?? tableFilterOptions(props.rowData, id, locale);
+        children = options.map(({ value, label }) => {
+          const checked = selected.includes(value);
+          const values = updateSelectedRows(selected, [value], !checked);
+          return {
+            id: keyOf("option", value),
+            name: label,
+            checked,
+            keepOpen: true,
+            message: Message.ColumnFilterChanged({
+              id,
+              filter: Arr.isArrayNonEmpty(values)
+                ? { id, kind: "values", values }
+                : null,
+            }),
+          };
+        });
+      } else {
+        return { filterColumnId: id, filterEditor: filterPanel };
+      }
+      children.push({
+        id: "clear",
+        name: copy.filterClear,
+        keepOpen: true,
+        separatorBefore: children.length > 0,
+        message: Message.ColumnFilterChanged({ id, filter: null }),
+      });
+      return { children };
+    };
     const cell = (column: DataTableColumn, row: DataTableRow) => {
       const value = row.cells[column.id];
       const empty = column.emptyLabel ?? "—";
@@ -737,13 +871,17 @@ export const DataTable = Html.component({
         }
         case "boolean":
           return isTableBoolean(value)
-            ? check(
-                keyOf("edit", row.id, column.id),
-                `${column.headerName}: ${row.label}`,
-                value,
-                (value) => edit(Edit.SetBoolean({ value })),
-                { readOnly: !column.editable || disabled },
-              )
+            ? props.rowActivation && (!column.editable || disabled)
+              ? value
+                ? (column.typeOptions?.trueLabel ?? copy.filterTrue)
+                : (column.typeOptions?.falseLabel ?? copy.filterFalse)
+              : check(
+                  keyOf("edit", row.id, column.id),
+                  `${column.headerName}: ${row.label}`,
+                  value,
+                  (value) => edit(Edit.SetBoolean({ value })),
+                  { readOnly: !column.editable || disabled },
+                )
             : empty;
         case "reference":
           return isTableReference(value)
@@ -1022,26 +1160,47 @@ export const DataTable = Html.component({
         ? Message.RowActivated({ rowId: row.id })
         : primary &&
           Message.RowActionRequested({ rowId: row.id, actionId: primary.id });
-      const activationColumn = columns.find(
-        ({ type }) => type !== "list" && type !== "boolean",
-      );
       const tr = h.tr
         .key(keyOf(key, row.id))
         .class(
-          "group/row border-b last:border-0 hover:bg-muted/50 data-[selected]:bg-muted/40",
+          cn(
+            "group/row hover:bg-muted/50 data-[selected]:bg-muted/40 border-b last:border-0",
+            props.rowActivation && "cursor-pointer",
+          ),
         )
         .attr("data-selected", selected.has(row.id) ? "" : undefined);
+      const rowElement =
+        props.rowActivation && activate
+          ? tr
+              .attr("tabindex", "0")
+              .on("click", activate)
+              .on(
+                "keydown",
+                (event) =>
+                  !event.repeat &&
+                  !event.composing &&
+                  (event.key === "Enter" || event.key === " ")
+                    ? activate
+                    : undefined,
+                { preventDefault: true },
+              )
+          : tr;
+      // Effect UI delivers events to the closest handler. Keep control cells
+      // independent, even when the event lands on their surrounding markup.
+      const ignoreActivation = () => undefined;
       const drop = dropOnRow(row.id, group);
       return (
         drop
-          ? tr
+          ? rowElement
               .dropTarget({ accepts: [RowDrag], dropEffect: "move" })
               .on("drop", drop)
-          : tr
+          : rowElement
       ).children(
         selection &&
           h.td
             .class(tableClasses.selectionCell)
+            .on("click", ignoreActivation)
+            .on("keydown", ignoreActivation)
             .children(
               h.div
                 .class(tableClasses.selectionCenter)
@@ -1056,7 +1215,12 @@ export const DataTable = Html.component({
                   ),
                 ),
             ),
-        draggable && h.td.class("w-10 ps-1").children(dragHandle(row)),
+        draggable &&
+          h.td
+            .class("w-10 ps-1")
+            .on("click", ignoreActivation)
+            .on("keydown", ignoreActivation)
+            .children(dragHandle(row)),
         columns.map((column) => {
           const td = h.td
             .key(column.id)
@@ -1076,22 +1240,27 @@ export const DataTable = Html.component({
                 cn(tableClasses.cellContent, column.truncate && "truncate"),
               )
               .children(cell(column, row));
-          if (props.rowActivation && activate && column === activationColumn) {
-            return td.children(
-              Button(h, { variant: "ghost", onPress: activate })
-                .attr("aria-label", row.label)
-                .class("w-full min-w-0 justify-start px-0")
-                .children(content()),
-            );
+          if (
+            column.type === "list" ||
+            (column.type === "boolean" &&
+              column.editable &&
+              !row.disabledColumnIds?.includes(column.id))
+          ) {
+            return td
+              .on("click", ignoreActivation)
+              .on("keydown", ignoreActivation)
+              .children(content());
           }
           return (
-            activate && column.type !== "list" && column.type !== "boolean"
+            !props.rowActivation && activate && column.type !== "boolean"
               ? td.class("cursor-pointer").on("click", activate)
               : td
           ).children(content());
         }),
         rowActions &&
           h.td
+            .on("click", ignoreActivation)
+            .on("keydown", ignoreActivation)
             .class(
               cn(
                 tableClasses.actionsCell,
@@ -1372,15 +1541,13 @@ export const DataTable = Html.component({
                       filterColumns.length > 0 &&
                       menu(
                         keyOf("filters"),
-                        activeFilters.length
-                          ? `${copy.filters} (${activeFilters.length})`
-                          : copy.filters,
+                        copy.filters,
                         copy.filters,
                         [
-                          ...filterColumns.map(({ id, headerName }) => ({
-                            id,
-                            name: headerName,
-                            filterEditor: filterPanel,
+                          ...filterColumns.map((column) => ({
+                            id: column.id,
+                            name: column.headerName,
+                            ...filterSubmenu(column),
                           })),
                           ...(activeFilters.length > 0
                             ? [
@@ -1396,7 +1563,10 @@ export const DataTable = Html.component({
                         true,
                         undefined,
                         false,
-                        { toolbarIcon: "filter" },
+                        {
+                          toolbarIcon: "filter",
+                          filterCount: activeFilters.length,
+                        },
                       ),
                     features.sorting &&
                       sortableColumns.length > 0 &&
@@ -1747,8 +1917,7 @@ export const DataTable = Html.component({
                                               name: column.fields?.length
                                                 ? `${copy.filters}: ${field.headerName}`
                                                 : copy.filters,
-                                              filterColumnId: field.id,
-                                              filterEditor: filterPanel,
+                                              ...filterSubmenu(field),
                                               icon: "filter" as const,
                                               separatorBefore:
                                                 sorting && index === 0,

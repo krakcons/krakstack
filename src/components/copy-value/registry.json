@@ -35,9 +35,7 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "@krak-stack/copy-button",
-        "input-group",
-        "label"
+        "@krak-stack/copy-button"
       ],
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
     }
@@ -49,7 +47,10 @@
       "type": "registry:component",
       "title": "Copy Value (Effect UI HTML)",
       "description": "Display and copy a read-only value, with optional masking, in Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/copy-button-html"],
       "files": [
         {
@@ -66,11 +67,6 @@
           "path": "src/components/copy-value/schema.ts",
           "type": "registry:lib",
           "target": "@components/copy-value/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
         }
       ],
       "dependencies": ["effect@^4.2.0"]

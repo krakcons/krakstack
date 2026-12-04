@@ -6,9 +6,7 @@
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "@krak-stack/copy-button",
-    "input-group",
-    "label"
+    "@krak-stack/copy-button"
   ],
   "files": [
     {

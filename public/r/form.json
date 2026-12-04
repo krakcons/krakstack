@@ -11,14 +11,6 @@
   ],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "@krak-stack/select",
-    "alert-dialog",
-    "button",
-    "badge",
-    "checkbox",
-    "field",
-    "input",
-    "textarea",
     "@krak-stack/file-input",
     "@krak-stack/virtualized-combobox"
   ],

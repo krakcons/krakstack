@@ -4,12 +4,7 @@
   "title": "Time Input",
   "description": "A localized time-only input with optional second and millisecond precision, scrolling columns, AM/PM and 24-hour display, bounds and configurable minute steps.",
   "dependencies": ["react", "effect@^4.2.0", "lucide-react"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "popover",
-    "input-group",
-    "button"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/time-input/classes.ts",

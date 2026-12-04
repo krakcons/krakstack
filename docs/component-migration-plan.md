@@ -4,7 +4,7 @@ Support Effect UI HTML across the KrakStack UI registry without replacing React.
 
 ## Architecture
 
-- Keep shadcn React primitives in `src/components/ui/` and Effect 4.2-compatible effectcn primitives in `src/components/effectcn/`. Add `html.ts` beside the React renderer in each KrakStack feature directory.
+- Keep the site's shadcn React primitives in `src/components/ui/` and Effect 4.2-compatible effectcn primitives in `src/components/effectcn/`. Both package and registry releases resolve primitives from the consumer's app, not from a KrakStack copy. Add `html.ts` beside the React renderer in each KrakStack feature directory.
 - Follow the [multi-platform component guide](./multi-platform-component-style.md): share behavior, Effect schemas, and translations where useful; keep markup and interactions in the renderer. Each renderer uses its library's Tailwind defaults and the app's CSS theme. Match observable behavior and accessibility, not pixels.
 - Preserve existing React package exports, registry item names, and caller-facing props when adding HTML. Verify both delivery paths: the npm `/html` entry point and the shadcn `-html` item must work in a standalone app without React.
 - Use the local React `useModel` adapter in `src/lib/effect-ui-adapter/` for shared models. Include its source in shadcn items that need it; do not require private workspace packages in a standalone app.

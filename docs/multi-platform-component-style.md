@@ -4,7 +4,7 @@ For rollout order and release checks, see the [component migration plan](./compo
 
 **Share behavior, not the exact look.** Use shadcn/ui for React primitives and [Effect-TS/effectcn](https://github.com/Effect-TS/effectcn) for Effect UI HTML primitives. Each renderer should look at home in the consumer's app. Spacing, sizing, focus rings, and error styling can differ; labels, validation, and submission behavior should work consistently.
 
-Both renderers use Tailwind and the app's CSS theme. The effectcn sources in `src/components/effectcn/` use the Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages. Once the upstream registry ships compatible sources, use those for new primitives and drop local compatibility copies as they are refreshed.
+Both renderers use Tailwind and the app's CSS theme. Use the consumer's `@/components/ui` and `@/components/effectcn` modules. Do not bundle, re-export, or install those primitives through KrakStack. The site keeps its own effectcn implementations for previews and type checking; they use Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages.
 
 ## File layout
 
@@ -89,7 +89,7 @@ Expose shared slots through an optional, typed `classes` prop in `schema.ts`. An
 
 Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For packaged React views, import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
 
-Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidden="true" />` from `lucide-react` in React and `Check(h, { size: 16 })` from `@/lib/lucide-effect` in Effect UI HTML. Add named Effect icon exports as needed; reuse them rather than copying paths. Icons inherit the text color by default and don't need class overrides. Hide decorative SVGs from assistive technology and label icon-only controls on the control itself. Leave upstream primitive defaults unchanged.
+Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidden="true" />` from `lucide-react` in React and `Check(h, { size: 16 })` from `@krak-stack/registry/lucide-effect` in Effect UI HTML package usage examples. Registry component source imports its named renderers from `@/lib/lucide-effect` so shadcn source installs remain self-contained. Add named Effect icon exports there as needed; reuse them rather than copying paths. Icons inherit the text color by default and don't need class overrides. Hide decorative SVGs from assistive technology and label icon-only controls on the control itself. Leave upstream primitive defaults unchanged.
 
 ## Registry docs
 

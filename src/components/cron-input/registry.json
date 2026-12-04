@@ -37,7 +37,7 @@
           "target": "components/ui/cron-input.tsx"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider", "input"],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["react", "effect@^4.2.0"]
     }
   },
@@ -48,7 +48,10 @@
       "type": "registry:component",
       "title": "Cron Input (Effect UI HTML)",
       "description": "Controlled five-field cron editing with timezone-aware previews.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "files": [
         {
           "path": "src/components/cron-input/classes.ts",
@@ -69,11 +72,6 @@
           "path": "src/components/cron-input/schema.ts",
           "type": "registry:file",
           "target": "components/cron-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/input.ts"
         }
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],

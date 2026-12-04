@@ -16,11 +16,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/rich-text",
-    "@krak-stack/krakstack-provider",
-    "button",
-    "input",
-    "@krak-stack/select",
-    "dropdown-menu"
+    "@krak-stack/krakstack-provider"
   ],
   "files": [
     {

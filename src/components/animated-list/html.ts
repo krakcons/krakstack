@@ -1,8 +1,7 @@
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Component, Mount, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { GripVertical } from "lucide";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { GripVertical as Grip } from "@/lib/lucide-effect";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { resolveAnimatedListClasses } from "./classes";
 import {
@@ -24,7 +23,6 @@ export type {
   AnimatedListRow,
 } from "./schema";
 
-const Grip = createLucideIcon(GripVertical);
 const query = "(prefers-reduced-motion: reduce)";
 const easing = "cubic-bezier(0.2, 0, 0, 1)";
 const durationOf = (duration: number) =>

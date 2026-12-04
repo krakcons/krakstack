@@ -58,21 +58,52 @@ describe("DataTable HTML", () => {
   );
 
   it.effect(
-    "activates a row without treating its selection checkbox as activation",
+    "activates the row without treating its checkboxes as activation",
     () =>
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(DataTable, {
           ...props,
           rowActivation: true,
+          columnDefs: [
+            ...props.columnDefs,
+            {
+              id: "status",
+              headerName: "Status",
+              type: "boolean",
+              typeOptions: { trueLabel: "Complete", falseLabel: "Incomplete" },
+            },
+          ],
+          rowData: props.rowData.map((row) => ({
+            ...row,
+            cells: { ...row.cells, status: row.id === "beta" },
+          })),
         });
         yield* play.click(checkbox("Select row: Beta"));
         expect(play.root.emitted).not.toContainEqual(
           DataTableEvents.RowActivated({ rowId: "beta" }),
         );
-        yield* play.click(button("Beta"));
-        expect(play.root.emitted).toContainEqual(
+        yield* play.click(checkbox("Active: Beta"));
+        expect(play.root.emitted).not.toContainEqual(
           DataTableEvents.RowActivated({ rowId: "beta" }),
         );
+        const row = HtmlLocator.role("row", { name: /Beta.*Complete/ });
+        yield* play.expect(button("Beta")).toBeAbsent();
+        yield* play.expect(row).toHaveAttribute("tabindex", "0");
+        yield* play.click(
+          HtmlLocator.role("cell", { name: /^Complete$/ }),
+        );
+        yield* play.click(row);
+        expect(
+          play.root.emitted.filter(({ _tag }) => _tag === "RowActivated"),
+        ).toEqual([
+          DataTableEvents.RowActivated({ rowId: "beta" }),
+          DataTableEvents.RowActivated({ rowId: "beta" }),
+        ]);
+        yield* play.keydown(row, "Enter");
+        yield* play.keydown(row, " ");
+        expect(
+          play.root.emitted.filter(({ _tag }) => _tag === "RowActivated"),
+        ).toHaveLength(4);
       }).pipe(Effect.provide(TestHost.layer())),
   );
   it.effect(
@@ -346,23 +377,28 @@ describe("DataTable HTML", () => {
         yield* play.click(button("Go to next page"));
         yield* play.click(item("Filters"));
         yield* play.keydown(item("Project"), "ArrowRight");
-        yield* play.change(
-          HtmlLocator.role("combobox", { name: "Operator" }),
-          "startsWith",
-        );
+        yield* play.click(HtmlLocator.role("combobox", { name: "Operator" }));
+        yield* play.click(HtmlLocator.role("option", { name: "Starts with" }));
         yield* play.type(HtmlLocator.role("textbox", { name: "Value" }), "Be");
         yield* play.click(button("Apply filter"));
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.expect(button("Go to previous page")).toBeDisabled();
+        yield* play
+          .expect(item("Filters"))
+          .toHaveAttribute("aria-description", "Filters: 1");
         yield* play.keydown(item("Active"), "ArrowRight");
-        yield* play.change(
-          HtmlLocator.role("combobox", { name: "Value" }),
-          "true",
-        );
-        yield* play.click(button("Apply filter"));
+        const active = HtmlLocator.role("menuitemradio", { name: "True" });
+        yield* play.keydown(active, "Enter");
+        yield* play.expect(active).toHaveAttribute("aria-checked", "true");
         yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
         yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
-        yield* play.click(button("Clear all filters"));
+        yield* play
+          .expect(item("Filters"))
+          .toHaveAttribute("aria-description", "Filters: 2");
+        yield* play.click(item("Clear all filters"));
+        yield* play
+          .expect(item("Filters"))
+          .toHaveAttribute("aria-description", false);
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.click(button("Go to next page"));
         yield* play.expect(checkbox("Select row: Alpha")).toExist();
@@ -406,12 +442,19 @@ describe("DataTable HTML", () => {
       yield* play.click(button("Apply filter"));
       yield* play.expect(HtmlLocator.role("alert")).toBeAbsent();
       yield* play.keydown(item("Members"), "ArrowRight");
-      yield* play.change(checkbox("Ada"), { checked: true });
-      yield* play.change(checkbox("Grace"), { checked: true });
-      yield* play.click(button("Apply filter"));
+      const ada = HtmlLocator.role("menuitemcheckbox", { name: "Ada" });
+      const grace = HtmlLocator.role("menuitemcheckbox", { name: "Grace" });
+      yield* play.click(ada);
+      yield* play.expect(checkbox("Select row: B")).toBeAbsent();
+      yield* play.click(grace);
+      yield* play.expect(ada).toHaveAttribute("aria-checked", "true");
+      yield* play.expect(grace).toHaveAttribute("aria-checked", "true");
       yield* play.expect(checkbox("Select row: A")).toExist();
       yield* play.expect(checkbox("Select row: B")).toExist();
       yield* play.expect(checkbox("Select row: C")).toBeAbsent();
+      yield* play.click(item("Clear filter"));
+      yield* play.expect(grace).toHaveAttribute("aria-checked", "false");
+      yield* play.expect(checkbox("Select row: C")).toExist();
     }).pipe(Effect.provide(TestHost.layer())),
   );
 

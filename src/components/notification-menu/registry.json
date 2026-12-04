@@ -43,16 +43,7 @@
           "target": "services/notification/client/notification-menu.tsx"
         }
       ],
-      "registryDependencies": [
-        "@krak-stack/krakstack-provider",
-        "badge",
-        "button",
-        "empty",
-        "popover",
-        "scroll-area",
-        "skeleton",
-        "tabs"
-      ],
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"]
     }
   },
@@ -63,7 +54,10 @@
       "type": "registry:component",
       "title": "Notification Menu (Effect UI HTML)",
       "description": "Inbox and archive popover with host-owned mutations and navigation.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
@@ -86,21 +80,6 @@
           "path": "src/components/notification-menu/index.ts",
           "type": "registry:lib",
           "target": "components/notification-menu/index.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/popover.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/popover.ts"
-        },
-        {
-          "path": "src/components/effectcn/scroll-area.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/scroll-area.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

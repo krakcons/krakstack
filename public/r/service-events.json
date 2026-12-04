@@ -12,8 +12,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/service-opentelemetry",
-    "@krak-stack/query-helpers",
-    "menubar"
+    "@krak-stack/query-helpers"
   ],
   "files": [
     {

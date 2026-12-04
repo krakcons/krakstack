@@ -24,15 +24,51 @@ Les composants animés nécessitent la dépendance paire facultative `motion` ; 
 champ de numéro de téléphone nécessite `libphonenumber-js`. Installez ces paquets
 uniquement pour les composants concernés. Le menu de notifications n'en a pas besoin.
 
-## Select popup positioning
+## App-owned UI primitives
 
-Use `@krak-stack/registry/select`, or install `@krak-stack/select` with shadcn
-and import from `@/components/ui/select`. This shared Base UI composition serves
-KrakStack forms/tables and consumer applications without product copy or policy.
-Menus default to start alignment, trigger width, available viewport bounds and
-`alignItemWithTrigger={false}`. Existing props can override those defaults.
-Update this registry item rather than bare shadcn `select`; existing consumers
-can update Select alone without upgrading tables or forms.
+KrakStack does not bundle or install shadcn or effectcn primitives. Supply the
+ones your features use under `@/components/ui` (Base UI shadcn) or
+`@/components/effectcn` (effectcn compatible with Effect 4.2). For example, React
+Support uses `button`, `dialog`, `field`, `input`, and `textarea` from shadcn.
+HTML Support uses `button`, `dialog`, `field`, and `input` from effectcn.
+Keep your existing implementations if they export the same API.
+
+For npm UI imports, configure `@` to resolve to your app's source directory,
+including for imports made by this package. In Vite, configure `resolve.alias`
+and add `@krak-stack/registry` to `optimizeDeps.exclude` and, for SSR, to
+`ssr.noExternal`. For Effect UI HTML, include `effect`, `effect/ui`,
+`effect/ui/html`, and `effect/ui/kit` in `optimizeDeps.include` so the app and
+package share one runtime in development.
+
+For source installs, use your usual shadcn aliases. The CLI resolves React
+primitives through `aliases.ui` and effectcn primitives under `effectcn/`
+relative to `aliases.components`.
+
+The `@krak-stack/registry/select` and `@krak-stack/registry/effectcn/form` exports
+and the `@krak-stack/select` registry item are no longer available. Import the
+equivalent primitives from your app. An existing local Select can stay in place.
+
+## Lucide icons for Effect UI HTML
+
+Import any [Lucide icon](https://lucide.dev/icons/) by its PascalCase name.
+The icons render inline SVG without React:
+
+```ts
+import { Camera, Check } from "@krak-stack/registry/lucide-effect";
+import type { Html } from "effect/ui/html";
+
+const StatusIcons = <Msg>(h: Html.H<Msg>) =>
+  h.div.children(Camera(h, { size: 16 }), Check(h, { size: 16 }));
+```
+
+Icons inherit the text color and are hidden from assistive technology by default.
+Label icon-only buttons on the button itself. Use `createLucideIcon` to adapt a
+custom Lucide `IconNode`.
+
+En Effect UI HTML, importez les icônes Lucide par leur nom en PascalCase. Elles
+s’affichent en SVG sans React, héritent de la couleur du texte et sont masquées
+aux technologies d’assistance. Donnez un libellé aux boutons composés uniquement
+d’une icône.
 
 ## Map radius selection
 

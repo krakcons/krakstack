@@ -1,6 +1,5 @@
 import { Html } from "effect/ui/html";
 import { Select } from "effect/ui/kit";
-import { SquarePen } from "lucide";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   SelectIcon,
@@ -15,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/effectcn/select";
-import { createLucideIcon } from "@/lib/lucide-effect";
+import { SquarePen as EditIcon } from "@/lib/lucide-effect";
 import { resolveEditingLocaleSwitcherClasses } from "./classes";
 import {
   EditingLocaleSwitcherMessage as Message,
@@ -31,7 +30,6 @@ export type {
   EditingLocaleSwitcherMessageTranslations,
 } from "./schema";
 export type EditingLocale = string;
-const EditIcon = createLucideIcon(SquarePen);
 
 export const EditingLocaleSwitcher = Html.component({
   ...editingLocaleSwitcherOptions,

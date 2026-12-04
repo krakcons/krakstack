@@ -4,7 +4,7 @@
   "title": "Async Action Button",
   "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
-  "registryDependencies": ["@krak-stack/krakstack-provider", "button"],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/async-action-button/classes.ts",

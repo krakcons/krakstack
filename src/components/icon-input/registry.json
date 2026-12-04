@@ -44,7 +44,6 @@
       ],
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
-        "button",
         "@krak-stack/virtualized-combobox"
       ],
       "dependencies": [
@@ -64,7 +63,7 @@
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-03"
       },
       "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
       "files": [
@@ -82,16 +81,6 @@
           "path": "src/components/icon-input/schema.ts",
           "type": "registry:lib",
           "target": "components/icon-input/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/combobox.ts",
-          "type": "registry:component",
-          "target": "components/effectcn/combobox.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

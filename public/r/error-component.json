@@ -6,9 +6,6 @@
   "dependencies": ["@tanstack/react-router", "effect@^4.2.0", "lucide-react"],
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
-    "button",
-    "empty",
-    "textarea",
     "@krak-stack/copy-button"
   ],
   "files": [

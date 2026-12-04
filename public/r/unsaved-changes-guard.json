@@ -8,7 +8,7 @@
     "@tanstack/react-router@^1.170.41",
     "effect@^4.2.0"
   ],
-  "registryDependencies": ["@krak-stack/krakstack-provider", "alert-dialog"],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/ui/unsaved-changes-guard.tsx",
@@ -37,7 +37,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-03"
   },
   "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
   "type": "registry:component"

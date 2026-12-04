@@ -49,6 +49,7 @@ export const SearchMenuPropsSchema = Schema.Struct({
   className: text,
   query: text,
   enableShortcut: Schema.optional(Schema.Boolean),
+  shortcutScope: Schema.optional(Schema.Literals(["document", "trigger"])),
   open: Schema.optional(Schema.Boolean),
   shouldFilter: Schema.optional(Schema.Boolean),
 }).annotate({ identifier: "SearchMenuProps" });

@@ -1,15 +1,15 @@
 import { Effect, Redacted } from "effect";
 import { Mount, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { CircleAlert, RefreshCw } from "lucide";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import { inputVariants } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   Check,
+  CircleAlert as AlertIcon,
   Copy,
+  RefreshCw as RetryIcon,
   TriangleAlert,
-  createLucideIcon,
 } from "@/lib/lucide-effect";
 import { resolveErrorComponentClasses } from "./classes";
 import {
@@ -20,8 +20,6 @@ import {
   errorComponentReport,
 } from "./index";
 
-const AlertIcon = createLucideIcon(CircleAlert);
-const RetryIcon = createLucideIcon(RefreshCw);
 const SelectReportOnFocus = Mount.make(
   "ErrorComponent/SelectReportOnFocus",
   {},

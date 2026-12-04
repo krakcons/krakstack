@@ -51,19 +51,7 @@
         "@krak-stack/krakstack-provider",
         "@krak-stack/query-helpers",
         "@krak-stack/pagination",
-        "badge",
-        "card",
-        "checkbox",
-        "field",
-        "@krak-stack/select",
-        "dropdown-menu",
-        "button",
-        "input",
-        "@krak-stack/loading",
-        "menubar",
-        "scroll-area",
-        "table",
-        "tooltip"
+        "@krak-stack/loading"
       ],
       "dependencies": [
         "@tanstack/react-virtual",
@@ -80,7 +68,10 @@
       "type": "registry:block",
       "title": "Data Table (Effect UI HTML)",
       "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
-      "meta": { "createdAt": "2026-12-02", "updatedAt": "2026-12-03" },
+      "meta": {
+        "createdAt": "2026-12-02",
+        "updatedAt": "2026-12-03"
+      },
       "registryDependencies": [
         "@krak-stack/krakstack-provider-html",
         "@krak-stack/pagination-html",
@@ -107,31 +98,6 @@
           "path": "src/components/data-table/schema.ts",
           "type": "registry:lib",
           "target": "components/data-table/schema.ts"
-        },
-        {
-          "path": "src/components/effectcn/button.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/button.ts"
-        },
-        {
-          "path": "src/components/effectcn/checkbox.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/checkbox.ts"
-        },
-        {
-          "path": "src/components/effectcn/input.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/input.ts"
-        },
-        {
-          "path": "src/components/effectcn/menu.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menu.ts"
-        },
-        {
-          "path": "src/components/effectcn/menubar.ts",
-          "type": "registry:component",
-          "target": "@components/effectcn/menubar.ts"
         }
       ]
     }

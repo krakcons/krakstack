@@ -4,13 +4,7 @@
   "title": "Danger Confirmation",
   "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
   "dependencies": ["effect@^4.2.0", "react"],
-  "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "alert-dialog",
-    "button",
-    "input",
-    "label"
-  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
   "files": [
     {
       "path": "src/components/danger-confirmation/classes.ts",

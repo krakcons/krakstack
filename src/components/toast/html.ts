@@ -5,7 +5,6 @@ import {
   ToastProvider as ToastRequests,
   ToastProviderProps as KitToastProps,
 } from "effect/ui/kit";
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide";
 import {
   Toast,
   ToastAction,
@@ -16,7 +15,14 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/effectcn/toast";
-import { LoaderCircle, X, createLucideIcon } from "@/lib/lucide-effect";
+import {
+  CircleAlert,
+  CircleCheck,
+  Info as InfoIcon,
+  LoaderCircle,
+  TriangleAlert,
+  X,
+} from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveToastClasses } from "./classes";
 import { toastMessages } from "./index";
@@ -38,12 +44,11 @@ export const ToastProviderPropsSchema = Schema.Struct({
 export type ToastProviderProps = typeof ToastProviderPropsSchema.Type;
 
 const icons = {
-  success: createLucideIcon(CircleCheck),
-  error: createLucideIcon(CircleAlert),
-  warning: createLucideIcon(TriangleAlert),
+  success: CircleCheck,
+  error: CircleAlert,
+  warning: TriangleAlert,
   loading: LoaderCircle,
 };
-const InfoIcon = createLucideIcon(Info);
 
 /** Descendants post requests to ToastRequests; callers own action messages. */
 export const ToastProvider = <Msg, R>(
