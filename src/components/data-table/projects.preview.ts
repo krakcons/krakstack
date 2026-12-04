@@ -1,4 +1,12 @@
 import type { DataTableListOption } from "./react";
+import type { DataTableBadgeOption } from "./schema";
+import * as m from "@/paraglide/messages";
+
+const categoryLabels = {
+  Product: m.data_table_preview_category_product,
+  Growth: m.data_table_preview_category_growth,
+  Platform: m.data_table_preview_category_platform,
+};
 
 export type Project = {
   id: string;
@@ -6,11 +14,18 @@ export type Project = {
   summary: string;
   status: "Backlog" | "In Progress" | "Review" | "Shipped";
   owner: string;
-  category: "Product" | "Growth" | "Platform";
+  categories: readonly (keyof typeof categoryLabels)[];
   score: number;
   updated: string;
   members?: readonly DataTableListOption[];
 };
+
+export const projectStatusOptions = [
+  { value: "Backlog", variant: "muted" },
+  { value: "In Progress", variant: "info" },
+  { value: "Review", variant: "outline" },
+  { value: "Shipped", variant: "success" },
+] as const satisfies readonly DataTableBadgeOption[];
 
 export const projects: Project[] = [
   {
@@ -20,7 +35,7 @@ export const projects: Project[] = [
       "Capture qualified leads with plan preference and attribution metadata.",
     status: "In Progress",
     owner: "Ada",
-    category: "Growth",
+    categories: ["Growth", "Product"],
     score: 86,
     updated: "2026-04-21",
   },
@@ -30,7 +45,7 @@ export const projects: Project[] = [
     summary: "Track generated UI assets, ownership, and release readiness.",
     status: "Review",
     owner: "Grace",
-    category: "Platform",
+    categories: ["Platform"],
     score: 91,
     updated: "2026-04-19",
   },
@@ -41,7 +56,7 @@ export const projects: Project[] = [
       "Expose invoice state, payment health, and renewal risk to operators.",
     status: "Backlog",
     owner: "Linus",
-    category: "Product",
+    categories: ["Product"],
     score: 73,
     updated: "2026-04-14",
   },
@@ -51,7 +66,7 @@ export const projects: Project[] = [
     summary: "Review generated copy for English and French component docs.",
     status: "Shipped",
     owner: "Hedy",
-    category: "Product",
+    categories: ["Product", "Platform"],
     score: 95,
     updated: "2026-04-09",
   },
@@ -61,7 +76,7 @@ export const projects: Project[] = [
     summary: "Download filtered table state as CSV for handoff workflows.",
     status: "In Progress",
     owner: "Grace",
-    category: "Platform",
+    categories: ["Platform", "Growth"],
     score: 82,
     updated: "2026-04-08",
   },
@@ -72,7 +87,7 @@ export const projects: Project[] = [
       "Organize component pages around examples, API notes, and registry usage.",
     status: "Review",
     owner: "Ada",
-    category: "Platform",
+    categories: ["Platform"],
     score: 88,
     updated: "2026-04-03",
   },
@@ -83,7 +98,7 @@ export const projects: Project[] = [
       "Send high-signal lifecycle emails based on onboarding milestones.",
     status: "Backlog",
     owner: "Hedy",
-    category: "Growth",
+    categories: ["Growth"],
     score: 69,
     updated: "2026-03-28",
   },
@@ -93,7 +108,7 @@ export const projects: Project[] = [
     summary: "Publish concise release notes from merged component changes.",
     status: "Shipped",
     owner: "Linus",
-    category: "Platform",
+    categories: ["Platform", "Product"],
     score: 79,
     updated: "2026-03-24",
   },
@@ -126,8 +141,14 @@ export const exampleMembers = [
   "Sophie",
 ].map((label) => ({ value: label.toLowerCase(), label }));
 
+export const getProjectCategories = (project: Project) =>
+  project.categories.map((value) => ({
+    value,
+    label: categoryLabels[value](),
+  }));
+
 export const getProjectMembers = (project: Project) =>
   project.members ??
-  (project.category === "Growth"
+  (project.categories[0] === "Growth"
     ? exampleMembers
-    : exampleMembers.slice(0, project.category === "Product" ? 3 : 1));
+    : exampleMembers.slice(0, project.categories[0] === "Product" ? 3 : 1));

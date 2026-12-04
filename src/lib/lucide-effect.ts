@@ -1,5 +1,8 @@
 import type { Html } from "effect/ui/html";
 import {
+  CircleCheck as circleCheck,
+  Clock as clock,
+  Minus as minus,
   ArrowDown as arrowDown,
   ArrowUp as arrowUp,
   ListFilter as listFilter,
@@ -93,6 +96,9 @@ export const createLucideIcon =
       );
 
 export const Check = createLucideIcon(check);
+export const CircleCheck = createLucideIcon(circleCheck);
+export const Clock = createLucideIcon(clock);
+export const Minus = createLucideIcon(minus);
 export const ArrowDown = createLucideIcon(arrowDown);
 export const ArrowUp = createLucideIcon(arrowUp);
 export const ListFilter = createLucideIcon(listFilter);

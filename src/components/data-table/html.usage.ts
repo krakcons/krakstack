@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { DataTable } from "@krak-stack/registry/data-table/html";
+import { CircleCheck } from "@krak-stack/registry/lucide-effect";
 
 const Message = UiSchema.TaggedEnum({
   Selected: { ids: Schema.Array(Schema.String) },
@@ -32,6 +33,22 @@ export const WorkspaceTable = Html.component({
         columnDefs: [
           { id: "name", headerName: "Name", type: "text" },
           {
+            id: "status",
+            headerName: "Status",
+            type: "text",
+            display: "badge",
+            typeOptions: {
+              options: [
+                {
+                  value: "ready",
+                  label: "Ready",
+                  variant: "success",
+                  icon: CircleCheck,
+                },
+              ],
+            },
+          },
+          {
             id: "active",
             headerName: "Active",
             type: "boolean",
@@ -44,7 +61,11 @@ export const WorkspaceTable = Html.component({
               {
                 id: "workspace-1",
                 label: "Marketing",
-                cells: { name: "Marketing", active: model.enabled },
+                cells: {
+                  name: "Marketing",
+                  active: model.enabled,
+                  status: "ready",
+                },
                 primaryActionId: "toggle",
                 actions: [
                   { id: "toggle", name: "Toggle status" },

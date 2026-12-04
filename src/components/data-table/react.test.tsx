@@ -1558,9 +1558,10 @@ describe("DataTable model", () => {
     );
     const editable = screen.getByRole("checkbox", { name: "Toggle editable" });
     const toggleCell = editable.closest("[data-slot=data-table-boolean-cell]");
-    expect(toggleCell?.className).toContain("focus-within:ring-3");
-    expect(toggleCell?.className).toContain("focus-within:ring-inset");
-    expect(toggleCell?.className).not.toContain("focus-within:outline-2");
+    expect(toggleCell?.className).toContain("has-[:focus-visible]:outline-2");
+    expect(toggleCell?.className).toContain(
+      "has-[:focus-visible]:-outline-offset-2",
+    );
     fireEvent.click(editable);
     expect(onChange).toHaveBeenCalledExactlyOnceWith({
       value: true,
@@ -2527,7 +2528,7 @@ describe("DataTable model", () => {
     );
 
     const actionButton = screen.getAllByRole("button", { name: "Actions" })[0]!;
-    expect(actionButton.className).toContain("focus-visible:ring-inset");
+    expect(actionButton.className).toContain("focus-visible:-outline-offset-2");
     expect(actionButton.closest("td")?.className).toContain("bg-background");
     expect(actionButton.closest("td")?.className).toContain(
       "group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))]",

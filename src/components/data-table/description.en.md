@@ -64,6 +64,7 @@ Columns without `type` render their value as text. Built-in column types add for
 
 - `number` — localized decimal, percentage, or currency formatting. Values are left-aligned and sorted numerically.
 - `boolean` — a checkbox cell. Add `onChange` for controlled editing; otherwise it remains read-only.
+- `text` with `display: "badge"` — a read-only badge for a single string value, available in React and Effect UI HTML.
 - `date` — localized calendar dates, including `YYYY-MM-DD` values that should not shift across timezones.
 - `dateTime` — localized instants from `Date`, epoch milliseconds, or ISO timestamps with an explicit timezone.
 - `reference` — a combined label, secondary text, and optional image for one related entity.
@@ -76,6 +77,15 @@ List columns use `display: "list"` for comma-separated labels or `display: "icon
 Provide `getOptions`, `manageLabel`, and `onAdd` and/or `onRemove` to make a list editable. “Add item…” opens a searchable submenu; Remove appears under each selected item. Both operations keep the shared menu open. The caller owns persistence and row-data reconciliation.
 
 ### Column Example
+
+For a badge column, set `type: "text", display: "badge"` and optionally pass
+`typeOptions: { options: [{ value: "active", label: "Active", variant: "success" }] }`.
+Available variants are `default`, `secondary`, `outline`, `destructive`, `success`,
+`info`, and `muted`. To show a leading icon, pass a React node as `icon` in React
+or an icon renderer such as `CircleCheck` from `@krak-stack/registry/lucide-effect` in HTML.
+Unconfigured values use their original text in a secondary badge; empty values
+show a dash. Search matches both labels and values. The filter menu shows labels,
+but stores values in the query. Sorting and export also use the original values.
 
 ```tsx
 const columns = [

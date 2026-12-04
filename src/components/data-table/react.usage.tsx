@@ -2,11 +2,34 @@ import {
   DataTable,
   type DataTableColDef,
 } from "@krak-stack/registry/data-table/react";
+import { Archive, CircleCheck } from "lucide-react";
 
-type Asset = { id: string; name: string; amount: number };
+type Asset = { id: string; name: string; amount: number; status: string };
 
 const columns: DataTableColDef<Asset>[] = [
   { field: "name", headerName: "Name" },
+  {
+    field: "status",
+    headerName: "Status",
+    type: "text",
+    display: "badge",
+    typeOptions: {
+      options: [
+        {
+          value: "active",
+          label: "Active",
+          variant: "success",
+          icon: <CircleCheck />,
+        },
+        {
+          value: "archived",
+          label: "Archived",
+          variant: "muted",
+          icon: <Archive />,
+        },
+      ],
+    },
+  },
   {
     field: "amount",
     headerName: "Amount",
