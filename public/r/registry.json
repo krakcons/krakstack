@@ -4751,7 +4751,7 @@
       "description": "A responsive application sidebar with a mobile drawer and page header.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-04"
       },
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [

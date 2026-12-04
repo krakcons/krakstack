@@ -150,9 +150,10 @@ export const SidebarLayout = Html.component({
             .class("shrink-0 overflow-x-clip")
             .children(
               h.div
+                .attr("data-collapsible", narrow ? "icon" : undefined)
                 .class(
                   cn(
-                    "flex flex-col gap-2 p-2 empty:hidden",
+                    "group flex flex-col gap-2 p-2 empty:hidden",
                     !mobile &&
                       "[&_[data-slot=app-brand]]:transition-[padding] [&_[data-slot=app-brand]]:duration-200 [&_[data-slot=app-brand]]:ease-in-out motion-reduce:[&_[data-slot=app-brand]]:transition-none",
                     narrow && "[&_[data-slot=app-brand]]:px-0",
