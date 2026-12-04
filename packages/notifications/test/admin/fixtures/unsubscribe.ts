@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect";
-import { KrakSend } from "../../src/index.js";
-import { SendStorageError } from "../../src/schema.js";
+import { KrakSend } from "../../../src/admin/index.js";
+import { SendStorageError } from "../../../src/admin/schema.js";
 
 export const contactId = "019a0000-0000-7000-8000-000000000001";
 export const makeUnsubscribeFixture = (failure?: SendStorageError) => {

@@ -11,21 +11,21 @@ import {
   makeFakeTransport,
   type FakeTransportOptions,
 } from "@krak-stack/notifications/testing";
-import { KrakSend } from "../../src/index.js";
-import { sendRuntimeLayer } from "../../src/policy.js";
-import { SendUnsubscribe } from "../../src/unsubscribe.js";
-import { SendFeedback } from "../../src/feedback.js";
-import { SendCampaigns } from "../../src/campaign.js";
-import { SendOperations } from "../../src/operations.js";
-import { NotificationDeliveryAdmin } from "../../../notifications/src/admin/deliveries.js";
-import { makeCampaignSafetyLayer } from "../../src/campaign.safety.js";
-import { contactRecipientPolicyLayer } from "../../../notifications/src/admin/recipient.js";
-import { NotificationEmailConsent } from "../../../notifications/src/consent.js";
+import { KrakSend } from "../../../src/admin/index.js";
+import { sendRuntimeLayer } from "../../../src/admin/policy.js";
+import { SendUnsubscribe } from "../../../src/admin/unsubscribe.js";
+import { SendFeedback } from "../../../src/admin/feedback.js";
+import { SendCampaigns } from "../../../src/admin/campaign.js";
+import { SendOperations } from "../../../src/admin/operations.js";
+import { NotificationDeliveryAdmin } from "../../../src/admin/deliveries.js";
+import { makeCampaignSafetyLayer } from "../../../src/admin/campaign.safety.js";
+import { contactRecipientPolicyLayer } from "../../../src/admin/recipient.js";
+import { NotificationEmailConsent } from "../../../src/consent.js";
 import {
   publicationPoliciesLayer,
   type PublicationPolicyExtension,
-} from "../../../notifications/src/publication-policy.js";
-import { notificationFeedbackLayer } from "../../../notifications/src/feedback.js";
+} from "../../../src/publication-policy.js";
+import { notificationFeedbackLayer } from "../../../src/feedback.js";
 
 export const unsubscribeOptions = {
   secret: Redacted.make(

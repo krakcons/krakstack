@@ -2,18 +2,18 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Layer, Path } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiError, HttpApiTest } from "effect/http-api";
-import { SendFeedback } from "../src/feedback.js";
+import { SendFeedback } from "../../src/admin/feedback.js";
 import {
   CurrentFeedbackSource,
   SendFeedbackAccess,
   SendFeedbackApi,
-} from "../src/feedback.api.js";
-import { sendFeedbackHandlers } from "../src/feedback.api.builder.js";
+} from "../../src/admin/feedback.api.js";
+import { sendFeedbackHandlers } from "../../src/admin/feedback.api.builder.js";
 import {
   FeedbackPayload,
   RecordFeedback,
   SendStorageError,
-} from "../src/schema.js";
+} from "../../src/admin/schema.js";
 
 const payload = {
   eventId: "provider-event",

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Deferred, Effect } from "effect";
 import * as TestClock from "effect/testing/TestClock";
-import { SendFeedback, feedbackReconciliationLayer } from "../src/feedback.js";
-import { SendStorageError } from "../src/schema.js";
+import { SendFeedback, feedbackReconciliationLayer } from "../../src/admin/feedback.js";
+import { SendStorageError } from "../../src/admin/schema.js";
 
 describe("feedback reconciliation lifecycle", () => {
   it.effect("retries a failed batch and stops when its host scope closes", () =>

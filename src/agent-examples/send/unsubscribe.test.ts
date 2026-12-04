@@ -1,13 +1,13 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Layer, Path } from "effect";
 import { HttpRouter } from "effect/http";
-import { SendUnsubscribe } from "../../../packages/send/src/unsubscribe";
-import { SendStorageError } from "../../../packages/send/src/schema";
+import { SendUnsubscribe } from "../../../packages/notifications/src/admin/unsubscribe";
+import { SendStorageError } from "../../../packages/notifications/src/admin/schema";
 import {
   contactId,
   makeUnsubscribeFixture,
-} from "../../../packages/send/test/fixtures/unsubscribe";
-import { unsubscribeOptions } from "../../../packages/send/test/fixtures/send";
+} from "../../../packages/notifications/test/admin/fixtures/unsubscribe";
+import { unsubscribeOptions } from "../../../packages/notifications/test/admin/fixtures/send";
 import { sendUnsubscribeRoutes } from "./unsubscribe";
 
 describe("contact unsubscribe HTTP boundary", () => {

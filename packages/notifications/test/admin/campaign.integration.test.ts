@@ -2,12 +2,12 @@ import { describe, expect, it } from "@effect/vitest";
 import { DateTime, Effect } from "effect";
 import { WorkflowEngine } from "effect/workflow";
 import * as TestClock from "effect/testing/TestClock";
-import { SendCampaigns } from "../src/campaign.js";
+import { SendCampaigns } from "../../src/admin/campaign.js";
 import {
   DispatchSendCampaignBatchV1,
   campaignWorkflowLayer,
-} from "../src/campaign.workflows.js";
-import { CreateCampaign } from "../src/schema.js";
+} from "../../src/admin/campaign.workflows.js";
+import { CreateCampaign } from "../../src/admin/schema.js";
 import { withSend } from "./fixtures/send.js";
 
 export const campaignPayload = {
@@ -42,7 +42,7 @@ const grant = (contactId: string, requestId: string) =>
     actor: "host",
     noticeVersion: "v1",
   }) satisfies Parameters<
-    import("../src/index.js").KrakSend["Service"]["recordEmailConsent"]
+    import("../../src/admin/index.js").KrakSend["Service"]["recordEmailConsent"]
   >[0];
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)(

@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import { NodeHttpServer, NodeServices } from "@effect/platform-node";
 import { Effect, Layer } from "effect";
 import { HttpRouter } from "effect/http";
-import { SendUnsubscribe } from "../packages/send/src/unsubscribe";
-import { withSend } from "../packages/send/test/fixtures/send";
+import { SendUnsubscribe } from "../packages/notifications/src/admin/unsubscribe";
+import { withSend } from "../packages/notifications/test/admin/fixtures/send";
 import { sendUnsubscribeRoutes } from "../src/agent-examples/send/unsubscribe";
 import * as m from "../src/paraglide/messages";
 

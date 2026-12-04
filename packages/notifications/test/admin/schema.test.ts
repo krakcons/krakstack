@@ -5,7 +5,7 @@ import {
   CreateContact,
   QueueEmail,
   RecordEmailConsent,
-} from "../src/schema.js";
+} from "../../src/admin/schema.js";
 
 describe("KrakSend boundary validation", () => {
   it.effect(

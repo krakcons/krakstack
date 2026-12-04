@@ -225,14 +225,12 @@ Paraglide. Public documentation never mounts the console.
 
 ## Compatibility
 
-The unpublished send workspace is private and retained only as a compatibility
-adapter/test harness. New consumers need only the notifications package. Legacy
-SQL tables, migration ledger names, `kraksend.v1`, publication prefixes, token
+Legacy SQL tables, migration ledger names, `kraksend.v1`, publication prefixes, token
 purposes and versioned workflow/activity names are deliberately unchanged: renaming
 persisted identifiers would strand records, tokens, queued deliveries or workflows.
 `KrakSend` remains a deprecated source alias for `NotificationContacts`.
 
 Run database coverage against `TEST_DATABASE_URL`, never `DATABASE_URL`:
-`bun run --cwd packages/send test`. Browser journeys are in
+`bun run --cwd packages/notifications test test/admin`. Browser journeys are in
 `e2e/send-operations.spec.ts`, `e2e/send-campaign.spec.ts` and
 `e2e/send-unsubscribe.spec.ts`; they use isolated Postgres and fake transport.

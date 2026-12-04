@@ -1,6 +1,6 @@
 import { HttpServerResponse } from "effect/http";
 import { renderToStaticMarkup } from "react-dom/server";
-import { makeSendUnsubscribeRoutes } from "../../../packages/send/src/unsubscribe.routes";
+import { makeSendUnsubscribeRoutes } from "../../../packages/notifications/src/admin/unsubscribe.routes";
 import * as m from "../../paraglide/messages";
 
 // Mount separately from host login, cookie-CSRF and locale-redirect middleware.

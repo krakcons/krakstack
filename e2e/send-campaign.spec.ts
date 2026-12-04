@@ -8,10 +8,10 @@ import { NodeHttpServer, NodeServices } from "@effect/platform-node";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
 import { HttpApiError } from "effect/http-api";
-import { CurrentSendAdmin, SendAdmin } from "../packages/send/src/api";
-import { SendCampaigns } from "../packages/send/src/campaign";
-import { sendCampaignRoutes } from "../packages/send/src/campaign.api.builder";
-import { withSend } from "../packages/send/test/fixtures/send";
+import { CurrentSendAdmin, SendAdmin } from "../packages/notifications/src/admin/api";
+import { SendCampaigns } from "../packages/notifications/src/admin/campaign";
+import { sendCampaignRoutes } from "../packages/notifications/src/admin/campaign.api.builder";
+import { withSend } from "../packages/notifications/test/admin/fixtures/send";
 import { sendCampaignMessages } from "../src/agent-examples/send/campaign.messages";
 
 for (const locale of ["en", "fr"] as const) {

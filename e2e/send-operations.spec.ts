@@ -9,14 +9,14 @@ import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer, HttpServerRequest } from "effect/http";
 import { HttpApiError } from "effect/http-api";
 import { SqlClient } from "effect/sql";
-import { CurrentSendAdmin, SendAdmin } from "../packages/send/src/api";
-import { KrakSend } from "../packages/send/src/index";
-import { SendCampaigns } from "../packages/send/src/campaign";
-import { SendOperations } from "../packages/send/src/operations";
-import { sendAdminRoutes } from "../packages/send/src/api.builder";
-import { sendCampaignRoutes } from "../packages/send/src/campaign.api.builder";
-import { sendOperationsRoutes } from "../packages/send/src/operations.api.builder";
-import { withSend } from "../packages/send/test/fixtures/send";
+import { CurrentSendAdmin, SendAdmin } from "../packages/notifications/src/admin/api";
+import { KrakSend } from "../packages/notifications/src/admin/index";
+import { SendCampaigns } from "../packages/notifications/src/admin/campaign";
+import { SendOperations } from "../packages/notifications/src/admin/operations";
+import { sendAdminRoutes } from "../packages/notifications/src/admin/api.builder";
+import { sendCampaignRoutes } from "../packages/notifications/src/admin/campaign.api.builder";
+import { sendOperationsRoutes } from "../packages/notifications/src/admin/operations.api.builder";
+import { withSend } from "../packages/notifications/test/admin/fixtures/send";
 import { sendOperationsMessages } from "../src/agent-examples/send/operations.messages";
 import { sendCampaignMessages } from "../src/agent-examples/send/campaign.messages";
 import * as messages from "../src/paraglide/messages";
@@ -598,7 +598,10 @@ for (const locale of ["en", "fr"] as const) {
                 has: page.getByText("staff-order-22", { exact: true }),
               });
             await nativeRow
-              .getByRole("button", { name: m.inspect, exact: true })
+              .getByRole("button", { name: tableMessages.actions, exact: true })
+              .click();
+            await page
+              .getByRole("menuitem", { name: m.inspect, exact: true })
               .click();
             const nativeDetail = page.getByRole("dialog");
             await expect(
@@ -635,7 +638,10 @@ for (const locale of ["en", "fr"] as const) {
               }),
             });
             await product
-              .getByRole("button", { name: m.inspect, exact: true })
+              .getByRole("button", { name: tableMessages.actions, exact: true })
+              .click();
+            await page
+              .getByRole("menuitem", { name: m.inspect, exact: true })
               .click();
             const detail = page.getByRole("dialog");
             await expect(
@@ -648,7 +654,10 @@ for (const locale of ["en", "fr"] as const) {
               detail.getByText("staff-account", { exact: true }),
             ).toBeVisible();
             await expect(
-              detail.getByRole("cell", { name: m.outcomes.Sent, exact: true }),
+              detail.getByRole("cell", {
+                name: dm.common.outcomes.Sent,
+                exact: true,
+              }),
             ).toBeVisible();
             await expect(
               detail.getByRole("button", { name: m.contactId, exact: true }),
@@ -680,7 +689,10 @@ for (const locale of ["en", "fr"] as const) {
               .getByRole("row")
               .filter({ has: page.getByText(email, { exact: true }) });
             await contactRow
-              .getByRole("button", { name: m.inspect, exact: true })
+              .getByRole("button", { name: tableMessages.actions, exact: true })
+              .click();
+            await page
+              .getByRole("menuitem", { name: m.inspect, exact: true })
               .click();
             await expect(
               detail.getByText(email, { exact: true }),

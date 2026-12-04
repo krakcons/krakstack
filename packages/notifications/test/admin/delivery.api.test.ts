@@ -6,11 +6,11 @@ import {
   DeliveryAdminApi,
   DeliveryAdmin,
   CurrentDeliveryAdmin,
-} from "../../notifications/src/admin/delivery.api.js";
-import { deliveryAdminHandlers } from "../../notifications/src/admin/delivery.api.builder.js";
-import { NotificationDeliveryAdmin } from "../../notifications/src/admin/deliveries.js";
-import { SendStorageError } from "../../notifications/src/admin/schema.js";
-import { SendAdmin, CurrentSendAdmin } from "../src/api.js";
+} from "../../src/admin/delivery.api.js";
+import { deliveryAdminHandlers } from "../../src/admin/delivery.api.builder.js";
+import { NotificationDeliveryAdmin } from "../../src/admin/deliveries.js";
+import { SendStorageError } from "../../src/admin/schema.js";
+import { SendAdmin, CurrentSendAdmin } from "../../src/admin/api.js";
 
 const id = "019a0000-0000-7000-8000-000000000001";
 const access = {

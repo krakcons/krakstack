@@ -10,8 +10,8 @@ import {
 } from "@krak-stack/notifications/runtime";
 import { makeFakeTransport } from "@krak-stack/notifications/testing";
 
-import { KrakSend } from "../src/index.js";
-import { sendRuntimeLayer } from "../src/policy.js";
+import { KrakSend } from "../../src/admin/index.js";
+import { sendRuntimeLayer } from "../../src/admin/policy.js";
 
 const withSend = <A, E>(
   run: (fixture: {

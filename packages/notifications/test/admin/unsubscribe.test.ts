@@ -3,7 +3,7 @@ import { DateTime, Effect, Layer, Redacted, Schema } from "effect";
 import { Mac, SecureRandom } from "effect/crypto";
 import { Base64Url } from "effect/encoding";
 import * as TestClock from "effect/testing/TestClock";
-import { SendUnsubscribe } from "../src/unsubscribe.js";
+import { SendUnsubscribe } from "../../src/admin/unsubscribe.js";
 import { contactId, makeUnsubscribeFixture } from "./fixtures/unsubscribe.js";
 import { unsubscribeOptions } from "./fixtures/send.js";
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
 import { NotificationService } from "@krak-stack/notifications";
 import { NotificationRuntime } from "@krak-stack/notifications/runtime";
-import { KrakSend } from "../src/index.js";
-import { RecordFeedback } from "../src/schema.js";
+import { KrakSend } from "../../src/admin/index.js";
+import { RecordFeedback } from "../../src/admin/schema.js";
 import { withSend } from "./fixtures/send.js";
 
 const scope = {

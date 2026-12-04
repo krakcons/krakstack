@@ -3,10 +3,10 @@ import { Effect, FileSystem, Layer, Path } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiError, HttpApiTest } from "effect/http-api";
 
-import { CurrentSendAdmin, SendAdmin, SendAdminApi } from "../src/api.js";
-import { sendAdminHandlers } from "../src/api.builder.js";
-import { KrakSend } from "../src/index.js";
-import { SendStorageError } from "../src/schema.js";
+import { CurrentSendAdmin, SendAdmin, SendAdminApi } from "../../src/admin/api.js";
+import { sendAdminHandlers } from "../../src/admin/api.builder.js";
+import { KrakSend } from "../../src/admin/index.js";
+import { SendStorageError } from "../../src/admin/schema.js";
 
 const fixture = () => {
   let calls = 0;

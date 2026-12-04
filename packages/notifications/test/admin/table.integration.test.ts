@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { withSend } from "./fixtures/send.js";
-import { initialTableState } from "../../notifications/src/admin/table.schema.js";
+import { initialTableState } from "../../src/admin/table.schema.js";
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)(
   "notification administration tables",

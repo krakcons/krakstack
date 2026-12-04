@@ -2,11 +2,11 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Layer, Path } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiError, HttpApiTest } from "effect/http-api";
-import { CurrentSendAdmin, SendAdmin } from "../src/api.js";
-import { SendCampaignApi } from "../src/campaign.api.js";
-import { sendCampaignHandlers } from "../src/campaign.api.builder.js";
-import { SendCampaigns } from "../src/campaign.js";
-import { SendStorageError, type CreateCampaign } from "../src/schema.js";
+import { CurrentSendAdmin, SendAdmin } from "../../src/admin/api.js";
+import { SendCampaignApi } from "../../src/admin/campaign.api.js";
+import { sendCampaignHandlers } from "../../src/admin/campaign.api.builder.js";
+import { SendCampaigns } from "../../src/admin/campaign.js";
+import { SendStorageError, type CreateCampaign } from "../../src/admin/schema.js";
 
 const id = "019a0000-0000-7000-8000-000000000001";
 const payload: typeof CreateCampaign.Type = {

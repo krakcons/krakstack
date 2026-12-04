@@ -11,12 +11,12 @@ import {
   type PublicationAccess,
 } from "@krak-stack/notifications/integration";
 import { withSend } from "./fixtures/send.js";
-import { initialTableState } from "../../notifications/src/admin/table.schema.js";
+import { initialTableState } from "../../src/admin/table.schema.js";
 import type {
   PublicationInput,
   PublicationRecipient,
   DeliveryPolicy,
-} from "../../notifications/src/schema.js";
+} from "../../src/schema.js";
 
 const scope = {
   recipientUserId: "account-1",

@@ -3,9 +3,9 @@ import { Effect } from "effect";
 import * as TestClock from "effect/testing/TestClock";
 import { NotificationTransportRetryable } from "@krak-stack/notifications/transport";
 import { withSend } from "./fixtures/send.js";
-import { initialTableState } from "../../notifications/src/admin/table.schema.js";
-import type { DeliveryAdminAccess } from "../../notifications/src/admin/delivery.schema.js";
-import type { NotificationScope } from "../../notifications/src/schema.js";
+import { initialTableState } from "../../src/admin/table.schema.js";
+import type { DeliveryAdminAccess } from "../../src/admin/delivery.schema.js";
+import type { NotificationScope } from "../../src/schema.js";
 
 const scope = {
   recipientUserId: "account-one",

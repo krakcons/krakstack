@@ -2,11 +2,11 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Layer, Path } from "effect";
 import { HttpServer } from "effect/http";
 import { HttpApiError, HttpApiTest } from "effect/http-api";
-import { SendAdmin, CurrentSendAdmin } from "../src/api.js";
-import { SendOperationsApi } from "../src/operations.api.js";
-import { sendOperationsHandlers } from "../src/operations.api.builder.js";
-import { SendOperations } from "../src/operations.js";
-import { SendStorageError } from "../src/schema.js";
+import { SendAdmin, CurrentSendAdmin } from "../../src/admin/api.js";
+import { SendOperationsApi } from "../../src/admin/operations.api.js";
+import { sendOperationsHandlers } from "../../src/admin/operations.api.builder.js";
+import { SendOperations } from "../../src/admin/operations.js";
+import { SendStorageError } from "../../src/admin/schema.js";
 const id = "019a0000-0000-7000-8000-000000000001";
 const fixture = (fail = false) => {
   let calls = 0;

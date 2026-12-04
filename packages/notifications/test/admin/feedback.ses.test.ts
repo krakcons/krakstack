@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Schema } from "effect";
-import { normalizeSesFeedback } from "../src/feedback.ses.js";
-import { SesFeedbackNotification } from "../src/schema.js";
+import { normalizeSesFeedback } from "../../src/admin/feedback.ses.js";
+import { SesFeedbackNotification } from "../../src/admin/schema.js";
 
 const timestamp = "2026-11-06T12:00:00Z";
 const mail = { messageId: "ses-message" };

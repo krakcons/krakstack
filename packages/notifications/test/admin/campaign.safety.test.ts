@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import {
   makeCampaignSafetyLayer,
   SendCampaignSafety,
-} from "../src/campaign.safety.js";
-import { CampaignSafetyError } from "../src/schema.js";
+} from "../../src/admin/campaign.safety.js";
+import { CampaignSafetyError } from "../../src/admin/schema.js";
 
 describe("campaign sending safeguards", () => {
   it.effect("fails closed without host configuration", () =>
