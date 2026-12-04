@@ -18,12 +18,16 @@ import { cn } from "@/lib/utils";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Component, View } from "effect/ui";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
-import { resolveSearchMenuClasses } from "./classes";
+import {
+  resolveSearchMenuClasses,
+  searchMenuDialogPadding,
+  searchMenuShortcutClass,
+} from "./classes";
 import {
   SearchMenuMessage as Message,
   searchMenuBehaviours,
   searchMenuMessages,
-  searchMenuOptions,
+  searchMenuStateOptions,
 } from "./index";
 import type {
   SearchMenuProps as SharedProps,
@@ -35,7 +39,7 @@ export type {
   SearchMenuMessageTranslations,
 } from "./schema";
 
-const SearchModel = Component.define(searchMenuOptions).make({
+const SearchModel = Component.define(searchMenuStateOptions).make({
   ...searchMenuBehaviours,
   view: () => View.text(""),
 });
@@ -69,6 +73,7 @@ export function SearchMenu({
   messages,
   shortcutLabel = "⌘K",
   enableShortcut = true,
+  shortcutScope = "document",
   className,
   open,
   onOpenChange,
@@ -85,7 +90,8 @@ export function SearchMenu({
   const resolvedPlaceholder = placeholder ?? labels.placeholder;
   const resolvedInputPlaceholder = inputPlaceholder ?? labels.inputPlaceholder;
   const resolvedEmptyMessage = emptyMessage ?? labels.emptyMessage;
-  const { model, send } = useModel(SearchModel, { groups, open, query });
+  // React elements in the result list belong to the view, not the model.
+  const { model, send } = useModel(SearchModel, { open, query });
   const isOpen = open ?? model.open;
   const searchQuery = query ?? model.query;
   const externalGroups = shouldFilter === false ? groups : undefined;
@@ -138,10 +144,10 @@ export function SearchMenu({
   );
 
   useEffect(() => {
-    if (!enableShortcut) return;
+    if (!enableShortcut || shortcutScope !== "document") return;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "k") return;
+      if (event.defaultPrevented || event.key.toLowerCase() !== "k") return;
       if (!event.metaKey && !event.ctrlKey) return;
 
       event.preventDefault();
@@ -150,7 +156,7 @@ export function SearchMenu({
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [enableShortcut, isOpen, setOpen]);
+  }, [enableShortcut, shortcutScope, isOpen, setOpen]);
 
   return (
     <>
@@ -164,15 +170,26 @@ export function SearchMenu({
           className,
         )}
         onClick={() => setOpen(true)}
+        onKeyDown={
+          enableShortcut && shortcutScope === "trigger"
+            ? (event) => {
+                if (
+                  event.key.toLowerCase() !== "k" ||
+                  !(event.metaKey || event.ctrlKey)
+                )
+                  return;
+                event.preventDefault();
+                setOpen(!isOpen);
+              }
+            : undefined
+        }
       >
         <SearchIcon className="size-4 shrink-0" />
         <span className="text-muted-foreground hidden min-w-0 flex-1 truncate text-left font-normal sm:block">
           {resolvedPlaceholder}
         </span>
         {enableShortcut ? (
-          <kbd className="bg-muted text-muted-foreground pointer-events-none hidden h-5 items-center rounded border px-1.5 font-mono text-[10px] font-medium sm:inline-flex">
-            {shortcutLabel}
-          </kbd>
+          <kbd className={searchMenuShortcutClass}>{shortcutLabel}</kbd>
         ) : null}
       </Button>
       <CommandDialog
@@ -180,7 +197,7 @@ export function SearchMenu({
         onOpenChange={setOpen}
         title={resolvedTitle}
         description={resolvedDescription}
-        className="[&>[data-slot=dialog-close]]:hidden"
+        className={`${searchMenuDialogPadding} [&>[data-slot=dialog-close]]:hidden`}
       >
         <Command
           {...(shouldFilter === undefined ? {} : { shouldFilter })}
@@ -212,7 +229,7 @@ export function SearchMenu({
                 variant="ghost"
                 size="icon-sm"
                 aria-label={labels.clearSearch}
-                className="absolute top-1.5 right-2"
+                className="absolute end-2 top-[calc(50%+2px)] -translate-y-1/2"
                 onKeyDown={(event) => {
                   // Let Enter activate the button rather than select a result.
                   if (event.key === "Enter") event.stopPropagation();

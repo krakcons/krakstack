@@ -15,7 +15,7 @@ export const Preview = () => {
     <div className="space-y-3">
       <SearchMenu
         locale={getLocale()}
-        enableShortcut={false}
+        shortcutScope="trigger"
         placeholder={m.home_browse_registry()}
         groups={[
           {

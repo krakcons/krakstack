@@ -48,10 +48,17 @@ export const searchMenuOptions = {
   message: SearchMenuMessage,
   restore: false,
 } as const;
+export const searchMenuStateOptions = {
+  ...searchMenuOptions,
+  props: Schema.Struct({
+    open: SearchMenuPropsSchema.fields.open,
+    query: SearchMenuPropsSchema.fields.query,
+  }).annotate({ identifier: "SearchMenuStateProps" }),
+} as const;
 export type SearchState = typeof searchMenuOptions.model.Type;
 export const updateSearchMenu = (
   model: SearchState,
-  props: SearchMenuProps,
+  props: Pick<SearchMenuProps, "open" | "query">,
   message: typeof SearchMenuMessage.Type,
 ): SearchState => {
   switch (message._tag) {
@@ -71,9 +78,14 @@ export const updateSearchMenu = (
 };
 type Message = typeof SearchMenuMessage.Type;
 const update: (
-  context: Component.Update<SearchState, Message, never, SearchMenuProps>,
+  context: Component.Update<
+    SearchState,
+    Message,
+    never,
+    Pick<SearchMenuProps, "open" | "query">
+  >,
   message: Message,
-) => SearchState = Component.define(searchMenuOptions).update({
+) => SearchState = Component.define(searchMenuStateOptions).update({
   SetOpen: ($, message) => updateSearchMenu($.model, $.props, message),
   Reset: ($, message) => updateSearchMenu($.model, $.props, message),
   SetQuery: ($, message) => updateSearchMenu($.model, $.props, message),

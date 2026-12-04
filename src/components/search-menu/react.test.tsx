@@ -49,3 +49,32 @@ it("lets an embedded menu opt out of the global shortcut without disabling its t
     await screen.findByRole("dialog", { name: "Demo search" }),
   ).toBeDefined();
 });
+
+it("opens only the embedded menu when its focused trigger receives the shortcut", async () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  render(
+    <>
+      <SearchMenu title="Site search" groups={[]} />
+      <SearchMenu
+        title="Demo search"
+        placeholder="Search the demo"
+        groups={[]}
+        shortcutScope="trigger"
+      />
+    </>,
+  );
+  const trigger = screen.getByRole("button", { name: "Search the demo" });
+  trigger.focus();
+  fireEvent.keyDown(trigger, { key: "k", metaKey: true });
+  expect(
+    await screen.findByRole("dialog", { name: "Demo search" }),
+  ).toBeDefined();
+  expect(screen.queryByRole("dialog", { name: "Site search" })).toBeNull();
+});

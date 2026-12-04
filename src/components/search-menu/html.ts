@@ -2,12 +2,12 @@ import { Schema } from "effect";
 import { Subscription, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Combobox, Dialog } from "effect/ui/kit";
-import { Search } from "lucide";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   ComboboxClear,
   ComboboxEmpty,
   ComboboxItem,
+  ComboboxSearchInput,
 } from "@/components/effectcn/combobox";
 import {
   DialogBackdrop,
@@ -17,8 +17,12 @@ import {
   DialogViewport,
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { createLucideIcon, X } from "@/lib/lucide-effect";
-import { resolveSearchMenuClasses } from "./classes";
+import { Search as SearchIcon, createLucideIcon } from "@/lib/lucide-effect";
+import {
+  resolveSearchMenuClasses,
+  searchMenuDialogPadding,
+  searchMenuShortcutClass,
+} from "./classes";
 import {
   SearchMenuMessage as Message,
   searchMenuBehaviours,
@@ -60,7 +64,6 @@ const Props = SearchMenuPropsSchema.mapFields((fields) => ({
 export type SearchMenuItem = typeof Item.Type;
 export type SearchMenuGroup = typeof Group.Type;
 export type SearchMenuProps = typeof Props.Type;
-const SearchIcon = createLucideIcon(Search);
 const Events = UiSchema.TaggedEnum({
   OpenChanged: { open: Schema.Boolean },
   QueryChanged: { query: Schema.String },
@@ -91,6 +94,7 @@ export const SearchMenu = Html.component({
   },
   subscriptions: ({ props, model }) => [
     props.enableShortcut !== false &&
+      props.shortcutScope !== "trigger" &&
       Subscription.direct<boolean, typeof Message.Type>(
         "SearchMenu/shortcut",
         undefined,
@@ -99,6 +103,7 @@ export const SearchMenu = Html.component({
           if (typeof document === "undefined") return () => {};
           const onKeyDown = (event: KeyboardEvent) => {
             if (
+              event.defaultPrevented ||
               event.key.toLowerCase() !== "k" ||
               !(event.metaKey || event.ctrlKey) ||
               !controls.drawn()
@@ -124,6 +129,24 @@ export const SearchMenu = Html.component({
     const inputPlaceholder = props.inputPlaceholder ?? copy.inputPlaceholder;
     const open = props.open ?? model.open;
     const query = props.query ?? model.query;
+    const trigger = h.button.class(
+      buttonVariants({
+        variant: "outline",
+        size: "icon",
+        class: `sm:h-9 sm:w-64 sm:justify-start sm:gap-2.5 sm:px-2.5 sm:font-normal ${props.className ?? ""}`,
+      }),
+    );
+    const scopedTrigger =
+      props.enableShortcut !== false && props.shortcutScope === "trigger"
+        ? trigger.on(
+            "keydown",
+            ({ key, meta, ctrl }) =>
+              key.toLowerCase() === "k" && (meta || ctrl)
+                ? Message.SetOpen({ open: !open })
+                : undefined,
+            { preventDefault: true },
+          )
+        : trigger;
     const items = props.groups.flatMap(({ heading, items }) =>
       items.map((item) => ({
         value: item.id,
@@ -143,15 +166,7 @@ export const SearchMenu = Html.component({
       view: (dialog) =>
         h.div.children(
           dialog
-            .trigger(
-              h.button.class(
-                buttonVariants({
-                  variant: "outline",
-                  size: "icon",
-                  class: `sm:h-9 sm:w-64 sm:justify-start sm:gap-2.5 sm:px-2.5 sm:font-normal ${props.className ?? ""}`,
-                }),
-              ),
-            )
+            .trigger(scopedTrigger)
             .attr("aria-label", placeholder)
             .children(
               SearchIcon(h, { size: 16 }),
@@ -162,9 +177,7 @@ export const SearchMenu = Html.component({
                 .children(placeholder),
               props.enableShortcut !== false &&
                 h.kbd
-                  .class(
-                    "bg-muted text-muted-foreground hidden rounded border px-1.5 font-mono text-[10px] sm:inline-flex",
-                  )
+                  .class(searchMenuShortcutClass)
                   .children(props.shortcutLabel ?? "⌘K"),
             ),
           dialog.portal(h.div)?.children(
@@ -173,8 +186,7 @@ export const SearchMenu = Html.component({
             }),
             DialogViewport(h, dialog).children(
               DialogPopup(h, dialog, {
-                class:
-                  "max-w-lg gap-0 overflow-hidden p-0 motion-reduce:transition-none",
+                class: `max-w-lg gap-0 overflow-hidden motion-reduce:transition-none ${searchMenuDialogPadding}`,
               }).children(
                 DialogTitle(h, dialog, { class: "sr-only" }).children(
                   props.title ?? copy.title,
@@ -214,38 +226,16 @@ export const SearchMenu = Html.component({
                       combo.items.map(({ value }) => value),
                     );
                     return h.div.children(
-                      // effectcn Combobox search row, adapted for an inline list
-                      // and Dialog's initial-focus marker on the input.
-                      combo
-                        .inputGroup(
-                          h.div.class(
-                            "text-muted-foreground flex shrink-0 items-center border-b px-3 [&_svg]:size-3.5",
-                          ),
-                        )
-                        .children(
-                          SearchIcon(h, {
-                            size: 16,
-                            className: "text-muted-foreground",
-                          }),
-                          dialog.initialFocus(
-                            combo.input(
-                              h.input
-                                .attrs({
-                                  placeholder: inputPlaceholder,
-                                  "aria-label": inputPlaceholder,
-                                })
-                                .class(
-                                  "text-foreground placeholder:text-muted-foreground h-9 min-w-0 flex-1 bg-transparent px-2 text-[13px] outline-none",
-                                ),
-                            ),
-                          ),
-                          ComboboxClear(h, combo, {
-                            class:
-                              "focus-visible:outline-ring motion-reduce:transition-none",
-                          })
-                            ?.attr("aria-label", copy.clearSearch)
-                            .children(X(h, { size: 16 })),
-                        ),
+                      combo.inputGroup(h.div.class("relative")).children(
+                        ComboboxSearchInput(h, combo, {
+                          placeholder: inputPlaceholder,
+                          class: query ? "pr-9" : undefined,
+                        }),
+                        ComboboxClear(h, combo, {
+                          class:
+                            "absolute inset-y-0 end-2 my-auto focus-visible:outline-ring motion-reduce:transition-none",
+                        })?.attr("aria-label", copy.clearSearch),
+                      ),
                       ComboboxEmpty(h, combo).children(
                         props.emptyMessage ?? copy.emptyMessage,
                       ),
