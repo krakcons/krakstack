@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Predicate, Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { Dialog } from "effect/ui/kit";
 import { PanelLeft } from "lucide";
@@ -89,9 +89,13 @@ const IconNode = Schema.mutable(
     ),
   ),
 );
+type IconRenderer = ReturnType<typeof createLucideIcon>;
+const IconRenderer = Schema.declare(
+  (value): value is IconRenderer => Predicate.isFunction(value),
+).annotate({ identifier: "SidebarIconRenderer" });
 const Item = NavItemSchema.mapFields((fields) => ({
   ...fields,
-  icon: Schema.optional(IconNode),
+  icon: Schema.optional(Schema.Union([IconRenderer, IconNode])),
 }));
 const Group = Schema.Struct({
   label: Schema.String,
@@ -148,6 +152,9 @@ export const SidebarLayout = Html.component({
               h.ul.class("grid gap-1").children(
                 ...group.items.map((item) => {
                   const active = isNavItemActive(currentPath, item);
+                  const icon = Predicate.isFunction(item.icon)
+                    ? item.icon
+                    : item.icon && createLucideIcon(item.icon);
                   const link = h.a
                     .attrs({
                       href: item.href,
@@ -165,8 +172,8 @@ export const SidebarLayout = Html.component({
                       ? link.on("click", Message.SetMobileOpen({ open: false }))
                       : link
                     ).children(
-                      item.icon
-                        ? createLucideIcon(item.icon)(h, {
+                      icon
+                        ? icon(h, {
                             size: 16,
                             className: "shrink-0",
                           })
