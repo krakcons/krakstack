@@ -35,4 +35,16 @@ Les téléchargements CSV et JSON respectent le tri, les filtres et la visibilit
 
 ## Vue d’ensemble
 
+La colonne `type: "text", display: "badge"` affiche une valeur texte dans un badge en lecture
+seule, avec React ou Effect UI HTML. Configurez le libellé et la variante dans
+`typeOptions.options`, par exemple
+`[{ value: "active", label: "Actif", variant: "success" }]`. Les variantes
+acceptées sont `default`, `secondary`, `outline`, `destructive`, `success`,
+`info` et `muted`. Pour ajouter une icône au début du badge, passez un nœud
+React ou un moteur de rendu d’icône Effect UI comme `CircleCheck` dans `icon`. Une valeur non
+configurée s’affiche dans un badge `secondary`, et une valeur vide s’affiche
+sous forme de tiret. La recherche reconnaît les libellés et les valeurs. Les
+filtres affichent les libellés, mais la requête, le tri et l’export utilisent les
+valeurs d’origine.
+
 `DataTable` s’appuie sur un atome Effect pour gérer l’état du tableau. Définissez vos colonnes et activez seulement les options nécessaires : tri, recherche, pagination, sélection, regroupement ou vue galerie. Pour un jeu de données distant, appliquez les filtres, le tri et la pagination côté serveur. La virtualisation limite le nombre de lignes rendues.

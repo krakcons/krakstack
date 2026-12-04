@@ -61,7 +61,7 @@ test("HTML DataTable keeps its filters after a docs query update", async ({
   await expect(search).toHaveValue("missing project");
   await filters.press("Enter");
   await expect(
-    preview.getByRole("menuitem", { name: "Category", exact: true }),
+    preview.getByRole("menuitem", { name: "Categories", exact: true }),
   ).toBeVisible();
 });
 

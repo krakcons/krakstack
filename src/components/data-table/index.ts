@@ -26,6 +26,7 @@ import {
   type DataTablePublicState,
   type DataTableRow,
   type DataTableSort,
+  type DataTableBadgeOption,
 } from "./schema";
 
 type Labels = Required<typeof DataTableLabelsSchema.Type>;
@@ -251,16 +252,60 @@ export const matchesFilterText = (
 };
 
 export const tableFilterKind = (
-  column: { type?: DataTableColumn["type"] },
+  column: { type?: DataTableColumn["type"]; display?: string },
   hasOptions = false,
 ): ColumnFilter["kind"] =>
-  hasOptions || column.type === "list"
+  hasOptions || column.type === "list" || column.display === "badge"
     ? "values"
     : column.type === "reference"
       ? "text"
       : column.type === "dateTime"
         ? "date"
         : (column.type ?? "text");
+
+export const tableBadgeValue = <Value>(value: Value) =>
+  isTableText(value) && value !== "" ? value : null;
+
+type BadgeConfig<Option extends DataTableBadgeOption = DataTableBadgeOption> = {
+  options?: readonly Option[];
+};
+
+export const tableBadge = <Value, Option extends DataTableBadgeOption>(
+  input: Value,
+  config?: BadgeConfig<Option>,
+) => {
+  const value = tableBadgeValue(input);
+  if (value === null) return null;
+  const option = config?.options?.find((option) => option.value === value);
+  return {
+    value,
+    label: option?.label ?? value,
+    variant: option?.variant ?? "secondary",
+    option,
+  };
+};
+
+export const tableBadgeFilterOptions = <Value>(
+  values: Iterable<Value>,
+  config?: BadgeConfig,
+) => {
+  const options = new Map(
+    config?.options?.map(({ value, label }) => [value, label ?? value]),
+  );
+  for (const input of values) {
+    const value = tableBadgeValue(input);
+    if (value !== null && !options.has(value)) options.set(value, value);
+  }
+  return [...options].map(([value, label]) => ({ value, label }));
+};
+
+export const tableBadgeSearchText = <Value>(
+  value: Value,
+  config?: BadgeConfig,
+) => {
+  const badge = tableBadge(value, config);
+  return badge ? `${badge.label} ${badge.value}` : "";
+};
 
 export const matchesTableFilter = <Value>(
   filter: ColumnFilter,
@@ -343,17 +388,24 @@ export const filterTableColumns = (
   return rows.filter((row) =>
     active.every((filter) => {
       const value = row.cells[filter.id];
+      const column = byId.get(filter.id);
       return matchesTableFilter(
         filter,
         value,
-        byId.get(filter.id)?.type,
+        column?.type,
         () =>
           isTableText(value)
             ? value
             : isTableReference(value)
               ? `${value.label} ${value.description ?? ""}`.trim()
               : "",
-        () => (isTableList(value) ? value.map(({ value }) => value) : []),
+        () => {
+          if (column?.type === "text" && column.display === "badge") {
+            const key = tableBadgeValue(value);
+            return key === null ? [] : [key];
+          }
+          return isTableList(value) ? value.map(({ value }) => value) : [];
+        },
       );
     }),
   );
@@ -365,7 +417,11 @@ const columnValue = (
 ) => {
   switch (column.type) {
     case "text":
-      return isTableText(value) ? value : null;
+      return column.display === "badge"
+        ? tableBadgeValue(value)
+        : isTableText(value)
+          ? value
+          : null;
     case "number":
     case "boolean":
     case "date":
@@ -446,6 +502,10 @@ export const filterTableRows = (
   return rows.filter((row) =>
     searchable.some((column) => {
       const value = row.cells[column.id];
+      if (column.type === "text" && column.display === "badge")
+        return tableBadgeSearchText(value, column.typeOptions)
+          .toLocaleLowerCase(locale)
+          .includes(query);
       if (column.type === "date" || column.type === "dateTime") {
         const date = resolveDate(value, column.type);
         return (

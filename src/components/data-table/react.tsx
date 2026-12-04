@@ -118,7 +118,11 @@ import { cn } from "@/lib/utils";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { resolveTableClasses } from "./classes";
+import {
+  booleanCellControl,
+  resolveTableClasses,
+  tableBadgeTones,
+} from "./classes";
 import {
   compareTableText,
   compareTableSortValues,
@@ -134,6 +138,10 @@ import {
   tableFilterDraft,
   tableFilterKind,
   tableSortScalar,
+  tableBadge,
+  tableBadgeFilterOptions,
+  tableBadgeSearchText,
+  tableBadgeValue,
   updateSelectedRows,
   partitionTableGroups,
   activeTableGroups,
@@ -161,10 +169,16 @@ import type {
   DataTableDateFormat,
   DataTableDateTimeFormat,
   DataTablePublicState,
+  DataTableBadgeOption,
   DataTableColumn as ModelColumn,
   DataTableProps as ModelProps,
 } from "./schema";
 import { DataTableViewSchema } from "./schema";
+
+export type DataTableBadgeOptions = {
+  options?: readonly (DataTableBadgeOption & { icon?: ReactNode })[];
+  emptyLabel?: ReactNode;
+};
 
 /** Presentation only. Popup classes are applied inside portals, not to their triggers. */
 export type DataTableClassNames = {
@@ -452,7 +466,7 @@ export interface DataTableListItemContext<TData> {
 
 export interface DataTableListOptions {
   emptyLabel: ReactNode;
-  display?: "list" | "icon" | undefined;
+  display?: "list" | "icon" | "badge" | undefined;
   locale?: string | undefined;
   messages?: DataTableMessageTranslations | undefined;
   visibleCount?: number | undefined;
@@ -556,10 +570,15 @@ export interface DataTableBooleanOptions<TData> {
 }
 
 type DataTableColumnType<TData> =
-  | { type?: undefined; typeOptions?: never }
+  | { type?: undefined | "text"; display?: never; typeOptions?: never }
   | DataTableDateType
   | { type: "number"; typeOptions?: DataTableNumberOptions }
   | { type: "boolean"; typeOptions?: DataTableBooleanOptions<TData> }
+  | {
+      type: "text";
+      display: "badge";
+      typeOptions?: DataTableBadgeOptions;
+    }
   | { type: "reference"; typeOptions: DataTableReferenceOptions<TData> }
   | { type: "list"; typeOptions: DataTableListColumn<TData> };
 
@@ -1078,6 +1097,8 @@ export const getDataTableExportValue = <TData extends RowData>(
 ) => {
   const value = row.values.get(column.id);
   const colDef = column.colDef;
+  if (colDef.type === "text" && colDef.display === "badge")
+    return tableBadgeValue(value);
   if (colDef.type === "number") {
     const number = Option.getOrUndefined(decodeNumberValue(value));
     if (number === undefined) return null;
@@ -1121,7 +1142,9 @@ export const filterDataTableRows = <TData extends RowData>(
       const value = row.values.get(column.id);
       const colDef = column.colDef;
       let text = dataTableValueText(value);
-      if (colDef.type === "date" || colDef.type === "dateTime") {
+      if (colDef.type === "text" && colDef.display === "badge") {
+        text = tableBadgeSearchText(value, colDef.typeOptions);
+      } else if (colDef.type === "date" || colDef.type === "dateTime") {
         const date = resolveDate(value, colDef.type);
         text = date
           ? `${formatDateValue(date, colDef, locale)} ${dateIsoValue(date)}`
@@ -1158,7 +1181,11 @@ export const getDataTableFilterColumns = <TData extends RowData>(
 
 const getDataTableFilterKind = <TData extends RowData>({
   colDef,
-}: DataTableColumn<TData>) => tableFilterKind(colDef, !!colDef.filterOptions);
+}: DataTableColumn<TData>) =>
+  tableFilterKind(
+    colDef.type === "text" ? colDef : { type: colDef.type },
+    !!colDef.filterOptions,
+  );
 
 const getDataTableFilterOptions = <TData extends RowData>(
   rows: readonly DataTableModelRow<TData>[],
@@ -1166,6 +1193,12 @@ const getDataTableFilterOptions = <TData extends RowData>(
 ): readonly DataTableFilterOption[] => {
   const { colDef } = column;
   if (colDef.filterOptions) return colDef.filterOptions;
+  if (colDef.type === "text" && colDef.display === "badge") {
+    return tableBadgeFilterOptions(
+      rows.map((row) => row.values.get(column.id)),
+      colDef.typeOptions,
+    );
+  }
   const options = new Map<string, { value: string; label: string }>();
   if (colDef.type === "list") {
     for (const row of rows) {
@@ -1208,12 +1241,17 @@ export const filterDataTableColumnRows = <TData extends RowData>(
         value,
         colDef.type,
         () => dataTableValueText(value),
-        () =>
-          colDef.type === "list"
-            ? colDef.typeOptions
-                .getItems(row.data)
-                .map((item) => item.value ?? item.label)
-            : [dataTableValueText(value)],
+        () => {
+          if (colDef.type === "list")
+            return colDef.typeOptions
+              .getItems(row.data)
+              .map((item) => item.value ?? item.label);
+          if (colDef.type === "text" && colDef.display === "badge") {
+            const key = tableBadgeValue(value);
+            return key === null ? [] : [key];
+          }
+          return [dataTableValueText(value)];
+        },
       );
     }),
   );
@@ -1239,6 +1277,19 @@ export const sortDataTableRows = <TData extends RowData>(
         const leftValue = left.row.values.get(sort.id);
         const rightValue = right.row.values.get(sort.id);
         const colDef = column.colDef;
+        if (
+          !colDef.comparator &&
+          colDef.type === "text" &&
+          colDef.display === "badge"
+        ) {
+          const comparison = compareTableSortValues(
+            tableBadgeValue(leftValue),
+            tableBadgeValue(rightValue),
+            sort.direction,
+          );
+          if (comparison !== 0) return comparison;
+          continue;
+        }
         if (
           !colDef.comparator &&
           (colDef.type === "number" ||
@@ -1564,6 +1615,36 @@ const renderCell = <TData extends RowData>(
   const CellRenderer = column.colDef.cellRenderer;
   if (CellRenderer) return <CellRenderer {...params} />;
   const colDef = column.colDef;
+  if (colDef.type === "text" && colDef.display === "badge") {
+    if (colDef.valueFormatter) return colDef.valueFormatter(params);
+    const badge = tableBadge(value, colDef.typeOptions);
+    if (!badge) return colDef.typeOptions?.emptyLabel ?? "—";
+    const { variant, label, option } = badge;
+    const tone =
+      variant === "success" || variant === "info" || variant === "muted"
+        ? tableBadgeTones[variant]
+        : undefined;
+    return (
+      <Badge
+        variant={
+          variant === "success" || variant === "info" || variant === "muted"
+            ? "outline"
+            : variant
+        }
+        className={tone}
+      >
+        {option?.icon && (
+          <span
+            aria-hidden="true"
+            className="inline-flex shrink-0 [&_svg]:size-3"
+          >
+            {option.icon}
+          </span>
+        )}
+        {label}
+      </Badge>
+    );
+  }
   if (colDef.type === "reference") {
     if (colDef.valueFormatter) return colDef.valueFormatter(params);
     return (
@@ -1596,7 +1677,7 @@ const renderCell = <TData extends RowData>(
       <label
         data-slot="data-table-boolean-cell"
         className={cn(
-          "focus-within:border-ring focus-within:ring-ring/50 flex min-h-16 w-full items-center justify-start border border-transparent px-2 outline-none focus-within:ring-3 focus-within:ring-inset in-[[data-slot=table-cell]]:absolute in-[[data-slot=table-cell]]:inset-0 in-[[data-slot=table-cell]]:min-h-0",
+          booleanCellControl,
           options?.onChange &&
             !options.disabled?.(row.data) &&
             "hover:bg-muted/50 cursor-pointer",
@@ -3585,7 +3666,11 @@ const GalleryTag = <TData extends RowData>({
   const content = renderCell(row, column, locale, labels);
   // Renderers may return badges, links, or invitation actions. Never nest those
   // inside another badge; only uncustomized column values get a default badge.
-  return column.colDef.cellRenderer || column.colDef.valueFormatter ? (
+  const { colDef } = column;
+  const displaysBadges =
+    (colDef.type === "text" && colDef.display === "badge") ||
+    (colDef.type === "list" && colDef.typeOptions.display === "badge");
+  return colDef.cellRenderer || colDef.valueFormatter || displaysBadges ? (
     <div className="flex min-w-0 items-center gap-1">
       {icon}
       {content}
@@ -4463,7 +4548,7 @@ const EditableDataTableListCell = ({
         trigger={
           <Button
             aria-label={manageLabel}
-            className="h-full w-full min-w-0 justify-between rounded-none px-2 focus-visible:ring-inset"
+            className={tableClasses.relationshipTrigger}
             variant="ghost"
           >
             <DataTableListSummaryContent
@@ -4505,7 +4590,7 @@ const DataTableListMenu = ({
   addOptions?: readonly DataTableListOption[] | undefined;
   addSearchLabel?: string;
   className?: string;
-  display?: "list" | "icon" | undefined;
+  display?: DataTableListOptions["display"];
   force?: boolean;
   items: readonly (string | DataTableListItem)[];
   label?: string;
@@ -4631,7 +4716,7 @@ const DataTableListAddMenu = ({
   searchLabel,
 }: {
   emptyLabel?: ReactNode;
-  display: "list" | "icon";
+  display: NonNullable<DataTableListOptions["display"]>;
   label: string;
   locale?: string | undefined;
   messages?: DataTableMessageTranslations | undefined;
@@ -4744,6 +4829,31 @@ const DataTableListSummaryContent = ({
           ) : null}
         </span>
       </TooltipProvider>
+    );
+  }
+  if (display === "badge") {
+    return (
+      <span className="inline-flex min-w-0 flex-wrap items-center gap-1">
+        {visible.map((item, index) => (
+          <Badge
+            key={item.value ?? `${item.label}-${index}`}
+            variant="secondary"
+          >
+            {item.label}
+          </Badge>
+        ))}
+        {remaining ? <Badge variant="secondary">+{remaining}</Badge> : null}
+        {remaining && showMenu ? (
+          <DataTableListMenu
+            actions={[]}
+            display={display}
+            force
+            items={normalized}
+            locale={locale}
+            messages={messages}
+          />
+        ) : null}
+      </span>
     );
   }
   return (

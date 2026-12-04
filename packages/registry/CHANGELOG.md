@@ -1,5 +1,15 @@
 # @krak-stack/registry
 
+## 0.11.6
+
+### Patch Changes
+
+- Add an opt-in badge display for text columns in React and Effect UI data tables. Badges support configurable labels, leading icons, and variants, and filter and export by their original values.
+
+  List columns can also display each item as a badge. Read-only Effect UI lists open a dropdown even when every item fits in the cell.
+- Keep boolean cells as checkboxes in Effect UI tables with row activation, and match inset cell focus styling across React and Effect UI.
+- Expose the collapsed icon state to HTML sidebar headers so organization switchers use their compact styling.
+
 ## 0.11.5
 
 ### Patch Changes

@@ -70,7 +70,6 @@ describe("DataTable HTML", () => {
               id: "status",
               headerName: "Status",
               type: "boolean",
-              typeOptions: { trueLabel: "Complete", falseLabel: "Incomplete" },
             },
           ],
           rowData: props.rowData.map((row) => ({
@@ -86,12 +85,19 @@ describe("DataTable HTML", () => {
         expect(play.root.emitted).not.toContainEqual(
           DataTableEvents.RowActivated({ rowId: "beta" }),
         );
-        const row = HtmlLocator.role("row", { name: /Beta.*Complete/ });
+        const status = checkbox("Status: Beta");
+        yield* play.expect(status).toHaveAttribute("aria-checked", "true");
+        yield* play.expect(status).toHaveAttribute("aria-readonly", "true");
+        yield* play.click(status);
+        yield* play.keydown(status, " ");
+        yield* play.expectIgnored();
+        expect(
+          play.root.emitted.some(({ _tag }) => _tag === "RowActivated"),
+        ).toBe(false);
+        const row = HtmlLocator.role("row", { name: /Beta.*Status: Beta/ });
         yield* play.expect(button("Beta")).toBeAbsent();
         yield* play.expect(row).toHaveAttribute("tabindex", "0");
-        yield* play.click(
-          HtmlLocator.role("cell", { name: /^Complete$/ }),
-        );
+        yield* play.click(HtmlLocator.role("cell", { name: /^Beta$/ }));
         yield* play.click(row);
         expect(
           play.root.emitted.filter(({ _tag }) => _tag === "RowActivated"),
@@ -689,6 +695,39 @@ describe("DataTable HTML", () => {
           }),
         );
       }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect("opens a badge list even when every item fits in the cell", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, {
+        label: "Projects",
+        columnDefs: [
+          {
+            id: "categories",
+            headerName: "Categories",
+            type: "list",
+            display: "badge",
+          },
+        ],
+        rowData: [
+          {
+            id: "signup",
+            label: "Signup funnel",
+            cells: {
+              categories: [
+                { value: "growth", label: "Growth" },
+                { value: "product", label: "Product" },
+              ],
+            },
+          },
+        ],
+      });
+      const trigger = button("View all items: Signup funnel");
+      yield* play.expect(item("Growth")).toBeAbsent();
+      yield* play.click(trigger);
+      yield* play.expect(item("Growth")).toExist();
+      yield* play.expect(item("Product")).toExist();
+    }).pipe(Effect.provide(TestHost.layer())),
   );
 
   it.effect(

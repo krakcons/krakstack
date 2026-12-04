@@ -147,7 +147,8 @@ export const SidebarLayout = Html.component({
         .class("flex min-h-0 min-w-0 flex-1 flex-col")
         .children(
           h.div
-            .class("shrink-0 overflow-x-clip")
+            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .class("group shrink-0 overflow-x-clip")
             .children(
               h.div
                 .class(

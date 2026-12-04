@@ -3,7 +3,9 @@ import { Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
+import { CircleCheck, Clock, Eye, Minus } from "@/lib/lucide-effect";
 import { DataTable, DataTableEdit } from "./html";
+import { tableClasses } from "./classes";
 import {
   PreviewRow,
   archivePreviewRows,
@@ -17,7 +19,9 @@ import {
 } from "./index.preview";
 import {
   exampleMembers,
+  getProjectCategories,
   getProjectMembers,
+  projectStatusOptions,
   projects,
 } from "./projects.preview";
 import type { DataTableColumn } from "./schema";
@@ -29,6 +33,13 @@ const Message = UiSchema.TaggedEnum({
   Edited: { id: Schema.String, edit: DataTableEdit },
   Archived: { ids: Schema.Array(Schema.String) },
 }).annotate({ identifier: "DataTablePreviewMessage" });
+
+const statusIcons = {
+  Backlog: Minus,
+  "In Progress": Clock,
+  Review: Eye,
+  Shipped: CircleCheck,
+};
 
 const CommonPreview = Html.component({
   name: "DataTablePreview",
@@ -214,7 +225,18 @@ const AdvancedPreview = Html.component({
         type: "reference",
         minWidth: 210,
       },
-      { id: "status", headerName: "Status", type: "text" },
+      {
+        id: "status",
+        headerName: "Status",
+        type: "text",
+        display: "badge",
+        typeOptions: {
+          options: projectStatusOptions.map((option) => ({
+            ...option,
+            icon: statusIcons[option.value],
+          })),
+        },
+      },
       {
         id: "owner",
         headerName: "Owner",
@@ -230,7 +252,13 @@ const AdvancedPreview = Html.component({
           },
         ],
       },
-      { id: "category", headerName: "Category", type: "text" },
+      {
+        id: "categories",
+        headerName: m.data_table_preview_categories(),
+        type: "list",
+        display: "badge",
+        emptyLabel: m.data_table_preview_no_items(),
+      },
       {
         id: "members",
         headerName: m.data_table_preview_members(),
@@ -267,6 +295,9 @@ const AdvancedPreview = Html.component({
         DataTable(h, {
           props: {
             label: title,
+            classes: {
+              cell: `${tableClasses.cell} data-[column-id=summary]:text-muted-foreground`,
+            },
             rowActivation: true,
             locale,
             columnDefs: columns,
@@ -289,7 +320,7 @@ const AdvancedPreview = Html.component({
               gallery: {
                 name: "name",
                 description: "summary",
-                tags: ["status", "category"],
+                tags: ["status", "categories"],
               },
             },
             selection: {
@@ -309,8 +340,7 @@ const AdvancedPreview = Html.component({
             rowData: model.ids.flatMap((id) => {
               const project = byId.get(id);
               if (!project) return [];
-              const { name, summary, status, owner, category, score, updated } =
-                project;
+              const { name, summary, status, owner, score, updated } = project;
               const members = model.members[id];
               return [
                 {
@@ -334,7 +364,7 @@ const AdvancedPreview = Html.component({
                     name,
                     summary,
                     status,
-                    category,
+                    categories: getProjectCategories(project),
                     score,
                     updated,
                     ownerProfile: {

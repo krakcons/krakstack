@@ -83,6 +83,8 @@ import {
   resolveDate,
   tableFilterKind,
   tableFilterOptions,
+  tableBadge,
+  tableBadgeFilterOptions,
   tableFeatures,
   tableQuery,
   tableDataColumns,
@@ -97,7 +99,11 @@ import {
 } from "./index";
 import type { DataTableAction, DataTableColumn, DataTableRow } from "./schema";
 import { DataTablePreferencesSchema } from "./schema";
-import { resolveTableClasses } from "./classes";
+import {
+  booleanCellControl,
+  resolveTableClasses,
+  tableBadgeTones,
+} from "./classes";
 
 export { DataTableEdit, DataTableEvents } from "./index";
 export type {
@@ -108,10 +114,20 @@ export type {
   DataTablePublicState,
   DataTableRow,
   DataTableSort,
+  DataTableBadgeOptions,
 } from "./schema";
 
 const keyOf = (...parts: string[]) => JSON.stringify(parts);
 const cellClass = "px-3 py-2 align-middle";
+const badgeVariants = {
+  ...tableBadgeTones,
+  default: "bg-primary text-primary-foreground",
+  secondary: "bg-secondary text-secondary-foreground",
+  outline: "border-border text-foreground",
+  destructive: "bg-destructive/10 text-destructive dark:bg-destructive/20",
+};
+const badgeClass =
+  "inline-flex items-center gap-1 rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap";
 const isTextFilterOperator = Schema.is(TextFilterOperator);
 const RowDrag = "application/x-krakstack-table-row";
 type VirtualTableParts = Component.Headless.Parts<typeof VirtualList>;
@@ -193,27 +209,25 @@ const FilterSelect = Html.component({
         Settled: () => undefined,
       },
       view: (select) =>
-        h.div
-          .class("grid gap-1")
-          .children(
-            SelectLabel(h, select, { class: "mb-0" }).children(h.props.label),
-            SelectTrigger(h, select, {
-              size: "sm",
-              class: "w-full min-w-0",
-            }).children(SelectValue(h, select), SelectIcon(h, select)),
-            SelectPositioner(h, select).children(
-              SelectPopup(h, select, { size: "sm" }).children(
-                SelectList(h, select).children(
-                  h.props.items.map(({ value, label }) =>
-                    SelectItem(h, select, { value }).children(
-                      SelectItemText(h, select).children(label),
-                      SelectItemIndicator(h, select, { value }),
-                    ),
+        h.div.class("grid gap-1").children(
+          SelectLabel(h, select, { class: "mb-0" }).children(h.props.label),
+          SelectTrigger(h, select, {
+            size: "sm",
+            class: "w-full min-w-0",
+          }).children(SelectValue(h, select), SelectIcon(h, select)),
+          SelectPositioner(h, select).children(
+            SelectPopup(h, select, { size: "sm" }).children(
+              SelectList(h, select).children(
+                h.props.items.map(({ value, label }) =>
+                  SelectItem(h, select, { value }).children(
+                    SelectItemText(h, select).children(label),
+                    SelectItemIndicator(h, select, { value }),
                   ),
                 ),
               ),
             ),
           ),
+        ),
     }),
 });
 
@@ -681,6 +695,7 @@ export const DataTable = Html.component({
         readonly indeterminate?: boolean;
         readonly readOnly?: boolean;
       },
+      inCell = false,
     ) =>
       Checkbox(h, {
         key,
@@ -688,7 +703,9 @@ export const DataTable = Html.component({
         onEmit: { Toggled: ({ checked }) => onToggle(checked) },
         view: (checkbox) =>
           h.span.class("grid size-4 shrink-0 place-items-center").children(
-            CheckboxRoot(h, checkbox)
+            CheckboxRoot(h, checkbox, {
+              class: inCell ? "focus-visible:outline-none" : undefined,
+            })
               .attr("aria-label", label)
               .children(
                 CheckboxIndicator(h, checkbox, {
@@ -816,11 +833,20 @@ export const DataTable = Html.component({
             filter: { id, kind: "boolean", value },
           }),
         }));
-      } else if (column.type === "list") {
+      } else if (
+        column.type === "list" ||
+        (column.type === "text" && column.display === "badge")
+      ) {
         const selected: readonly string[] =
           current?.kind === "values" ? current.values : [];
         const options =
-          column.filterOptions ?? tableFilterOptions(props.rowData, id, locale);
+          column.type === "text"
+            ? tableBadgeFilterOptions(
+                props.rowData.map((row) => row.cells[id]),
+                column.typeOptions,
+              )
+            : (column.filterOptions ??
+              tableFilterOptions(props.rowData, id, locale));
         children = options.map(({ value, label }) => {
           const checked = selected.includes(value);
           const values = updateSelectedRows(selected, [value], !checked);
@@ -856,6 +882,23 @@ export const DataTable = Html.component({
       const edit = (edit: typeof Edit.Type) =>
         Message.CellEditRequested({ rowId: row.id, columnId: column.id, edit });
       switch (column.type) {
+        case "text": {
+          if (column.display !== "badge")
+            return isTableText(value) ? value : empty;
+          const badge = tableBadge(value, column.typeOptions);
+          return badge
+            ? h.span
+                .class(cn(badgeClass, badgeVariants[badge.variant]))
+                .children(
+                  badge.option?.icon &&
+                    h.span
+                      .attr("aria-hidden", "true")
+                      .class("inline-flex shrink-0")
+                      .children(badge.option.icon(h, { size: 12 })),
+                  badge.label,
+                )
+            : empty;
+        }
         case "number":
           return isTableNumber(value)
             ? formatNumberValue(value, column.typeOptions, locale)
@@ -871,16 +914,25 @@ export const DataTable = Html.component({
         }
         case "boolean":
           return isTableBoolean(value)
-            ? props.rowActivation && (!column.editable || disabled)
-              ? value
-                ? (column.typeOptions?.trueLabel ?? copy.filterTrue)
-                : (column.typeOptions?.falseLabel ?? copy.filterFalse)
-              : check(
-                  keyOf("edit", row.id, column.id),
-                  `${column.headerName}: ${row.label}`,
-                  value,
-                  (value) => edit(Edit.SetBoolean({ value })),
-                  { readOnly: !column.editable || disabled },
+            ? h.label
+                .attr("data-slot", "data-table-boolean-cell")
+                .class(
+                  cn(
+                    booleanCellControl,
+                    column.editable &&
+                      !disabled &&
+                      "hover:bg-muted/50 cursor-pointer",
+                  ),
+                )
+                .children(
+                  check(
+                    keyOf("edit", row.id, column.id),
+                    `${column.headerName}: ${row.label}`,
+                    value,
+                    (value) => edit(Edit.SetBoolean({ value })),
+                    { readOnly: !column.editable || disabled },
+                    true,
+                  ),
                 )
             : empty;
         case "reference":
@@ -922,6 +974,23 @@ export const DataTable = Html.component({
         case "list": {
           const current: readonly { value: string; label: string }[] =
             isTableList(value) ? value : [];
+          const visible = current.slice(0, column.visibleCount ?? 3);
+          const overflow = current.length - visible.length;
+          const badgeSummary = () =>
+            h.span
+              .class("inline-flex min-w-0 flex-wrap items-center gap-1")
+              .children(
+                visible.map(({ value, label }) =>
+                  h.span
+                    .key(value)
+                    .class(cn(badgeClass, badgeVariants.secondary))
+                    .children(label),
+                ),
+                overflow > 0 &&
+                  h.span
+                    .class(cn(badgeClass, badgeVariants.secondary))
+                    .children(`+${overflow}`),
+              );
           if (
             column.manageLabel &&
             !disabled &&
@@ -976,23 +1045,24 @@ export const DataTable = Html.component({
                 undefined,
                 false,
                 {
-                  relationship: h.span.class("min-w-0 truncate").children(
-                    current.length
-                      ? `${current
-                          .slice(0, column.visibleCount ?? 3)
-                          .map(({ label }) => label)
-                          .join(
-                            ", ",
-                          )}${current.length > (column.visibleCount ?? 3) ? ` +${current.length - (column.visibleCount ?? 3)}` : ""}`
-                      : empty,
-                  ),
+                  relationship:
+                    column.display === "badge" && current.length
+                      ? badgeSummary()
+                      : h.span.class("min-w-0 truncate").children(
+                          current.length
+                            ? `${current
+                                .slice(0, column.visibleCount ?? 3)
+                                .map(({ label }) => label)
+                                .join(
+                                  ", ",
+                                )}${current.length > (column.visibleCount ?? 3) ? ` +${current.length - (column.visibleCount ?? 3)}` : ""}`
+                            : empty,
+                        ),
                 },
               ),
             );
           }
           if (column.display && !column.options && !column.allowRemove) {
-            const visible = current.slice(0, column.visibleCount ?? 3);
-            const overflow = current.length - visible.length;
             const label =
               column.actionsLabel ??
               (column.itemActions?.length ? copy.actions : copy.listDetails);
@@ -1012,43 +1082,43 @@ export const DataTable = Html.component({
                       ),
                       overflow > 0 && `+${overflow}`,
                     )
-                : h.span
-                    .class("min-w-0 truncate")
-                    .children(
-                      `${visible.map(({ label }) => label).join(", ")}${overflow > 0 ? ` +${overflow}` : ""}`,
-                    );
+                : column.display === "badge"
+                  ? badgeSummary()
+                  : h.span
+                      .class("min-w-0 truncate")
+                      .children(
+                        `${visible.map(({ label }) => label).join(", ")}${overflow > 0 ? ` +${overflow}` : ""}`,
+                      );
             return !current.length
               ? empty
-              : overflow > 0 || column.itemActions?.length
-                ? h.div.class("min-w-0").children(
-                    menu(
-                      keyOf("items", row.id, column.id),
-                      label,
-                      `${label}: ${row.label}`,
-                      current.map(({ value, label }) => ({
-                        id: value,
-                        name: label,
-                        ...(column.itemActions?.length
-                          ? {
-                              children: column.itemActions.map((action) => ({
-                                ...action,
-                                message: Message.ItemActionRequested({
-                                  rowId: row.id,
-                                  columnId: column.id,
-                                  itemId: value,
-                                  actionId: action.id,
-                                }),
-                              })),
-                            }
-                          : { disabled: true }),
-                      })),
-                      false,
-                      undefined,
-                      false,
-                      { relationship: summary },
-                    ),
-                  )
-                : summary;
+              : h.div.class("min-w-0").children(
+                  menu(
+                    keyOf("items", row.id, column.id),
+                    label,
+                    `${label}: ${row.label}`,
+                    current.map(({ value, label }) => ({
+                      id: value,
+                      name: label,
+                      ...(column.itemActions?.length
+                        ? {
+                            children: column.itemActions.map((action) => ({
+                              ...action,
+                              message: Message.ItemActionRequested({
+                                rowId: row.id,
+                                columnId: column.id,
+                                itemId: value,
+                                actionId: action.id,
+                              }),
+                            })),
+                          }
+                        : { disabled: true }),
+                    })),
+                    false,
+                    undefined,
+                    false,
+                    { relationship: summary },
+                  ),
+                );
           }
           const used = new Set(current.map(({ value }) => value));
           const add = (column.options ?? []).filter(
@@ -1061,7 +1131,9 @@ export const DataTable = Html.component({
                     h.li
                       .key(value)
                       .class(
-                        "bg-muted rounded-sm ps-2 inline-flex items-center gap-1",
+                        column.display === "badge"
+                          ? cn(badgeClass, badgeVariants.secondary)
+                          : "bg-muted rounded-sm ps-2 inline-flex items-center gap-1",
                       )
                       .children(
                         label,
@@ -1112,8 +1184,6 @@ export const DataTable = Html.component({
               ),
           );
         }
-        case "text":
-          return isTableText(value) ? value : empty;
       }
     };
     const dragHandle = (row: DataTableRow) =>
@@ -1225,12 +1295,15 @@ export const DataTable = Html.component({
           const td = h.td
             .key(column.id)
             .attr("data-slot", "table-cell")
+            .attr("data-column-id", column.id)
             .class(
               cn(
                 cellClass,
                 tableClasses.cell,
                 column.truncate ? "whitespace-nowrap" : "whitespace-normal",
                 column.type === "list" && "p-0",
+                column.type === "boolean" &&
+                  "min-w-24 has-[[data-slot=data-table-boolean-cell]]:relative has-[[data-slot=data-table-boolean-cell]]:p-0",
                 "has-[[data-slot=data-table-list-cell]]:relative has-[[data-slot=data-table-list-cell]]:h-16",
               ),
             );
@@ -1242,9 +1315,7 @@ export const DataTable = Html.component({
               .children(cell(column, row));
           if (
             column.type === "list" ||
-            (column.type === "boolean" &&
-              column.editable &&
-              !row.disabledColumnIds?.includes(column.id))
+            (column.type === "boolean" && isTableBoolean(row.cells[column.id]))
           ) {
             return td
               .on("click", ignoreActivation)
@@ -1333,16 +1404,20 @@ export const DataTable = Html.component({
           h.div
             .class("text-muted-foreground text-sm")
             .children(galleryValue(gallery.description, row)),
-        h.div
-          .class("flex flex-wrap gap-2")
-          .children(
-            gallery.tags?.map((id) =>
-              h.span
-                .key(id)
-                .class("bg-muted rounded px-2 py-1 text-xs")
-                .children(galleryValue(id, row)),
-            ),
-          ),
+        h.div.class("flex flex-wrap gap-2").children(
+          gallery.tags?.map((id) => {
+            const column = props.columnDefs.find((column) => column.id === id);
+            if (
+              (column?.type === "text" || column?.type === "list") &&
+              column.display === "badge"
+            )
+              return h.div.key(id).children(cell(column, row));
+            return h.span
+              .key(id)
+              .class("bg-muted rounded px-2 py-1 text-xs")
+              .children(galleryValue(id, row));
+          }),
+        ),
         selection &&
           check(
             keyOf("select", key, row.id),
