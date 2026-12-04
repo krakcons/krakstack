@@ -21,10 +21,6 @@
       "types": "./dist/components/hint/react.d.ts",
       "import": "./dist/components/hint/react.js"
     },
-    "./select": {
-      "types": "./dist/components/ui/select.d.ts",
-      "import": "./dist/components/ui/select.js"
-    },
     "./effect-ui-adapter/react": {
       "types": "./dist/lib/effect-ui-adapter/use-model.d.ts",
       "import": "./dist/lib/effect-ui-adapter/use-model.js"
@@ -300,10 +296,6 @@
     "./docs/html-preview": {
       "types": "./dist/components/registry-previews/html-preview.d.ts",
       "import": "./dist/components/registry-previews/html-preview.js"
-    },
-    "./effectcn/form": {
-      "types": "./dist/lib/effectcn-form.d.ts",
-      "import": "./dist/lib/effectcn-form.js"
     },
     "./docs/integrations": {
       "types": "./dist/lib/docs.integrations.server.d.ts",
