@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/components/search-menu/classes.ts",
-      "content": "import type { SearchMenuClassesOverrides } from \"./schema\";\n\nexport const searchMenuDialogPadding = \"px-0 py-2\";\nexport const searchMenuShortcutClass =\n  \"bg-muted text-muted-foreground pointer-events-none hidden h-5 shrink-0 items-center justify-center rounded border px-1.5 font-mono text-[11px] font-medium leading-none sm:inline-flex\";\n\nexport const searchMenuClasses = {\n  resultTitle: \"truncate font-medium\",\n  resultDescription: \"text-muted-foreground truncate text-xs\",\n} as const;\n\nexport const resolveSearchMenuClasses = (\n  overrides?: SearchMenuClassesOverrides,\n) => ({\n  ...searchMenuClasses,\n  ...overrides,\n});\n",
+      "content": "import type { SearchMenuClassesOverrides } from \"./schema\";\n\nexport const searchMenuDialogPadding = \"px-0 pt-0 pb-2\";\nexport const searchMenuShortcutClass =\n  \"bg-muted text-muted-foreground pointer-events-none hidden h-5 shrink-0 items-center justify-center rounded border px-1.5 font-mono text-[11px] font-medium leading-none sm:inline-flex\";\n\nexport const searchMenuClasses = {\n  resultTitle: \"truncate font-medium\",\n  resultDescription: \"text-muted-foreground truncate text-xs\",\n} as const;\n\nexport const resolveSearchMenuClasses = (\n  overrides?: SearchMenuClassesOverrides,\n) => ({\n  ...searchMenuClasses,\n  ...overrides,\n});\n",
       "type": "registry:lib",
       "target": "components/search-menu/classes.ts"
     },
