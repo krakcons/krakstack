@@ -147,13 +147,13 @@ export const SidebarLayout = Html.component({
         .class("flex min-h-0 min-w-0 flex-1 flex-col")
         .children(
           h.div
-            .class("shrink-0 overflow-x-clip")
+            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .class("group shrink-0 overflow-x-clip")
             .children(
               h.div
-                .attr("data-collapsible", narrow ? "icon" : undefined)
                 .class(
                   cn(
-                    "group flex flex-col gap-2 p-2 empty:hidden",
+                    "flex flex-col gap-2 p-2 empty:hidden",
                     !mobile &&
                       "[&_[data-slot=app-brand]]:transition-[padding] [&_[data-slot=app-brand]]:duration-200 [&_[data-slot=app-brand]]:ease-in-out motion-reduce:[&_[data-slot=app-brand]]:transition-none",
                     narrow && "[&_[data-slot=app-brand]]:px-0",

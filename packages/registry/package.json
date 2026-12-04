@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.3",
+  "version": "0.11.6",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./hint": {
+      "types": "./dist/components/hint/react.d.ts",
+      "import": "./dist/components/hint/react.js"
+    },
     "./effect-ui-adapter/react": {
       "types": "./dist/lib/effect-ui-adapter/use-model.d.ts",
       "import": "./dist/lib/effect-ui-adapter/use-model.js"

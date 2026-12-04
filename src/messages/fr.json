@@ -1,4 +1,10 @@
 {
+  "hint_demo_label": "Résumé",
+  "hint_demo_help": "Rédigez un résumé court et clair. Expliquez à quoi la personne peut s’attendre.",
+  "hint_demo_trigger": "Aide pour le résumé",
+  "hint_demo_icon_label": "Indication avec icône seulement",
+  "hint_demo_icon_help": "Survolez l’ampoule, sélectionnez-la au clavier ou touchez-la pour lire cette indication.",
+  "hint_demo_icon_trigger": "Plus d’informations",
   "rich_text_bold": "Gras",
   "rich_text_italic": "Italique",
   "rich_text_underline": "Souligné",

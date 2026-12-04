@@ -1,4 +1,10 @@
 {
+  "hint_demo_label": "Summary",
+  "hint_demo_help": "Keep your summary short and clear. Explain what someone can expect.",
+  "hint_demo_trigger": "Summary help",
+  "hint_demo_icon_label": "Icon-only hint",
+  "hint_demo_icon_help": "Hover, focus or tap the lightbulb to read this guidance.",
+  "hint_demo_icon_trigger": "More information",
   "rich_text_bold": "Bold",
   "rich_text_italic": "Italic",
   "rich_text_underline": "Underline",
