@@ -59,7 +59,7 @@
         "@effect/ui-devtools": "4.2.0",
         "@effect/vitest": "4.2.0",
         "@inlang/paraglide-js": "^2.19.0",
-        "@krak-stack/auth": "0.5.0",
+        "@krak-stack/auth": "0.6.2",
         "@oxlint/plugins": "1.78.0",
         "@playwright/test": "^1.65.0",
         "@tailwindcss/typography": "^0.5.20",
@@ -526,7 +526,7 @@
 
     "@krak-stack/assets": ["@krak-stack/assets@workspace:packages/assets"],
 
-    "@krak-stack/auth": ["@krak-stack/auth@0.5.0", "", { "dependencies": { "@better-auth/core": "1.7.6", "@effect/atom-react": "^4.1.0", "@lucas-barake/effect-form-react": "1.1.0", "react-qr-code": "^2.2.0" }, "peerDependencies": { "@krak-stack/registry": "^0.10.19", "@tanstack/react-router": "^1.170.15", "effect": "^4.1.0", "input-otp": "^1.5.0", "lucide-react": "^1.18.0", "react": "^19.2.0" }, "optionalPeers": ["@tanstack/react-router", "input-otp", "lucide-react", "react"] }, "sha512-dBBf2i6cm212EzvpDkaR6F05KoRq/PqAipkE+Xb+7rSWNIfkDsVyR9YDk+lX7JHV379sOI8EuCrUQuUHk2fIOw=="],
+    "@krak-stack/auth": ["@krak-stack/auth@0.6.2", "", { "dependencies": { "@better-auth/core": "1.7.6", "@effect/atom-react": "^4.2.0", "@lucas-barake/effect-form-react": "1.1.0", "qrcode-generator": "^2.0.4", "react-qr-code": "^2.2.0" }, "peerDependencies": { "@base-ui/react": "^1.8.0", "@krak-stack/registry": "^0.11.3", "@tanstack/react-router": "^1.170.15", "class-variance-authority": "^0.7.1", "cn": "^0.3.3", "effect": "^4.2.0", "input-otp": "^1.5.0", "lucide-react": "^1.18.0", "react": "^19.2.0" }, "optionalPeers": ["@base-ui/react", "@tanstack/react-router", "class-variance-authority", "cn", "input-otp", "lucide-react", "react"] }, "sha512-5mBlTL01qUF9mrO0/RJ/xpNfFp/duJxrlZolvqVjnwtDTMeIjlJrnkAwk0tzyXoLaIrzcywzry0w4iCYS0LpQg=="],
 
     "@krak-stack/notifications": ["@krak-stack/notifications@workspace:packages/notifications"],
 
