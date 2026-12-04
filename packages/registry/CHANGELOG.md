@@ -1,5 +1,23 @@
 # @krak-stack/registry
 
+## 0.11.5
+
+### Patch Changes
+
+- 72c4875: Use the consumer's shadcn and Effect 4.2-compatible effectcn primitives instead of bundling or installing them. Supply the primitives used by your features at `@/components/ui` or `@/components/effectcn` and configure your bundler to resolve those aliases from npm UI imports.
+
+  The `@krak-stack/select` item and the `@krak-stack/registry/select` and `@krak-stack/registry/effectcn/form` exports have been removed. Import the equivalent primitives from your app; existing installed copies can remain in place.
+- 72c4875: Match AppBrand padding in the expanded Effect UI and React sidebars while keeping the brand icon visible in the collapsed rail.
+- 72c4875: Show boolean and list filter choices directly in Effect UI data table submenus, and display the active filter count in a badge.
+- 72c4875: Add React and Effect UI documentation layouts and article shells with shared search behavior and a shared props schema.
+
+## 0.11.4
+
+### Patch Changes
+
+- 57a12a9: Refine Search Menu dialog spacing and allow embedded previews to handle the keyboard shortcut without opening the site search. Keep React result icons out of search state to avoid stalls when switching preview platforms.
+- 88c42bd: Add `Hint` and `SolidLightbulb` to the `./hint` export. The bulb uses the theme's primary color while field hover, focus, or tap reveals the inline guidance.
+
 ## 0.11.3
 
 ### Patch Changes
