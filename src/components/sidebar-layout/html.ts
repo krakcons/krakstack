@@ -134,7 +134,10 @@ export const SidebarLayout = Html.component({
         .attr("aria-label", toggleLabel)
         .class("flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-2")
         .children(
-          h.div.class("empty:hidden").children(h.slots.sidebarHeader),
+          h.div
+            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .class("group empty:hidden")
+            .children(h.slots.sidebarHeader),
           ...groups.map((group) =>
             h.section.key(group.label).children(
               h.h2
