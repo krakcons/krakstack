@@ -8,7 +8,7 @@
       "description": "Explain optional analytics and let visitors change their preference.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
@@ -20,6 +20,68 @@
           "path": "src/components/tracking-notice/react.tsx",
           "type": "registry:component",
           "target": "@components/tracking-notice/react.tsx"
+        },
+        {
+          "path": "src/components/tracking-notice/index.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/index.ts"
+        },
+        {
+          "path": "src/components/tracking-notice/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/schema.ts"
+        },
+        {
+          "path": "src/components/tracking-notice/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/classes.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 756,
+    "item": {
+      "name": "tracking-notice-html",
+      "type": "registry:component",
+      "title": "Tracking Notice (Effect UI HTML)",
+      "description": "Explain optional analytics and let visitors change their preference in Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "registryDependencies": [
+        "@krak-stack/service-opentelemetry",
+        "@krak-stack/krakstack-provider-html"
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/tracking-notice/html.ts",
+          "type": "registry:component",
+          "target": "@components/tracking-notice/html.ts"
+        },
+        {
+          "path": "src/components/tracking-notice/index.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/index.ts"
+        },
+        {
+          "path": "src/components/tracking-notice/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/schema.ts"
+        },
+        {
+          "path": "src/components/tracking-notice/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/tracking-notice/classes.ts"
         }
       ]
     }

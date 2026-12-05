@@ -14,23 +14,27 @@ export const ANALYTICS_CONSENT_COOKIE = "krakstack_analytics_consent";
 export const ANALYTICS_NOTICE_VERSION = "1";
 const changedEvent = "krakstack:analytics-consent";
 const lifetime = 180 * 24 * 60 * 60 * 1000;
+const cookiePrefix = `${ANALYTICS_CONSENT_COOKIE}=`;
 
 const codec = Schema.StringFromUriComponent.pipe(
   Schema.decodeTo(Schema.fromJsonString(BrowserAnalyticsPreference)),
 );
+const decodePreference = Schema.decodeOption(codec);
+const encodePreference = Schema.encodeSync(codec);
+const decodePrivacySignals = Schema.decodeUnknownOption(BrowserPrivacySignals);
 
 const readCookie = (cookie: string) =>
   cookie
     .split(";")
     .map((part) => part.trim())
-    .find((part) => part.startsWith(`${ANALYTICS_CONSENT_COOKIE}=`))
-    ?.slice(ANALYTICS_CONSENT_COOKIE.length + 1);
+    .find((part) => part.startsWith(cookiePrefix))
+    ?.slice(cookiePrefix.length);
 
 export const analyticsPreference = (cookie: string, now = Date.now()) => {
   const value = readCookie(cookie);
   if (!value) return undefined;
   // Cookie values are URI encoded at the browser boundary. Invalid values fail closed.
-  const decoded = Schema.decodeOption(codec)(value);
+  const decoded = decodePreference(value);
   if (Option.isNone(decoded)) return undefined;
   const preference = decoded.value;
   return preference.version === ANALYTICS_NOTICE_VERSION &&
@@ -53,7 +57,7 @@ export const hasAnalyticsConsent = (
 
 export const browserPrivacyEnabled = () => {
   if (globalThis.navigator === undefined) return false;
-  const value = Schema.decodeUnknownOption(BrowserPrivacySignals)(navigator);
+  const value = decodePrivacySignals(navigator);
   return (
     navigator.doNotTrack === "1" ||
     navigator.doNotTrack === "yes" ||
@@ -61,26 +65,32 @@ export const browserPrivacyEnabled = () => {
   );
 };
 
-const browserPreference = () => {
-  if (globalThis.document === undefined) return undefined;
-  const cookie = Effect.runSync(
-    Effect.try({
-      try: () => document.cookie,
-      catch: () =>
-        new AnalyticsPreferenceStorageError({
-          message: "Analytics preference storage unavailable",
-        }),
-    }).pipe(Effect.orElseSucceed(() => "")),
+const cookieOperation = <A>(operation: () => A) =>
+  Effect.try({
+    try: operation,
+    catch: (cause) =>
+      new AnalyticsPreferenceStorageError({
+        message: "Analytics preference storage unavailable",
+        cause,
+      }),
+  });
+
+const browserPreference = () =>
+  analyticsPreference(
+    Effect.runSync(
+      cookieOperation(() => globalThis.document?.cookie ?? "").pipe(
+        Effect.orElseSucceed(() => ""),
+      ),
+    ),
   );
-  return analyticsPreference(cookie);
-};
 
 let consentGeneration = 0;
 let previousSnapshot: string | undefined;
 
-export const analyticsConsentSnapshot = () => {
-  const preference = browserPreference();
-  const snapshot = browserPrivacyEnabled()
+const observeBrowserConsent = () => {
+  const blocked = browserPrivacyEnabled();
+  const preference = blocked ? undefined : browserPreference();
+  const snapshot = blocked
     ? "blocked"
     : preference
       ? `${preference.choice}:${preference.revision}`
@@ -89,43 +99,55 @@ export const analyticsConsentSnapshot = () => {
     consentGeneration++;
     previousSnapshot = snapshot;
   }
-  return snapshot;
+  return { preference, snapshot, generation: consentGeneration };
 };
 
+export const analyticsConsentSnapshot = () => observeBrowserConsent().snapshot;
+
 export const analyticsAllowed = () =>
-  analyticsConsentSnapshot().startsWith("accepted:");
+  observeBrowserConsent().preference?.choice === "accepted";
 
 /** Document-wide measurements require acceptance before navigation began. */
-export const analyticsAcceptedBefore = (timestamp: number) =>
-  analyticsAllowed() &&
-  (browserPreference()?.issuedAt ?? Infinity) <= timestamp;
+export const analyticsAcceptedBefore = (timestamp: number) => {
+  const { preference } = observeBrowserConsent();
+  return preference?.choice === "accepted" && preference.issuedAt <= timestamp;
+};
 
 /** A queued event is invalid forever if consent changes before export. */
 export const analyticsExportGuard = () => {
-  const snapshot = analyticsConsentSnapshot();
-  const generation = consentGeneration;
+  const initial = observeBrowserConsent();
   return () =>
-    snapshot.startsWith("accepted:") &&
-    analyticsConsentSnapshot() === snapshot &&
-    consentGeneration === generation;
+    initial.preference?.choice === "accepted" &&
+    observeBrowserConsent().generation === initial.generation;
 };
 
 export const saveAnalyticsPreference = (choice: "accepted" | "declined") => {
+  const host = globalThis.document;
+  if (host === undefined) return false;
   const issuedAt = Date.now();
-  const value = Schema.encodeSync(codec)({
-    choice,
-    revision: Effect.runSync(
-      SecureRandom.SecureRandom.use((random) => random.uuidV7()).pipe(
-        Effect.provide(SecureRandom.layerWebCrypto),
-      ),
+  const revision = Effect.runSync(
+    SecureRandom.SecureRandom.use((random) => random.uuidV7()).pipe(
+      Effect.provide(SecureRandom.layerWebCrypto),
     ),
+  );
+  const value = encodePreference({
+    choice,
+    revision,
     version: ANALYTICS_NOTICE_VERSION,
     issuedAt,
     expiresAt: issuedAt + lifetime,
   });
-  document.cookie = `${ANALYTICS_CONSENT_COOKIE}=${value}; Path=/; Max-Age=${lifetime / 1000}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  const secure = host.location?.protocol === "https:" ? "; Secure" : "";
+  const written = Effect.runSync(
+    cookieOperation(() => {
+      host.cookie = `${cookiePrefix}${value}; Path=/; Max-Age=${lifetime / 1000}; SameSite=Lax${secure}`;
+      return true;
+    }).pipe(Effect.orElseSucceed(() => false)),
+  );
+  if (!written) return false;
+  const saved = browserPreference();
   globalThis.dispatchEvent(new Event(changedEvent));
-  return analyticsPreference(document.cookie)?.choice === choice;
+  return saved?.choice === choice && saved.revision === revision;
 };
 
 /** Polling covers cross-tab cookie changes, expiry and browser signal changes. */

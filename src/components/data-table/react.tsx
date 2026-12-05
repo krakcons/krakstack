@@ -122,6 +122,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableResultsFooterClass,
 } from "./classes";
 import {
   compareTableText,
@@ -3938,7 +3939,7 @@ const DataTableGallery = <TData extends RowData>({
   return <div className="space-y-4">{renderSections(sections)}</div>;
 };
 
-const DataTablePagination = <TData extends RowData>({
+const DataTableFooter = <TData extends RowData>({
   table,
 }: {
   table: TableView<TData>;
@@ -3959,7 +3960,13 @@ const DataTablePagination = <TData extends RowData>({
       send(Message.PageRequested({ page }));
     }
   }, [page, pageIndex, pagination, paginationVisible, send]);
-  if (!paginationVisible || !pagination) return null;
+  if (!paginationVisible || !pagination) {
+    return (
+      <div className={tableResultsFooterClass} role="status">
+        {store.config.labels.results(model.totalRows)}
+      </div>
+    );
+  }
   const selected = model.rows.filter(
     (row) => store.state.rowSelection[row.id],
   ).length;
@@ -4207,7 +4214,7 @@ const HydratedDataTable = <TData extends RowData>(
     >
       <DataTableToolbar table={table} />
       <DataTableContent table={table} />
-      <DataTablePagination table={table} />
+      <DataTableFooter table={table} />
     </div>
   );
 };

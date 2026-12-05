@@ -34,6 +34,7 @@ import {
 } from "@/components/effectcn/select";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Pagination } from "@/components/pagination/html";
+import { paginationMessages } from "@/components/pagination/index";
 import { TextFilterOperator } from "@/lib/query";
 import {
   ArrowDown,
@@ -103,6 +104,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableResultsFooterClass,
 } from "./classes";
 
 export { DataTableEdit, DataTableEvents } from "./index";
@@ -285,9 +287,14 @@ export const DataTable = Html.component({
         Number(rowActions) +
         Number(draggable),
     );
+    const virtualization = features.virtualization;
+    const fillHeight =
+      virtualization &&
+      virtualization !== true &&
+      virtualization.scroll === "internal";
     const virtual = tableVirtualization(
       rows.length,
-      features.virtualization,
+      virtualization,
       !grouping.length &&
         !gallery &&
         !features.reordering &&
@@ -1541,7 +1548,13 @@ export const DataTable = Html.component({
       });
     };
     return h.section
-      .class(cn("grid min-w-0 gap-2", props.className))
+      .class(
+        cn(
+          "min-w-0 gap-2",
+          fillHeight ? "flex min-h-0 flex-1 flex-col" : "grid",
+          props.className,
+        ),
+      )
       .onMount(
         PersistPreferences({
           columns: props.columnDefs.map(({ id }) => id),
@@ -2139,7 +2152,13 @@ export const DataTable = Html.component({
                   ),
                 );
               };
-              const viewport = () => h.div.class("@container overflow-auto");
+              const viewport = () =>
+                h.div.class(
+                  cn(
+                    "@container overflow-auto",
+                    fillHeight && "min-h-0 flex-1",
+                  ),
+                );
               if (!virtual) return viewport().children(renderTable());
               return VirtualList(h, {
                 props: {
@@ -2155,30 +2174,36 @@ export const DataTable = Html.component({
                     ? h.div.children(renderTable(list))
                     : list
                         .viewport(
-                          viewport().style({
-                            maxHeight: `${virtual.height}px`,
-                          }),
+                          fillHeight
+                            ? viewport()
+                            : viewport().style({
+                                maxHeight: `${virtual.height}px`,
+                              }),
                         )
                         .children(renderTable(list)),
               });
             })(),
-        paginationVisible &&
-          Pagination(h, {
-            props: {
-              locale,
-              page,
-              pageSize,
-              pageSizes,
-              pageCount,
-              totalRows,
-              selectedRows: selectedCount,
-            },
-            onEmit: {
-              PageChanged: ({ page }) => Message.PageRequested({ page }),
-              PageSizeChanged: ({ pageSize }) =>
-                Message.PageSizeRequested({ pageSize }),
-            },
-          }),
+        paginationVisible
+          ? Pagination(h, {
+              props: {
+                locale,
+                page,
+                pageSize,
+                pageSizes,
+                pageCount,
+                totalRows,
+                selectedRows: selectedCount,
+              },
+              onEmit: {
+                PageChanged: ({ page }) => Message.PageRequested({ page }),
+                PageSizeChanged: ({ pageSize }) =>
+                  Message.PageSizeRequested({ pageSize }),
+              },
+            })
+          : h.div
+              .attr("role", "status")
+              .class(tableResultsFooterClass)
+              .children(paginationMessages(locale).results(totalRows)),
       );
   },
 });

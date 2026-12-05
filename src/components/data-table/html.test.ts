@@ -167,6 +167,9 @@ describe("DataTable HTML", () => {
           { id: "b", label: "B", cells: { amount: 25 } },
         ],
       });
+      const results = play.expect(HtmlLocator.role("status"));
+      yield* results.toHaveText("2 results");
+      yield* play.expect(button("Go to next page")).toBeAbsent();
       yield* play.type(
         HtmlLocator.role("searchbox", { name: "Search" }),
         "$50.00",
@@ -175,6 +178,7 @@ describe("DataTable HTML", () => {
         .expect(HtmlLocator.role("cell", { name: "$50.00" }))
         .toExist();
       yield* play.expect(checkbox("Select row: B")).toBeAbsent();
+      yield* results.toHaveText("1 results");
       yield* play.click(button("Search"));
       yield* play.expect(checkbox("Select row: B")).toExist();
     }).pipe(Effect.provide(TestHost.layer())),

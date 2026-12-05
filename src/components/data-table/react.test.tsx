@@ -146,6 +146,7 @@ describe("DataTable virtualization", () => {
     fireEvent.scroll(viewport);
     await screen.findByText("Record 19");
     expect(screen.getByRole("table").getAttribute("aria-rowcount")).toBe("12");
+    expect(screen.getByText("11 results")).toBeTruthy();
   });
 });
 
@@ -2552,6 +2553,7 @@ describe("DataTable model", () => {
       />,
     );
     expect(screen.getByText("Record 101")).toBeTruthy();
+    expect(screen.getByText("101 results")).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Page size" })).toBeNull();
 
     rerender(
@@ -2562,6 +2564,7 @@ describe("DataTable model", () => {
       />,
     );
     await screen.findByRole("combobox", { name: "Page size" });
+    expect(screen.getByText("101 results")).toBeTruthy();
     expect(screen.getByText("Record 100")).toBeTruthy();
     expect(screen.queryByText("Record 101")).toBeNull();
   });

@@ -3,6 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
 import {
   ANALYTICS_CONSENT_COOKIE,
+  analyticsAcceptedBefore,
   analyticsAllowed,
   analyticsConsentSnapshot,
   analyticsExportGuard,
@@ -14,6 +15,7 @@ import {
 import { sanitizeBrowserException } from "./browser";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.cookie = `${ANALYTICS_CONSENT_COOKIE}=; Max-Age=0; Path=/`;
   Reflect.deleteProperty(navigator, "doNotTrack");
   Reflect.deleteProperty(navigator, "globalPrivacyControl");
@@ -43,6 +45,27 @@ describe("analytics consent", () => {
     ).toBeUndefined();
     expect(saveAnalyticsPreference("declined")).toBe(true);
     expect(analyticsAllowed()).toBe(false);
+  });
+  it("uses one cookie read to check whether acceptance predates navigation", () => {
+    expect(saveAnalyticsPreference("accepted")).toBe(true);
+    const preference = analyticsPreference(document.cookie)!;
+    const read = vi.spyOn(document, "cookie", "get");
+    expect(analyticsAcceptedBefore(preference.issuedAt)).toBe(true);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(analyticsAcceptedBefore(preference.issuedAt - 1)).toBe(false);
+  });
+  it("reports failure when the browser ignores or rejects a cookie write", () => {
+    expect(saveAnalyticsPreference("accepted")).toBe(true);
+    const original = document.cookie;
+    const write = vi
+      .spyOn(document, "cookie", "set")
+      .mockImplementation(() => {});
+    expect(saveAnalyticsPreference("accepted")).toBe(false);
+    write.mockImplementation(() => {
+      throw new DOMException("Cookie access blocked", "SecurityError");
+    });
+    expect(saveAnalyticsPreference("declined")).toBe(false);
+    expect(document.cookie).toBe(original);
   });
   for (const flag of ["doNotTrack", "globalPrivacyControl"]) {
     it(`${flag} overrides but does not overwrite acceptance`, () => {

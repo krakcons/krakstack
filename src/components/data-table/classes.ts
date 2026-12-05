@@ -53,6 +53,9 @@ export const tableClasses = {
   referenceDescription: "text-muted-foreground truncate text-xs",
 } as const;
 
+export const tableResultsFooterClass =
+  "bg-background text-muted-foreground sticky bottom-0 z-30 shrink-0 border-t px-2 py-2 text-sm";
+
 export const resolveTableClasses = (overrides?: TableClassesOverrides) => ({
   ...tableClasses,
   ...overrides,

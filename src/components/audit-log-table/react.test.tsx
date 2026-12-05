@@ -3,11 +3,23 @@
 import { describe, expect, it } from "@effect/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import type { EventLogRecord, EventQuery } from "@/services/events/schema";
 import { AuditLogTable } from "./react";
 
-afterEach(cleanup);
+beforeEach(() => {
+  // jsdom has no layout; give the virtualized rows a measurable viewport.
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return this.hasAttribute("data-table-virtual-viewport") ? 480 : 0;
+    },
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("server event-name filter", () => {
   it("resets the page, preserves shared action filters during search, and supports clearing", async () => {
