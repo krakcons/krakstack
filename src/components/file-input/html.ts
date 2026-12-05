@@ -12,9 +12,8 @@ import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   CloudUpload as UploadIcon,
   File as FileIcon,
-  FileUp as ReplaceIcon,
-  ImageUp as ReplaceImageIcon,
-  Trash2 as DeleteIcon,
+  FileUp as ChooseIcon,
+  X as RemoveIcon,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveFileInputClasses } from "./classes";
@@ -77,28 +76,20 @@ export const FileInput = Html.component({
     const copy = filePickerMessages(locale, p.messages);
     const files = p.files ?? [];
     const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
-    const inputLabel = selected
-      ? copy.replaceFile
-      : p.multiple
-        ? copy.chooseFiles
-        : copy.chooseFile;
+    const inputLabel = p.multiple ? copy.chooseFiles : copy.chooseFile;
     // Kit FileDrop's temporary picker cannot carry this input's form name,
     // required state, or blur event. `accept` only hints to the native picker;
     // dropped batches stay unfiltered for the host.
     const chooser = h.label
       .class(
         cn(
-          buttonVariants(
-            selected
-              ? { variant: "ghost", size: "icon-sm" }
-              : { variant: "outline" },
-          ),
+          buttonVariants({ variant: "outline" }),
           "focus-within:ring-ring relative cursor-pointer overflow-hidden focus-within:ring-2",
         ),
       )
       .children(
-        selected && p.image ? ReplaceImageIcon(h) : ReplaceIcon(h),
-        selected ? false : inputLabel,
+        ChooseIcon(h),
+        inputLabel,
         h.input
           .id(p.id)
           .class("absolute inset-0 z-10 size-full cursor-pointer opacity-0")
@@ -128,7 +119,7 @@ export const FileInput = Html.component({
         onPress,
       })
         .attr("aria-label", label)
-        .children(DeleteIcon(h));
+        .children(RemoveIcon(h));
     const attachment = (name: string, file?: globalThis.File) =>
       h.div
         .class("min-w-0 flex-1")
@@ -183,8 +174,7 @@ export const FileInput = Html.component({
                 ? preview.onMount(PreviewFile({ file: Redacted.make(p.file) }))
                 : (preview ?? FileIcon(h, { size: 18 })),
               attachment(p.file?.name ?? p.title, p.file),
-              chooser,
-              p.canClear &&
+              p.canClear !== false &&
                 remove(
                   `${copy.deleteFile} ${p.title}`,
                   FilePickerMessage.Cleared(),

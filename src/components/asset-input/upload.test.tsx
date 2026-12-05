@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+
+import { describe, expect, it } from "@effect/vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, vi } from "vitest";
+import { AssetInput, type AssetPublication } from "./react";
+
+afterEach(cleanup);
+
+const selectFile = (file: File) => {
+  const input = screen
+    .getByRole("group", { name: "Assets" })
+    .querySelector('input[type="file"]');
+  if (!input) throw new Error("Missing file input");
+  fireEvent.change(input, { target: { files: [file] } });
+  fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+};
+
+describe("AssetInput uploads", () => {
+  it("reviews a batch in one dialog and leaves it open after uploading", async () => {
+    const upload = vi.fn(async (file: File) => file.name);
+    render(
+      <AssetInput
+        label="Assets"
+        multiple
+        uploader={{
+          upload,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }}
+      />,
+    );
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.drop(screen.getByRole("button", { name: "Choose files" }), {
+      dataTransfer: {
+        files: [new File(["a"], "a.txt"), new File(["b"], "b.txt")],
+      },
+    });
+    const dialog = within(
+      await screen.findByRole("dialog", { name: "Upload files" }),
+    );
+    expect(dialog.getByText("a.txt")).toBeTruthy();
+    expect(dialog.getByText("b.txt")).toBeTruthy();
+    expect(upload).not.toHaveBeenCalled();
+
+    fireEvent.click(dialog.getByRole("button", { name: "Delete a.txt" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Delete b.txt" }));
+    expect(dialog.queryByRole("button", { name: "Upload" })).toBeNull();
+    fireEvent.drop(dialog.getByRole("button", { name: "Choose files" }), {
+      dataTransfer: {
+        files: [new File(["c"], "c.txt"), new File(["d"], "d.txt")],
+      },
+    });
+
+    fireEvent.click(dialog.getByRole("button", { name: "Upload" }));
+    expect(await dialog.findAllByText("Upload complete")).toHaveLength(2);
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Choose files" })).toBeTruthy();
+  });
+
+  it("retries publication without transferring the file again", async () => {
+    const file = new File(["report"], "report.pdf");
+    const upload = vi.fn(async () => ({ token: "staged" }));
+    const publish = vi
+      .fn<() => Promise<AssetPublication>>()
+      .mockRejectedValueOnce(new Error("Temporary failure"))
+      .mockResolvedValueOnce({ status: "published", assetId: "asset-1" });
+    const onPublished = vi.fn();
+    render(
+      <AssetInput label="Assets" uploader={{ upload, publish, onPublished }} />,
+    );
+
+    selectFile(file);
+    await screen.findByRole("alert");
+    expect(onPublished).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Retry upload/ }));
+
+    await screen.findByText("Upload complete");
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(publish).toHaveBeenLastCalledWith(
+      { token: "staged" },
+      expect.any(AbortSignal),
+    );
+    expect(onPublished).toHaveBeenCalledWith("asset-1", file);
+  });
+
+  it("aborts when cancelled and ignores a late completion", async () => {
+    const transfer = Promise.withResolvers<string>();
+    const upload = vi.fn(
+      (_file: File, _options: { signal: AbortSignal }) => transfer.promise,
+    );
+    const publish = vi.fn<() => Promise<AssetPublication>>();
+    render(<AssetInput label="Assets" uploader={{ upload, publish }} />);
+    selectFile(new File(["report"], "report.pdf"));
+
+    const signal = upload.mock.calls[0]?.[1].signal;
+    expect(signal?.aborted).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: /Cancel upload/ }));
+    expect(signal?.aborted).toBe(true);
+    const dialog = within(screen.getByRole("dialog", { name: "Upload files" }));
+    expect(dialog.getByRole("button", { name: "Choose file" })).toBeTruthy();
+    await act(async () => transfer.resolve("staged"));
+    expect(publish).not.toHaveBeenCalled();
+  });
+});

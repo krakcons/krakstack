@@ -17,7 +17,6 @@ describe("FileInput", () => {
           id="document"
           name="document"
           title="Document"
-          canClear={Boolean(file)}
           file={file}
           onChange={setFile}
           onClear={() => {
@@ -35,9 +34,17 @@ describe("FileInput", () => {
     const file = new File(["hello"], "hello.txt", { type: "text/plain" });
     fireEvent.change(input, { target: { files: [file] } });
     expect(screen.getByText("hello.txt")).toBeTruthy();
+    expect(
+      screen
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Delete Document"]);
+    expect(container.querySelector("input")).toBe(input);
+    expect(input.hidden).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Delete Document" }));
     expect(clear).toHaveBeenCalledOnce();
     expect(screen.queryByText("hello.txt")).toBeNull();
+    expect(screen.getByRole("button", { name: "Choose file" })).toBeTruthy();
   });
 
   it("adds unique files in multiple mode and requests individual removal", () => {

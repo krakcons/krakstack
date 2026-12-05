@@ -8,7 +8,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from "react";
-import { CloudUpload, FileIcon, FileUp, ImageUp, Trash2 } from "lucide-react";
+import { CloudUpload, FileIcon, FileUp, X } from "lucide-react";
 import { Schema } from "effect";
 
 import {
@@ -40,6 +40,8 @@ export type {
 } from "./schema";
 
 export type FileInputProps = FilePickerSharedProps & {
+  actions?: ReactNode;
+  showAcceptHint?: boolean;
   onBlur?: () => void;
   onChange?: (file: File) => void;
   onClear: () => void;
@@ -48,9 +50,10 @@ export type FileInputProps = FilePickerSharedProps & {
 };
 
 export const FileInput = ({
+  actions,
   classes: classOverrides,
   accept = "",
-  canClear = false,
+  canClear = true,
   file,
   files = [],
   id,
@@ -65,6 +68,7 @@ export const FileInput = ({
   onClear,
   onFilesChange,
   required,
+  showAcceptHint = true,
   title,
 }: FileInputProps) => {
   const fileInputClasses = resolveFileInputClasses(classOverrides);
@@ -115,62 +119,71 @@ export const FileInput = ({
     <Input
       ref={inputRef}
       className="sr-only"
+      hidden={!multiple && selected}
       id={id}
       name={name}
       type="file"
       accept={accept}
       multiple={multiple}
-      required={required && (!multiple || files.length === 0)}
+      required={required && (multiple ? files.length === 0 : !selected)}
       onBlur={onBlur}
       onChange={(event) => {
         if (event.target.files) selectFiles(event.target.files);
-        if (multiple) event.target.value = "";
+        if (multiple || !name) event.target.value = "";
       }}
       aria-invalid={invalid}
     />
   );
 
+  const dropzone = (
+    <div
+      className="bg-muted/30 data-[dragging=true]:bg-muted flex min-h-32 min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center transition-colors"
+      data-dragging={dragging}
+      onDragEnter={(event) => {
+        event.preventDefault();
+        dragDepthRef.current += 1;
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        event.preventDefault();
+        dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+        if (dragDepthRef.current === 0) setDragging(false);
+      }}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={handleDrop}
+    >
+      <CloudUpload className="text-muted-foreground size-6" />
+      <div className="max-w-full min-w-0">
+        <p className="text-sm font-medium">
+          {multiple ? labels.dropFiles : labels.dropFile}
+        </p>
+        {showAcceptHint && accept && (
+          <p className="text-muted-foreground text-xs [overflow-wrap:anywhere]">
+            {labels.accepts(accept)}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => inputRef.current?.click()}
+        >
+          <FileUp data-icon="inline-start" />
+          {multiple ? labels.chooseFiles : labels.chooseFile}
+        </Button>
+        {actions}
+      </div>
+    </div>
+  );
+
   if (multiple) {
     return (
       <div className={fileInputClasses.root}>
-        <div
-          className="bg-muted/30 data-[dragging=true]:bg-muted flex min-h-32 min-w-0 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center transition-colors"
-          data-dragging={dragging}
-          onDragEnter={(event) => {
-            event.preventDefault();
-            dragDepthRef.current += 1;
-            setDragging(true);
-          }}
-          onDragLeave={(event) => {
-            event.preventDefault();
-            dragDepthRef.current -= 1;
-            if (dragDepthRef.current <= 0) {
-              dragDepthRef.current = 0;
-              setDragging(false);
-            }
-          }}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={handleDrop}
-        >
-          <CloudUpload className="text-muted-foreground size-6" />
-          <div className="max-w-full min-w-0">
-            <p className="text-sm font-medium">{labels.dropFiles}</p>
-            <p className="text-muted-foreground max-w-full text-xs [overflow-wrap:anywhere]">
-              {labels.accepts(accept)}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => inputRef.current?.click()}
-          >
-            <FileUp data-icon="inline-start" />
-            {labels.chooseFiles}
-          </Button>
-          {input}
-        </div>
+        {dropzone}
+        {input}
         {files.length > 0 ? (
-          <AttachmentGroup>
+          <AttachmentGroup className="w-full">
             {files.map((selectedFile) => (
               <Attachment
                 key={filePickerKey(selectedFile)}
@@ -195,7 +208,7 @@ export const FileInput = ({
                       )
                     }
                   >
-                    <Trash2 />
+                    <X aria-hidden="true" />
                   </AttachmentAction>
                 </AttachmentActions>
               </Attachment>
@@ -206,109 +219,65 @@ export const FileInput = ({
     );
   }
 
-  if (!selected) {
-    return (
-      <div
-        className="bg-muted/30 data-[dragging=true]:bg-muted flex min-h-32 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center transition-colors"
-        data-dragging={dragging}
-        onDragEnter={(event) => {
-          event.preventDefault();
-          dragDepthRef.current += 1;
-          setDragging(true);
-        }}
-        onDragLeave={(event) => {
-          event.preventDefault();
-          dragDepthRef.current -= 1;
-          if (dragDepthRef.current <= 0) {
-            dragDepthRef.current = 0;
-            setDragging(false);
-          }
-        }}
-        onDragOver={(event) => event.preventDefault()}
-        onDrop={handleDrop}
-      >
-        <CloudUpload className="text-muted-foreground size-6" />
-        <div>
-          <p className="text-sm font-medium">{labels.dropFile}</p>
-          <p className="text-muted-foreground text-xs">
-            {labels.accepts(accept)}
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => inputRef.current?.click()}
-        >
-          <FileUp data-icon="inline-start" />
-          {labels.chooseFile}
-        </Button>
-        {input}
-      </div>
-    );
-  }
-
   return (
     <>
-      <Attachment
-        className="w-full"
-        orientation="horizontal"
-        state={invalid ? "error" : "done"}
-      >
-        <AttachmentMedia
-          variant={image ? "image" : "icon"}
-          className={
-            image
-              ? "aspect-auto max-w-full border [&_img]:aspect-auto! [&_img]:object-contain!"
-              : undefined
-          }
-          style={
-            image
-              ? {
-                  width: image.width,
-                  aspectRatio: `${image.width} / ${image.height}`,
-                }
-              : undefined
-          }
+      {!selected ? (
+        dropzone
+      ) : (
+        <Attachment
+          className="w-full"
+          orientation="horizontal"
+          state={invalid ? "error" : "done"}
         >
-          {image && imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              className="size-full object-contain"
-            />
-          ) : (
-            <FileIcon />
-          )}
-        </AttachmentMedia>
-        <AttachmentContent>
-          <AttachmentTitle>{file?.name ?? title}</AttachmentTitle>
-          {file ? (
-            <AttachmentDescription className="break-words">
-              {fileDescription(file, locale)}
-            </AttachmentDescription>
-          ) : null}
-        </AttachmentContent>
-        <AttachmentActions className="ml-auto gap-1">
-          <AttachmentAction
-            type="button"
-            aria-label={labels.replaceFile}
-            onClick={() => inputRef.current?.click()}
+          <AttachmentMedia
+            variant={image ? "image" : "icon"}
+            className={
+              image
+                ? "aspect-auto max-w-full border [&_img]:aspect-auto! [&_img]:object-contain!"
+                : undefined
+            }
+            style={
+              image
+                ? {
+                    width: image.width,
+                    aspectRatio: `${image.width} / ${image.height}`,
+                  }
+                : undefined
+            }
           >
-            {image ? <ImageUp /> : <FileUp />}
-          </AttachmentAction>
-          {canClear ? (
-            <AttachmentAction
-              type="button"
-              aria-label={`${labels.deleteFile} ${Schema.is(Schema.String)(title) ? title : ""}`}
-              onClick={clear}
-            >
-              <Trash2 />
-            </AttachmentAction>
-          ) : null}
-        </AttachmentActions>
-      </Attachment>
+            {image && imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                className="size-full object-contain"
+              />
+            ) : (
+              <FileIcon />
+            )}
+          </AttachmentMedia>
+          <AttachmentContent>
+            <AttachmentTitle>{file?.name ?? title}</AttachmentTitle>
+            {file ? (
+              <AttachmentDescription className="break-words">
+                {fileDescription(file, locale)}
+              </AttachmentDescription>
+            ) : null}
+          </AttachmentContent>
+          {canClear && (
+            <AttachmentActions className="ml-auto">
+              <AttachmentAction
+                type="button"
+                aria-label={`${labels.deleteFile} ${Schema.is(Schema.String)(title) ? title : ""}`}
+                onClick={clear}
+              >
+                <X aria-hidden="true" />
+              </AttachmentAction>
+            </AttachmentActions>
+          )}
+        </Attachment>
+      )}
       {input}
     </>
   );

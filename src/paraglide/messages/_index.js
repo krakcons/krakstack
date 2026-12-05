@@ -627,6 +627,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} File_Picker_Preview_Image_DescriptionInputs */
 /** @typedef {{}} File_Picker_Preview_Selected_Image_AltInputs */
 /** @typedef {{}} File_Picker_Preview_Multiple_TitleInputs */
+/** @typedef {{}} Asset_Input_Preview_Upload_FilesInputs */
+/** @typedef {{}} Asset_Input_Preview_Bulk_TitleInputs */
+/** @typedef {{}} Asset_Input_Preview_Upload_DescriptionInputs */
 /** @typedef {{}} File_Picker_Preview_Multiple_DescriptionInputs */
 /** @typedef {{ number: NonNullable<unknown> }} Virtualized_Combobox_Preview_CityInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Single_TitleInputs */
@@ -9389,6 +9392,48 @@ export const file_picker_preview_multiple_title = /** @type {((inputs?: File_Pic
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.file_picker_preview_multiple_title(inputs)
 	return __fr.file_picker_preview_multiple_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Upload files" |
+*
+* @param {Asset_Input_Preview_Upload_FilesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_upload_files = /** @type {((inputs?: Asset_Input_Preview_Upload_FilesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Upload_FilesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_upload_files(inputs)
+	return __fr.asset_input_preview_upload_files(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bulk upload" |
+*
+* @param {Asset_Input_Preview_Bulk_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_bulk_title = /** @type {((inputs?: Asset_Input_Preview_Bulk_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Bulk_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_bulk_title(inputs)
+	return __fr.asset_input_preview_bulk_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose or drop several files. This demo doesn’t send them anywhere." |
+*
+* @param {Asset_Input_Preview_Upload_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_upload_description = /** @type {((inputs?: Asset_Input_Preview_Upload_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Upload_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_upload_description(inputs)
+	return __fr.asset_input_preview_upload_description(inputs)
 });
 /**
 * | output |

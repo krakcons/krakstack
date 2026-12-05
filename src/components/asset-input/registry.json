@@ -1,0 +1,31 @@
+[
+  {
+    "order": 452,
+    "item": {
+      "name": "asset-input",
+      "type": "registry:component",
+      "title": "Asset Input",
+      "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "registryDependencies": [
+        "@krak-stack/file-input",
+        "@krak-stack/upload-attachment",
+        "@krak-stack/virtualized-combobox",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": ["react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/asset-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/asset-input/react.tsx"
+        },
+        {
+          "path": "src/components/asset-input/upload.tsx",
+          "type": "registry:component",
+          "target": "components/asset-input/upload.tsx"
+        }
+      ]
+    }
+  }
+]
