@@ -15,13 +15,14 @@ import { getLocale, locales } from "@/paraglide/runtime";
 import appCss from "../styles.css?url";
 import { ErrorComponent } from "@/components/ui/error-component";
 import { telemetryRuntime } from "@/lib/browser-telemetry";
+import { DEFAULT_PAGE_SIZE } from "@/lib/query";
 
 export const Route = createRootRoute({
   search: {
     middlewares: [
       stripSearchParams<{ page?: number; pageSize?: number }>({
         page: 0,
-        pageSize: 20,
+        pageSize: DEFAULT_PAGE_SIZE,
       }),
     ],
   },

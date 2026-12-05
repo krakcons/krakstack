@@ -11,6 +11,7 @@ import {
 import {
   PaginatedResponse,
   ColumnFilter,
+  DEFAULT_PAGE_SIZE,
   Query,
   QueryStandard,
   SortParamFromString,
@@ -245,7 +246,7 @@ describe("Query", () => {
         middlewares: [
           stripSearchParams<{ page?: number; pageSize?: number }>({
             page: 0,
-            pageSize: 100,
+            pageSize: DEFAULT_PAGE_SIZE,
           }),
         ],
       },
@@ -288,6 +289,13 @@ describe("Query", () => {
     expect(router.state.matches.at(-1)?.search).toEqual({
       page: 2,
       pageSize: 100,
+    });
+
+    await router.navigate({ href: "/items?pageSize=20" });
+    expect(router.state.location.searchStr).toBe("?pageSize=20");
+    expect(router.state.matches.at(-1)?.search).toEqual({
+      page: 0,
+      pageSize: 20,
     });
 
     await router.navigate({ href: "/items" });
