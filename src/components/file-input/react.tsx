@@ -8,7 +8,34 @@ import {
   type DragEvent,
   type ReactNode,
 } from "react";
-import { CloudUpload, FileIcon, FileUp, X } from "lucide-react";
+import {
+  Binary,
+  BookOpen,
+  Box,
+  CalendarDays,
+  Captions,
+  CloudUpload,
+  FileArchive,
+  Contact,
+  Database,
+  Disc3,
+  FileCode,
+  FileJson,
+  FileTerminal,
+  FileType,
+  Globe,
+  Mail,
+  Package,
+  Presentation,
+  FileIcon,
+  FileAudio,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileUp,
+  FileVideo,
+  X,
+} from "lucide-react";
 import { Schema } from "effect";
 
 import {
@@ -26,6 +53,7 @@ import { Input } from "@/components/ui/input";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { resolveFileInputClasses } from "./classes";
+import { fileType } from "./file-type";
 import {
   fileDescription,
   filePickerKey,
@@ -38,6 +66,37 @@ export type {
   FilePickerMessageOverrides,
   FilePickerMessageTranslations,
 } from "./schema";
+
+const fileIcons = {
+  file: FileIcon,
+  archive: FileArchive,
+  binary: Binary,
+  book: BookOpen,
+  calendar: CalendarDays,
+  code: FileCode,
+  contact: Contact,
+  database: Database,
+  disc: Disc3,
+  font: FileType,
+  json: FileJson,
+  mail: Mail,
+  model: Box,
+  package: Package,
+  presentation: Presentation,
+  script: FileTerminal,
+  web: Globe,
+  image: FileImage,
+  video: FileVideo,
+  audio: FileAudio,
+  caption: Captions,
+  spreadsheet: FileSpreadsheet,
+  document: FileText,
+};
+
+export const FileTypeIcon = ({ mimeType }: { mimeType: string }) => {
+  const Icon = fileIcons[fileType(mimeType)];
+  return <Icon aria-hidden="true" />;
+};
 
 export type FileInputProps = FilePickerSharedProps & {
   actions?: ReactNode;
@@ -190,7 +249,7 @@ export const FileInput = ({
                 state={invalid ? "error" : "idle"}
               >
                 <AttachmentMedia>
-                  <FileIcon />
+                  <FileTypeIcon mimeType={selectedFile.type} />
                 </AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>{selectedFile.name}</AttachmentTitle>
@@ -254,7 +313,7 @@ export const FileInput = ({
                 className="size-full object-contain"
               />
             ) : (
-              <FileIcon />
+              <FileTypeIcon mimeType={file?.type ?? ""} />
             )}
           </AttachmentMedia>
           <AttachmentContent>

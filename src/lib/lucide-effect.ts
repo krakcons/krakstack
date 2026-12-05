@@ -17,6 +17,24 @@ import {
   Ellipsis as ellipsis,
   FileJson as fileJson,
   FileText as fileText,
+  Captions as captions,
+  FileArchive as fileArchive,
+  Binary as binary,
+  BookOpen as bookOpen,
+  Box as box,
+  Contact as contact,
+  Database as database,
+  Disc3 as disc3,
+  FileCode as fileCode,
+  FileTerminal as fileTerminal,
+  FileType as fileType,
+  Globe as globe,
+  Package as packageIcon,
+  Presentation as presentation,
+  FileAudio as fileAudio,
+  FileImage as fileImage,
+  FileSpreadsheet as fileSpreadsheet,
+  FileVideo as fileVideo,
   GripVertical as gripVertical,
   Image as image,
   LayoutGrid as layoutGrid,
@@ -147,6 +165,24 @@ export const EyeOff = createLucideIcon(eyeOff);
 export const Ellipsis = createLucideIcon(ellipsis);
 export const FileJson = createLucideIcon(fileJson);
 export const FileText = createLucideIcon(fileText);
+export const Captions = createLucideIcon(captions);
+export const FileArchive = createLucideIcon(fileArchive);
+export const Binary = createLucideIcon(binary);
+export const BookOpen = createLucideIcon(bookOpen);
+export const Box = createLucideIcon(box);
+export const Contact = createLucideIcon(contact);
+export const Database = createLucideIcon(database);
+export const Disc3 = createLucideIcon(disc3);
+export const FileCode = createLucideIcon(fileCode);
+export const FileTerminal = createLucideIcon(fileTerminal);
+export const FileType = createLucideIcon(fileType);
+export const Globe = createLucideIcon(globe);
+export const Package = createLucideIcon(packageIcon);
+export const Presentation = createLucideIcon(presentation);
+export const FileAudio = createLucideIcon(fileAudio);
+export const FileImage = createLucideIcon(fileImage);
+export const FileSpreadsheet = createLucideIcon(fileSpreadsheet);
+export const FileVideo = createLucideIcon(fileVideo);
 export const GripVertical = createLucideIcon(gripVertical);
 export const Image = createLucideIcon(image);
 export const LayoutGrid = createLucideIcon(layoutGrid);

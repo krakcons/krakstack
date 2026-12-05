@@ -17,6 +17,11 @@
           "target": "components/file-input/classes.ts"
         },
         {
+          "path": "src/components/file-input/file-type.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/file-type.ts"
+        },
+        {
           "path": "src/components/file-input/index.ts",
           "type": "registry:lib",
           "target": "components/file-input/index.ts"
@@ -57,6 +62,11 @@
           "path": "src/components/file-input/html.ts",
           "type": "registry:component",
           "target": "components/file-input/html.ts"
+        },
+        {
+          "path": "src/components/file-input/file-type.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/file-type.ts"
         },
         {
           "path": "src/components/file-input/index.ts",

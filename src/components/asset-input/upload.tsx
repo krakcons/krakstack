@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { FileInput } from "@/components/file-input/react";
+import { FileInput, FileTypeIcon } from "@/components/file-input/react";
 import {
   UploadAttachment,
   type UploadAttachmentState,
@@ -28,7 +28,7 @@ const UploadDialogContent = ({
 }) => (
   <DialogContent
     showCloseButton={false}
-    className="max-h-[85dvh] overflow-y-auto"
+    className="max-h-[85dvh] min-w-0 grid-cols-1 overflow-y-auto"
   >
     <DialogHeader>
       <DialogTitle>{title}</DialogTitle>
@@ -256,12 +256,13 @@ export const UploadSession = <Context,>({
     />
   );
   const progress = (
-    <div className="grid w-full min-w-0 gap-2 overflow-y-auto">
+    <div className="grid w-full min-w-0 grid-cols-1 gap-2 overflow-y-auto">
       {jobs.map((job) => (
         <UploadAttachment
           key={job.id}
-          className="w-full"
+          className="w-full min-w-0 flex-nowrap"
           name={job.file.name}
+          fileIcon={<FileTypeIcon mimeType={job.file.type} />}
           state={job.state}
           locale={locale}
           messages={

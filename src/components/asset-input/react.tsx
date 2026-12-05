@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  Captions,
-  File,
-  FileAudio,
-  FileImage,
-  FileText,
-  FileVideo,
-  FolderOpen,
-  X,
-} from "lucide-react";
+import { FolderOpen, X } from "lucide-react";
 import {
   useId,
   useLayoutEffect,
@@ -35,10 +26,18 @@ import {
   type VirtualizedComboboxOption,
 } from "@/components/virtualized-combobox/react";
 import { UploadSession, type AssetUploadOptions } from "./upload";
+import { FileTypeIcon } from "@/components/file-input/react";
 
 export type { AssetPublication, AssetUploadOptions } from "./upload";
 
 export type AssetKind = "document" | "image" | "video" | "caption";
+
+const assetKind = (mimeType: string): AssetKind => {
+  if (mimeType.startsWith("image/")) return "image";
+  if (mimeType.startsWith("video/")) return "video";
+  if (mimeType === "text/vtt") return "caption";
+  return "document";
+};
 
 export interface AssetInputItem {
   id: string;
@@ -99,27 +98,6 @@ export type AssetInputProps<Context = unknown> = CommonProps &
         uploader: AssetUploadOptions<Context>;
       }
   );
-
-const assetKind = (mimeType: string): AssetKind => {
-  if (mimeType.startsWith("image/")) return "image";
-  if (mimeType.startsWith("video/")) return "video";
-  if (mimeType === "text/vtt") return "caption";
-  return "document";
-};
-
-const assetIcon = (mimeType: string) => {
-  if (mimeType.startsWith("audio/")) return FileAudio;
-  switch (assetKind(mimeType)) {
-    case "image":
-      return FileImage;
-    case "video":
-      return FileVideo;
-    case "caption":
-      return Captions;
-    case "document":
-      return FileText;
-  }
-};
 
 export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
   const {
@@ -193,14 +171,13 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
       </Button>
     ),
     renderItem: (item: VirtualizedComboboxOption<AssetInputItem>) => {
-      const Icon = item.data ? assetIcon(item.data.mimeType) : File;
       return (
         <Attachment
           size="sm"
           className="w-full min-w-0 flex-nowrap border-0 bg-transparent has-data-[slot=attachment-content]:p-0 has-data-[slot=attachment-media]:p-0"
         >
           <AttachmentMedia>
-            <Icon aria-hidden="true" />
+            <FileTypeIcon mimeType={item.data?.mimeType ?? ""} />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{item.label}</AttachmentTitle>
@@ -235,7 +212,7 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
     return (
       <Attachment key={assetId} className={multiple ? undefined : "w-full"}>
         <AttachmentMedia>
-          <File aria-hidden="true" />
+          <FileTypeIcon mimeType={selected?.mimeType ?? ""} />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>{selected?.name ?? labels.selected}</AttachmentTitle>
@@ -266,7 +243,7 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
   });
 
   return (
-    <Field aria-labelledby={`${id}-label`}>
+    <Field className="min-w-0" aria-labelledby={`${id}-label`}>
       <FieldTitle id={`${id}-label`}>{label}</FieldTitle>
       {multiple && attachments.length > 0 ? (
         <AttachmentGroup>{attachments}</AttachmentGroup>

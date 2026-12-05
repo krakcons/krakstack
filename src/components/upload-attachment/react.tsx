@@ -6,7 +6,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import {
   Attachment,
@@ -24,6 +24,7 @@ import type { UploadAttachmentSharedProps } from "./schema";
 export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
 
 export type UploadAttachmentProps = UploadAttachmentSharedProps & {
+  fileIcon?: ReactNode;
   onCancel?: () => void;
   onRetry?: () => void;
   onRemove?: () => void;
@@ -34,6 +35,7 @@ export const UploadAttachment = ({
   classes: classOverrides,
   name,
   description,
+  fileIcon,
   state,
   disabled,
   onCancel,
@@ -57,21 +59,24 @@ export const UploadAttachment = ({
       aria-labelledby={`${id}-name`}
     >
       <AttachmentMedia>
-        {state.status === "done" ? (
-          <Check aria-hidden="true" />
-        ) : state.status === "error" ? (
-          <TriangleAlert aria-hidden="true" />
-        ) : busy ? (
-          <LoaderCircle
-            aria-hidden="true"
-            className={uploadAttachmentClasses.pendingIcon}
-          />
-        ) : (
-          <File aria-hidden="true" />
-        )}
+        {fileIcon ??
+          (state.status === "done" ? (
+            <Check aria-hidden="true" />
+          ) : state.status === "error" ? (
+            <TriangleAlert aria-hidden="true" />
+          ) : busy ? (
+            <LoaderCircle
+              aria-hidden="true"
+              className={uploadAttachmentClasses.pendingIcon}
+            />
+          ) : (
+            <File aria-hidden="true" />
+          ))}
       </AttachmentMedia>
       <AttachmentContent>
-        <AttachmentTitle id={`${id}-name`}>{name}</AttachmentTitle>
+        <AttachmentTitle id={`${id}-name`} title={name}>
+          {name}
+        </AttachmentTitle>
         {description ? (
           <AttachmentDescription>{description}</AttachmentDescription>
         ) : null}
