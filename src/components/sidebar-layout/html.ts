@@ -1,4 +1,5 @@
-import { Predicate, Schema } from "effect";
+import { Effect, Predicate, Schema, Stream } from "effect";
+import { Component, Mount } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { Dialog, Tooltip } from "effect/ui/kit";
 import { buttonVariants } from "@/components/effectcn/button";
@@ -12,6 +13,7 @@ import { PanelLeft as PanelIcon, createLucideIcon } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveSidebarLayoutClasses } from "./classes";
 import {
+  centerActiveSidebarLink,
   isNavItemActive,
   persistSidebar,
   SidebarLayoutMessage as Message,
@@ -23,6 +25,24 @@ import {
   SidebarLayoutPropsSchema,
   SidebarPageHeaderPropsSchema,
 } from "./schema";
+
+const CenterActiveLink = Mount.make(
+  "SidebarLayout/CenterActiveLink",
+  {
+    args: {
+      currentPath: Schema.UndefinedOr(Schema.String),
+      narrow: Schema.Boolean,
+    },
+  },
+  (sidebar: HTMLDivElement, initial, changes) =>
+    changes.pipe(
+      Stream.prepend([initial]),
+      Stream.runForEach(() =>
+        Effect.sync(() => centerActiveSidebarLink(sidebar)),
+      ),
+      Effect.as(Component.noop),
+    ),
+);
 
 export type { SidebarPageHeaderProps, SidebarCollapsible } from "./schema";
 const badges = {
@@ -167,6 +187,7 @@ export const SidebarLayout = Html.component({
             .class(
               "group no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden",
             )
+            .onMount(CenterActiveLink({ currentPath, narrow }))
             .children(
               groups.map((group) =>
                 h.section
