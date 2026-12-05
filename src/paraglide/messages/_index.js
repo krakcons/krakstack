@@ -2,6 +2,11 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Switch_AnimateInputs */
+/** @typedef {{}} Switch_RectangularInputs */
+/** @typedef {{}} Switch_RoundedInputs */
+/** @typedef {{}} Switch_With_TextInputs */
+/** @typedef {{}} Switch_Without_TextInputs */
 /** @typedef {{}} Hint_Demo_LabelInputs */
 /** @typedef {{}} Hint_Demo_HelpInputs */
 /** @typedef {{}} Hint_Demo_TriggerInputs */
@@ -643,6 +648,76 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Multiple_PlaceholderInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Animate switches" |
+*
+* @param {Switch_AnimateInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_animate = /** @type {((inputs?: Switch_AnimateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_AnimateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_animate(inputs)
+	return __fr.switch_animate(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rectangular" |
+*
+* @param {Switch_RectangularInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_rectangular = /** @type {((inputs?: Switch_RectangularInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_RectangularInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_rectangular(inputs)
+	return __fr.switch_rectangular(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rounded" |
+*
+* @param {Switch_RoundedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_rounded = /** @type {((inputs?: Switch_RoundedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_RoundedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_rounded(inputs)
+	return __fr.switch_rounded(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "With text" |
+*
+* @param {Switch_With_TextInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_with_text = /** @type {((inputs?: Switch_With_TextInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_With_TextInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_with_text(inputs)
+	return __fr.switch_with_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Without text" |
+*
+* @param {Switch_Without_TextInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_without_text = /** @type {((inputs?: Switch_Without_TextInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_Without_TextInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_without_text(inputs)
+	return __fr.switch_without_text(inputs)
+});
 /**
 * | output |
 * | --- |

@@ -1,5 +1,21 @@
 # @krak-stack/registry
 
+## 0.11.7
+
+### Patch Changes
+
+- 176df1a: Add an Effect UI HTML Tracking Notice with the same analytics preferences and browser privacy protections as the React version.
+
+  Share the consent subscription and save command between both renderers.
+
+- 176df1a: Show the result count in a sticky footer in React and Effect UI HTML data tables when pagination controls are not shown.
+- 4ff6d8a: Add a React Switch with rectangular and rounded shapes and optional localized on/off text.
+- 176df1a: Let the audit log table fill the available height, with scrollable rows and pagination below them.
+
+  Add an Effect UI HTML audit log table with the same localized columns and server pagination.
+
+- 176df1a: Verify that analytics preference changes are saved to the cookie before reporting success, and use a single consent read when checking whether analytics was accepted before navigation.
+
 ## 0.11.6
 
 ### Patch Changes
@@ -7,6 +23,7 @@
 - Add an opt-in badge display for text columns in React and Effect UI data tables. Badges support configurable labels, leading icons, and variants, and filter and export by their original values.
 
   List columns can also display each item as a badge. Read-only Effect UI lists open a dropdown even when every item fits in the cell.
+
 - Keep boolean cells as checkboxes in Effect UI tables with row activation, and match inset cell focus styling across React and Effect UI.
 - Expose the collapsed icon state to HTML sidebar headers so organization switchers use their compact styling.
 
@@ -17,6 +34,7 @@
 - 72c4875: Use the consumer's shadcn and Effect 4.2-compatible effectcn primitives instead of bundling or installing them. Supply the primitives used by your features at `@/components/ui` or `@/components/effectcn` and configure your bundler to resolve those aliases from npm UI imports.
 
   The `@krak-stack/select` item and the `@krak-stack/registry/select` and `@krak-stack/registry/effectcn/form` exports have been removed. Import the equivalent primitives from your app; existing installed copies can remain in place.
+
 - 72c4875: Match AppBrand padding in the expanded Effect UI and React sidebars while keeping the brand icon visible in the collapsed rail.
 - 72c4875: Show boolean and list filter choices directly in Effect UI data table submenus, and display the active filter count in a badge.
 - 72c4875: Add React and Effect UI documentation layouts and article shells with shared search behavior and a shared props schema.
@@ -60,10 +78,12 @@
   Place search and the menubar inline when space permits, and wrap the toolbar and menu controls on narrow tables.
 
   Keep the HTML bulk-action count and targeted rows in sync, move rows between groups when dropped onto a row or card, and request the last valid server page when the current page disappears.
+
 - bc3aeab: Keep React DataTable hydration consistent when saved preferences load early, and keep the table mounted while preferences are being saved.
 - 241f843: Use the same Effect UI model for React and HTML DataTable state and saved preferences. Existing React query callbacks and saved browser preferences continue to work.
 
   Both renderers also share the row-processing pipeline. Current-page exports now match the rows shown when client-side grouping turns pagination off.
+
 - be6c9c6: Rename `DatePicker` to `DateInput` and replace the `date-picker` registry and package paths with `date-input`. The calendar and clear buttons sit inside the field in React and Effect UI HTML and accept overrides through `actionClassName`.
 - be6c9c6: Rename Cron Expression Editor to Cron Input. Use the `CronInput` export from `@krak-stack/registry/cron-input/react` or `@krak-stack/registry/cron-input/html`, and `@krak-stack/cron-input` or `@krak-stack/cron-input-html` for shadcn installs. The docs moved to `/docs/cron-input`. Both renderers use Effect's built-in `Cron` module. The input still accepts five fields, but previews now follow Effect's cron semantics. Check schedules that combine wildcard steps in one day field with a restricted other day field, or use `cron-parser` extensions such as `L` and `#`.
 - Fix source installs under custom component aliases and keep HTML-only registry installs free of React. Preserve the existing Support, Danger Confirmation, Events, and Webhooks React imports. Restore the published React Select defaults and the Map Menu 50 Km preset, and focus the search field when the HTML Search Menu opens. Notifications inbox and administration components now declare the registry version that provides their renderer imports.
@@ -75,6 +95,7 @@
 - 6cc75d9: Add controlled Pagination for Effect UI HTML, with shared React and HTML props, localization, and page-navigation rules.
 
   Hide the page number and disable page navigation when there are no pages.
+
 - d070a0a: Add Effect UI HTML renderers for more registry components, with shared prop schemas, renderer-neutral behavior where applicable, and separate React and HTML install entries. Existing React imports remain available.
 - 3a7ae58: Let the React Effect UI adapter inherit a message log from context without adding logging props to individual components.
 - 8f17684: Declare the optional TanStack Form Core peer used by the emitted React form types. Install it alongside TanStack React Form when consuming the form declarations.
@@ -116,12 +137,14 @@
   Show Support’s inline schema errors instead of native browser validation popups in both renderers, and mark invalid controls with the theme’s destructive border color.
 
   Show separate inline validation messages for the support message and reply email.
+
 - 9f769d7: Move shared Support styles from the validation schemas into the component's shared entry point without changing the React or HTML views.
 - f382af2: Use native Tiptap JSONContent and standard Tiptap extensions in RichTextEditor, without the KrakStack versioned rich-text format or conversion layer. This changes the value/onChange contract: old version 1 documents are not accepted or silently migrated.
 
   Fix caret placement inside links and apply URL edits or removal to the full existing link.
 
   Add Email Composer: a document-style editor using the shared RichTextEditor surface, @react-email/editor extensions, and continuous HTML/plain-text previews with escaped variable samples instead of an export button. Keep programmatic React Email export available. Deprecate the drag-and-drop Email Editor, retaining its frozen legacy document support only for existing integrations.
+
 - 247eb93: Use shadcn/ui for React Support and Effect 4.2-compatible effectcn source for its HTML view. Use Tailwind and the app's CSS theme instead of the shared theme package. Remove the KrakStack Button, Dialog, Field, and Theme entries and the Native Button export. The Support component entry points remain available; import `@krak-stack/registry/tailwind.css` from your Tailwind entry sheet for packaged React Support.
 - 2aeb055: Add `features.virtualization.scroll: "internal"` to fill a height-constrained flex column while keeping the toolbar and pagination outside the internal scroll area. `"page"` still scrolls with the browser, and `"table"` retains the existing height cap.
 
@@ -201,14 +224,17 @@
 - Place table search alongside the menubar on wider screens, show an icon-only Filters trigger on mobile, and keep internal scroll targets clear of sticky column headers.
 
   Match the menubar border and shadow to the search input.
+
 - Allow virtualized tables to use page scrolling instead of an internal vertical viewport.
 
   Keep list-cell menus from locking page scrolling and disturbing virtualized rows.
+
 - Keep table toolbar menus non-modal so opening them does not lock page scrolling.
 - Add opt-in DataTable row virtualization for large flat tables.
 - Make pagination opt-in. Paginated tables default to 100 rows and offer page sizes of 20, 50, and 100.
 
   Automatically virtualize tables with at least 100 displayed rows unless `virtualization` is set to `false`.
+
 - Virtualize expanded group rows, place the internal scrollbar below the header, and keep the bottom divider attached to the sticky header.
 
 ## 0.10.11
