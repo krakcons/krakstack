@@ -56,8 +56,8 @@ const Demo = Html.component({
     selected: initialPlace,
     input: initialPlace.label,
     radiusKm: defaultPreviewRadius,
-    provenance: props.inline ? undefined : "ip",
-    confirmedProvenance: props.inline ? undefined : "ip",
+    provenance: undefined,
+    confirmedProvenance: undefined,
     confirmed: props.inline
       ? { location: initialPlace }
       : { location: initialPlace, radiusKm: defaultPreviewRadius },

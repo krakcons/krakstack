@@ -28,3 +28,7 @@ Les libellés suivent la langue de `KrakstackProvider`. Surchargez-les avec `loc
 ## Effect UI HTML
 
 Importez `MapMenu` depuis `@krak-stack/registry/map-menu/html`. Fournissez `Redacted.make(browserKey)` dans `apiKey`, ainsi que votre effet d’enregistrement via `SaveMapSelection.layerFromSave`. Traitez `InputChanged`, `LocationSelected` et `RadiusChanged` pour mettre à jour le brouillon. Traitez `Cancelled` pour restaurer le brouillon en mode intégré ou `OpenChanged` pour fermer la boîte de dialogue. Les écouteurs et superpositions de la carte sont libérés à la fermeture ou au démontage ; le SDK reste partagé par la page.
+
+Utilisez `showMap={false}` pour masquer la carte et `confirmation="selection"` pour utiliser la sélection sans boutons de confirmation. Ces options sont indépendantes, en ligne et en dialogue. `showCurrentLocation={false}` masque la géolocalisation. Le composant ne recherche jamais l’adresse IP.
+
+React accepte aussi les prédictions ayant un `id` et un `label` avant que leurs coordonnées soient connues. Dans `onSelectLocation`, recherchez les coordonnées du lieu choisi, puis mettez `selectedLocation` à jour. Utilisez `suggestionAttribution` pour afficher le nom du fournisseur.
