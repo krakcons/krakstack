@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "title": "Switch",
+  "description": "A rectangular or rounded form switch with optional localized on/off text.",
+  "dependencies": ["@base-ui/react", "cn", "react"],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "files": [
+    {
+      "path": "src/components/switch/react.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps } from \"react\";\nimport { Switch as Primitive } from \"@base-ui/react/switch\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport { cn } from \"@/lib/utils\";\n\nexport type SwitchProps = Omit<\n  ComponentProps<typeof Primitive.Root>,\n  \"children\" | \"className\" | \"nativeButton\" | \"render\"\n> & {\n  className?: string;\n  variant?: \"rectangular\" | \"rounded\";\n  showText?: boolean;\n  animated?: boolean;\n  locale?: string;\n  labels?: { on: string; off: string };\n};\n\nexport const Switch = ({\n  variant = \"rectangular\",\n  showText = true,\n  animated = false,\n  locale,\n  labels,\n  className,\n  ...props\n}: SwitchProps) => {\n  const language = useKrakstackLocale(locale).split(\"-\")[0]?.toLowerCase();\n  const text =\n    labels ??\n    (language === \"fr\" ? { on: \"OUI\", off: \"NON\" } : { on: \"ON\", off: \"OFF\" });\n  return (\n    <Primitive.Root\n      {...props}\n      nativeButton\n      render={<button type=\"button\" />}\n      data-slot=\"switch\"\n      data-variant={variant}\n      className={cn(\n        \"group/switch bg-muted text-muted-foreground ring-input data-checked:bg-primary data-checked:text-primary-foreground relative inline-grid h-7 min-w-14 shrink-0 grid-cols-2 items-center ring-1 select-none ring-inset\",\n        \"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 data-disabled:opacity-50\",\n        variant === \"rounded\" ? \"rounded-full\" : \"rounded-[4px]\",\n        animated &&\n          \"focus-visible:transition-none motion-safe:transition-colors motion-safe:duration-150\",\n        className,\n      )}\n    >\n      {showText && (\n        <>\n          <span\n            aria-hidden=\"true\"\n            className={cn(\n              \"px-0.5 text-center text-[9px] font-bold opacity-0 group-data-checked/switch:opacity-100\",\n              animated &&\n                \"group-focus-visible/switch:transition-none motion-safe:transition-opacity motion-safe:duration-150\",\n            )}\n          >\n            {text.on}\n          </span>\n          <span\n            aria-hidden=\"true\"\n            className={cn(\n              \"px-0.5 text-center text-[9px] font-bold group-data-checked/switch:opacity-0\",\n              animated &&\n                \"group-focus-visible/switch:transition-none motion-safe:transition-opacity motion-safe:duration-150\",\n            )}\n          >\n            {text.off}\n          </span>\n        </>\n      )}\n      <Primitive.Thumb\n        data-slot=\"switch-thumb\"\n        className={cn(\n          \"bg-background ring-border pointer-events-none absolute start-[3px] top-[3px] size-[22px] shadow-sm ring-1 data-checked:start-[calc(100%-25px)]\",\n          animated &&\n            \"group-focus-visible/switch:transition-none motion-safe:transition-[inset-inline-start] motion-safe:duration-150 motion-safe:ease-[cubic-bezier(0.2,0.8,0.2,1)]\",\n          variant === \"rounded\" ? \"rounded-full\" : \"rounded-[3px]\",\n        )}\n      />\n    </Primitive.Root>\n  );\n};\n",
+      "type": "registry:component",
+      "target": "@components/switch/react.tsx"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-05"
+  },
+  "type": "registry:component"
+}

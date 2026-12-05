@@ -1,4 +1,9 @@
 {
+  "switch_animate": "Animate switches",
+  "switch_rectangular": "Rectangular",
+  "switch_rounded": "Rounded",
+  "switch_with_text": "With text",
+  "switch_without_text": "Without text",
   "hint_demo_label": "Summary",
   "hint_demo_help": "Keep your summary short and clear. Explain what someone can expect.",
   "hint_demo_trigger": "Summary help",

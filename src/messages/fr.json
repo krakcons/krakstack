@@ -1,4 +1,9 @@
 {
+  "switch_animate": "Animer les interrupteurs",
+  "switch_rectangular": "Rectangulaire",
+  "switch_rounded": "Arrondi",
+  "switch_with_text": "Avec texte",
+  "switch_without_text": "Sans texte",
   "hint_demo_label": "Résumé",
   "hint_demo_help": "Rédigez un résumé court et clair. Expliquez à quoi la personne peut s’attendre.",
   "hint_demo_trigger": "Aide pour le résumé",
