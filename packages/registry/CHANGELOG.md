@@ -1,5 +1,18 @@
 # @krak-stack/registry
 
+## 0.11.8
+
+### Patch Changes
+
+- a1f54d4: Use matching file-type icons in File Input, the asset picker, selected attachments, and upload dialogs. Recognize more formats, including archives, presentations, code, fonts, and ebooks.
+- 03de257: Show only the attachment and its remove control after a single file is selected in File Input. Removing the file restores the picker.
+- 03de257: Add React Asset Input and Asset Table components for selecting, browsing, and uploading files with application-owned transport and publication.
+
+  Asset Input supports drag-and-drop, local file selection, and choosing an existing asset from attachment cards in one control. It displays the selected asset as a removable attachment.
+
+- a1f54d4: Keep long filenames from widening Asset Input previews and upload dialogs.
+- ac36f9a: Allow map visibility, confirmation actions, and browser location to be configured independently.
+
 ## 0.11.7
 
 ### Patch Changes
