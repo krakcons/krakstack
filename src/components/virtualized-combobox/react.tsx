@@ -8,6 +8,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
   type ReactElement,
   type ReactNode,
   type RefObject,
@@ -18,7 +19,11 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { resolveVirtualizedComboboxClasses } from "./classes";
+import {
+  resolveVirtualizedComboboxClasses,
+  virtualizedComboboxDetailHeight,
+  virtualizedComboboxGroupHeight,
+} from "./classes";
 import {
   selectedLabel,
   selectionEntries,
@@ -27,7 +32,7 @@ import {
 } from "./index";
 import type {
   VirtualizedComboboxSharedProps as SharedProps,
-  VirtualizedComboboxOption,
+  VirtualizedComboboxOption as HtmlOption,
 } from "./schema";
 
 export { virtualizedComboboxMessages } from "./index";
@@ -36,7 +41,12 @@ export type {
   VirtualizedComboboxMessageOverrides,
   VirtualizedComboboxMessageTranslations,
 } from "./index";
-export type { VirtualizedComboboxOption } from "./schema";
+export type VirtualizedComboboxOption<TData = never> = Omit<
+  HtmlOption<TData>,
+  "icon"
+> & {
+  readonly icon?: ReactNode;
+};
 
 export type VirtualizedComboboxVirtualizer = ReturnType<
   typeof useVirtualizer<HTMLDivElement, Element>
@@ -82,11 +92,18 @@ const optionEquals = <TData,>(
   selected: VirtualizedComboboxOption<TData>,
 ) => item.value === selected.value;
 
+const hasOptionDetails = ({
+  description,
+  imageSrc,
+  icon,
+}: VirtualizedComboboxOption<unknown>) =>
+  Boolean(description || imageSrc || icon);
+
 const VirtualizedComboboxList = <TData,>({
   classes,
   emptyLabel,
   groupSelections,
-  itemHeight = 36,
+  itemHeight,
   itemIndexRef,
   locale = "en",
   messages: messageOverrides,
@@ -119,6 +136,14 @@ const VirtualizedComboboxList = <TData,>({
     labels,
   );
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const rowHeight =
+    itemHeight ??
+    (filteredItems.some(hasOptionDetails)
+      ? virtualizedComboboxDetailHeight
+      : 36);
   const virtualizer = useVirtualizer({
     count: entries.length,
     getScrollElement: () => scrollRef.current,
@@ -129,7 +154,9 @@ const VirtualizedComboboxList = <TData,>({
         : (entry?.item.value ?? index);
     },
     estimateSize: (index) =>
-      entries[index]?.kind === "group" ? 36 : itemHeight,
+      entries[index]?.kind === "group"
+        ? virtualizedComboboxGroupHeight
+        : rowHeight,
     overscan: 8,
   });
 
@@ -186,7 +213,7 @@ const VirtualizedComboboxList = <TData,>({
               return (
                 <ComboboxPrimitive.Group className="contents" key={entry.key}>
                   <ComboboxPrimitive.GroupLabel
-                    className="text-muted-foreground absolute top-0 left-0 w-full px-2 pt-3 pb-1 text-xs"
+                    className={`absolute top-0 left-0 w-full ${virtualizedComboboxClasses.groupLabel}`}
                     data-index={virtualItem.index}
                     ref={virtualizer.measureElement}
                     style={style}
@@ -197,6 +224,11 @@ const VirtualizedComboboxList = <TData,>({
               );
             }
 
+            const details = entry.item;
+            const image =
+              details.imageSrc && !failedImages.has(details.imageSrc)
+                ? details.imageSrc
+                : undefined;
             return (
               <ComboboxPrimitive.Item
                 aria-posinset={entry.index + 1}
@@ -209,11 +241,56 @@ const VirtualizedComboboxList = <TData,>({
                 style={style}
                 value={entry.item}
               >
-                {renderItem?.(entry.item) ?? (
-                  <span className={virtualizedComboboxClasses.itemLabel}>
-                    {entry.item.label}
-                  </span>
-                )}
+                {renderItem?.(entry.item) ??
+                  (hasOptionDetails(details) ? (
+                    <span className={virtualizedComboboxClasses.itemContent}>
+                      {(image || details.icon) && (
+                        <span
+                          aria-hidden="true"
+                          className={virtualizedComboboxClasses.itemMedia}
+                        >
+                          {image ? (
+                            <img
+                              src={image}
+                              alt=""
+                              loading="lazy"
+                              onError={() =>
+                                setFailedImages((failed) =>
+                                  new Set(failed).add(image),
+                                )
+                              }
+                              className={virtualizedComboboxClasses.itemImage}
+                            />
+                          ) : (
+                            details.icon
+                          )}
+                        </span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            "block",
+                            virtualizedComboboxClasses.itemLabel,
+                          )}
+                        >
+                          {entry.item.label}
+                        </span>
+                        {details.description && (
+                          <span
+                            className={
+                              virtualizedComboboxClasses.itemDescription
+                            }
+                          >
+                            {details.description}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className={virtualizedComboboxClasses.itemLabel}>
+                      {entry.item.label}
+                    </span>
+                  ))}
                 <ComboboxPrimitive.ItemIndicator className="absolute right-2 flex size-4 items-center justify-center">
                   <Check />
                 </ComboboxPrimitive.ItemIndicator>

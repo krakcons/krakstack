@@ -162,13 +162,31 @@ export const tableInitials = (label: string) =>
     .join("")
     .toLocaleUpperCase();
 
+export const formatBytes = (bytes: number, locale: string) => {
+  const [unit, scale] =
+    bytes >= 1024 ** 2
+      ? (["megabyte", 1024 ** 2] as const)
+      : bytes >= 1024
+        ? (["kilobyte", 1024] as const)
+        : (["byte", 1] as const);
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit,
+    maximumFractionDigits: 1,
+  }).format(bytes / scale);
+};
+
 export const formatNumberValue = (
   value: number,
-  options: (Intl.NumberFormatOptions & { locale?: string }) | undefined,
+  options:
+    | (Intl.NumberFormatOptions & { locale?: string; format?: "bytes" })
+    | undefined,
   defaultLocale = "en",
 ) => {
-  const { locale, ...format } = options ?? {};
-  return new Intl.NumberFormat(locale ?? defaultLocale, format).format(value);
+  const { locale, format, ...intlOptions } = options ?? {};
+  return format === "bytes"
+    ? formatBytes(value, locale ?? defaultLocale)
+    : new Intl.NumberFormat(locale ?? defaultLocale, intlOptions).format(value);
 };
 
 const tableBooleanLabel = (

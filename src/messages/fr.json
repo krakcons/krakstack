@@ -633,6 +633,7 @@
   "asset_input_preview_upload_files": "Téléverser des fichiers",
   "asset_input_preview_bulk_title": "Téléversement groupé",
   "asset_input_preview_upload_description": "Choisissez ou déposez plusieurs fichiers. Cette démo ne les envoie pas.",
+  "asset_table_preview_actions_hint": "Ouvrez le menu ⋯ à la fin de la ligne Logo.png pour essayer les actions Télécharger et Copier le lien.",
   "file_picker_preview_multiple_description": "Choisissez plusieurs documents à la fois ou ajoutez des fichiers à la sélection actuelle.",
   "virtualized_combobox_preview_city": "Ville {number}",
   "virtualized_combobox_preview_single_title": "Sélection unique",
@@ -643,5 +644,9 @@
   "virtualized_combobox_preview_multiple_title": "Sélection multiple",
   "virtualized_combobox_preview_multiple_description": "Sélectionnez plusieurs villes et effacez toute la sélection en une seule fois.",
   "virtualized_combobox_preview_multiple_label": "Sélectionner des villes",
-  "virtualized_combobox_preview_multiple_placeholder": "Sélectionner des villes"
+  "virtualized_combobox_preview_multiple_placeholder": "Sélectionner des villes",
+  "virtualized_combobox_preview_details_title": "Options avec images et icônes",
+  "virtualized_combobox_preview_details_description": "Ouvrez la liste pour voir une vignette ou une icône à côté du nom et du type de chaque fichier.",
+  "virtualized_combobox_preview_details_label": "Choisir un fichier",
+  "virtualized_combobox_preview_details_empty": "Aucun fichier trouvé."
 }

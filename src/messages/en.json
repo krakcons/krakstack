@@ -633,6 +633,7 @@
   "asset_input_preview_upload_files": "Upload files",
   "asset_input_preview_bulk_title": "Bulk upload",
   "asset_input_preview_upload_description": "Choose or drop several files. This demo doesn’t send them anywhere.",
+  "asset_table_preview_actions_hint": "Open the ⋯ menu at the end of the Logo.png row to try Download and Copy link.",
   "file_picker_preview_multiple_description": "Choose several documents at once or add more files to the current selection.",
   "virtualized_combobox_preview_city": "City {number}",
   "virtualized_combobox_preview_single_title": "Single selection",
@@ -643,5 +644,9 @@
   "virtualized_combobox_preview_multiple_title": "Multiple selection",
   "virtualized_combobox_preview_multiple_description": "Select several cities and clear the entire selection at once.",
   "virtualized_combobox_preview_multiple_label": "Select cities",
-  "virtualized_combobox_preview_multiple_placeholder": "Select cities"
+  "virtualized_combobox_preview_multiple_placeholder": "Select cities",
+  "virtualized_combobox_preview_details_title": "Options with images and icons",
+  "virtualized_combobox_preview_details_description": "Open the list to see thumbnails and file icons alongside each file’s name and type.",
+  "virtualized_combobox_preview_details_label": "Choose a file",
+  "virtualized_combobox_preview_details_empty": "No files found."
 }

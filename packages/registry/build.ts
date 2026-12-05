@@ -1,8 +1,12 @@
 import {
   appendFileSync,
+  cpSync,
   existsSync,
+  mkdirSync,
+  mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -15,7 +19,14 @@ import { isConsumerPrimitive } from "../../scripts/consumer-primitives";
 
 const packageRoot = import.meta.dir;
 const sourceRoot = resolve(packageRoot, "../../src");
-const outputRoot = resolve(packageRoot, "dist");
+const assetRoot = resolve(packageRoot, "../assets/src");
+const assetComponents = ["asset-input", "asset-table"];
+const isAssetSource = (path: string) =>
+  assetComponents.some((name) => path.startsWith(`components/${name}/`)) ||
+  path.startsWith("services/assets/");
+const sourceFor = (path: string) =>
+  resolve(isAssetSource(path) ? assetRoot : sourceRoot, path);
+const distRoot = resolve(packageRoot, "dist");
 
 // Expand the catalog only for the public npm entry, not for copied sources
 // or for components that use the small built-in icon set.
@@ -37,16 +48,37 @@ const catalogSource = (source: string) =>
     )
     .join("");
 
-rmSync(outputRoot, { force: true, recursive: true });
+// Vite resolves workspace exports from dist while builds and tests run.
+// Keep the previous build in place until the new one is ready to publish.
+const cacheRoot = resolve(packageRoot, "node_modules/.cache");
+mkdirSync(cacheRoot, { recursive: true });
+const stagingRoot = mkdtempSync(resolve(cacheRoot, "registry-build-"));
+const outputRoot = resolve(stagingRoot, "src");
+process.on("exit", () => rmSync(stagingRoot, { force: true, recursive: true }));
 
 const compile = Bun.spawnSync({
-  cmd: ["bunx", "tsc", "-p", resolve(packageRoot, "tsconfig.json")],
+  cmd: [
+    "bunx",
+    "tsc",
+    "-p",
+    resolve(packageRoot, "tsconfig.json"),
+    "--outDir",
+    stagingRoot,
+  ],
   cwd: packageRoot,
   stderr: "inherit",
   stdout: "inherit",
 });
 
 if (!compile.success) process.exit(compile.exitCode);
+
+for (const path of [
+  ...assetComponents.map((name) => `components/${name}`),
+  "services/assets",
+]) {
+  const declarations = resolve(stagingRoot, "packages/assets/src", path);
+  cpSync(declarations, resolve(outputRoot, path), { recursive: true });
+}
 
 const RegistryPackageExport = Schema.Struct({
   import: Schema.String,
@@ -97,7 +129,7 @@ const sourceAliasPlugin: Bun.BunPlugin = {
           external: true,
         };
       }
-      const resolved = sourcePath(resolve(sourceRoot, path.slice(2)));
+      const resolved = sourcePath(sourceFor(path.slice(2)));
       return resolved ? { path: resolved } : undefined;
     });
   },
@@ -140,26 +172,21 @@ const sourceTransformPlugin = (
 const entries = Object.values(packageJson.exports)
   .filter(Schema.is(RegistryPackageExport))
   .flatMap(({ import: output }) => {
-    if (output.includes("*")) {
+    const relativeOutput = output.replace(/^\.\/dist\//, "");
+    if (relativeOutput.includes("*")) {
       // TypeScript already emitted declarations for the platform modules.
       return readdirSync(resolve(outputRoot, "components"), {
         withFileTypes: true,
       })
         .filter((entry) => entry.isDirectory())
         .flatMap(({ name }) => {
-          const target = output.replace("*", name);
-          const source = sourcePath(
-            resolve(
-              sourceRoot,
-              target.replace(/^\.\/dist\//, "").replace(/\.js$/, ""),
-            ),
-          );
+          const target = relativeOutput.replace("*", name);
+          const source = sourcePath(sourceFor(target.replace(/\.js$/, "")));
           return source
-            ? [{ output: resolve(packageRoot, target), source }]
+            ? [{ output: resolve(outputRoot, target), source }]
             : [];
         });
     }
-    const relativeOutput = output.replace(/^\.\/dist\//, "");
     const sourceWithoutExtension =
       relativeOutput === "oxlint/anti-slop/index.js"
         ? resolve(packageRoot, "../../tools/oxlint/anti-slop/index")
@@ -170,7 +197,7 @@ const entries = Object.values(packageJson.exports)
     ].find(existsSync);
 
     if (!source) throw new Error(`Source not found for ${output}`);
-    return [{ output: resolve(packageRoot, output), source }];
+    return [{ output: resolve(outputRoot, relativeOutput), source }];
   });
 
 for (const entry of new Map(
@@ -231,7 +258,7 @@ const emittedSpecifier = (
   specifier: string,
 ) => {
   const unresolved = specifier.startsWith("@/")
-    ? resolve(sourceRoot, specifier.slice(2))
+    ? sourceFor(specifier.slice(2))
     : resolve(dirname(sourceFile), specifier);
   const sourceTarget = [
     `${unresolved}.ts`,
@@ -245,7 +272,10 @@ const emittedSpecifier = (
 
   if (!sourceTarget) return specifier;
 
-  const relativeSource = relative(sourceRoot, sourceTarget);
+  const assetPath = relative(assetRoot, sourceTarget);
+  const relativeSource = isAssetSource(assetPath)
+    ? assetPath
+    : relative(sourceRoot, sourceTarget);
   if (isConsumerPrimitive(relativeSource)) {
     return `@/${relativeSource.replace(/\.(?:tsx?|jsx?)$/, "")}`;
   }
@@ -269,7 +299,7 @@ for (const file of files(outputRoot)) {
   }
   if (extname(file) !== ".ts") continue;
 
-  const sourceFile = resolve(sourceRoot, relative(outputRoot, file));
+  const sourceFile = sourceFor(relative(outputRoot, file));
   const content = readFileSync(file, "utf8").replace(
     /(["'])(@\/[^"']+|\.{1,2}\/[^"']+)\1/g,
     (match, quote: string, specifier: string) => {
@@ -278,4 +308,18 @@ for (const file of files(outputRoot)) {
     },
   );
   writeFileSync(file, content);
+}
+
+const published = new Set<string>();
+for (const file of files(outputRoot)) {
+  const target = resolve(distRoot, relative(outputRoot, file));
+  published.add(target);
+  if (existsSync(target) && readFileSync(file).equals(readFileSync(target))) {
+    continue;
+  }
+  mkdirSync(dirname(target), { recursive: true });
+  renameSync(file, target);
+}
+for (const file of files(distRoot)) {
+  if (!published.has(file)) rmSync(file);
 }

@@ -14,10 +14,7 @@ import {
 import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
 import { ComponentExample } from "./component-example";
 import { getHtmlInstallItem } from "@/lib/registry-installation";
-import {
-  getRegistryRendererDirectory,
-  type RegistryItem,
-} from "@/lib/registry";
+import { getRegistryRendererPath, type RegistryItem } from "@/lib/registry";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { HtmlPreview, type RenderedHtmlPreview } from "./html-preview";
@@ -75,12 +72,16 @@ const reactPreviews = new Map(
   }),
 );
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
-  import.meta.glob<HtmlPreviewModule>("/src/components/*/html.preview.ts");
+  import.meta.glob<HtmlPreviewModule>([
+    "/src/components/*/html.preview.ts",
+    "/packages/*/src/components/*/html.preview.ts",
+  ]);
 const usage = import.meta.glob<string>(
   [
     "/src/components/*/react.usage.tsx",
     "/src/components/*/html.usage.ts",
     "/packages/*/src/components/*/react.usage.tsx",
+    "/packages/*/src/components/*/html.usage.ts",
   ],
   {
     eager: true,
@@ -112,13 +113,12 @@ export const getPackagePreview = (
 };
 
 const getReactPreview = (item: RegistryItem) => {
-  const directory = getRegistryRendererDirectory(item, "react");
+  const path = getRegistryRendererPath(item, "react");
+  const directory = path?.slice(0, path.lastIndexOf("/"));
   return directory
     ? {
-        module: reactPreviews.get(
-          `/src/components/${directory}/react.preview.tsx`,
-        ),
-        usage: usage[`/src/components/${directory}/react.usage.tsx`],
+        module: reactPreviews.get(`/${directory}/react.preview.tsx`),
+        usage: usage[`/${directory}/react.usage.tsx`],
       }
     : undefined;
 };
@@ -135,18 +135,20 @@ export const getPlatformPreview = (
   const reactUsage = react.usage;
   if (!ReactPreview || !reactUsage) return;
 
-  const html = getRegistryRendererDirectory(
-    getHtmlInstallItem(item.name),
-    "html",
-  );
-  const load = html && htmlPreviews[`/src/components/${html}/html.preview.ts`];
-  const htmlUsage = html && usage[`/src/components/${html}/html.usage.ts`];
+  const path = getRegistryRendererPath(getHtmlInstallItem(item.name), "html");
+  const html = path?.slice(0, path.lastIndexOf("/"));
+  const load = html && htmlPreviews[`/${html}/html.preview.ts`];
+  const htmlUsage = html && usage[`/${html}/html.usage.ts`];
   return {
     ReactPreview,
     reactUsage,
     html:
       load && htmlUsage
-        ? { load, usage: htmlUsage, tableQuery: html === "data-table" }
+        ? {
+            load,
+            usage: htmlUsage,
+            tableQuery: html === "src/components/data-table",
+          }
         : undefined,
   };
 };

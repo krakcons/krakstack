@@ -5,7 +5,7 @@ title: Sélecteur de fichiers
 description: Créer un fichier ou en sélectionner un dans la bibliothèque.
 order: 23
 locale: fr
-section: components
+section: assets
 type: reference
 createdAt: "2026-12-05"
 updatedAt: "2026-12-05"
@@ -24,6 +24,8 @@ Après publication, `onChange` reçoit le nouvel identifiant. Utilisez `uploader
 Activez `multiple` pour choisir plusieurs fichiers existants ou les téléverser en groupe. Dans ce mode, `value` et `onChange` utilisent des tableaux d’identifiants. Le champ reste disponible pour ajouter d’autres fichiers. Omettez `assets`, `value` et `onChange` pour permettre uniquement le téléversement. Omettez `uploader` pour permettre uniquement la sélection, ou fournissez une commande personnalisée dans `uploadAction`.
 
 ## Rappels de téléversement
+
+Dans Effect UI HTML, fournissez `assetUploadLayer({ upload, publish })` au composant. Traitez `Changed` pour mettre à jour la sélection contrôlée et `Published` pour ajouter le fichier à la bibliothèque et sélectionner son identifiant. React conserve les rappels `onChange` et `uploader.onPublished`.
 
 `upload(file, { signal, onProgress })` transfère le fichier et renvoie le contexte nécessaire à `publish(context, signal)`. Indiquez la progression uniquement si le transport la mesure. `publish` renvoie `{ status: "published", assetId }` ou `{ status: "rejected", message }` avec un message sûr et traduit. Levez une exception en cas d’échec temporaire. Une nouvelle tentative de publication réutilise le contexte sans renvoyer le fichier : ce rappel doit être idempotent.
 

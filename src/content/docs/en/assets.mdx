@@ -5,7 +5,7 @@ title: Assets
 description: Store organization-scoped files, process documents durably, and retrieve relevant passages with the KrakStack assets package.
 order: 18
 locale: en
-section: services
+section: assets
 type: how-to
 updatedAt: 2026-11-25
 ---
@@ -26,7 +26,7 @@ bun add @krak-stack/assets@0.1.1 @effect/sql-pg@4.0.0 effect@4.0.0
 
 The package exports compiled ESM and TypeScript declarations. Install it as a dependency; it is not a shadcn registry item.
 
-For React UIs, use the registry's [Asset Input](/docs/asset-input) to upload or select assets and [Asset Table](/docs/asset-table) to browse the library. They accept application-provided records and callbacks; they do not call the Assets service directly.
+Use [Asset Input](/docs/asset-input) to upload or select assets and [Asset Table](/docs/asset-table) to browse the library in React or Effect UI HTML. Both are available from `@krak-stack/assets`. They accept application-provided records and callbacks; they do not call the Assets service directly.
 
 ## Ownership and security
 

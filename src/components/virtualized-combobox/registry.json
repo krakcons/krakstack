@@ -56,7 +56,7 @@
       "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],

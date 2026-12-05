@@ -126,7 +126,9 @@ const registryPages = (
         section:
           item.name === "notification-menu"
             ? "notifications"
-            : sectionByGroup[getRegistryGroup(item)],
+            : guide?.section === "assets"
+              ? "assets"
+              : sectionByGroup[getRegistryGroup(item)],
         type: "reference",
         createdAt: meta?.createdAt?.toISOString(),
         updatedAt: guide?.updatedAt ?? meta?.updatedAt?.toISOString(),
@@ -153,11 +155,18 @@ export const loadRegistryDocsPages = async () => {
   ]);
   const registryGuides = [
     ...componentDescriptions,
+    ...packageComponents.filter((page) =>
+      registryItems.some(({ name }) => name === page.slug),
+    ),
     ...contentPages.filter((page) => page.sourceFile.includes("/registry/")),
   ];
   const standalonePages = contentPages
     .filter((page) => !page.sourceFile.includes("/registry/"))
-    .concat(packageComponents);
+    .concat(
+      packageComponents.filter(
+        (page) => !registryItems.some(({ name }) => name === page.slug),
+      ),
+    );
   return [
     ...standalonePages,
     ...registryPages(standalonePages, registryGuides, configurationExamples),

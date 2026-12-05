@@ -21,60 +21,27 @@ import {
 import { Button } from "@/components/ui/button";
 import { Field, FieldTitle } from "@/components/ui/field";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import {
-  VirtualizedCombobox,
-  type VirtualizedComboboxOption,
-} from "@/components/virtualized-combobox/react";
+import { VirtualizedCombobox } from "@/components/virtualized-combobox/react";
 import { UploadSession, type AssetUploadOptions } from "./upload";
 import { FileTypeIcon } from "@/components/file-input/react";
+import { assetImage } from "../../services/assets/url";
+import { assetInputMessages, assetSelection, matchesAssetKind } from "./index";
+import type { AssetInputSharedProps, AssetInputItem } from "./schema";
 
 export type { AssetPublication, AssetUploadOptions } from "./upload";
 
-export type AssetKind = "document" | "image" | "video" | "caption";
+export type { AssetKind, AssetInputItem } from "./schema";
 
-const assetKind = (mimeType: string): AssetKind => {
-  if (mimeType.startsWith("image/")) return "image";
-  if (mimeType.startsWith("video/")) return "video";
-  if (mimeType === "text/vtt") return "caption";
-  return "document";
-};
+type CommonProps = Pick<
+  AssetInputSharedProps,
+  "label" | "disabled" | "locale" | "messages"
+>;
 
-export interface AssetInputItem {
-  id: string;
-  name: string;
-  mimeType: string;
-}
-
-const defaultMessages = {
-  en: {
-    placeholder: "Choose asset",
-    multiplePlaceholder: "Choose assets",
-    empty: "No assets found.",
-    selected: "Selected asset",
-    remove: "Remove asset",
-  },
-  fr: {
-    placeholder: "Choisir un fichier existant",
-    multiplePlaceholder: "Choisir des fichiers existants",
-    empty: "Aucun fichier trouvé.",
-    selected: "Fichier sélectionné",
-    remove: "Retirer le fichier",
-  },
-};
-
-interface CommonProps {
-  label: string;
-  disabled?: boolean;
-  locale?: string;
-  messages?: Record<string, Partial<typeof defaultMessages.en>>;
-}
-
-type LibraryProps<Context> = {
-  assets: readonly AssetInputItem[];
-  kind?: AssetKind;
-  uploader?: AssetUploadOptions<Context>;
-  uploadAction?: ReactNode;
-};
+type LibraryProps<Context> = Required<Pick<AssetInputSharedProps, "assets">> &
+  Pick<AssetInputSharedProps, "kind"> & {
+    uploader?: AssetUploadOptions<Context>;
+    uploadAction?: ReactNode;
+  };
 
 export type AssetInputProps<Context = unknown> = CommonProps &
   (
@@ -126,23 +93,21 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
     }
   };
   const locale = useKrakstackLocale(localeOverride);
-  const language = locale.split("-")[0] ?? locale;
-  const labels = {
-    ...(language === "fr" ? defaultMessages.fr : defaultMessages.en),
-    ...messages?.[language],
-    ...messages?.[locale],
-  };
+  const labels = assetInputMessages(locale, messages);
   const library = new Map(assets?.map((asset) => [asset.id, asset]));
   const assetDetails = (id: string) =>
     library.get(id) ?? published.find((asset) => asset.id === id);
-  const items: VirtualizedComboboxOption<AssetInputItem>[] = (assets ?? [])
-    .filter((asset) => !kind || assetKind(asset.mimeType) === kind)
-    .map((asset) => ({ value: asset.id, label: asset.name, data: asset }));
-  const selectedIds = props.multiple
-    ? (props.value ?? [])
-    : props.value
-      ? [props.value]
-      : [];
+  const matchingAssets = (assets ?? []).filter((asset) =>
+    matchesAssetKind(asset.mimeType, kind),
+  );
+  const items = matchingAssets.map((asset) => ({
+    value: asset.id,
+    label: asset.name,
+    description: asset.mimeType,
+    ...assetImage(asset),
+    icon: <FileTypeIcon mimeType={asset.mimeType} />,
+  }));
+  const selectedIds = assetSelection(props.value);
   const option = (value: string) => ({
     value,
     label: assetDetails(value)?.name ?? labels.selected,
@@ -156,7 +121,6 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
     disabled,
     emptyLabel: labels.empty,
     items,
-    itemHeight: 44,
     locale,
     placeholder,
     trigger: (
@@ -170,26 +134,6 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
         {placeholder}
       </Button>
     ),
-    renderItem: (item: VirtualizedComboboxOption<AssetInputItem>) => {
-      return (
-        <Attachment
-          size="sm"
-          className="w-full min-w-0 flex-nowrap border-0 bg-transparent has-data-[slot=attachment-content]:p-0 has-data-[slot=attachment-media]:p-0"
-        >
-          <AttachmentMedia>
-            <FileTypeIcon mimeType={item.data?.mimeType ?? ""} />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>{item.label}</AttachmentTitle>
-            {item.data?.mimeType && (
-              <AttachmentDescription>
-                {item.data.mimeType}
-              </AttachmentDescription>
-            )}
-          </AttachmentContent>
-        </Attachment>
-      );
-    },
   };
   const picker = !assets ? null : props.multiple ? (
     <VirtualizedCombobox

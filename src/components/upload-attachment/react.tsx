@@ -18,7 +18,10 @@ import {
 } from "@/components/ui/attachment";
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { resolveUploadAttachmentClasses } from "./classes";
+import {
+  resolveUploadAttachmentClasses,
+  uploadAttachmentStatusRowClass,
+} from "./classes";
 import { getUploadAttachmentPresentation } from "./index";
 import type { UploadAttachmentSharedProps } from "./schema";
 export type { UploadAttachmentState, UploadAttachmentMessages } from "./schema";
@@ -80,22 +83,24 @@ export const UploadAttachment = ({
         {description ? (
           <AttachmentDescription>{description}</AttachmentDescription>
         ) : null}
-        <p
-          data-slot="upload-attachment-status"
-          role={state.status === "error" ? "alert" : "status"}
-          className={uploadAttachmentClasses.status}
-        >
-          {status}
-        </p>
-        {state.status === "uploading" ? (
-          <progress
-            data-slot="upload-attachment-progress"
-            className={uploadAttachmentClasses.progress}
-            aria-label={`${copy.uploading}: ${name}`}
-            max={100}
-            value={progress}
-          />
-        ) : null}
+        <div className={uploadAttachmentStatusRowClass}>
+          <p
+            data-slot="upload-attachment-status"
+            role={state.status === "error" ? "alert" : "status"}
+            className={uploadAttachmentClasses.status}
+          >
+            {status}
+          </p>
+          {state.status === "uploading" ? (
+            <progress
+              data-slot="upload-attachment-progress"
+              className={uploadAttachmentClasses.progress}
+              aria-label={`${copy.uploading}: ${name}`}
+              max={100}
+              value={progress}
+            />
+          ) : null}
+        </div>
       </AttachmentContent>
       <AttachmentActions>
         {busy && onCancel ? (

@@ -1,9 +1,23 @@
-import { Schema, Struct } from "effect";
+import { Predicate, Schema, Struct } from "effect";
+import type { View } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { virtualizedComboboxClasses } from "./classes";
+
+const Icon = Schema.declare(
+  (
+    value,
+  ): value is <Msg>(
+    h: Html.H<Msg>,
+    options: { size: number },
+  ) => View.Input<Msg, never> => Predicate.isFunction(value),
+).annotate({ identifier: "VirtualizedComboboxIcon" });
 
 export const VirtualizedComboboxOptionSchema = Schema.Struct({
   value: Schema.String.pipe(Schema.mutableKey),
   label: Schema.String.pipe(Schema.mutableKey),
+  description: Schema.optionalKey(Schema.String),
+  imageSrc: Schema.optionalKey(Schema.String),
+  icon: Schema.optionalKey(Icon),
 }).annotate({ identifier: "VirtualizedComboboxOption" });
 
 export type VirtualizedComboboxOption<TData = never> =
@@ -44,6 +58,8 @@ const htmlFields = {
   emptyLabel: Schema.String,
   placeholder: Schema.String,
   triggerLabel: Schema.optionalKey(Schema.String),
+  triggerIcon: Schema.optionalKey(Icon),
+  itemHeight: Schema.optionalKey(Schema.Int.check(Schema.isGreaterThan(0))),
   filter: Schema.optionalKey(Schema.Literals(["contains", "none"])),
   messages: Schema.optionalKey(
     Schema.Record(

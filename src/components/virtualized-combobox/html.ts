@@ -1,5 +1,6 @@
 import { Html } from "effect/ui/html";
 import { Combobox, VirtualList } from "effect/ui/kit";
+import { buttonVariants } from "@/components/effectcn/button";
 import {
   ComboboxButton,
   ComboboxClear,
@@ -11,7 +12,11 @@ import {
   ComboboxSearchInput,
 } from "@/components/effectcn/combobox";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { resolveVirtualizedComboboxClasses } from "./classes";
+import {
+  resolveVirtualizedComboboxClasses,
+  virtualizedComboboxDetailHeight,
+  virtualizedComboboxGroupHeight,
+} from "./classes";
 import {
   selectedLabel,
   selectionEntries,
@@ -28,7 +33,6 @@ export type {
   VirtualizedComboboxProps,
 } from "./schema";
 
-const rowHeight = 36;
 const visibleRows = 8;
 const itemKey = (value: string) => `item:${value}`;
 
@@ -42,6 +46,16 @@ export const VirtualizedCombobox = Html.component({
       h.props.classes,
     );
     const props = h.props;
+    const optionsByValue = new Map(
+      props.items.map((item) => [item.value, item]),
+    );
+    const rowHeight =
+      props.itemHeight ??
+      (props.items.some(
+        ({ description, imageSrc, icon }) => description || imageSrc || icon,
+      )
+        ? virtualizedComboboxDetailHeight
+        : 36);
     const locale = props.locale ?? h.reads.localeConfig?.locale ?? "en";
     const labels = virtualizedComboboxMessages(locale, props.messages);
     const value = props.multiple
@@ -52,7 +66,7 @@ export const VirtualizedCombobox = Html.component({
       props: {
         open: props.open ?? model.open,
         inputValue: props.searchValue ?? model.searchValue,
-        items: props.items,
+        items: props.items.map(({ value, label }) => ({ value, label })),
         value,
         locale,
         multiple: props.multiple,
@@ -95,17 +109,27 @@ export const VirtualizedCombobox = Html.component({
             ? model.highlight
             : undefined;
         return h.div.class("relative min-w-0").children(
-          ComboboxButton(h, combo, {
-            class: "w-full min-w-0 aria-invalid:border-destructive",
-            value:
-              props.triggerLabel ??
-              selectedLabel(props.value, props.placeholder),
-            valueClass: selected.size > 0 ? "pr-7" : undefined,
-          }).attrs({
+          (props.triggerIcon
+            ? combo
+                .trigger(h.button.class(buttonVariants({ variant: "outline" })))
+                .children(
+                  props.triggerIcon(h, { size: 16 }),
+                  props.triggerLabel ??
+                    selectedLabel(props.value, props.placeholder),
+                )
+            : ComboboxButton(h, combo, {
+                class: "w-full min-w-0 aria-invalid:border-destructive",
+                value:
+                  props.triggerLabel ??
+                  selectedLabel(props.value, props.placeholder),
+                valueClass: selected.size > 0 ? "pr-7" : undefined,
+              })
+          ).attrs({
             "aria-label": props.ariaLabel,
             "aria-invalid": props.ariaInvalid ? "true" : undefined,
           }),
-          selected.size > 0 &&
+          !props.triggerIcon &&
+            selected.size > 0 &&
             ComboboxClear(h, combo, {
               class: "absolute right-7 top-1/2 -translate-y-1/2",
             })?.attrs({ "aria-label": labels.clear, tabindex: "0" }),
@@ -126,6 +150,13 @@ export const VirtualizedCombobox = Html.component({
                   props: {
                     count: entries.length,
                     itemSize: rowHeight,
+                    sizes: entries.some(({ kind }) => kind === "group")
+                      ? entries.map(({ kind }) =>
+                          kind === "group"
+                            ? virtualizedComboboxGroupHeight
+                            : rowHeight,
+                        )
+                      : undefined,
                     measure: false,
                     keys,
                     initialCount: visibleRows,
@@ -139,7 +170,9 @@ export const VirtualizedCombobox = Html.component({
                   view: (list) =>
                     list
                       .viewport(
-                        h.div.class("min-h-0 overflow-auto overscroll-contain"),
+                        h.div.class(
+                          "min-h-0 overflow-auto overscroll-contain py-1",
+                        ),
                       )
                       .attr("style", `max-height:${rowHeight * visibleRows}px`)
                       // The input retains focus and owns keyboard navigation.
@@ -155,12 +188,22 @@ export const VirtualizedCombobox = Html.component({
                                   element: element.attr("role", "presentation"),
                                   index,
                                 })
-                                .class(
-                                  "text-muted-foreground px-2 pt-3 text-xs",
-                                )
-                                .children(entry.label);
+                                .class("px-1")
+                                .children(
+                                  h.div
+                                    .class(
+                                      virtualizedComboboxClasses.groupLabel,
+                                    )
+                                    .children(entry.label),
+                                );
                             }
                             const { value, label } = entry.item;
+                            const details = optionsByValue.get(value);
+                            const image =
+                              details?.imageSrc &&
+                              !model.failedImages.includes(details.imageSrc)
+                                ? details.imageSrc
+                                : undefined;
                             return list
                               .item({
                                 element: element.attr("role", "presentation"),
@@ -178,9 +221,52 @@ export const VirtualizedCombobox = Html.component({
                                   .children(
                                     h.span
                                       .class(
-                                        virtualizedComboboxClasses.itemLabel,
+                                        virtualizedComboboxClasses.itemContent,
                                       )
-                                      .children(label),
+                                      .children(
+                                        (image || details?.icon) &&
+                                          h.span
+                                            .attr("aria-hidden", "true")
+                                            .class(
+                                              virtualizedComboboxClasses.itemMedia,
+                                            )
+                                            .children(
+                                              image
+                                                ? h.img
+                                                    .attrs({
+                                                      src: image,
+                                                      alt: "",
+                                                      loading: "lazy",
+                                                    })
+                                                    .class(
+                                                      virtualizedComboboxClasses.itemImage,
+                                                    )
+                                                    .on(
+                                                      "error",
+                                                      Message.ImageFailed({
+                                                        src: image,
+                                                      }),
+                                                    )
+                                                : details?.icon?.(h, {
+                                                    size: 16,
+                                                  }),
+                                            ),
+                                        h.span
+                                          .class("min-w-0 flex-1")
+                                          .children(
+                                            h.span
+                                              .class(
+                                                `block ${virtualizedComboboxClasses.itemLabel}`,
+                                              )
+                                              .children(label),
+                                            details?.description &&
+                                              h.span
+                                                .class(
+                                                  virtualizedComboboxClasses.itemDescription,
+                                                )
+                                                .children(details.description),
+                                          ),
+                                      ),
                                     ComboboxItemIndicator(h, combo, { value }),
                                   ),
                               );

@@ -11,7 +11,10 @@ import {
   X,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
-import { resolveUploadAttachmentClasses } from "./classes";
+import {
+  resolveUploadAttachmentClasses,
+  uploadAttachmentStatusRowClass,
+} from "./classes";
 import {
   UploadAttachmentAction,
   getUploadAttachmentPresentation,
@@ -34,6 +37,7 @@ export type UploadAttachmentProps = typeof props.Type;
 export const UploadAttachment = Html.component({
   ...uploadAttachmentOptions,
   props,
+  slots: ["fileIcon"],
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...uploadAttachmentBehaviours,
@@ -75,38 +79,43 @@ export const UploadAttachment = Html.component({
         h.span
           .class("bg-muted grid size-9 shrink-0 place-items-center rounded-md")
           .children(
-            state.status === "done"
-              ? Check(h, { size: 18 })
-              : state.status === "error"
-                ? TriangleAlert(h, { size: 18 })
-                : busy
-                  ? LoaderCircle(h, {
-                      size: 18,
-                      className: uploadAttachmentClasses.pendingIcon,
-                    })
-                  : FileIcon(h, { size: 18 }),
+            // Effect UI outlets exist even when no slot content was passed.
+            h.span.class("peer empty:hidden").children(h.slots.fileIcon),
+            h.span.class("peer-[:not(:empty)]:hidden").children(
+              state.status === "done"
+                ? Check(h, { size: 18 })
+                : state.status === "error"
+                  ? TriangleAlert(h, { size: 18 })
+                  : busy
+                    ? LoaderCircle(h, {
+                        size: 18,
+                        className: uploadAttachmentClasses.pendingIcon,
+                      })
+                    : FileIcon(h, { size: 18 }),
+            ),
           ),
         h.div.class("min-w-0 flex-1").children(
           h.p.id(id).class("truncate text-sm font-medium").children(name),
           description &&
             h.p.class("text-muted-foreground text-xs").children(description),
-          h.p
-            .attrs({
-              "data-slot": "upload-attachment-status",
-              role: state.status === "error" ? "alert" : "status",
-            })
-            .class(uploadAttachmentClasses.status)
-            .children(status),
-          state.status === "uploading" &&
-            // The native progress element already exposes a labelled progressbar.
-            h.progress
+          h.div.class(uploadAttachmentStatusRowClass).children(
+            h.p
               .attrs({
-                "data-slot": "upload-attachment-progress",
-                "aria-label": `${copy.uploading}: ${name}`,
-                max: "100",
-                value: progress?.toString(),
+                "data-slot": "upload-attachment-status",
+                role: state.status === "error" ? "alert" : "status",
               })
-              .class(uploadAttachmentClasses.progress),
+              .class(uploadAttachmentClasses.status)
+              .children(status),
+            state.status === "uploading" &&
+              h.progress
+                .attrs({
+                  "data-slot": "upload-attachment-progress",
+                  "aria-label": `${copy.uploading}: ${name}`,
+                  max: "100",
+                  value: progress?.toString(),
+                })
+                .class(uploadAttachmentClasses.progress),
+          ),
         ),
         h.div
           .class("flex items-center gap-1")

@@ -52,10 +52,8 @@ export const RegistryInstallation = ({
   const { preference, select } = useRegistryTabPreference("installation");
   const { preference: platform, select: selectPlatform } =
     useRegistryTabPreference("platform");
-  const { command, packagePath, workspaceOnly } = getRegistryInstallation(
-    item,
-    platform,
-  );
+  const { command, packageName, packagePath, workspaceOnly } =
+    getRegistryInstallation(item, platform);
   return (
     <ComponentInstallation
       labels={labels()}
@@ -85,7 +83,7 @@ export const RegistryInstallation = ({
       packageContent={
         packagePath ? (
           <>
-            <CodeBlock code="bun add @krak-stack/registry" language="bash" />
+            <CodeBlock code={`bun add ${packageName}`} language="bash" />
             <CodeBlock code={packagePath} language="text" />
           </>
         ) : (

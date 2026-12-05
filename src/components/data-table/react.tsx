@@ -391,6 +391,7 @@ export interface DataTableReferenceItem {
   /** Secondary text, such as a user's email or a record identifier. */
   description?: string | null;
   imageSrc?: string | null;
+  fallbackIcon?: ReactNode;
 }
 
 export interface DataTableReferenceOptions<TData> {
@@ -412,6 +413,8 @@ export const DataTableReferenceCell = ({
   const [failedImage, setFailedImage] = useState<string>();
   if (!item) return emptyLabel;
   const initials = tableInitials(item.label);
+  const image =
+    item.imageSrc && item.imageSrc !== failedImage ? item.imageSrc : undefined;
   return (
     <div className={tableClasses.reference}>
       <div
@@ -425,15 +428,18 @@ export const DataTableReferenceCell = ({
           <span aria-hidden="true" className="[&_svg]:size-4">
             {item.icon}
           </span>
-        ) : item.imageSrc && item.imageSrc !== failedImage ? (
+        ) : image ? (
           <img
-            src={item.imageSrc}
-            alt={item.label}
+            src={image}
+            alt={item.fallbackIcon ? "" : item.label}
+            loading="lazy"
             className="size-full object-cover"
-            onError={() => setFailedImage(item.imageSrc ?? undefined)}
+            onError={() => setFailedImage(image)}
           />
         ) : (
-          <span aria-hidden="true">{initials}</span>
+          <span aria-hidden="true" className="[&_svg]:size-4">
+            {item.fallbackIcon ?? initials}
+          </span>
         )}
       </div>
       <div className={tableClasses.referenceText}>
@@ -2912,7 +2918,8 @@ const TableDataRow = <TData extends RowData>({
       data-index={virtualIndex}
       aria-rowindex={virtualIndex === undefined ? undefined : virtualIndex + 2}
       className={cn(
-        "group/row data-[drop-position=before]:[&>td]:border-primary data-[drop-position=after]:[&>td]:border-primary h-16 data-[drag-source=true]:opacity-40 data-[drop-position=after]:[&>td]:border-b-2 data-[drop-position=before]:[&>td]:border-t-2",
+        "group/row data-[drop-position=before]:[&>td]:border-primary data-[drop-position=after]:[&>td]:border-primary data-[drag-source=true]:opacity-40 data-[drop-position=after]:[&>td]:border-b-2 data-[drop-position=before]:[&>td]:border-t-2",
+        tableClasses.row,
         store.config.onRowClicked && "cursor-pointer",
       )}
       data-state={store.state.rowSelection[row.id] && "selected"}

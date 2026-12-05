@@ -26,6 +26,22 @@
       "types": "./dist/schema.d.ts",
       "import": "./dist/schema.js"
     },
+    "./asset-input/react": {
+      "types": "./dist/components/asset-input/react.d.ts",
+      "import": "./dist/components/asset-input/react.js"
+    },
+    "./asset-input/html": {
+      "types": "./dist/components/asset-input/html.d.ts",
+      "import": "./dist/components/asset-input/html.js"
+    },
+    "./asset-table/react": {
+      "types": "./dist/components/asset-table/react.d.ts",
+      "import": "./dist/components/asset-table/react.js"
+    },
+    "./asset-table/html": {
+      "types": "./dist/components/asset-table/html.d.ts",
+      "import": "./dist/components/asset-table/html.js"
+    },
     "./processing": {
       "types": "./dist/processing.d.ts",
       "import": "./dist/processing.js"
@@ -47,7 +63,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && bun run build-components.ts",
     "check": "bun run typecheck && bun run test && bun run build",
     "typecheck": "tsc -p tsconfig.json",
     "prepack": "bun run check",

@@ -3,7 +3,6 @@ import { Component, UiSchema } from "effect/ui";
 import {
   VirtualizedComboboxPropsSchema,
   type VirtualizedComboboxLabelsSchema,
-  type VirtualizedComboboxOption,
 } from "./schema";
 
 export type VirtualizedComboboxMessages = {
@@ -63,11 +62,8 @@ export const virtualizedComboboxMessages = (
   };
 };
 
-export const selectedLabel = <TData, TPlaceholder>(
-  value:
-    | VirtualizedComboboxOption<TData>
-    | readonly VirtualizedComboboxOption<TData>[]
-    | null,
+export const selectedLabel = <TPlaceholder>(
+  value: { label: string } | readonly { label: string }[] | null,
   placeholder: TPlaceholder,
 ) => {
   if (!value) return placeholder;
@@ -131,6 +127,7 @@ export const VirtualizedComboboxEvents = UiSchema.TaggedEnum(events).annotate({
 export const VirtualizedComboboxMessage = UiSchema.TaggedEnum({
   ...events,
   Highlighted: { value: Schema.String },
+  ImageFailed: { src: Schema.String },
 }).annotate({ identifier: "VirtualizedComboboxMessage" });
 
 export const virtualizedComboboxOptions = {
@@ -139,6 +136,7 @@ export const virtualizedComboboxOptions = {
   model: Schema.Struct({
     open: Schema.Boolean,
     searchValue: Schema.String,
+    failedImages: Schema.Array(Schema.String),
     highlight: Schema.NullOr(
       Schema.Struct({ value: Schema.String, id: Schema.Int }),
     ),
@@ -177,9 +175,18 @@ const update: (
     $.evolve({
       highlight: { value, id: ($.model.highlight?.id ?? 0) + 1 },
     }),
+  ImageFailed: ($, { src }) =>
+    $.model.failedImages.includes(src)
+      ? $.model
+      : $.evolve({ failedImages: [...$.model.failedImages, src] }),
 });
 
 export const virtualizedComboboxBehaviours = {
-  init: (): Model => ({ open: false, searchValue: "", highlight: null }),
+  init: (): Model => ({
+    open: false,
+    searchValue: "",
+    highlight: null,
+    failedImages: [],
+  }),
   update,
 };

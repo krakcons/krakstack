@@ -50,16 +50,23 @@ export function getRegistryItem(slug: string) {
   return installItemsByName.get(slug);
 }
 
-export const getRegistryRendererDirectory = (
+export const getRegistryRendererPath = (
   item: Pick<RegistryItem, "files"> | undefined,
   platform: "react" | "html",
 ) => {
   for (const { path } of item?.files ?? []) {
-    const [, directory, renderer] =
-      /^src\/components\/([^/]+)\/(react\.tsx?|html\.ts)$/.exec(path) ?? [];
-    if (renderer?.startsWith(`${platform}.`)) return directory;
+    const [, renderer] =
+      /^(?:packages\/[^/]+\/)?src\/components\/[^/]+\/(react\.tsx?|html\.ts)$/.exec(
+        path,
+      ) ?? [];
+    if (renderer?.startsWith(`${platform}.`)) return path;
   }
 };
+
+export const getRegistryRendererDirectory = (
+  item: Pick<RegistryItem, "files"> | undefined,
+  platform: "react" | "html",
+) => getRegistryRendererPath(item, platform)?.split("/").at(-2);
 
 export function getRegistryGroup(item: RegistryItem) {
   if (

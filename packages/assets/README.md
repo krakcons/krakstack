@@ -11,6 +11,23 @@ bun add @krak-stack/assets@0.1.1 @effect/sql-pg@4.0.0 effect@4.0.0
 See the [Assets guide](https://krakstack.net/docs/assets) for application setup
 and retrieval examples. This README covers package boundaries and operations.
 
+## Asset picker and table
+
+Import the React components from `@krak-stack/assets/asset-input/react` and
+`@krak-stack/assets/asset-table/react`. For Effect UI HTML, use
+`@krak-stack/assets/asset-input/html` and `@krak-stack/assets/asset-table/html`.
+These entry points are separate from the server-side `Assets` service. Add
+`@import "@krak-stack/registry/tailwind.css";` to your app’s Tailwind stylesheet
+so it scans the component styles.
+
+The component source lives in `packages/assets/src/components`. In the
+workspace, build the registry before building Assets; both packages publish
+compiled implementations from this source.
+
+The app supplies asset records and optional stable URLs, controls selection, and
+handles upload transport and authorization. Using the components does not
+register any HTTP routes.
+
 ## Opt-in malware scanning
 
 Provide `ClamAV.layer` from `@krak-stack/registry/clamav` to

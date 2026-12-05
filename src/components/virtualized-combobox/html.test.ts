@@ -3,7 +3,10 @@ import { Effect } from "effect";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { Locator, TestHost } from "effect/ui/testing";
 import { VirtualizedCombobox } from "./html";
-import { VirtualizedComboboxEvents as Events } from "./index";
+import {
+  VirtualizedComboboxEvents as Events,
+  VirtualizedComboboxMessage as Message,
+} from "./index";
 
 const items = Array.from({ length: 1_000 }, (_, index) => ({
   value: String(index),
@@ -18,6 +21,27 @@ const props = {
 };
 
 describe("VirtualizedCombobox HTML", () => {
+  it.effect("keeps image options selectable when their thumbnail fails", () =>
+    Effect.gen(function* () {
+      const imageSrc = "/broken.png";
+      const play = yield* HtmlPlay.make(VirtualizedCombobox, {
+        ...props,
+        items: [{ value: "logo", label: "Logo.png", imageSrc }],
+        value: null,
+      });
+      yield* play.click(HtmlLocator.role("combobox", { name: "Pick cities" }));
+      const image = Locator.attr("src", imageSrc);
+      yield* play.expect(image).toExist();
+      play.root.send(Message.ImageFailed({ src: imageSrc }));
+      yield* play.expect(image).toBeAbsent();
+      yield* play.click(HtmlLocator.role("option", { name: "Logo.png" }));
+      assert.deepStrictEqual(
+        play.root.emitted.filter((event) => event._tag === "ValueChanged"),
+        [Events.ValueChanged({ value: "logo" })],
+      );
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+
   it.effect(
     "searches the entire set, including options outside the initial virtual range",
     () =>

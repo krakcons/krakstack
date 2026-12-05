@@ -64,6 +64,11 @@ export const DataTableItemSchema = Schema.Struct({
   label: Schema.String,
 }).annotate({ identifier: "DataTableItem" });
 
+type TableIcon = ReturnType<typeof createLucideIcon>;
+const TableIconSchema = Schema.declare((value): value is TableIcon =>
+  Predicate.isFunction(value),
+).annotate({ identifier: "DataTableIcon" });
+
 export const DataTableReferenceSchema = Schema.Struct({
   label: Schema.String,
   description: Schema.optionalKey(Schema.String),
@@ -127,11 +132,17 @@ export const DataTableActionSchema = Schema.Struct({
   disabled: Schema.optionalKey(Schema.Boolean),
 }).annotate({ identifier: "DataTableAction" });
 
+const DataTableRowActionSchema = Schema.Struct({
+  ...DataTableActionSchema.fields,
+  icon: Schema.optionalKey(TableIconSchema),
+}).annotate({ identifier: "DataTableRowAction" });
+export type DataTableRowAction = typeof DataTableRowActionSchema.Type;
+
 export const DataTableRowSchema = Schema.Struct({
   id: Schema.NonEmptyString,
   label: Schema.String,
   cells: Schema.Record(Schema.String, DataTableCellValueSchema),
-  actions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),
+  actions: Schema.optionalKey(Schema.Array(DataTableRowActionSchema)),
   primaryActionId: Schema.optionalKey(Schema.String),
   groups: Schema.optionalKey(
     Schema.Record(Schema.String, Schema.Array(Schema.String)),
@@ -175,16 +186,12 @@ const DataTableBadgeOptionSchema = Schema.Struct({
 
 export type DataTableBadgeOption = typeof DataTableBadgeOptionSchema.Type;
 
-type BadgeIcon = ReturnType<typeof createLucideIcon>;
-const BadgeIcon = Schema.declare((value): value is BadgeIcon =>
-  Predicate.isFunction(value),
-).annotate({ identifier: "DataTableBadgeIcon" });
 const DataTableBadgeOptionsSchema = Schema.Struct({
   options: Schema.optionalKey(
     Schema.Array(
       DataTableBadgeOptionSchema.mapFields((fields) => ({
         ...fields,
-        icon: Schema.optionalKey(BadgeIcon),
+        icon: Schema.optionalKey(TableIconSchema),
       })),
     ),
   ),
@@ -205,6 +212,7 @@ const DataTableFieldSchema = Schema.Union([
     typeOptions: Schema.optionalKey(
       Schema.Struct({
         locale: Schema.optionalKey(Schema.String),
+        format: Schema.optionalKey(Schema.Literal("bytes")),
         style: Schema.optionalKey(
           Schema.Literals(["decimal", "percent", "currency", "unit"]),
         ),
@@ -223,7 +231,18 @@ const DataTableFieldSchema = Schema.Union([
       }).annotate({ identifier: "DataTableNumberFormat" }),
     ),
   }),
-  Schema.Struct({ ...column, type: Schema.Literal("reference") }),
+  Schema.Struct({
+    ...column,
+    type: Schema.Literal("reference"),
+    typeOptions: Schema.optionalKey(
+      Schema.Struct({
+        imageVariant: Schema.optionalKey(Schema.Literals(["circle", "square"])),
+        fallbackIcons: Schema.optionalKey(
+          Schema.Record(Schema.String, TableIconSchema),
+        ),
+      }).annotate({ identifier: "DataTableReferenceOptions" }),
+    ),
+  }),
   Schema.Struct({
     ...column,
     type: Schema.Literal("date"),

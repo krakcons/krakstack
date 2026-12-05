@@ -19,6 +19,8 @@ Set the active locale once with `KrakstackProvider`; pass `locale` directly only
 
 ## Detailed example
 
+Set `description`, `imageSrc`, or `icon` directly on each option. An image takes precedence over an icon. React accepts a React node for `icon`; Effect UI HTML accepts a Lucide icon renderer.
+
 ```tsx
 const [value, setValue] = useState(null);
 

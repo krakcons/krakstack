@@ -1,5 +1,6 @@
 {
   "include": ["src/**/*.ts"],
+  "exclude": ["src/components/**/*", "src/services/**/*"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",

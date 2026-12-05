@@ -81,6 +81,10 @@ const fileIcons = {
   spreadsheet: FileSpreadsheet,
   document: FileText,
 };
+export const fileTypeIconRenderer = (mimeType: string) =>
+  fileIcons[fileType(mimeType)];
+export const FileTypeIcon = <Msg>(h: Html.H<Msg>, mimeType: string) =>
+  fileTypeIconRenderer(mimeType)(h, { size: 18 });
 
 const PreviewFile = Mount.make(
   "FilePickerPreviewFile",
@@ -109,12 +113,14 @@ const PreviewFile = Mount.make(
 const props = Schema.Struct({
   ...filePickerOptions.props.fields,
   title: Schema.String,
+  showAcceptHint: Schema.optionalKey(Schema.Boolean),
 }).annotate({ identifier: "FilePickerHtmlProps" });
 export type FileInputProps = typeof props.Type;
 
 export const FileInput = Html.component({
   ...filePickerOptions,
   props,
+  slots: ["actions"],
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...filePickerBehaviours,
@@ -124,8 +130,7 @@ export const FileInput = Html.component({
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = filePickerMessages(locale, p.messages);
     const files = p.files ?? [];
-    const icon = (file?: globalThis.File) =>
-      fileIcons[fileType(file?.type ?? "")](h, { size: 18 });
+    const icon = (file?: globalThis.File) => FileTypeIcon(h, file?.type ?? "");
     const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
     const inputLabel = p.multiple ? copy.chooseFiles : copy.chooseFile;
     // Kit FileDrop's temporary picker cannot carry this input's form name,
@@ -201,11 +206,15 @@ export const FileInput = Html.component({
             FileDropTitle(h).children(
               p.multiple ? copy.dropFiles : copy.dropFile,
             ),
-            FileDropHint(h, { class: "break-words" }).children(
-              copy.accepts(p.accept ?? ""),
-            ),
+            p.showAcceptHint !== false &&
+              p.accept &&
+              FileDropHint(h, { class: "break-words" }).children(
+                copy.accepts(p.accept ?? ""),
+              ),
           ),
-        chooser,
+        h.div
+          .class("flex flex-wrap items-center justify-center gap-2")
+          .children(chooser, h.slots.actions),
       );
     const preview =
       p.image && (p.file || p.image.src)

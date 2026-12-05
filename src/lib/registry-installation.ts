@@ -1,6 +1,7 @@
 import {
   getRegistryItem,
   getRegistryRendererDirectory,
+  getRegistryRendererPath,
   type RegistryItem,
 } from "./registry";
 
@@ -23,11 +24,18 @@ export const getRegistryInstallation = (
   const installItem = getRegistryInstallItem(item, platform);
   const renderer = installItem === item ? "react" : "html";
   const component = getRegistryRendererDirectory(installItem, renderer);
+  const packageName = getRegistryRendererPath(
+    installItem,
+    renderer,
+  )?.startsWith("packages/assets/")
+    ? "@krak-stack/assets"
+    : "@krak-stack/registry";
 
   return {
     command: `bunx shadcn@latest add @krak-stack/${installItem.name}`,
+    packageName,
     packagePath: component
-      ? `@krak-stack/registry/${component}/${renderer}`
+      ? `${packageName}/${component}/${renderer}`
       : undefined,
     workspaceOnly: installItem.dependencies?.some((dependency) =>
       dependency.endsWith("@workspace:*"),

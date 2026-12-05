@@ -17,6 +17,7 @@ import {
   Ellipsis as ellipsis,
   FileJson as fileJson,
   FileText as fileText,
+  FolderOpen as folderOpen,
   Captions as captions,
   FileArchive as fileArchive,
   Binary as binary,
@@ -165,6 +166,7 @@ export const EyeOff = createLucideIcon(eyeOff);
 export const Ellipsis = createLucideIcon(ellipsis);
 export const FileJson = createLucideIcon(fileJson);
 export const FileText = createLucideIcon(fileText);
+export const FolderOpen = createLucideIcon(folderOpen);
 export const Captions = createLucideIcon(captions);
 export const FileArchive = createLucideIcon(fileArchive);
 export const Binary = createLucideIcon(binary);

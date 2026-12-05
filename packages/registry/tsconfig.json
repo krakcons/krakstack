@@ -7,7 +7,7 @@
     "incremental": false,
     "noEmit": false,
     "outDir": "./dist",
-    "rootDir": "../../src",
+    "rootDir": "../..",
     "sourceMap": false
   },
   "files": [
@@ -57,6 +57,8 @@
   "include": [
     "../../src/components/*/react.tsx",
     "../../src/components/*/react.ts",
-    "../../src/components/*/html.ts"
+    "../../src/components/*/html.ts",
+    "../assets/src/components/*/react.tsx",
+    "../assets/src/components/*/html.ts"
   ]
 }

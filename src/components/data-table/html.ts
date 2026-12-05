@@ -98,7 +98,12 @@ import {
   tableRowActions,
   updateSelectedRows,
 } from "./index";
-import type { DataTableAction, DataTableColumn, DataTableRow } from "./schema";
+import type {
+  DataTableAction,
+  DataTableColumn,
+  DataTableRow,
+  DataTableRowAction,
+} from "./schema";
 import { DataTablePreferencesSchema } from "./schema";
 import {
   booleanCellControl,
@@ -332,28 +337,30 @@ export const DataTable = Html.component({
       json: FileJson,
     };
     type MenuIcon = keyof typeof icons;
+    type MenuAction = DataTableAction & {
+      icon?: MenuIcon;
+      rowIcon?: DataTableRowAction["icon"];
+    };
     const indicator = (icon?: MenuIcon) =>
       icon ? icons[icon](h, { size: 16, className: "shrink-0" }) : undefined;
-    type SubmenuItem = DataTableAction & {
+    type SubmenuItem = MenuAction & {
       message: typeof Message.Type;
       keepOpen?: boolean;
       checked?: boolean;
       radio?: boolean;
       separatorBefore?: boolean;
-      icon?: MenuIcon;
     };
     const menu = (
       key: string,
       label: string,
       accessibleLabel: string,
-      items: readonly (DataTableAction & {
+      items: readonly (MenuAction & {
         message?: typeof Message.Type;
         checked?: boolean;
         radio?: boolean;
         filterEditor?: () => View.Input<typeof Message.Type>;
         filterColumnId?: string;
         childSearch?: boolean;
-        icon?: MenuIcon;
         separatorBefore?: boolean;
         children?: readonly SubmenuItem[];
       })[],
@@ -540,6 +547,7 @@ export const DataTable = Html.component({
                         filterColumnId,
                         childSearch,
                         icon,
+                        rowIcon,
                         separatorBefore,
                       }) => {
                         if (children || filterEditor) {
@@ -673,6 +681,7 @@ export const DataTable = Html.component({
                                 closeOnClick: !searchLabel,
                               });
                         const content = part.children(
+                          rowIcon?.(h, { size: 16, className: "shrink-0" }),
                           checked !== undefined &&
                             h.span
                               .attr("aria-hidden", "true")
@@ -942,42 +951,59 @@ export const DataTable = Html.component({
                   ),
                 )
             : empty;
-        case "reference":
-          return isTableReference(value)
-            ? h.div.class(tableClasses.reference).children(
-                h.span
-                  .class(cn(tableClasses.referenceAvatar, "rounded-full"))
-                  .children(
-                    h.span
-                      .attr("aria-hidden", "true")
-                      .children(tableInitials(value.label)),
-                    value.imageSrc &&
-                      !model.failedImages.includes(value.imageSrc) &&
-                      h.img
-                        .attrs({
-                          src: value.imageSrc,
-                          alt: "",
-                          loading: "lazy",
-                        })
-                        .class("absolute inset-0 size-full object-cover")
-                        .on(
-                          "error",
-                          Message.ReferenceImageFailed({ src: value.imageSrc }),
-                        ),
-                  ),
-                h.div
-                  .class(tableClasses.referenceText)
-                  .children(
-                    h.span
-                      .class(tableClasses.referenceName)
-                      .children(value.label),
-                    value.description &&
-                      h.span
-                        .class(tableClasses.referenceDescription)
-                        .children(value.description),
-                  ),
+        case "reference": {
+          if (!isTableReference(value)) return empty;
+          const image =
+            value.imageSrc && !model.failedImages.includes(value.imageSrc)
+              ? value.imageSrc
+              : undefined;
+          const fallbackIcons = column.typeOptions?.fallbackIcons;
+          const fallbackIcon =
+            fallbackIcons && Object.hasOwn(fallbackIcons, row.id)
+              ? fallbackIcons[row.id]
+              : undefined;
+          return h.div.class(tableClasses.reference).children(
+            h.span
+              .class(
+                cn(
+                  tableClasses.referenceAvatar,
+                  column.typeOptions?.imageVariant === "square"
+                    ? "rounded-md"
+                    : "rounded-full",
+                ),
               )
-            : empty;
+              .children(
+                (!image || !fallbackIcon) &&
+                  h.span
+                    .attr("aria-hidden", "true")
+                    .children(
+                      fallbackIcon?.(h, { size: 16 }) ??
+                        tableInitials(value.label),
+                    ),
+                image &&
+                  h.img
+                    .attrs({
+                      src: image,
+                      alt: "",
+                      loading: "lazy",
+                    })
+                    .class("absolute inset-0 size-full object-cover")
+                    .on("error", Message.ReferenceImageFailed({ src: image })),
+              ),
+            h.div
+              .class(tableClasses.referenceText)
+              .children(
+                h.span
+                  .class(tableClasses.referenceName)
+                  .attr("title", value.label)
+                  .children(value.label),
+                value.description &&
+                  h.span
+                    .class(tableClasses.referenceDescription)
+                    .children(value.description),
+              ),
+          );
+        }
         case "list": {
           const current: readonly { value: string; label: string }[] =
             isTableList(value) ? value : [];
@@ -1209,7 +1235,15 @@ export const DataTable = Html.component({
       siblings: readonly DataTableRow[],
       key: string,
     ) => {
-      const items = tableRowActions(row, siblings, reorder, copy);
+      const items = tableRowActions(row, siblings, reorder, copy).map(
+        (item) => {
+          if ("icon" in item) {
+            const { icon, ...action } = item;
+            return { ...action, rowIcon: icon };
+          }
+          return { ...item, icon: undefined };
+        },
+      );
       return (
         items.length > 0 &&
         menu(
@@ -1241,7 +1275,8 @@ export const DataTable = Html.component({
         .key(keyOf(key, row.id))
         .class(
           cn(
-            "group/row hover:bg-muted/50 data-[selected]:bg-muted/40 border-b last:border-0",
+            "group/row hover:bg-muted/50 data-[selected]:bg-muted/40",
+            tableClasses.row,
             props.rowActivation && "cursor-pointer",
           ),
         )

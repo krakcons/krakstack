@@ -30,6 +30,7 @@ export const tableClasses = {
   actionsCell:
     "sticky right-0 z-20 w-10 min-w-10 cursor-default bg-background p-0 transition-colors group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))]",
   actionsAlign: "flex min-h-12 items-center justify-end pe-1",
+  row: "h-16 [&:where(:not(:last-child))>td]:border-b",
   header: "relative h-12 p-0",
   stickyHeader: "sticky top-0 z-30 bg-background",
   stickyHeaderRule:

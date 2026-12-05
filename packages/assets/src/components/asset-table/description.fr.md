@@ -1,0 +1,30 @@
+---
+slug: asset-table
+path: /docs/asset-table
+title: Tableau de fichiers
+description: Parcourir et gérer les métadonnées des fichiers.
+order: 24
+locale: fr
+section: assets
+type: reference
+createdAt: "2026-12-05"
+updatedAt: "2026-12-05"
+---
+
+# Tableau de fichiers
+
+`AssetTable` affiche le nom, le type MIME, la taille et les dates des fichiers. Fournissez des entrées contenant `id`, `name`, `mimeType`, `byteSize`, `createdAt` et `updatedAt`. Les dates sont des valeurs `Date`. La recherche, le tri et la pagination s'appliquent aux lignes fournies.
+
+Passez `status` pour signaler le chargement, une erreur ou une liste vide.
+
+## Actions par fichier
+
+Renseignez `url` sur une ligne pour activer le téléchargement et la copie du lien. La colonne Nom affiche une vignette à côté du nom pour les images dont l’URL est valide. Pour les autres fichiers, ou si l’image ne se charge pas, l’icône de type du sélecteur de fichiers s’affiche à côté du nom. Sans URL, aucune action intégrée ne s’affiche.
+
+Utilisez une URL HTTP(S) absolue ou un chemin relatif à la racine du site. La copie transforme un chemin relatif en lien absolu. Si l’accès au presse-papiers échoue, la boîte de dialogue affiche un lien sélectionnable.
+
+En React, `onDownload` et `onCopyLink` remplacent les actions intégrées. Dans Effect UI HTML, listez une action dans `actions` pour la traiter via `ActionRequested`. Ces options permettent aussi d’activer une action sans URL ou de choisir un point d’accès distinct pour le téléchargement.
+
+Le remplacement et la suppression restent à la charge de l’application. Utilisez `onReplace`, `onDelete` et `onDeleteSelected` en React, ou `actions`, `bulkDelete` et les événements correspondants dans Effect UI HTML.
+
+L’application gère les autorisations, les confirmations, les liens signés et les modifications. Ne transmettez que les métadonnées que l’utilisateur est autorisé à voir. `url` doit pointer vers un point d’accès stable qui vérifie les autorisations à chaque requête, et non vers un lien signé temporaire.

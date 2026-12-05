@@ -4,7 +4,7 @@ import {
   type AssetInputItem,
   type AssetInputProps,
   type AssetUploadOptions,
-} from "@krak-stack/registry/asset-input/react";
+} from "@krak-stack/assets/asset-input/react";
 
 export const DocumentField = <Context,>({
   assets,

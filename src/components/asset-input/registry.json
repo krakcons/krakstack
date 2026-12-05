@@ -13,17 +13,96 @@
         "@krak-stack/virtualized-combobox",
         "@krak-stack/krakstack-provider"
       ],
-      "dependencies": ["react", "lucide-react"],
+      "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/asset-input/react.tsx",
+          "path": "packages/assets/src/services/assets/url.ts",
+          "type": "registry:lib",
+          "target": "services/assets/url.ts"
+        },
+        {
+          "path": "packages/assets/src/services/assets/schema.ts",
+          "type": "registry:lib",
+          "target": "services/assets/schema.ts"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/react.tsx",
           "type": "registry:component",
           "target": "components/asset-input/react.tsx"
         },
         {
-          "path": "src/components/asset-input/upload.tsx",
+          "path": "packages/assets/src/components/asset-input/upload.tsx",
           "type": "registry:component",
           "target": "components/asset-input/upload.tsx"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/asset-input/index.ts"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/asset-input/schema.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 454,
+    "item": {
+      "name": "asset-input-html",
+      "type": "registry:component",
+      "title": "Asset Input (Effect UI HTML)",
+      "description": "Choose existing assets or review and upload files in Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "registryDependencies": [
+        "@krak-stack/file-input-html",
+        "@krak-stack/upload-attachment-html",
+        "@krak-stack/virtualized-combobox-html",
+        "@krak-stack/krakstack-provider-html"
+      ],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "packages/assets/src/services/assets/url.ts",
+          "type": "registry:lib",
+          "target": "services/assets/url.ts"
+        },
+        {
+          "path": "packages/assets/src/services/assets/schema.ts",
+          "type": "registry:lib",
+          "target": "services/assets/schema.ts"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/html.ts",
+          "type": "registry:component",
+          "target": "components/asset-input/html.ts"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/index.ts",
+          "type": "registry:lib",
+          "target": "components/asset-input/index.ts"
+        },
+        {
+          "path": "packages/assets/src/components/asset-input/schema.ts",
+          "type": "registry:lib",
+          "target": "components/asset-input/schema.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
         }
       ]
     }

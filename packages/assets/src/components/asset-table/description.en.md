@@ -1,0 +1,30 @@
+---
+slug: asset-table
+path: /docs/asset-table
+title: Asset Table
+description: Browse and manage file metadata.
+order: 24
+locale: en
+section: assets
+type: reference
+createdAt: "2026-12-05"
+updatedAt: "2026-12-05"
+---
+
+# Asset Table
+
+`AssetTable` displays names, MIME types, sizes, and timestamps. Pass records with `id`, `name`, `mimeType`, `byteSize`, `createdAt`, and `updatedAt`. Timestamps are `Date` values. Search, sorting, and pagination operate on the supplied rows.
+
+Pass `status` to show loading, errors, or a custom empty message.
+
+## Row actions
+
+Set `url` on a row to enable Download and Copy link. The Name column shows a thumbnail beside the filename for image files with a valid URL. For other files, or if the image fails to load, it shows the File Picker’s file-type icon beside the filename. A row without a URL has no built-in actions.
+
+Use an absolute HTTP(S) URL or a path relative to the site root. Copy link turns a root-relative path into an absolute link. If clipboard access fails, the dialog shows a selectable link.
+
+In React, `onDownload` and `onCopyLink` override the built-ins. In Effect UI HTML, list an action in `actions` to handle it via `ActionRequested` instead. Overrides can also enable an action without a URL. Use a download override if you need a separate attachment endpoint, such as for a cross-origin file served inline.
+
+Replace and Delete remain app-owned. Use `onReplace`, `onDelete`, and `onDeleteSelected` in React, or `actions`, `bulkDelete`, and the corresponding events in Effect UI HTML.
+
+The app owns permissions, confirmation dialogs, signed URLs, and mutations. Pass only metadata the current user is allowed to see. Set `url` to a stable endpoint that enforces access on every request, not to an expiring signed URL.

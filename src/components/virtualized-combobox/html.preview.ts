@@ -2,12 +2,14 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { getLocale } from "@/paraglide/runtime";
+import { FileText } from "@/lib/lucide-effect";
 import { VirtualizedCombobox } from "./html";
 import { selectionId, selectionIds } from "./index";
 import { previewExamples } from "./index.preview";
 
 const Message = UiSchema.TaggedEnum({
   Selected: { single: Schema.NullOr(Schema.String) },
+  SelectedDetail: { detail: Schema.NullOr(Schema.String) },
   SelectedMany: { multiple: Schema.Array(Schema.String) },
 }).annotate({ identifier: "VirtualizedComboboxPreviewMessage" });
 
@@ -15,13 +17,15 @@ export const Preview = Html.component({
   name: "VirtualizedComboboxPreview",
   model: Schema.Struct({
     single: Schema.NullOr(Schema.String),
+    detail: Schema.NullOr(Schema.String),
     multiple: Schema.Array(Schema.String),
   }).annotate({ identifier: "VirtualizedComboboxPreviewModel" }),
   message: Message,
 }).make({
-  init: () => ({ single: null, multiple: [] }),
+  init: () => ({ single: null, detail: null, multiple: [] }),
   update: {
     Selected: ($, { single }) => $.evolve({ single }),
+    SelectedDetail: ($, { detail }) => $.evolve({ detail }),
     SelectedMany: ($, { multiple }) => $.evolve({ multiple }),
   },
   view: (h, model) =>
@@ -46,10 +50,21 @@ export const Preview = Html.component({
                   }
                 : {
                     ...props,
+                    items:
+                      key === "details"
+                        ? props.items.map((item) =>
+                            item.value === "guide"
+                              ? { ...item, icon: FileText }
+                              : item,
+                          )
+                        : props.items,
                     locale: getLocale(),
                     value:
-                      props.items.find(({ value }) => value === model.single) ??
-                      null,
+                      props.items.find(
+                        ({ value }) =>
+                          value ===
+                          (key === "details" ? model.detail : model.single),
+                      ) ?? null,
                   },
               onEmit: {
                 OpenChanged: () => undefined,
@@ -59,9 +74,11 @@ export const Preview = Html.component({
                     ? Message.SelectedMany({
                         multiple: selectionIds(value),
                       })
-                    : Message.Selected({
-                        single: selectionId(value),
-                      }),
+                    : key === "details"
+                      ? Message.SelectedDetail({ detail: selectionId(value) })
+                      : Message.Selected({
+                          single: selectionId(value),
+                        }),
               },
             }),
           ),

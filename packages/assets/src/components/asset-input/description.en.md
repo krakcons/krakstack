@@ -5,7 +5,7 @@ title: Asset Input
 description: Create a new asset or select one from the library.
 order: 23
 locale: en
-section: components
+section: assets
 type: reference
 createdAt: "2026-12-05"
 updatedAt: "2026-12-05"
@@ -24,6 +24,8 @@ After publication, `onChange` receives the new ID. Use `uploader.onPublished` to
 Set `multiple` to enable **Choose assets** and batch uploads. In multiple mode, `value` and `onChange` use arrays of asset IDs. The field stays available so users can add more files or assets. Omit `assets`, `value`, and `onChange` for an upload-only field. Omit `uploader` for selection only, or pass a custom control as `uploadAction`.
 
 ## Upload callbacks
+
+In Effect UI HTML, provide `assetUploadLayer({ upload, publish })` at the component boundary. Handle `Changed` to update the controlled selection and `Published` to add the new asset to the library and select its ID. React keeps its existing `onChange` and `uploader.onPublished` callbacks.
 
 `upload(file, { signal, onProgress })` transfers the file and returns the context for `publish(context, signal)`. Report progress only if the transport measures it. `publish` returns `{ status: "published", assetId }` or `{ status: "rejected", message }` with a safe, localized message. Throw on a retryable error. Publication retries reuse the context without retransferring the file, so make publication idempotent.
 

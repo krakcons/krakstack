@@ -116,7 +116,9 @@ describe("registry documentation assembly", () => {
       // the shared setup and in the registry item.
       if (item.name === "krakstack-provider") continue;
       const renderer = item.files?.find(({ path }) =>
-        /^src\/components\/[^/]+\/react\.tsx?$/.test(path),
+        /^(?:packages\/[^/]+\/)?src\/components\/[^/]+\/react\.tsx?$/.test(
+          path,
+        ),
       );
       if (!renderer) continue;
       const dir = renderer.path.slice(0, renderer.path.lastIndexOf("/"));
