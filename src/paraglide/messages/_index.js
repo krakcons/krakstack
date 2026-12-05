@@ -2,6 +2,11 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Switch_AnimateInputs */
+/** @typedef {{}} Switch_RectangularInputs */
+/** @typedef {{}} Switch_RoundedInputs */
+/** @typedef {{}} Switch_With_TextInputs */
+/** @typedef {{}} Switch_Without_TextInputs */
 /** @typedef {{}} Hint_Demo_LabelInputs */
 /** @typedef {{}} Hint_Demo_HelpInputs */
 /** @typedef {{}} Hint_Demo_TriggerInputs */
@@ -627,6 +632,9 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} File_Picker_Preview_Image_DescriptionInputs */
 /** @typedef {{}} File_Picker_Preview_Selected_Image_AltInputs */
 /** @typedef {{}} File_Picker_Preview_Multiple_TitleInputs */
+/** @typedef {{}} Asset_Input_Preview_Upload_FilesInputs */
+/** @typedef {{}} Asset_Input_Preview_Bulk_TitleInputs */
+/** @typedef {{}} Asset_Input_Preview_Upload_DescriptionInputs */
 /** @typedef {{}} File_Picker_Preview_Multiple_DescriptionInputs */
 /** @typedef {{ number: NonNullable<unknown> }} Virtualized_Combobox_Preview_CityInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Single_TitleInputs */
@@ -640,6 +648,76 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Multiple_PlaceholderInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Animate switches" |
+*
+* @param {Switch_AnimateInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_animate = /** @type {((inputs?: Switch_AnimateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_AnimateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_animate(inputs)
+	return __fr.switch_animate(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rectangular" |
+*
+* @param {Switch_RectangularInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_rectangular = /** @type {((inputs?: Switch_RectangularInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_RectangularInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_rectangular(inputs)
+	return __fr.switch_rectangular(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rounded" |
+*
+* @param {Switch_RoundedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_rounded = /** @type {((inputs?: Switch_RoundedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_RoundedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_rounded(inputs)
+	return __fr.switch_rounded(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "With text" |
+*
+* @param {Switch_With_TextInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_with_text = /** @type {((inputs?: Switch_With_TextInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_With_TextInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_with_text(inputs)
+	return __fr.switch_with_text(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Without text" |
+*
+* @param {Switch_Without_TextInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const switch_without_text = /** @type {((inputs?: Switch_Without_TextInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Switch_Without_TextInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.switch_without_text(inputs)
+	return __fr.switch_without_text(inputs)
+});
 /**
 * | output |
 * | --- |
@@ -9389,6 +9467,48 @@ export const file_picker_preview_multiple_title = /** @type {((inputs?: File_Pic
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.file_picker_preview_multiple_title(inputs)
 	return __fr.file_picker_preview_multiple_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Upload files" |
+*
+* @param {Asset_Input_Preview_Upload_FilesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_upload_files = /** @type {((inputs?: Asset_Input_Preview_Upload_FilesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Upload_FilesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_upload_files(inputs)
+	return __fr.asset_input_preview_upload_files(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Bulk upload" |
+*
+* @param {Asset_Input_Preview_Bulk_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_bulk_title = /** @type {((inputs?: Asset_Input_Preview_Bulk_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Bulk_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_bulk_title(inputs)
+	return __fr.asset_input_preview_bulk_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choose or drop several files. This demo doesn’t send them anywhere." |
+*
+* @param {Asset_Input_Preview_Upload_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const asset_input_preview_upload_description = /** @type {((inputs?: Asset_Input_Preview_Upload_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Asset_Input_Preview_Upload_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.asset_input_preview_upload_description(inputs)
+	return __fr.asset_input_preview_upload_description(inputs)
 });
 /**
 * | output |

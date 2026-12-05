@@ -2208,7 +2208,7 @@
       "description": "A controlled attachment showing upload progress, processing, failure, cancellation and state-appropriate retry actions.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       },
       "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
       "files": [
@@ -3264,16 +3264,21 @@
       "name": "file-input",
       "type": "registry:component",
       "title": "File Input",
-      "description": "An accessible controlled file picker with drag-and-drop, attachment metadata, image previews, and replace and delete actions.",
+      "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       },
-      "docs": "## Overview\n\n`FileInput` is a form-library-independent controlled file input. It combines a visually hidden native input with an accessible choose button, drag-and-drop selection, shadcn Attachment presentation, file metadata, image previews, and replace/delete actions. English and French labels are built in and can be overridden through `messages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
+      "docs": "## Overview\n\n`FileInput` is a controlled file input with drag-and-drop, file metadata, and image previews. In single-file mode, the attachment replaces the picker. Set `canClear` to show the remove button, and clear the controlled value in `onClear` to restore the picker. Multiple-file mode keeps the picker visible so users can add more files.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French labels are built in. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
       "files": [
         {
           "path": "src/components/file-input/classes.ts",
           "type": "registry:lib",
           "target": "components/file-input/classes.ts"
+        },
+        {
+          "path": "src/components/file-input/file-type.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/file-type.ts"
         },
         {
           "path": "src/components/file-input/index.ts",
@@ -3301,7 +3306,7 @@
       "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       },
       "files": [
         {
@@ -3313,6 +3318,11 @@
           "path": "src/components/file-input/html.ts",
           "type": "registry:component",
           "target": "components/file-input/html.ts"
+        },
+        {
+          "path": "src/components/file-input/file-type.ts",
+          "type": "registry:lib",
+          "target": "components/file-input/file-type.ts"
         },
         {
           "path": "src/components/file-input/index.ts",
@@ -3332,6 +3342,57 @@
       ],
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+    },
+    {
+      "name": "asset-input",
+      "type": "registry:component",
+      "title": "Asset Input",
+      "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "registryDependencies": [
+        "@krak-stack/file-input",
+        "@krak-stack/upload-attachment",
+        "@krak-stack/virtualized-combobox",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": ["react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/asset-input/react.tsx",
+          "type": "registry:component",
+          "target": "components/asset-input/react.tsx"
+        },
+        {
+          "path": "src/components/asset-input/upload.tsx",
+          "type": "registry:component",
+          "target": "components/asset-input/upload.tsx"
+        }
+      ]
+    },
+    {
+      "name": "asset-table",
+      "type": "registry:component",
+      "title": "Asset Table",
+      "description": "Browse asset metadata with search, sorting, and optional row and bulk actions.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "registryDependencies": [
+        "@krak-stack/data-table",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": ["react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/asset-table/react.tsx",
+          "type": "registry:component",
+          "target": "components/asset-table/react.tsx"
+        }
+      ]
     },
     {
       "name": "form",
@@ -5106,7 +5167,7 @@
         "react"
       ],
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-05"
       }
     },
     {

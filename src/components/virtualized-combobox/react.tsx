@@ -48,6 +48,8 @@ interface VirtualizedComboboxSharedProps<TData> extends Omit<
 > {
   emptyLabel: ReactNode;
   items: readonly VirtualizedComboboxOption<TData>[];
+  /** Virtualized option height in pixels, including row padding. */
+  itemHeight?: number;
   messages?: VirtualizedComboboxMessageTranslations;
   onOpenChange?: (open: boolean) => void;
   onSearchValueChange?: (value: string) => void;
@@ -84,6 +86,7 @@ const VirtualizedComboboxList = <TData,>({
   classes,
   emptyLabel,
   groupSelections,
+  itemHeight = 36,
   itemIndexRef,
   locale = "en",
   messages: messageOverrides,
@@ -94,6 +97,7 @@ const VirtualizedComboboxList = <TData,>({
   classes: SharedProps["classes"];
   emptyLabel: ReactNode;
   groupSelections: boolean;
+  itemHeight?: number;
   itemIndexRef: RefObject<ReadonlyMap<number, number>>;
   locale?: string | undefined;
   messages?: VirtualizedComboboxMessageTranslations | undefined;
@@ -124,7 +128,8 @@ const VirtualizedComboboxList = <TData,>({
         ? `group-${entry.key}`
         : (entry?.item.value ?? index);
     },
-    estimateSize: () => 36,
+    estimateSize: (index) =>
+      entries[index]?.kind === "group" ? 36 : itemHeight,
     overscan: 8,
   });
 
@@ -226,6 +231,7 @@ const VirtualizedComboboxContent = <TData,>({
   contentClassName,
   emptyLabel,
   groupSelections,
+  itemHeight,
   itemIndexRef,
   locale = "en",
   messages: messageOverrides,
@@ -237,6 +243,7 @@ const VirtualizedComboboxContent = <TData,>({
   | "classes"
   | "contentClassName"
   | "emptyLabel"
+  | "itemHeight"
   | "locale"
   | "messages"
   | "renderItem"
@@ -274,6 +281,7 @@ const VirtualizedComboboxContent = <TData,>({
             classes={classes}
             emptyLabel={emptyLabel}
             groupSelections={groupSelections}
+            itemHeight={itemHeight}
             itemIndexRef={itemIndexRef}
             locale={locale}
             messages={messageOverrides}

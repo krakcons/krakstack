@@ -49,6 +49,8 @@ export const makeRegistryDocs = (pages: ReadonlyArray<unknown>) =>
     editable: (page) => !page.sourceFile.includes("/registry/"),
     navigation: (page) => page.slug !== "service-persistence",
     sidebarParents: {
+      "asset-input": "assets",
+      "asset-table": "assets",
       "webhook-delivery-table": "webhooks",
       "audit-log-table": "events",
       "tracking-notice": "events",

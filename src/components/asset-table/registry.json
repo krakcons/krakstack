@@ -1,0 +1,24 @@
+[
+  {
+    "order": 453,
+    "item": {
+      "name": "asset-table",
+      "type": "registry:component",
+      "title": "Asset Table",
+      "description": "Browse asset metadata with search, sorting, and optional row and bulk actions.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "registryDependencies": [
+        "@krak-stack/data-table",
+        "@krak-stack/krakstack-provider"
+      ],
+      "dependencies": ["react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/components/asset-table/react.tsx",
+          "type": "registry:component",
+          "target": "components/asset-table/react.tsx"
+        }
+      ]
+    }
+  }
+]

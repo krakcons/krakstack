@@ -12,12 +12,34 @@ import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   CloudUpload as UploadIcon,
   File as FileIcon,
-  FileUp as ReplaceIcon,
-  ImageUp as ReplaceImageIcon,
-  Trash2 as DeleteIcon,
+  Captions,
+  Binary,
+  BookOpen,
+  Box,
+  CalendarDays,
+  Contact,
+  Database,
+  Disc3,
+  FileCode,
+  FileJson,
+  FileTerminal,
+  FileType,
+  Globe,
+  Mail,
+  Package,
+  Presentation,
+  FileArchive,
+  FileAudio,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileVideo,
+  FileUp as ChooseIcon,
+  X as RemoveIcon,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveFileInputClasses } from "./classes";
+import { fileType } from "./file-type";
 import {
   FilePickerMessage,
   fileDescription,
@@ -33,6 +55,32 @@ export type {
   FilePickerMessageTranslations,
   FilePickerMessageOverrides,
 } from "./schema";
+
+const fileIcons = {
+  file: FileIcon,
+  archive: FileArchive,
+  binary: Binary,
+  book: BookOpen,
+  calendar: CalendarDays,
+  code: FileCode,
+  contact: Contact,
+  database: Database,
+  disc: Disc3,
+  font: FileType,
+  json: FileJson,
+  mail: Mail,
+  model: Box,
+  package: Package,
+  presentation: Presentation,
+  script: FileTerminal,
+  web: Globe,
+  image: FileImage,
+  video: FileVideo,
+  audio: FileAudio,
+  caption: Captions,
+  spreadsheet: FileSpreadsheet,
+  document: FileText,
+};
 
 const PreviewFile = Mount.make(
   "FilePickerPreviewFile",
@@ -76,29 +124,23 @@ export const FileInput = Html.component({
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = filePickerMessages(locale, p.messages);
     const files = p.files ?? [];
+    const icon = (file?: globalThis.File) =>
+      fileIcons[fileType(file?.type ?? "")](h, { size: 18 });
     const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
-    const inputLabel = selected
-      ? copy.replaceFile
-      : p.multiple
-        ? copy.chooseFiles
-        : copy.chooseFile;
+    const inputLabel = p.multiple ? copy.chooseFiles : copy.chooseFile;
     // Kit FileDrop's temporary picker cannot carry this input's form name,
     // required state, or blur event. `accept` only hints to the native picker;
     // dropped batches stay unfiltered for the host.
     const chooser = h.label
       .class(
         cn(
-          buttonVariants(
-            selected
-              ? { variant: "ghost", size: "icon-sm" }
-              : { variant: "outline" },
-          ),
+          buttonVariants({ variant: "outline" }),
           "focus-within:ring-ring relative cursor-pointer overflow-hidden focus-within:ring-2",
         ),
       )
       .children(
-        selected && p.image ? ReplaceImageIcon(h) : ReplaceIcon(h),
-        selected ? false : inputLabel,
+        ChooseIcon(h),
+        inputLabel,
         h.input
           .id(p.id)
           .class("absolute inset-0 z-10 size-full cursor-pointer opacity-0")
@@ -128,7 +170,7 @@ export const FileInput = Html.component({
         onPress,
       })
         .attr("aria-label", label)
-        .children(DeleteIcon(h));
+        .children(RemoveIcon(h));
     const attachment = (name: string, file?: globalThis.File) =>
       h.div
         .class("min-w-0 flex-1")
@@ -181,10 +223,9 @@ export const FileInput = Html.component({
             .children(
               preview && p.file
                 ? preview.onMount(PreviewFile({ file: Redacted.make(p.file) }))
-                : (preview ?? FileIcon(h, { size: 18 })),
+                : (preview ?? icon(p.file)),
               attachment(p.file?.name ?? p.title, p.file),
-              chooser,
-              p.canClear &&
+              p.canClear !== false &&
                 remove(
                   `${copy.deleteFile} ${p.title}`,
                   FilePickerMessage.Cleared(),
@@ -199,7 +240,7 @@ export const FileInput = Html.component({
               .key(`${filePickerKey(file)}:${index}`)
               .class("flex items-center gap-3 rounded-lg border p-3")
               .children(
-                FileIcon(h, { size: 18 }),
+                icon(file),
                 attachment(file.name, file),
                 remove(
                   `${copy.deleteFile} ${file.name}`,

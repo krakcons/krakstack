@@ -1,0 +1,30 @@
+---
+slug: asset-input
+path: /docs/asset-input
+title: Sélecteur de fichiers
+description: Créer un fichier ou en sélectionner un dans la bibliothèque.
+order: 23
+locale: fr
+section: components
+type: reference
+createdAt: "2026-12-05"
+updatedAt: "2026-12-05"
+---
+
+# Sélecteur de fichiers
+
+`AssetInput` permet de créer un fichier ou d’en sélectionner un qui existe déjà. Fournissez des fichiers contenant `id`, `name` et `mimeType`, l'identifiant sélectionné dans `value` et un rappel `onChange`. Effacer la sélection renvoie une chaîne vide.
+
+Utilisez `kind` pour filtrer par type MIME : `image`, `video`, `caption` ou `document`. Les sous-titres utilisent `text/vtt`. Les documents regroupent les fichiers qui ne sont ni des images, ni des vidéos, ni des sous-titres. Ce filtre ne valide pas les téléversements.
+
+Passez `uploader` pour activer le glisser-déposer et le bouton **Choisir un fichier**. Le choix de fichiers ouvre une boîte de dialogue pour confirmer et suivre le téléversement. Après le téléversement, cliquez sur **Fermer**. Dans un champ de sélection, le téléversement sélectionne le fichier ; il faut ensuite enregistrer le formulaire séparément. **Choisir un fichier existant** ouvre la bibliothèque avec recherche. Retirer la pièce jointe efface la sélection sans supprimer le fichier de la bibliothèque.
+
+Après publication, `onChange` reçoit le nouvel identifiant. Utilisez `uploader.onPublished` pour actualiser `assets`. L’aperçu simule la publication sans envoyer de fichier.
+
+Activez `multiple` pour choisir plusieurs fichiers existants ou les téléverser en groupe. Dans ce mode, `value` et `onChange` utilisent des tableaux d’identifiants. Le champ reste disponible pour ajouter d’autres fichiers. Omettez `assets`, `value` et `onChange` pour permettre uniquement le téléversement. Omettez `uploader` pour permettre uniquement la sélection, ou fournissez une commande personnalisée dans `uploadAction`.
+
+## Rappels de téléversement
+
+`upload(file, { signal, onProgress })` transfère le fichier et renvoie le contexte nécessaire à `publish(context, signal)`. Indiquez la progression uniquement si le transport la mesure. `publish` renvoie `{ status: "published", assetId }` ou `{ status: "rejected", message }` avec un message sûr et traduit. Levez une exception en cas d’échec temporaire. Une nouvelle tentative de publication réutilise le contexte sans renvoyer le fichier : ce rappel doit être idempotent.
+
+L’annulation interrompt l’opération côté client sans annuler une publication ni arrêter une analyse déjà mise en file côté serveur.
