@@ -1,6 +1,7 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, ScriptOnce, useLocation } from "@tanstack/react-router";
 import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
 
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 
 import { resolveSidebarLayoutClasses } from "./classes";
 import {
+  centerActiveSidebarLink,
   SidebarLayoutMessage as Message,
   sidebarLayoutBehaviours,
   sidebarLayoutOptions,
@@ -72,8 +74,21 @@ type AppSidebarProps = {
   header?: React.ReactNode;
 };
 
+// Bind the pane before ScriptOnce removes the script node.
+const sidebarScrollScript = `requestAnimationFrame(
+  (${centerActiveSidebarLink.toString()}).bind(null,
+    document.currentScript.parentElement.querySelector(':scope > [data-slot="sidebar-content"]')
+  )
+)`;
+
 function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile, openMobile, setOpenMobile, state } = useSidebar();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    centerActiveSidebarLink(contentRef.current);
+  }, [pathname, isMobile, openMobile, state]);
 
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false);
@@ -82,7 +97,10 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
   return (
     <Sidebar collapsible={collapsible}>
       {header && <SidebarHeader>{header}</SidebarHeader>}
-      <SidebarContent className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto">
+      <SidebarContent
+        ref={contentRef}
+        className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto"
+      >
         {groups.map((group) => (
           <SidebarGroup key={group.label()}>
             <SidebarGroupLabel>{group.label()}</SidebarGroupLabel>
@@ -150,6 +168,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
         ))}
       </SidebarContent>
       {footer ? <SidebarFooter>{footer}</SidebarFooter> : null}
+      <ScriptOnce>{sidebarScrollScript}</ScriptOnce>
       <SidebarRail />
     </Sidebar>
   );

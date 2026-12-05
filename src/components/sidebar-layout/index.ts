@@ -38,6 +38,24 @@ export const isNavItemActive = (path: string | undefined, item: NavItem) => {
   );
 };
 
+// Keep this self-contained: React also emits it in the SSR bootstrap script.
+export const centerActiveSidebarLink = (sidebar: HTMLElement | null) => {
+  if (!sidebar?.clientHeight) return;
+  let active: HTMLAnchorElement | undefined;
+  for (const link of sidebar.querySelectorAll<HTMLAnchorElement>(
+    'a[aria-current="page"]',
+  )) {
+    if (!active || link.pathname.length > active.pathname.length) active = link;
+  }
+  if (!active) return;
+
+  const link = active.getBoundingClientRect();
+  const sidebarTop = sidebar.getBoundingClientRect().top;
+  // Only scroll the navigation pane; leave document scroll restoration alone.
+  sidebar.scrollTop +=
+    link.top + link.height / 2 - (sidebarTop + sidebar.clientHeight / 2);
+};
+
 export const SidebarLayoutMessage = UiSchema.TaggedEnum({
   SetOpen: { open: Schema.Boolean },
   SetMobileOpen: { open: Schema.Boolean },
