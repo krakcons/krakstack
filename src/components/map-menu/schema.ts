@@ -66,6 +66,9 @@ const MapMenuClassesOverridesSchema = Schema.Record(
 export type MapMenuClassesOverrides = typeof MapMenuClassesOverridesSchema.Type;
 
 export const MapMenuSharedPropsSchema = Schema.Struct({
+  showMap: Schema.optional(Schema.Boolean),
+  confirmation: Schema.optional(Schema.Literals(["explicit", "selection"])),
+  showCurrentLocation: Schema.optional(Schema.Boolean),
   classes: Schema.optional(MapMenuClassesOverridesSchema),
   input: Schema.String,
   selectedLocation: Schema.NullOr(MapMenuLocationSchema),

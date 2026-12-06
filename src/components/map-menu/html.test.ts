@@ -112,6 +112,20 @@ describe("Effect HTML MapMenu", () => {
       expect(
         view.queryByRole("combobox", { name: "Search within" }),
       ).toBeNull();
+      root.setProps({
+        ...props,
+        showMap: false,
+        confirmation: "selection",
+        showCurrentLocation: false,
+        canUseCurrentLocation: true,
+      });
+      await waitFor(() =>
+        expect(host.querySelector('[data-slot="map-menu-map"]')).toBeNull(),
+      );
+      expect(view.queryByRole("button", { name: "Cancel" })).toBeNull();
+      expect(
+        view.queryByRole("button", { name: "Use my location" }),
+      ).toBeNull();
       expect(acquired).toHaveBeenCalledTimes(1);
     });
     expect(released).toHaveBeenCalledTimes(1);

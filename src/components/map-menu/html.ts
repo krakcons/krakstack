@@ -398,7 +398,8 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                         ),
                     }),
                   ),
-                  props.canUseCurrentLocation &&
+                  props.showCurrentLocation !== false &&
+                    props.canUseCurrentLocation &&
                     Button(h, {
                       variant: "outline",
                       props: {
@@ -413,7 +414,8 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                         labels.currentLocation,
                       ),
                 ),
-                notice &&
+                (props.showMap !== false || props.provenance) &&
+                  notice &&
                   h.p
                     .attrs({
                       role: "status",
@@ -450,7 +452,8 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                         ),
                     ),
               ),
-            showCanvas &&
+            props.showMap !== false &&
+              showCanvas &&
               h.div
                 .attr("data-slot", "map-menu-map")
                 .class(
@@ -544,23 +547,25 @@ export const makeMapMenu = (viewportHost?: MapViewportHost) => {
                     .attr("role", "alert")
                     .class("me-auto text-sm text-destructive")
                     .children(props.error ?? labels.confirmError),
-                Button(h, {
-                  variant: "outline",
-                  class: "min-h-11",
-                  props: { type: "button", disabled: pending },
-                  onPress: Message.Cancel(),
-                }).children(labels.cancel),
-                Button(h, {
-                  class: `min-h-11 ${props.confirmClassName ?? ""}`,
-                  loading: pending,
-                  props: {
-                    type: "button",
-                    disabled: pending || !mapMenuCanConfirm(props),
-                  },
-                  onPress: Message.Confirm(),
-                })
-                  .attr("data-slot", "map-menu-confirm")
-                  .children(labels.confirm),
+                props.confirmation !== "selection" &&
+                  Button(h, {
+                    variant: "outline",
+                    class: "min-h-11",
+                    props: { type: "button", disabled: pending },
+                    onPress: Message.Cancel(),
+                  }).children(labels.cancel),
+                props.confirmation !== "selection" &&
+                  Button(h, {
+                    class: `min-h-11 ${props.confirmClassName ?? ""}`,
+                    loading: pending,
+                    props: {
+                      type: "button",
+                      disabled: pending || !mapMenuCanConfirm(props),
+                    },
+                    onPress: Message.Confirm(),
+                  })
+                    .attr("data-slot", "map-menu-confirm")
+                    .children(labels.confirm),
               ),
           );
       if (isInline)

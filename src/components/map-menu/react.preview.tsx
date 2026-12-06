@@ -30,9 +30,7 @@ export const Preview = () => {
   const [selected, setSelected] = useState(initialPlace);
   const [input, setInput] = useState(initialPlace.label);
   const [radiusKm, setRadiusKm] = useState(defaultPreviewRadius);
-  const [provenance, setProvenance] = useState<"ip" | "browser" | undefined>(
-    "ip",
-  );
+  const [provenance, setProvenance] = useState<"browser" | undefined>();
   const [confirmedProvenance, setConfirmedProvenance] = useState(provenance);
 
   const changeOpen = (next: boolean) => {

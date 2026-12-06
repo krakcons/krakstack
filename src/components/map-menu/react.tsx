@@ -27,7 +27,7 @@ import {
   mapMenuMessages,
   mapMenuRadiiKm,
   mapMenuSelectionMatches,
-} from "./index";
+} from "./shared";
 import {
   MapMenuMode,
   MapMenuPresentation,
@@ -36,59 +36,67 @@ import {
 } from "./schema";
 import { mapPinIcon } from "./google-maps";
 
-export { mapMenuRadiiKm } from "./index";
+export { mapMenuRadiiKm } from "./shared";
 export { MapMenuMode, MapMenuPresentation } from "./schema";
 export type { MapMenuLocation, MapMenuMessages, MapMenuPoint } from "./schema";
 
-type MapMenuCommonProps = MapMenuSharedProps & {
-  apiKey: string;
+type Suggestion = Pick<MapMenuLocation, "id" | "label" | "title" | "details">;
+type MapMenuCommonProps<T extends Suggestion> = Omit<
+  MapMenuSharedProps,
+  "suggestions"
+> & {
+  suggestions: readonly T[];
+  suggestionAttribution?: string;
+  apiKey?: string | undefined;
   onInputChange: (input: string) => void;
-  onSelectLocation: (location: MapMenuLocation) => void;
+  onSelectLocation: (location: T) => void;
   onUseCurrentLocation?: (() => void) | undefined;
 };
 
-export type MapMenuProps = MapMenuCommonProps &
-  (
-    | {
-        presentation?: MapMenuPresentation.Dialog | undefined;
-        open: boolean;
-        onOpenChange: (open: boolean) => void;
-        onCancel?: never;
-      }
-    | {
-        presentation: MapMenuPresentation.Inline;
-        open?: never;
-        onOpenChange?: never;
-        onCancel: () => void;
-      }
-  ) &
-  (
-    | {
-        mode: MapMenuMode.Point;
-        radiusKm?: never;
-        onRadiusChange?: never;
-        radiusOptions?: never;
-        onConfirm: (selection: {
-          location: MapMenuLocation;
-        }) => void | Promise<void>;
-      }
-    | {
-        mode?: MapMenuMode.Radius | undefined;
-        radiusKm: number;
-        onRadiusChange: (radiusKm: number) => void;
-        radiusOptions?: readonly number[] | undefined;
-        onConfirm: (selection: {
-          location: MapMenuLocation;
+type Confirmation<Selection> =
+  | { onConfirm: (selection: Selection) => void | Promise<void> }
+  | { confirmation: "selection"; onConfirm?: never };
+
+export type MapMenuProps<T extends Suggestion = MapMenuLocation> =
+  MapMenuCommonProps<T> &
+    (
+      | {
+          presentation?: MapMenuPresentation.Dialog | undefined;
+          open: boolean;
+          onOpenChange: (open: boolean) => void;
+          onCancel?: never;
+        }
+      | ({
+          presentation: MapMenuPresentation.Inline;
+          open?: never;
+          onOpenChange?: never;
+        } & (
+          | { onCancel: () => void }
+          | { confirmation: "selection"; onCancel?: never }
+        ))
+    ) &
+    (
+      | ({
+          mode: MapMenuMode.Point;
+          radiusKm?: never;
+          onRadiusChange?: never;
+          radiusOptions?: never;
+        } & Confirmation<{ location: MapMenuLocation }>)
+      | ({
+          mode?: MapMenuMode.Radius | undefined;
           radiusKm: number;
-        }) => void | Promise<void>;
-      }
-  );
+          onRadiusChange: (radiusKm: number) => void;
+          radiusOptions?: readonly number[] | undefined;
+        } & Confirmation<{ location: MapMenuLocation; radiusKm: number }>)
+    );
 
 /** Controlled picker: the host owns lookup, location acquisition and persisted state. */
-export const MapMenu = (props: MapMenuProps) => {
+export const MapMenu = <T extends Suggestion = MapMenuLocation>(
+  props: MapMenuProps<T>,
+) => {
   const mapMenuClasses = resolveMapMenuClasses(props.classes);
   const {
-    apiKey,
+    apiKey = "",
     input,
     onInputChange,
     selectedLocation,
@@ -96,7 +104,7 @@ export const MapMenu = (props: MapMenuProps) => {
     onSelectLocation,
     radiusKm,
     radiusOptions = mapMenuRadiiKm,
-    onUseCurrentLocation,
+
     locating = false,
     loadingSuggestions = false,
     suggestionsError,
@@ -108,6 +116,11 @@ export const MapMenu = (props: MapMenuProps) => {
     locale: localeOverride,
     messages,
   } = props;
+  const onUseCurrentLocation =
+    props.showCurrentLocation === false
+      ? undefined
+      : props.onUseCurrentLocation;
+  const explicit = props.confirmation !== "selection";
   const inline = props.presentation === MapMenuPresentation.Inline;
   const open = inline || props.open;
   const radiusEnabled = props.mode !== MapMenuMode.Point;
@@ -170,12 +183,12 @@ export const MapMenu = (props: MapMenuProps) => {
     setActiveIndex(-1);
     setConfirmFailed(false);
     if (props.presentation === MapMenuPresentation.Inline) {
-      if (!next) props.onCancel();
+      if (!next) props.onCancel?.();
     } else {
       props.onOpenChange(next);
     }
   };
-  const select = (location: MapMenuLocation) => {
+  const select = (location: T) => {
     onInputChange(location.label);
     onSelectLocation(location);
     inputRef.current?.focus();
@@ -190,9 +203,9 @@ export const MapMenu = (props: MapMenuProps) => {
     setDropdownOpen(false);
     try {
       if (props.mode === MapMenuMode.Point) {
-        await props.onConfirm({ location: selectedLocation });
+        await props.onConfirm?.({ location: selectedLocation });
       } else {
-        await props.onConfirm({
+        await props.onConfirm?.({
           location: selectedLocation,
           radiusKm: props.radiusKm,
         });
@@ -380,6 +393,9 @@ export const MapMenu = (props: MapMenuProps) => {
                 ) : !suggestions.length ? (
                   <p className={mapMenuClasses.status}>{labels.noResults}</p>
                 ) : null}
+                {suggestions.length > 0 && props.suggestionAttribution && (
+                  <small>{props.suggestionAttribution}</small>
+                )}
               </div>
             ) : null}
           </div>
@@ -396,32 +412,34 @@ export const MapMenu = (props: MapMenuProps) => {
               {labels.currentLocation}
             </Button>
           ) : null}
-          <div className="col-span-full grid text-xs leading-5">
-            {[labels.ipNotice, labels.browserNotice, labels.searchHint].map(
-              (text) => (
-                <span
-                  key={text}
-                  aria-hidden="true"
-                  className="invisible col-start-1 row-start-1 pl-6"
+          {(props.showMap !== false || provenance) && (
+            <div className="col-span-full grid text-xs leading-5">
+              {[labels.ipNotice, labels.browserNotice, labels.searchHint].map(
+                (text) => (
+                  <span
+                    key={text}
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 pl-6"
+                  >
+                    {text}
+                  </span>
+                ),
+              )}
+              {notice ? (
+                <p
+                  role="status"
+                  data-slot="map-menu-provenance"
+                  className="text-muted-foreground col-start-1 row-start-1 flex items-start gap-2"
                 >
-                  {text}
-                </span>
-              ),
-            )}
-            {notice ? (
-              <p
-                role="status"
-                data-slot="map-menu-provenance"
-                className="text-muted-foreground col-start-1 row-start-1 flex items-start gap-2"
-              >
-                <MapPin
-                  aria-hidden="true"
-                  className="text-foreground mt-0.5 size-4 shrink-0"
-                />
-                <span className="wrap-anywhere">{notice}</span>
-              </p>
-            ) : null}
-          </div>
+                  <MapPin
+                    aria-hidden="true"
+                    className="text-foreground mt-0.5 size-4 shrink-0"
+                  />
+                  <span className="wrap-anywhere">{notice}</span>
+                </p>
+              ) : null}
+            </div>
+          )}
           {radiusEnabled ? (
             <div className="after:bg-border col-span-full flex flex-wrap items-center gap-3 after:h-px after:flex-1">
               <label htmlFor={`${id}-radius`} className="text-sm font-medium">
@@ -455,87 +473,96 @@ export const MapMenu = (props: MapMenuProps) => {
             </div>
           ) : null}
         </fieldset>
-        <div
-          data-slot="map-menu-map"
+        {props.showMap !== false && (
+          <div
+            data-slot="map-menu-map"
+            className={
+              inline
+                ? "relative h-80 min-w-0 sm:h-96"
+                : "relative min-h-56 min-w-0 flex-[1_0_14rem] [@media(max-height:599px)]:min-h-[182px] [@media(max-height:599px)]:basis-[182px]"
+            }
+          >
+            <MapMenuMap
+              apiKey={apiKey}
+              center={selectedLocation?.center ?? { lat: 0, lng: 0 }}
+              zoom={!radiusEnabled && selectedLocation ? 15 : 4}
+              marker={selectedLocation ? { icon: markerIcon } : undefined}
+              radius={
+                radiusEnabled && selectedLocation && radiusKm !== undefined
+                  ? {
+                      radiusMeters: radiusKm * 1000,
+                      fillColor: overlayColor,
+                      fillOpacity: 0.12,
+                      strokeColor: overlayColor,
+                      strokeOpacity: 0.82,
+                      strokeWeight: 2,
+                    }
+                  : undefined
+              }
+              fitRadius={radiusEnabled && Boolean(selectedLocation)}
+              fitPadding={40}
+              minZoom={3}
+              maxZoom={18}
+              locale={locale}
+              className="h-full min-h-0 w-full rounded-md"
+              controlsClassName="bg-card rounded-md shadow-md"
+            />
+            {radiusEnabled && selectedLocation ? (
+              <p className="bg-card text-muted-foreground pointer-events-none absolute bottom-[25px] left-3 m-0 max-w-[calc(100%-24px)] rounded px-2.5 py-[7px] text-xs shadow-sm">
+                {labels.radiusHint}
+              </p>
+            ) : null}
+          </div>
+        )}
+      </div>
+      {(explicit || error || confirmFailed) && (
+        <DialogFooter
           className={
             inline
-              ? "relative h-80 min-w-0 sm:h-96"
-              : "relative min-h-56 min-w-0 flex-[1_0_14rem] [@media(max-height:599px)]:min-h-[182px] [@media(max-height:599px)]:basis-[182px]"
+              ? "gap-3 border-0 bg-transparent p-0"
+              : "shrink-0 gap-3 border-0 bg-transparent px-5 pt-[18px] pb-[max(18px,env(safe-area-inset-bottom))] sm:px-7 [@media(max-height:599px)]:pt-3 [@media(max-height:599px)]:pb-[max(12px,env(safe-area-inset-bottom))]"
           }
         >
-          <MapMenuMap
-            apiKey={apiKey}
-            center={selectedLocation?.center ?? { lat: 0, lng: 0 }}
-            zoom={!radiusEnabled && selectedLocation ? 15 : 4}
-            marker={selectedLocation ? { icon: markerIcon } : undefined}
-            radius={
-              radiusEnabled && selectedLocation && radiusKm !== undefined
-                ? {
-                    radiusMeters: radiusKm * 1000,
-                    fillColor: overlayColor,
-                    fillOpacity: 0.12,
-                    strokeColor: overlayColor,
-                    strokeOpacity: 0.82,
-                    strokeWeight: 2,
-                  }
-                : undefined
-            }
-            fitRadius={radiusEnabled && Boolean(selectedLocation)}
-            fitPadding={40}
-            minZoom={3}
-            maxZoom={18}
-            locale={locale}
-            className="h-full min-h-0 w-full rounded-md"
-            controlsClassName="bg-card rounded-md shadow-md"
-          />
-          {radiusEnabled && selectedLocation ? (
-            <p className="bg-card text-muted-foreground pointer-events-none absolute bottom-[25px] left-3 m-0 max-w-[calc(100%-24px)] rounded px-2.5 py-[7px] text-xs shadow-sm">
-              {labels.radiusHint}
+          {error || confirmFailed ? (
+            <p
+              role="alert"
+              className="text-destructive w-full self-center text-sm sm:mr-auto sm:w-auto"
+            >
+              {error ?? labels.confirmError}
             </p>
           ) : null}
-        </div>
-      </div>
-      <DialogFooter
-        className={
-          inline
-            ? "gap-3 border-0 bg-transparent p-0"
-            : "shrink-0 gap-3 border-0 bg-transparent px-5 pt-[18px] pb-[max(18px,env(safe-area-inset-bottom))] sm:px-7 [@media(max-height:599px)]:pt-3 [@media(max-height:599px)]:pb-[max(12px,env(safe-area-inset-bottom))]"
-        }
-      >
-        {error || confirmFailed ? (
-          <p
-            role="alert"
-            className="text-destructive w-full self-center text-sm sm:mr-auto sm:w-auto"
-          >
-            {error ?? labels.confirmError}
-          </p>
-        ) : null}
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="bg-card min-h-11 flex-1"
-            disabled={applying}
-            onClick={() => changeOpen(false)}
-          >
-            {labels.cancel}
-          </Button>
-          <Button
-            type="button"
-            data-slot="map-menu-confirm"
-            className={cn(
-              "min-h-11 flex-[2] bg-[oklch(0.9247_0.0524_66.1732)] text-zinc-950 hover:bg-[oklch(0.9247_0.0524_66.1732)] hover:brightness-95",
-              confirmClassName,
-            )}
-            disabled={
-              applying || locating || !selectedMatchesInput || !selectedLocation
-            }
-            onClick={() => void confirm()}
-          >
-            {labels.confirm}
-          </Button>
-        </div>
-      </DialogFooter>
+          {explicit && (
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="bg-card min-h-11 flex-1"
+                disabled={applying}
+                onClick={() => changeOpen(false)}
+              >
+                {labels.cancel}
+              </Button>
+              <Button
+                type="button"
+                data-slot="map-menu-confirm"
+                className={cn(
+                  "min-h-11 flex-[2] bg-[oklch(0.9247_0.0524_66.1732)] text-zinc-950 hover:bg-[oklch(0.9247_0.0524_66.1732)] hover:brightness-95",
+                  confirmClassName,
+                )}
+                disabled={
+                  applying ||
+                  locating ||
+                  !selectedMatchesInput ||
+                  !selectedLocation
+                }
+                onClick={() => void confirm()}
+              >
+                {labels.confirm}
+              </Button>
+            </div>
+          )}
+        </DialogFooter>
+      )}
     </>
   );
 
