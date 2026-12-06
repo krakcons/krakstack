@@ -1,5 +1,15 @@
 import { Schema } from "effect";
 
+export const AssetPermissionSchema = Schema.Literals([
+  "list",
+  "create",
+  "read",
+  "update",
+  "delete",
+]).annotate({ identifier: "AssetPermission" });
+
+export type AssetPermission = typeof AssetPermissionSchema.Type;
+
 export const PostgresForeignKeyViolationSchema = Schema.Struct({
   // Postgres reports RESTRICT as 23001 and other FK violations as 23503.
   code: Schema.Literals(["23001", "23503"]),
@@ -18,6 +28,10 @@ export const AssetSchema = Schema.Struct({
   updatedAt: Schema.Date,
 }).annotate({ identifier: "Asset" });
 
+export const AssetUploadSizeSchema = Schema.Int.check(
+  Schema.isBetween({ minimum: 1, maximum: 100 * 1024 * 1024 }),
+).annotate({ identifier: "AssetUploadSize" });
+
 export const AssetUploadPayloadSchema = Schema.Struct({
   name: Schema.NonEmptyString,
   mimeType: Schema.NonEmptyString,
@@ -32,9 +46,13 @@ export const AssetUploadSchema = Schema.Struct({
   contentType: Schema.NonEmptyString,
 }).annotate({ identifier: "AssetUpload" });
 
+export const AssetUploadTokenSchema = Schema.Struct({
+  uploadToken: AssetUploadSchema.fields.uploadToken,
+}).annotate({ identifier: "AssetUploadToken" });
+
 export const AssetUploadCompletionPayloadSchema = Schema.Struct({
   ...AssetUploadPayloadSchema.fields,
-  uploadToken: Schema.String.check(Schema.isUUID()),
+  ...AssetUploadTokenSchema.fields,
 }).annotate({ identifier: "AssetUploadCompletionPayload" });
 
 export const AssetUploadScanKey = Schema.Struct({
@@ -55,6 +73,32 @@ export const AssetUploadScanStatus = Schema.Struct({
   ]),
   assetId: Schema.NullOr(Schema.String.check(Schema.isUUID())),
 }).annotate({ identifier: "AssetUploadScanStatus" });
+
+export const AssetUploadAttemptQuery = Schema.Struct({
+  attemptId: Schema.optionalKey(
+    AssetUploadSchema.fields.uploadToken.annotate({
+      description: "Required for a replacement; omit it for a new asset.",
+    }),
+  ),
+}).annotate({ identifier: "AssetUploadAttemptQuery" });
+
+export const AssetUploadTargetSchema = Schema.Struct({
+  assetId: AssetUploadSchema.fields.uploadToken,
+  ...AssetUploadAttemptQuery.fields,
+}).annotate({ identifier: "AssetUploadTarget" });
+
+export const AssetUploadStartSchema = Schema.Struct({
+  ...AssetUploadTargetSchema.fields,
+  uploadUrl: AssetUploadSchema.fields.uploadUrl,
+  contentType: AssetUploadSchema.fields.contentType,
+}).annotate({ identifier: "AssetUploadStart" });
+
+export const AssetUploadStateSchema = AssetUploadTargetSchema.mapFields(
+  (fields) => ({
+    ...fields,
+    uploadStatus: AssetUploadScanStatus.fields.status,
+  }),
+).annotate({ identifier: "AssetUploadState" });
 
 export const AssetUploadPublication = Schema.Struct({
   executionId: Schema.NonEmptyString,
@@ -192,6 +236,7 @@ export const AssetSearchRequestSchema = Schema.Struct({
 
 export const AssetScopedSearchRequestSchema = Schema.Struct({
   ...AssetSearchRequestSchema.fields,
+  processingId: Schema.optional(AssetSearchRequestSchema.fields.processingId),
   organizationId: Schema.String,
 }).annotate({ identifier: "AssetScopedSearchRequest" });
 
@@ -234,6 +279,75 @@ export const AssetReadChunksResponseSchema = Schema.Struct({
   processingId: Schema.String.check(Schema.isUUID()),
   chunks: Schema.Array(AssetChunkSchema),
 }).annotate({ identifier: "AssetReadChunksResponse" });
+
+export const AssetChunkIdsSchema = Schema.Array(
+  AssetChunkSchema.fields.id,
+).check(Schema.isMinLength(1), Schema.isMaxLength(4));
+
+export const AssetScopedReadChunkIdsSchema = Schema.Struct({
+  assetId: AssetReadChunksRequestSchema.fields.assetId,
+  organizationId: Schema.String,
+  ids: AssetChunkIdsSchema,
+  includeNeighbors: AssetReadChunksRequestSchema.fields.includeNeighbors,
+}).annotate({ identifier: "AssetScopedReadChunkIds" });
+
+export const AssetDetailsSchema = AssetOverviewResponseSchema.mapFields(
+  ({ processingId: _, ...fields }) => ({ ...fields, url: Schema.String }),
+).annotate({ identifier: "AssetDetails" });
+
+const AssetChunkMatchesSchema = AssetSearchResponseSchema.mapFields(
+  ({ processingId: _, ...fields }) => ({
+    ...fields,
+    hits: Schema.Array(
+      AssetSearchHitSchema.mapFields(
+        ({ processingId: _, ...hit }) => hit,
+      ).annotate({ identifier: "AssetChunkMatch" }),
+    ),
+  }),
+).annotate({ identifier: "AssetChunkMatches" });
+
+const AssetChunkContentsSchema = AssetReadChunksResponseSchema.mapFields(
+  ({ processingId: _, ...fields }) => ({
+    ...fields,
+    chunks: Schema.Array(
+      AssetChunkSchema.mapFields(
+        ({ processingId: _, ...chunk }) => chunk,
+      ).annotate({ identifier: "AssetChunkContent" }),
+    ),
+  }),
+).annotate({ identifier: "AssetChunkContents" });
+
+export const AssetChunksResponseSchema = Schema.Union([
+  AssetChunkMatchesSchema,
+  AssetChunkContentsSchema,
+]).annotate({ identifier: "AssetChunksResponse" });
+
+export const AssetChunksQuerySchema = Schema.Struct({
+  query: Schema.optionalKey(
+    AssetSearchRequestSchema.fields.query.annotate({
+      description:
+        "Terms to search in the current document index. Use either query or ids.",
+    }),
+  ),
+  language: Schema.optionalKey(
+    AssetSearchRequestSchema.fields.language.annotate({
+      description: "Document language for keyword search; defaults to en.",
+    }),
+  ),
+  offset: Schema.optionalKey(
+    NonNegativeInt.check(Schema.isLessThanOrEqualTo(100000)).annotate({
+      description: "Continuation offset from a previous search response.",
+    }),
+  ),
+  headingPath: AssetSearchRequestSchema.fields.headingPath,
+  ids: Schema.optionalKey(
+    AssetChunkIdsSchema.annotate({
+      description:
+        "One to four chunk IDs returned by search. Repeat ids for multiple chunks.",
+    }),
+  ),
+  includeNeighbors: AssetReadChunksRequestSchema.fields.includeNeighbors,
+}).annotate({ identifier: "AssetChunksQuery" });
 
 export class AssetTextChunkInvalid extends Schema.TaggedError<
   AssetTextChunkInvalid,
@@ -290,6 +404,33 @@ export const AssetRowSchema = Schema.Struct({
 export const AssetOrganizationRequestSchema = Schema.Struct({
   organizationId: Schema.String,
 }).annotate({ identifier: "AssetOrganizationRequest" });
+
+export const AssetListQuerySchema = Schema.Struct({
+  search: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
+  kind: Schema.optionalKey(
+    Schema.Literals(["image", "video", "caption", "document"]),
+  ),
+}).annotate({ identifier: "AssetListQuery" });
+
+export const AssetListRequestSchema = Schema.Struct({
+  ...AssetOrganizationRequestSchema.fields,
+  ...AssetListQuerySchema.fields,
+}).annotate({ identifier: "AssetListRequest" });
+
+export const AssetListItemSchema = Schema.Struct({
+  id: AssetSchema.fields.id,
+  name: AssetSchema.fields.name,
+  mimeType: AssetSchema.fields.mimeType,
+  byteSize: AssetSchema.fields.byteSize,
+  createdAt: AssetSchema.fields.createdAt,
+  updatedAt: AssetSchema.fields.updatedAt,
+  url: Schema.optionalKey(Schema.String),
+}).annotate({ identifier: "AssetListItem" });
+
+export const AssetListSchema = Schema.Struct({
+  items: Schema.Array(AssetListItemSchema),
+  stats: AssetStatsSchema,
+}).annotate({ identifier: "AssetList" });
 
 export const AssetRequestSchema = Schema.Struct({
   ...AssetOrganizationRequestSchema.fields,

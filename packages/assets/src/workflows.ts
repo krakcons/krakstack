@@ -139,3 +139,9 @@ export const assetUploadScanWorkflowLayer = FinalizeAssetUploadV1.toLayer(
       return failed;
     }),
 );
+
+/** Register all Assets workflows for a scan-enabled service. */
+export const assetWorkflowsLayer = Layer.merge(
+  assetProcessingWorkflowLayer,
+  assetUploadScanWorkflowLayer,
+);

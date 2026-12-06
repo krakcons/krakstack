@@ -1,6 +1,12 @@
 import { Effect, Queue, Redacted, Schema, Stream } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import {
+  AssetLibraryActions,
+  AssetUploadTransportMessages,
+  type AssetLibraryRuntime,
+  type AssetStagedUpload,
+} from "../../services/assets/library";
+import {
   AssetInputPropsSchema,
   AssetUploadJobSchema,
   type AssetInputSharedProps,
@@ -36,6 +42,7 @@ const uploadCopy = {
     cancel: "Cancel",
     close: "Close",
     uploadError: "Could not upload the file.",
+    kindError: "Choose a file of the required type.",
     publishError: "Could not confirm publication.",
   },
   fr: {
@@ -49,6 +56,7 @@ const uploadCopy = {
     cancel: "Annuler",
     close: "Fermer",
     uploadError: "Impossible de téléverser le fichier.",
+    kindError: "Choisissez un fichier du type requis.",
     publishError: "Impossible de confirmer la publication.",
   },
 };
@@ -80,6 +88,26 @@ export const matchesAssetKind = (mimeType: string, kind?: AssetKind) => {
         : "document";
   return kind === undefined || category === kind;
 };
+export const assetUploadAccept = (kind?: AssetKind) =>
+  kind === "image"
+    ? "image/*"
+    : kind === "video"
+      ? "video/*"
+      : kind === "caption"
+        ? ".vtt,text/vtt"
+        : undefined;
+
+export const hasInvalidAssetFiles = (
+  files: readonly Redacted.Redacted<File>[],
+  kind?: AssetKind,
+) =>
+  files.some((staged) => {
+    const file = Redacted.value(staged);
+    const mimeType = file.name.toLowerCase().endsWith(".vtt")
+      ? "text/vtt"
+      : file.type;
+    return !matchesAssetKind(mimeType, kind);
+  });
 export const assetSelection = (value: AssetInputSharedProps["value"]) =>
   Schema.is(Schema.String)(value) ? (value ? [value] : []) : (value ?? []);
 
@@ -184,15 +212,46 @@ export const assetUploadLayer = <Context>(
   );
 };
 
+export const libraryUpload = (
+  run: AssetLibraryRuntime["runPromise"],
+  locale: string,
+  replaceId?: string,
+): Pick<AssetUploadOptions<AssetStagedUpload>, "upload" | "publish"> => {
+  const copy =
+    AssetUploadTransportMessages[locale.startsWith("fr") ? "fr" : "en"];
+  return {
+    upload: (file, { signal, onProgress }) =>
+      run(
+        AssetLibraryActions.use((transport) =>
+          transport.upload(file, onProgress, replaceId),
+        ),
+        { signal },
+      ),
+    publish: (upload, signal) =>
+      run(
+        AssetLibraryActions.use((transport) => transport.publish(upload)).pipe(
+          Effect.map((result) =>
+            result.status === "published"
+              ? result
+              : { status: "rejected" as const, message: copy[result.reason] },
+          ),
+        ),
+        { signal },
+      ),
+  };
+};
+
 export const AssetInputEvents = UiSchema.TaggedEnum({
   Changed: { ids: Schema.Array(Schema.String) },
   Published: { assetId: Schema.String, file: redactedFile },
 }).annotate({ identifier: "AssetInputEvents" });
 export const AssetInputMessage = UiSchema.TaggedEnum({
+  Open: {},
   Stage: { files },
   SetFiles: { files },
   Upload: {},
   Dismiss: {},
+  Closed: {},
   RemoveJob: { id: Schema.Int },
   Retry: { id: Schema.Int },
   Changed: { ids: Schema.Array(Schema.String) },
@@ -222,12 +281,15 @@ const active = (job: Job) =>
   job.phase === "uploading" || job.phase === "processing";
 export const canCloseAssetUpload = (jobs: readonly Job[]) =>
   jobs.some(({ phase }) => phase === "done") && !jobs.some(active);
-const withJob = (model: Model, id: number, change: (job: Job) => Job) => ({
-  ...model,
-  jobs: model.jobs.map((job) =>
-    job.id === id && active(job) ? change(job) : job,
-  ),
-});
+const withJob = (model: Model, id: number, change: (job: Job) => Job) =>
+  model.open
+    ? {
+        ...model,
+        jobs: model.jobs.map((job) =>
+          job.id === id && active(job) ? change(job) : job,
+        ),
+      }
+    : model;
 const issue = (job: Job) =>
   RunAssetUpload.make({
     id: job.id,
@@ -240,28 +302,36 @@ const update: (
   message: Message,
 ) => Model | Component.Step<Model, Message, Events, RunAssetUpload> =
   definition.update({
+    Open: ($) =>
+      $.props.uploader && !$.props.disabled && !$.model.open
+        ? { ...$.model, open: true, files: [], jobs: [] }
+        : $.model,
     Stage: ($, { files }) =>
       $.props.uploader && !$.props.disabled && files.length
         ? {
             ...$.model,
             open: true,
+            jobs: $.model.open ? $.model.jobs : [],
             files: $.props.multiple ? files : files.slice(0, 1),
           }
         : $.model,
-    SetFiles: ($, { files }) => ({
-      ...$.model,
-      files: $.props.multiple ? files : files.slice(0, 1),
-    }),
+    SetFiles: ($, { files }) =>
+      $.model.open
+        ? { ...$.model, files: $.props.multiple ? files : files.slice(0, 1) }
+        : $.model,
+    // Cancel work immediately, but keep the last view intact during the exit.
     Dismiss: ($) =>
-      $.set({ ...$.model, open: false, files: [], jobs: [] }).run(
-        Command.interrupt(RunAssetUpload),
-      ),
+      $.set({ ...$.model, open: false }).run(Command.interrupt(RunAssetUpload)),
+    Closed: ($) =>
+      $.model.open ? $.model : { ...$.model, files: [], jobs: [] },
     Upload: ($) => {
       if (
+        !$.model.open ||
         !$.props.uploader ||
         $.props.disabled ||
         $.model.jobs.length ||
-        !$.model.files.length
+        !$.model.files.length ||
+        hasInvalidAssetFiles($.model.files, $.props.kind)
       )
         return $.model;
       const jobs = $.model.files.map((file, offset): Job => ({
@@ -277,15 +347,18 @@ const update: (
       }).run(...jobs.map(issue));
     },
     RemoveJob: ($, { id }) =>
-      $.set({
-        ...$.model,
-        jobs: $.model.jobs.filter((job) => job.id !== id),
-      }).run(Command.interrupt(RunAssetUpload, { id })),
+      $.model.open
+        ? $.set({
+            ...$.model,
+            jobs: $.model.jobs.filter((job) => job.id !== id),
+          }).run(Command.interrupt(RunAssetUpload, { id }))
+        : $.model,
     Retry: ($, { id }) => {
       const job = $.model.jobs.find(
         (job) => job.id === id && job.phase === "error",
       );
-      if (!job || !$.props.uploader || $.props.disabled) return $.model;
+      if (!$.model.open || !job || !$.props.uploader || $.props.disabled)
+        return $.model;
       const next: Job = {
         ...job,
         phase: job.retryPublication ? "processing" : "uploading",
@@ -319,6 +392,7 @@ const update: (
     Rejected: ($, { id, error }) =>
       withJob($.model, id, (job) => ({ ...job, phase: "rejected", error })),
     Completed: ($, { id, assetId }) => {
+      if (!$.model.open) return $.model;
       const job = $.model.jobs.find((job) => job.id === id && active(job));
       return job
         ? $.set(

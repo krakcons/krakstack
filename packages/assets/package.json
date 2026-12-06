@@ -26,6 +26,26 @@
       "types": "./dist/schema.d.ts",
       "import": "./dist/schema.js"
     },
+    "./api": {
+      "types": "./dist/api.group.d.ts",
+      "import": "./dist/api.group.js"
+    },
+    "./access": {
+      "types": "./dist/access.d.ts",
+      "import": "./dist/access.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./queries": {
+      "types": "./dist/queries.d.ts",
+      "import": "./dist/queries.js"
+    },
+    "./commands": {
+      "types": "./dist/commands.d.ts",
+      "import": "./dist/commands.js"
+    },
     "./asset-input/react": {
       "types": "./dist/components/asset-input/react.d.ts",
       "import": "./dist/components/asset-input/react.js"
@@ -84,7 +104,7 @@
     "vitest": "5.0.3"
   },
   "peerDependencies": {
-    "@effect/sql-pg": "^4.1.0",
-    "effect": "^4.1.0"
+    "@effect/sql-pg": "^4.2.0",
+    "effect": "^4.2.0"
   }
 }

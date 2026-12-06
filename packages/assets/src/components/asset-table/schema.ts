@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { AssetLibraryAccessSchema } from "../../services/assets/library";
 
 export const AssetTableItemSchema = Schema.Struct({
   id: Schema.NonEmptyString,
@@ -27,6 +28,8 @@ export const AssetTableMessagesSchema = Schema.Record(
     delete: text,
     deleteSelected: text,
     empty: text,
+    loadFailed: text,
+    deleteFailed: text,
     title: text,
     copyLink: text,
     linkCopied: text,
@@ -36,7 +39,8 @@ export const AssetTableMessagesSchema = Schema.Record(
 ).annotate({ identifier: "AssetTableMessages" });
 
 export const AssetTablePropsSchema = Schema.Struct({
-  assets: Schema.Array(AssetTableItemSchema),
+  assets: Schema.optionalKey(Schema.Array(AssetTableItemSchema)),
+  access: Schema.optionalKey(AssetLibraryAccessSchema),
   locale: text,
   timeZone: text,
   messages: Schema.optionalKey(AssetTableMessagesSchema),

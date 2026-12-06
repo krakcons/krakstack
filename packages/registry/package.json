@@ -17,6 +17,18 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./access": {
+      "types": "./dist/lib/access/index.d.ts",
+      "import": "./dist/lib/access/index.js"
+    },
+    "./access/table/react": {
+      "types": "./dist/lib/access/table/react.d.ts",
+      "import": "./dist/lib/access/table/react.js"
+    },
+    "./access/table/html": {
+      "types": "./dist/lib/access/table/html.d.ts",
+      "import": "./dist/lib/access/table/html.js"
+    },
     "./hint": {
       "types": "./dist/components/hint/react.d.ts",
       "import": "./dist/components/hint/react.js"

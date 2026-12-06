@@ -1,4 +1,11 @@
 import { Redacted, Schema } from "effect";
+import { AsyncResult } from "effect/reactivity";
+import { AssetInput } from "../asset-input/html";
+import {
+  AssetList,
+  assetListArgs,
+  type AssetLibraryAccess,
+} from "../../services/assets/library";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog } from "effect/ui/kit";
@@ -20,6 +27,11 @@ import { Download, Link2, RefreshCw, Trash2 } from "@/lib/lucide-effect";
 import { AssetActionSchema, AssetTablePropsSchema } from "./schema";
 import {
   AssetTableMessage as Message,
+  AssetTableEvents,
+  AssetTableManagementMessage as Manage,
+  assetTableManagementOptions,
+  assetTableManagementBehaviours,
+  RemoveAssetRows,
   assetCopyUrl,
   assetNameReference,
   assetTableBuiltinActions,
@@ -53,7 +65,136 @@ const props = AssetTablePropsSchema.mapFields((fields) => ({
 export type AssetTableProps = typeof props.Type;
 export type { AssetTableItem } from "./schema";
 
+const ConnectedAssetTable = Html.component({
+  ...assetTableManagementOptions,
+  name: "AssetTableLibrary",
+  props,
+  reads: { localeConfig: krakstackLocaleRead },
+  queries: {
+    library: {
+      query: AssetList,
+      dropPrevious: true,
+      args: ({
+        props,
+      }: {
+        props: {
+          access?: AssetLibraryAccess | undefined;
+          assets?: readonly unknown[] | undefined;
+        };
+      }) =>
+        props.assets === undefined && props.access
+          ? assetListArgs(props.access.scopeKey, props.access.permissions)
+          : undefined,
+    },
+  },
+})
+  .make({
+    ...assetTableManagementBehaviours,
+    view: (h, model) => {
+      const result = h.queries.library;
+      const { access, actions = [] } = h.props;
+      const can = (permission: AssetLibraryAccess["permissions"][number]) =>
+        access?.permissions.includes(permission);
+      const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? "en";
+      const labels = assetTableMessages(locale, h.props.messages);
+      const assets =
+        can("list") && AsyncResult.isSuccess(result) ? result.value.items : [];
+      const replacement = can("update")
+        ? assets.find(({ id }) => id === model.replaceId)
+        : undefined;
+      const canDelete = can("delete") && !model.deleting;
+      const table = AssetTableView(h, {
+        props: {
+          ...h.props,
+          assets,
+          actions: [
+            ...actions,
+            ...(can("update") ? ["replace" as const] : []),
+            ...(canDelete ? ["delete" as const] : []),
+          ],
+          bulkDelete: h.props.bulkDelete ?? canDelete,
+          status: {
+            ...(can("list") && AsyncResult.isInitial(result)
+              ? { loading: true }
+              : {}),
+            ...(can("list") && AsyncResult.isFailure(result)
+              ? { error: labels.loadFailed }
+              : {}),
+            ...h.props.status,
+          },
+        },
+        onEmit: (event) => {
+          if (event._tag === "DeleteSelected")
+            return h.props.bulkDelete === undefined
+              ? canDelete
+                ? Manage.Delete({ ids: event.assetIds })
+                : undefined
+              : event;
+          if (actions.includes(event.action)) return event;
+          if (event.action === "replace" && can("update"))
+            return Manage.Replace({ id: event.assetId });
+          if (event.action === "delete" && canDelete)
+            return Manage.Delete({ ids: [event.assetId] });
+          return event;
+        },
+      });
+      return h.div.class("grid gap-4").children(
+        replacement
+          ? h.div.children(
+              AssetInput(h, {
+                key: replacement.id,
+                props: {
+                  label: `${labels.replace}: ${replacement.name}`,
+                  access,
+                  locale,
+                  replaceId: replacement.id,
+                },
+                onEmit: (event) =>
+                  event._tag === "Published"
+                    ? Manage.Replace({ id: null })
+                    : undefined,
+              }),
+              h.button
+                .attr("type", "button")
+                .on("click", Manage.Replace({ id: null }))
+                .children(labels.close),
+            )
+          : can("create") &&
+              AssetInput(h, {
+                props: { label: labels.title, access, locale, multiple: true },
+              }),
+        model.failed &&
+          h.p
+            .attr("role", "alert")
+            .class("text-destructive text-sm")
+            .children(labels.deleteFailed),
+        table,
+      );
+    },
+  })
+  .pipe(Component.provide(RemoveAssetRows.layer));
+
 export const AssetTable = Html.component({
+  name: "AssetTableConnection",
+  props,
+  model: Schema.Null,
+  message: AssetTableEvents,
+  events: AssetTableEvents,
+  restore: false,
+}).make({
+  init: () => null,
+  update: ($, event) => $.emit(event),
+  view: (h) =>
+    h.props.assets === undefined && h.props.access
+      ? ConnectedAssetTable(h, {
+          key: h.props.access.scopeKey,
+          props: h.props,
+          onEmit: (event) => event,
+        })
+      : AssetTableView(h, { props: h.props, onEmit: (event) => event }),
+});
+
+const AssetTableView = Html.component({
   ...assetTableOptions,
   props,
   reads: { localeConfig: krakstackLocaleRead },
@@ -62,7 +203,7 @@ export const AssetTable = Html.component({
     ...assetTableBehaviours,
     view: (h, model) => {
       const {
-        assets,
+        assets = [],
         messages,
         status,
         actions = [],

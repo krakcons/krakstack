@@ -9,9 +9,19 @@ export const assetUrl = ({ url }: { readonly url?: string | undefined }) =>
 export const assetImage = (asset: {
   mimeType: string;
   url?: string | undefined;
+  updatedAt?: Date | undefined;
 }): { imageSrc?: string } => {
-  const imageSrc = asset.mimeType.trim().toLowerCase().startsWith("image/")
+  const url = asset.mimeType.trim().toLowerCase().startsWith("image/")
     ? assetUrl(asset)
     : undefined;
-  return imageSrc ? { imageSrc } : {};
+  if (!url) return {};
+  const version = asset.updatedAt?.getTime();
+  // Only version our canonical file route. Leave external URLs (including signed ones) intact.
+  const imageSrc =
+    version !== undefined &&
+    Number.isFinite(version) &&
+    /^\/api\/assets\/[^/?#]+\/file$/.test(url)
+      ? `${url}?v=${version}`
+      : url;
+  return { imageSrc };
 };

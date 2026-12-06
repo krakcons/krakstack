@@ -2,6 +2,13 @@
 
 import { Download, Link2, RefreshCw, Trash2 } from "lucide-react";
 import { Component, View } from "effect/ui";
+import { Layer } from "effect";
+import { useMemo } from "react";
+import { AssetInput } from "../asset-input/react";
+import { libraryUpload } from "../asset-input/index";
+import { UploadSession } from "../asset-input/upload";
+import { useAssetLibrary } from "../../services/assets/use-library";
+import type { AssetLibraryRuntime } from "../../services/assets/library";
 import { FileTypeIcon } from "@/components/file-input/react";
 import { formatBytes } from "@/components/data-table/index";
 import {
@@ -31,11 +38,16 @@ import {
   assetTableBehaviours,
   assetTableMessages,
   assetTableOptions,
+  assetTableManagementOptions,
+  assetTableManagementBehaviours,
+  AssetTableManagementMessage,
+  RemoveAssetRows,
   assetUrl,
 } from "./index";
 import type { AssetTableItem, AssetTableSharedProps } from "./schema";
 
 export type { AssetTableItem } from "./schema";
+export { useAssetLibrary } from "../../services/assets/use-library";
 
 export interface AssetTableProps<
   T extends AssetTableItem = AssetTableItem,
@@ -49,11 +61,116 @@ export interface AssetTableProps<
   onDeleteSelected?: (assets: T[]) => void;
 }
 
+export type ConnectedAssetTableProps = Omit<AssetTableProps, "assets"> & {
+  assets?: undefined;
+  runtime: AssetLibraryRuntime;
+  access: NonNullable<AssetTableSharedProps["access"]>;
+};
+
+const managementModel = Component.define(assetTableManagementOptions).make({
+  ...assetTableManagementBehaviours,
+  view: () => View.text(""),
+});
+
+const ConnectedAssetTable = ({
+  runtime,
+  access,
+  ...props
+}: ConnectedAssetTableProps) => {
+  const library = useAssetLibrary(runtime, access);
+  const component = useMemo(
+    () =>
+      managementModel.pipe(
+        Component.provide(
+          RemoveAssetRows.layer.pipe(Layer.provideMerge(runtime.layer)),
+        ),
+      ),
+    [runtime],
+  );
+  const { model, send } = useModel(component, {});
+  const locale = useKrakstackLocale(props.locale);
+  const labels = assetTableMessages(locale, props.messages);
+  const rows = library.data?.items ?? [];
+  const replacement = rows.find(({ id }) => id === model.replaceId);
+  const replace = (id: string | null) =>
+    send(AssetTableManagementMessage.Replace({ id }));
+  const remove = (ids: readonly string[]) =>
+    send(AssetTableManagementMessage.Delete({ ids }));
+  const canDelete = access.permissions.includes("delete") && !model.deleting;
+  return (
+    <div className="grid gap-4">
+      {replacement && access.permissions.includes("update") && (
+        <UploadSession
+          key={replacement.id}
+          {...libraryUpload(runtime.runPromise, locale, replacement.id)}
+          title={`${labels.replace}: ${replacement.name}`}
+          locale={locale}
+          selectsAsset={false}
+          showPicker={false}
+          onReplacementClose={() => replace(null)}
+        />
+      )}
+      {access.permissions.includes("create") && (
+        <AssetInput
+          label={labels.title}
+          locale={locale}
+          runtime={runtime}
+          access={access}
+          multiple
+        />
+      )}
+      {model.failed && (
+        <p role="alert" className="text-destructive text-sm">
+          {labels.deleteFailed}
+        </p>
+      )}
+      <AssetTableView
+        {...props}
+        assets={rows}
+        status={{
+          loading:
+            access.permissions.includes("list") &&
+            (library.status === "idle" || library.status === "loading"),
+          error: library.status === "failed" ? labels.loadFailed : undefined,
+          ...props.status,
+        }}
+        onReplace={
+          props.onReplace ??
+          (access.permissions.includes("update")
+            ? ({ id }) => replace(id)
+            : undefined)
+        }
+        onDelete={
+          props.onDelete ?? (canDelete ? ({ id }) => remove([id]) : undefined)
+        }
+        onDeleteSelected={
+          props.onDeleteSelected ??
+          (canDelete ? (items) => remove(items.map(({ id }) => id)) : undefined)
+        }
+      />
+    </div>
+  );
+};
+
+export function AssetTable<T extends AssetTableItem>(
+  props: AssetTableProps<T>,
+): React.JSX.Element;
+export function AssetTable(props: ConnectedAssetTableProps): React.JSX.Element;
+export function AssetTable<T extends AssetTableItem>(
+  props: AssetTableProps<T> | ConnectedAssetTableProps,
+) {
+  return "runtime" in props ? (
+    <ConnectedAssetTable key={props.access.scopeKey} {...props} />
+  ) : (
+    <AssetTableView {...props} />
+  );
+}
+
 const tableModel = Component.define(assetTableOptions)
   .make({ ...assetTableBehaviours, view: () => View.text("") })
   .pipe(Component.provide(WriteClipboard.browser));
 
-export const AssetTable = <T extends AssetTableItem>({
+const AssetTableView = <T extends AssetTableItem>({
   assets,
   status,
   locale: localeOverride,

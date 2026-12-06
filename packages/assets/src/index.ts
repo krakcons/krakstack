@@ -14,6 +14,13 @@ import { SqlClient, SqlSchema } from "effect/sql";
 import { extract, ExtractInputKind } from "@xberg-io/xberg";
 import { S3Service } from "@krak-stack/registry/service-s3";
 import { ClamAV } from "@krak-stack/registry/clamav";
+import { AssetsAccess, type AssetsAuthorization } from "./access.js";
+
+export {
+  AssetsAccess,
+  type AssetsAuthorization,
+  type AssetsPermissionMatrix,
+} from "./access.js";
 
 import {
   AssetInUse,
@@ -22,6 +29,8 @@ import {
   AssetUploadInvalid,
   AssetUploadFinalization,
   AssetUploadCompletionPayloadSchema,
+  AssetUploadPayloadSchema,
+  AssetUploadSizeSchema,
   AssetUploadPublication,
   AssetUploadPublicationRequest,
   AssetUploadScanKey,
@@ -47,10 +56,11 @@ import { makeRetrieval } from "./retrieval.js";
 import { contextualizeChunks } from "./chunks.js";
 import { limitTextBytes } from "./text.js";
 import { migrateAssets } from "./migrations.js";
+import { makeAssetsApiLayer, makeAssetsHandlers } from "./api.builder.js";
+import { makeAssetCatalog } from "./catalog.js";
 
 const migrationsLayer = Layer.effectDiscard(migrateAssets);
 
-const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const stagingKey = ({
   organizationId,
   uploadToken,
@@ -80,7 +90,7 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 const validateUpload = (payload: AssetUploadPayload) => {
-  if (payload.byteSize <= 0 || payload.byteSize > MAX_FILE_SIZE) {
+  if (!Schema.is(AssetUploadSizeSchema)(payload.byteSize)) {
     return Effect.fail(
       new AssetUploadInvalid({
         message: "File size must be between 1 byte and 100 MiB",
@@ -117,44 +127,12 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
     const s3 = yield* S3Service;
     const semaphore = yield* Semaphore.make(options.concurrency);
 
-    const list = Effect.fn("Assets.list")(
-      SqlSchema.findAll({
-        Request: AssetOrganizationRequestSchema,
-        Result: AssetRowSchema,
-        execute: ({ organizationId }) =>
-          sql`SELECT * FROM assets WHERE organization_id = ${organizationId} ORDER BY updated_at DESC`,
-      }),
-    );
-
-    const findAsset = (lock: boolean) =>
-      SqlSchema.findOneOption({
-        Request: AssetRequestSchema,
-        Result: AssetRowSchema,
-        execute: ({ organizationId, assetId }) =>
-          sql`SELECT * FROM assets WHERE id = ${assetId} AND organization_id = ${organizationId} ${lock ? sql`FOR UPDATE` : sql``}`,
-      });
-    const readAsset = findAsset(false);
-    const lockAsset = findAsset(true);
+    const { list, query, stats, readAsset, lockAsset } = makeAssetCatalog(sql);
     const readProcessing = SqlSchema.findOneOption({
       Request: AssetProcessingIdSchema,
       Result: AssetProcessingSchema,
       execute: ({ processingId }) =>
         sql`SELECT * FROM asset_processings WHERE id = ${processingId}`,
-    });
-
-    const stats = Effect.fn("Assets.stats")(function* ({
-      organizationId,
-    }: {
-      organizationId: string;
-    }) {
-      const rows = yield* list({ organizationId });
-      return {
-        assetCount: rows.length,
-        storageUsedBytes: rows.reduce(
-          (total, asset) => total + asset.byteSize,
-          0,
-        ),
-      };
     });
 
     const failProcessing = Effect.fn("Assets.failProcessing")(function* (
@@ -229,6 +207,51 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         }),
         contentType: payload.mimeType,
       };
+    });
+
+    const beginUpload = Effect.fn("Assets.beginUpload")(function* ({
+      organizationId,
+      createdBy,
+      payload,
+    }: {
+      organizationId: string;
+      createdBy: string;
+      payload: AssetUploadPayload;
+    }) {
+      if (!scanner)
+        return yield* new AssetUploadInvalid({
+          message: "Scanned uploads are not configured",
+        });
+      const upload = yield* createUpload({ organizationId, payload });
+      yield* sql.withTransaction(
+        Effect.gen(function* () {
+          yield* sql`DELETE FROM asset_upload_intents WHERE expires_at <= now()`;
+          yield* sql`INSERT INTO asset_upload_intents (upload_token, organization_id, actor_id, payload)
+          VALUES (${upload.uploadToken}, ${organizationId}, ${createdBy}, ${JSON.stringify(payload)}::jsonb)`;
+        }),
+      );
+      return upload;
+    });
+
+    const getUploadIntent = Effect.fn("Assets.getUploadIntent")(function* ({
+      organizationId,
+      createdBy,
+      uploadToken,
+    }: typeof AssetUploadScanKey.Type) {
+      const rows = yield* sql<{
+        payload: unknown;
+      }>`SELECT payload FROM asset_upload_intents
+        WHERE organization_id = ${organizationId}
+          AND actor_id = ${createdBy}
+          AND upload_token = ${uploadToken}
+          AND expires_at > now()`;
+      if (!rows[0])
+        return yield* new AssetUploadInvalid({
+          message: "Upload was not found or has expired",
+        });
+      return yield* Schema.decodeUnknownEffect(AssetUploadPayloadSchema)(
+        rows[0].payload,
+      );
     });
 
     const completeUpload = Effect.fn("Assets.completeUpload")(function* ({
@@ -557,6 +580,23 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       };
     });
 
+    const downloadAttachment = Effect.fn("Assets.downloadAttachment")(
+      function* ({
+        organizationId,
+        assetId,
+      }: {
+        organizationId: string;
+        assetId: string;
+      }) {
+        const found = yield* readAsset({ organizationId, assetId });
+        if (Option.isNone(found)) return yield* new AssetNotFound({ assetId });
+        return {
+          name: found.value.name,
+          body: yield* s3.stream(found.value.objectKey),
+        };
+      },
+    );
+
     const readText = Effect.fn("Assets.readText")(function* ({
       organizationId,
       assetId,
@@ -794,14 +834,18 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
 
     return {
       list,
+      query,
       stats,
       createUpload,
+      beginUpload,
+      getUploadIntent,
       completeUpload,
       queueUploadScan,
       getUploadScan,
       validateAndPublishUpload,
       processScannedUpload,
       download,
+      downloadAttachment,
       readText,
       ...retrieval,
       remove,
@@ -827,10 +871,11 @@ export class Assets extends Context.Service<
   Assets,
   Effect.Success<ReturnType<typeof make>>
 >()("Assets") {
-  static readonly layerWithoutMigrations = Layer.effect(
-    this,
-    make(defaultAssetProcessingOptions),
-  );
+  static readonly apiLayer = (access: AssetsAuthorization = AssetsAccess) =>
+    makeAssetsApiLayer(this, access);
+  static readonly apiHandlers = (access: AssetsAuthorization = AssetsAccess) =>
+    makeAssetsHandlers(this, access);
+
   static readonly layerWithoutMigrationsWith = (
     options: Partial<AssetProcessingOptions>,
   ) =>
@@ -850,13 +895,14 @@ export class Assets extends Context.Service<
       }),
     );
 
-  static readonly layer = this.layerWithoutMigrations.pipe(
-    Layer.provide(migrationsLayer),
-  );
+  static readonly layerWithoutMigrations = this.layerWithoutMigrationsWith({});
+
   static readonly layerWith = (options: Partial<AssetProcessingOptions>) =>
     this.layerWithoutMigrationsWith(options).pipe(
       Layer.provide(migrationsLayer),
     );
+
+  static readonly layer = this.layerWith({});
 
   static readonly layerWithMalwareScanning = Layer.effect(
     this,

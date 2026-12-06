@@ -1,0 +1,78 @@
+[
+  {
+    "order": 459,
+    "item": {
+      "name": "permissions-input",
+      "type": "registry:component",
+      "title": "Permissions Input",
+      "description": "A controlled picker for grouped permissions.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "dependencies": ["react", "effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/permissions-input/react.tsx",
+          "type": "registry:component",
+          "target": "@components/permissions-input/react.tsx"
+        },
+        {
+          "path": "src/components/permissions-input/index.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/index.ts"
+        },
+        {
+          "path": "src/components/permissions-input/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/schema.ts"
+        },
+        {
+          "path": "src/components/permissions-input/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/classes.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 461,
+    "item": {
+      "name": "permissions-input-html",
+      "type": "registry:component",
+      "title": "Permissions Input (Effect UI HTML)",
+      "description": "A controlled picker for grouped permissions without React.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/permissions-input/html.ts",
+          "type": "registry:component",
+          "target": "@components/permissions-input/html.ts"
+        },
+        {
+          "path": "src/components/permissions-input/index.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/index.ts"
+        },
+        {
+          "path": "src/components/permissions-input/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/schema.ts"
+        },
+        {
+          "path": "src/components/permissions-input/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/classes.ts"
+        }
+      ]
+    }
+  }
+]

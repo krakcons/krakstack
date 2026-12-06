@@ -5,6 +5,30 @@ import {
   type AssetInputProps,
   type AssetUploadOptions,
 } from "@krak-stack/assets/asset-input/react";
+import type {
+  AssetLibraryAccess,
+  AssetLibraryRuntime,
+} from "@krak-stack/assets/queries";
+
+export const ConnectedDocumentField = ({
+  runtime,
+  access,
+}: {
+  runtime: AssetLibraryRuntime;
+  access: AssetLibraryAccess;
+}) => {
+  const [value, setValue] = useState("");
+  return (
+    <AssetInput
+      runtime={runtime}
+      access={access}
+      kind="document"
+      label="Document"
+      value={value}
+      onChange={setValue}
+    />
+  );
+};
 
 export const DocumentField = <Context,>({
   assets,

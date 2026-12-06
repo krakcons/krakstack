@@ -1,0 +1,8 @@
+# Release Access, Auth, and Assets
+
+Auth and Kokobi currently use local package archives in `tmp/`. Those files are ignored by Git and are not suitable for deployment or CI. **At the next release, publish the packages and replace the tarball references before pushing the integration for deployment.** Do not commit the archives.
+
+1. Release Registry first using Changesets. Verify the published package contains the `@krak-stack/registry/access`, `access/table/*`, and `permissions-input/*` exports, including JavaScript and declarations for both renderers.
+2. In Auth, remove the local Registry override, set the app and SDK dependency ranges to include the released Registry version, and regenerate `bun.lock`. Verify a clean frozen install, the SDK build, and the app HTML build and tests before publishing Auth. The HTML checks currently need the host's missing Effect UI primitives resolved. Shared access helpers and Access Table have moved to Registry; Auth does not re-export them.
+3. Build and release Assets using the released Registry. Verify the typed HTTP API and both asset component entry points on Effect 4.2. Assets upload endpoints have changed: deploy new libraries and their hosts together rather than relying on old upload endpoints for in-flight clients.
+4. In Kokobi, replace the Auth and Assets `file:` dependencies and the Registry `file:` override with published versions. Regenerate `bun.lock`, then verify a clean frozen install, type-check Courses, Learning, and Simulator, and exercise the Courses Assets API against the test database. Confirm the manifests and lockfiles in Auth and Kokobi no longer reference these tarballs.

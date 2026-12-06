@@ -1,0 +1,21 @@
+---
+slug: access-table
+path: /docs/access-table
+title: Access Table
+description: Display permissions for project roles and API-key types.
+order: 25
+locale: en
+section: libraries
+type: reference
+updatedAt: "2026-12-05"
+---
+
+# Access Table
+
+`AccessTable` is a read-only reference from the [Access library](/docs/access). Pass a definition with `project`, `actions`, and `roles`, such as `AssetsAccess` or an Auth project definition. Each row represents a permission, and each role column shows whether it grants that permission.
+
+If the definition includes `apiKeys`, a separate table shows permissions assignable to user and organization keys. It does not show any individual key’s effective grants or enforce authorization.
+
+For definitions created with `defineProjectAccess`, the table shows the project’s declared roles. It does not show cross-project grants added by `.merge()`; use `permissionsForRoles` to inspect those effective grants.
+
+Set `locale` to `en` or `fr` for the table’s built-in copy. Use `labels.roles` and `labels.permissions` to translate names without changing IDs.

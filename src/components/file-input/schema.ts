@@ -50,6 +50,7 @@ export const FilePickerPropsSchema = Schema.Struct({
   multiple: Schema.optional(Schema.Boolean),
   name: Schema.String,
   required: Schema.optional(Schema.Boolean),
+  showImageThumbnails: Schema.optionalKey(Schema.Boolean),
 }).annotate({ identifier: "FilePickerProps" });
 
 export type FilePickerSharedProps = typeof FilePickerPropsSchema.Type;

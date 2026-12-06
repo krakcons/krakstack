@@ -1,4 +1,8 @@
 import { Schema } from "effect";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AssetsAccess } from "@krak-stack/assets/access";
+import { AccessTable } from "@/lib/access/table/react";
 
 import {
   compileDocsMarkdown,
@@ -117,7 +121,9 @@ const registryPages = (
       return Schema.decodeSync(DocsPageSchema)({
         slug: item.name,
         path: `/docs/${item.name}`,
-        legacySlugs: htmlItem ? [htmlItem.name] : undefined,
+        legacySlugs: htmlItem
+          ? [...(guide?.legacySlugs ?? []), htmlItem.name]
+          : guide?.legacySlugs,
         title: guide?.title ?? title,
         description: guide?.description ?? item.description,
         icon: guide?.icon,
@@ -166,7 +172,55 @@ export const loadRegistryDocsPages = async () => {
       packageComponents.filter(
         (page) => !registryItems.some(({ name }) => name === page.slug),
       ),
-    );
+    )
+    .map((page) => {
+      if (page.path !== "/docs/assets") return page;
+      const fr = page.locale === "fr";
+      const matrix = renderToStaticMarkup(
+        createElement(AccessTable, {
+          access: AssetsAccess,
+          locale: page.locale,
+          labels: fr
+            ? {
+                roles: {
+                  owner: "Propriétaire",
+                  admin: "Administrateur",
+                  member: "Membre",
+                },
+                permissions: {
+                  asset: {
+                    label: "Fichier",
+                    actions: {
+                      list: "Lister",
+                      read: "Lire",
+                      create: "Téléverser",
+                      update: "Remplacer",
+                      delete: "Supprimer",
+                    },
+                  },
+                },
+              }
+            : {
+                permissions: {
+                  asset: {
+                    label: "File",
+                    actions: {
+                      list: "List",
+                      read: "Read",
+                      create: "Upload",
+                      update: "Replace",
+                      delete: "Delete",
+                    },
+                  },
+                },
+              },
+        }),
+      );
+      return {
+        ...page,
+        html: page.html.replace("<p>{{assets-access-table}}</p>", () => matrix),
+      };
+    });
   return [
     ...standalonePages,
     ...registryPages(standalonePages, registryGuides, configurationExamples),

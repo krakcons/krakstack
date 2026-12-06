@@ -1,10 +1,22 @@
 import { Schema } from "effect";
+import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { assetLibraryLayer } from "@krak-stack/assets/commands";
+import type { AssetLibraryAccess } from "@krak-stack/assets/queries";
 import {
   AssetTable,
   AssetTableEvents,
   type AssetTableItem,
 } from "@krak-stack/assets/asset-table/html";
+
+// The app provides its authenticated AssetsClient to this component.
+export const makeConnectedLibrary = (access: AssetLibraryAccess) =>
+  Html.component({ name: "ConnectedLibrary", model: Schema.Null })
+    .make({
+      init: () => null,
+      view: (h) => AssetTable(h, { props: { access } }),
+    })
+    .pipe(Component.provide(assetLibraryLayer));
 
 export const makeLibraryTable = (assets: readonly AssetTableItem[]) =>
   Html.component({

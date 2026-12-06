@@ -158,6 +158,45 @@ To install editable source instead of importing the package, use the shadcn regi
 bunx shadcn@latest add https://krakstack.net/r/data-table.json
 ```
 
+## Server-side access
+
+`@krak-stack/registry/access` defines project-scoped permissions, typed roles,
+and Effect policies without an authentication provider:
+
+```ts
+import { defineProjectAccess } from "@krak-stack/registry/access";
+
+const Access = defineProjectAccess({
+  project: "courses",
+  permissions: ["asset:read", "asset:delete"],
+  roles: { viewer: ["asset:read"], admin: ["asset:read", "asset:delete"] },
+});
+```
+
+The host authenticates callers, verifies their organization and role
+membership, and provides `CurrentActor` for the request. Use
+`Access.permissionsForRoles(verifiedRoles)`, or supply effective grants
+from your own provider. `withPolicy(Access.permission("asset:read"))`
+checks the qualified grant before running an Effect; it does not verify
+identity or check ownership of a particular record.
+
+To include another definition’s grants, use `Access.merge(OtherAccess)`.
+This adds grants to matching role names without changing the original
+definition, importing new roles, or changing either permission namespace.
+For different names, pass `{ roles: { localRole: "otherRole" } }`; use `null`
+to skip a local role. Unspecified mappings still match by name. The host
+uses the merged definition to compute effective grants for verified roles.
+
+Existing `@krak-stack/auth/access` middleware provides the same context.
+Apps already using it can keep their Auth project definitions, including
+the Auth-specific role and API key configuration.
+
+The `@krak-stack/access` shadcn item installs the headless library only.
+For the optional table, install `@krak-stack/access-table` (React) or
+`@krak-stack/access-table-html` (Effect UI HTML). The matching package imports
+are `@krak-stack/registry/access/table/react` and
+`@krak-stack/registry/access/table/html`.
+
 ## Find components and documentation
 
 - [KrakStack registry and docs](https://krakstack.net): browse items, dependencies, setup and usage.

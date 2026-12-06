@@ -13,17 +13,21 @@ updatedAt: "2026-12-05"
 
 # Sélecteur de fichiers
 
-`AssetInput` permet de créer un fichier ou d’en sélectionner un qui existe déjà. Fournissez des fichiers contenant `id`, `name` et `mimeType`, l'identifiant sélectionné dans `value` et un rappel `onChange`. Effacer la sélection renvoie une chaîne vide.
+`AssetInput` permet de créer un fichier ou d’en sélectionner un qui existe déjà. Pour utiliser l’API authentifiée, passez `runtime` et `access` en React, ou fournissez `assetLibraryLayer` et passez `access` en Effect UI HTML. Consultez la [documentation Assets](/fr/docs/assets) pour la configuration. L’application reste responsable de `value` et traite `onChange` ou les événements `Changed` et `Published`.
 
-Utilisez `kind` pour filtrer par type MIME : `image`, `video`, `caption` ou `document`. Les sous-titres utilisent `text/vtt`. Les documents regroupent les fichiers qui ne sont ni des images, ni des vidéos, ni des sous-titres. Ce filtre ne valide pas les téléversements.
+Pour utiliser le sélecteur sans HTTP, fournissez `assets` avec `id`, `name` et `mimeType`. En React, effacer une sélection unique renvoie une chaîne vide.
+
+Utilisez `kind` (`image`, `video`, `caption` ou `document`) pour filtrer la liste et refuser les fichiers de type incompatible avant leur téléversement. Les sous-titres sont des fichiers WebVTT. Les documents regroupent les fichiers qui ne sont ni des images, ni des vidéos, ni des sous-titres. Ce contrôle d’interface ne remplace pas la validation côté serveur.
 
 Passez `uploader` pour activer le glisser-déposer et le bouton **Choisir un fichier**. Le choix de fichiers ouvre une boîte de dialogue pour confirmer et suivre le téléversement. Après le téléversement, cliquez sur **Fermer**. Dans un champ de sélection, le téléversement sélectionne le fichier ; il faut ensuite enregistrer le formulaire séparément. **Choisir un fichier existant** ouvre la bibliothèque avec recherche. Retirer la pièce jointe efface la sélection sans supprimer le fichier de la bibliothèque.
 
 Après publication, `onChange` reçoit le nouvel identifiant. Utilisez `uploader.onPublished` pour actualiser `assets`. L’aperçu simule la publication sans envoyer de fichier.
 
+Définissez `uploadTrigger="button"` pour afficher un bouton **Téléverser** à la place de la zone de dépôt intégrée. Le bouton ouvre la boîte de dialogue sans fichier sélectionné.
+
 Activez `multiple` pour choisir plusieurs fichiers existants ou les téléverser en groupe. Dans ce mode, `value` et `onChange` utilisent des tableaux d’identifiants. Le champ reste disponible pour ajouter d’autres fichiers. Omettez `assets`, `value` et `onChange` pour permettre uniquement le téléversement. Omettez `uploader` pour permettre uniquement la sélection, ou fournissez une commande personnalisée dans `uploadAction`.
 
-## Rappels de téléversement
+## Rappels de téléversement personnalisés
 
 Dans Effect UI HTML, fournissez `assetUploadLayer({ upload, publish })` au composant. Traitez `Changed` pour mettre à jour la sélection contrôlée et `Published` pour ajouter le fichier à la bibliothèque et sélectionner son identifiant. React conserve les rappels `onChange` et `uploader.onPublished`.
 

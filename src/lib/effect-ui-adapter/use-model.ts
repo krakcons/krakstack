@@ -42,8 +42,12 @@ export const useModel = <
     options.messageLog ??
     (contextLog === undefined ? MessageLog.noop : contextLog);
   const [store] = useState(() => {
-    const initial = { model: component.init(props).model };
-    let snapshot: Snapshot<Model> = initial;
+    const initial = {
+      component,
+      value: { model: component.init(props).model },
+    };
+    let snapshot: { component: typeof component; value: Snapshot<Model> } =
+      initial;
     const listeners = new Set<() => void>();
     return {
       subscribe: (listener: () => void) => {
@@ -54,53 +58,70 @@ export const useModel = <
       },
       getSnapshot: () => snapshot,
       getServerSnapshot: () => initial,
-      publish: (next: Snapshot<Model>) => {
+      publish: (owner: typeof component, next: Snapshot<Model>) => {
         if (
-          "model" in snapshot &&
+          owner === snapshot.component &&
+          "model" in snapshot.value &&
           "model" in next &&
-          Object.is(snapshot.model, next.model)
+          Object.is(snapshot.value.model, next.model)
         )
           return;
         if (
-          "error" in snapshot &&
+          owner === snapshot.component &&
+          "error" in snapshot.value &&
           "error" in next &&
-          snapshot.error === next.error
+          snapshot.value.error === next.error
         )
           return;
-        snapshot = next;
+        snapshot = { component: owner, value: next };
         listeners.forEach((listener) => listener());
       },
     };
   });
-  const snapshot = useSyncExternalStore(
+  const current = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
     store.getServerSnapshot,
   );
+  // The previous instance can still be mounted until React runs effect cleanup.
+  const snapshot =
+    current.component === component
+      ? current.value
+      : { model: component.init(props).model };
   const committed = useRef(props);
   const onEmit = useRef(options.onEmit);
-  const runtime = useRef<ModelRuntime<Props, Msg> | undefined>(undefined);
+  const runtime = useRef<
+    | {
+        component: typeof component;
+        mounted: ModelRuntime<Props, Msg>;
+      }
+    | undefined
+  >(undefined);
   const send = useCallback(
-    (message: Msg) => runtime.current?.send(message),
-    [],
+    (message: Msg) => {
+      if (runtime.current?.component === component)
+        runtime.current.mounted.send(message);
+    },
+    [component],
   );
 
   useLayoutEffect(() => {
     onEmit.current = options.onEmit;
     committed.current = props;
-    runtime.current?.setProps(props);
-  }, [props, options.onEmit]);
+    if (runtime.current?.component === component)
+      runtime.current.mounted.setProps(props);
+  }, [component, props, options.onEmit]);
 
   useEffect(() => {
     if (messageLog === null) return;
     const mounted = mountModel(
       component,
       committed.current,
-      store.publish,
+      (snapshot) => store.publish(component, snapshot),
       messageLog,
       (event) => onEmit.current?.(event),
     );
-    runtime.current = mounted;
+    runtime.current = { component, mounted };
     return () => {
       runtime.current = undefined;
       mounted.dispose();

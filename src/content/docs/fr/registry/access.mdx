@@ -1,0 +1,59 @@
+---
+slug: access
+path: /docs/access
+title: Gestion des accès
+description: Définissez les rôles d’un projet et vérifiez les autorisations côté serveur.
+order: 25
+locale: fr
+section: libraries
+type: reference
+updatedAt: "2026-12-05"
+---
+
+# Gestion des accès
+
+Access est une bibliothèque de rôles et d’autorisations côté serveur. Elle détermine **ce que l’appelant a le droit de faire**, et non **qui il est**. Votre fournisseur d’authentification vérifie la session ou la clé API ainsi que l’organisation de l’appelant. Access vérifie ensuite les droits effectifs fournis par ce fournisseur.
+
+## Installation
+
+Utilisez `bun add @krak-stack/registry` pour les imports ci-dessous. Pour installer le code source, exécutez `bunx shadcn@latest add @krak-stack/access` et importez la bibliothèque depuis `@/lib/access`.
+
+## Définir les rôles et vérifier une autorisation
+
+Une **autorisation** désigne une opération, par exemple `course:read`. Un **rôle** regroupe des autorisations. Access préfixe chaque droit par le nom du projet : `courses:course:read` est donc distinct du droit correspondant dans un autre projet.
+
+```ts
+import { CurrentActor, Forbidden, defineProjectAccess, withPolicy } from "@krak-stack/registry/access";
+import { Effect } from "effect";
+
+const Access = defineProjectAccess({
+  project: "courses",
+  permissions: ["course:read", "course:update"],
+  roles: {
+    member: ["course:read"],
+    admin: ["course:read", "course:update"],
+  },
+});
+
+// Résoudre l’organisation de la requête seulement après avoir vérifié le droit.
+const courseReadScope = CurrentActor.pipe(
+  Effect.flatMap(({ organizationId }) =>
+    organizationId ? Effect.succeed({ organizationId }) : Effect.fail(new Forbidden()),
+  ),
+  withPolicy(Access.permission("course:read")),
+);
+
+// Pour une session, calculer les droits à partir des rôles vérifiés pour cette organisation.
+const grantsForSession = (verifiedRoles: readonly string[]) =>
+  Access.permissionsForRoles(verifiedRoles);
+```
+
+Dans le middleware serveur, fournissez `CurrentActor` avec `actor`, `organizationId` et `permissions` vérifiés. Pour une session, `permissionsForRoles` réunit les droits des rôles vérifiés de l’appelant ; un rôle inconnu n’accorde aucun droit. Pour une clé API, fournissez les droits effectifs vérifiés de la clé plutôt que de les déduire des rôles. Si le droit manque, la vérification échoue avec `Forbidden`.
+
+Ne considérez jamais les identifiants d’organisation ni les droits transmis par le navigateur comme une preuve d’accès. Une autorisation ne prouve pas que l’appelant peut accéder à un enregistrement précis. Exigez une organisation si l’opération en a besoin et limitez la requête à cette organisation vérifiée.
+
+## Combiner les droits de plusieurs bibliothèques
+
+`Access.merge(AssetsAccess)` ajoute les droits d’[Assets](/fr/docs/assets) aux rôles locaux de même nom sans remplacer les droits existants ni changer les espaces de noms. La fusion n’importe pas de nouveaux rôles et ne modifie pas les droits des clés API. Si les noms diffèrent, passez `{ roles: { librarian: "admin" } }` comme deuxième argument, ou utilisez `null` pour exclure un rôle.
+
+Utilisez la définition fusionnée pour calculer les droits de la session avant de fournir `CurrentActor`. Consultez le [tableau des autorisations](/fr/docs/access-table) pour présenter les droits des rôles et des clés API en lecture seule.

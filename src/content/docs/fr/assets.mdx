@@ -7,7 +7,7 @@ order: 18
 locale: fr
 section: assets
 type: how-to
-updatedAt: 2026-11-25
+updatedAt: 2026-12-05
 ---
 
 # Fichiers et documents
@@ -21,60 +21,24 @@ La recherche fait partie d'`Assets`, sans service séparé. Les agents recherche
 Installez le package et ses dépendances homologues Effect :
 
 ```bash
-bun add @krak-stack/assets@0.1.1 @effect/sql-pg@4.0.0 effect@4.0.0
+bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
 ```
 
 Le package exporte du code ESM compilé et des déclarations TypeScript. Installez-le comme dépendance ; ce n'est pas un élément du registre shadcn.
 
-Utilisez le [sélecteur de fichiers](/fr/docs/asset-input) pour téléverser ou sélectionner des fichiers et le [tableau de fichiers](/fr/docs/asset-table) pour parcourir la bibliothèque en React ou en Effect UI HTML. Les deux composants sont disponibles dans `@krak-stack/assets`. Ils reçoivent les données et les rappels de l’application sans appeler directement le service Assets.
+## Utilisation
 
-## Responsabilités et sécurité
+Cet exemple connecte une bibliothèque React à une API Assets qui analyse les fichiers avant publication. Les commentaires indiquent où placer chaque partie. Votre application fournit la couche PostgreSQL, le moteur durable de workflows et l’authentification.
 
-| Le package gère                                                                             | L'application gère                                                                                                                      |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `assets`, `asset_processings`, `asset_chunks` et `asset_migrations`                         | Le provisionnement PostgreSQL, les secrets, les sauvegardes et la politique de rétention                                                |
-| Les opérations S3, la vérification des fichiers, l'extraction, l'indexation et la recherche | La configuration S3, les dépendances natives Xberg et la configuration du moteur de workflows                                           |
-| Les entrées de service limitées à une organisation et les schémas Effect réutilisables      | L'authentification, les autorisations, le périmètre fiable organisation/acteur, les contrats HTTP, l'interface et les outils des agents |
-
-Dérivez les identifiants d'organisation et d'acteur du contexte serveur authentifié. Ne considérez jamais les identifiants du navigateur comme un périmètre fiable. Importez les schémas depuis `@krak-stack/assets/schema` ; le package ne fournit volontairement aucun adaptateur HTTP ou d'authentification.
-
-## Composer le service et le worker
-
-Fournissez une couche PostgreSQL appartenant à l'application, le service S3 de KrakStack et un moteur durable de workflows Effect :
-
-```ts
-import { Assets } from "@krak-stack/assets";
-import { assetProcessingWorkflowLayer } from "@krak-stack/assets/workflows";
-import { S3Service } from "@krak-stack/registry/service-s3";
-import { Layer } from "effect";
-
-// databaseLayer et workflowEngineLayer appartiennent à l'application.
-const assetsLayer = Assets.layer.pipe(
-  Layer.provide(S3Service.layer),
-  Layer.provide(databaseLayer),
-);
-
-const runtimeLayer = assetProcessingWorkflowLayer.pipe(
-  Layer.provideMerge(assetsLayer),
-  Layer.provide(workflowEngineLayer),
-);
-```
-
-Configurez le client SQL pour convertir les noms des requêtes en snake case et ceux des résultats en camel case, avec `transformJson: false`. Gardez le runtime composé actif dans le serveur ou le worker. Les opérations qui planifient un traitement nécessitent le moteur de workflows ; acquérir `Assets.layer` ne démarre pas à lui seul un worker. Consultez le [guide de la couche de workflows](/docs/workflow-layer) pour le modèle de moteur partagé.
-
-## Analyser les fichiers avant publication
-
-L'analyse est facultative. Pour un parcours qui l'exige, utilisez une version d'Assets qui exporte `Assets.layerWithMalwareScanning` et une version du registre qui inclut le [client ClamAV](/docs/clamav). Fournissez la couche Assets avec analyse à l'API et au worker. Exécutez les deux couches de workflows avec un moteur durable :
-
-```ts
-import { Assets } from "@krak-stack/assets";
-import {
-  assetProcessingWorkflowLayer,
-  assetUploadScanWorkflowLayer,
-} from "@krak-stack/assets/workflows";
+```tsx
+// assets.server.ts — configurez le stockage, l’analyse et les workflows.
+import { Assets, AssetsAccess } from "@krak-stack/assets";
+import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
 import { ClamAV } from "@krak-stack/registry/clamav";
 import { S3Service } from "@krak-stack/registry/service-s3";
 import { Layer } from "effect";
+import { HttpRouter } from "effect/http";
+import { databaseLayer, workflowEngineLayer } from "./infrastructure";
 
 const assetsLayer = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(ClamAV.layer),
@@ -82,23 +46,122 @@ const assetsLayer = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(databaseLayer),
 );
 
-const runtimeLayer = Layer.merge(
-  assetProcessingWorkflowLayer,
-  assetUploadScanWorkflowLayer,
-).pipe(Layer.provideMerge(assetsLayer), Layer.provide(workflowEngineLayer));
+const assetsRuntimeLayer = assetWorkflowsLayer.pipe(
+  Layer.provideMerge(assetsLayer),
+  Layer.provideMerge(workflowEngineLayer),
+);
+
+// Montez /api/assets avec un middleware qui fournit un CurrentActor vérifié.
+// Par défaut, owner et admin ont tous les droits ; member peut lister et lire.
+// Dans le middleware, utilisez AssetsAccess.permissionsForRoles(verifiedRoles).
+export const assetRoutes = Assets.apiLayer().pipe(
+  HttpRouter.provideRequest(assetsRuntimeLayer),
+);
+
+// Projet existant : ajoutez les droits d’Assets aux rôles de même nom.
+// projectAccess est votre définition existante créée avec defineProjectAccess(...).
+const accessWithAssets = projectAccess.merge(AssetsAccess);
+// Dans le middleware d’authentification, renseignez CurrentActor.permissions avec :
+// accessWithAssets.permissionsForRoles(verifiedRoles)
+// Gardez Assets.apiLayer() tel qu’il est configuré ci-dessus.
+//
+// Si les noms de rôles diffèrent, indiquez la correspondance :
+// projectAccess.merge(AssetsAccess, { roles: { librarian: "admin" } });
+
+// Autre option : conservez les droits existants du projet et des clés API.
+// Passez plutôt cette matrice à Assets.apiLayer(existingAssetGrants).
+const existingAssetGrants = AssetsAccess.fromMatrix({
+  list: "courses:asset:read",
+  read: "courses:asset:read",
+  create: "courses:asset:create",
+  update: "courses:asset:update",
+  delete: "courses:asset:delete",
+});
+
+// assets-client.ts — créez un runtime partagé pour l’API de même origine.
+import { AssetsClient } from "@krak-stack/assets/client";
+import { makeAssetLibraryRuntime } from "@krak-stack/assets/commands";
+import { Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+const assetsClientLayer = AssetsClient.layer().pipe(
+  Layer.provide(FetchHttpClient.layer),
+);
+export const runtime = makeAssetLibraryRuntime(assetsClientLayer);
+
+// asset-library.tsx — passez les droits de la session active et gardez la sélection dans le formulaire.
+// access contient une clé scopeKey non secrète et les droits associés à ce périmètre.
+import { AssetInput } from "@krak-stack/assets/asset-input/react";
+import { AssetTable } from "@krak-stack/assets/asset-table/react";
+import type { AssetLibraryAccess } from "@krak-stack/assets/queries";
+import { useState } from "react";
+import { runtime } from "./assets-client";
+
+export const AssetLibrary = ({ access }: { access: AssetLibraryAccess }) => {
+  const [assetId, setAssetId] = useState("");
+  return (
+    <>
+      <AssetInput
+        label="Document de cours"
+        kind="document"
+        value={assetId}
+        onChange={setAssetId}
+        runtime={runtime}
+        access={access}
+      />
+      <AssetTable runtime={runtime} access={access} />
+    </>
+  );
+};
 ```
+
+Dans le navigateur, `access` détermine uniquement ce que l’interface affiche. L’API vérifie l’acteur et l’organisation à chaque requête. Utilisez une clé de cache distincte pour chaque couple acteur-organisation et appelez `runtime.dispose()` lorsque le runtime n’est plus utilisé.
+
+**Autorisations par défaut** (`Assets.apiLayer()`), affichées avec le [tableau des autorisations](/fr/docs/access-table) :
+
+{{assets-access-table}}
+
+Ces droits s’appliquent au sein de l’organisation vérifiée. Le droit de lister les fichiers ne donne pas accès à leurs URL.
+
+`.merge(AssetsAccess)` ajoute les droits intégrés d’Assets aux rôles de même nom sans remplacer leurs droits existants ni importer de nouveaux rôles. Les autres rôles ne reçoivent aucun droit supplémentaire, sauf si vous indiquez une correspondance. Utilisez `null` pour exclure un rôle de même nom. La fusion ne modifie pas les droits des clés API existantes ; utilisez `fromMatrix(...)` pour qu’Assets continue de vérifier les droits dont ces clés disposent déjà. Toute opération omise de la matrice est refusée.
+
+En Effect UI HTML, fournissez `assetLibraryLayer` avec la couche `AssetsClient` au lieu de créer un runtime React. Consultez le [sélecteur de fichiers](/fr/docs/asset-input) et le [tableau de fichiers](/fr/docs/asset-table) pour les deux plateformes et l’utilisation sans HTTP avec vos propres données dans `assets`.
+
+## Référence de l’API HTTP
+
+`@krak-stack/assets/api` exporte le contrat HttpApi typé. Votre application peut activer les routes avec `Assets.apiLayer` et fournir sa propre authentification et ses autorisations. Cette référence décrit le contrat; le site du registre n’exécute pas les opérations sur les fichiers.
+
+[Ouvrir la référence en pleine page](/api/assets/docs) · [Spécification OpenAPI (JSON)](/api/assets/openapi.json)
+
+{{assets-api-reference}}
+
+## Responsabilités et sécurité
+
+| Le package gère                                                                                    | L'application gère                                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `assets`, `asset_processings`, `asset_chunks` et `asset_migrations`                                | Le provisionnement PostgreSQL, les secrets, les sauvegardes et la politique de rétention                |
+| Les opérations S3, la vérification des fichiers, l'extraction, l'indexation et la recherche        | La configuration S3, les dépendances natives Xberg et la configuration du moteur de workflows           |
+| Les entrées de service limitées à une organisation, les schémas Effect et une API HTTP facultative | L’authentification, les autorisations, le périmètre fiable organisation/acteur et les outils des agents |
+
+Fournissez un `CurrentActor` vérifié pour chaque requête avec `@krak-stack/registry/access`. Ne faites jamais confiance à l’identité ou à l’organisation transmises par le navigateur. `Assets.apiLayer()` utilise les droits intégrés d’`AssetsAccess` ; `AssetsAccess.fromMatrix(...)` permet d’utiliser les droits existants de votre projet. Assets ne configure pas l’authentification. Importez `AssetsAccess` depuis `@krak-stack/assets/access` si vous n’avez besoin que des autorisations, et les schémas de ressources depuis `@krak-stack/assets/schema`.
+
+Configurez le client SQL pour convertir les noms des requêtes en snake case et ceux des résultats en camel case, avec `transformJson: false`. Lister, télécharger et supprimer des fichiers ne nécessite pas de moteur. Le traitement et l’analyse des fichiers utilisent le `WorkflowEngine` de l’application ; `Assets.layer` ne démarre pas de moteur. Gardez le runtime composé actif dans le serveur ou le worker. Consultez le [guide de la couche de workflows](/docs/workflow-layer) pour le modèle de moteur partagé.
+
+## Analyser les fichiers avant publication
+
+L’analyse est facultative pour l’utilisation directe du service, mais obligatoire pour les routes HTTP de téléversement intégrées. L’[exemple d’utilisation](#utilisation) utilise `Assets.layerWithMalwareScanning` avec le [client ClamAV](/docs/clamav) et enregistre les deux workflows avec `assetWorkflowsLayer`. Pour appeler le service directement :
 
 1. Appelez `createUpload({ organizationId, payload })`, puis envoyez le fichier par PUT à l'URL retournée. Gardez le compartiment privé.
 2. Après le succès du PUT, appelez `queueUploadScan({ organizationId, createdBy, payload })` avec les données de finalisation, dont `uploadToken`. Assets vérifie que l'objet en quarantaine existe avant de lancer `FinalizeAssetUploadV1`. Le worker vérifie sa taille réelle et son empreinte avant l'analyse. Une nouvelle tentative à l'identique rejoint le même workflow ; utilisez un nouveau jeton si les données changent.
 3. Une fois la demande acceptée, interrogez `getUploadScan({ organizationId, createdBy, uploadToken })` avec le même acteur authentifié. Le moteur ne renvoie aucun résultat tant que le workflow n'est pas terminé ou si le jeton est inconnu : dans les deux cas, l'état est `pending`, sans identifiant de fichier. Affichez l'état d'analyse séparément de la progression du téléversement et de l'extraction.
 
-| État | Action de l'application |
-| --- | --- |
-| `pending` | Indiquez que le fichier attend une analyse ou qu'elle est en cours. Gardez le fichier privé pendant les nouvelles tentatives. |
-| `published` | Le fichier a été publié. Utilisez l'`assetId` pour le téléchargement si le fichier existe encore. La publication n'attend ni la planification ni la fin de l'extraction. |
-| `rejected` ou `unscannable` | Ne proposez pas le téléchargement. Demandez un fichier sûr que le service peut analyser. |
-| `invalid` | Les octets en quarantaine ne correspondent plus au téléversement, ou le fichier à remplacer a changé ou a été supprimé. Vérifiez la cible avant de recommencer. |
-| `failed` | Toutes les tentatives ont échoué. Corrigez le problème avant de lancer un nouveau téléversement. |
+| État                        | Action de l'application                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pending`                   | Indiquez que le fichier attend une analyse ou qu'elle est en cours. Gardez le fichier privé pendant les nouvelles tentatives.                                            |
+| `published`                 | Le fichier a été publié. Utilisez l'`assetId` pour le téléchargement si le fichier existe encore. La publication n'attend ni la planification ni la fin de l'extraction. |
+| `rejected` ou `unscannable` | Ne proposez pas le téléchargement. Demandez un fichier sûr que le service peut analyser.                                                                                 |
+| `invalid`                   | Les octets en quarantaine ne correspondent plus au téléversement, ou le fichier à remplacer a changé ou a été supprimé. Vérifiez la cible avant de recommencer.          |
+| `failed`                    | Toutes les tentatives ont échoué. Corrigez le problème avant de lancer un nouveau téléversement.                                                                         |
 
 Le worker vérifie la taille et l'empreinte SHA-256, analyse ces octets et n'écrit que ces mêmes octets sous une clé contrôlée par le serveur. La clé `scan-staging/`, accessible en écriture depuis le navigateur, n'est jamais utilisée pour le téléchargement ni l'extraction. Appliquez une règle d'expiration **à ce préfixe uniquement** (sept jours, par exemple) pour supprimer les fichiers abandonnés ou rejetés. En cas de remplacement, le fichier existant reste en service jusqu'à la publication du nouveau.
 

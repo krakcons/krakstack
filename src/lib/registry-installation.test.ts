@@ -10,6 +10,21 @@ import {
   hasInstallationTabs,
 } from "./registry-installation";
 
+it("installs Access headlessly and selects only the requested table renderer", () => {
+  const access = getRegistryItem("access");
+  const item = getRegistryItem("access-table");
+  if (!access || !item) throw new Error("Missing Access registry items");
+  expect(access.type).toBe("registry:lib");
+  expect(access.dependencies).toEqual(["effect@^4.2.0"]);
+  expect(hasInstallationTabs(access.name)).toBe(false);
+  for (const platform of ["react", "html"] as const) {
+    expect(getRegistryInstallation(item, platform)).toMatchObject({
+      command: `bunx shadcn@latest add @krak-stack/access-table${platform === "html" ? "-html" : ""}`,
+      packagePath: `@krak-stack/registry/access/table/${platform}`,
+    });
+  }
+});
+
 it("derives both install paths when the registry item and npm component names differ", () => {
   const item = getRegistryItem("support-dialog");
   if (!item) throw new Error("Missing Support registry item");

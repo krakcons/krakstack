@@ -25,7 +25,15 @@ import { VirtualizedCombobox } from "@/components/virtualized-combobox/react";
 import { UploadSession, type AssetUploadOptions } from "./upload";
 import { FileTypeIcon } from "@/components/file-input/react";
 import { assetImage } from "../../services/assets/url";
-import { assetInputMessages, assetSelection, matchesAssetKind } from "./index";
+import type { AssetLibraryRuntime } from "../../services/assets/library";
+import { useAssetLibrary } from "../../services/assets/use-library";
+import {
+  assetInputMessages,
+  assetSelection,
+  libraryUpload,
+  assetUploadAccept,
+  matchesAssetKind,
+} from "./index";
 import type { AssetInputSharedProps, AssetInputItem } from "./schema";
 
 export type { AssetPublication, AssetUploadOptions } from "./upload";
@@ -34,14 +42,22 @@ export type { AssetKind, AssetInputItem } from "./schema";
 
 type CommonProps = Pick<
   AssetInputSharedProps,
-  "label" | "disabled" | "locale" | "messages"
->;
+  | "label"
+  | "disabled"
+  | "locale"
+  | "messages"
+  | "access"
+  | "replaceId"
+  | "uploadTrigger"
+> & {
+  runtime?: AssetLibraryRuntime;
+  onPublished?: (id: string) => void;
+};
 
-type LibraryProps<Context> = Required<Pick<AssetInputSharedProps, "assets">> &
-  Pick<AssetInputSharedProps, "kind"> & {
-    uploader?: AssetUploadOptions<Context>;
-    uploadAction?: ReactNode;
-  };
+type LibraryProps<Context> = Pick<AssetInputSharedProps, "assets" | "kind"> & {
+  uploader?: AssetUploadOptions<Context>;
+  uploadAction?: ReactNode;
+};
 
 export type AssetInputProps<Context = unknown> = CommonProps &
   (
@@ -62,23 +78,38 @@ export type AssetInputProps<Context = unknown> = CommonProps &
         onChange?: never;
         uploadAction?: never;
         multiple?: boolean;
-        uploader: AssetUploadOptions<Context>;
+        uploader?: AssetUploadOptions<Context>;
       }
   );
 
-export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
+export const AssetInput = <Context,>(props: AssetInputProps<Context>) => (
+  <AssetInputView key={props.access?.scopeKey} {...props} />
+);
+
+const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
   const {
-    assets,
+    assets: suppliedAssets,
     kind,
     label,
     onChange,
-    uploader,
+    uploader: suppliedUploader,
     uploadAction,
     disabled,
     locale: localeOverride,
     messages,
     multiple,
+    uploadTrigger,
   } = props;
+  const { runtime, access, replaceId } = props;
+  const libraryResult = useAssetLibrary(
+    runtime,
+    suppliedAssets === undefined && onChange ? access : undefined,
+  );
+  const assets =
+    suppliedAssets ??
+    (runtime && onChange && access?.permissions.includes("list")
+      ? (libraryResult.data?.items ?? [])
+      : undefined);
   const id = useId();
   const [published, setPublished] = useState<readonly AssetInputItem[]>([]);
   const pendingIds = useRef<readonly string[]>([]);
@@ -93,6 +124,10 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
     }
   };
   const locale = useKrakstackLocale(localeOverride);
+  const connectedUploader =
+    runtime && access?.permissions.includes(replaceId ? "update" : "create")
+      ? libraryUpload(runtime.runPromise, locale, replaceId)
+      : undefined;
   const labels = assetInputMessages(locale, messages);
   const library = new Map(assets?.map((asset) => [asset.id, asset]));
   const assetDetails = (id: string) =>
@@ -152,11 +187,21 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
   const showPicker = multiple || selectedIds.length === 0;
   const attachments = selectedIds.map((assetId) => {
     const selected = assetDetails(assetId);
+    const imageSrc = selected && assetImage(selected).imageSrc;
 
     return (
-      <Attachment key={assetId} className={multiple ? undefined : "w-full"}>
-        <AttachmentMedia>
-          <FileTypeIcon mimeType={selected?.mimeType ?? ""} />
+      <Attachment
+        key={assetId}
+        className={
+          multiple ? "focus-within:ring-0" : "w-full focus-within:ring-0"
+        }
+      >
+        <AttachmentMedia variant={imageSrc ? "image" : "icon"}>
+          {imageSrc ? (
+            <img src={imageSrc} alt="" className="size-full object-cover" />
+          ) : (
+            <FileTypeIcon mimeType={selected?.mimeType ?? ""} />
+          )}
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>{selected?.name ?? labels.selected}</AttachmentTitle>
@@ -188,18 +233,33 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
 
   return (
     <Field className="min-w-0" aria-labelledby={`${id}-label`}>
-      <FieldTitle id={`${id}-label`}>{label}</FieldTitle>
+      <FieldTitle
+        id={`${id}-label`}
+        className={
+          uploadTrigger === "button" &&
+          !onChange &&
+          !disabled &&
+          (suppliedUploader || connectedUploader)
+            ? "sr-only"
+            : undefined
+        }
+      >
+        {label}
+      </FieldTitle>
       {multiple && attachments.length > 0 ? (
-        <AttachmentGroup>{attachments}</AttachmentGroup>
+        <AttachmentGroup className="px-1 focus-within:mask-none">
+          {attachments}
+        </AttachmentGroup>
       ) : (
         attachments
       )}
-      {uploader && !disabled ? (
+      {suppliedUploader && !disabled ? (
         <UploadSession
-          {...uploader}
+          {...suppliedUploader}
           actions={picker}
           selectsAsset={assets !== undefined}
           showPicker={showPicker}
+          uploadTrigger={uploadTrigger}
           locale={locale}
           title={label}
           multiple={multiple}
@@ -219,13 +279,36 @@ export const AssetInput = <Context,>(props: AssetInputProps<Context>) => {
                   changeMultiple([...pendingIds.current, assetId]);
               } else props.onChange?.(assetId);
             }
-            uploader.onPublished?.(assetId, uploaded);
+            suppliedUploader.onPublished?.(assetId, uploaded);
+          }}
+        />
+      ) : connectedUploader && !disabled ? (
+        <UploadSession
+          {...connectedUploader}
+          accept={assetUploadAccept(kind)}
+          kind={kind}
+          actions={picker}
+          selectsAsset={onChange !== undefined}
+          showPicker={showPicker}
+          uploadTrigger={uploadTrigger}
+          locale={locale}
+          title={label}
+          multiple={multiple}
+          onPublished={(id) => {
+            if (props.multiple)
+              changeMultiple([...new Set([...pendingIds.current, id])]);
+            else props.onChange?.(id);
+            props.onPublished?.(id);
           }}
         />
       ) : (
         showPicker && picker
       )}
-      {showPicker && !uploader && !disabled && uploadAction}
+      {showPicker &&
+        !suppliedUploader &&
+        !connectedUploader &&
+        !disabled &&
+        uploadAction}
     </Field>
   );
 };

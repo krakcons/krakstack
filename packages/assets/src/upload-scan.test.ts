@@ -121,6 +121,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           const sql = yield* SqlClient.SqlClient;
           const organizationId = crypto.randomUUID();
           const createdBy = "test-actor";
+          expect(yield* assets.stats({ organizationId })).toEqual({
+            assetCount: 0,
+            storageUsedBytes: 0,
+          });
           yield* Effect.addFinalizer(() =>
             Effect.gen(function* () {
               yield* sql`DELETE FROM assets WHERE organization_id = ${organizationId}`;
@@ -205,6 +209,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           );
           const published = yield* assets.getUploadScan(key);
           expect(published.status).toBe("published");
+          expect(yield* assets.stats({ organizationId })).toEqual({
+            assetCount: 1,
+            storageUsedBytes: bytes.byteLength,
+          });
           yield* Deferred.succeed(releaseProcessing, undefined);
           expect(yield* assets.queueUploadScan(request)).toEqual(published);
           expect(

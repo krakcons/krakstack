@@ -6,7 +6,15 @@ import {
   bulkUploadMessages,
   initialAssets,
   mockUploader,
+  uploadDialogExample,
 } from "./index.preview";
+
+const UploadDialogPreview = () => {
+  const props = uploadDialogExample(getLocale());
+  return (
+    <AssetInput {...props} uploader={{ ...mockUploader, ...props.uploader }} />
+  );
+};
 
 const DocumentPreview = () => {
   const [assets, setAssets] = useState(initialAssets);
@@ -61,6 +69,7 @@ const BulkUploadPreview = () => {
 
 export const Preview = () => (
   <div className="grid min-w-0 grid-cols-1 gap-6">
+    <UploadDialogPreview />
     <DocumentPreview />
     <BulkUploadPreview />
   </div>

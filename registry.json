@@ -3356,6 +3356,16 @@
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
       "files": [
         {
+          "path": "packages/assets/src/services/assets/library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/library.ts"
+        },
+        {
+          "path": "packages/assets/src/services/assets/use-library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/use-library.ts"
+        },
+        {
           "path": "packages/assets/src/services/assets/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
@@ -3407,6 +3417,7 @@
         "updatedAt": "2026-12-05"
       },
       "registryDependencies": [
+        "@krak-stack/asset-input",
         "@krak-stack/copy-button",
         "@krak-stack/data-table",
         "@krak-stack/file-input",
@@ -3469,6 +3480,11 @@
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
         {
+          "path": "packages/assets/src/services/assets/library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/library.ts"
+        },
+        {
           "path": "packages/assets/src/services/assets/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
@@ -3510,6 +3526,7 @@
         "updatedAt": "2026-12-05"
       },
       "registryDependencies": [
+        "@krak-stack/asset-input-html",
         "@krak-stack/copy-button-html",
         "@krak-stack/data-table-html",
         "@krak-stack/file-input-html",
@@ -3545,6 +3562,140 @@
       ]
     },
     {
+      "name": "access",
+      "type": "registry:lib",
+      "title": "Access",
+      "description": "Headless project roles and permission policies.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/lib/access/index.ts",
+          "type": "registry:lib",
+          "target": "lib/access/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "access-table",
+      "type": "registry:component",
+      "title": "Access Table",
+      "description": "Display project role grants and API-key permissions in React.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "registryDependencies": ["@krak-stack/access"],
+      "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
+      "files": [
+        {
+          "path": "src/lib/access/table/index.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/index.ts"
+        },
+        {
+          "path": "src/lib/access/table/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/schema.ts"
+        },
+        {
+          "path": "src/lib/access/table/classes.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/classes.ts"
+        },
+        {
+          "path": "src/lib/access/table/react.tsx",
+          "type": "registry:component",
+          "target": "lib/access/table/react.tsx"
+        }
+      ]
+    },
+    {
+      "name": "access-table-html",
+      "type": "registry:component",
+      "title": "Access Table (Effect UI HTML)",
+      "description": "Display project role grants and API-key permissions without React.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "registryDependencies": ["@krak-stack/access"],
+      "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/lib/access/table/index.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/index.ts"
+        },
+        {
+          "path": "src/lib/access/table/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/schema.ts"
+        },
+        {
+          "path": "src/lib/access/table/classes.ts",
+          "type": "registry:lib",
+          "target": "lib/access/table/classes.ts"
+        },
+        {
+          "path": "src/lib/access/table/html.ts",
+          "type": "registry:component",
+          "target": "lib/access/table/html.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
+    },
+    {
+      "name": "permissions-input",
+      "type": "registry:component",
+      "title": "Permissions Input",
+      "description": "A controlled picker for grouped permissions.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "dependencies": ["react", "effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/permissions-input/react.tsx",
+          "type": "registry:component",
+          "target": "@components/permissions-input/react.tsx"
+        },
+        {
+          "path": "src/components/permissions-input/index.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/index.ts"
+        },
+        {
+          "path": "src/components/permissions-input/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/schema.ts"
+        },
+        {
+          "path": "src/components/permissions-input/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/classes.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/use-model.ts"
+        },
+        {
+          "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+          "type": "registry:lib",
+          "target": "lib/effect-ui-adapter/model-runtime.ts"
+        }
+      ]
+    },
+    {
       "name": "form",
       "type": "registry:block",
       "title": "Form",
@@ -3575,6 +3726,39 @@
         "react",
         "@tanstack/react-form",
         "@tanstack/react-router"
+      ]
+    },
+    {
+      "name": "permissions-input-html",
+      "type": "registry:component",
+      "title": "Permissions Input (Effect UI HTML)",
+      "description": "A controlled picker for grouped permissions without React.",
+      "meta": {
+        "createdAt": "2026-12-05",
+        "updatedAt": "2026-12-05"
+      },
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/components/permissions-input/html.ts",
+          "type": "registry:component",
+          "target": "@components/permissions-input/html.ts"
+        },
+        {
+          "path": "src/components/permissions-input/index.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/index.ts"
+        },
+        {
+          "path": "src/components/permissions-input/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/schema.ts"
+        },
+        {
+          "path": "src/components/permissions-input/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/permissions-input/classes.ts"
+        }
       ]
     },
     {

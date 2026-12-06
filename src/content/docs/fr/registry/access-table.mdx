@@ -1,0 +1,21 @@
+---
+slug: access-table
+path: /docs/access-table
+title: Tableau des autorisations
+description: Affichez les autorisations par rôle et par type de clé API.
+order: 25
+locale: fr
+section: libraries
+type: reference
+updatedAt: "2026-12-05"
+---
+
+# Tableau des autorisations
+
+`AccessTable` est un tableau en lecture seule de la [bibliothèque de gestion des accès](/fr/docs/access). Fournissez une définition contenant `project`, `actions` et `roles`, comme `AssetsAccess` ou la définition de votre projet Auth. Chaque ligne correspond à une autorisation et chaque colonne indique si le rôle correspondant l’accorde.
+
+Si la définition contient `apiKeys`, un tableau distinct montre les autorisations attribuables aux clés utilisateur et d’organisation. Il ne montre pas les droits effectifs d’une clé individuelle et ne vérifie pas les autorisations.
+
+Pour les définitions créées avec `defineProjectAccess`, le tableau présente les rôles déclarés dans le projet. Il n’affiche pas les droits d’autres projets ajoutés par `.merge()` ; utilisez `permissionsForRoles` pour consulter ces droits effectifs.
+
+Définissez `locale` sur `en` ou `fr` pour traduire le texte intégré. Utilisez `labels.roles` et `labels.permissions` pour traduire les noms sans modifier leurs identifiants.

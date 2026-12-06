@@ -1,4 +1,11 @@
-import { Redacted } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
+import { AsyncResult } from "effect/reactivity";
+import {
+  AssetLibraryActions,
+  AssetList,
+  assetListArgs,
+} from "../../services/assets/library";
+import { Component, Query } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog, Field } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
@@ -13,6 +20,7 @@ import {
 import { FieldLabel, FieldRoot } from "@/components/effectcn/field";
 import {
   FileInput,
+  FileThumbnail,
   FileTypeIcon,
   fileTypeIconRenderer,
 } from "@/components/file-input/html";
@@ -23,15 +31,21 @@ import { FolderOpen, X } from "@/lib/lucide-effect";
 import { assetImage } from "../../services/assets/url";
 import {
   AssetInputMessage as Message,
+  AssetInputEvents,
   assetInputBehaviours,
   assetInputMessages,
   assetInputOptions,
   assetSelection,
   assetUploadMessages,
+  assetUploadLayer,
   assetUploadState,
   canCloseAssetUpload,
   matchesAssetKind,
+  libraryUpload,
+  assetUploadAccept,
+  hasInvalidAssetFiles,
 } from "./index";
+import type { AssetInputSharedProps } from "./schema";
 
 export {
   AssetInputEvents,
@@ -47,14 +61,35 @@ export type {
 } from "./schema";
 export { AssetInputItemSchema } from "./schema";
 
-export const AssetInput = Html.component({
+const AssetInputView = Html.component({
   ...assetInputOptions,
   slots: ["uploadAction"],
   reads: { localeConfig: krakstackLocaleRead },
+  queries: {
+    library: {
+      query: AssetList,
+      dropPrevious: true,
+      args: ({ props }: { props: AssetInputSharedProps }) =>
+        props.assets === undefined && props.value !== undefined && props.access
+          ? assetListArgs(props.access.scopeKey, props.access.permissions)
+          : undefined,
+    },
+  },
 }).make({
   ...assetInputBehaviours,
   view: (h, model) => {
-    const p = h.props;
+    const result = h.queries.library;
+    const p = {
+      ...h.props,
+      assets:
+        h.props.assets ??
+        (h.props.value !== undefined &&
+        h.props.access?.permissions.includes("list")
+          ? AsyncResult.isSuccess(result)
+            ? result.value.items
+            : []
+          : undefined),
+    };
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const labels = assetInputMessages(locale, p.messages);
     const upload = p.uploader;
@@ -108,8 +143,9 @@ export const AssetInput = Html.component({
           title: p.label,
           multiple: p.multiple,
           locale,
-          accept: upload?.accept,
+          accept: upload?.accept ?? assetUploadAccept(p.kind),
           showAcceptHint: false,
+          ...(staged ? { showImageThumbnails: true } : {}),
           file:
             staged && !p.multiple && model.files[0]
               ? Redacted.value(model.files[0])
@@ -134,19 +170,25 @@ export const AssetInput = Html.component({
         },
       });
     const showPicker = p.multiple || ids.length === 0;
+    const buttonTrigger = p.uploadTrigger === "button" && upload && !p.disabled;
     return Field(h, {
       props: { disabled: p.disabled },
       view: (field) =>
         FieldRoot(h, field).children(
-          FieldLabel(h, field).children(p.label),
+          FieldLabel(h, field, {
+            class: buttonTrigger && !p.assets ? "sr-only" : undefined,
+          }).children(p.label),
           ids.length > 0 &&
             h.div
               .class(
-                p.multiple ? "flex min-w-0 gap-2 overflow-x-auto" : "min-w-0",
+                p.multiple
+                  ? "flex min-w-0 gap-2 overflow-x-auto p-1 scroll-p-1"
+                  : "min-w-0",
               )
               .children(
                 ids.map((id) => {
                   const item = selected.get(id);
+                  const imageSrc = item && assetImage(item).imageSrc;
                   return h.div
                     .key(id)
                     .class(
@@ -157,9 +199,16 @@ export const AssetInput = Html.component({
                     .children(
                       h.span
                         .class(
-                          "bg-muted grid size-9 shrink-0 place-items-center rounded-md",
+                          "bg-muted grid size-9 shrink-0 place-items-center overflow-hidden rounded-md",
                         )
-                        .children(FileTypeIcon(h, item?.mimeType ?? "")),
+                        .children(
+                          imageSrc
+                            ? h.img.class("size-full object-cover").attrs({
+                                src: imageSrc,
+                                alt: "",
+                              })
+                            : FileTypeIcon(h, item?.mimeType ?? ""),
+                        ),
                       h.div
                         .class("min-w-0 flex-1")
                         .children(
@@ -189,20 +238,37 @@ export const AssetInput = Html.component({
                     );
                 }),
               ),
-          showPicker && (upload && !p.disabled ? choose(false) : picker),
+          showPicker &&
+            (upload && !p.disabled && !buttonTrigger ? choose(false) : picker),
           showPicker && !p.disabled && !upload && h.slots.uploadAction,
           (upload || model.open) &&
             Dialog(h, {
               props: { open: model.open },
               onEmit: (event) =>
-                event._tag === "RequestedClose" ? Message.Dismiss() : undefined,
+                event._tag === "RequestedClose"
+                  ? Message.Dismiss()
+                  : event._tag === "RequestedOpen"
+                    ? Message.Open()
+                    : event._tag === "Settled" && !event.open
+                      ? Message.Closed()
+                      : undefined,
               view: (dialog) =>
                 h.div.children(
+                  showPicker &&
+                    buttonTrigger &&
+                    dialog
+                      .trigger(
+                        h.button.class(buttonVariants()).attr("type", "button"),
+                      )
+                      .children(copy.upload),
                   dialog.portal(h.div.class("relative z-50"))?.children(
                     DialogBackdrop(h, dialog),
-                    DialogViewport(h, dialog).children(
+                    DialogViewport(h, dialog, {
+                      class: "grid-cols-1 grid-rows-1",
+                    }).children(
                       DialogPopup(h, dialog, {
-                        class: "min-w-0 overflow-y-auto",
+                        class:
+                          "min-w-0 overflow-x-hidden overflow-y-auto [overflow-wrap:anywhere]",
                       }).children(
                         DialogHeader(h).children(
                           DialogTitle(h, dialog).children(
@@ -245,7 +311,7 @@ export const AssetInput = Html.component({
                                         : undefined,
                                     },
                                     slots: {
-                                      fileIcon: FileTypeIcon(h, file.type),
+                                      fileIcon: FileThumbnail(h, file),
                                     },
                                     onEmit: (event) =>
                                       event._tag === "Retry"
@@ -255,33 +321,92 @@ export const AssetInput = Html.component({
                                 }),
                               )
                           : upload && !p.disabled && choose(true),
-                        h.div.class("flex justify-end gap-2").children(
-                          dialog
-                            .close(
-                              h.button
-                                .class(buttonVariants({ variant: "outline" }))
-                                .attr("type", "button"),
-                            )
-                            .children(
-                              canCloseAssetUpload(model.jobs)
-                                ? copy.close
-                                : copy.cancel,
-                            ),
-                          upload &&
-                            !p.disabled &&
-                            !model.jobs.length &&
-                            model.files.length > 0 &&
-                            Button(h, {
-                              props: { type: "button" },
-                              onPress: Message.Upload(),
-                            }).children(copy.upload),
-                        ),
+                        hasInvalidAssetFiles(model.files, p.kind) &&
+                          h.p
+                            .attr("role", "alert")
+                            .class("text-destructive text-sm")
+                            .children(copy.kindError),
+                        h.div
+                          .class("flex flex-wrap justify-end gap-2")
+                          .children(
+                            dialog
+                              .close(
+                                h.button
+                                  .class(buttonVariants({ variant: "outline" }))
+                                  .attr("type", "button"),
+                              )
+                              .children(
+                                canCloseAssetUpload(model.jobs)
+                                  ? copy.close
+                                  : copy.cancel,
+                              ),
+                            upload &&
+                              !p.disabled &&
+                              !model.jobs.length &&
+                              model.files.length > 0 &&
+                              Button(h, {
+                                props: {
+                                  type: "button",
+                                  disabled: hasInvalidAssetFiles(
+                                    model.files,
+                                    p.kind,
+                                  ),
+                                },
+                                onPress: Message.Upload(),
+                              }).children(copy.upload),
+                          ),
                       ),
                     ),
                   ),
                 ),
             }),
         ),
+    });
+  },
+});
+
+const connectedUpload = (props: AssetInputSharedProps) =>
+  Layer.unwrap(
+    Effect.context<AssetLibraryActions | Query.Cache>().pipe(
+      Effect.map((context) =>
+        assetUploadLayer(
+          libraryUpload(
+            Effect.runPromiseWith(context),
+            props.locale ?? "en",
+            props.replaceId,
+          ),
+        ),
+      ),
+    ),
+  );
+const ConnectedAssetInput = AssetInputView.pipe(
+  Component.provide(connectedUpload),
+);
+
+export const AssetInput = Html.component({
+  name: "AssetInputConnection",
+  props: assetInputOptions.props,
+  model: Schema.Null,
+  message: AssetInputEvents,
+  events: AssetInputEvents,
+  slots: ["uploadAction"],
+  reads: { localeConfig: krakstackLocaleRead },
+  restore: false,
+}).make({
+  init: () => null,
+  update: ($, event) => $.emit(event),
+  view: (h) => {
+    const { access, uploader, replaceId } = h.props;
+    const connected =
+      !uploader &&
+      access?.permissions.includes(replaceId ? "update" : "create");
+    const Input = connected ? ConnectedAssetInput : AssetInputView;
+    const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? "en";
+    return Input(h, {
+      key: JSON.stringify([access?.scopeKey, connected, replaceId, locale]),
+      props: { ...h.props, locale, ...(connected ? { uploader: {} } : {}) },
+      slots: h.slots,
+      onEmit: (event) => event,
     });
   },
 });

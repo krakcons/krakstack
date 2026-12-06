@@ -8,6 +8,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions.",
       "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
       "registryDependencies": [
+        "@krak-stack/asset-input",
         "@krak-stack/copy-button",
         "@krak-stack/data-table",
         "@krak-stack/file-input",
@@ -62,6 +63,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions in Effect UI HTML.",
       "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
       "registryDependencies": [
+        "@krak-stack/asset-input-html",
         "@krak-stack/copy-button-html",
         "@krak-stack/data-table-html",
         "@krak-stack/file-input-html",

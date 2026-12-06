@@ -5,7 +5,7 @@ and searchable passages through one Effect `Assets` service.
 Published as `@krak-stack/assets`, independently of application HTTP and auth layers.
 
 ```sh
-bun add @krak-stack/assets@0.1.1 @effect/sql-pg@4.0.0 effect@4.0.0
+bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
 ```
 
 See the [Assets guide](https://krakstack.net/docs/assets) for application setup
@@ -32,21 +32,25 @@ register any HTTP routes.
 
 Provide `ClamAV.layer` from `@krak-stack/registry/clamav` to
 `Assets.layerWithMalwareScanning` alongside the usual PostgreSQL and S3 layers.
-Run both worker layers against the same configured Assets service and durable engine:
+Use `assetWorkflowsLayer` to register both workflows with the same Assets service
+and host-provided engine:
 
 ```ts
+import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
+
 const assets = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(ClamAV.layer),
   Layer.provide(s3Layer),
   Layer.provide(databaseLayer),
 );
-const worker = Layer.merge(
-  assetProcessingWorkflowLayer,
-  assetUploadScanWorkflowLayer,
-).pipe(Layer.provideMerge(assets), Layer.provide(workflowEngineLayer));
+const runtimeLayer = assetWorkflowsLayer.pipe(
+  Layer.provideMerge(assets),
+  Layer.provideMerge(workflowEngineLayer),
+);
 ```
 
-Both worker layers are exported from `@krak-stack/assets/workflows`. After the
+The individual worker layers are still available when you need to compose them
+separately. When calling the service directly, after the
 browser completes its PUT, call `queueUploadScan` instead of `completeUpload`.
 After submission succeeds, poll `getUploadScan` with the same authenticated
 organization and actor. `published` returns an asset ID. An unfinished or
@@ -69,9 +73,8 @@ formats before rollout.
 ## Boundaries
 
 - Import `Assets` from `@krak-stack/assets` and schemas from `@krak-stack/assets/schema`.
-- The package owns `assets`, `asset_processings`, `asset_chunks`, and `asset_migrations`.
-- The application owns HTTP contracts and handlers, route registration,
-  authentication, trusted scope,
+- The package owns the asset tables, workflows, and opt-in HTTP API.
+- The application owns route registration, authentication, trusted scope,
   permission policies, UI, database configuration,
   workflow-engine configuration, and references from its own domain entities.
 - Dependencies are declared here: Effect, Effect Postgres, KrakStack S3, and Xberg.
@@ -83,8 +86,11 @@ formats before rollout.
 
 `Assets.layer` runs pending asset migrations before providing the asset service.
 It does not register HTTP routes or depend on an authentication implementation.
-Provide `SqlClient` and `S3Service`;
-operations that enqueue processing also require `WorkflowEngine`.
+Provide `SqlClient` and `S3Service` to build the service. Listing, downloading,
+and deleting files do not need a workflow engine. Operations that schedule
+document processing or submit or poll an upload scan use the host's Effect
+`WorkflowEngine`. Assets registers workflows on that engine; it does not create
+its own.
 The SQL client must transform camel-case query names to snake case, snake-case
 result names to camel case, and leave JSON keys unchanged (`transformJson: false`).
 
@@ -101,7 +107,7 @@ const assetsLayer = Assets.layer.pipe(
 
 const runtimeLayer = assetProcessingWorkflowLayer.pipe(
   Layer.provideMerge(assetsLayer),
-  Layer.provide(workflowEngineLayer),
+  Layer.provideMerge(workflowEngineLayer),
 );
 ```
 
@@ -118,14 +124,145 @@ Servers, workers, scripts, and service tests use the same `Assets.layer` or
 
 ## API composition
 
-The application defines its HTTP group and handlers, importing reusable schemas
-from `@krak-stack/assets/schema` and calling `Assets` directly. The package has no
-HTTP adapter or API exports.
+Mount `Assets.apiLayer` alongside your other router layers. It does not require
+adding a group to your root `HttpApi`. Import `AssetsApi` from
+`@krak-stack/assets/api` to create a typed client for these routes:
 
-Derive trusted organization and actor IDs from authentication, apply permission
-checks, and map service errors at the application's HTTP boundary. Never trust
-organization or actor IDs supplied by a browser as scope. Register the group in
-the application's root API to expose typed clients, OpenAPI, MCP, or CLI tools.
+- `GET /api/assets` returns `{ items, stats }`. It accepts `search` (filename
+  substring) and `kind`, and returns all matching items without pagination.
+  Results are ordered newest-updated first. Callers with `read` receive stable
+  file URLs; list-only callers receive metadata without URLs. The response never
+  includes object keys or signed storage URLs. `stats` contains the organization-wide `assetCount` and
+  `storageUsedBytes`, regardless of filters. Use this route instead of
+  `/api/assets/all` and `/api/assets/stats`.
+- Open or download `asset.url` directly. It points to
+  `GET /api/assets/:assetId/file`, which checks access and redirects to a fresh
+  signed storage URL. Copy the stable URL, not the redirect target.
+- `GET /api/assets/:assetId` returns document metadata, indexing status, and
+  outline. Use `outlineOffset` to continue the outline.
+- `GET /api/assets/:assetId/chunks?query=onboarding&language=en` searches the
+  current text index. To read exact matches, call the same route with
+  `?ids=<chunk-id>&ids=<another-chunk-id>` instead. Stale IDs return `409`;
+  rerun the search. HTTP clients never need a processing ID.
+- `POST /api/assets` reserves an asset ID and returns a signed PUT URL.
+  Replacements also return an `attemptId`.
+
+The API also provides asset statistics, document overview and passage retrieval,
+and mutation routes for uploads, replacements, and bulk deletion. Hosts that
+already use a root `HttpApi` can add `AssetsApiGroup` and register
+`Assets.apiHandlers(access)` with `handlers.handleAll(...)` instead of mounting both.
+
+Provide `Assets` and the workflow engine per request:
+
+```ts
+import { AssetsAccess } from "@krak-stack/assets/access";
+
+const assetRoutes = Assets.apiLayer().pipe(
+  HttpRouter.provideRequest(assetsRuntimeLayer),
+);
+```
+
+The host's authentication middleware provides `CurrentActor` from
+`@krak-stack/registry/access` for each verified request. The Auth SDK already
+provides a compatible context. Assets does not import the Auth SDK.
+Never take identity, organization scope, or permissions from the browser.
+
+`AssetsAccess` is exported from the package root and the `/access` subpath.
+The default roles are `owner` and `admin` (all asset operations), and `member`
+(list and read). After verifying role membership, the host can populate
+`CurrentActor.permissions` using `AssetsAccess.permissionsForRoles(verifiedRoles)`.
+Assets checks effective grants, not role names on the actor. Pass a custom
+matrix to use existing project grants instead; omitted operations are denied.
+
+If your project uses the Registry’s `defineProjectAccess`, call
+`defineProjectAccess(projectConfig).merge(AssetsAccess)` to add the built-in
+asset grants to matching project roles. This preserves existing grants and
+does not import roles. For different role names, pass
+`{ roles: { librarian: "admin" } }` to `.merge`; use `null` to skip a role.
+Populate `CurrentActor.permissions` with the merged definition’s
+`permissionsForRoles(verifiedRoles)` and mount `Assets.apiLayer()` as usual.
+Merging does not change existing API-key grants. Use a custom matrix if
+Assets should continue to check those existing grants:
+
+```ts
+const readOnly = AssetsAccess.fromMatrix({
+  list: "courses:asset:read",
+  read: "courses:asset:read",
+});
+const routes = Assets.apiLayer(readOnly);
+```
+
+The API returns `401` without a verified actor and `403` when the caller
+lacks organization access. The list route requires `list`; the file route
+requires `read`. Missing permissions return `403` before storage access, so
+`permissions: []` denies all asset operations. Uploads require `create`;
+replacements require `update`; deletion requires `delete`. Use the scanned
+asset service and register the upload scan workflow to enable HTTP uploads.
+The server binds each upload to the initiating actor, organization, and upload
+payload, including any replacement target. Completion and polling recheck
+permissions against that binding.
+
+After the signed PUT succeeds, call `POST /api/assets/:assetId/complete` with
+no body, then poll `GET /api/assets/:assetId`. The initiating actor can see
+`uploadStatus` before publication. After publication, callers with read access
+receive asset details and the stable file URL. For replacements, pass
+`?attemptId=…` on both calls; the plain asset URL continues to serve the
+published file until its replacement is ready.
+
+These permissions are organization-wide. For access limited to a specific
+attachment, use a host-owned route that verifies both access to the parent
+record and the record's actual attachment relationship before calling `Assets`.
+
+### Connect Asset Input and Asset Table
+
+`@krak-stack/assets/client` exports the typed `makeAssetsClient` factory and
+`AssetsClient.layer`, both built from `AssetsApi`. Use the client directly when
+you only need HTTP. `AssetInput` and `AssetTable` can connect to that client
+directly through the shared library layer, or you can pass `assets` to
+render a host-provided list without HTTP.
+
+```ts
+import { AssetsClient } from "@krak-stack/assets/client";
+import { assetLibraryLayer, makeAssetLibraryRuntime } from "@krak-stack/assets/commands";
+import { Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+// Browser: use the app origin so session cookies are sent same-origin.
+const assetsClientLayer = AssetsClient.layer({
+  baseUrl: window.location.origin,
+}).pipe(Layer.provide(FetchHttpClient.layer));
+const runtime = makeAssetLibraryRuntime(assetsClientLayer); // React
+const libraryLayer = assetLibraryLayer.pipe(Layer.provide(assetsClientLayer)); // HTML
+```
+
+- **React:** Pass `{ runtime, access }` to either component. For example,
+  `<AssetTable runtime={runtime} access={access} />`. For a picker, also
+  pass `label`, `value`, and `onChange`. The components use `useModel`;
+  no app-owned asset atoms are needed. Dashboard consumers can use
+  `useAssetLibrary` from `@krak-stack/assets/asset-table/react`.
+- **Effect UI HTML:** Provide `libraryLayer` to the parent with
+  `Component.provide(libraryLayer)` and pass `access` as a prop to either
+  component. The renderer provides the query cache; keep connected consumers
+  under the same root to share it. Handle `Changed` and `Published` events
+  in the picker’s parent. For reads only, `assetListLayer` from
+  `@krak-stack/assets/queries` implements the portable `AssetList` query.
+
+Set `access` to `{ scopeKey, permissions }` using the verified host session.
+Without `list`, no browse request is made. Without `read`, items have no file
+URL, so the views use MIME icons and omit file actions. `create`, `update`,
+and `delete` enable upload, replacement, and deletion respectively. Keep
+the picker’s selected IDs in the host.
+
+Use a non-secret key unique to the active actor and organization. The key
+partitions the client cache and is never sent to the server. On sign-out or an
+organization switch, unmount the old consumer and discard its query cache;
+mount the next one only after the new auth context is active. Don't persist or
+share this cache across sessions. The browser's permissions only guide
+presentation; the server still authorizes each request.
+
+`@krak-stack/assets/commands` exposes browser upload transport, publication,
+and deletion effects, plus `PublishAsset` and `DeleteAssets` command layers.
+Publication invalidates `AssetList` only after the scan publishes the asset.
 
 ## Migrations
 

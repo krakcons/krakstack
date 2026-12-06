@@ -49,6 +49,7 @@ const reactPreviews = new Map(
     import.meta.glob<ComponentType>(
       [
         "/src/components/*/react.preview.tsx",
+        "/src/lib/*/*/react.preview.tsx",
         "/packages/*/src/components/*/react.preview.tsx",
       ],
       { import: "Preview" },
@@ -74,12 +75,15 @@ const reactPreviews = new Map(
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
   import.meta.glob<HtmlPreviewModule>([
     "/src/components/*/html.preview.ts",
+    "/src/lib/*/*/html.preview.ts",
     "/packages/*/src/components/*/html.preview.ts",
   ]);
 const usage = import.meta.glob<string>(
   [
     "/src/components/*/react.usage.tsx",
     "/src/components/*/html.usage.ts",
+    "/src/lib/*/*/react.usage.tsx",
+    "/src/lib/*/*/html.usage.ts",
     "/packages/*/src/components/*/react.usage.tsx",
     "/packages/*/src/components/*/html.usage.ts",
   ],
@@ -135,7 +139,10 @@ export const getPlatformPreview = (
   const reactUsage = react.usage;
   if (!ReactPreview || !reactUsage) return;
 
-  const path = getRegistryRendererPath(getHtmlInstallItem(item.name), "html");
+  const path = getRegistryRendererPath(
+    getHtmlInstallItem(item.name) ?? item,
+    "html",
+  );
   const html = path?.slice(0, path.lastIndexOf("/"));
   const load = html && htmlPreviews[`/${html}/html.preview.ts`];
   const htmlUsage = html && usage[`/${html}/html.usage.ts`];

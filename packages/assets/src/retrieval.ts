@@ -6,6 +6,7 @@ import {
   AssetOverviewSchema,
   AssetOutlineEntrySchema,
   AssetScopedReadChunksRequestSchema,
+  AssetScopedReadChunkIdsSchema,
   AssetRequestSchema,
   AssetRowSchema,
   AssetSearchHitSchema,
@@ -104,18 +105,31 @@ export const makeRetrieval = <E, R>({
         }),
     );
     const requireCurrent = Effect.fn("Assets.requireCurrentIndex")(function* (
-      input: typeof AssetRequestSchema.Type & { processingId: string },
+      input: typeof AssetRequestSchema.Type & {
+        processingId?: string | undefined;
+      },
+      byId = false,
     ) {
       const found = yield* current(input);
       if (Option.isNone(found))
         return yield* new AssetNotFound({ assetId: input.assetId });
-      if (found.value.processingId !== input.processingId)
+      if (
+        input.processingId !== undefined &&
+        found.value.processingId !== input.processingId
+      )
         return yield* new AssetTextVersionChanged({ assetId: input.assetId });
-      if (found.value.status !== "completed" || found.value.totalChunks === 0)
-        return yield* new AssetTextChunkInvalid({
-          message: "Asset index is not ready; inspect its overview",
-        });
-      return found.value;
+      if (
+        !found.value.processingId ||
+        found.value.status !== "completed" ||
+        found.value.totalChunks === 0
+      ) {
+        return yield* byId
+          ? new AssetTextVersionChanged({ assetId: input.assetId })
+          : new AssetTextChunkInvalid({
+              message: "Asset index is not ready; inspect its overview",
+            });
+      }
+      return { ...found.value, processingId: found.value.processingId };
     });
     const searchChunks = Effect.fn("Assets.searchChunks")(
       (input: typeof AssetScopedSearchRequestSchema.Type) =>
@@ -124,7 +138,7 @@ export const makeRetrieval = <E, R>({
             const request = yield* Schema.decodeEffect(
               AssetScopedSearchRequestSchema,
             )(input);
-            yield* requireCurrent(request);
+            const { processingId } = yield* requireCurrent(request);
             const offset = request.offset ?? 0;
             const vector =
               request.language === "fr" ? sql`c.search_fr` : sql`c.search_en`;
@@ -139,7 +153,7 @@ export const makeRetrieval = <E, R>({
         WITH raw_matches AS (
           SELECT c.*, ts_rank_cd(${vector}, q.query)::float8 AS score
           FROM asset_chunks c, websearch_to_tsquery(${config}, ${request.query}) AS q(query)
-          WHERE c.processing_id = ${request.processingId} AND ${vector} @@ q.query
+           WHERE c.processing_id = ${processingId} AND ${vector} @@ q.query
             ${request.headingPath === undefined ? sql`` : sql`AND c.heading_path = ${request.headingPath}`}
         ), matches AS (
           SELECT DISTINCT ON (heading_path, md5(content)) * FROM raw_matches
@@ -156,23 +170,45 @@ export const makeRetrieval = <E, R>({
             })();
             return {
               assetId: request.assetId,
-              processingId: request.processingId,
+              processingId,
               hits: hits.slice(0, 8),
               nextOffset: hits.length > 8 ? offset + 8 : null,
             };
           }),
         ),
     );
+    const readRequest = Schema.Union([
+      AssetScopedReadChunksRequestSchema,
+      AssetScopedReadChunkIdsSchema,
+    ]);
     const readChunks = Effect.fn("Assets.readChunks")(
-      (input: typeof AssetScopedReadChunksRequestSchema.Type) =>
+      (input: typeof readRequest.Type) =>
         sql.withTransaction(
           Effect.gen(function* () {
-            const request = yield* Schema.decodeEffect(
-              AssetScopedReadChunksRequestSchema,
-            )(input);
-            const overview = yield* requireCurrent(request);
+            const request = yield* Schema.decodeEffect(readRequest)(input);
+            const overview = yield* requireCurrent(request, "ids" in request);
+            const { processingId } = overview;
+            let requestedOrdinals: readonly number[];
+            if ("ids" in request) {
+              const ids = [
+                ...new Set(request.ids.map((id) => id.toLowerCase())),
+              ];
+              const matches = yield* SqlSchema.findAll({
+                Request: Schema.Void,
+                Result: Schema.Struct({ ordinal: Schema.Int }),
+                execute: () => sql`SELECT ordinal FROM asset_chunks
+                  WHERE processing_id = ${processingId} AND ${sql.in("id", ids)}`,
+              })();
+              if (matches.length !== ids.length)
+                return yield* new AssetTextVersionChanged({
+                  assetId: request.assetId,
+                });
+              requestedOrdinals = matches.map(({ ordinal }) => ordinal);
+            } else {
+              requestedOrdinals = request.ordinals;
+            }
             if (
-              request.ordinals.some(
+              requestedOrdinals.some(
                 (ordinal) => ordinal >= overview.totalChunks,
               )
             )
@@ -181,7 +217,7 @@ export const makeRetrieval = <E, R>({
               });
             const ordinals = [
               ...new Set(
-                request.ordinals.flatMap((ordinal) =>
+                requestedOrdinals.flatMap((ordinal) =>
                   request.includeNeighbors
                     ? [ordinal - 1, ordinal, ordinal + 1]
                     : [ordinal],
@@ -195,7 +231,7 @@ export const makeRetrieval = <E, R>({
               Result: AssetChunkSchema,
               execute:
                 () => sql`SELECT id, processing_id, ordinal, content, heading_path, byte_start, byte_end, first_page, last_page
-        FROM asset_chunks WHERE processing_id = ${request.processingId} AND ${sql.in("ordinal", ordinals)} ORDER BY ordinal`,
+        FROM asset_chunks WHERE processing_id = ${processingId} AND ${sql.in("ordinal", ordinals)} ORDER BY ordinal`,
             })();
             if (
               chunks.reduce(
@@ -211,7 +247,7 @@ export const makeRetrieval = <E, R>({
               });
             return {
               assetId: request.assetId,
-              processingId: request.processingId,
+              processingId,
               chunks,
             };
           }),

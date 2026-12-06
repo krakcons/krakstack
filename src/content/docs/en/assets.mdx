@@ -7,7 +7,7 @@ order: 18
 locale: en
 section: assets
 type: how-to
-updatedAt: 2026-11-25
+updatedAt: 2026-12-05
 ---
 
 # Assets
@@ -21,60 +21,24 @@ Retrieval is built into `Assets`, not a separate service. Agents search relevant
 Install the package and its Effect peers:
 
 ```bash
-bun add @krak-stack/assets@0.1.1 @effect/sql-pg@4.0.0 effect@4.0.0
+bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
 ```
 
 The package exports compiled ESM and TypeScript declarations. Install it as a dependency; it is not a shadcn registry item.
 
-Use [Asset Input](/docs/asset-input) to upload or select assets and [Asset Table](/docs/asset-table) to browse the library in React or Effect UI HTML. Both are available from `@krak-stack/assets`. They accept application-provided records and callbacks; they do not call the Assets service directly.
+## Usage
 
-## Ownership and security
+This example connects a scan-enabled Assets API to a React asset library. The comments show which file each part belongs in. Your application supplies the PostgreSQL layer, durable workflow engine, and authentication.
 
-| Package owns                                                            | Application owns                                                                                             |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `assets`, `asset_processings`, `asset_chunks`, and `asset_migrations`   | PostgreSQL provisioning, credentials, backups, and retention policy                                          |
-| S3 operations, upload verification, extraction, indexing, and retrieval | S3 configuration, native Xberg deployment dependencies, and workflow-engine configuration                    |
-| Organization-scoped service inputs and reusable Effect schemas          | Authentication, authorization, trusted organization/actor scope, HTTP contracts, UI, and agent tool exposure |
-
-Derive organization and actor identifiers from authenticated server context. Never treat browser-provided identifiers as trusted scope. Import schemas from `@krak-stack/assets/schema`; the package deliberately has no HTTP or authentication adapter.
-
-## Wire the service and worker
-
-Supply an application-owned PostgreSQL layer, the KrakStack S3 service, and a durable Effect workflow engine:
-
-```ts
-import { Assets } from "@krak-stack/assets";
-import { assetProcessingWorkflowLayer } from "@krak-stack/assets/workflows";
-import { S3Service } from "@krak-stack/registry/service-s3";
-import { Layer } from "effect";
-
-// databaseLayer and workflowEngineLayer are application-owned.
-const assetsLayer = Assets.layer.pipe(
-  Layer.provide(S3Service.layer),
-  Layer.provide(databaseLayer),
-);
-
-const runtimeLayer = assetProcessingWorkflowLayer.pipe(
-  Layer.provideMerge(assetsLayer),
-  Layer.provide(workflowEngineLayer),
-);
-```
-
-Configure the SQL client to transform query names to snake case and result names to camel case, with `transformJson: false`. Keep the composed runtime alive in the server or worker. Operations that enqueue processing require the workflow engine; acquiring `Assets.layer` alone does not start a processing worker. See the [workflow layer guide](/docs/workflow-layer) for the shared engine pattern.
-
-## Scan uploads before publication
-
-Malware scanning is opt-in. For a scanning-required upload flow, use a release of Assets that exports `Assets.layerWithMalwareScanning` and a registry release with the [ClamAV client](/docs/clamav). Use the scan-enabled Assets layer in the API and worker. Run both workflow layers on a durable engine:
-
-```ts
-import { Assets } from "@krak-stack/assets";
-import {
-  assetProcessingWorkflowLayer,
-  assetUploadScanWorkflowLayer,
-} from "@krak-stack/assets/workflows";
+```tsx
+// assets.server.ts — configure storage, scanning, and workflows.
+import { Assets, AssetsAccess } from "@krak-stack/assets";
+import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
 import { ClamAV } from "@krak-stack/registry/clamav";
 import { S3Service } from "@krak-stack/registry/service-s3";
 import { Layer } from "effect";
+import { HttpRouter } from "effect/http";
+import { databaseLayer, workflowEngineLayer } from "./infrastructure";
 
 const assetsLayer = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(ClamAV.layer),
@@ -82,23 +46,122 @@ const assetsLayer = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(databaseLayer),
 );
 
-const runtimeLayer = Layer.merge(
-  assetProcessingWorkflowLayer,
-  assetUploadScanWorkflowLayer,
-).pipe(Layer.provideMerge(assetsLayer), Layer.provide(workflowEngineLayer));
+const assetsRuntimeLayer = assetWorkflowsLayer.pipe(
+  Layer.provideMerge(assetsLayer),
+  Layer.provideMerge(workflowEngineLayer),
+);
+
+// Mount /api/assets with middleware that provides a verified CurrentActor.
+// Default roles: owner and admin have all asset grants; member can list and read.
+// In middleware, derive grants with AssetsAccess.permissionsForRoles(verifiedRoles).
+export const assetRoutes = Assets.apiLayer().pipe(
+  HttpRouter.provideRequest(assetsRuntimeLayer),
+);
+
+// Existing Registry project: add Assets grants to matching roles.
+// projectAccess is your existing defineProjectAccess(...) result.
+const accessWithAssets = projectAccess.merge(AssetsAccess);
+// In your auth middleware, set CurrentActor.permissions from:
+// accessWithAssets.permissionsForRoles(verifiedRoles)
+// Keep the default Assets.apiLayer() shown above.
+//
+// If role names differ, map them explicitly:
+// projectAccess.merge(AssetsAccess, { roles: { librarian: "admin" } });
+
+// Alternative: keep your existing grant names and API-key permissions.
+// Pass this mapping to Assets.apiLayer(existingAssetGrants) instead.
+const existingAssetGrants = AssetsAccess.fromMatrix({
+  list: "courses:asset:read",
+  read: "courses:asset:read",
+  create: "courses:asset:create",
+  update: "courses:asset:update",
+  delete: "courses:asset:delete",
+});
+
+// assets-client.ts — create one shared runtime for the same-origin API.
+import { AssetsClient } from "@krak-stack/assets/client";
+import { makeAssetLibraryRuntime } from "@krak-stack/assets/commands";
+import { Layer } from "effect";
+import { FetchHttpClient } from "effect/http";
+
+const assetsClientLayer = AssetsClient.layer().pipe(
+  Layer.provide(FetchHttpClient.layer),
+);
+export const runtime = makeAssetLibraryRuntime(assetsClientLayer);
+
+// asset-library.tsx — pass access from the active session; keep selection in the form.
+// access contains a non-secret scopeKey and the asset permissions for that scope.
+import { AssetInput } from "@krak-stack/assets/asset-input/react";
+import { AssetTable } from "@krak-stack/assets/asset-table/react";
+import type { AssetLibraryAccess } from "@krak-stack/assets/queries";
+import { useState } from "react";
+import { runtime } from "./assets-client";
+
+export const AssetLibrary = ({ access }: { access: AssetLibraryAccess }) => {
+  const [assetId, setAssetId] = useState("");
+  return (
+    <>
+      <AssetInput
+        label="Course document"
+        kind="document"
+        value={assetId}
+        onChange={setAssetId}
+        runtime={runtime}
+        access={access}
+      />
+      <AssetTable runtime={runtime} access={access} />
+    </>
+  );
+};
 ```
+
+The browser’s `access` only controls what the UI shows. The API checks the verified actor and organization on every request. Give each actor and organization a distinct cache scope, and call `runtime.dispose()` when retiring the browser runtime.
+
+**Default permissions** (`Assets.apiLayer()`), rendered by [Access Table](/docs/access-table):
+
+{{assets-access-table}}
+
+These permissions apply within the verified organization. Listing alone does not include file URLs.
+
+`.merge(AssetsAccess)` adds the built-in Assets grants to matching project roles without replacing existing grants or importing new roles. Unmatched roles gain nothing unless explicitly mapped. Use `null` to skip a matching role. Merging role definitions doesn’t update existing API-key grants; use `fromMatrix(...)` if you want Assets to keep checking the grants those keys already have. A custom matrix denies any operation it omits.
+
+For Effect UI HTML, provide `assetLibraryLayer` with the `AssetsClient` layer instead of creating a React runtime. See [Asset Input](/docs/asset-input) and [Asset Table](/docs/asset-table) for both platforms and for use with host-provided `assets` and no HTTP.
+
+## HTTP API reference
+
+`@krak-stack/assets/api` exports the typed HttpApi contract. Your application can mount it with `Assets.apiLayer` and supply its own authentication and permissions. This reference describes the contract; the registry site does not run the asset endpoints.
+
+[Open the API reference in a full page](/api/assets/docs) · [OpenAPI JSON](/api/assets/openapi.json)
+
+{{assets-api-reference}}
+
+## Ownership and security
+
+| Package owns                                                               | Application owns                                                                          |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `assets`, `asset_processings`, `asset_chunks`, and `asset_migrations`      | PostgreSQL provisioning, credentials, backups, and retention policy                       |
+| S3 operations, upload verification, extraction, indexing, and retrieval    | S3 configuration, native Xberg deployment dependencies, and workflow-engine configuration |
+| Organization-scoped service inputs, Effect schemas, and an opt-in HTTP API | Authentication, authorization, trusted organization/actor scope, and agent tool exposure  |
+
+Provide a verified, request-scoped `CurrentActor` from `@krak-stack/registry/access`. Never trust browser-provided identity or organization scope. `Assets.apiLayer()` uses the built-in `AssetsAccess` grants; `AssetsAccess.fromMatrix(...)` maps existing grants if your project uses different ones. Assets does not configure authentication. Import `AssetsAccess` from `@krak-stack/assets/access` if you only need permissions, and resource schemas from `@krak-stack/assets/schema`.
+
+Configure the SQL client to transform query names to snake case and result names to camel case, with `transformJson: false`. Listing, downloading, and deleting files do not need an engine. Processing and upload scans use the host's `WorkflowEngine`; `Assets.layer` does not start one. Keep the composed runtime alive in the server or worker. See the [workflow layer guide](/docs/workflow-layer) for the shared engine pattern.
+
+## Scan uploads before publication
+
+Malware scanning is opt-in for direct service use and required by the built-in HTTP upload routes. The [Usage example](#usage) uses `Assets.layerWithMalwareScanning` with the [ClamAV client](/docs/clamav) and registers both workflows with `assetWorkflowsLayer`. When calling the service directly:
 
 1. Call `createUpload({ organizationId, payload })`, then PUT the file to the returned URL. Keep the bucket private.
 2. After the PUT succeeds, call `queueUploadScan({ organizationId, createdBy, payload })` with the completion payload, including `uploadToken`. Assets checks that the staged object exists before starting `FinalizeAssetUploadV1`. The worker verifies its actual size and checksum before scanning. Retrying the same request joins the same workflow; use a fresh upload token if the payload changes.
 3. After submission succeeds, poll `getUploadScan({ organizationId, createdBy, uploadToken })` as the same authenticated actor. The engine returns no verdict for either an unfinished workflow or an unknown token; both appear as `pending` with no asset ID. Show the scan state separately from upload progress and document extraction.
 
-| Status | What the application should do |
-| --- | --- |
-| `pending` | Show that the upload is awaiting or undergoing a scan. Keep it private while the worker retries transient failures. |
-| `published` | The upload was published. Use `assetId` for downloads if the asset still exists. Publication does not wait for extraction to be scheduled or completed. |
-| `rejected` or `unscannable` | Do not offer the file for download. Ask for a safe, scannable file. |
-| `invalid` | The staged bytes no longer match the upload, or the asset being replaced changed or was removed. Recheck the target before starting a fresh upload. |
-| `failed` | The scan attempts were exhausted. Start a new upload after resolving the underlying problem. |
+| Status                      | What the application should do                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pending`                   | Show that the upload is awaiting or undergoing a scan. Keep it private while the worker retries transient failures.                                     |
+| `published`                 | The upload was published. Use `assetId` for downloads if the asset still exists. Publication does not wait for extraction to be scheduled or completed. |
+| `rejected` or `unscannable` | Do not offer the file for download. Ask for a safe, scannable file.                                                                                     |
+| `invalid`                   | The staged bytes no longer match the upload, or the asset being replaced changed or was removed. Recheck the target before starting a fresh upload.     |
+| `failed`                    | The scan attempts were exhausted. Start a new upload after resolving the underlying problem.                                                            |
 
 The worker checks size and SHA-256, scans those bytes, and writes only those same bytes to a server-controlled key. The browser-writable `scan-staging/` key is never used for downloads or extraction. Apply a storage lifecycle rule to **that prefix only** (for example, seven days) to remove abandoned and rejected uploads. A replacement does not supersede the existing asset until it is published.
 

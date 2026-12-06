@@ -13,6 +13,91 @@ import {
   type AssetTableItem,
   type AssetTableSharedProps,
 } from "./schema";
+import { AssetLibraryActions } from "../../services/assets/library";
+
+const Manage = UiSchema.TaggedEnum({
+  Replace: { id: Schema.NullOr(Schema.String) },
+  Delete: { ids: Schema.Array(Schema.String) },
+  Deleted: { failed: Schema.Boolean },
+  ActionRequested: { action: AssetActionSchema, assetId: Schema.String },
+  DeleteSelected: { assetIds: Schema.Array(Schema.String) },
+});
+export class RemoveAssetRows extends Command.Service<RemoveAssetRows>()(
+  "asset-table/DeleteAssets",
+  {
+    args: { ids: Schema.Array(Schema.String) },
+    success: Manage,
+  },
+) {
+  static readonly layer = this.toLayer(
+    Effect.map(
+      AssetLibraryActions,
+      (transport) =>
+        ({ ids }) =>
+          transport.remove(ids).pipe(
+            Effect.match({
+              onSuccess: (result) =>
+                Manage.Deleted({ failed: result.failures.length > 0 }),
+              onFailure: () => Manage.Deleted({ failed: true }),
+            }),
+          ),
+    ),
+  );
+}
+export const assetTableManagementOptions = {
+  name: "AssetTableManagement",
+  model: Schema.Struct({
+    replaceId: Schema.NullOr(Schema.String),
+    deleting: Schema.Boolean,
+    failed: Schema.Boolean,
+  }),
+  message: Manage,
+  events: UiSchema.TaggedEnum({
+    ActionRequested: { action: AssetActionSchema, assetId: Schema.String },
+    DeleteSelected: { assetIds: Schema.Array(Schema.String) },
+  }),
+  restore: false,
+} as const;
+const management = Component.define(assetTableManagementOptions);
+type ManagementModel = typeof assetTableManagementOptions.model.Type;
+type ManagementMessage = typeof Manage.Type;
+type ManagementEvent = typeof assetTableManagementOptions.events.Type;
+const managementUpdate: (
+  context: Component.Update<
+    ManagementModel,
+    ManagementMessage,
+    ManagementEvent,
+    {}
+  >,
+  message: ManagementMessage,
+) =>
+  | ManagementModel
+  | Component.Step<
+      ManagementModel,
+      ManagementMessage,
+      ManagementEvent,
+      RemoveAssetRows
+    > = management.update({
+  Replace: ($, { id }) => $.evolve({ replaceId: id }),
+  Delete: ($, { ids }) =>
+    $.model.deleting
+      ? $.model
+      : $.evolve({ deleting: true, failed: false }).run(
+          RemoveAssetRows.make({ ids }),
+        ),
+  Deleted: ($, { failed }) => $.evolve({ deleting: false, failed }),
+  ActionRequested: ($, event) => $.emit(event),
+  DeleteSelected: ($, event) => $.emit(event),
+});
+export const assetTableManagementBehaviours = {
+  init: (): ManagementModel => ({
+    replaceId: null,
+    deleting: false,
+    failed: false,
+  }),
+  update: managementUpdate,
+};
+export { Manage as AssetTableManagementMessage };
 
 const defaultMessages = {
   en: {
@@ -28,6 +113,8 @@ const defaultMessages = {
     delete: "Delete",
     deleteSelected: "Delete selected",
     empty: "No assets found.",
+    loadFailed: "Could not load assets.",
+    deleteFailed: "Some assets could not be deleted.",
     copyLink: "Copy link",
     linkCopied: "Link copied.",
     copyLinkUnavailable:
@@ -47,6 +134,8 @@ const defaultMessages = {
     delete: "Supprimer",
     deleteSelected: "Supprimer la sélection",
     empty: "Aucun fichier trouvé.",
+    loadFailed: "Impossible de charger les fichiers.",
+    deleteFailed: "Certains fichiers n’ont pas pu être supprimés.",
     copyLink: "Copier le lien",
     linkCopied: "Lien copié.",
     copyLinkUnavailable:
@@ -86,10 +175,9 @@ export const assetNameReference = (asset: AssetTableItem) => ({
   ...assetImage(asset),
 });
 
-export const AssetTableEvents = UiSchema.TaggedEnum({
-  ActionRequested: { action: AssetActionSchema, assetId: Schema.String },
-  DeleteSelected: { assetIds: Schema.Array(Schema.String) },
-}).annotate({ identifier: "AssetTableEvents" });
+export const AssetTableEvents = assetTableManagementOptions.events.annotate({
+  identifier: "AssetTableEvents",
+});
 
 export const AssetTableMessage = UiSchema.TaggedEnum({
   ActionRequested: { action: AssetActionSchema, assetId: Schema.String },
@@ -110,10 +198,13 @@ const downloadAsset = Command.make(
   ({ url, name }) =>
     Effect.sync(() => {
       const link = document.createElement("a");
-      link.href = Redacted.value(url);
+      const href = Redacted.value(url);
+      link.href = href;
       link.download = name;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+      if (!href.startsWith("/")) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
       document.body.append(link);
       try {
         link.click();
@@ -148,13 +239,18 @@ const update: (
     DeleteSelected: ($, event) => $.emit(event),
     Dismiss: ($) => ({ ...$.model, copyLinkAssetId: null }),
     BuiltinRequested: ($, { action, assetId }) => {
-      const asset = $.props.assets.find(({ id }) => id === assetId);
+      const asset = $.props.assets?.find(({ id }) => id === assetId);
       if (!asset) return $.model;
       const url = assetUrl(asset);
       if (!url) return $.model;
       if (action === "download")
         return $.run(
-          downloadAsset.make({ url: Redacted.make(url), name: asset.name }),
+          downloadAsset.make({
+            url: Redacted.make(
+              url === `/api/assets/${assetId}/file` ? `${url}?download=1` : url,
+            ),
+            name: asset.name,
+          }),
         );
       if (action !== "copyLink" || $.model.copying !== null) return $.model;
       const copyUrl = assetCopyUrl(url);

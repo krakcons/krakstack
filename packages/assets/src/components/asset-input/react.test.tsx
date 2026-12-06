@@ -18,6 +18,27 @@ afterEach(() => {
 });
 
 describe("AssetInput", () => {
+  it("shows a thumbnail for the selected image and leaves external URLs intact", () => {
+    const url = "https://files.example.com/logo.png?signature=abc";
+    const { container } = render(
+      <AssetInput
+        assets={[
+          {
+            id: "logo",
+            name: "Logo.png",
+            mimeType: "image/png",
+            url,
+            updatedAt: new Date(1),
+          },
+        ]}
+        label="Image"
+        value="logo"
+        onChange={vi.fn()}
+      />,
+    );
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(url);
+  });
+
   it("keeps existing selections when several uploads finish together", async () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(288);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(320);

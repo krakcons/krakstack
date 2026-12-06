@@ -7,12 +7,16 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import { AssetInput, type AssetPublication } from "./react";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const selectFile = (file: File) => {
   const input = screen
@@ -24,6 +28,88 @@ const selectFile = (file: File) => {
 };
 
 describe("AssetInput uploads", () => {
+  it("previews local images before upload and in the progress rows", async () => {
+    const createObjectURL = vi.fn(() => "blob:local-image");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static createObjectURL = createObjectURL;
+        static revokeObjectURL = revokeObjectURL;
+      },
+    );
+    const transfer = Promise.withResolvers<string>();
+    const image = new File(["image"], "photo.png", { type: "image/png" });
+    const document = new File(["report"], "report.pdf", {
+      type: "application/pdf",
+    });
+    render(
+      <AssetInput
+        label="Assets"
+        multiple
+        uploader={{
+          upload: () => transfer.promise,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }}
+      />,
+    );
+
+    fireEvent.drop(screen.getByRole("button", { name: "Choose files" }), {
+      dataTransfer: { files: [image, document] },
+    });
+    const popup = await screen.findByRole("dialog");
+    expect(popup.querySelector("img")?.getAttribute("src")).toBe(
+      "blob:local-image",
+    );
+    expect(createObjectURL.mock.calls).toEqual([[image]]);
+
+    const dialog = within(popup);
+    fireEvent.click(dialog.getByRole("button", { name: "Upload" }));
+    expect(popup.querySelector("img")?.getAttribute("src")).toBe(
+      "blob:local-image",
+    );
+    expect(createObjectURL.mock.calls).toEqual([[image], [image]]);
+    expect(revokeObjectURL).toHaveBeenCalledTimes(1);
+    await act(async () => transfer.resolve("asset-1"));
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledTimes(2));
+  });
+
+  it("keeps staged files visible during exit and reopens with no files", async () => {
+    render(
+      <AssetInput
+        label="Assets"
+        multiple
+        uploadTrigger="button"
+        uploader={{
+          upload: async (file) => file.name,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    const popup = await screen.findByRole("dialog", { name: "Upload files" });
+    const dialog = within(popup);
+    fireEvent.drop(dialog.getByRole("button", { name: "Choose files" }), {
+      dataTransfer: { files: [new File(["report"], "report.pdf")] },
+    });
+    const exit = Promise.withResolvers<void>();
+    Object.defineProperty(popup, "getAnimations", {
+      value: () => [{ finished: exit.promise }],
+    });
+
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(dialog.getByText("report.pdf")).toBeTruthy();
+    await act(async () => exit.resolve());
+    await waitFor(() => expect(popup.isConnected).toBe(false));
+
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    const reopened = within(await screen.findByRole("dialog"));
+    expect(reopened.queryByText("report.pdf")).toBeNull();
+    expect(reopened.getByRole("button", { name: "Choose files" })).toBeTruthy();
+  });
+
   it("reviews a batch in one dialog and leaves it open after uploading", async () => {
     const upload = vi.fn(async (file: File) => file.name);
     render(

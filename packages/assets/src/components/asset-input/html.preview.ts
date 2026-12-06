@@ -8,6 +8,7 @@ import {
   bulkUploadMessages,
   initialAssets,
   mockUploader,
+  uploadDialogExample,
 } from "./index.preview";
 import { AssetInputItemSchema } from "./schema";
 
@@ -82,6 +83,10 @@ export const Preview = Html.component({
     };
     return h.div
       .class("grid min-w-0 grid-cols-1 gap-6")
-      .children(example(false), example(true));
+      .children(
+        input(h, { key: "upload-dialog", props: uploadDialogExample(locale) }),
+        example(false),
+        example(true),
+      );
   },
 });

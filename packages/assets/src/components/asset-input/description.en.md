@@ -13,17 +13,21 @@ updatedAt: "2026-12-05"
 
 # Asset Input
 
-`AssetInput` lets users create a new asset or select an existing one. Pass records containing `id`, `name`, and `mimeType`, the selected ID as `value`, and `onChange` to receive the next ID. Clearing the selection reports an empty string.
+`AssetInput` lets users create a new asset or select an existing one. To use the authenticated API, pass `runtime` and `access` in React, or provide `assetLibraryLayer` and pass `access` in Effect UI HTML. See [Assets](/docs/assets) for setup. The host still owns `value` and handles `onChange` or `Changed` and `Published`.
 
-Set `kind` to `image`, `video`, `caption`, or `document` to filter by MIME type. Captions are `text/vtt`; documents are files that are not images, videos, or captions. This filter is not upload validation.
+For a picker without HTTP, pass `assets` containing `id`, `name`, and `mimeType`. Clearing a single selection in React reports an empty string.
+
+Set `kind` to `image`, `video`, `caption`, or `document` to filter the picker and reject mismatched files before uploading. Captions are WebVTT files; documents are files that are not images, videos, or captions. This is a UI check, not a substitute for server-side validation.
 
 Pass `uploader` to enable drag-and-drop and **Choose file**. Picking files opens a dialog for confirmation and progress. After upload, click **Close** to dismiss it. In a selection field, uploading selects the file; the user still saves the form separately. **Choose asset** opens the searchable library. Removing the selected attachment clears the field without deleting the stored asset.
 
 After publication, `onChange` receives the new ID. Use `uploader.onPublished` to refresh `assets`. The preview simulates publication without sending files.
 
+Set `uploadTrigger="button"` to show an **Upload** button instead of the inline drop zone. The button opens the dialog with no files selected.
+
 Set `multiple` to enable **Choose assets** and batch uploads. In multiple mode, `value` and `onChange` use arrays of asset IDs. The field stays available so users can add more files or assets. Omit `assets`, `value`, and `onChange` for an upload-only field. Omit `uploader` for selection only, or pass a custom control as `uploadAction`.
 
-## Upload callbacks
+## Custom upload callbacks
 
 In Effect UI HTML, provide `assetUploadLayer({ upload, publish })` at the component boundary. Handle `Changed` to update the controlled selection and `Published` to add the new asset to the library and select its ID. React keeps its existing `onChange` and `uploader.onPublished` callbacks.
 

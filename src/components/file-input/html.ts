@@ -110,6 +110,14 @@ const PreviewFile = Mount.make(
     }),
 );
 
+export const FileThumbnail = <Msg>(h: Html.H<Msg>, file: File) =>
+  fileType(file.type) === "image"
+    ? h.img
+        .class("size-9 shrink-0 rounded-md object-cover")
+        .attr("alt", "")
+        .onMount(PreviewFile({ file: Redacted.make(file) }))
+    : FileTypeIcon(h, file.type);
+
 const props = Schema.Struct({
   ...filePickerOptions.props.fields,
   title: Schema.String,
@@ -130,7 +138,10 @@ export const FileInput = Html.component({
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = filePickerMessages(locale, p.messages);
     const files = p.files ?? [];
-    const icon = (file?: globalThis.File) => FileTypeIcon(h, file?.type ?? "");
+    const icon = (file?: globalThis.File) =>
+      file && p.showImageThumbnails
+        ? FileThumbnail(h, file)
+        : FileTypeIcon(h, file?.type ?? "");
     const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
     const inputLabel = p.multiple ? copy.chooseFiles : copy.chooseFile;
     // Kit FileDrop's temporary picker cannot carry this input's form name,

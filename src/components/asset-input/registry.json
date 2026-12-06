@@ -16,6 +16,16 @@
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
       "files": [
         {
+          "path": "packages/assets/src/services/assets/library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/library.ts"
+        },
+        {
+          "path": "packages/assets/src/services/assets/use-library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/use-library.ts"
+        },
+        {
           "path": "packages/assets/src/services/assets/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
@@ -74,6 +84,11 @@
       ],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
+        {
+          "path": "packages/assets/src/services/assets/library.ts",
+          "type": "registry:lib",
+          "target": "services/assets/library.ts"
+        },
         {
           "path": "packages/assets/src/services/assets/url.ts",
           "type": "registry:lib",

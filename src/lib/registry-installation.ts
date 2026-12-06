@@ -22,7 +22,9 @@ export const getRegistryInstallation = (
   platform: "react" | "html",
 ) => {
   const installItem = getRegistryInstallItem(item, platform);
-  const renderer = installItem === item ? "react" : "html";
+  const renderer = getRegistryRendererPath(installItem, platform)
+    ? platform
+    : "react";
   const component = getRegistryRendererDirectory(installItem, renderer);
   const packageName = getRegistryRendererPath(
     installItem,

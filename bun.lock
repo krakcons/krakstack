@@ -13,6 +13,7 @@
         "@effect/platform-browser": "4.2.0",
         "@effect/sql-pg": "4.2.0",
         "@iconify/react": "^6.0.2",
+        "@krak-stack/assets": "workspace:*",
         "@krak-stack/notifications": "workspace:*",
         "@krak-stack/registry": "workspace:*",
         "@lucas-barake/effect-form": "1.1.1",

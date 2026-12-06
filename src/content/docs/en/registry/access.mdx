@@ -1,0 +1,59 @@
+---
+slug: access
+path: /docs/access
+title: Access
+description: Define project permissions and display them with Access Table.
+order: 25
+locale: en
+section: libraries
+type: reference
+updatedAt: "2026-12-05"
+---
+
+# Access
+
+Access is a server-side role and permission library. It answers **what a caller is allowed to do**, not **who the caller is**. Your authentication provider verifies the session or API key and the caller’s organization. Access uses the effective grants supplied by that provider to check operations.
+
+## Install
+
+Use `bun add @krak-stack/registry` for the package imports below. To install the source instead, run `bunx shadcn@latest add @krak-stack/access` and import the library from `@/lib/access`.
+
+## Define roles and check a permission
+
+A **permission** names an operation, such as `course:read`. A **role** groups permissions. Access qualifies each grant with its project name, so `courses:course:read` is distinct from a grant with the same action in another project.
+
+```ts
+import { CurrentActor, Forbidden, defineProjectAccess, withPolicy } from "@krak-stack/registry/access";
+import { Effect } from "effect";
+
+const Access = defineProjectAccess({
+  project: "courses",
+  permissions: ["course:read", "course:update"],
+  roles: {
+    member: ["course:read"],
+    admin: ["course:read", "course:update"],
+  },
+});
+
+// Resolve the organization for a course query only after checking the grant.
+const courseReadScope = CurrentActor.pipe(
+  Effect.flatMap(({ organizationId }) =>
+    organizationId ? Effect.succeed({ organizationId }) : Effect.fail(new Forbidden()),
+  ),
+  withPolicy(Access.permission("course:read")),
+);
+
+// For sessions, compute grants only from roles verified for this organization.
+const grantsForSession = (verifiedRoles: readonly string[]) =>
+  Access.permissionsForRoles(verifiedRoles);
+```
+
+In your server middleware, provide `CurrentActor` with the verified `actor`, `organizationId`, and `permissions`. For sessions, `permissionsForRoles` computes the union of grants from the actor’s verified roles; unknown roles grant nothing. For API keys, supply the key’s verified effective grants instead of deriving them from roles. A missing grant fails the policy with `Forbidden`.
+
+Never use organization IDs or grants supplied by the browser as proof of access. A grant does not prove ownership of a particular record. Require an organization when the operation needs one and scope the data query to that verified organization.
+
+## Compose with another library
+
+`Access.merge(AssetsAccess)` adds the [Assets](/docs/assets) grants to matching local roles while preserving existing grants and permission namespaces. It does not import new roles or update API-key grants. Pass `{ roles: { librarian: "admin" } }` as the second argument if the role names differ, or map a role to `null` to skip it.
+
+Use the merged definition to calculate session grants before supplying `CurrentActor`. See [Access Table](/docs/access-table) to display role and API-key permissions as a read-only reference.

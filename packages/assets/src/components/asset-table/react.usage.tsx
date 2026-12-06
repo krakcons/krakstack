@@ -1,7 +1,16 @@
 import {
   AssetTable,
   type AssetTableProps,
+  type ConnectedAssetTableProps,
 } from "@krak-stack/assets/asset-table/react";
+
+// The app shares one runtime and supplies access from its authenticated session.
+export const ConnectedLibrary = ({
+  runtime,
+  access,
+}: ConnectedAssetTableProps) => (
+  <AssetTable runtime={runtime} access={access} />
+);
 
 export const FileLibrary = ({
   assets,

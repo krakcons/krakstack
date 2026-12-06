@@ -2,6 +2,20 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Permissions_Input_TitleInputs */
+/** @typedef {{}} Permissions_Input_Select_AllInputs */
+/** @typedef {{}} Permissions_Input_Clear_AllInputs */
+/** @typedef {{}} Permissions_Input_GroupInputs */
+/** @typedef {{}} Permissions_Input_ReadInputs */
+/** @typedef {{}} Permissions_Input_EditInputs */
+/** @typedef {{}} Permissions_Input_CreateInputs */
+/** @typedef {{}} Permissions_Input_DeleteInputs */
+/** @typedef {{}} Permissions_Input_ReportsInputs */
+/** @typedef {{}} Permissions_Input_Read_ReportsInputs */
+/** @typedef {{}} Permissions_Input_Export_ReportsInputs */
+/** @typedef {{}} Permissions_Input_TeamInputs */
+/** @typedef {{}} Permissions_Input_Read_TeamInputs */
+/** @typedef {{}} Permissions_Input_Invite_TeamInputs */
 /** @typedef {{}} Switch_AnimateInputs */
 /** @typedef {{}} Switch_RectangularInputs */
 /** @typedef {{}} Switch_RoundedInputs */
@@ -653,6 +667,202 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_EmptyInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Permissions" |
+*
+* @param {Permissions_Input_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_title = /** @type {((inputs?: Permissions_Input_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_title(inputs)
+	return __fr.permissions_input_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Select all" |
+*
+* @param {Permissions_Input_Select_AllInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_select_all = /** @type {((inputs?: Permissions_Input_Select_AllInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Select_AllInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_select_all(inputs)
+	return __fr.permissions_input_select_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Clear all" |
+*
+* @param {Permissions_Input_Clear_AllInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_clear_all = /** @type {((inputs?: Permissions_Input_Clear_AllInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Clear_AllInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_clear_all(inputs)
+	return __fr.permissions_input_clear_all(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Documents" |
+*
+* @param {Permissions_Input_GroupInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_group = /** @type {((inputs?: Permissions_Input_GroupInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_GroupInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_group(inputs)
+	return __fr.permissions_input_group(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Read documents" |
+*
+* @param {Permissions_Input_ReadInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_read = /** @type {((inputs?: Permissions_Input_ReadInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_ReadInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_read(inputs)
+	return __fr.permissions_input_read(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Edit documents" |
+*
+* @param {Permissions_Input_EditInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_edit = /** @type {((inputs?: Permissions_Input_EditInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_EditInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_edit(inputs)
+	return __fr.permissions_input_edit(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Create documents" |
+*
+* @param {Permissions_Input_CreateInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_create = /** @type {((inputs?: Permissions_Input_CreateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_CreateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_create(inputs)
+	return __fr.permissions_input_create(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Delete documents" |
+*
+* @param {Permissions_Input_DeleteInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_delete = /** @type {((inputs?: Permissions_Input_DeleteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_DeleteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_delete(inputs)
+	return __fr.permissions_input_delete(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reports" |
+*
+* @param {Permissions_Input_ReportsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_reports = /** @type {((inputs?: Permissions_Input_ReportsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_ReportsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_reports(inputs)
+	return __fr.permissions_input_reports(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Read reports" |
+*
+* @param {Permissions_Input_Read_ReportsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_read_reports = /** @type {((inputs?: Permissions_Input_Read_ReportsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Read_ReportsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_read_reports(inputs)
+	return __fr.permissions_input_read_reports(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Export reports" |
+*
+* @param {Permissions_Input_Export_ReportsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_export_reports = /** @type {((inputs?: Permissions_Input_Export_ReportsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Export_ReportsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_export_reports(inputs)
+	return __fr.permissions_input_export_reports(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Team" |
+*
+* @param {Permissions_Input_TeamInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_team = /** @type {((inputs?: Permissions_Input_TeamInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_TeamInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_team(inputs)
+	return __fr.permissions_input_team(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "View team members" |
+*
+* @param {Permissions_Input_Read_TeamInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_read_team = /** @type {((inputs?: Permissions_Input_Read_TeamInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Read_TeamInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_read_team(inputs)
+	return __fr.permissions_input_read_team(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Invite team members" |
+*
+* @param {Permissions_Input_Invite_TeamInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const permissions_input_invite_team = /** @type {((inputs?: Permissions_Input_Invite_TeamInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Permissions_Input_Invite_TeamInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.permissions_input_invite_team(inputs)
+	return __fr.permissions_input_invite_team(inputs)
+});
 /**
 * | output |
 * | --- |

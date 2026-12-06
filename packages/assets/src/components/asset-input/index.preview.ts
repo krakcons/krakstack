@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { m } from "@/paraglide/messages";
 import type { AssetUploadOptions } from "./index";
+import type { AssetInputSharedProps } from "./schema";
 
 export const initialAssets = [
   { id: "1", name: "Guide.pdf", mimeType: "application/pdf" },
@@ -14,6 +15,21 @@ export const bulkUploadMessages = (locale: string) => ({
     dialogDescription: m.asset_input_preview_upload_description(),
   },
 });
+
+export const uploadDialogExample = (locale: string) =>
+  ({
+    label: m.asset_input_preview_upload_files(),
+    locale,
+    multiple: true,
+    uploadTrigger: "button",
+    uploader: {
+      messages: {
+        [locale]: {
+          libraryDialogDescription: m.asset_input_preview_upload_description(),
+        },
+      },
+    },
+  }) satisfies AssetInputSharedProps;
 
 export const mockUploader: Pick<
   AssetUploadOptions<string>,

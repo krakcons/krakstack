@@ -98,6 +98,30 @@ export const FileTypeIcon = ({ mimeType }: { mimeType: string }) => {
   return <Icon aria-hidden="true" />;
 };
 
+export const FileThumbnail = ({ file }: { file: File }) => {
+  const image = useRef<HTMLImageElement>(null);
+  const isImage = fileType(file.type) === "image";
+  useEffect(() => {
+    const element = image.current;
+    if (!element || typeof URL.createObjectURL !== "function") return;
+    const url = URL.createObjectURL(file);
+    element.src = url;
+    return () => {
+      element.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    };
+  }, [file, isImage]);
+  return isImage ? (
+    <img
+      ref={image}
+      alt=""
+      className="size-9 shrink-0 rounded-md object-cover"
+    />
+  ) : (
+    <FileTypeIcon mimeType={file.type} />
+  );
+};
+
 export type FileInputProps = FilePickerSharedProps & {
   actions?: ReactNode;
   showAcceptHint?: boolean;
@@ -128,6 +152,7 @@ export const FileInput = ({
   onFilesChange,
   required,
   showAcceptHint = true,
+  showImageThumbnails,
   title,
 }: FileInputProps) => {
   const fileInputClasses = resolveFileInputClasses(classOverrides);
@@ -242,14 +267,19 @@ export const FileInput = ({
         {dropzone}
         {input}
         {files.length > 0 ? (
-          <AttachmentGroup className="w-full">
+          <AttachmentGroup className="w-full px-1 focus-within:mask-none">
             {files.map((selectedFile) => (
               <Attachment
                 key={filePickerKey(selectedFile)}
+                className="focus-within:ring-0"
                 state={invalid ? "error" : "idle"}
               >
                 <AttachmentMedia>
-                  <FileTypeIcon mimeType={selectedFile.type} />
+                  {showImageThumbnails ? (
+                    <FileThumbnail file={selectedFile} />
+                  ) : (
+                    <FileTypeIcon mimeType={selectedFile.type} />
+                  )}
                 </AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>{selectedFile.name}</AttachmentTitle>
@@ -284,7 +314,7 @@ export const FileInput = ({
         dropzone
       ) : (
         <Attachment
-          className="w-full"
+          className="w-full focus-within:ring-0"
           orientation="horizontal"
           state={invalid ? "error" : "done"}
         >
@@ -312,6 +342,8 @@ export const FileInput = ({
                 height={image.height}
                 className="size-full object-contain"
               />
+            ) : file && showImageThumbnails ? (
+              <FileThumbnail file={file} />
             ) : (
               <FileTypeIcon mimeType={file?.type ?? ""} />
             )}

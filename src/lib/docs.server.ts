@@ -59,10 +59,20 @@ export const compileMdxDocsPage = (
     throw new Error(`Body title does not match frontmatter in ${sourceFile}`);
   }
   const body = bodySource.replace(/^\s*#\s+.+?\r?\n+/, "");
+  const compiled = compileDocsMarkdown(body);
+  if (frontmatter.path === "/docs/assets") {
+    // Expand only this fixed, same-origin embed; arbitrary HTML stays escaped.
+    const title = Bun.escapeHTML(frontmatter.title);
+    compiled.html = compiled.html.replace(
+      "<p>{{assets-api-reference}}</p>",
+      () =>
+        `<iframe src="/api/assets/docs" title="${title}" loading="lazy" class="my-5 h-[min(72vh,52rem)] min-h-96 w-full rounded-lg border"></iframe>`,
+    );
+  }
 
   return Schema.decodeSync(DocsPageSchema)({
     ...frontmatter,
-    ...compileDocsMarkdown(body),
+    ...compiled,
     sourceFile,
   });
 };

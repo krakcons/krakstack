@@ -1,8 +1,19 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "@effect/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { Effect, Layer } from "effect";
+import { HttpClient, HttpClientResponse } from "effect/http";
+import { AssetsClient } from "../../client";
+import { makeAssetLibraryRuntime } from "../../commands";
 import { AssetTable } from "./react";
 
 afterEach(() => {
@@ -29,6 +40,113 @@ describe("AssetTable", () => {
     );
   });
 
+  it("updates the thumbnail URL when the asset is replaced without changing its ID", async () => {
+    const url = `/api/assets/${asset.id}/file`;
+    const image = { ...asset, name: "Logo.png", mimeType: "image/png", url };
+    const { container, rerender } = render(<AssetTable assets={[image]} />);
+    const thumbnail = () => container.querySelector("img")?.getAttribute("src");
+    await waitFor(() =>
+      expect(thumbnail()).toBe(`${url}?v=${+image.updatedAt}`),
+    );
+
+    const updatedAt = new Date(+image.updatedAt + 1000);
+    rerender(<AssetTable assets={[{ ...image, updatedAt }]} />);
+    await waitFor(() => expect(thumbnail()).toBe(`${url}?v=${+updatedAt}`));
+  });
+
+  it("never renders a previous scope or file grant and refreshes after deletion", async () => {
+    const id = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
+    const reads = vi.fn();
+    const deleteRow = vi.fn();
+    let name = "First organization.pdf";
+    let deleted = false;
+    const json = (value: object) => {
+      const response = Response.json(value);
+      // jsdom and the native Fetch implementation use different realms.
+      response.arrayBuffer = async () =>
+        Uint8Array.from(new TextEncoder().encode(await response.text())).buffer;
+      return response;
+    };
+    const runtime = makeAssetLibraryRuntime(
+      AssetsClient.layer({ baseUrl: "https://app.example.test" }).pipe(
+        Layer.provide(
+          Layer.succeed(
+            HttpClient.HttpClient,
+            HttpClient.make((request) =>
+              Effect.sync(() => {
+                if (request.method === "DELETE") {
+                  deleteRow(request.url);
+                  deleted = true;
+                  return HttpClientResponse.fromWeb(
+                    request,
+                    json({ deletedIds: [id], failures: [] }),
+                  );
+                }
+                reads();
+                return HttpClientResponse.fromWeb(
+                  request,
+                  json({
+                    items: deleted
+                      ? []
+                      : [{ ...asset, id, name, url: `/api/assets/${id}/file` }],
+                    stats: {
+                      assetCount: deleted ? 0 : 1,
+                      storageUsedBytes: 2048,
+                    },
+                  }),
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    try {
+      const { rerender } = render(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: [] }}
+        />,
+      );
+      expect(reads).not.toHaveBeenCalled();
+      rerender(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: ["list", "read"] }}
+        />,
+      );
+      await vi.waitFor(() => expect(reads).toHaveBeenCalledOnce());
+      await vi.waitFor(() => expect(document.body.textContent).toContain(name));
+      expect(await screen.findByText(name)).toBeTruthy();
+      rerender(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: ["list"] }}
+        />,
+      );
+      expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+      expect(await screen.findByText(name)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
+      name = "Second organization.pdf";
+      rerender(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "b", permissions: ["list", "delete"] }}
+        />,
+      );
+      expect(screen.queryByText("First organization.pdf")).toBeNull();
+      expect(await screen.findByText(name)).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+      await vi.waitFor(() => expect(screen.queryByText(name)).toBeNull());
+      expect(deleteRow).toHaveBeenCalledOnce();
+      expect(reads).toHaveBeenCalledTimes(4);
+    } finally {
+      cleanup();
+      await runtime.dispose();
+    }
+  });
+
   it("lets a host callback override a built-in download", async () => {
     const onDownload = vi.fn();
     const row = { ...asset, url: "/files/guide.pdf" };
@@ -41,7 +159,77 @@ describe("AssetTable", () => {
     expect(screen.queryByRole("checkbox", { name: "Select row" })).toBeNull();
   });
 
+  it("opens an empty replacement dialog directly from the row action", async () => {
+    const id = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
+    const runtime = makeAssetLibraryRuntime(
+      AssetsClient.layer({ baseUrl: "https://app.example.test" }).pipe(
+        Layer.provide(
+          Layer.succeed(
+            HttpClient.HttpClient,
+            HttpClient.make((request) =>
+              Effect.sync(() => {
+                const response = Response.json({
+                  items: [{ ...asset, id }],
+                  stats: { assetCount: 1, storageUsedBytes: 2048 },
+                });
+                response.arrayBuffer = async () =>
+                  Uint8Array.from(
+                    new TextEncoder().encode(await response.text()),
+                  ).buffer;
+                return HttpClientResponse.fromWeb(request, response);
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+    try {
+      render(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: ["list", "update"] }}
+        />,
+      );
+      const openReplacement = async () => {
+        fireEvent.click(await screen.findByRole("button", { name: "Actions" }));
+        fireEvent.click(
+          await screen.findByRole("menuitem", { name: "Replace" }),
+        );
+        return await screen.findByRole("dialog", {
+          name: "Replace: Guide.pdf",
+        });
+      };
+      const dialog = await openReplacement();
+      const fileInput =
+        dialog.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Expected a replacement file input");
+      expect(fileInput.files?.length).toBe(0);
+      expect(fileInput.multiple).toBe(false);
+      fireEvent.change(fileInput, {
+        target: {
+          files: [
+            new File(["replacement"], "new.pdf", { type: "application/pdf" }),
+          ],
+        },
+      });
+      expect(
+        await within(dialog).findByRole("button", { name: "Upload" }),
+      ).toBeTruthy();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(
+        (await openReplacement()).querySelector<HTMLInputElement>(
+          'input[type="file"]',
+        )?.files?.length,
+      ).toBe(0);
+    } finally {
+      cleanup();
+      await runtime.dispose();
+    }
+  });
+
   it("downloads a file directly without opening a preview", async () => {
+    const url = `/api/assets/${asset.id}/file`;
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, "click")
       .mockImplementation(() => {});
@@ -50,7 +238,7 @@ describe("AssetTable", () => {
         assets={[
           {
             ...asset,
-            url: "/files/guide.pdf",
+            url,
           },
         ]}
       />,
@@ -63,8 +251,9 @@ describe("AssetTable", () => {
     const link = click.mock.contexts[0];
     if (!(link instanceof HTMLAnchorElement))
       throw new Error("Expected a download link");
-    expect(link.getAttribute("href")).toBe("/files/guide.pdf");
+    expect(link.getAttribute("href")).toBe(`${url}?download=1`);
     expect(link.download).toBe(asset.name);
+    expect(link.target).toBe("");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

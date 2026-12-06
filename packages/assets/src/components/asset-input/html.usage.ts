@@ -1,6 +1,8 @@
 import { Redacted, Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { assetLibraryLayer } from "@krak-stack/assets/commands";
+import type { AssetLibraryAccess } from "@krak-stack/assets/queries";
 import {
   AssetInput,
   assetUploadLayer,
@@ -8,6 +10,38 @@ import {
   type AssetInputItem,
   type AssetUploadOptions,
 } from "@krak-stack/assets/asset-input/html";
+
+const Selection = UiSchema.TaggedEnum({
+  Changed: { ids: Schema.Array(Schema.String) },
+});
+
+// The app provides its authenticated AssetsClient to this component.
+export const makeConnectedAssetField = (
+  label: string,
+  access: AssetLibraryAccess,
+) =>
+  Html.component({
+    name: "ConnectedAssetField",
+    model: Schema.Array(Schema.String),
+    message: Selection,
+    restore: false,
+  })
+    .make({
+      init: () => [],
+      update: { Changed: (_, { ids }) => ids },
+      view: (h, ids) =>
+        AssetInput(h, {
+          props: { label, access, value: ids, multiple: true },
+          onEmit: (event) =>
+            Selection.Changed({
+              ids:
+                event._tag === "Changed"
+                  ? event.ids
+                  : [...new Set([...ids, event.assetId])],
+            }),
+        }),
+    })
+    .pipe(Component.provide(assetLibraryLayer));
 
 const Message = UiSchema.TaggedEnum({
   Changed: { ids: Schema.Array(Schema.String) },

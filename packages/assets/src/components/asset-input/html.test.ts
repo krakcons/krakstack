@@ -1,9 +1,10 @@
 import { expect, it } from "@effect/vitest";
-import { Effect, Redacted } from "effect";
+import { Effect, Layer, Redacted } from "effect";
 import { Component } from "effect/ui";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
-import { TestHost } from "effect/ui/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { AssetInput, assetUploadLayer } from "./html";
+import { AssetLibraryActions } from "../../services/assets/library";
 
 const props = {
   label: "Documents",
@@ -14,6 +15,120 @@ const report = () =>
   new File(["test"], "report.pdf", { type: "application/pdf" });
 const chooseFile = HtmlLocator.label("Choose file");
 const uploadButton = HtmlLocator.role("button", { name: "Upload" });
+
+it.effect("shows the thumbnail for the selected image", () =>
+  Effect.gen(function* () {
+    const url = "/api/assets/logo/file";
+    const play = yield* HtmlPlay.make(AssetInput, {
+      label: "Image",
+      value: "logo",
+      assets: [
+        {
+          id: "logo",
+          name: "Logo.png",
+          mimeType: "image/png",
+          url,
+          updatedAt: new Date(1000),
+        },
+      ],
+    });
+    yield* play.expect(Locator.attr("src", `${url}?v=1000`)).toExist();
+  }).pipe(Effect.provide(TestHost.layer())),
+);
+
+it.effect("opens the upload dialog without staging a file", () =>
+  Effect.gen(function* () {
+    let uploads = 0;
+    const input = AssetInput.pipe(
+      Component.provide(
+        assetUploadLayer({
+          upload: async () => String(++uploads),
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }),
+      ),
+    );
+    const play = yield* HtmlPlay.make(input, {
+      ...props,
+      uploadTrigger: "button",
+    });
+    const dialog = HtmlLocator.role("dialog", { name: "Upload files" });
+    yield* play.expect(chooseFile).toBeAbsent();
+    yield* play.click(uploadButton);
+    yield* play.expect(dialog).toExist();
+    yield* play.expect(chooseFile).toExist();
+    yield* play.drop(chooseFile, { files: [report()] });
+    yield* play.click(HtmlLocator.role("button", { name: "Cancel" }));
+    yield* play.expect(dialog).toBeAbsent();
+    yield* play.click(uploadButton);
+    yield* play.expect(dialog).toExist();
+    yield* play.expect(chooseFile).toExist();
+    expect(uploads).toBe(0);
+  }).pipe(Effect.provide(TestHost.layer())),
+);
+
+it.effect("rejects a dropped image in a document upload", () =>
+  Effect.gen(function* () {
+    let uploads = 0;
+    const input = AssetInput.pipe(
+      Component.provide(
+        assetUploadLayer({
+          upload: async () => String(++uploads),
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }),
+      ),
+    );
+    const play = yield* HtmlPlay.make(input, {
+      label: "Documents",
+      kind: "document",
+      uploader: {},
+    });
+    yield* play.drop(chooseFile, {
+      files: [new File(["test"], "image.png", { type: "image/png" })],
+    });
+    yield* play.expect(HtmlLocator.role("alert")).toExist();
+    expect(uploads).toBe(0);
+    expect(play.root.emitted).toHaveLength(0);
+  }).pipe(Effect.provide(TestHost.layer())),
+);
+
+it.effect(
+  "uses the connected transport for a replacement and emits its published ID",
+  () =>
+    Effect.gen(function* () {
+      const requests: string[] = [];
+      const input = AssetInput.pipe(
+        Component.provide(
+          Layer.succeed(AssetLibraryActions, {
+            upload: (file, _, replaceId) =>
+              Effect.sync(() => {
+                requests.push(`${file.name}:${replaceId}`);
+                return { assetId: "existing", attemptId: "replacement" };
+              }),
+            publish: ({ assetId, attemptId }) =>
+              Effect.sync(() => {
+                requests.push(`${assetId}:${attemptId}`);
+                return { status: "published" as const, assetId };
+              }),
+            remove: () => Effect.die("Unexpected deletion"),
+          }),
+        ),
+      );
+      const play = yield* HtmlPlay.make(input, {
+        label: "Replace report",
+        access: { scopeKey: "actor:org", permissions: ["update"] },
+        replaceId: "existing",
+      });
+      yield* play.drop(chooseFile, { files: [report()] });
+      yield* play.click(uploadButton);
+      yield* play
+        .expect(HtmlLocator.role("button", { name: "Close" }))
+        .toExist();
+      expect(requests).toEqual(["report.pdf:existing", "existing:replacement"]);
+      expect(
+        play.root.emitted.find((event) => event._tag === "Published")?.assetId,
+      ).toBe("existing");
+    }).pipe(Effect.provide(TestHost.layer())),
+);
 
 it.effect(
   "reviews dropped files, then publishes without closing the dialog",

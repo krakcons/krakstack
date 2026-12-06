@@ -1,10 +1,12 @@
 import { Schema } from "effect";
+import { AssetLibraryAccessSchema } from "../../services/assets/library";
 
 export const AssetInputItemSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   mimeType: Schema.String,
   url: Schema.optionalKey(Schema.String),
+  updatedAt: Schema.optionalKey(Schema.Date),
 }).annotate({ identifier: "AssetInputItem" });
 export type AssetInputItem = typeof AssetInputItemSchema.Type;
 
@@ -29,6 +31,7 @@ export const AssetUploadMessagesSchema = Schema.Record(
     libraryDialogTitle: text,
     libraryDialogDescription: text,
     uploadError: text,
+    kindError: text,
     publishError: text,
   }),
 ).annotate({ identifier: "AssetUploadMessages" });
@@ -42,6 +45,9 @@ export type AssetUploadProps = typeof AssetUploadPropsSchema.Type;
 
 export const AssetInputPropsSchema = Schema.Struct({
   label: Schema.String,
+  access: Schema.optionalKey(AssetLibraryAccessSchema),
+  replaceId: text,
+  uploadTrigger: Schema.optionalKey(Schema.Literal("button")),
   assets: Schema.optionalKey(Schema.Array(AssetInputItemSchema)),
   kind: Schema.optionalKey(AssetKindSchema),
   value: Schema.optionalKey(

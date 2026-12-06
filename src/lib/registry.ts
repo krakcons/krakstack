@@ -56,7 +56,7 @@ export const getRegistryRendererPath = (
 ) => {
   for (const { path } of item?.files ?? []) {
     const [, renderer] =
-      /^(?:packages\/[^/]+\/)?src\/components\/[^/]+\/(react\.tsx?|html\.ts)$/.exec(
+      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+)\/(react\.tsx?|html\.ts)$/.exec(
         path,
       ) ?? [];
     if (renderer?.startsWith(`${platform}.`)) return path;
@@ -66,7 +66,10 @@ export const getRegistryRendererPath = (
 export const getRegistryRendererDirectory = (
   item: Pick<RegistryItem, "files"> | undefined,
   platform: "react" | "html",
-) => getRegistryRendererPath(item, platform)?.split("/").at(-2);
+) =>
+  getRegistryRendererPath(item, platform)
+    ?.replace(/^(?:packages\/[^/]+\/)?src\/(?:components|lib)\//, "")
+    .replace(/\/(?:react\.tsx?|html\.ts)$/, "");
 
 export function getRegistryGroup(item: RegistryItem) {
   if (
@@ -82,6 +85,7 @@ export function getRegistryGroup(item: RegistryItem) {
   if (
     [
       "query-helpers",
+      "access",
       "docs",
       "documentation-toolkit",
       "httpapi-toolkit",

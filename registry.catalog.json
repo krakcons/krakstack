@@ -6,6 +6,97 @@
   },
   "entries": [
     {
+      "order": 456,
+      "item": {
+        "name": "access",
+        "type": "registry:lib",
+        "title": "Access",
+        "description": "Headless project roles and permission policies.",
+        "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+        "dependencies": ["effect@^4.2.0"],
+        "files": [
+          {
+            "path": "src/lib/access/index.ts",
+            "type": "registry:lib",
+            "target": "lib/access/index.ts"
+          }
+        ]
+      }
+    },
+    {
+      "order": 457,
+      "item": {
+        "name": "access-table",
+        "type": "registry:component",
+        "title": "Access Table",
+        "description": "Display project role grants and API-key permissions in React.",
+        "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+        "registryDependencies": ["@krak-stack/access"],
+        "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
+        "files": [
+          {
+            "path": "src/lib/access/table/index.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/index.ts"
+          },
+          {
+            "path": "src/lib/access/table/schema.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/schema.ts"
+          },
+          {
+            "path": "src/lib/access/table/classes.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/classes.ts"
+          },
+          {
+            "path": "src/lib/access/table/react.tsx",
+            "type": "registry:component",
+            "target": "lib/access/table/react.tsx"
+          }
+        ]
+      }
+    },
+    {
+      "order": 458,
+      "item": {
+        "name": "access-table-html",
+        "type": "registry:component",
+        "title": "Access Table (Effect UI HTML)",
+        "description": "Display project role grants and API-key permissions without React.",
+        "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+        "registryDependencies": ["@krak-stack/access"],
+        "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+        "files": [
+          {
+            "path": "src/lib/access/table/index.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/index.ts"
+          },
+          {
+            "path": "src/lib/access/table/schema.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/schema.ts"
+          },
+          {
+            "path": "src/lib/access/table/classes.ts",
+            "type": "registry:lib",
+            "target": "lib/access/table/classes.ts"
+          },
+          {
+            "path": "src/lib/access/table/html.ts",
+            "type": "registry:component",
+            "target": "lib/access/table/html.ts"
+          },
+          {
+            "path": "src/lib/lucide-effect.ts",
+            "type": "registry:lib",
+            "target": "lib/lucide-effect.ts"
+          }
+        ]
+      }
+    },
+    {
       "order": 10,
       "item": {
         "name": "rich-text",

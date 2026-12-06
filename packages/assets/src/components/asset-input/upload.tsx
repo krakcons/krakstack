@@ -2,8 +2,14 @@
 
 import { Redacted } from "effect";
 import { Component, View } from "effect/ui";
-import { useId, useLayoutEffect, useState, type ReactNode } from "react";
-import { FileInput, FileTypeIcon } from "@/components/file-input/react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { FileInput, FileThumbnail } from "@/components/file-input/react";
 import { UploadAttachment } from "@/components/upload-attachment/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +20,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { useModel } from "@/lib/effect-ui-adapter/use-model";
 import {
@@ -24,8 +31,10 @@ import {
   assetUploadMessages,
   assetUploadState,
   canCloseAssetUpload,
+  hasInvalidAssetFiles,
   type AssetUploadOptions,
 } from "./index";
+import type { AssetInputSharedProps } from "./schema";
 
 export type { AssetPublication, AssetUploadOptions } from "./index";
 
@@ -62,6 +71,7 @@ const bindTransport = <Context,>(
 
 export const UploadSession = <Context,>({
   accept,
+  kind,
   multiple,
   upload,
   publish,
@@ -73,6 +83,8 @@ export const UploadSession = <Context,>({
   actions,
   selectsAsset,
   showPicker,
+  uploadTrigger,
+  onReplacementClose,
 }: AssetUploadOptions<Context> & {
   locale: string;
   title: string;
@@ -80,6 +92,9 @@ export const UploadSession = <Context,>({
   selectsAsset: boolean;
   showPicker: boolean;
   multiple?: boolean;
+  kind?: import("./schema").AssetKind;
+  uploadTrigger?: AssetInputSharedProps["uploadTrigger"];
+  onReplacementClose?: () => void;
 }) => {
   const id = useId();
   const [binding] = useState(() => bindTransport({ upload, publish }));
@@ -94,6 +109,7 @@ export const UploadSession = <Context,>({
     {
       label: title,
       multiple,
+      ...(kind === undefined ? {} : { kind }),
       uploader: { accept, messages, processingLabel },
     },
     {
@@ -103,16 +119,21 @@ export const UploadSession = <Context,>({
       },
     },
   );
+  const isReplacement = onReplacementClose !== undefined;
+  useEffect(() => {
+    if (isReplacement) send(Message.Open());
+  }, [isReplacement, send]);
   const labels = assetUploadMessages(locale, messages);
   const stage = (files: readonly File[]) =>
     send(Message.Stage({ files: files.map((file) => Redacted.make(file)) }));
   const setFiles = (files: readonly File[]) =>
     send(Message.SetFiles({ files: files.map((file) => Redacted.make(file)) }));
   const staged = files.map(Redacted.value);
+  const invalid = hasInvalidAssetFiles(files, kind);
 
   return (
     <>
-      {showPicker && (
+      {showPicker && !uploadTrigger && (
         <FileInput
           id={id}
           name=""
@@ -130,16 +151,34 @@ export const UploadSession = <Context,>({
       <Dialog
         open={open}
         onOpenChange={(open) => {
-          if (!open) send(Message.Dismiss());
+          send(open ? Message.Open() : Message.Dismiss());
+        }}
+        onOpenChangeComplete={(open) => {
+          if (!open) {
+            send(Message.Closed());
+            onReplacementClose?.();
+          }
         }}
       >
+        {showPicker && uploadTrigger === "button" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <DialogTrigger render={<Button type="button" />}>
+              {labels.upload}
+            </DialogTrigger>
+            {actions}
+          </div>
+        )}
         <DialogContent
           showCloseButton={false}
-          className="max-h-[85dvh] min-w-0 grid-cols-1 overflow-y-auto"
+          className="max-h-[85dvh] min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto [overflow-wrap:anywhere]"
         >
           <DialogHeader>
             <DialogTitle>
-              {selectsAsset ? labels.dialogTitle : labels.libraryDialogTitle}
+              {isReplacement
+                ? title
+                : selectsAsset
+                  ? labels.dialogTitle
+                  : labels.libraryDialogTitle}
             </DialogTitle>
             <DialogDescription>
               {selectsAsset
@@ -148,16 +187,16 @@ export const UploadSession = <Context,>({
             </DialogDescription>
           </DialogHeader>
           {jobs.length ? (
-            <div className="grid w-full min-w-0 grid-cols-1 gap-2 overflow-y-auto">
+            <div className="grid min-w-0 grid-cols-1 gap-2">
               {jobs.map((job) => {
                 const file = Redacted.value(job.file);
                 const remove = () => send(Message.RemoveJob({ id: job.id }));
                 return (
                   <UploadAttachment
                     key={job.id}
-                    className="w-full min-w-0 flex-nowrap"
+                    className="w-full min-w-0 flex-nowrap focus-within:ring-0"
                     name={file.name}
-                    fileIcon={<FileTypeIcon mimeType={file.type} />}
+                    fileIcon={<FileThumbnail file={file} />}
                     state={assetUploadState(job, labels)}
                     locale={locale}
                     messages={
@@ -179,6 +218,7 @@ export const UploadSession = <Context,>({
           ) : (
             <FileInput
               id={`${id}-staged`}
+              showImageThumbnails
               name=""
               title={title}
               multiple={multiple}
@@ -193,12 +233,21 @@ export const UploadSession = <Context,>({
               locale={locale}
             />
           )}
+          {invalid && (
+            <p role="alert" className="text-destructive text-sm">
+              {labels.kindError}
+            </p>
+          )}
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
               {canCloseAssetUpload(jobs) ? labels.close : labels.cancel}
             </DialogClose>
             {!jobs.length && staged.length > 0 && (
-              <Button type="button" onClick={() => send(Message.Upload())}>
+              <Button
+                type="button"
+                disabled={invalid}
+                onClick={() => send(Message.Upload())}
+              >
                 {labels.upload}
               </Button>
             )}
