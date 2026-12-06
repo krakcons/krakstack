@@ -1,13 +1,13 @@
 "use client";
 
 import { Download, Link2, RefreshCw, Trash2 } from "lucide-react";
-import { Component, View } from "effect/ui";
+import { Component } from "effect/ui";
 import { Layer } from "effect";
-import { useMemo } from "react";
+import { AsyncResult } from "effect/reactivity";
+import { useMemo, type JSX } from "react";
 import { AssetInput } from "../asset-input/react";
 import { libraryUpload } from "../asset-input/index";
 import { UploadSession } from "../asset-input/upload";
-import { useAssetLibrary } from "../../services/assets/use-library";
 import type { AssetLibraryRuntime } from "../../services/assets/library";
 import { FileTypeIcon } from "@/components/file-input/react";
 import { formatBytes } from "@/components/data-table/index";
@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { CopyButton } from "@/components/copy-button/react";
 import { WriteClipboard } from "@/components/copy-button/index";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   assetCopyUrl,
   assetNameReference,
@@ -40,6 +40,8 @@ import {
   assetTableOptions,
   assetTableManagementOptions,
   assetTableManagementBehaviours,
+  assetTableLibraryOptions,
+  assetTableLibraryBehaviours,
   AssetTableManagementMessage,
   RemoveAssetRows,
   assetUrl,
@@ -67,17 +69,25 @@ export type ConnectedAssetTableProps = Omit<AssetTableProps, "assets"> & {
   access: NonNullable<AssetTableSharedProps["access"]>;
 };
 
-const managementModel = Component.define(assetTableManagementOptions).make({
-  ...assetTableManagementBehaviours,
-  view: () => View.text(""),
-});
+const managementModel = React.component(assetTableManagementOptions).make(
+  assetTableManagementBehaviours,
+);
+const libraryModel = React.component(assetTableLibraryOptions).make(
+  assetTableLibraryBehaviours,
+);
 
 const ConnectedAssetTable = ({
   runtime,
   access,
   ...props
 }: ConnectedAssetTableProps) => {
-  const library = useAssetLibrary(runtime, access);
+  const canList = access.permissions.includes("list");
+  const showFiles = access.permissions.includes("read");
+  // Only restart the read when its grants change; management commands stay mounted.
+  const library = useMemo(
+    () => libraryModel.pipe(Component.provide(runtime.layer)),
+    [runtime, canList, showFiles],
+  );
   const component = useMemo(
     () =>
       managementModel.pipe(
@@ -87,10 +97,13 @@ const ConnectedAssetTable = ({
       ),
     [runtime],
   );
-  const { model, send } = useModel(component, {});
+  const { queries } = React.useView(library, { access });
+  const { model, send } = React.useView(component, {});
+  const result = queries?.library ?? AsyncResult.initial();
   const locale = useKrakstackLocale(props.locale);
   const labels = assetTableMessages(locale, props.messages);
-  const rows = library.data?.items ?? [];
+  const rows =
+    canList && AsyncResult.isSuccess(result) ? result.value.items : [];
   const replacement = rows.find(({ id }) => id === model.replaceId);
   const replace = (id: string | null) =>
     send(AssetTableManagementMessage.Replace({ id }));
@@ -128,10 +141,11 @@ const ConnectedAssetTable = ({
         {...props}
         assets={rows}
         status={{
-          loading:
-            access.permissions.includes("list") &&
-            (library.status === "idle" || library.status === "loading"),
-          error: library.status === "failed" ? labels.loadFailed : undefined,
+          loading: canList && AsyncResult.isInitial(result),
+          error:
+            canList && AsyncResult.isFailure(result)
+              ? labels.loadFailed
+              : undefined,
           ...props.status,
         }}
         onReplace={
@@ -154,8 +168,8 @@ const ConnectedAssetTable = ({
 
 export function AssetTable<T extends AssetTableItem>(
   props: AssetTableProps<T>,
-): React.JSX.Element;
-export function AssetTable(props: ConnectedAssetTableProps): React.JSX.Element;
+): JSX.Element;
+export function AssetTable(props: ConnectedAssetTableProps): JSX.Element;
 export function AssetTable<T extends AssetTableItem>(
   props: AssetTableProps<T> | ConnectedAssetTableProps,
 ) {
@@ -166,8 +180,8 @@ export function AssetTable<T extends AssetTableItem>(
   );
 }
 
-const tableModel = Component.define(assetTableOptions)
-  .make({ ...assetTableBehaviours, view: () => View.text("") })
+const tableModel = React.component(assetTableOptions)
+  .make(assetTableBehaviours)
   .pipe(Component.provide(WriteClipboard.browser));
 
 const AssetTableView = <T extends AssetTableItem>({
@@ -184,7 +198,7 @@ const AssetTableView = <T extends AssetTableItem>({
 }: AssetTableProps<T>) => {
   const locale = useKrakstackLocale(localeOverride);
   const labels = assetTableMessages(locale, messages);
-  const { model, send } = useModel(tableModel, { assets });
+  const { model, send } = React.useView(tableModel, { assets });
   const dialogAsset = assets.find(({ id }) => id === model.copyLinkAssetId);
   const url = dialogAsset && assetUrl(dialogAsset);
   const dialogUrl = url && assetCopyUrl(url);

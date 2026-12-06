@@ -11,7 +11,7 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, vi } from "vitest";
-import { ModelMessageLogContext } from "@/lib/effect-ui-adapter/use-model";
+import { ModelMessageLogContext } from "@/lib/effect-ui-adapter/react";
 import { EditableText } from "./react";
 
 afterEach(cleanup);

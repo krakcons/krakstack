@@ -62,6 +62,7 @@ const PaginationSchema = Schema.Union([
 export const DataTableItemSchema = Schema.Struct({
   value: Schema.NonEmptyString,
   label: Schema.String,
+  imageSrc: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "DataTableItem" });
 
 type TableIcon = ReturnType<typeof createLucideIcon>;
@@ -237,6 +238,7 @@ const DataTableFieldSchema = Schema.Union([
     typeOptions: Schema.optionalKey(
       Schema.Struct({
         imageVariant: Schema.optionalKey(Schema.Literals(["circle", "square"])),
+        appearance: Schema.optionalKey(Schema.Literal("resource")),
         fallbackIcons: Schema.optionalKey(
           Schema.Record(Schema.String, TableIconSchema),
         ),
@@ -272,6 +274,9 @@ const DataTableFieldSchema = Schema.Union([
     options: Schema.optionalKey(Schema.Array(DataTableItemSchema)),
     allowRemove: Schema.optionalKey(Schema.Boolean),
     itemActions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),
+    itemActionIcons: Schema.optionalKey(
+      Schema.Record(Schema.String, TableIconSchema),
+    ),
     display: Schema.optionalKey(Schema.Literals(["list", "icon", "badge"])),
     visibleCount: Schema.optionalKey(
       Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),

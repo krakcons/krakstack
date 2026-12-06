@@ -4,15 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Check, Copy, TriangleAlert } from "lucide-react";
 import { Redacted } from "effect";
 import { Component } from "effect/ui";
-import { useLayoutEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   CopyButtonMessage,
-  CopyButtonModel,
+  copyButtonBehaviours,
   copyButtonLabel,
   copyButtonMessages,
+  copyButtonOptions,
   copyButtonStatus,
   WriteClipboard,
 } from "./index";
@@ -35,6 +35,10 @@ type CopyButtonProps = Omit<
     onCopyError?: (error: Error) => void;
   };
 
+const CopyButtonModel = React.component(copyButtonOptions)
+  .make(copyButtonBehaviours)
+  .pipe(Component.provide(WriteClipboard.browser));
+
 export function CopyButton({
   value,
   valueDescription,
@@ -51,46 +55,27 @@ export function CopyButton({
 }: CopyButtonProps) {
   const locale = useKrakstackLocale(localeOverride);
   const labels = copyButtonMessages(locale, messages);
-  const callbacks = useRef({
-    onCopied,
-    onCopyError,
-    failureLabel: labels.copyFailed,
-  });
-  useLayoutEffect(() => {
-    callbacks.current = {
-      onCopied,
-      onCopyError,
-      failureLabel: labels.copyFailed,
-    };
-  }, [onCopied, onCopyError, labels.copyFailed]);
-  const [component] = useState(() =>
-    CopyButtonModel.pipe(
-      Component.provide(
-        WriteClipboard.layerFromWrite(async (text) => {
-          const { onCopied, onCopyError, failureLabel } = callbacks.current;
-          try {
-            await navigator.clipboard.writeText(text);
-            onCopied?.();
-          } catch (cause) {
-            onCopyError?.(
-              cause instanceof Error
-                ? cause
-                : new Error(failureLabel, { cause }),
-            );
-            throw cause;
-          }
-        }),
-      ),
-    ),
-  );
   const {
     model: { status },
     send,
-  } = useModel(component, {
-    value: Redacted.make(value),
-    disabled: disabled ?? false,
-    resetDelay,
-  });
+  } = React.useView(
+    CopyButtonModel,
+    { value: Redacted.make(value), disabled: disabled ?? false, resetDelay },
+    {
+      onEmit: (event) => {
+        if (event._tag === "Copied") {
+          onCopied?.();
+        } else {
+          const cause = event.cause && Redacted.value(event.cause);
+          onCopyError?.(
+            cause instanceof Error
+              ? cause
+              : new Error(labels.copyFailed, { cause }),
+          );
+        }
+      },
+    },
+  );
   const accessibleLabel =
     ariaLabel ?? copyButtonLabel(labels.copy, valueDescription);
   const isLarge = copyVariant === "large";

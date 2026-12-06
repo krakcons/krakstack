@@ -117,7 +117,7 @@ const sourceAliasPlugin: Bun.BunPlugin = {
         return { path, external: true };
       }
       // Share the message-log context with consumers of the public hook.
-      if (path === "@/lib/effect-ui-adapter/use-model") {
+      if (path === "@/lib/effect-ui-adapter/react") {
         return {
           path: "@krak-stack/registry/effect-ui-adapter/react",
           external: true,

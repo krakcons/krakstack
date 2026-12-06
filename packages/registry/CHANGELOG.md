@@ -1,5 +1,19 @@
 # @krak-stack/registry
 
+## 0.11.10
+
+### Patch Changes
+
+- Align Effect HTML data table list avatars and menu spacing with React. Support optional list image URLs, resource-style reference cells, and icons on list item actions.
+
+  Match sticky data table headers, row actions, and results footers to the dialog background when rendered inside a dialog.
+- Fix shadcn source installation of the React adapter and support HTML locale reads on both Effect 4.2.0 and 4.2.1.
+- Add a QRCode component for React and Effect UI HTML. Both renderers generate accessible inline SVG locally using the same encoder.
+- Import `{ React }` from `@krak-stack/registry/effect-ui-adapter/react` to define models with `React.component(options).make(behaviours)` and read typed query snapshots with `React.useView(Component, props)` instead of `useModel`. Source installs place the adapter at `@/lib/effect-ui-adapter/react`.
+- Share asset library query wiring across React and Effect UI HTML. React reads query snapshots directly while preserving the existing asset library API and refreshing the list after publish or delete.
+- Use the same clipboard command layer for React and HTML CopyButton. React copy callbacks receive the command outcome without recreating the model when callback props change.
+- Add `React.useCommandBinding` for commands backed by React callback props. EditableText, DangerConfirmation, and Support use it to pick up updated callbacks without remounting their models.
+
 ## 0.11.9
 
 ### Patch Changes

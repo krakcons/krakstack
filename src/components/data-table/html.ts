@@ -109,7 +109,9 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableListEntryClasses,
   tableResultsFooterClass,
+  tableSurfaceContext,
 } from "./classes";
 
 export { DataTableEdit, DataTableEvents } from "./index";
@@ -341,6 +343,18 @@ export const DataTable = Html.component({
       icon?: MenuIcon;
       rowIcon?: DataTableRowAction["icon"];
     };
+    const listAvatar = (label: string, imageSrc?: string) =>
+      h.span
+        .attr("aria-hidden", "true")
+        .class(tableListEntryClasses.avatar)
+        .children(
+          imageSrc && !model.failedImages.includes(imageSrc)
+            ? h.img
+                .class(tableListEntryClasses.image)
+                .attrs({ src: imageSrc, alt: "", loading: "lazy" })
+                .on("error", Message.ReferenceImageFailed({ src: imageSrc }))
+            : tableInitials(label),
+        );
     const indicator = (icon?: MenuIcon) =>
       icon ? icons[icon](h, { size: 16, className: "shrink-0" }) : undefined;
     type SubmenuItem = MenuAction & {
@@ -363,6 +377,8 @@ export const DataTable = Html.component({
         childSearch?: boolean;
         separatorBefore?: boolean;
         children?: readonly SubmenuItem[];
+        detail?: View.Content<typeof Message.Type>;
+        keepOpen?: boolean;
       })[],
       inBar = false,
       searchLabel?: string,
@@ -549,6 +565,8 @@ export const DataTable = Html.component({
                         icon,
                         rowIcon,
                         separatorBefore,
+                        detail,
+                        keepOpen,
                       }) => {
                         if (children || filterEditor) {
                           const subitems = children ?? [];
@@ -598,7 +616,10 @@ export const DataTable = Html.component({
                                 separatorBefore && MenuSeparator(h, menu),
                                 MenuSubTrigger(h, menu, submenu, {
                                   value: id,
-                                }).children(indicator(icon), name),
+                                  class: relationship
+                                    ? tableListEntryClasses.menuItem
+                                    : undefined,
+                                }).children(indicator(icon), detail ?? name),
                                 MenuPositioner(h, submenu).children(
                                   MenuPopup(h, submenu).children(
                                     childSearch &&
@@ -620,6 +641,7 @@ export const DataTable = Html.component({
                                           variant,
                                           keepOpen,
                                           icon,
+                                          rowIcon,
                                           checked,
                                           radio,
                                           separatorBefore,
@@ -641,8 +663,15 @@ export const DataTable = Html.component({
                                               : MenuItem(h, submenu, {
                                                   ...options,
                                                   variant,
+                                                  class: relationship
+                                                    ? tableListEntryClasses.menuItem
+                                                    : undefined,
                                                 });
                                           const content = part.children(
+                                            rowIcon?.(h, {
+                                              size: 16,
+                                              className: "shrink-0",
+                                            }),
                                             indicator(icon),
                                             name,
                                           );
@@ -665,6 +694,7 @@ export const DataTable = Html.component({
                             "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground relative flex min-h-[30px] cursor-default items-center gap-2 rounded-sm px-2 whitespace-nowrap outline-none select-none data-[disabled]:opacity-45",
                             variant === "destructive" &&
                               "text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive",
+                            relationship && tableListEntryClasses.menuItem,
                           ),
                         );
                         const part = radio
@@ -678,7 +708,7 @@ export const DataTable = Html.component({
                             : menu.item({
                                 element,
                                 value: id,
-                                closeOnClick: !searchLabel,
+                                closeOnClick: !searchLabel && !keepOpen,
                               });
                         const content = part.children(
                           rowIcon?.(h, { size: 16, className: "shrink-0" }),
@@ -688,7 +718,7 @@ export const DataTable = Html.component({
                               .class("w-3")
                               .children(checked ? "✓" : ""),
                           indicator(icon),
-                          name,
+                          detail ?? name,
                         );
                         return separatorBefore
                           ? h.div.children(MenuSeparator(h, menu), content)
@@ -970,6 +1000,10 @@ export const DataTable = Html.component({
                   column.typeOptions?.imageVariant === "square"
                     ? "rounded-md"
                     : "rounded-full",
+                  column.typeOptions?.appearance === "resource" &&
+                    (image
+                      ? "bg-background border"
+                      : "bg-primary text-primary-foreground"),
                 ),
               )
               .children(
@@ -1005,8 +1039,11 @@ export const DataTable = Html.component({
           );
         }
         case "list": {
-          const current: readonly { value: string; label: string }[] =
-            isTableList(value) ? value : [];
+          const current: readonly {
+            value: string;
+            label: string;
+            imageSrc?: string;
+          }[] = isTableList(value) ? value : [];
           const visible = current.slice(0, column.visibleCount ?? 3);
           const overflow = current.length - visible.length;
           const badgeSummary = () =>
@@ -1102,18 +1139,21 @@ export const DataTable = Html.component({
             const summary =
               column.display === "icon"
                 ? h.span
-                    .class("flex min-w-0 items-center gap-1 overflow-hidden")
+                    .class("flex min-w-0 items-center overflow-hidden")
                     .children(
-                      visible.map(({ value, label }) =>
+                      visible.map(({ value, label, imageSrc }) =>
                         h.span
                           .key(value)
                           .attr("title", label)
-                          .class(
-                            "inline-grid size-7 place-items-center rounded-full bg-muted text-xs",
-                          )
-                          .children(tableInitials(label)),
+                          .class("-ml-1 first:ml-0 inline-flex")
+                          .children(listAvatar(label, imageSrc)),
                       ),
-                      overflow > 0 && `+${overflow}`,
+                      overflow > 0 &&
+                        h.span
+                          .class(
+                            "bg-secondary text-secondary-foreground -ml-1 flex size-8 shrink-0 items-center justify-center rounded-full",
+                          )
+                          .children(`+${overflow}`),
                     )
                 : column.display === "badge"
                   ? badgeSummary()
@@ -1129,13 +1169,23 @@ export const DataTable = Html.component({
                     keyOf("items", row.id, column.id),
                     label,
                     `${label}: ${row.label}`,
-                    current.map(({ value, label }) => ({
+                    current.map(({ value, label, imageSrc }) => ({
                       id: value,
                       name: label,
+                      detail:
+                        column.display === "icon"
+                          ? h.span
+                              .class(tableListEntryClasses.detail)
+                              .children(
+                                listAvatar(label, imageSrc),
+                                h.span.class("truncate").children(label),
+                              )
+                          : undefined,
                       ...(column.itemActions?.length
                         ? {
                             children: column.itemActions.map((action) => ({
                               ...action,
+                              rowIcon: column.itemActionIcons?.[action.id],
                               message: Message.ItemActionRequested({
                                 rowId: row.id,
                                 columnId: column.id,
@@ -1144,7 +1194,7 @@ export const DataTable = Html.component({
                               }),
                             })),
                           }
-                        : { disabled: true }),
+                        : { keepOpen: true }),
                     })),
                     false,
                     undefined,
@@ -1177,6 +1227,7 @@ export const DataTable = Html.component({
                             `${copy.actions}: ${label} — ${row.label}`,
                             column.itemActions.map((action) => ({
                               ...action,
+                              rowIcon: column.itemActionIcons?.[action.id],
                               message: Message.ItemActionRequested({
                                 rowId: row.id,
                                 columnId: column.id,
@@ -1586,6 +1637,7 @@ export const DataTable = Html.component({
       .class(
         cn(
           "min-w-0 gap-2",
+          tableSurfaceContext,
           fillHeight ? "flex min-h-0 flex-1 flex-col" : "grid",
           props.className,
         ),

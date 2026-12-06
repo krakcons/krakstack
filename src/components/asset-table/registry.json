@@ -6,7 +6,7 @@
       "type": "registry:component",
       "title": "Asset Table",
       "description": "Browse assets with image thumbnails, download, and copy-link actions.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
       "registryDependencies": [
         "@krak-stack/asset-input",
         "@krak-stack/copy-button",
@@ -42,9 +42,9 @@
           "target": "components/asset-table/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -61,7 +61,7 @@
       "type": "registry:component",
       "title": "Asset Table (Effect UI HTML)",
       "description": "Browse assets with image thumbnails, download, and copy-link actions in Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
       "registryDependencies": [
         "@krak-stack/asset-input-html",
         "@krak-stack/copy-button-html",

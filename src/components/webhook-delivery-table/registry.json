@@ -8,7 +8,7 @@
       "description": "Inspect delivery status, retries and JSON payloads.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/data-table",
@@ -33,9 +33,9 @@
           "target": "@components/webhook-delivery-table/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

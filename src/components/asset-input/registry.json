@@ -6,7 +6,7 @@
       "type": "registry:component",
       "title": "Asset Input",
       "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
       "registryDependencies": [
         "@krak-stack/file-input",
         "@krak-stack/upload-attachment",
@@ -56,9 +56,9 @@
           "target": "components/asset-input/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -75,7 +75,7 @@
       "type": "registry:component",
       "title": "Asset Input (Effect UI HTML)",
       "description": "Choose existing assets or review and upload files in Effect UI HTML.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
       "registryDependencies": [
         "@krak-stack/file-input-html",
         "@krak-stack/upload-attachment-html",

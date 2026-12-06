@@ -12,7 +12,7 @@
   },
   "files": [
     "../../src/components/support-dialog.tsx",
-    "../../src/lib/effect-ui-adapter/use-model.ts",
+    "../../src/lib/effect-ui-adapter/react.ts",
     "../../src/lib/lucide-effect.ts",
     "../../src/lib/rich-text/model.ts",
     "../../src/lib/email-document/render.tsx",

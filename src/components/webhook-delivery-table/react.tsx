@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   webhookDeliveryMessages,
   webhookDeliveryStatus,
@@ -58,7 +58,7 @@ export const WebhookDeliveryTable = <T extends WebhookDeliveryRow>({
 }: WebhookDeliveryTableProps<T>) => {
   const locale = useKrakstackLocale(localeOverride);
   const labels = webhookDeliveryMessages(locale, messages);
-  const { model, send } = useModel(DeliveryTableModel, {
+  const { model, send } = React.useView(DeliveryTableModel, {
     entries,
     rowCount,
     query: { page: state?.page ?? 0, pageSize: state?.pageSize ?? 20 },

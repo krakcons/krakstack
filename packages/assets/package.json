@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/assets",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Organization-scoped Effect asset storage, durable document processing, and searchable passages with PostgreSQL, S3, and Xberg.",
   "homepage": "https://krakstack.net/docs/assets",
   "license": "MIT",

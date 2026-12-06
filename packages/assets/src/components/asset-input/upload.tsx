@@ -22,7 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   AssetInputMessage as Message,
   assetInputOptions,
@@ -104,7 +104,7 @@ export const UploadSession = <Context,>({
   const {
     model: { files, jobs, open },
     send,
-  } = useModel(
+  } = React.useView(
     binding.component,
     {
       label: title,

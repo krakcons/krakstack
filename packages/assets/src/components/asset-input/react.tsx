@@ -1,9 +1,12 @@
 "use client";
 
 import { FolderOpen, X } from "lucide-react";
+import { AsyncResult } from "effect/reactivity";
+import { Component } from "effect/ui";
 import {
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -25,10 +28,15 @@ import { VirtualizedCombobox } from "@/components/virtualized-combobox/react";
 import { UploadSession, type AssetUploadOptions } from "./upload";
 import { FileTypeIcon } from "@/components/file-input/react";
 import { assetImage } from "../../services/assets/url";
-import type { AssetLibraryRuntime } from "../../services/assets/library";
-import { useAssetLibrary } from "../../services/assets/use-library";
+import {
+  disabledAssetListLayer,
+  type AssetLibraryRuntime,
+} from "../../services/assets/library";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   assetInputMessages,
+  assetInputPickerBehaviours,
+  assetInputPickerOptions,
   assetSelection,
   libraryUpload,
   assetUploadAccept,
@@ -82,6 +90,13 @@ export type AssetInputProps<Context = unknown> = CommonProps &
       }
   );
 
+const pickerModel = React.component(assetInputPickerOptions).make(
+  assetInputPickerBehaviours,
+);
+const disabledPickerModel = pickerModel.pipe(
+  Component.provide(disabledAssetListLayer),
+);
+
 export const AssetInput = <Context,>(props: AssetInputProps<Context>) => (
   <AssetInputView key={props.access?.scopeKey} {...props} />
 );
@@ -101,14 +116,35 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
     uploadTrigger,
   } = props;
   const { runtime, access, replaceId } = props;
-  const libraryResult = useAssetLibrary(
-    runtime,
-    suppliedAssets === undefined && onChange ? access : undefined,
+  const listAccess =
+    runtime &&
+    suppliedAssets === undefined &&
+    onChange &&
+    access?.permissions.includes("list")
+      ? access
+      : undefined;
+  const listRuntime = listAccess ? runtime : undefined;
+  const showFiles = listAccess?.permissions.includes("read");
+  // Discard the old snapshot before rendering with a different file grant.
+  const component = useMemo(
+    () =>
+      listRuntime
+        ? pickerModel.pipe(Component.provide(listRuntime.layer))
+        : disabledPickerModel,
+    [listRuntime, showFiles],
   );
+  const { queries } = React.useView(component, {
+    ...(listAccess && props.value !== undefined
+      ? { access: listAccess, value: props.value }
+      : {}),
+  });
+  const result = queries?.library ?? AsyncResult.initial();
   const assets =
     suppliedAssets ??
-    (runtime && onChange && access?.permissions.includes("list")
-      ? (libraryResult.data?.items ?? [])
+    (listAccess
+      ? AsyncResult.isSuccess(result)
+        ? result.value.items
+        : []
       : undefined);
   const id = useId();
   const [published, setPublished] = useState<readonly AssetInputItem[]>([]);

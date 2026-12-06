@@ -1,7 +1,7 @@
 import { Component, View } from "effect/ui";
 import { useMemo } from "react";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { animatedNumberBehaviours, animatedNumberOptions } from "./index";
 import type { AnimatedNumberProps } from "./schema";
 
@@ -27,7 +27,7 @@ export const AnimatedNumber = ({
   );
   const {
     model: { displayed },
-  } = useModel(Model, { value, duration });
+  } = React.useView(Model, { value, duration });
   return (
     <span data-slot="animated-number" className={className}>
       <span className="sr-only">{formatter.format(value)}</span>

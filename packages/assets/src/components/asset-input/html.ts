@@ -1,10 +1,6 @@
-import { Effect, Layer, Redacted, Schema } from "effect";
+import { Effect, Layer, Redacted } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import {
-  AssetLibraryActions,
-  AssetList,
-  assetListArgs,
-} from "../../services/assets/library";
+import { AssetLibraryActions } from "../../services/assets/library";
 import { Component, Query } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog, Field } from "effect/ui/kit";
@@ -35,6 +31,8 @@ import {
   assetInputBehaviours,
   assetInputMessages,
   assetInputOptions,
+  assetInputPickerOptions,
+  assetInputPickerBehaviours,
   assetSelection,
   assetUploadMessages,
   assetUploadLayer,
@@ -65,31 +63,10 @@ const AssetInputView = Html.component({
   ...assetInputOptions,
   slots: ["uploadAction"],
   reads: { localeConfig: krakstackLocaleRead },
-  queries: {
-    library: {
-      query: AssetList,
-      dropPrevious: true,
-      args: ({ props }: { props: AssetInputSharedProps }) =>
-        props.assets === undefined && props.value !== undefined && props.access
-          ? assetListArgs(props.access.scopeKey, props.access.permissions)
-          : undefined,
-    },
-  },
 }).make({
   ...assetInputBehaviours,
   view: (h, model) => {
-    const result = h.queries.library;
-    const p = {
-      ...h.props,
-      assets:
-        h.props.assets ??
-        (h.props.value !== undefined &&
-        h.props.access?.permissions.includes("list")
-          ? AsyncResult.isSuccess(result)
-            ? result.value.items
-            : []
-          : undefined),
-    };
+    const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
     const labels = assetInputMessages(locale, p.messages);
     const upload = p.uploader;
@@ -384,19 +361,26 @@ const ConnectedAssetInput = AssetInputView.pipe(
 );
 
 export const AssetInput = Html.component({
+  ...assetInputPickerOptions,
   name: "AssetInputConnection",
   props: assetInputOptions.props,
-  model: Schema.Null,
   message: AssetInputEvents,
   events: AssetInputEvents,
   slots: ["uploadAction"],
   reads: { localeConfig: krakstackLocaleRead },
-  restore: false,
 }).make({
-  init: () => null,
+  ...assetInputPickerBehaviours,
   update: ($, event) => $.emit(event),
   view: (h) => {
-    const { access, uploader, replaceId } = h.props;
+    const { access, uploader, replaceId, value } = h.props;
+    const result = h.queries.library;
+    const assets =
+      h.props.assets ??
+      (value !== undefined && access?.permissions.includes("list")
+        ? AsyncResult.isSuccess(result)
+          ? result.value.items
+          : []
+        : undefined);
     const connected =
       !uploader &&
       access?.permissions.includes(replaceId ? "update" : "create");
@@ -404,7 +388,12 @@ export const AssetInput = Html.component({
     const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? "en";
     return Input(h, {
       key: JSON.stringify([access?.scopeKey, connected, replaceId, locale]),
-      props: { ...h.props, locale, ...(connected ? { uploader: {} } : {}) },
+      props: {
+        ...h.props,
+        ...(assets === undefined ? {} : { assets }),
+        locale,
+        ...(connected ? { uploader: {} } : {}),
+      },
       slots: h.slots,
       onEmit: (event) => event,
     });

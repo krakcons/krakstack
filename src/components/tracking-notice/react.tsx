@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { trackingNoticeClasses as classes } from "./classes";
 import {
   browserPreferences,
@@ -79,7 +79,7 @@ export const TrackingNotice = ({
   const {
     model: { open, dismissed, failed, snapshot },
     send,
-  } = useModel(modelBinding.component, { locale, messages, privacyHref });
+  } = React.useView(modelBinding.component, { locale, messages, privacyHref });
   const save = (choice: "accepted" | "declined") => {
     send(Message.ChoiceRequested({ choice }));
   };

@@ -2,7 +2,11 @@ import { it } from "@effect/vitest";
 import { Effect, Redacted } from "effect";
 import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
 import { CopyButton, WriteClipboard } from "./html";
-import { CopyButtonMessage, ResetClipboardFeedback } from "./index";
+import {
+  CopyButtonEvent,
+  CopyButtonMessage,
+  ResetClipboardFeedback,
+} from "./index";
 
 it.effect("announces clipboard failure without renaming the HTML button", () =>
   Effect.gen(function* () {
@@ -15,6 +19,7 @@ it.effect("announces clipboard failure without renaming the HTML button", () =>
       WriteClipboard,
       CopyButtonMessage.Finished({ success: false }),
     );
+    scene.emitted(CopyButtonEvent.CopyFailed({}));
     scene.expect(button).toExist();
     scene.expect(HtmlLocator.role("status")).toHaveText("Copy failed: command");
     scene.resolve(ResetClipboardFeedback, CopyButtonMessage.Reset());

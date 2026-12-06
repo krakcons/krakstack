@@ -1,6 +1,6 @@
 import { Component, View } from "effect/ui";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   PresenceMessage,
   presenceMotion,
@@ -23,7 +23,7 @@ export const PresenceTransition = ({
   duration = 180,
   className,
 }: PresenceTransitionProps) => {
-  const { model, send } = useModel(Model, { open, duration });
+  const { model, send } = React.useView(Model, { open, duration });
   const ref = useRef<HTMLDivElement>(null);
   const controller = useRef<ReturnType<typeof presenceMotion> | undefined>(
     undefined,

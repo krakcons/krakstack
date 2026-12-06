@@ -14,7 +14,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   CopyValueMessage,
   CopyValueModel,
@@ -54,7 +54,7 @@ export const CopyValue = ({
     secret,
     autoHideDelay,
   };
-  const { model, send } = useModel(CopyValueModel, props);
+  const { model, send } = React.useView(CopyValueModel, props);
   const revealed = isCopyValueRevealed(model, props);
 
   const input = (

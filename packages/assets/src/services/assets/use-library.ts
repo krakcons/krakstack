@@ -1,10 +1,12 @@
 import { useMemo } from "react";
-import { Effect } from "effect";
+import { AsyncResult } from "effect/reactivity";
 import { Component } from "effect/ui";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
-  AssetLibraryModel,
-  AssetList,
+  assetLibraryBehaviours,
+  assetLibraryOptions,
+  assetLibrarySnapshot,
+  disabledAssetListLayer,
   emptyAssetLibrary,
   type AssetLibraryAccess,
   type AssetLibraryRuntime,
@@ -12,8 +14,12 @@ import {
 
 export type { AssetLibraryAccess, AssetLibraryRuntime } from "./library";
 
-const disabled = AssetLibraryModel.pipe(
-  Component.provide(AssetList.toLayer(() => Effect.fail("unavailable"))),
+const AssetLibraryView = React.component(assetLibraryOptions).make(
+  assetLibraryBehaviours,
+);
+
+const disabled = AssetLibraryView.pipe(
+  Component.provide(disabledAssetListLayer),
 );
 const noAccess = { scopeKey: "disabled", permissions: [] } as const;
 
@@ -28,12 +34,20 @@ export const useAssetLibrary = (
   const model = useMemo(
     () =>
       runtime && scopeKey
-        ? AssetLibraryModel.pipe(Component.provide(runtime.layer))
+        ? AssetLibraryView.pipe(Component.provide(runtime.layer))
         : disabled,
     [runtime, scopeKey, showFiles],
   );
-  const { model: snapshot } = useModel(model, {
+  const { queries } = React.useView(model, {
     access: runtime && scopeKey && access ? access : noAccess,
   });
-  return runtime && scopeKey ? snapshot : emptyAssetLibrary;
+  const result = queries?.library;
+  const enabled = runtime !== undefined && scopeKey !== undefined;
+  return useMemo(
+    () =>
+      enabled
+        ? assetLibrarySnapshot(result ?? AsyncResult.initial())
+        : emptyAssetLibrary,
+    [enabled, result],
+  );
 };

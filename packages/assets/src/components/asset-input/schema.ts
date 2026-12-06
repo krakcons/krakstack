@@ -72,6 +72,11 @@ export const AssetInputPropsSchema = Schema.Struct({
 }).annotate({ identifier: "AssetInputProps" });
 export type AssetInputSharedProps = typeof AssetInputPropsSchema.Type;
 
+export const AssetInputPickerPropsSchema = AssetInputPropsSchema.mapFields(
+  ({ assets, access, value }) => ({ assets, access, value }),
+).annotate({ identifier: "AssetInputPickerProps" });
+export type AssetInputPickerProps = typeof AssetInputPickerPropsSchema.Type;
+
 export const AssetUploadJobSchema = Schema.Struct({
   id: Schema.Int,
   file: Schema.Redacted(Schema.File),

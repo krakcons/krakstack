@@ -8,7 +8,7 @@
       "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",
       "files": [
@@ -33,9 +33,9 @@
           "target": "components/timezone-input/index.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

@@ -1,14 +1,7 @@
 "use client";
 
 import { Component } from "effect/ui";
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -22,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { resolveDangerConfirmationClasses } from "./classes";
 import {
   DangerConfirmationMessage as Message,
@@ -42,6 +35,11 @@ export type DangerConfirmationProps = DangerConfirmationSharedProps & {
   onConfirm: () => Promise<void>;
 };
 
+const bindConfirmation = (confirm: DangerConfirmationProps["onConfirm"]) =>
+  DangerConfirmationModel.pipe(
+    Component.provide(RunConfirmation.layerFromConfirm(confirm)),
+  );
+
 /** Confirmation is a UI safeguard, never an authorization boundary. */
 export const DangerConfirmation = (props: DangerConfirmationProps) => {
   const dangerConfirmationClasses = resolveDangerConfirmationClasses(
@@ -54,18 +52,8 @@ export const DangerConfirmation = (props: DangerConfirmationProps) => {
     props.messages,
   );
   const id = useId();
-  const confirm = useRef(onConfirm);
-  useLayoutEffect(() => {
-    confirm.current = onConfirm;
-  }, [onConfirm]);
-  const [component] = useState(() =>
-    DangerConfirmationModel.pipe(
-      Component.provide(
-        RunConfirmation.layerFromConfirm(() => confirm.current()),
-      ),
-    ),
-  );
-  const { model, send } = useModel(component, {
+  const component = React.useCommandBinding(onConfirm, bindConfirmation);
+  const { model, send } = React.useView(component, {
     initiallyOpen: open,
     ...(confirmation !== undefined ? { confirmation } : {}),
   });

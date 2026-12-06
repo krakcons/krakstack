@@ -662,5 +662,6 @@
   "virtualized_combobox_preview_details_title": "Options with images and icons",
   "virtualized_combobox_preview_details_description": "Open the list to see thumbnails and file icons alongside each file’s name and type.",
   "virtualized_combobox_preview_details_label": "Choose a file",
-  "virtualized_combobox_preview_details_empty": "No files found."
+  "virtualized_combobox_preview_details_empty": "No files found.",
+  "qr_code_preview_label": "QR code for example.com"
 }

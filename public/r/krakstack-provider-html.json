@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "src/components/krakstack-provider/html.ts",
-      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { resolveKrakstackLocaleConfig } from \"./index\";\nimport { KrakstackLocaleConfigSchema } from \"./schema\";\n\nexport const KrakstackProvider = Html.component({\n  name: \"KrakstackProvider\",\n  props: KrakstackLocaleConfigSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  shares: { value: ({ props }) => resolveKrakstackLocaleConfig(props) },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n});\n\nexport const krakstackLocaleRead = {\n  owner: KrakstackProvider,\n  optional: true,\n} as const;\n",
+      "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { resolveKrakstackLocaleConfig } from \"./index\";\nimport { KrakstackLocaleConfigSchema } from \"./schema\";\n\nexport const KrakstackProvider = Html.component({\n  name: \"KrakstackProvider\",\n  props: KrakstackLocaleConfigSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  shares: { value: ({ props }) => resolveKrakstackLocaleConfig(props) },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n});\n\nexport const krakstackLocaleRead = {\n  // Effect 4.2.1 renamed the shared-read key from owner to provider.\n  owner: KrakstackProvider,\n  provider: KrakstackProvider,\n  optional: true,\n} as const;\n",
       "type": "registry:component",
       "target": "@components/krakstack-provider/html.ts"
     },
@@ -26,7 +26,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-06"
   },
   "type": "registry:component"
 }

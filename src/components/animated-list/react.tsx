@@ -17,7 +17,7 @@ import {
   useReducedMotion,
   useVerticalDrag,
 } from "@/lib/krakmotion";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { resolveAnimatedListClasses } from "./classes";
 import {
   AnimatedListMessage,
@@ -69,7 +69,7 @@ export const AnimatedList = <T,>({
     key: getKey(item),
     label: getItemLabel?.(item),
   }));
-  const { model, send } = useModel(Model, {
+  const { model, send } = React.useView(Model, {
     items: descriptors,
     reorderable: !!onReorder,
   });

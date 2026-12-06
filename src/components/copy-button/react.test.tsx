@@ -18,21 +18,47 @@ afterEach(() => {
 });
 
 it("announces a clipboard rejection and permits retry", async () => {
+  const rejection = new Error("denied");
   const writeText = vi
     .fn<(text: string) => Promise<void>>()
-    .mockRejectedValueOnce(new Error("denied"))
+    .mockRejectedValueOnce(rejection)
     .mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { clipboard: { writeText } });
   const onCopyError = vi.fn<(cause: Error) => void>();
   render(<CopyButton value="example" onCopyError={onCopyError} />);
   fireEvent.click(screen.getByRole("button"));
   await waitFor(() => expect(onCopyError).toHaveBeenCalledOnce());
+  expect(onCopyError.mock.calls[0]?.[0]).toBe(rejection);
   expect(screen.getByRole("status").textContent).toContain("Copy failed");
   fireEvent.click(screen.getByRole("button"));
   await waitFor(() =>
     expect(screen.getByRole("status").textContent).toContain("Copied"),
   );
   expect(writeText).toHaveBeenLastCalledWith("example");
+});
+
+it("delivers a pending write's failure to the latest callback with the current locale", async () => {
+  const cause = Symbol("denied");
+  const write = Promise.withResolvers<void>();
+  const writeText = vi.fn(() => write.promise);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const original = vi.fn<(error: Error) => void>();
+  const latest = vi.fn<(error: Error) => void>();
+  const { rerender } = render(
+    <CopyButton value="example" onCopyError={original} />,
+  );
+  fireEvent.click(screen.getByRole("button"));
+  await waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+
+  rerender(<CopyButton value="example" locale="fr" onCopyError={latest} />);
+  await act(async () => write.reject(cause));
+
+  expect(original).not.toHaveBeenCalled();
+  expect(latest).toHaveBeenCalledOnce();
+  expect(latest.mock.calls[0]?.[0]).toMatchObject({
+    message: "Échec de la copie",
+    cause,
+  });
 });
 
 it("handles an unavailable clipboard without throwing from the click callback", async () => {

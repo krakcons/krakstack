@@ -5,6 +5,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -12,9 +13,11 @@ import {
 import { afterEach, beforeEach, vi } from "vitest";
 import { Effect, Layer } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
+import { renderToString } from "react-dom/server";
 import { AssetsClient } from "../../client";
 import { makeAssetLibraryRuntime } from "../../commands";
-import { AssetTable } from "./react";
+import { AssetLibraryActions } from "../../services/assets/library";
+import { AssetTable, useAssetLibrary } from "./react";
 
 afterEach(() => {
   cleanup();
@@ -54,12 +57,17 @@ describe("AssetTable", () => {
     await waitFor(() => expect(thumbnail()).toBe(`${url}?v=${+updatedAt}`));
   });
 
-  it("never renders a previous scope or file grant and refreshes after deletion", async () => {
+  it("loads before showing scoped rows and refreshes after publication and deletion", async () => {
     const id = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
     const reads = vi.fn();
     const deleteRow = vi.fn();
     let name = "First organization.pdf";
-    let deleted = false;
+    let names = [name];
+    const publishedId = "8b926c4e-5137-4ad4-8406-bf855fed5eea";
+    let finishDelete = () => {};
+    const pendingDelete = new Promise<void>((resolve) => {
+      finishDelete = resolve;
+    });
     const json = (value: object) => {
       const response = Response.json(value);
       // jsdom and the native Fetch implementation use different realms.
@@ -73,25 +81,39 @@ describe("AssetTable", () => {
           Layer.succeed(
             HttpClient.HttpClient,
             HttpClient.make((request) =>
-              Effect.sync(() => {
+              Effect.gen(function* () {
                 if (request.method === "DELETE") {
                   deleteRow(request.url);
-                  deleted = true;
+                  yield* Effect.promise(() => pendingDelete);
+                  names = names.slice(1);
                   return HttpClientResponse.fromWeb(
                     request,
                     json({ deletedIds: [id], failures: [] }),
+                  );
+                }
+                if (request.method === "POST") {
+                  names.push("Published.pdf");
+                  return HttpClientResponse.fromWeb(
+                    request,
+                    json({ assetId: publishedId, uploadStatus: "published" }),
                   );
                 }
                 reads();
                 return HttpClientResponse.fromWeb(
                   request,
                   json({
-                    items: deleted
-                      ? []
-                      : [{ ...asset, id, name, url: `/api/assets/${id}/file` }],
+                    items: names.map((name) => {
+                      const rowId = name === "Published.pdf" ? publishedId : id;
+                      return {
+                        ...asset,
+                        id: rowId,
+                        name,
+                        url: `/api/assets/${rowId}/file`,
+                      };
+                    }),
                     stats: {
-                      assetCount: deleted ? 0 : 1,
-                      storageUsedBytes: 2048,
+                      assetCount: names.length,
+                      storageUsedBytes: names.length * 2048,
                     },
                   }),
                 );
@@ -102,6 +124,16 @@ describe("AssetTable", () => {
       ),
     );
     try {
+      const initialMarkup = renderToString(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: ["list", "read"] }}
+        />,
+      );
+      expect(initialMarkup).toContain('aria-busy="true"');
+      expect(initialMarkup).not.toContain(name);
+      expect(reads).not.toHaveBeenCalled();
+
       const { rerender } = render(
         <AssetTable
           runtime={runtime}
@@ -128,6 +160,7 @@ describe("AssetTable", () => {
       expect(await screen.findByText(name)).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Actions" })).toBeNull();
       name = "Second organization.pdf";
+      names = [name];
       rerender(
         <AssetTable
           runtime={runtime}
@@ -136,12 +169,40 @@ describe("AssetTable", () => {
       );
       expect(screen.queryByText("First organization.pdf")).toBeNull();
       expect(await screen.findByText(name)).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+      await runtime.runPromise(
+        AssetLibraryActions.use((actions) =>
+          actions.publish({ assetId: publishedId }),
+        ),
+      );
+      expect(await screen.findByText("Published.pdf")).toBeTruthy();
+      const originalRow = screen.getByRole("row", {
+        name: /Second organization/,
+      });
+      fireEvent.click(
+        within(originalRow).getByRole("button", { name: "Actions" }),
+      );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
+      await vi.waitFor(() => expect(deleteRow).toHaveBeenCalledOnce());
+      const access = {
+        scopeKey: "b",
+        permissions: ["list", "read", "delete"],
+      } as const;
+      rerender(<AssetTable runtime={runtime} access={access} />);
+      expect(screen.queryByText(name)).toBeNull();
+      expect(await screen.findByText(name)).toBeTruthy();
+      finishDelete();
       await vi.waitFor(() => expect(screen.queryByText(name)).toBeNull());
       expect(deleteRow).toHaveBeenCalledOnce();
-      expect(reads).toHaveBeenCalledTimes(4);
+      expect(screen.getByText("Published.pdf")).toBeTruthy();
+      expect(reads).toHaveBeenCalledTimes(6);
+
+      const hook = renderHook(() => useAssetLibrary(runtime, access));
+      await waitFor(() => expect(hook.result.current.status).toBe("ready"));
+      const snapshot = hook.result.current;
+      hook.rerender();
+      expect(hook.result.current).toBe(snapshot);
     } finally {
+      finishDelete();
       cleanup();
       await runtime.dispose();
     }

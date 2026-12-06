@@ -8,7 +8,7 @@
       "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
       "files": [
@@ -38,9 +38,9 @@
           "target": "components/animated-list/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

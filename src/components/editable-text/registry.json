@@ -8,7 +8,7 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
       "files": [
@@ -38,9 +38,9 @@
           "target": "@components/editable-text/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

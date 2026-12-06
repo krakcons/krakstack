@@ -8,7 +8,7 @@
       "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {
@@ -47,9 +47,9 @@
           "target": "components/rich-text-editor/engine.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

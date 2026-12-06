@@ -13,7 +13,7 @@ export {
 export type { TimeZoneContinent, TimeZoneContinentFilter } from "./schema";
 
 import { Component, View } from "effect/ui";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   browserTimeZone,
   currentMinute,
@@ -72,7 +72,7 @@ export const TimezoneInput = ({
   const {
     model: { search },
     send,
-  } = useModel(TimezoneSelectModel, { value, referenceTime });
+  } = React.useView(TimezoneSelectModel, { value, referenceTime });
   const detected = useSyncExternalStore(
     noSubscription,
     browserTimeZone,

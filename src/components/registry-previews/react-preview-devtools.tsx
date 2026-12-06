@@ -1,7 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import { MessageLog } from "effect/ui";
 import { useEffect, useState, type ReactNode } from "react";
-import { ModelMessageLogContext } from "@/lib/effect-ui-adapter/use-model";
+import { ModelMessageLogContext } from "@/lib/effect-ui-adapter/react";
 
 export const ReactPreviewDevTools = ({ children }: { children: ReactNode }) => {
   const [messageLog, setMessageLog] = useState<MessageLog.MessageLog | null>(

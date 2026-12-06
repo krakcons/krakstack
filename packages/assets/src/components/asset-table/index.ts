@@ -13,7 +13,10 @@ import {
   type AssetTableItem,
   type AssetTableSharedProps,
 } from "./schema";
-import { AssetLibraryActions } from "../../services/assets/library";
+import {
+  AssetLibraryActions,
+  assetLibraryQuery,
+} from "../../services/assets/library";
 
 const Manage = UiSchema.TaggedEnum({
   Replace: { id: Schema.NullOr(Schema.String) },
@@ -58,6 +61,25 @@ export const assetTableManagementOptions = {
   }),
   restore: false,
 } as const;
+
+export const assetTableLibraryOptions = {
+  name: "AssetTableLibraryRead",
+  props: AssetTablePropsSchema,
+  model: Schema.Null,
+  message: Schema.Never,
+  restore: false,
+  queries: {
+    library: assetLibraryQuery((props: AssetTableSharedProps) =>
+      props.assets === undefined ? props.access : undefined,
+    ),
+  },
+} as const;
+
+export const assetTableLibraryBehaviours = {
+  init: () => null,
+  update: () => null,
+};
+
 const management = Component.define(assetTableManagementOptions);
 type ManagementModel = typeof assetTableManagementOptions.model.Type;
 type ManagementMessage = typeof Manage.Type;

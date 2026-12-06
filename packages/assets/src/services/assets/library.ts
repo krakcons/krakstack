@@ -63,6 +63,10 @@ export class AssetList extends Query.Service<AssetList>()(
   },
 ) {}
 
+export const disabledAssetListLayer = AssetList.toLayer(() =>
+  Effect.fail("unavailable"),
+);
+
 export const assetListArgs = (
   scopeKey: string,
   permissions: AssetLibraryAccess["permissions"],
@@ -71,6 +75,21 @@ export const assetListArgs = (
   permissions.includes("list")
     ? { ...query, scopeKey, showFiles: permissions.includes("read") }
     : undefined;
+
+export const assetLibraryQuery = <Props>(
+  getAccess: (props: Props) => AssetLibraryAccess | undefined,
+) => ({
+  query: AssetList,
+  dropPrevious: true,
+  args: ({ props }: { props: Props }) => {
+    const access = getAccess(props);
+    return access && assetListArgs(access.scopeKey, access.permissions);
+  },
+});
+
+export const AssetLibraryPropsSchema = Schema.Struct({
+  access: AssetLibraryAccessSchema,
+}).annotate({ identifier: "AssetLibraryModelProps" });
 
 export const AssetLibrarySnapshot = Schema.Struct({
   data: Schema.NullOr(AssetListSchema),
@@ -81,32 +100,48 @@ export const AssetLibraryMessage = UiSchema.TaggedEnum({
 }).annotate({ identifier: "AssetLibraryMessage" });
 export const emptyAssetLibrary = { data: null, status: "idle" } as const;
 
+export const assetLibrarySnapshot = (
+  result: AsyncResult.AsyncResult<typeof AssetListSchema.Type, unknown>,
+): typeof AssetLibrarySnapshot.Type =>
+  AsyncResult.isSuccess(result)
+    ? { data: result.value, status: "ready" }
+    : {
+        data: null,
+        status: AsyncResult.isFailure(result) ? "failed" : "loading",
+      };
+
 export const libraryQuery = (
   result: AsyncResult.AsyncResult<typeof AssetListSchema.Type, unknown>,
 ) =>
-  AssetLibraryMessage.LibraryChanged({
-    library: AsyncResult.isSuccess(result)
-      ? { data: result.value, status: "ready" }
-      : {
-          data: null,
-          status: AsyncResult.isFailure(result) ? "failed" : "loading",
-        },
-  });
+  AssetLibraryMessage.LibraryChanged({ library: assetLibrarySnapshot(result) });
 
-const options = {
-  name: "AssetLibraryModel",
-  props: Schema.Struct({ access: AssetLibraryAccessSchema }).annotate({
-    identifier: "AssetLibraryModelProps",
-  }),
-  model: AssetLibrarySnapshot,
-  message: AssetLibraryMessage,
+export const assetLibraryOptions = {
+  name: "AssetLibraryView",
+  props: AssetLibraryPropsSchema,
+  model: Schema.Null,
+  message: Schema.Never,
   restore: false,
   queries: {
+    library: assetLibraryQuery(
+      (props: typeof AssetLibraryPropsSchema.Type) => props.access,
+    ),
+  },
+} as const;
+
+export const assetLibraryBehaviours = {
+  init: () => null,
+  update: () => null,
+};
+
+// Keep the state-based model for consumers of the existing /queries export.
+const options = {
+  ...assetLibraryOptions,
+  name: "AssetLibraryModel",
+  model: AssetLibrarySnapshot,
+  message: AssetLibraryMessage,
+  queries: {
     library: {
-      query: AssetList,
-      dropPrevious: true,
-      args: ({ props }: { props: { access: AssetLibraryAccess } }) =>
-        assetListArgs(props.access.scopeKey, props.access.permissions),
+      ...assetLibraryOptions.queries.library,
       onChange: libraryQuery,
     },
   },

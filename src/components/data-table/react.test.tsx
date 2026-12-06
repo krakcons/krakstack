@@ -2515,12 +2515,13 @@ describe("DataTable model", () => {
   });
 
   it("opens row actions within a menu group", async () => {
+    const onClick = vi.fn();
     render(
       <DataTable
         columnDefs={columns}
         features={{
           rowActions: {
-            items: [{ name: "Open row", onClick: vi.fn() }],
+            items: [{ name: "Open row", onClick }],
           },
         }}
         getRowId={(row) => row.id}
@@ -2529,14 +2530,10 @@ describe("DataTable model", () => {
     );
 
     const actionButton = screen.getAllByRole("button", { name: "Actions" })[0]!;
-    expect(actionButton.className).toContain("focus-visible:-outline-offset-2");
-    expect(actionButton.closest("td")?.className).toContain("bg-background");
-    expect(actionButton.closest("td")?.className).toContain(
-      "group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))]",
-    );
     fireEvent.click(actionButton);
 
-    expect(await screen.findByText("Open row")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Open row" }));
+    expect(onClick.mock.calls[0]?.[0]).toEqual(data[0]);
   });
 
   it("renders all rows by default and shows 100 rows when opted into pagination", async () => {

@@ -7,7 +7,7 @@
       "title": "Copy Button",
       "description": "An accessible clipboard copy button with success and failure announcements for screen readers.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`CopyButton` copies a string to the clipboard and announces copy results with an `aria-live` status region. It keeps the accessible name stable while the icon changes after a successful copy. Pass `valueDescription` for concise context, such as `install command` or `tsx code`; avoid passing the full copied value when it may be long or sensitive.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Variants\n\n- Omit `copyVariant` for the default icon-only size.\n- `copyVariant=\"sm\"` renders a smaller compact icon-only button.\n- `copyVariant=\"large\"` renders the copy label next to the icon.\n\n## Usage\n\n```tsx\nimport { CopyButton } from \"@/components/ui/copy-button\";\n\n<CopyButton\n  value=\"bun run dev\"\n  valueDescription=\"install command\"\n  copyVariant=\"large\"\n  variant=\"secondary\"\n  locale={locale}\n  messages={{ [locale]: { copy: \"Copy\", copied: \"Copied\" } }}\n/>\n```",
       "files": [
@@ -32,9 +32,9 @@
           "target": "@components/copy-button/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -55,7 +55,7 @@
       "description": "Copy text with accessible clipboard feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [

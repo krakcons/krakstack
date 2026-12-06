@@ -8,7 +8,7 @@
       "description": "Explain optional analytics and let visitors change their preference.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
@@ -37,9 +37,9 @@
           "target": "@components/tracking-notice/classes.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

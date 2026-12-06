@@ -8,7 +8,7 @@
       "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
       "meta": {
         "createdAt": "2026-12-01",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {
@@ -47,9 +47,9 @@
           "target": "components/email-composer/labels.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

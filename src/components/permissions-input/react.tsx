@@ -10,7 +10,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   permissionsInputActionsClass,
   permissionsInputClasses,
@@ -40,7 +40,7 @@ export const PermissionsInput = ({
 }: PermissionsInputProps & {
   onChange: (change: PermissionsInputChange) => void;
 }) => {
-  const { model, send } = useModel(component, props, {
+  const { model, send } = React.useView(component, props, {
     onEmit: ({ ids, checked }) => onChange({ ids, checked }),
   });
   const { groups, selected, disabled } = props;

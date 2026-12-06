@@ -1,9 +1,23 @@
 import type { TableClassesOverrides } from "./schema";
 
+export const tableListEntryClasses = {
+  menuItem: "min-h-0 px-2 py-1.5 text-sm leading-5",
+  detail: "flex min-w-0 flex-1 items-center gap-2 text-left",
+  avatar:
+    "bg-secondary text-secondary-foreground flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full",
+  image: "size-full object-cover",
+} as const;
+
 export const booleanCellControl =
   "flex min-h-16 w-full items-center justify-start px-2 in-[[data-slot=table-cell]]:absolute in-[[data-slot=table-cell]]:inset-0 in-[[data-slot=table-cell]]:min-h-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ring";
 const cellTriggerFocus =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+
+// Sticky regions must stay opaque when rows or columns scroll underneath.
+export const tableSurfaceContext =
+  "in-[[role=dialog]]:[--data-table-dialog-surface:var(--popover)]";
+const tableSurface =
+  "bg-[color:var(--data-table-surface,var(--data-table-dialog-surface,var(--background)))]";
 
 export const tableBadgeTones = {
   success:
@@ -27,12 +41,11 @@ export const tableClasses = {
   cell: "overflow-hidden",
   cellContent: "min-w-0 wrap-anywhere",
   actionTrigger: `size-8 ${cellTriggerFocus}`,
-  actionsCell:
-    "sticky right-0 z-20 w-10 min-w-10 cursor-default bg-background p-0 transition-colors group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))]",
+  actionsCell: `sticky right-0 z-20 w-10 min-w-10 cursor-default p-0 transition-colors ${tableSurface} group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--data-table-surface,var(--data-table-dialog-surface,var(--background))))]`,
   actionsAlign: "flex min-h-12 items-center justify-end pe-1",
   row: "h-16 [&:where(:not(:last-child))>td]:border-b",
   header: "relative h-12 p-0",
-  stickyHeader: "sticky top-0 z-30 bg-background",
+  stickyHeader: `sticky top-0 z-30 ${tableSurface}`,
   stickyHeaderRule:
     "after:border-border after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b",
   headerTrigger: `absolute inset-0 h-full w-full min-w-0 justify-start rounded-none px-2 pe-4 ${cellTriggerFocus}`,
@@ -54,8 +67,7 @@ export const tableClasses = {
   referenceDescription: "text-muted-foreground truncate text-xs",
 } as const;
 
-export const tableResultsFooterClass =
-  "bg-background text-muted-foreground sticky bottom-0 z-30 shrink-0 border-t px-2 py-2 text-sm";
+export const tableResultsFooterClass = `${tableSurface} text-muted-foreground sticky bottom-0 z-30 shrink-0 border-t px-2 py-2 text-sm`;
 
 export const resolveTableClasses = (overrides?: TableClassesOverrides) => ({
   ...tableClasses,

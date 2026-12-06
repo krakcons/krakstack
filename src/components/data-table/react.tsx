@@ -115,14 +115,16 @@ import {
   type SortDirection,
 } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableListEntryClasses,
   tableResultsFooterClass,
+  tableSurfaceContext,
 } from "./classes";
 import {
   compareTableText,
@@ -4117,7 +4119,7 @@ const HydratedDataTable = <TData extends RowData>(
     props.state,
     selection,
   ]);
-  const { model, send } = useModel(ReactTableModel, modelProps, {
+  const { model, send } = React.useView(ReactTableModel, modelProps, {
     onEmit: (event) => {
       if (event._tag === "StateChanged") {
         props.onStateChange?.(queryFromState(event.state));
@@ -4214,6 +4216,7 @@ const HydratedDataTable = <TData extends RowData>(
     <div
       className={cn(
         "w-full max-w-full min-w-0 rounded-md",
+        tableSurfaceContext,
         getTableLayoutClass(props.features?.virtualization),
         props.className,
       )}
@@ -4658,7 +4661,9 @@ const DataTableListMenu = ({
           {entries.map(({ item, visibleActions }, index) =>
             visibleActions.length ? (
               <DropdownMenuSub key={item.value ?? `${item.label}-${index}`}>
-                <DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger
+                  className={tableListEntryClasses.menuItem}
+                >
                   <DataTableListEntry
                     item={item}
                     appearance={display === "icon" ? "detail" : "list"}
@@ -4668,6 +4673,7 @@ const DataTableListMenu = ({
                   {visibleActions.map((action) => (
                     <DropdownMenuItem
                       closeOnClick={action.closeOnClick}
+                      className={tableListEntryClasses.menuItem}
                       disabled={action.disabled?.(item)}
                       key={action.id ?? action.name}
                       onClick={(event) => {
@@ -4685,6 +4691,7 @@ const DataTableListMenu = ({
             ) : (
               <DropdownMenuItem
                 key={item.value ?? `${item.label}-${index}`}
+                className={tableListEntryClasses.menuItem}
                 closeOnClick={Boolean(onItemClick)}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -4902,12 +4909,13 @@ const DataTableListEntry = ({
   appearance: "icon" | "detail" | "list";
 }) => {
   const icon = (
-    <span
-      aria-hidden="true"
-      className="bg-secondary text-secondary-foreground flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full"
-    >
+    <span aria-hidden="true" className={tableListEntryClasses.avatar}>
       {item.imageSrc ? (
-        <img alt="" src={item.imageSrc} className="size-full object-cover" />
+        <img
+          alt=""
+          src={item.imageSrc}
+          className={tableListEntryClasses.image}
+        />
       ) : (
         (item.icon ?? item.label.slice(0, 2).toUpperCase())
       )}
@@ -4935,7 +4943,7 @@ const DataTableListEntry = ({
       <TooltipContent>{item.label}</TooltipContent>
     </Tooltip>
   ) : (
-    <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
+    <span className={tableListEntryClasses.detail}>
       {icon}
       <span className="truncate">{item.label}</span>
     </span>

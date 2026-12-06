@@ -37,7 +37,7 @@ import {
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { RichTextDocument, RichTextVariable } from "@/lib/rich-text/schema";
 import { richTextExtensions, richTextValidation } from "@/lib/rich-text/tiptap";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { resolveRichTextEditorClasses } from "./classes";
 import {
   EditorAction,
@@ -141,7 +141,7 @@ export const RichTextEditor = ({
   const {
     model: { invalid: error, linkOpen, link, linkError, request },
     send,
-  } = useModel(RichTextEditorModel, {
+  } = React.useView(RichTextEditorModel, {
     value,
     label,
     variables,

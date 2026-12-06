@@ -8,7 +8,7 @@
       "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
       "files": [
@@ -33,9 +33,9 @@
           "target": "components/presence-transition/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

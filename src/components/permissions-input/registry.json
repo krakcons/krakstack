@@ -6,7 +6,7 @@
       "type": "registry:component",
       "title": "Permissions Input",
       "description": "A controlled picker for grouped permissions.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
       "dependencies": ["react", "effect@^4.2.0"],
       "files": [
         {
@@ -30,9 +30,9 @@
           "target": "@components/permissions-input/classes.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",

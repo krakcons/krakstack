@@ -4,7 +4,7 @@ import { ExternalLink, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VirtualizedCombobox } from "@/components/ui/virtualized-combobox";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   iconifyCollectionUrl,
   iconInputLabels,
@@ -35,7 +35,7 @@ export function IconInput({
   const {
     model: { open: isOpen, query, results },
     send,
-  } = useModel(IconInputModel, { collection, value });
+  } = React.useView(IconInputModel, { collection, value });
   const icons = results?.collection === collection ? results.icons : [];
   const copy = iconInputLabels(locale, messages);
   const isWaiting = query.trim() !== "" && results?.collection !== collection;

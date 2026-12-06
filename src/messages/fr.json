@@ -662,5 +662,6 @@
   "virtualized_combobox_preview_details_title": "Options avec images et icônes",
   "virtualized_combobox_preview_details_description": "Ouvrez la liste pour voir une vignette ou une icône à côté du nom et du type de chaque fichier.",
   "virtualized_combobox_preview_details_label": "Choisir un fichier",
-  "virtualized_combobox_preview_details_empty": "Aucun fichier trouvé."
+  "virtualized_combobox_preview_details_empty": "Aucun fichier trouvé.",
+  "qr_code_preview_label": "Code QR pour example.com"
 }

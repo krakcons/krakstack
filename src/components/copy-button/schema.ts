@@ -24,6 +24,10 @@ export const copyButtonVariants = [
   "link",
 ] as const;
 
+export const ClipboardFailureCause = Schema.Redacted(Schema.Unknown, {
+  disallowJsonEncode: true,
+}).annotate({ identifier: "ClipboardFailureCause" });
+
 export const CopyButtonModelProps = Schema.Struct({
   value: Schema.Redacted(Schema.String, { disallowJsonEncode: true }),
   disabled: Schema.optional(Schema.Boolean),

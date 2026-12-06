@@ -1,11 +1,7 @@
 import { Redacted, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { AssetInput } from "../asset-input/html";
-import {
-  AssetList,
-  assetListArgs,
-  type AssetLibraryAccess,
-} from "../../services/assets/library";
+import type { AssetLibraryAccess } from "../../services/assets/library";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Dialog } from "effect/ui/kit";
@@ -31,6 +27,7 @@ import {
   AssetTableManagementMessage as Manage,
   assetTableManagementOptions,
   assetTableManagementBehaviours,
+  assetTableLibraryOptions,
   RemoveAssetRows,
   assetCopyUrl,
   assetNameReference,
@@ -70,23 +67,7 @@ const ConnectedAssetTable = Html.component({
   name: "AssetTableLibrary",
   props,
   reads: { localeConfig: krakstackLocaleRead },
-  queries: {
-    library: {
-      query: AssetList,
-      dropPrevious: true,
-      args: ({
-        props,
-      }: {
-        props: {
-          access?: AssetLibraryAccess | undefined;
-          assets?: readonly unknown[] | undefined;
-        };
-      }) =>
-        props.assets === undefined && props.access
-          ? assetListArgs(props.access.scopeKey, props.access.permissions)
-          : undefined,
-    },
-  },
+  queries: assetTableLibraryOptions.queries,
 })
   .make({
     ...assetTableManagementBehaviours,

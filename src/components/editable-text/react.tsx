@@ -1,14 +1,14 @@
 "use client";
 
 import { Effect, Redacted } from "effect";
-import { Component, View } from "effect/ui";
+import { Component } from "effect/ui";
 import { LoaderCircle, Pencil, RotateCcw } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { resolveEditableTextClasses } from "./classes";
 import {
   canSaveEditableText,
@@ -25,10 +25,18 @@ export type EditableTextProps = EditableTextSharedProps & {
   onSave: (value: string) => Promise<void>;
 };
 
-const EditableTextModel = Component.define(editableTextOptions).make({
-  ...editableTextBehaviours,
-  view: () => View.text(""),
-});
+const EditableTextModel = React.component(editableTextOptions).make(
+  editableTextBehaviours,
+);
+
+const bindSave = (save: EditableTextProps["onSave"]) =>
+  EditableTextModel.pipe(
+    Component.provide(
+      SaveEditableText.layerFromEffect((value) =>
+        Effect.tryPromise(() => save(value)),
+      ),
+    ),
+  );
 
 export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
   const editableTextClasses = resolveEditableTextClasses(props.classes);
@@ -36,20 +44,8 @@ export const EditableText = ({ onSave, ...props }: EditableTextProps) => {
     useKrakstackLocale(props.locale),
     props.messages,
   );
-  const callback = useRef(onSave);
-  useLayoutEffect(() => {
-    callback.current = onSave;
-  }, [onSave]);
-  const [component] = useState(() =>
-    EditableTextModel.pipe(
-      Component.provide(
-        SaveEditableText.layerFromEffect((value) =>
-          Effect.tryPromise(() => callback.current(value)),
-        ),
-      ),
-    ),
-  );
-  const { model, send } = useModel(component, props);
+  const component = React.useCommandBinding(onSave, bindSave);
+  const { model, send } = React.useView(component, props);
   const editing = model.status !== "idle";
   const pending = model.status === "pending";
   const failed = model.status === "error";

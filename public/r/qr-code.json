@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "qr-code",
+  "title": "QR Code",
+  "description": "Render an accessible QR code locally as SVG.",
+  "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"],
+  "files": [
+    {
+      "path": "src/components/qr-code/react.tsx",
+      "content": "import { qrCodeGeometry } from \"./index\";\nimport type { QRCodeProps } from \"./schema\";\n\nexport type { QRCodeProps } from \"./schema\";\n\nexport const QRCode = ({\n  value,\n  label,\n  size = 176,\n  className,\n}: QRCodeProps) => {\n  const qr = qrCodeGeometry(value);\n  if (!qr) return null;\n  return (\n    <svg\n      role=\"img\"\n      aria-label={label}\n      className={className}\n      width={size}\n      height={size}\n      viewBox={`0 0 ${qr.width} ${qr.width}`}\n      // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Standard SVG attribute.\n      shapeRendering=\"crispEdges\"\n    >\n      <rect width={qr.width} height={qr.width} fill=\"white\" />\n      <path d={qr.path} fill=\"black\" />\n    </svg>\n  );\n};\n",
+      "type": "registry:component",
+      "target": "@components/qr-code/react.tsx"
+    },
+    {
+      "path": "src/components/qr-code/index.ts",
+      "content": "import { Redacted } from \"effect\";\nimport qrcode from \"qrcode-generator\";\nimport type { QRCodeProps } from \"./schema\";\n\nconst quietZone = 4;\nconst maxBytes = 2953; // Version 40, byte mode, error correction L.\n\nexport const qrCodeGeometry = (input: QRCodeProps[\"value\"]) => {\n  const value = Redacted.isRedacted(input) ? Redacted.value(input) : input;\n  if (!value || value.length > maxBytes) return;\n  const bytes = new TextEncoder().encode(value);\n  if (bytes.length > maxBytes) return;\n\n  const code = qrcode(0, \"L\");\n  // The encoder's byte mode takes the low eight bits of each character.\n  code.addData(String.fromCharCode(...bytes), \"Byte\");\n  code.make();\n\n  const modules = code.getModuleCount();\n  const path: string[] = [];\n  for (let row = 0; row < modules; row++) {\n    for (let column = 0; column < modules; column++) {\n      if (code.isDark(row, column)) {\n        path.push(`M${column + quietZone},${row + quietZone}h1v1h-1z`);\n      }\n    }\n  }\n  return { width: modules + quietZone * 2, path: path.join(\"\") };\n};\n",
+      "type": "registry:lib",
+      "target": "@components/qr-code/index.ts"
+    },
+    {
+      "path": "src/components/qr-code/schema.ts",
+      "content": "import { Schema } from \"effect\";\n\nexport const QRCodePropsSchema = Schema.Struct({\n  value: Schema.Union([\n    Schema.String,\n    Schema.Redacted(Schema.String, { disallowJsonEncode: true }),\n  ]),\n  label: Schema.NonEmptyString,\n  size: Schema.optionalKey(Schema.Int.check(Schema.isGreaterThan(0))),\n  className: Schema.optionalKey(Schema.String),\n}).annotate({ identifier: \"QRCodeProps\" });\n\nexport type QRCodeProps = typeof QRCodePropsSchema.Type;\n",
+      "type": "registry:lib",
+      "target": "@components/qr-code/schema.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-06"
+  },
+  "type": "registry:component"
+}

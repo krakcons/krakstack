@@ -6,6 +6,8 @@ For rollout order and release checks, see the [component migration plan](./compo
 
 Both renderers use Tailwind and the app's CSS theme. Use the consumer's `@/components/ui` and `@/components/effectcn` modules. Do not bundle, re-export, or install those primitives through KrakStack. The site keeps its own effectcn implementations for previews and type checking; they use Effect 4.2 `effect/ui`, `effect/ui/html`, and `effect/ui/kit` imports. Don't install the old preview packages.
 
+When upstream effectcn ships compatible sources, use them for new primitives and replace local compatibility copies as they are refreshed.
+
 ## File layout
 
 Keep each component in one directory under `src/components/`. Add only the files it needs:
@@ -38,16 +40,53 @@ Extend or adapt the shared contract at the renderer boundary for platform-specif
 
 Use this pattern from the start for every new or ported multi-platform component with local state. Define one Effect UI model in `index.ts` and export two camelCase values named after the component:
 
-- `{component}Options` declares the component name, props schema imported from `schema.ts`, model and message schemas, and optional emitted events.
+- `{component}Options` declares the component name, props schema imported from `schema.ts`, model and message schemas, and any queries or emitted events.
 - `{component}Behaviours` contains `init`, `update`, and any subscriptions. Define transitions with `Component.define(exampleOptions).update(...)`. Don't put state transitions in the renderer files.
 
-When both renderers own the same state, both use those exports. For `Example`, build the React model with `Component.define(exampleOptions).make({ ...exampleBehaviours, view: () => View.text("") })` and consume it through `useModel` in `react.tsx`. In `html.ts`, use `Html.component(exampleOptions).make({ ...exampleBehaviours, view })`. Follow [AsyncActionButton](../src/components/async-action-button/index.ts) for shared state and commands.
+Both renderers use the same options, behaviours, and service layers. React renders JSX; Effect UI HTML supplies a `view` callback. For example, a members table can declare its `members` query and refresh behaviour once:
+
+```tsx
+// react.tsx
+import { React } from "@krak-stack/registry/effect-ui-adapter/react";
+
+const MembersTableModel = React.component(membersTableOptions)
+  .make(membersTableBehaviours)
+  .pipe(Component.provide(membersTableLayers));
+
+export const MembersTable = (props: MembersTableProps) => {
+  const h = React.useView(MembersTableModel, props);
+  return <MembersGrid result={h.queries?.members ?? AsyncResult.initial()} />;
+};
+```
+
+```ts
+// html.ts
+import { Html } from "effect/ui/html";
+
+export const MembersTable = Html.component(membersTableOptions)
+  .make({
+    ...membersTableBehaviours,
+    view: (h) => renderMembersGrid(h, h.queries.members),
+  })
+  .pipe(Component.provide(membersTableLayers));
+```
+
+`React.component` sets up query snapshots internally; no view callback or extra binding is needed. In React, `h.queries` is `undefined` until the Effect UI root renders, including on the server. Treat that as the initial query state rather than an empty result. Keep query data out of model state unless a transition needs to retain or transform it.
+
+Resolve tenant or user scope before passing props to the shared definition. Key scoped React views by identity and use `dropPrevious` when a query must not retain data across argument changes. React and HTML share the definition, not the mounted instance or cache. Keep cross-root refresh explicit. Follow [AsyncActionButton](../src/components/async-action-button/index.ts) for shared state and commands.
 
 Controlled values stay host-owned. [Pagination](../src/components/pagination/index.ts) shares navigation rules, but the host owns the page and page size. React calls the host callbacks directly; HTML uses the options/behaviours pair to manage its Effect UI Select popup and emit change requests. Don't add a local copy of controlled values or a React model for state already managed by its primitive. Stateless components such as [Loading](../src/components/loading/schema.ts) share props and rendering rules without a state machine.
 
 Keep markup and event wiring in the renderer files. Import the upstream primitives and wire them up rather than implementing their keyboard, focus, or popup behavior again. Keep side effects such as sending a support request or deleting a workspace host-owned, supplied through a callback or command layer.
 
 ## Forms and validation
+
+Render reusable forms inline. The caller owns any dialog, including its title,
+description, focus, and dismissal. Use the same form in a settings page and
+inside a dialog; do not add a presentation toggle to the form. When a form
+acts on the signed-in user or active organization, default to the relevant
+provider instead of requiring the caller to repeat that scope. The server
+still authorizes each request.
 
 Set the app locale once with `KrakstackProvider`. Import it from `@krak-stack/registry/krakstack-provider/react` for React or `@krak-stack/registry/krakstack-provider/html` for Effect UI HTML. In an HTML view, wrap descendants with `KrakstackProvider(h, { props: { locale, locales }, view: () => content })`. The HTML provider uses Effect UI shared reads, not React context. Support and DangerConfirmation use an explicit `locale` first, then the nearest provider, then English. Support also accepts a complete `messages` object when the caller wants to bypass locale-based copy.
 
@@ -57,6 +96,18 @@ Set the app locale once with `KrakstackProvider`. Import it from `@krak-stack/re
 - Keep built-in English and French copy in shared `defaultMessages`, and accept caller overrides as `messages`. Resolve the copy once per view. Follow Support's precedence: exact locale, base language, then the built-in language defaults, with English for unsupported languages.
 
 ## Exports and imports
+
+Name standalone controls `NameInput`, validation and submission workflows
+`NameForm`, and collections with row actions `NameTable`. Prefix a scope only
+when it distinguishes the component: `AdminUsersTable` and
+`OrganizationProfileForm` are scope-specific; `ApiKeysTable` and `ApiKeyForm`
+work with both personal and organization targets. Match the component name in
+the kebab-case directory (`organization-profile-form/{react,html}`).
+
+Name compositions after their role. `UserButton` and `OrganizationSwitcher`
+open workflows; an internal `ApiKeyManagementPanel` arranges a table, a form,
+and confirmations. The host owns navigation and row-action routing. The form
+owns its draft and validation, and its command refreshes the affected queries.
 
 Export the same component name from both platform modules. The import path selects the renderer; don't add `Html` or `React` to the component's public name or combine the renderers in one entry point.
 
@@ -106,6 +157,9 @@ Keep each feature's registry entries in its `registry.json`, including the `-htm
 ### Preview parity
 
 Use the docs preview panel as the outer frame. Avoid borders and shadows on extra demo wrappers; keep borders that belong to the component being demonstrated.
+
+Render forms directly in previews. Use a launch control only when the
+component being documented is itself a dialog or a workflow launcher.
 
 React and Effect UI HTML previews must match one-to-one: show the same examples in the same order, with equivalent localized labels, values, icons and their placement, semantic variants, and states. Compare interactions and feedback too, including keyboard behavior and inline errors where relevant. Render the real component in both previews. Native primitive styling can differ; don't override it just to match pixels.
 

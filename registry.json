@@ -67,7 +67,7 @@
       "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {
@@ -106,9 +106,9 @@
           "target": "components/rich-text-editor/engine.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -409,7 +409,7 @@
       "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
       "meta": {
         "createdAt": "2026-12-01",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {
@@ -448,9 +448,9 @@
           "target": "components/email-composer/labels.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1051,7 +1051,7 @@
       "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",
       "files": [
@@ -1076,9 +1076,9 @@
           "target": "components/timezone-input/index.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1137,7 +1137,7 @@
       "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
       "files": [
@@ -1167,9 +1167,9 @@
           "target": "@components/async-action-button/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1295,7 +1295,7 @@
       "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nConfirm a host-owned destructive action, optionally requiring an exact phrase. Keeps failures visible and blocks dismissal while pending. Confirmation is not authorization. See /docs/danger-confirmation.",
       "files": [
@@ -1305,9 +1305,9 @@
           "target": "@components/danger-confirmation/classes.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1380,7 +1380,7 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
       "files": [
@@ -1410,9 +1410,9 @@
           "target": "@components/editable-text/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1488,7 +1488,7 @@
       "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
       "files": [
@@ -1513,9 +1513,9 @@
           "target": "components/presence-transition/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1628,7 +1628,7 @@
       "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
       "files": [
@@ -1658,9 +1658,9 @@
           "target": "components/animated-list/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1721,7 +1721,7 @@
       "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
       "files": [
@@ -1746,9 +1746,9 @@
           "target": "components/animated-number/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -1875,7 +1875,7 @@
       "description": "A read-only value with accessible clipboard actions, optional secret masking and auto-hide.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\nA read-only copyable input modeled on Kokobi’s CopyableInput. Set showLabel to display an input label, and pass a Lucide icon to icon to display it before the value. Set secret to enable reveal/hide and optional auto-hide. Masking is presentation, not security: only supply values the current viewer is authorized to receive. See /docs/copy-value for installation, examples, API reference and accessibility guidance.",
       "files": [
@@ -1942,14 +1942,14 @@
       "description": "A localized form for bug reports and support requests with host-owned delivery.",
       "meta": {
         "createdAt": "2026-11-23",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "Use SupportPage for a standalone support page, SupportForm for a custom layout, or SupportDialog for a popup. Supply an onSubmit callback to deliver feedback. Pass errorDetails to let users include or exclude diagnostics with a checkbox. See /docs/support-dialog for examples.",
       "files": [
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -2537,9 +2537,9 @@
           "target": "components/search-menu/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -2560,7 +2560,7 @@
       "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       }
     },
     {
@@ -2704,7 +2704,7 @@
       "description": "Shares locale configuration with descendant Effect UI HTML components.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {
@@ -2731,7 +2731,7 @@
       "title": "Copy Button",
       "description": "An accessible clipboard copy button with success and failure announcements for screen readers.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`CopyButton` copies a string to the clipboard and announces copy results with an `aria-live` status region. It keeps the accessible name stable while the icon changes after a successful copy. Pass `valueDescription` for concise context, such as `install command` or `tsx code`; avoid passing the full copied value when it may be long or sensitive.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Variants\n\n- Omit `copyVariant` for the default icon-only size.\n- `copyVariant=\"sm\"` renders a smaller compact icon-only button.\n- `copyVariant=\"large\"` renders the copy label next to the icon.\n\n## Usage\n\n```tsx\nimport { CopyButton } from \"@/components/ui/copy-button\";\n\n<CopyButton\n  value=\"bun run dev\"\n  valueDescription=\"install command\"\n  copyVariant=\"large\"\n  variant=\"secondary\"\n  locale={locale}\n  messages={{ [locale]: { copy: \"Copy\", copied: \"Copied\" } }}\n/>\n```",
       "files": [
@@ -2756,9 +2756,9 @@
           "target": "@components/copy-button/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -2776,7 +2776,7 @@
       "description": "Copy text with accessible clipboard feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
@@ -3001,7 +3001,7 @@
       "title": "Icon Input",
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through a cancellable Effect UI subscription and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
       "files": [
@@ -3026,9 +3026,9 @@
           "target": "components/icon-input/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -3169,14 +3169,14 @@
       "title": "Data Table",
       "description": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
       "meta": {
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`DataTable` is a typed React table with search, sorting, pagination, selection, actions, grouping, gallery view, export, column sizing, and row reordering.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\nIts public state is `QueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. React and HTML share the Effect UI model and persist column visibility, sizing, grouping, and view preferences in browser storage.\n\n## Detailed example\n\n```tsx\n<DataTable\n  columnDefs={columns}\n  features={{\n    search: true,\n    pagination: { mode: \"client\" },\n    selection: { onSelectionChange: setSelectedAssets },\n  }}\n  getRowId={(asset) => asset.id}\n  rowData={assets}\n/>\n```\n\nUse `field` for a row property, or combine `colId` with `valueGetter` for a derived value. `cellRenderer` replaces the built-in cell UI. Supply stable row IDs when using selection, grouping, or reordering.\n\n## Types\n\nColumns without `type` render their value as text. Built-in column types add formatting, sorting, search, export, and editing behavior:\n\n- `number` — localized decimal, percentage, or currency formatting. Values are left-aligned and sorted numerically.\n- `boolean` — a checkbox cell. Add `onChange` for controlled editing; otherwise it remains read-only.\n- `date` — localized calendar dates, including `YYYY-MM-DD` values that should not shift across timezones.\n- `dateTime` — localized instants from `Date`, epoch milliseconds, or ISO timestamps with an explicit timezone.\n- `reference` — a combined label, secondary text, and optional image for one related entity.\n- `list` — labels or avatar-style icons for collections and editable relationships.\n\nInvalid or missing typed values use `emptyLabel`. Number, boolean, and date types support null ordering and raw or formatted export. `valueFormatter`, `cellRenderer`, and `comparator` override built-in behavior.\n\nList columns use `display: \"list\"` for comma-separated labels or `display: \"icon\"` for images, custom icons, or initials. `visibleCount` controls the passive `+N` summary. Overflow and item actions open from the full-cell chevron menu.\n\nProvide `getOptions`, `manageLabel`, and `onAdd` and/or `onRemove` to make a list editable. “Add item…” opens a searchable submenu; Remove appears under each selected item. Both operations keep the shared menu open. The caller owns persistence and row-data reconciliation.\n\n### Column Example\n\n```tsx\nconst columns = [\n  {\n    field: \"name\",\n    headerName: labels.name,\n    width: 240,\n  },\n  {\n    field: \"amount\",\n    headerName: labels.amount,\n    type: \"number\",\n    typeOptions: { style: \"currency\", currency: \"CAD\" },\n  },\n  {\n    field: \"enabled\",\n    headerName: labels.enabled,\n    type: \"boolean\",\n    typeOptions: {\n      getAriaLabel: (row) => labels.toggleEnabled(row.name),\n      onChange: ({ value, row }) => updateEnabled(row.id, value),\n    },\n  },\n  {\n    field: \"createdAt\",\n    headerName: labels.createdAt,\n    type: \"dateTime\",\n    typeOptions: { timeZone: \"America/Toronto\" },\n  },\n  {\n    field: \"members\",\n    headerName: labels.members,\n    type: \"list\",\n    typeOptions: {\n      display: \"list\",\n      emptyLabel: labels.noMembers,\n      manageLabel: labels.manageMembers,\n      getItems: (row) => row.members,\n      getOptions: () => availableMembers,\n      onAdd: ({ value, row }) => addMember(row.id, value),\n      onRemove: ({ value, row }) => removeMember(row.id, value),\n    },\n  },\n] satisfies DataTableColDef<Organization>[];\n```\n\n### Logical Fields in a Combined Column\n\nDefine `fields` when one visual column contains multiple independently sortable or exportable values. This works with any column type; it does not add visual columns or change the cell renderer.\n\n```tsx\n{\n  colId: \"learner\",\n  headerName: labels.learner,\n  type: \"reference\",\n  typeOptions: {\n    getItem: (row) => ({\n      label: row.name || row.email,\n      description: row.name ? row.email : undefined,\n    }),\n  },\n  fields: [\n    { id: \"name\", headerName: labels.name, valueGetter: ({ data }) => data.name ?? \"\" },\n    { id: \"email\", headerName: labels.email, valueGetter: ({ data }) => data.email },\n  ],\n}\n```\n\nThe column header offers Name and Email submenus; the toolbar sort menu identifies both by their parent column. URL sort state uses stable namespaced IDs such as `{ id: \"learner.email\", direction: \"asc\" }`. CSV exports separate labeled fields, while JSON uses `learner.name` and `learner.email` keys. Field IDs must be nonempty and unique across the table after namespacing.\n\nFields share their getters, optional `type`/`typeOptions`, and custom `comparator` across search, sort, and export. Search uses the logical field values instead of the combined display value. Set a field's `searchable`, `sortable`, or `export` option to false to opt out of that operation. Parent `searchable: false` or `sortable: false` disables the operation for all its fields. Hiding the parent column excludes all its fields from export. Server-side sorting must recognize the namespaced IDs in the application's API.\n\n### Actions Example\n\n```tsx\nconst rowActions = [\n  {\n    name: labels.edit,\n    icon: <Pencil />,\n    onClick: (row) => openEditor(row.id),\n  },\n  {\n    name: labels.archive,\n    icon: <Archive />,\n    variant: \"destructive\",\n    visible: (row) => row.status !== \"archived\",\n    onClick: (row) => archive(row.id),\n  },\n] satisfies DataTableRowAction<Asset>[];\n\n<DataTable\n  columnDefs={columns}\n  features={{ rowActions: { items: rowActions } }}\n  getRowId={(row) => row.id}\n  rowData={assets}\n/>\n```\n\nList `itemActions` use the same action shape and receive `{ item, row }`. Table-level row actions remain in the sticky actions column. Confirm destructive or sensitive operations in the action handler.\n\n## State\n\nPass decoded `QueryStandard` route search to `state`, then navigate with `onStateChange`. Use `initialState` when route search only supplies mount-time defaults.\n\n```tsx\n<DataTable\n  columnDefs={columns}\n  rowData={rows}\n  state={Route.useSearch()}\n  onStateChange={(next) =>\n    void navigate({ replace: true, search: next })\n  }\n/>\n```\n\nClient pagination processes `rowData` locally. Server pagination requires `rowCount`; fetching and page reconciliation remain caller-owned.\n\n## Export\n\nEnable built-in CSV and JSON downloads with `features={{ export: { baseName: \"assets\" } }}`. By default, both formats export all filtered rows already supplied in `rowData`, in the current sort order, across client-side pages. Use `scope: \"currentPage\"` to export only the current page. Explicit `scope: \"filteredRows\"` remains supported but is no longer necessary. Both formats export visible columns, expand logical fields, and respect typed column export formatting. No additional server pages are fetched.\n\n### App-Provided Export Actions\n\nUse optional `actions` for full-result server exports or other application-owned formats. Each action has a stable `id`, localized `label`, optional `icon` and `disabled`, and an `onExport: () => void | Promise<void>` callback. Return the promise so the table can show busy state and prevent overlapping exports. No requests are made automatically.\n\n```tsx\n<DataTable\n  columnDefs={columns}\n  rowData={page.data}\n  features={{\n    pagination: { mode: \"server\", rowCount: page.meta.total },\n    export: {\n      baseName: \"assets\",\n      builtIn: false,\n      actions: [{\n        id: \"all-filtered-csv\",\n        label: labels.exportAllFiltered,\n        onExport: () => exportAllMatching(search),\n      }],\n      onError: (error, action) => reportExportError(error, action.id),\n    },\n  }}\n/>\n```\n\n`exportAllMatching` and `reportExportError` are app-owned functions in this example. The app supplies its current filters and sorting, enforces server authorization, selects permitted fields, applies result limits, and downloads the response. The shared component does not infer API endpoints, fetch pages, or broaden data access.\n\n`builtIn` defaults to true, adding actions alongside CSV/JSON. Set it false to offer only app actions. Enabled app actions remain available even when the current page is empty. While an action runs, the export menu is disabled and marked `aria-busy`. Rejections and synchronous failures show a generic English/French alert, invoke optional `onError(error, action)`, and allow retry. Override the alert with locale-keyed `messages.exportFailed`. Custom errors are not displayed verbatim. Export progress and errors are transient and are not saved to local storage.\n\nFor non-table views, `downloadCsv(headers, rows, fileName)` and `downloadJson(data, fileName)` remain available.\n\n## Interaction Notes\n\n- Selection and row operations should use stable IDs.\n- Grouping, gallery view, and reordering share the same row model.\n- Move up and Move down actions provide keyboard-accessible reordering.\n- Application-provided labels remain caller-owned; built-in labels can be selected with `locale` and extended through locale-keyed `messages`.",
       "files": [
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -3229,7 +3229,7 @@
       "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/krakstack-provider-html",
@@ -3350,7 +3350,7 @@
       "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/file-input",
@@ -3401,9 +3401,9 @@
           "target": "components/asset-input/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -3419,7 +3419,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/asset-input",
@@ -3456,9 +3456,9 @@
           "target": "components/asset-table/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -3474,7 +3474,7 @@
       "description": "Choose existing assets or review and upload files in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/file-input-html",
@@ -3528,7 +3528,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/asset-input-html",
@@ -3664,7 +3664,7 @@
       "description": "A controlled picker for grouped permissions.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "dependencies": ["react", "effect@^4.2.0"],
       "files": [
@@ -3689,9 +3689,9 @@
           "target": "@components/permissions-input/classes.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -4460,7 +4460,7 @@
       "description": "A provider-neutral localized documentation source, catalog, search index, and complete responsive documentation UI.",
       "type": "registry:lib",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`docs` provides a Fumadocs-style source and catalog API for localized technical documentation. It validates page records with Effect Schema, parses raw MDX, builds navigation and a shared search index, renders the documentation layout and pages, and leaves route ownership with the application.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/docs\n```\n\nThe item creates `src/lib/docs.tsx`. It includes built-in English and French UI messages and accepts message overrides through `makeDocs`.\n\n## Content Sources\n\nUse `createMdxDocsSource` with any raw-file provider. The included `docsSource` uses an eager Vite glob for `src/content/docs/**/*.mdx` with English and French locales. A CMS or generated manifest can bypass MDX parsing with `createDocsSource({ pages, locales })` and records matching `DocsPageSchema`.\n\n```text\nsrc/content/docs/\n├── en/\n│   ├── introduction.mdx\n│   └── operations.mdx\n└── fr/\n    ├── introduction.mdx\n    └── operations.mdx\n```\n\nEvery MDX file requires matching frontmatter and body titles. Localized versions share routing metadata while translating `title`, `description`, headings, and body content.\n\n```mdx\n---\nslug: introduction\npath: /docs\ntitle: Introduction\ndescription: Learn how to use the application.\nicon: lucide:book-open\norder: 1\nlocale: en\nsection: start\ntype: concept\nlegacySlugs: [overview]\n---\n\n# Introduction\n\nWelcome to the documentation.\n\n## First steps\n\nStart here.\n```\n\n`section` is an arbitrary stable navigation group. `type` is one of `concept`, `tutorial`, `how-to`, `reference`, or `runbook`. `legacySlugs` is optional and redirects old public URLs to the canonical page.\n\n## Configure The Catalog\n\n`makeDocs` applies project-level routing, metadata, navigation, branding, resources, messages, and repository settings to a source.\n\n```tsx\nconst docs = makeDocs({\n  source: docsSource,\n  basePath: \"/docs\",\n  defaultSlug: \"introduction\",\n  origin: \"https://example.com\",\n  siteName: \"Example Docs\",\n  sectionOrder: [\"start\", \"guides\", \"operations\", \"reference\"],\n  brand: {\n    label: \"Example\",\n    subtitle: () => \"Documentation\",\n    icon: \"lucide:book-open\",\n    href: \"/\",\n  },\n  github: {\n    url: \"https://github.com/example/project\",\n    branch: \"main\",\n  },\n});\n```\n\nThe returned catalog exposes `pages`, `sections`, `resolve`, `search`, `getMessages`, `getHead`, `url`, and `editUrl`.\n\n## Set Up The Optional Slug Route\n\nCreate `src/routes/docs.{-$slug}.tsx`. The application owns this route because locale resolution, canonical origin, redirects, not-found behavior, and header actions are project decisions.\n\n```tsx\nimport { createFileRoute, notFound, redirect } from \"@tanstack/react-router\";\n\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { ThemeToggle } from \"@/components/theme-toggle\";\nimport {\n  DocsLayout,\n  DocsNotFound,\n  DocsPage,\n  docsSource,\n  makeDocs,\n  type DocsLocale,\n} from \"@/lib/docs\";\nimport { appI18n } from \"@/lib/i18n\";\n\nconst docsLocale = (): DocsLocale => appI18n.locale;\n\nconst docs = makeDocs({\n  source: docsSource,\n  basePath: \"/docs\",\n  defaultSlug: \"introduction\",\n  origin: \"https://example.com\",\n  siteName: \"Example Docs\",\n  sectionOrder: [\"start\", \"guides\", \"operations\", \"reference\"],\n  github: { url: \"https://github.com/example/project\" },\n});\n\nexport const Route = createFileRoute(\"/docs/{-$slug}\")({\n  loader: ({ params }) => {\n    const resolution = docs.resolve(params.slug, docsLocale());\n    if (!resolution) throw notFound();\n\n    if (!resolution.canonical) {\n      throw redirect({\n        to: resolution.page.path,\n        statusCode: 301,\n      });\n    }\n\n    return resolution;\n  },\n  head: ({ loaderData }) => {\n    const locale = loaderData?.page.locale ?? docsLocale();\n    return docs.getHead({\n      locale,\n      ...(loaderData?.page ? { page: loaderData.page } : {}),\n    });\n  },\n  component: DocsRoutePage,\n  notFoundComponent: () => (\n    <DocsNotFound docs={docs} locale={docsLocale()} />\n  ),\n});\n\nfunction DocsRoutePage() {\n  const resolution = Route.useLoaderData();\n\n  return (\n    <DocsLayout\n      docs={docs}\n      locale={resolution.page.locale}\n      headerActions={\n        <>\n          <ThemeToggle />\n          <LocaleSwitcher\n            locale={appI18n.locale}\n            locales={appI18n.locales}\n            onLocaleChange={appI18n.setLocale}\n          />\n        </>\n      }\n    >\n      <DocsPage docs={docs} resolution={resolution} />\n    </DocsLayout>\n  );\n}\n```\n\nThe optional segment makes `/docs` resolve `defaultSlug` and `/docs/operations` resolve the matching page. `docs.resolve` also identifies legacy aliases; redirect every non-canonical resolution permanently so only one URL is indexed.\n\n## Search And Rendering\n\n`DocsLayout` renders ordered navigation, GitHub, documentation search, branding, and app-provided header actions. `DocsPage` renders Streamdown content, heading anchors, desktop and mobile tables of contents, edit links, and previous/next navigation. Browser search and `documentation-toolkit` share `docs.search`, so page text is indexed once and result ranking stays consistent.\n\nFor additional locales, provide message overrides through `makeDocs({ messages })`. Keep public application-specific labels in the receiving project's localization system.",
       "registryDependencies": [
@@ -4792,7 +4792,7 @@
       "description": "Inspect delivery status, retries and JSON payloads.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/data-table",
@@ -4817,9 +4817,9 @@
           "target": "@components/webhook-delivery-table/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -4902,7 +4902,7 @@
       "description": "Explain optional analytics and let visitors change their preference.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
@@ -4931,9 +4931,9 @@
           "target": "@components/tracking-notice/classes.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -5236,7 +5236,7 @@
       "title": "Sidebar Layout",
       "description": "A sidebar-based layout with configurable navigation groups, a brand header, header action slot, and page header component.",
       "meta": {
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`sidebar-layout` provides a sidebar-based layout for applications using TanStack Router. It includes a configurable sidebar with an optional header slot and navigation groups, a page header component with optional badge, description, and actions, and an optional top-bar action slot. Apps own product-specific controls such as organization switchers, locale switchers, and user buttons by passing them to `headerActions`.\n\n## Features\n\n- Configurable sidebar with `sidebarHeader` slot and grouped navigation\n- Active link detection via TanStack Router\n- Collapsible icon sidebar with `SidebarProvider`\n- `SidebarPageHeader` with optional badge, description, and actions\n- Optional `headerActions` slot for app-owned top-bar controls\n- Uses `Outlet` or `children` for content rendering\n\n## Usage\n\n```tsx\nimport { SidebarLayout, SidebarPageHeader, type NavGroup } from \"@/components/ui/sidebar-layout\";\nimport { AppBrand } from \"@/components/ui/app-brand\";\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { LayoutDashboard, Users, Blocks } from \"lucide-react\";\n\nconst groups: NavGroup[] = [\n  {\n    label: () => \"Navigation\",\n    items: [\n      { label: () => \"Dashboard\", href: \"/admin\", exact: true, icon: LayoutDashboard },\n      { label: () => \"Users\", href: \"/admin/users\", icon: Users },\n    ],\n  },\n];\n\nconst brand = (\n  <a href=\"/admin\">\n    <AppBrand label=\"My App\" subtitle=\"Admin Panel\" icon={Blocks} variant=\"sidebar\" />\n  </a>\n);\n\n<SidebarLayout\n  sidebarHeader={brand}\n  headerActions={\n    <>\n      <YourSearch />\n      <LocaleSwitcher />\n    </>\n  }\n  groups={groups}\n/>\n```\n\n## Active Navigation\n\nSection links highlight their nested routes by default. Set `exact: true` on overview or index links such as `/admin` so they do not remain highlighted throughout the application. Matching uses TanStack Router's `Link` with `activeOptions`; search parameters do not affect highlighting and external links never become active. Multiple ancestor links can be active unless their overview entries use exact matching.\n\nLink to the section index, for example `/admin/customizations/pages`, and let its index route redirect to the default child. This keeps the link destination and matching path aligned without an `activeHref` override or local package patch.\n\nLes liens de section restent actifs sur leurs routes imbriquées. Utilisez `exact: true` pour les pages de vue d'ensemble afin qu'elles ne restent pas actives sur toutes les sous-pages. Les paramètres de recherche ne modifient pas la sélection et les liens externes ne deviennent jamais actifs.\n\nFor pages with custom content:\n\n```tsx\n<SidebarLayout sidebarHeader={brand} groups={groups}>\n  <SidebarPageHeader title=\"Users\" description=\"Manage users\" />\n</SidebarLayout>\n```",
       "files": [
@@ -5256,9 +5256,9 @@
           "target": "components/sidebar-layout/schema.ts"
         },
         {
-          "path": "src/lib/effect-ui-adapter/use-model.ts",
+          "path": "src/lib/effect-ui-adapter/react.ts",
           "type": "registry:lib",
-          "target": "lib/effect-ui-adapter/use-model.ts"
+          "target": "lib/effect-ui-adapter/react.ts"
         },
         {
           "path": "src/lib/effect-ui-adapter/model-runtime.ts",
@@ -5542,6 +5542,62 @@
           "target": "components/virtualized-combobox/schema.ts"
         }
       ]
+    },
+    {
+      "name": "qr-code",
+      "type": "registry:component",
+      "title": "QR Code",
+      "description": "Render an accessible QR code locally as SVG.",
+      "meta": {
+        "createdAt": "2026-12-06",
+        "updatedAt": "2026-12-06"
+      },
+      "files": [
+        {
+          "path": "src/components/qr-code/react.tsx",
+          "type": "registry:component",
+          "target": "@components/qr-code/react.tsx"
+        },
+        {
+          "path": "src/components/qr-code/index.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/index.ts"
+        },
+        {
+          "path": "src/components/qr-code/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/schema.ts"
+        }
+      ],
+      "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"]
+    },
+    {
+      "name": "qr-code-html",
+      "type": "registry:component",
+      "title": "QR Code (Effect UI HTML)",
+      "description": "Render an accessible QR code in Effect UI HTML.",
+      "meta": {
+        "createdAt": "2026-12-06",
+        "updatedAt": "2026-12-06"
+      },
+      "files": [
+        {
+          "path": "src/components/qr-code/html.ts",
+          "type": "registry:component",
+          "target": "@components/qr-code/html.ts"
+        },
+        {
+          "path": "src/components/qr-code/index.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/index.ts"
+        },
+        {
+          "path": "src/components/qr-code/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/schema.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "qrcode-generator@^2.0.4"]
     }
   ]
 }

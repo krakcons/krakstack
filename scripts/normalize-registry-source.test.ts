@@ -28,3 +28,13 @@ it("ships table boundary types without source-only plugin directives", () => {
     "Schema.decodeUnknownOption(DataTableViewSchema)",
   );
 });
+
+it("disambiguates the React adapter import from react.tsx renderers", () => {
+  const item = Schema.decodeSync(Schema.fromJsonString(RegistryItem))(
+    readFileSync("public/r/support-dialog.json", "utf8"),
+  );
+  expect(
+    item.files.find(({ path }) => path === "src/components/support/react.tsx")
+      ?.content,
+  ).toContain('from "@/lib/effect-ui-adapter/react.ts"');
+});

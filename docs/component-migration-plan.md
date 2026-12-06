@@ -7,7 +7,7 @@ Support Effect UI HTML across the KrakStack UI registry without replacing React.
 - Keep the site's shadcn React primitives in `src/components/ui/` and Effect 4.2-compatible effectcn primitives in `src/components/effectcn/`. Both package and registry releases resolve primitives from the consumer's app, not from a KrakStack copy. Add `html.ts` beside the React renderer in each KrakStack feature directory.
 - Follow the [multi-platform component guide](./multi-platform-component-style.md): share behavior, Effect schemas, and translations where useful; keep markup and interactions in the renderer. Each renderer uses its library's Tailwind defaults and the app's CSS theme. Match observable behavior and accessibility, not pixels.
 - Preserve existing React package exports, registry item names, and caller-facing props when adding HTML. Verify both delivery paths: the npm `/html` entry point and the shadcn `-html` item must work in a standalone app without React.
-- Use the local React `useModel` adapter in `src/lib/effect-ui-adapter/` for shared models. Include its source in shadcn items that need it; do not require private workspace packages in a standalone app.
+- Use `React.component` and `React.useView` from `src/lib/effect-ui-adapter/react.ts` for shared models. Read query results from `useView` rather than copying them into model state. Include the adapter source in shadcn items that need it; do not require private workspace packages in a standalone app.
 - Keep the local effectcn adaptations until the upstream registry is verified against Effect 4.2. Refresh them one primitive at a time. Don't add the old preview dependencies, a second theme, or Native support as part of this migration.
 
 ## Phases
@@ -21,7 +21,7 @@ Support Effect UI HTML across the KrakStack UI registry without replacing React.
 
 ### 1. Pilot DangerConfirmation
 
-DangerConfirmation shares its prop schema, translations, and Effect UI model between React and Effect UI HTML. React mounts that model with `useModel` and keeps the existing shadcn Alert Dialog and source import. Its npm entry points are `@krak-stack/registry/danger-confirmation/react` and `@krak-stack/registry/danger-confirmation/html`. The HTML source item is `@krak-stack/danger-confirmation-html`. Provide the host action and compose it inside an Effect UI HTML view:
+DangerConfirmation shares its prop schema, translations, and Effect UI model between React and Effect UI HTML. React mounts that model with `useView` and keeps the existing shadcn Alert Dialog and source import. Its npm entry points are `@krak-stack/registry/danger-confirmation/react` and `@krak-stack/registry/danger-confirmation/html`. The HTML source item is `@krak-stack/danger-confirmation-html`. Provide the host action and compose it inside an Effect UI HTML view:
 
 ```ts
 import { Component } from "effect/ui";
@@ -66,9 +66,10 @@ Use the [component review checklist](./component-review-todo.md) to review each 
 | --- | --- |
 | Agent | The [experimental HTML widget](../src/components/agent/html-host.md) handles streaming and approvals; searchable mentions, scroll behavior, and preview parity are still pending. |
 | MapMenu | The HTML renderer uses a scoped Google Maps adapter. Live browser verification with a real Google Maps key remains pending. See the [host contract](../src/components/map-menu/html-host.md). |
-| Form and EffectForm | HTML supports submit-time validation, host-owned saves, file fields, and dirty-state tracking. Remote and virtualized search, automatic HTTP-status localization, and router interception remain pending. |
-| DataTable | The [HTML renderer](../src/components/data-table/description.en.md) has sorting, selection, editing, and actions. Filters, pagination controls, virtualization, and other advanced React features remain pending. |
+| Form and EffectForm | Both are React-only. For HTML forms today, use `Validation` from `effect/ui` directly. |
 | EmailComposer | A React-free editor and export pipeline. The experimental HTML view still relies on React Email dependencies and isn't an install target. |
+
+[DataTable](../src/components/data-table/description.en.md#effect-ui-html) already ships an HTML install with filtering, pagination, and flat-row virtualization. Keep checking renderer parity as features change.
 
 ## Batch release checklist
 

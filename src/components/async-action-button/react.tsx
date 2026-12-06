@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { cn } from "@/lib/utils";
 import { resolveAsyncActionButtonClasses } from "./classes";
 import {
@@ -75,7 +75,7 @@ export const AsyncActionButton = ({
   const {
     model: { status },
     send,
-  } = useModel(component, {
+  } = React.useView(component, {
     disabled: disabled ?? false,
   });
   const { label, announcement } = getAsyncActionButtonFeedback(status, copy);

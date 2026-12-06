@@ -1,0 +1,58 @@
+[
+  {
+    "order": 860,
+    "item": {
+      "name": "qr-code",
+      "type": "registry:component",
+      "title": "QR Code",
+      "description": "Render an accessible QR code locally as SVG.",
+      "meta": { "createdAt": "2026-12-06", "updatedAt": "2026-12-06" },
+      "files": [
+        {
+          "path": "src/components/qr-code/react.tsx",
+          "type": "registry:component",
+          "target": "@components/qr-code/react.tsx"
+        },
+        {
+          "path": "src/components/qr-code/index.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/index.ts"
+        },
+        {
+          "path": "src/components/qr-code/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/schema.ts"
+        }
+      ],
+      "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"]
+    }
+  },
+  {
+    "order": 861,
+    "item": {
+      "name": "qr-code-html",
+      "type": "registry:component",
+      "title": "QR Code (Effect UI HTML)",
+      "description": "Render an accessible QR code in Effect UI HTML.",
+      "meta": { "createdAt": "2026-12-06", "updatedAt": "2026-12-06" },
+      "files": [
+        {
+          "path": "src/components/qr-code/html.ts",
+          "type": "registry:component",
+          "target": "@components/qr-code/html.ts"
+        },
+        {
+          "path": "src/components/qr-code/index.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/index.ts"
+        },
+        {
+          "path": "src/components/qr-code/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/qr-code/schema.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0", "qrcode-generator@^2.0.4"]
+    }
+  }
+]

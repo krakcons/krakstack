@@ -10,7 +10,7 @@ import {
   createEmailComposerExtensions,
   exportEmail,
 } from "@/lib/email-composer";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   EmailComposerMessage,
   EmailComposerModel,
@@ -33,7 +33,7 @@ export const EmailComposer = ({
   const {
     model: { email, previewError },
     send,
-  } = useModel(EmailComposerModel, props);
+  } = React.useView(EmailComposerModel, props);
   const resolveVariable = useEffectEvent((key: string) =>
     resolveVariableSample(props.variables ?? [], key),
   );

@@ -1,7 +1,8 @@
 import { Effect, Redacted, Schema } from "effect";
-import { Command, Component, UiSchema, View } from "effect/ui";
+import { Command, Component, UiSchema } from "effect/ui";
 
 import {
+  ClipboardFailureCause,
   CopyButtonModelProps,
   type CopyButtonMessages,
   type CopyButtonMessageTranslations,
@@ -37,9 +38,17 @@ export const copyButtonLabel = (copy: string, description?: string) =>
 
 export const CopyButtonMessage = UiSchema.TaggedEnum({
   Pressed: {},
-  Finished: { success: Schema.Boolean },
+  Finished: {
+    success: Schema.Boolean,
+    cause: Schema.optionalKey(ClipboardFailureCause),
+  },
   Reset: {},
 }).annotate({ identifier: "CopyButtonMessage" });
+
+export const CopyButtonEvent = UiSchema.TaggedEnum({
+  Copied: {},
+  CopyFailed: { cause: Schema.optionalKey(ClipboardFailureCause) },
+}).annotate({ identifier: "CopyButtonEvent" });
 
 export class WriteClipboard extends Command.Service<WriteClipboard>()(
   "copy-button/WriteClipboard",
@@ -52,10 +61,14 @@ export class WriteClipboard extends Command.Service<WriteClipboard>()(
 ) {
   static layerFromWrite = (write: (value: string) => Promise<void>) =>
     WriteClipboard.toLayer(({ value }) =>
-      Effect.tryPromise(() => write(Redacted.value(value))).pipe(
+      Effect.tryPromise({
+        try: () => write(Redacted.value(value)),
+        catch: Redacted.make,
+      }).pipe(
         Effect.match({
           onSuccess: () => CopyButtonMessage.Finished({ success: true }),
-          onFailure: () => CopyButtonMessage.Finished({ success: false }),
+          onFailure: (cause) =>
+            CopyButtonMessage.Finished({ success: false, cause }),
         }),
       ),
     );
@@ -79,6 +92,7 @@ export const copyButtonOptions = {
     status: Schema.Literals(["idle", "copied", "failed"]),
   }).annotate({ identifier: "CopyButtonModel" }),
   message: CopyButtonMessage,
+  events: CopyButtonEvent,
   restore: false,
 } as const;
 
@@ -86,20 +100,25 @@ const Definition = Component.define(copyButtonOptions);
 type Model = typeof copyButtonOptions.model.Type;
 type Props = typeof copyButtonOptions.props.Type;
 type Message = typeof CopyButtonMessage.Type;
+type Event = typeof CopyButtonEvent.Type;
 
 const update: (
-  context: Component.Update<Model, Message, never, Props>,
+  context: Component.Update<Model, Message, Event, Props>,
   message: Message,
-) => Model | Component.Step<Model, Message, never, WriteClipboard> =
+) => Model | Component.Step<Model, Message, Event, WriteClipboard> =
   Definition.update({
     Pressed: ($) =>
       $.props.disabled
         ? $.model
         : $.run(WriteClipboard.make({ value: $.props.value })),
-    Finished: ($, { success }) =>
-      $.evolve({ status: success ? "copied" : "failed" }).run(
-        ResetClipboardFeedback.make({ delay: $.props.resetDelay ?? 1500 }),
-      ),
+    Finished: ($, { success, cause }) =>
+      $.evolve({ status: success ? "copied" : "failed" })
+        .run(ResetClipboardFeedback.make({ delay: $.props.resetDelay ?? 1500 }))
+        .emit(
+          success
+            ? CopyButtonEvent.Copied()
+            : CopyButtonEvent.CopyFailed(cause === undefined ? {} : { cause }),
+        ),
     Reset: ($) => $.evolve({ status: "idle" }),
   });
 
@@ -107,11 +126,6 @@ export const copyButtonBehaviours = {
   init: (): Model => ({ status: "idle" }),
   update,
 };
-
-export const CopyButtonModel = Definition.make({
-  ...copyButtonBehaviours,
-  view: () => View.text(""),
-});
 
 export const copyButtonStatus = (
   status: Model["status"],

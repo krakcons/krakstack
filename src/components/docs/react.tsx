@@ -3,7 +3,7 @@ import { Blocks, ChevronDown, ExternalLink } from "lucide-react";
 import { AppBrand } from "@/components/ui/app-brand";
 import { SearchMenu } from "@/components/ui/search-menu";
 import { SidebarLayout } from "@/components/ui/sidebar-layout";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { useId } from "react";
 import { docsArticleClasses as articleClasses } from "./classes";
 import { DocsMessage, DocsSearchModel, docsSearchGroups } from "./index";
@@ -19,7 +19,7 @@ export const DocsLayout = ({
   headerActions?: ReactNode;
   onSelect?: (href: string) => void;
 }) => {
-  const { model: query, send } = useModel(DocsSearchModel, {});
+  const { model: query, send } = React.useView(DocsSearchModel, {});
   const contentId = useId();
   const {
     brand,

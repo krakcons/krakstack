@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Component, View } from "effect/ui";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import {
   resolveSearchMenuClasses,
   searchMenuDialogPadding,
@@ -91,7 +91,7 @@ export function SearchMenu({
   const resolvedInputPlaceholder = inputPlaceholder ?? labels.inputPlaceholder;
   const resolvedEmptyMessage = emptyMessage ?? labels.emptyMessage;
   // React elements in the result list belong to the view, not the model.
-  const { model, send } = useModel(SearchModel, { open, query });
+  const { model, send } = React.useView(SearchModel, { open, query });
   const isOpen = open ?? model.open;
   const searchQuery = query ?? model.query;
   const externalGroups = shouldFilter === false ? groups : undefined;

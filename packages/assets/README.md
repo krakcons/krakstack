@@ -237,7 +237,7 @@ const libraryLayer = assetLibraryLayer.pipe(Layer.provide(assetsClientLayer)); /
 
 - **React:** Pass `{ runtime, access }` to either component. For example,
   `<AssetTable runtime={runtime} access={access} />`. For a picker, also
-  pass `label`, `value`, and `onChange`. The components use `useModel`;
+  pass `label`, `value`, and `onChange`. The components use `useView`;
   no app-owned asset atoms are needed. Dashboard consumers can use
   `useAssetLibrary` from `@krak-stack/assets/asset-table/react`.
 - **Effect UI HTML:** Provide `libraryLayer` to the parent with

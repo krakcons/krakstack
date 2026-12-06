@@ -2,17 +2,40 @@ import { Effect, Queue, Redacted, Schema, Stream } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import {
   AssetLibraryActions,
+  assetLibraryQuery,
   AssetUploadTransportMessages,
   type AssetLibraryRuntime,
   type AssetStagedUpload,
 } from "../../services/assets/library";
 import {
+  AssetInputPickerPropsSchema,
   AssetInputPropsSchema,
   AssetUploadJobSchema,
+  type AssetInputPickerProps,
   type AssetInputSharedProps,
   type AssetKind,
   type AssetUploadProps,
 } from "./schema";
+
+export const assetInputPickerOptions = {
+  name: "AssetInputPicker",
+  props: AssetInputPickerPropsSchema,
+  model: Schema.Null,
+  message: Schema.Never,
+  restore: false,
+  queries: {
+    library: assetLibraryQuery((props: AssetInputPickerProps) =>
+      props.assets === undefined && props.value !== undefined
+        ? props.access
+        : undefined,
+    ),
+  },
+} as const;
+
+export const assetInputPickerBehaviours = {
+  init: () => null,
+  update: () => null,
+};
 
 const inputCopy = {
   en: {

@@ -2,7 +2,7 @@ import { Link, Outlet, ScriptOnce } from "@tanstack/react-router";
 import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React as EffectReact } from "@/lib/effect-ui-adapter/react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -228,7 +228,7 @@ export function SidebarLayout({
   const {
     model: { open: sidebarOpen },
     send,
-  } = useModel(SidebarModel, {
+  } = EffectReact.useView(SidebarModel, {
     // The desktop preference does not depend on navigation or its React content.
     groups: [],
     defaultOpen,

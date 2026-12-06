@@ -1,5 +1,19 @@
 # @krak-stack/assets
 
+## 0.1.7
+
+### Patch Changes
+
+- Share asset library query wiring across React and Effect UI HTML. React reads query snapshots directly while preserving the existing asset library API and refreshing the list after publish or delete.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @krak-stack/registry@0.11.10
+
 ## 0.1.6
 
 ### Patch Changes

@@ -16,6 +16,8 @@ export const KrakstackProvider = Html.component({
 });
 
 export const krakstackLocaleRead = {
+  // Effect 4.2.1 renamed the shared-read key from owner to provider.
   owner: KrakstackProvider,
+  provider: KrakstackProvider,
   optional: true,
 } as const;

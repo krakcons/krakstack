@@ -665,6 +665,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_DescriptionInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_LabelInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_EmptyInputs */
+/** @typedef {{}} Qr_Code_Preview_LabelInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
 /**
@@ -9948,4 +9949,18 @@ export const virtualized_combobox_preview_details_empty = /** @type {((inputs?: 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.virtualized_combobox_preview_details_empty(inputs)
 	return __fr.virtualized_combobox_preview_details_empty(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "QR code for example.com" |
+*
+* @param {Qr_Code_Preview_LabelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const qr_code_preview_label = /** @type {((inputs?: Qr_Code_Preview_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Qr_Code_Preview_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.qr_code_preview_label(inputs)
+	return __fr.qr_code_preview_label(inputs)
 });

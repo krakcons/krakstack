@@ -44,6 +44,7 @@
         "lucide": "^1.83.0",
         "lucide-react": "^1.18.0",
         "parse5": "^8.0.1",
+        "qrcode-generator": "^2.0.4",
         "react": "^19.2.7",
         "react-day-picker": "^10.0.2",
         "react-dom": "^19.2.7",
@@ -82,7 +83,7 @@
     },
     "packages/assets": {
       "name": "@krak-stack/assets",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "dependencies": {
         "@krak-stack/registry": "workspace:^",
         "@xberg-io/xberg": "1.0.14",
@@ -154,7 +155,7 @@
     },
     "packages/registry": {
       "name": "@krak-stack/registry",
-      "version": "0.11.9",
+      "version": "0.11.10",
       "dependencies": {
         "@oxlint/plugins": "1.78.0",
         "@tiptap/core": "^3.35.1",
@@ -164,6 +165,7 @@
         "bowser": "^2.14.1",
         "lucide": "1.84.0",
         "parse5": "^8.0.1",
+        "qrcode-generator": "^2.0.4",
         "web-vitals": "^5.1.0",
       },
       "peerDependencies": {

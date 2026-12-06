@@ -1,17 +1,10 @@
 "use client";
 
-import { useModel } from "@/lib/effect-ui-adapter/use-model";
+import { React } from "@/lib/effect-ui-adapter/react";
 import { Component } from "effect/ui";
 import { Option, Redacted, Schema } from "effect";
 import { Check, Image, Paperclip, X } from "lucide-react";
-import {
-  type ReactElement,
-  type ReactNode,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { type ReactElement, type ReactNode, useId, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -342,6 +335,11 @@ export const SupportDialog = (props: SupportDialogProps) => (
   <SupportWithSubmit {...props} view="dialog" />
 );
 
+const bindSubmit = (submit: SupportFormProps["onSubmit"]) =>
+  SupportDialogModel.pipe(
+    Component.provide(SendSupport.layerFromSubmit(submit)),
+  );
+
 const SupportWithSubmit = ({
   className,
   classes,
@@ -356,23 +354,7 @@ const SupportWithSubmit = ({
   onSubmit,
 }: SupportDialogProps & { view: "dialog" | "page" | "form" }) => {
   const copy = useSupportFormMessages(locale, messages);
-  const [submission] = useState(() => {
-    let submit = onSubmit;
-    const component = SupportDialogModel.pipe(
-      Component.provide(
-        SendSupport.layerFromSubmit((request) => submit(request)),
-      ),
-    );
-    return {
-      component,
-      setSubmit: (next: SupportFormProps["onSubmit"]) => {
-        submit = next;
-      },
-    };
-  });
-  useLayoutEffect(() => {
-    submission.setSubmit(onSubmit);
-  }, [onSubmit, submission]);
+  const component = React.useCommandBinding(onSubmit, bindSubmit);
   return (
     <SupportModelView
       config={SupportProps.make({
@@ -389,7 +371,7 @@ const SupportWithSubmit = ({
         errorDetails:
           errorDetails === undefined ? undefined : Redacted.make(errorDetails),
       })}
-      component={submission.component}
+      component={component}
       view={view}
       trigger={trigger}
     />
@@ -483,7 +465,7 @@ const SupportModelView = ({
   view: "dialog" | "page" | "form";
   trigger?: ReactElement | undefined;
 }) => {
-  const { model, send } = useModel(component, config);
+  const { model, send } = React.useView(component, config);
   const { defaultReplyEmail, errorDetails } = config;
   const messages = config.messages ?? getSupportFormMessages(config.locale);
   const state = Redacted.value(model.form);
