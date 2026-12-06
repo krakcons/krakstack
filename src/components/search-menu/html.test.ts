@@ -29,14 +29,18 @@ it.effect("opens from the trigger, filters, and emits the picked result", () =>
       yield* root.adopted;
       const page = within(document.body);
       const trigger = within(target).getByRole("button");
-      // Kit checks that a focus-return target has a layout box; jsdom has none.
+      // Kit checks layout for both initial focus and focus return; jsdom has none.
       const box = new DOMRect(0, 0, 32, 32);
-      vi.spyOn(trigger, "getClientRects").mockReturnValue({
+      const rects: DOMRectList = {
         0: box,
         length: 1,
         item: (index: number) => (index === 0 ? box : null),
         [Symbol.iterator]: () => [box].values(),
-      });
+      };
+      vi.spyOn(trigger, "getClientRects").mockReturnValue(rects);
+      vi.spyOn(HTMLInputElement.prototype, "getClientRects").mockReturnValue(
+        rects,
+      );
       trigger.focus();
       fireEvent.click(trigger);
       const input = yield* Effect.promise(() => page.findByRole("combobox"));

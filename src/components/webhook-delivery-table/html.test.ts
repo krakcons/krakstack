@@ -36,12 +36,11 @@ describe("HTML WebhookDeliveryTable", () => {
         fireEvent.click(view.getByRole("menuitem", { name: "Filters" }));
         fireEvent.keyDown(
           await view.findByRole("menuitem", { name: "Status" }),
-          {
-            key: "ArrowRight",
-          },
+          { key: "ArrowRight" },
         );
-        fireEvent.click(await view.findByRole("checkbox", { name: "Failed" }));
-        fireEvent.click(view.getByRole("button", { name: "Apply filter" }));
+        fireEvent.click(
+          await view.findByRole("menuitemcheckbox", { name: "Failed" }),
+        );
         const selected = await view.findByRole("button", {
           name: "View JSON: delivery-2",
         });
@@ -58,13 +57,11 @@ describe("HTML WebhookDeliveryTable", () => {
         fireEvent.click(await view.findByRole("menuitem", { name: "Filters" }));
         fireEvent.keyDown(
           await view.findByRole("menuitem", { name: "Status" }),
-          {
-            key: "ArrowRight",
-          },
+          { key: "ArrowRight" },
         );
         // Server pages omit rows outside the active filter but their options remain available.
         expect(
-          await view.findByRole("checkbox", { name: "Success" }),
+          await view.findByRole("menuitemcheckbox", { name: "Success" }),
         ).toBeTruthy();
       });
     }),

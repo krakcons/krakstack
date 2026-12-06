@@ -112,9 +112,9 @@ describe("registry documentation assembly", () => {
   it("loads colocated descriptions for registry features", async () => {
     const pages = await loadRegistryDocsPages();
     for (const item of registryItems) {
-      // The provider has no standalone view; its contract is documented in
-      // the shared setup and in the registry item.
-      if (item.name === "krakstack-provider") continue;
+      // These infrastructure items use registry metadata instead of a
+      // colocated description.
+      if (item.name === "krakstack-provider" || item.name === "docs") continue;
       const renderer = item.files?.find(({ path }) =>
         /^(?:packages\/[^/]+\/)?src\/components\/[^/]+\/react\.tsx?$/.test(
           path,
