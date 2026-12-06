@@ -55,6 +55,16 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Email_Composer_Demo_TextInputs */
 /** @typedef {{}} Email_Editor_DeprecatedInputs */
 /** @typedef {{}} Page_LoadingInputs */
+/** @typedef {{}} Counter_Example_TitleInputs */
+/** @typedef {{}} Counter_Example_DecrementInputs */
+/** @typedef {{}} Counter_Example_IncrementInputs */
+/** @typedef {{}} Counter_Example_SaveInputs */
+/** @typedef {{}} Counter_Example_SavingInputs */
+/** @typedef {{}} Counter_Example_Save_FailedInputs */
+/** @typedef {{ count: NonNullable<unknown> }} Counter_Example_SavedInputs */
+/** @typedef {{}} Counter_Example_Not_SavedInputs */
+/** @typedef {{}} Counter_Example_LoadingInputs */
+/** @typedef {{}} Counter_Example_Read_FailedInputs */
 /** @typedef {{}} Adapter_Counter_TitleInputs */
 /** @typedef {{}} Adapter_Counter_MountInputs */
 /** @typedef {{}} Adapter_Counter_UnmountInputs */
@@ -1409,6 +1419,146 @@ export const page_loading = /** @type {((inputs?: Page_LoadingInputs, options?: 
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.page_loading(inputs)
 	return __fr.page_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Counter" |
+*
+* @param {Counter_Example_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_title = /** @type {((inputs?: Counter_Example_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_title(inputs)
+	return __fr.counter_example_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Decrease" |
+*
+* @param {Counter_Example_DecrementInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_decrement = /** @type {((inputs?: Counter_Example_DecrementInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_DecrementInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_decrement(inputs)
+	return __fr.counter_example_decrement(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Increase" |
+*
+* @param {Counter_Example_IncrementInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_increment = /** @type {((inputs?: Counter_Example_IncrementInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_IncrementInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_increment(inputs)
+	return __fr.counter_example_increment(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Save count" |
+*
+* @param {Counter_Example_SaveInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_save = /** @type {((inputs?: Counter_Example_SaveInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_SaveInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_save(inputs)
+	return __fr.counter_example_save(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Saving…" |
+*
+* @param {Counter_Example_SavingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_saving = /** @type {((inputs?: Counter_Example_SavingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_SavingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_saving(inputs)
+	return __fr.counter_example_saving(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not save the count." |
+*
+* @param {Counter_Example_Save_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_save_failed = /** @type {((inputs?: Counter_Example_Save_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_Save_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_save_failed(inputs)
+	return __fr.counter_example_save_failed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Saved count: {count}" |
+*
+* @param {Counter_Example_SavedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_saved = /** @type {((inputs: Counter_Example_SavedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_SavedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_saved(inputs)
+	return __fr.counter_example_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "No saved count yet." |
+*
+* @param {Counter_Example_Not_SavedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_not_saved = /** @type {((inputs?: Counter_Example_Not_SavedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_Not_SavedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_not_saved(inputs)
+	return __fr.counter_example_not_saved(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Loading saved count…" |
+*
+* @param {Counter_Example_LoadingInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_loading = /** @type {((inputs?: Counter_Example_LoadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_LoadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_loading(inputs)
+	return __fr.counter_example_loading(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Could not load the saved count." |
+*
+* @param {Counter_Example_Read_FailedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const counter_example_read_failed = /** @type {((inputs?: Counter_Example_Read_FailedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Counter_Example_Read_FailedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.counter_example_read_failed(inputs)
+	return __fr.counter_example_read_failed(inputs)
 });
 /**
 * | output |
