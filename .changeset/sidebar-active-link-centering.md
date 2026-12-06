@@ -2,4 +2,4 @@
 "@krak-stack/registry": patch
 ---
 
-Center the active navigation link in Sidebar Layout without scrolling the page. React SSR can center it before hydration; Effect UI HTML centers it on mount.
+Center the active navigation link when Sidebar Layout opens without scrolling the page or re-centering on every navigation.

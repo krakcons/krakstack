@@ -1,4 +1,4 @@
-import { Link, Outlet, ScriptOnce, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, ScriptOnce } from "@tanstack/react-router";
 import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
@@ -82,13 +82,13 @@ const sidebarScrollScript = `requestAnimationFrame(
 )`;
 
 function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
-  const { isMobile, openMobile, setOpenMobile, state } = useSidebar();
-  const pathname = useLocation({ select: (location) => location.pathname });
+  const { isMobile, openMobile, setOpenMobile } = useSidebar();
   const contentRef = useRef<HTMLDivElement>(null);
+  const drawerOpen = isMobile && collapsible !== "none" && openMobile;
 
   useLayoutEffect(() => {
     centerActiveSidebarLink(contentRef.current);
-  }, [pathname, isMobile, openMobile, state]);
+  }, [isMobile, drawerOpen]);
 
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false);

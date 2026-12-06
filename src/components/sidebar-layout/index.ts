@@ -45,6 +45,7 @@ export const centerActiveSidebarLink = (sidebar: HTMLElement | null) => {
   for (const link of sidebar.querySelectorAll<HTMLAnchorElement>(
     'a[aria-current="page"]',
   )) {
+    if (!link.getClientRects().length) continue;
     if (!active || link.pathname.length > active.pathname.length) active = link;
   }
   if (!active) return;

@@ -33,3 +33,26 @@ for (const hydrate of [true, false]) {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 }
+
+test("navigating to a visible sidebar link keeps the sidebar scroll position", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(`${origin}/en/docs/time-input`);
+  // Let the client load so the click tests in-app navigation, not a page reload.
+  await page.waitForLoadState("networkidle");
+
+  const sidebar = page.locator('[data-slot="sidebar-content"]');
+  const scrollTop = () => sidebar.evaluate((pane) => pane.scrollTop);
+  await expect.poll(scrollTop).toBeGreaterThan(0);
+  const before = await scrollTop();
+
+  const nextLink = sidebar.getByRole("link", {
+    name: "Timezone Input",
+    exact: true,
+  });
+  await expect(nextLink).toBeInViewport({ ratio: 1 });
+  await nextLink.click();
+  await expect(nextLink).toHaveAttribute("aria-current", "page");
+  expect(await scrollTop()).toBe(before);
+});
