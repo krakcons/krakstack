@@ -269,7 +269,7 @@ export function AdvancedPreview() {
     <div className="grid gap-6">
       <Card
         data-preview-frame=""
-        className="max-w-full min-w-0 overflow-hidden bg-[var(--surface-strong)]"
+        className="max-w-full min-w-0 overflow-clip bg-[var(--surface-strong)]"
       >
         <CardHeader>
           <CardTitle>{m.data_table_preview_kitchen_sink()}</CardTitle>

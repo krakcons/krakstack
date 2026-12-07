@@ -43,7 +43,7 @@ export const tableClasses = {
   actionTrigger: `size-8 ${cellTriggerFocus}`,
   actionsCell: `sticky right-0 z-20 w-10 min-w-10 cursor-default p-0 transition-colors ${tableSurface} group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--data-table-surface,var(--data-table-dialog-surface,var(--background))))]`,
   actionsAlign: "flex min-h-12 items-center justify-end pe-1",
-  row: "h-16 [&:where(:not(:last-child))>td]:border-b",
+  row: "h-16 [&:where(:has(+tr[data-table-row]))>td]:border-b",
   header: "relative h-12 p-0",
   stickyHeader: `sticky top-0 z-30 ${tableSurface}`,
   stickyHeaderRule:
@@ -67,7 +67,8 @@ export const tableClasses = {
   referenceDescription: "text-muted-foreground truncate text-xs",
 } as const;
 
-export const tableResultsFooterClass = `${tableSurface} text-muted-foreground sticky bottom-0 z-30 shrink-0 border-t px-2 py-2 text-sm`;
+export const tableFooterClass = `${tableSurface} sticky bottom-0 z-30 shrink-0 border-t py-2`;
+export const tableResultsFooterClass = `${tableFooterClass} text-muted-foreground px-2 text-sm`;
 
 export const resolveTableClasses = (overrides?: TableClassesOverrides) => ({
   ...tableClasses,

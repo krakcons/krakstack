@@ -109,6 +109,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
   tableSurfaceContext,
@@ -1331,6 +1332,7 @@ export const DataTable = Html.component({
             props.rowActivation && "cursor-pointer",
           ),
         )
+        .attr("data-table-row", row.id)
         .attr("data-selected", selected.has(row.id) ? "" : undefined);
       const rowElement =
         props.rowActivation && activate
@@ -2274,7 +2276,7 @@ export const DataTable = Html.component({
         paginationVisible
           ? Pagination(h, {
               props: {
-                className: "border-t py-2",
+                className: tableFooterClass,
                 locale,
                 page,
                 pageSize,

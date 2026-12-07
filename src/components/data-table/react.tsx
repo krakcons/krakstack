@@ -122,6 +122,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
   tableSurfaceContext,
@@ -3099,6 +3100,9 @@ const GroupHeaderRow = <TData extends RowData>({
   );
 };
 
+// Suppress the primitive's row borders; the shared row class draws separators on cells.
+const tableBodyClass = "[&>tr]:border-0";
+
 const GroupedTable = <TData extends RowData>({
   table,
   sections,
@@ -3118,7 +3122,10 @@ const GroupedTable = <TData extends RowData>({
       const targetKey = getGroupDropKey(section.field.id, section.groupId);
       const body = (
         <TableBody
-          className="data-[drop-target=true]:outline-primary relative data-[drop-target=true]:z-30 data-[drop-target=true]:outline-2 data-[drop-target=true]:-outline-offset-2 data-[drop-target=true]:[&>tr]:border-transparent data-[drop-target=true]:[&>tr>td:last-child]:z-0"
+          className={cn(
+            tableBodyClass,
+            "data-[drop-target=true]:outline-primary relative data-[drop-target=true]:z-30 data-[drop-target=true]:outline-2 data-[drop-target=true]:-outline-offset-2 data-[drop-target=true]:[&>tr>td:last-child]:z-0",
+          )}
           data-table-group={section.field.onMoveToGroup ? targetKey : undefined}
           key={section.key}
         >
@@ -3607,7 +3614,7 @@ const DataTableBody = <TData extends RowData>({
     return <GroupedTable table={table} sections={sections} />;
   }
   return (
-    <TableBody>
+    <TableBody className={tableBodyClass}>
       {store.config.status.error ||
       (!showGroups && !rows.length && !store.config.status.loading) ? (
         <TableRow>
@@ -3983,7 +3990,7 @@ const DataTableFooter = <TData extends RowData>({
   return (
     <div
       data-table-slot="pagination"
-      className={cn("shrink-0 pt-4", styles?.pagination)}
+      className={cn(tableFooterClass, styles?.pagination)}
     >
       <Pagination
         pageSizeContentClassName={styles?.popup?.select}
