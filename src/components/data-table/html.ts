@@ -1633,10 +1633,11 @@ export const DataTable = Html.component({
         ];
       });
     };
+    const toolbarClass = cn(tableClasses.toolbar, "mb-2");
     return h.section
       .class(
         cn(
-          "min-w-0 gap-2",
+          "min-w-0",
           tableSurfaceContext,
           fillHeight ? "flex min-h-0 flex-1 flex-col" : "grid",
           props.className,
@@ -1650,7 +1651,7 @@ export const DataTable = Html.component({
         }),
       )
       .children(
-        h.div.class(tableClasses.toolbar).children(
+        h.div.class(toolbarClass).children(
           features.search &&
             h.div.class(tableClasses.toolbarSearch).children(
               Search(h, {
@@ -1899,7 +1900,7 @@ export const DataTable = Html.component({
         (model.exportFailed || features.export?.failed) &&
           h.p
             .attr("role", "alert")
-            .class("text-destructive text-sm")
+            .class("text-destructive mb-2 text-sm")
             .children(copy.exportFailed),
         gallery
           ? h.div
@@ -2273,6 +2274,7 @@ export const DataTable = Html.component({
         paginationVisible
           ? Pagination(h, {
               props: {
+                className: "border-t py-2",
                 locale,
                 page,
                 pageSize,
