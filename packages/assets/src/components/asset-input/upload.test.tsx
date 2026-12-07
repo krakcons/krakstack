@@ -28,6 +28,34 @@ const selectFile = (file: File) => {
 };
 
 describe("AssetInput uploads", () => {
+  it("rejects dropped archives before starting a supported-types-only upload", async () => {
+    const upload = vi.fn(async () => "staged");
+    render(
+      <AssetInput
+        label="Assets"
+        multiple
+        uploader={{
+          supportedTypesOnly: true,
+          upload,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }}
+      />,
+    );
+
+    fireEvent.drop(screen.getByRole("button", { name: "Choose files" }), {
+      dataTransfer: {
+        files: [
+          new File(["archive"], "course.zip", { type: "application/zip" }),
+        ],
+      },
+    });
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Choose a supported file type.",
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(upload).not.toHaveBeenCalled();
+  });
+
   it("previews local images before upload and in the progress rows", async () => {
     const createObjectURL = vi.fn(() => "blob:local-image");
     const revokeObjectURL = vi.fn();
@@ -175,6 +203,8 @@ describe("AssetInput uploads", () => {
     expect(publish).toHaveBeenLastCalledWith(
       { token: "staged" },
       expect.any(AbortSignal),
+      expect.any(Function),
+      expect.any(Function),
     );
     expect(onPublished).toHaveBeenCalledWith("asset-1", file);
   });

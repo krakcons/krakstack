@@ -1,5 +1,21 @@
 # @krak-stack/assets
 
+## 0.1.8
+
+### Patch Changes
+
+- Keep Asset Table selection controls visible during loading, refresh, and deletion.
+  Hide the Data Table bulk actions menu when no rows are selected.
+- Connected Assets uploads work with either Assets layer. Show file verification first, and show the malware check only when the server reports it. Keep publishing gated on verification and any required malware scan. UploadAttachment continues to support a separate Processing state.
+
+  Stream connected upload progress over Server-Sent Events instead of polling from the browser.
+
+  Use the server’s supported file types in the connected upload picker, and reject unsupported dropped files before starting an upload.
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @krak-stack/registry@0.11.11
+
 ## 0.1.7
 
 ### Patch Changes

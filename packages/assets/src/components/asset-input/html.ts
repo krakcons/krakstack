@@ -120,7 +120,9 @@ const AssetInputView = Html.component({
           title: p.label,
           multiple: p.multiple,
           locale,
-          accept: upload?.accept ?? assetUploadAccept(p.kind),
+          accept:
+            upload?.accept ??
+            assetUploadAccept(p.kind, upload?.supportedTypesOnly),
           showAcceptHint: false,
           ...(staged ? { showImageThumbnails: true } : {}),
           file:
@@ -298,11 +300,19 @@ const AssetInputView = Html.component({
                                 }),
                               )
                           : upload && !p.disabled && choose(true),
-                        hasInvalidAssetFiles(model.files, p.kind) &&
+                        hasInvalidAssetFiles(
+                          model.files,
+                          p.kind,
+                          upload?.supportedTypesOnly,
+                        ) &&
                           h.p
                             .attr("role", "alert")
                             .class("text-destructive text-sm")
-                            .children(copy.kindError),
+                            .children(
+                              upload?.supportedTypesOnly
+                                ? copy.unsupportedType
+                                : copy.kindError,
+                            ),
                         h.div
                           .class("flex flex-wrap justify-end gap-2")
                           .children(
@@ -327,6 +337,7 @@ const AssetInputView = Html.component({
                                   disabled: hasInvalidAssetFiles(
                                     model.files,
                                     p.kind,
+                                    upload.supportedTypesOnly,
                                   ),
                                 },
                                 onPress: Message.Upload(),
@@ -392,7 +403,14 @@ export const AssetInput = Html.component({
         ...h.props,
         ...(assets === undefined ? {} : { assets }),
         locale,
-        ...(connected ? { uploader: {} } : {}),
+        ...(connected
+          ? {
+              uploader: {
+                scanBeforeProcessing: true,
+                supportedTypesOnly: true,
+              },
+            }
+          : {}),
       },
       slots: h.slots,
       onEmit: (event) => event,

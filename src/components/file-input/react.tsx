@@ -59,6 +59,7 @@ import {
   filePickerKey,
   filePickerMessages,
   mergePickedFiles,
+  acceptsPickedFiles,
 } from "./index";
 import type { FilePickerSharedProps } from "./schema";
 export type {
@@ -161,6 +162,7 @@ export const FileInput = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepthRef = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const [rejected, setRejected] = useState(false);
   const imageEnabled = image !== undefined;
   const objectUrl = useMemo(
     () => (file && imageEnabled ? URL.createObjectURL(file) : undefined),
@@ -179,11 +181,15 @@ export const FileInput = ({
 
   const selectFiles = (nextFiles: FileList | readonly File[]) => {
     const selectedFiles = Array.from(nextFiles);
+    const accepted = acceptsPickedFiles(accept, selectedFiles);
+    setRejected(!accepted);
+    if (!accepted || !selectedFiles.length) return accepted;
     if (multiple) {
       onFilesChange?.(mergePickedFiles(files, selectedFiles));
     } else if (selectedFiles[0]) {
       onChange?.(selectedFiles[0]);
     }
+    return true;
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -195,6 +201,7 @@ export const FileInput = ({
   };
 
   const clear = () => {
+    setRejected(false);
     onClear();
     if (inputRef.current) inputRef.current.value = "";
   };
@@ -212,10 +219,10 @@ export const FileInput = ({
       required={required && (multiple ? files.length === 0 : !selected)}
       onBlur={onBlur}
       onChange={(event) => {
-        if (event.target.files) selectFiles(event.target.files);
-        if (multiple || !name) event.target.value = "";
+        const accepted = event.target.files && selectFiles(event.target.files);
+        if (!accepted || multiple || !name) event.target.value = "";
       }}
-      aria-invalid={invalid}
+      aria-invalid={invalid || rejected}
     />
   );
 
@@ -258,6 +265,11 @@ export const FileInput = ({
         </Button>
         {actions}
       </div>
+      {rejected && (
+        <p role="alert" className="text-destructive text-sm">
+          {labels.unsupportedType}
+        </p>
+      )}
     </div>
   );
 

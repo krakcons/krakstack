@@ -23,6 +23,16 @@ export const uploadExamples = () =>
       state: initialUpload,
     },
     {
+      key: "scanning",
+      label: m.new_components_upload_scanning(),
+      state: { status: "scanning" },
+    },
+    {
+      key: "scanning-malware",
+      label: m.new_components_upload_scanning_malware(),
+      state: { status: "scanning-malware" },
+    },
+    {
       key: "processing",
       label: m.new_components_upload_processing(),
       state: { status: "processing" },

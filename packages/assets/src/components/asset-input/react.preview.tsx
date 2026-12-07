@@ -5,6 +5,7 @@ import { AssetInput } from "./react";
 import {
   bulkUploadMessages,
   initialAssets,
+  mockScanningUploader,
   mockUploader,
   uploadDialogExample,
 } from "./index.preview";
@@ -12,7 +13,10 @@ import {
 const UploadDialogPreview = () => {
   const props = uploadDialogExample(getLocale());
   return (
-    <AssetInput {...props} uploader={{ ...mockUploader, ...props.uploader }} />
+    <AssetInput
+      {...props}
+      uploader={{ ...mockScanningUploader, ...props.uploader }}
+    />
   );
 };
 
@@ -29,6 +33,7 @@ const DocumentPreview = () => {
       onChange={setValue}
       uploader={{
         ...mockUploader,
+        scanBeforeProcessing: true,
         accept: "application/pdf,text/plain",
         onPublished: (id, file) => {
           setAssets((current) => [
@@ -55,6 +60,7 @@ const BulkUploadPreview = () => {
       onChange={setValue}
       uploader={{
         ...mockUploader,
+        scanBeforeProcessing: true,
         messages: bulkUploadMessages(locale),
         onPublished: (id, file) => {
           setAssets((current) => [

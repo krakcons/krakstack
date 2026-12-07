@@ -95,7 +95,10 @@ describe("AssetTable", () => {
                   names.push("Published.pdf");
                   return HttpClientResponse.fromWeb(
                     request,
-                    json({ assetId: publishedId, uploadStatus: "published" }),
+                    new Response(
+                      `data: ${JSON.stringify({ assetId: publishedId, uploadStatus: "published" })}\n\n`,
+                      { headers: { "content-type": "text/event-stream" } },
+                    ),
                   );
                 }
                 reads();
@@ -183,6 +186,12 @@ describe("AssetTable", () => {
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
       await vi.waitFor(() => expect(deleteRow).toHaveBeenCalledOnce());
+      const selectAll = () =>
+        screen.getByRole("checkbox", { name: "Select all rows on this page" });
+      expect(selectAll()).toBeTruthy();
+      expect(
+        within(originalRow).getByRole("checkbox", { name: "Select row" }),
+      ).toBeTruthy();
       const access = {
         scopeKey: "b",
         permissions: ["list", "read", "delete"],
@@ -194,6 +203,7 @@ describe("AssetTable", () => {
       await vi.waitFor(() => expect(screen.queryByText(name)).toBeNull());
       expect(deleteRow).toHaveBeenCalledOnce();
       expect(screen.getByText("Published.pdf")).toBeTruthy();
+      expect(selectAll().hasAttribute("disabled")).toBe(false);
       expect(reads).toHaveBeenCalledTimes(6);
 
       const hook = renderHook(() => useAssetLibrary(runtime, access));

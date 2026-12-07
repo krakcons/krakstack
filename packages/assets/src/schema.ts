@@ -74,6 +74,16 @@ export const AssetUploadScanStatus = Schema.Struct({
   assetId: Schema.NullOr(Schema.String.check(Schema.isUUID())),
 }).annotate({ identifier: "AssetUploadScanStatus" });
 
+export const AssetUploadPhase = Schema.Literals([
+  "verifying",
+  "scanning-malware",
+]).annotate({ identifier: "AssetUploadPhase" });
+
+export const AssetUploadProgressSchema = Schema.Struct({
+  ...AssetUploadScanStatus.fields,
+  phase: Schema.optionalKey(AssetUploadPhase),
+}).annotate({ identifier: "AssetUploadProgress" });
+
 export const AssetUploadAttemptQuery = Schema.Struct({
   attemptId: Schema.optionalKey(
     AssetUploadSchema.fields.uploadToken.annotate({
@@ -97,6 +107,7 @@ export const AssetUploadStateSchema = AssetUploadTargetSchema.mapFields(
   (fields) => ({
     ...fields,
     uploadStatus: AssetUploadScanStatus.fields.status,
+    phase: Schema.optionalKey(AssetUploadPhase),
   }),
 ).annotate({ identifier: "AssetUploadState" });
 

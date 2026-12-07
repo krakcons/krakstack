@@ -32,12 +32,17 @@ export const AssetUploadMessagesSchema = Schema.Record(
     libraryDialogDescription: text,
     uploadError: text,
     kindError: text,
+    unsupportedType: text,
     publishError: text,
   }),
 ).annotate({ identifier: "AssetUploadMessages" });
 
 export const AssetUploadPropsSchema = Schema.Struct({
   accept: text,
+  supportedTypesOnly: flag,
+  scanBeforeProcessing: Schema.optionalKey(
+    Schema.Union([Schema.Boolean, Schema.Literal("malware")]),
+  ),
   processingLabel: text,
   messages: Schema.optionalKey(AssetUploadMessagesSchema),
 }).annotate({ identifier: "AssetUploadProps" });
@@ -77,15 +82,18 @@ export const AssetInputPickerPropsSchema = AssetInputPropsSchema.mapFields(
 ).annotate({ identifier: "AssetInputPickerProps" });
 export type AssetInputPickerProps = typeof AssetInputPickerPropsSchema.Type;
 
+export const AssetPublicationPhase = Schema.Literals([
+  "scanning",
+  "scanning-malware",
+  "processing",
+]);
+
 export const AssetUploadJobSchema = Schema.Struct({
   id: Schema.Int,
   file: Schema.Redacted(Schema.File),
-  phase: Schema.Literals([
-    "uploading",
-    "processing",
-    "done",
-    "error",
-    "rejected",
+  phase: Schema.Union([
+    AssetPublicationPhase,
+    Schema.Literals(["uploading", "done", "error", "rejected"]),
   ]),
   progress: Schema.optionalKey(Schema.Finite),
   retryPublication: flag,

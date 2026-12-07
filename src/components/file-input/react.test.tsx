@@ -8,6 +8,34 @@ import { FileInput } from "./react";
 afterEach(cleanup);
 
 describe("FileInput", () => {
+  it("enforces accept for chooser selections and drops", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <FileInput
+        id="file"
+        name="file"
+        title="File"
+        accept=".PDF,image/*,text/plain"
+        onChange={onChange}
+        onClear={() => {}}
+      />,
+    );
+    const input = container.querySelector("input");
+    if (!input) throw new Error("File input not found");
+    const archive = new File(["zip"], "course.zip", {
+      type: "application/zip",
+    });
+    fireEvent.change(input, { target: { files: [archive] } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+    const pdf = new File(["pdf"], "report.PDF");
+    fireEvent.drop(screen.getByRole("button", { name: "Choose file" }), {
+      dataTransfer: { files: [pdf] },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(pdf);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("reports a selected file and lets the host clear it", () => {
     const clear = vi.fn();
     const Picker = () => {

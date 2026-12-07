@@ -132,7 +132,7 @@ export const FileInput = Html.component({
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...filePickerBehaviours,
-  view: (h, dragDepth) => {
+  view: (h, { dragDepth, rejected, inputRevision }) => {
     const fileInputClasses = resolveFileInputClasses(h.props.classes);
     const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
@@ -145,8 +145,7 @@ export const FileInput = Html.component({
     const selected = !p.multiple && Boolean(p.file ?? p.image?.src);
     const inputLabel = p.multiple ? copy.chooseFiles : copy.chooseFile;
     // Kit FileDrop's temporary picker cannot carry this input's form name,
-    // required state, or blur event. `accept` only hints to the native picker;
-    // dropped batches stay unfiltered for the host.
+    // required state, or blur event. The shared model validates both paths.
     const chooser = h.label
       .class(
         cn(
@@ -158,6 +157,7 @@ export const FileInput = Html.component({
         ChooseIcon(h),
         inputLabel,
         h.input
+          .key(String(inputRevision))
           .id(p.id)
           .class("absolute inset-0 z-10 size-full cursor-pointer opacity-0")
           .attrs({
@@ -169,7 +169,7 @@ export const FileInput = Html.component({
               p.required && !p.file && files.length === 0 && !p.image?.src
                 ? ""
                 : undefined,
-            "aria-invalid": p.invalid ? "true" : "false",
+            "aria-invalid": p.invalid || rejected ? "true" : "false",
             "aria-label": inputLabel,
           })
           .value("")
@@ -226,6 +226,11 @@ export const FileInput = Html.component({
         h.div
           .class("flex flex-wrap items-center justify-center gap-2")
           .children(chooser, h.slots.actions),
+        rejected &&
+          h.p
+            .attr("role", "alert")
+            .class("text-destructive text-sm")
+            .children(copy.unsupportedType),
       );
     const preview =
       p.image && (p.file || p.image.src)

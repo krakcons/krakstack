@@ -57,7 +57,13 @@ export const UploadAttachment = ({
   return (
     <Attachment
       data-component="upload-attachment"
-      state={state.status === "cancelled" ? "idle" : state.status}
+      state={
+        state.status === "scanning" || state.status === "scanning-malware"
+          ? "processing"
+          : state.status === "cancelled"
+            ? "idle"
+            : state.status
+      }
       className={className}
       aria-labelledby={`${id}-name`}
     >

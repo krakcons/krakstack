@@ -8,8 +8,14 @@ import {
   type AssetStagedUpload,
 } from "../../services/assets/library";
 import {
+  assetFileMimeType,
+  assetUploadAcceptTypes,
+  assetUploadMimeTypes,
+} from "../../services/assets/schema";
+import {
   AssetInputPickerPropsSchema,
   AssetInputPropsSchema,
+  AssetPublicationPhase,
   AssetUploadJobSchema,
   type AssetInputPickerProps,
   type AssetInputSharedProps,
@@ -66,6 +72,7 @@ const uploadCopy = {
     close: "Close",
     uploadError: "Could not upload the file.",
     kindError: "Choose a file of the required type.",
+    unsupportedType: "Choose a supported file type.",
     publishError: "Could not confirm publication.",
   },
   fr: {
@@ -80,6 +87,7 @@ const uploadCopy = {
     close: "Fermer",
     uploadError: "Impossible de téléverser le fichier.",
     kindError: "Choisissez un fichier du type requis.",
+    unsupportedType: "Choisissez un type de fichier pris en charge.",
     publishError: "Impossible de confirmer la publication.",
   },
 };
@@ -111,21 +119,33 @@ export const matchesAssetKind = (mimeType: string, kind?: AssetKind) => {
         : "document";
   return kind === undefined || category === kind;
 };
-export const assetUploadAccept = (kind?: AssetKind) =>
-  kind === "image"
-    ? "image/*"
-    : kind === "video"
-      ? "video/*"
-      : kind === "caption"
-        ? ".vtt,text/vtt"
-        : undefined;
+export const assetUploadAccept = (
+  kind?: AssetKind,
+  supportedTypesOnly = false,
+) =>
+  supportedTypesOnly
+    ? assetUploadAcceptTypes((mimeType) => matchesAssetKind(mimeType, kind))
+    : kind === "image"
+      ? "image/*"
+      : kind === "video"
+        ? "video/*"
+        : kind === "caption"
+          ? ".vtt,text/vtt"
+          : undefined;
 
 export const hasInvalidAssetFiles = (
   files: readonly Redacted.Redacted<File>[],
   kind?: AssetKind,
+  supportedTypesOnly = false,
 ) =>
   files.some((staged) => {
     const file = Redacted.value(staged);
+    if (supportedTypesOnly) {
+      const mimeType = assetFileMimeType(file);
+      return (
+        !assetUploadMimeTypes.has(mimeType) || !matchesAssetKind(mimeType, kind)
+      );
+    }
     const mimeType = file.name.toLowerCase().endsWith(".vtt")
       ? "text/vtt"
       : file.type;
@@ -143,7 +163,13 @@ export interface AssetUploadOptions<Context> extends AssetUploadProps {
     file: File,
     options: { signal: AbortSignal; onProgress: (percent: number) => void },
   ) => Promise<Context>;
-  publish: (context: Context, signal: AbortSignal) => Promise<AssetPublication>;
+  /** When scanning is enabled, call onProcessing only after the scan passes and further work is pending. */
+  publish: (
+    context: Context,
+    signal: AbortSignal,
+    onProcessing: () => void,
+    onMalwareCheck: () => void,
+  ) => Promise<AssetPublication>;
   onPublished?: (assetId: string, file: File) => void;
 }
 
@@ -151,7 +177,7 @@ const redactedFile = Schema.Redacted(Schema.File);
 const files = Schema.Array(redactedFile);
 const result = {
   Progress: { id: Schema.Int, progress: Schema.Finite },
-  Processing: { id: Schema.Int },
+  Finalizing: { id: Schema.Int, phase: AssetPublicationPhase },
   Completed: { id: Schema.Int, assetId: Schema.String },
   Failed: { id: Schema.Int, retryPublication: Schema.Boolean },
   Rejected: { id: Schema.Int, error: Schema.String },
@@ -166,6 +192,7 @@ export class RunAssetUpload extends Command.Service<RunAssetUpload>()(
       id: Schema.Int,
       file: redactedFile,
       retryPublication: Schema.Boolean,
+      publicationPhase: AssetPublicationPhase,
     },
     success: AssetUploadResult,
     stream: true,
@@ -180,58 +207,87 @@ export const assetUploadLayer = <Context>(
 ) => {
   // Each job owns its redacted wrapper, even if inputs share the same File.
   const staged = new WeakMap<Redacted.Redacted<File>, { context: Context }>();
-  return RunAssetUpload.toLayer(({ id, file, retryPublication }) =>
-    Stream.callback<typeof AssetUploadResult.Type>((queue) =>
-      Effect.tryPromise(async (signal) => {
-        const source = Redacted.value(file);
-        let transferred = retryPublication;
-        try {
-          let prepared = retryPublication ? staged.get(file) : undefined;
-          if (!prepared) {
-            transferred = false;
-            const context = await transport.upload(source, {
-              signal,
-              onProgress: (progress) => {
-                if (
-                  !signal.aborted &&
-                  !transferred &&
-                  Number.isFinite(progress)
-                )
-                  Queue.offerUnsafe(
-                    queue,
-                    AssetUploadResult.Progress({ id, progress }),
-                  );
-              },
-            });
-            if (signal.aborted) return;
-            prepared = { context };
-            staged.set(file, prepared);
-          }
-          transferred = true;
-          Queue.offerUnsafe(queue, AssetUploadResult.Processing({ id }));
-          const publication = await transport.publish(prepared.context, signal);
-          if (signal.aborted) return;
-          staged.delete(file);
-          Queue.offerUnsafe(
-            queue,
-            publication.status === "published"
-              ? AssetUploadResult.Completed({
-                  id,
-                  assetId: publication.assetId,
-                })
-              : AssetUploadResult.Rejected({ id, error: publication.message }),
-          );
-        } catch {
-          if (!signal.aborted)
+  return RunAssetUpload.toLayer(
+    ({ id, file, retryPublication, publicationPhase }) =>
+      Stream.callback<typeof AssetUploadResult.Type>((queue) =>
+        Effect.tryPromise(async (signal) => {
+          const source = Redacted.value(file);
+          let transferred = retryPublication;
+          try {
+            let prepared = retryPublication ? staged.get(file) : undefined;
+            if (!prepared) {
+              transferred = false;
+              const context = await transport.upload(source, {
+                signal,
+                onProgress: (progress) => {
+                  if (
+                    !signal.aborted &&
+                    !transferred &&
+                    Number.isFinite(progress)
+                  )
+                    Queue.offerUnsafe(
+                      queue,
+                      AssetUploadResult.Progress({ id, progress }),
+                    );
+                },
+              });
+              if (signal.aborted) return;
+              prepared = { context };
+              staged.set(file, prepared);
+            }
+            transferred = true;
             Queue.offerUnsafe(
               queue,
-              AssetUploadResult.Failed({ id, retryPublication: transferred }),
+              AssetUploadResult.Finalizing({ id, phase: publicationPhase }),
             );
-        } finally {
-          Queue.endUnsafe(queue);
-        }
-      }).pipe(Effect.ignore),
-    ),
+            let phase = publicationPhase;
+            const publication = await transport.publish(
+              prepared.context,
+              signal,
+              () => {
+                if (!signal.aborted && phase !== "processing") {
+                  phase = "processing";
+                  Queue.offerUnsafe(
+                    queue,
+                    AssetUploadResult.Finalizing({ id, phase: "processing" }),
+                  );
+                }
+              },
+              () => {
+                if (!signal.aborted && phase === "scanning") {
+                  phase = "scanning-malware";
+                  Queue.offerUnsafe(
+                    queue,
+                    AssetUploadResult.Finalizing({ id, phase }),
+                  );
+                }
+              },
+            );
+            if (signal.aborted) return;
+            staged.delete(file);
+            Queue.offerUnsafe(
+              queue,
+              publication.status === "published"
+                ? AssetUploadResult.Completed({
+                    id,
+                    assetId: publication.assetId,
+                  })
+                : AssetUploadResult.Rejected({
+                    id,
+                    error: publication.message,
+                  }),
+            );
+          } catch {
+            if (!signal.aborted)
+              Queue.offerUnsafe(
+                queue,
+                AssetUploadResult.Failed({ id, retryPublication: transferred }),
+              );
+          } finally {
+            Queue.endUnsafe(queue);
+          }
+        }).pipe(Effect.ignore),
+      ),
   );
 };
 
@@ -239,10 +295,15 @@ export const libraryUpload = (
   run: AssetLibraryRuntime["runPromise"],
   locale: string,
   replaceId?: string,
-): Pick<AssetUploadOptions<AssetStagedUpload>, "upload" | "publish"> => {
+): Pick<
+  AssetUploadOptions<AssetStagedUpload>,
+  "upload" | "publish" | "scanBeforeProcessing" | "supportedTypesOnly"
+> => {
   const copy =
     AssetUploadTransportMessages[locale.startsWith("fr") ? "fr" : "en"];
   return {
+    scanBeforeProcessing: true,
+    supportedTypesOnly: true,
     upload: (file, { signal, onProgress }) =>
       run(
         AssetLibraryActions.use((transport) =>
@@ -250,9 +311,11 @@ export const libraryUpload = (
         ),
         { signal },
       ),
-    publish: (upload, signal) =>
+    publish: (upload, signal, _onProcessing, onMalwareCheck) =>
       run(
-        AssetLibraryActions.use((transport) => transport.publish(upload)).pipe(
+        AssetLibraryActions.use((transport) =>
+          transport.publish(upload, onMalwareCheck),
+        ).pipe(
           Effect.map((result) =>
             result.status === "published"
               ? result
@@ -301,7 +364,10 @@ type Message = typeof AssetInputMessage.Type;
 type Events = typeof AssetInputEvents.Type;
 type Update = Component.Update<Model, Message, Events, AssetInputSharedProps>;
 const active = (job: Job) =>
-  job.phase === "uploading" || job.phase === "processing";
+  job.phase === "uploading" ||
+  job.phase === "scanning" ||
+  job.phase === "scanning-malware" ||
+  job.phase === "processing";
 export const canCloseAssetUpload = (jobs: readonly Job[]) =>
   jobs.some(({ phase }) => phase === "done") && !jobs.some(active);
 const withJob = (model: Model, id: number, change: (job: Job) => Job) =>
@@ -313,11 +379,16 @@ const withJob = (model: Model, id: number, change: (job: Job) => Job) =>
         ),
       }
     : model;
-const issue = (job: Job) =>
+const initialPublicationPhase = (
+  scan: AssetUploadProps["scanBeforeProcessing"],
+): typeof AssetPublicationPhase.Type =>
+  scan === "malware" ? "scanning-malware" : scan ? "scanning" : "processing";
+const issue = (job: Job, publicationPhase: typeof AssetPublicationPhase.Type) =>
   RunAssetUpload.make({
     id: job.id,
     file: job.file,
     retryPublication: job.retryPublication ?? false,
+    publicationPhase,
   });
 const definition = Component.define(assetInputOptions);
 const update: (
@@ -354,7 +425,11 @@ const update: (
         $.props.disabled ||
         $.model.jobs.length ||
         !$.model.files.length ||
-        hasInvalidAssetFiles($.model.files, $.props.kind)
+        hasInvalidAssetFiles(
+          $.model.files,
+          $.props.kind,
+          $.props.uploader.supportedTypesOnly,
+        )
       )
         return $.model;
       const jobs = $.model.files.map((file, offset): Job => ({
@@ -367,7 +442,14 @@ const update: (
         files: [],
         jobs,
         nextId: $.model.nextId + jobs.length,
-      }).run(...jobs.map(issue));
+      }).run(
+        ...jobs.map((job) =>
+          issue(
+            job,
+            initialPublicationPhase($.props.uploader?.scanBeforeProcessing),
+          ),
+        ),
+      );
     },
     RemoveJob: ($, { id }) =>
       $.model.open
@@ -382,15 +464,18 @@ const update: (
       );
       if (!$.model.open || !job || !$.props.uploader || $.props.disabled)
         return $.model;
+      const publicationPhase = initialPublicationPhase(
+        $.props.uploader.scanBeforeProcessing,
+      );
       const next: Job = {
         ...job,
-        phase: job.retryPublication ? "processing" : "uploading",
+        phase: job.retryPublication ? publicationPhase : "uploading",
         progress: undefined,
       };
       return $.set({
         ...$.model,
         jobs: $.model.jobs.map((job) => (job.id === id ? next : job)),
-      }).run(issue(next));
+      }).run(issue(next, publicationPhase));
     },
     Changed: ($, { ids }) =>
       $.props.disabled
@@ -404,8 +489,8 @@ const update: (
       withJob($.model, id, (job) =>
         job.phase === "uploading" ? { ...job, progress } : job,
       ),
-    Processing: ($, { id }) =>
-      withJob($.model, id, (job) => ({ ...job, phase: "processing" })),
+    Finalizing: ($, { id, phase }) =>
+      withJob($.model, id, (job) => ({ ...job, phase })),
     Failed: ($, { id, retryPublication }) =>
       withJob($.model, id, (job) => ({
         ...job,
@@ -438,7 +523,9 @@ export const assetUploadState = (
     case "uploading":
       return { status: "uploading" as const, progress: job.progress };
     case "processing":
-      return { status: "processing" as const };
+    case "scanning":
+    case "scanning-malware":
+      return { status: job.phase };
     case "done":
       return { status: "done" as const };
     case "rejected":

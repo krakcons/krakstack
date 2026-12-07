@@ -30,6 +30,8 @@ import {
   AssetUploadFinalization,
   AssetUploadCompletionPayloadSchema,
   AssetUploadPayloadSchema,
+  AssetUploadPhase,
+  AssetUploadProgressSchema,
   AssetUploadSizeSchema,
   AssetUploadPublication,
   AssetUploadPublicationRequest,
@@ -58,6 +60,7 @@ import { limitTextBytes } from "./text.js";
 import { migrateAssets } from "./migrations.js";
 import { makeAssetsApiLayer, makeAssetsHandlers } from "./api.builder.js";
 import { makeAssetCatalog } from "./catalog.js";
+import { assetUploadMimeTypes } from "./services/assets/schema.js";
 
 const migrationsLayer = Layer.effectDiscard(migrateAssets);
 
@@ -68,27 +71,6 @@ const stagingKey = ({
   `scan-staging/organizations/${organizationId}/${uploadToken}`;
 const scannedKey = (organizationId: string, executionId: string) =>
   `organizations/${organizationId}/scanned/${executionId}`;
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/gif",
-  "image/svg+xml",
-  "video/mp4",
-  "video/webm",
-  "text/vtt",
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "text/plain",
-  "text/markdown",
-  "text/csv",
-  "application/json",
-  "application/rtf",
-  "text/rtf",
-]);
-
 const validateUpload = (payload: AssetUploadPayload) => {
   if (!Schema.is(AssetUploadSizeSchema)(payload.byteSize)) {
     return Effect.fail(
@@ -97,7 +79,7 @@ const validateUpload = (payload: AssetUploadPayload) => {
       }),
     );
   }
-  if (!ALLOWED_MIME_TYPES.has(payload.mimeType)) {
+  if (!assetUploadMimeTypes.has(payload.mimeType)) {
     return Effect.fail(
       new AssetUploadInvalid({ message: "Unsupported file type" }),
     );
@@ -176,12 +158,14 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       );
     });
 
-    const createUpload = Effect.fn("Assets.createUpload")(function* ({
+    const prepareUpload = Effect.fn("Assets.prepareUpload")(function* ({
       organizationId,
       payload,
+      stage,
     }: {
       organizationId: string;
       payload: AssetUploadPayload;
+      stage: boolean;
     }) {
       yield* validateUpload(payload);
       if (payload.assetId) {
@@ -195,7 +179,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
 
       // Upload capabilities remain opaque and unpredictable.
       const uploadToken = yield* random.uuidV4();
-      const objectKey = scanner
+      const objectKey = stage
         ? stagingKey({ organizationId, uploadToken })
         : `organizations/${organizationId}/uploads/${uploadToken}`;
       return {
@@ -209,6 +193,11 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       };
     });
 
+    const createUpload = (input: {
+      organizationId: string;
+      payload: AssetUploadPayload;
+    }) => prepareUpload({ ...input, stage: Boolean(scanner) });
+
     const beginUpload = Effect.fn("Assets.beginUpload")(function* ({
       organizationId,
       createdBy,
@@ -218,16 +207,18 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       createdBy: string;
       payload: AssetUploadPayload;
     }) {
-      if (!scanner)
-        return yield* new AssetUploadInvalid({
-          message: "Scanned uploads are not configured",
-        });
-      const upload = yield* createUpload({ organizationId, payload });
+      const upload = yield* prepareUpload({
+        organizationId,
+        payload,
+        stage: true,
+      });
       yield* sql.withTransaction(
         Effect.gen(function* () {
           yield* sql`DELETE FROM asset_upload_intents WHERE expires_at <= now()`;
-          yield* sql`INSERT INTO asset_upload_intents (upload_token, organization_id, actor_id, payload)
-          VALUES (${upload.uploadToken}, ${organizationId}, ${createdBy}, ${JSON.stringify(payload)}::jsonb)`;
+          yield* sql`INSERT INTO asset_upload_intents
+            (upload_token, organization_id, actor_id, payload, malware_required)
+          VALUES (${upload.uploadToken}, ${organizationId}, ${createdBy}, ${JSON.stringify(payload)}::jsonb,
+            ${Boolean(scanner)})`;
         }),
       );
       return upload;
@@ -356,10 +347,23 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
             WHERE organization_id = ${organizationId} AND upload_token = ${uploadToken}`,
     });
 
+    const readFinalization = SqlSchema.findOneOption({
+      Request: AssetUploadScanKey,
+      Result: Schema.Struct({
+        malwareRequired: Schema.Boolean,
+        phase: AssetUploadPhase,
+      }).annotate({ identifier: "AssetUploadFinalizationState" }),
+      execute: ({ organizationId, createdBy, uploadToken }) =>
+        sql`SELECT malware_required, phase FROM asset_upload_intents
+          WHERE organization_id = ${organizationId} AND actor_id = ${createdBy}
+            AND upload_token = ${uploadToken}`,
+    });
+
     const getUploadScan = Effect.fn("Assets.getUploadScan")(function* (
       input: ScanKey,
     ) {
       const key = yield* Schema.decodeUnknownEffect(AssetUploadScanKey)(input);
+      const finalization = Option.getOrUndefined(yield* readFinalization(key));
       const id = yield* FinalizeAssetUploadV1.executionId(key);
       const receipt = yield* readUploadPublication(key);
       if (Option.isSome(receipt) && receipt.value.executionId === id)
@@ -371,7 +375,10 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       const result = yield* FinalizeAssetUploadV1.poll(id);
       // The engine returns None for both an unfinished run and an unknown ID.
       if (Option.isNone(result) || result.value._tag !== "Complete")
-        return uploadStatus(key.uploadToken, "pending");
+        return {
+          ...uploadStatus(key.uploadToken, "pending"),
+          ...(finalization ? { phase: finalization.phase } : {}),
+        } satisfies typeof AssetUploadProgressSchema.Type;
       return Exit.isSuccess(result.value.exit)
         ? result.value.exit.value
         : uploadStatus(key.uploadToken, "failed");
@@ -386,10 +393,6 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       createdBy: string;
       payload: AssetUploadCompletionPayload;
     }) {
-      if (!scanner)
-        return yield* new AssetUploadInvalid({
-          message: "Scanned uploads are not configured",
-        });
       const { uploadToken, ...file } = yield* Schema.decodeUnknownEffect(
         AssetUploadCompletionPayloadSchema,
       )(payload);
@@ -399,6 +402,11 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         createdBy,
         uploadToken,
       });
+      const finalization = Option.getOrUndefined(yield* readFinalization(key));
+      if (!scanner && finalization?.malwareRequired !== false)
+        return yield* new AssetUploadInvalid({
+          message: "Scanned uploads are not configured",
+        });
       const status = yield* getUploadScan(key);
       if (status.status !== "pending") return status;
 
@@ -426,11 +434,43 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
     });
 
     const scanSlots = yield* Semaphore.make(2);
+    const readVerifiedUpload = Effect.fn("Assets.readVerifiedUpload")(
+      function* (key: ScanKey, payload: typeof AssetUploadPayloadSchema.Type) {
+        yield* validateUpload(payload);
+        const stream = yield* s3.stream(stagingKey(key));
+        const bytes = new Uint8Array(payload.byteSize);
+        let offset = 0;
+        yield* Stream.fromReadableStream({
+          evaluate: () => stream,
+          onError: () => "Could not read staged upload",
+        }).pipe(
+          Stream.runForEachWhile((chunk) =>
+            Effect.sync(() => {
+              const start = offset;
+              offset += chunk.length;
+              if (offset > bytes.length) return false;
+              bytes.set(chunk, start);
+              return true;
+            }),
+          ),
+          Effect.timeout("60 seconds"),
+        );
+        if (
+          offset !== bytes.length ||
+          (yield* sha256(bytes)) !== payload.checksum.toLowerCase()
+        )
+          return Option.none();
+        return Option.some(bytes);
+      },
+    );
     const validateAndPublishUpload = Effect.fn(
       "Assets.validateAndPublishUpload",
     )(
       function* (key: ScanKey, request: Finalization, executionId: string) {
-        if (!scanner)
+        const finalization = Option.getOrUndefined(
+          yield* readFinalization(key),
+        );
+        if (!scanner && finalization?.malwareRequired !== false)
           return yield* Effect.fail("ClamAV layer is not configured");
         const { organizationId, createdBy, uploadToken } = key;
         const { payload, assetId, previousObjectKey } = request;
@@ -453,36 +493,25 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
             : currentKey === undefined;
         if (!canPublish(current?.objectKey)) return invalid;
 
-        const stream = yield* s3.stream(stagingKey(key));
-        const bytes = new Uint8Array(payload.byteSize);
-        let offset = 0;
-        yield* Stream.fromReadableStream({
-          evaluate: () => stream,
-          onError: () => "Could not read staged upload",
-        }).pipe(
-          Stream.runForEachWhile((chunk) =>
-            Effect.sync(() => {
-              const start = offset;
-              offset += chunk.length;
-              if (offset > bytes.length) return false;
-              bytes.set(chunk, start);
-              return true;
-            }),
-          ),
-          Effect.timeout("60 seconds"),
-        );
+        const verified = yield* readVerifiedUpload(key, payload);
+        if (Option.isNone(verified)) return invalid;
+        const bytes = verified.value;
         const checksum = payload.checksum.toLowerCase();
-        if (offset !== bytes.length || (yield* sha256(bytes)) !== checksum)
-          return invalid;
 
-        const verdict = yield* scanner.scan({ bytes });
-        if (verdict._tag !== "Clean")
-          return uploadStatus(
-            uploadToken,
-            verdict._tag === "Detected" ? "rejected" : "unscannable",
-          );
+        if (scanner) {
+          if (finalization)
+            yield* sql`UPDATE asset_upload_intents SET phase = 'scanning-malware'
+              WHERE upload_token = ${uploadToken} AND organization_id = ${organizationId}
+                AND actor_id = ${createdBy}`;
+          const verdict = yield* scanner.scan({ bytes });
+          if (verdict._tag !== "Clean")
+            return uploadStatus(
+              uploadToken,
+              verdict._tag === "Detected" ? "rejected" : "unscannable",
+            );
+        }
 
-        // No workflow history stores the file. Write only the buffer just scanned.
+        // Publish only this verified buffer, also scanned when required. No file bytes enter workflow history.
         const values = {
           objectKey,
           checksum,

@@ -44,6 +44,7 @@ export const FilePickerPropsSchema = Schema.Struct({
         dropFile: Schema.optional(Schema.String),
         dropFiles: Schema.optional(Schema.String),
         replaceFile: Schema.optional(Schema.String),
+        unsupportedType: Schema.optional(Schema.String),
       }).annotate({ identifier: "FilePickerMessageOverrides" }),
     ),
   ),

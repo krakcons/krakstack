@@ -291,6 +291,8 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} New_Components_Primary_ChannelInputs */
 /** @typedef {{}} New_Components_ChannelsInputs */
 /** @typedef {{}} New_Components_Upload_ProgressInputs */
+/** @typedef {{}} New_Components_Upload_ScanningInputs */
+/** @typedef {{}} New_Components_Upload_Scanning_MalwareInputs */
 /** @typedef {{}} New_Components_Upload_ProcessingInputs */
 /** @typedef {{}} New_Components_Upload_DoneInputs */
 /** @typedef {{}} New_Components_Upload_ErrorInputs */
@@ -4723,6 +4725,34 @@ export const new_components_upload_progress = /** @type {((inputs?: New_Componen
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.new_components_upload_progress(inputs)
 	return __fr.new_components_upload_progress(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "File verification" |
+*
+* @param {New_Components_Upload_ScanningInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const new_components_upload_scanning = /** @type {((inputs?: New_Components_Upload_ScanningInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<New_Components_Upload_ScanningInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.new_components_upload_scanning(inputs)
+	return __fr.new_components_upload_scanning(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Malware check" |
+*
+* @param {New_Components_Upload_Scanning_MalwareInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const new_components_upload_scanning_malware = /** @type {((inputs?: New_Components_Upload_Scanning_MalwareInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<New_Components_Upload_Scanning_MalwareInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.new_components_upload_scanning_malware(inputs)
+	return __fr.new_components_upload_scanning_malware(inputs)
 });
 /**
 * | output |

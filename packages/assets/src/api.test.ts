@@ -397,15 +397,25 @@ it.effect(
       const newPath = `/api/assets/${newId}`;
       expect((yield* request(newPath, "reader")).status).toBe(404);
       expect((yield* request(`${newPath}/file`, "reader")).status).toBe(404);
-      expect(
-        (yield* request(`${newPath}/complete`, "creator", "POST")).status,
-      ).toBe(200);
       const pending = yield* request(newPath, "creator");
       expect(yield* Effect.promise(() => pending.json())).toEqual({
         assetId: newId,
         uploadStatus: "pending",
       });
       published = true;
+      const completion = yield* request(
+        `${newPath}/complete`,
+        "creator",
+        "POST",
+      );
+      expect(completion.status).toBe(200);
+      expect(completion.headers.get("content-type")).toContain(
+        "text/event-stream",
+      );
+      expect(completion.headers.get("x-accel-buffering")).toBe("no");
+      const frames = yield* Effect.promise(() => completion.text());
+      expect(frames).toContain('"uploadStatus":"pending"');
+      expect(frames).toContain('"uploadStatus":"published"');
       const done = yield* request(newPath, "creator");
       expect(yield* Effect.promise(() => done.json())).toEqual({
         assetId: newId,

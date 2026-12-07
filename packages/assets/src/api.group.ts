@@ -117,13 +117,18 @@ export const AssetsApiGroup = HttpApiGroup.make("assets")
     HttpApiEndpoint.post("completeAssetUpload", "/assets/:assetId/complete", {
       params: AssetParamsSchema,
       query: AssetUploadAttemptQuery,
-      success: AssetUploadStateSchema,
+      success: HttpApiSchema.StreamSse({
+        data: AssetUploadStateSchema,
+        error: internal,
+        // Bun hosts can close an idle response after 10 seconds.
+        keepAlive: "5 seconds",
+      }),
       error: [...accessErrors, AssetNotFound, AssetUploadInvalid, internal],
     }).annotateMerge(
       OpenApi.annotations({
-        summary: "Submit an uploaded file for scanning",
+        summary: "Finalize an upload and stream its progress",
         description:
-          "Call after the signed PUT succeeds. Pass attemptId only for replacements. Requires the initiating actor and the original create or update permission. Poll the asset URL for the result.",
+          "Call after the signed PUT succeeds. Requires the initiating actor and the original create or update permission. Pass attemptId for replacements. Streams the current status and subsequent changes, then closes after a terminal status.",
       }),
     ),
     HttpApiEndpoint.delete("deleteAssets", "/assets", {

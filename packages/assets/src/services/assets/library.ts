@@ -189,6 +189,7 @@ export class AssetLibraryActions extends Context.Service<
     ) => Effect.Effect<AssetStagedUpload, unknown>;
     readonly publish: (
       upload: AssetStagedUpload,
+      onMalwareCheck?: () => void,
     ) => Effect.Effect<AssetPublicationResult, unknown, Query.Cache>;
     readonly remove: (
       ids: readonly string[],

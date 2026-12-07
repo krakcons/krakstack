@@ -1931,6 +1931,12 @@ const DataTableToolbar = <TData extends RowData>({
   const grouping = features.grouping;
   const toolbar = features.toolbar;
   const bulkActions = features.selection && features.selection.bulkActions;
+  const visibleBulkActions =
+    bulkActions && selectedRows.length > 0
+      ? bulkActions.items.filter(
+          (action) => !action.visible || action.visible(selectedRows),
+        )
+      : [];
   const hasToolbar =
     !!toolbar ||
     features.search !== false ||
@@ -1941,14 +1947,9 @@ const DataTableToolbar = <TData extends RowData>({
     !!features.gallery ||
     !!grouping ||
     !!features.refresh ||
-    (!!bulkActions && selectedRows.length > 0);
+    visibleBulkActions.length > 0;
   if (!hasToolbar) return null;
 
-  const visibleBulkActions = bulkActions
-    ? bulkActions.items.filter(
-        (action) => !action.visible || action.visible(selectedRows),
-      )
-    : [];
   const exportRows =
     features.export && features.export.scope === "currentPage"
       ? model.pageRows

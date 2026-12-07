@@ -1,5 +1,54 @@
 import { Schema } from "effect";
 
+const mimeByExtension = new Map([
+  ["csv", "text/csv"],
+  [
+    "docx",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ],
+  ["json", "application/json"],
+  ["md", "text/markdown"],
+  [
+    "pptx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ],
+  ["rtf", "application/rtf"],
+  ["txt", "text/plain"],
+  ["vtt", "text/vtt"],
+  ["xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+]);
+
+export const assetUploadMimeTypes: ReadonlySet<string> = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+  "video/mp4",
+  "video/webm",
+  "application/pdf",
+  "text/rtf",
+  ...mimeByExtension.values(),
+]);
+
+export const assetFileMimeType = (file: Pick<File, "name" | "type">) => {
+  const dot = file.name.lastIndexOf(".");
+  const extension = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : "";
+  return (
+    mimeByExtension.get(extension) ?? (file.type || "application/octet-stream")
+  );
+};
+
+export const assetUploadAcceptTypes = (
+  matches: (mimeType: string) => boolean,
+) =>
+  [
+    ...Array.from(assetUploadMimeTypes).filter(matches),
+    ...Array.from(mimeByExtension, ([extension, mimeType]) =>
+      matches(mimeType) ? `.${extension}` : "",
+    ).filter(Boolean),
+  ].join(",");
+
 export const AssetHttpUrl = Schema.String.check(
   Schema.makeFilter((value) => {
     if (!/^https?:\/\/[^/]/i.test(value) || /[\s\\]/u.test(value)) return false;

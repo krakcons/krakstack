@@ -7,6 +7,7 @@ import { AssetInput, assetUploadLayer } from "./html";
 import {
   bulkUploadMessages,
   initialAssets,
+  mockScanningUploader,
   mockUploader,
   uploadDialogExample,
 } from "./index.preview";
@@ -22,6 +23,9 @@ const Field = Schema.Struct({
 });
 const input = AssetInput.pipe(
   Component.provide(assetUploadLayer(mockUploader)),
+);
+const scanningInput = AssetInput.pipe(
+  Component.provide(assetUploadLayer(mockScanningUploader)),
 );
 
 export const Preview = Html.component({
@@ -67,8 +71,14 @@ export const Preview = Html.component({
           kind: multiple ? undefined : "document",
           value: multiple ? ids : (ids[0] ?? ""),
           uploader: multiple
-            ? { messages: bulkUploadMessages(locale) }
-            : { accept: "application/pdf,text/plain" },
+            ? {
+                scanBeforeProcessing: true,
+                messages: bulkUploadMessages(locale),
+              }
+            : {
+                scanBeforeProcessing: true,
+                accept: "application/pdf,text/plain",
+              },
         },
         onEmit: (event) => {
           if (event._tag === "Changed")
@@ -84,7 +94,10 @@ export const Preview = Html.component({
     return h.div
       .class("grid min-w-0 grid-cols-1 gap-6")
       .children(
-        input(h, { key: "upload-dialog", props: uploadDialogExample(locale) }),
+        scanningInput(h, {
+          key: "upload-dialog",
+          props: uploadDialogExample(locale),
+        }),
         example(false),
         example(true),
       );

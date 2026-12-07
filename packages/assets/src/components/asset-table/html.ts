@@ -93,7 +93,7 @@ const ConnectedAssetTable = Html.component({
             ...(can("update") ? ["replace" as const] : []),
             ...(canDelete ? ["delete" as const] : []),
           ],
-          bulkDelete: h.props.bulkDelete ?? canDelete,
+          bulkDelete: h.props.bulkDelete ?? can("delete"),
           status: {
             ...(can("list") && AsyncResult.isInitial(result)
               ? { loading: true }

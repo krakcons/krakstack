@@ -1,4 +1,4 @@
-import { Effect, Layer, ManagedRuntime, Schedule, Schema } from "effect";
+import { Effect, Layer, ManagedRuntime, Option, Schema, Stream } from "effect";
 import { Digest } from "effect/crypto";
 import { Command, Query } from "effect/ui";
 import { AssetsClient } from "./client.js";
@@ -9,40 +9,19 @@ import {
 } from "./services/assets/library.js";
 import { assetListLayer } from "./queries.js";
 import {
+  assetFileMimeType,
+  assetUploadMimeTypes,
+} from "./services/assets/schema.js";
+import {
   AssetDeleteResultSchema,
+  AssetUploadInvalid,
   AssetIdsPayloadSchema,
   AssetUploadTargetSchema,
   AssetUploadStateSchema,
   AssetUploadSizeSchema,
 } from "./schema.js";
 
-const mimeByExtension = new Map([
-  ["csv", "text/csv"],
-  [
-    "docx",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  ],
-  ["json", "application/json"],
-  ["md", "text/markdown"],
-  [
-    "pptx",
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  ],
-  ["rtf", "application/rtf"],
-  ["txt", "text/plain"],
-  ["vtt", "text/vtt"],
-  ["xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
-]);
-
-export const fileMimeType = (file: Pick<File, "name" | "type">) => {
-  const dot = file.name.lastIndexOf(".");
-  return (
-    mimeByExtension.get(
-      dot > 0 ? file.name.slice(dot + 1).toLowerCase() : "",
-    ) ??
-    (file.type || "application/octet-stream")
-  );
-};
+export const fileMimeType = assetFileMimeType;
 
 class AssetTransferFailed extends Schema.TaggedError<AssetTransferFailed>()(
   "AssetTransferFailed",
@@ -56,6 +35,9 @@ export const uploadAsset = Effect.fn("Assets.uploadAsset")(function* (
 ) {
   // Reject before allocating a buffer or asking the server for a signed URL.
   const byteSize = yield* Schema.decodeEffect(AssetUploadSizeSchema)(file.size);
+  const mimeType = fileMimeType(file);
+  if (!assetUploadMimeTypes.has(mimeType))
+    return yield* new AssetUploadInvalid({ message: "Unsupported file type" });
   const client = yield* AssetsClient;
   const checksum = yield* Effect.tryPromise(() => file.arrayBuffer()).pipe(
     Effect.flatMap((buffer) =>
@@ -67,7 +49,7 @@ export const uploadAsset = Effect.fn("Assets.uploadAsset")(function* (
   );
   const payload = {
     name: file.name,
-    mimeType: fileMimeType(file),
+    mimeType,
     byteSize,
     checksum,
     ...(assetId ? { assetId } : {}),
@@ -100,32 +82,39 @@ export const uploadAsset = Effect.fn("Assets.uploadAsset")(function* (
 
 export type StagedAssetUpload = Effect.Success<ReturnType<typeof uploadAsset>>;
 
-const publication = Effect.fn("Assets.publishAsset")(function* ({
-  assetId,
-  attemptId,
-}: typeof AssetUploadTargetSchema.Type) {
+const publication = Effect.fn("Assets.publishAsset")(function* (
+  { assetId, attemptId }: typeof AssetUploadTargetSchema.Type,
+  onMalwareCheck?: () => void,
+) {
   const client = yield* AssetsClient;
   const request = {
     params: { assetId },
     query: attemptId ? { attemptId } : {},
   };
-  const state = yield* client.assets.completeAssetUpload(request);
-  if (state.uploadStatus !== "pending") return state;
-  return yield* client.assets.getAsset(request).pipe(
-    Effect.map((result): typeof AssetUploadStateSchema.Type =>
-      "uploadStatus" in result
-        ? result
-        : { assetId: result.id, uploadStatus: "published" },
-    ),
-    Effect.repeat({
-      schedule: Schedule.spaced("2 seconds"),
-      until: ({ uploadStatus }) => uploadStatus !== "pending",
-    }),
+  const report = (result: typeof AssetUploadStateSchema.Type) =>
+    Effect.sync(() => {
+      if (result.phase === "scanning-malware") onMalwareCheck?.();
+    });
+  const events = yield* client.assets.completeAssetUpload(request);
+  const terminal = yield* events.pipe(
+    Stream.tap(report),
+    Stream.filter(({ uploadStatus }) => uploadStatus !== "pending"),
+    Stream.runHead,
   );
+  return yield* Option.match(terminal, {
+    onSome: Effect.succeed,
+    onNone: () =>
+      Effect.fail(
+        new Error("Upload status stream closed before publication finished"),
+      ),
+  });
 }, Effect.timeout("40 minutes"));
 
-export const publishAsset = (payload: typeof AssetUploadTargetSchema.Type) =>
-  publication(payload).pipe(
+export const publishAsset = (
+  payload: typeof AssetUploadTargetSchema.Type,
+  onMalwareCheck?: () => void,
+) =>
+  publication(payload, onMalwareCheck).pipe(
     Effect.tap(({ uploadStatus }) =>
       uploadStatus === "published" ? AssetList.invalidate() : Effect.void,
     ),
@@ -195,8 +184,8 @@ export const assetLibraryLayer = Layer.merge(
           uploadAsset(file, progress, replaceId).pipe(
             Effect.provideService(AssetsClient, client),
           ),
-        publish: (upload) =>
-          publishAsset(upload).pipe(
+        publish: (upload, onMalwareCheck) =>
+          publishAsset(upload, onMalwareCheck).pipe(
             Effect.provideService(AssetsClient, client),
             Effect.map(({ assetId, uploadStatus }) =>
               uploadStatus === "published"

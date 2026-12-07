@@ -1,5 +1,6 @@
-import { Effect, Layer, type Context } from "effect";
+import { Effect, Layer, Schedule, Stream, type Context } from "effect";
 import { HttpEffect, HttpServerResponse } from "effect/http";
+import { WorkflowEngine } from "effect/workflow";
 import {
   HttpApiBuilder,
   HttpApiError,
@@ -14,6 +15,7 @@ import {
   type AssetPermission,
   type AssetUploadInvalid,
   type AssetUploadScanKey,
+  type AssetUploadProgressSchema,
 } from "./schema.js";
 
 const requirePermission = (
@@ -207,7 +209,9 @@ export const makeAssetsHandlers = (
         assetId,
         attemptId,
       });
-      const { status } = yield* assets.getUploadScan(key);
+      const progress: typeof AssetUploadProgressSchema.Type =
+        yield* assets.getUploadScan(key);
+      const { status } = progress;
       // Publication may have committed since the first details lookup.
       if (status === "published" && attemptId === undefined && canRead)
         return yield* getDetails();
@@ -215,6 +219,7 @@ export const makeAssetsHandlers = (
         assetId,
         ...(attemptId ? { attemptId } : {}),
         uploadStatus: status,
+        ...(progress.phase ? { phase: progress.phase } : {}),
       };
     }).pipe(
       Effect.mapError((error) =>
@@ -338,20 +343,54 @@ export const makeAssetsHandlers = (
     ({ params: { assetId }, query: { attemptId } }) =>
       Effect.gen(function* () {
         const assets = yield* Effect.service(service);
-        const {
-          key: { organizationId, createdBy, uploadToken },
-          intent,
-        } = yield* authorizedUpload(access, assets, { assetId, attemptId });
-        const { status } = yield* assets.queueUploadScan({
-          organizationId,
-          createdBy,
-          payload: { ...intent, uploadToken },
+        const { key, intent } = yield* authorizedUpload(access, assets, {
+          assetId,
+          attemptId,
         });
-        return {
+        const progress: typeof AssetUploadProgressSchema.Type =
+          yield* assets.queueUploadScan({
+            organizationId: key.organizationId,
+            createdBy: key.createdBy,
+            payload: { ...intent, uploadToken: key.uploadToken },
+          });
+        const toState = (progress: typeof AssetUploadProgressSchema.Type) => ({
           assetId,
           ...(attemptId ? { attemptId } : {}),
-          uploadStatus: status,
-        };
+          uploadStatus: progress.status,
+          ...(progress.phase ? { phase: progress.phase } : {}),
+        });
+        const workflow = yield* Effect.context<WorkflowEngine.WorkflowEngine>();
+        yield* HttpEffect.appendPreResponseHandler((_, response) =>
+          Effect.succeed(
+            response.pipe(
+              HttpServerResponse.setHeader(
+                "cache-control",
+                "private, no-store, no-transform",
+              ),
+              HttpServerResponse.setHeader("x-accel-buffering", "no"),
+            ),
+          ),
+        );
+        const initial = Stream.succeed(toState(progress));
+        if (progress.status !== "pending") return initial;
+        return initial.pipe(
+          Stream.concat(
+            Stream.fromEffectSchedule(
+              assets
+                .getUploadScan(key)
+                .pipe(
+                  Effect.provideContext(workflow),
+                  Effect.mapError(storageError),
+                  Effect.map(toState),
+                ),
+              Schedule.spaced("1 second"),
+            ),
+          ),
+          Stream.changesWith(
+            (a, b) => a.uploadStatus === b.uploadStatus && a.phase === b.phase,
+          ),
+          Stream.takeUntil(({ uploadStatus }) => uploadStatus !== "pending"),
+        );
       }).pipe(Effect.mapError(uploadError)),
   ),
   deleteAssets: handler(AssetsApi, "assets", "deleteAssets", ({ payload }) =>

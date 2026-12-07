@@ -7,7 +7,7 @@
       "title": "File Input",
       "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
       "meta": {
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "docs": "## Overview\n\n`FileInput` is a controlled file input with drag-and-drop, file metadata, and image previews. In single-file mode, the attachment replaces the picker. Set `canClear` to show the remove button, and clear the controlled value in `onClear` to restore the picker. Multiple-file mode keeps the picker visible so users can add more files.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French labels are built in. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
       "files": [
@@ -50,7 +50,7 @@
       "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-06"
       },
       "files": [
         {

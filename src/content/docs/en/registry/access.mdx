@@ -7,7 +7,7 @@ order: 25
 locale: en
 section: libraries
 type: reference
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-07"
 ---
 
 # Access
@@ -54,6 +54,43 @@ Never use organization IDs or grants supplied by the browser as proof of access.
 
 ## Compose with another library
 
+
 `Access.merge(AssetsAccess)` adds the [Assets](/docs/assets) grants to matching local roles while preserving existing grants and permission namespaces. It does not import new roles or update API-key grants. Pass `{ roles: { librarian: "admin" } }` as the second argument if the role names differ, or map a role to `null` to skip it.
 
 Use the merged definition to calculate session grants before supplying `CurrentActor`. See [Access Table](/docs/access-table) to display role and API-key permissions as a read-only reference.
+
+## Scope a role to a resource
+
+Use `defineResourceAccess` for roles assigned to individual resources:
+
+```ts
+import { defineResourceAccess } from "@krak-stack/registry/access";
+
+const ResourceAccess = defineResourceAccess({
+  resources: {
+    group: { roles: { viewer: ["learner:read"] } },
+    course: { roles: { editor: ["course:update"] } },
+  },
+  loadRoles: (lookup) => assignments.listRoles(lookup),
+});
+
+const readGroupRoster = (id: string) =>
+  ResourceAccess.permission("learner:read", { type: "group", id });
+```
+
+The lookup must return only roles assigned to that user for the exact resource in the verified organization. Resource checks do not use project-wide grants and deny API keys. They do not add grants to `CurrentActor.permissions`. For list endpoints, scope the data query separately.
+
+To bind grants to an organization membership instead of a user account, use `rolesFromAssignments` as your role lookup:
+
+```ts
+import { rolesFromAssignments } from "@krak-stack/registry/access";
+
+const loadRoles = rolesFromAssignments({
+  resolveMemberId: ({ organizationId, userId }) =>
+    memberships.findActiveId({ organizationId, userId }),
+  loadAssignments: ({ organizationId, memberId, resource }) =>
+    roleAssignments.list({ organizationId, memberId, resource }),
+});
+```
+
+Return `null` when there is no active membership. Each assignment contains `{ organizationId, memberId, resource, roleId }`, where `roleId` is a key in that resource type’s `roles`. Access only accepts assignments matching the verified membership, organization, and exact resource. The application owns storage and must resolve the current membership from trusted data, not from a browser-supplied ID.

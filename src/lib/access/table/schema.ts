@@ -15,7 +15,7 @@ const AccessTableMessagesSchema = Schema.Struct({
 
 export const AccessTablePropsSchema = Schema.Struct({
   access: Schema.Struct({
-    project: Schema.String,
+    project: Schema.optionalKey(Schema.String),
     actions: permissions,
     roles: Schema.Record(Schema.String, Schema.UndefinedOr(permissions)),
     apiKeys: Schema.optionalKey(

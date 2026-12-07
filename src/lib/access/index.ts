@@ -89,6 +89,125 @@ export const withPolicy =
   <A, E2, R2>(effect: Effect.Effect<A, E2, R2>) =>
     Effect.andThen(check, effect);
 
+export type ResourceScope<Type extends string = string> = {
+  readonly type: Type;
+  readonly id: string;
+};
+
+export type ResourceRoleLookup<Type extends string = string> = {
+  readonly organizationId: string;
+  readonly userId: string;
+  readonly resource: ResourceScope<Type>;
+};
+
+export type ResourceAssignmentLookup<Type extends string = string> = {
+  readonly organizationId: string;
+  readonly memberId: string;
+  readonly resource: ResourceScope<Type>;
+};
+
+export type ResourceRoleAssignment<Type extends string = string> =
+  ResourceAssignmentLookup<Type> & { readonly roleId: string };
+
+/** Adapt membership-bound assignments to the resource role lookup. */
+export const rolesFromAssignments =
+  <Type extends string, E, R, E2, R2>(source: {
+    readonly resolveMemberId: (
+      actor: Pick<ResourceRoleLookup, "organizationId" | "userId">,
+    ) => Effect.Effect<string | null, E, R>;
+    readonly loadAssignments: (
+      lookup: ResourceAssignmentLookup<Type>,
+    ) => Effect.Effect<readonly ResourceRoleAssignment<Type>[], E2, R2>;
+  }) =>
+  ({ organizationId, userId, resource: { type, id } }: ResourceRoleLookup<Type>) =>
+    Effect.gen(function* () {
+      const memberId = yield* source.resolveMemberId({ organizationId, userId });
+      if (!memberId) return [];
+      const assignments = yield* source.loadAssignments({
+        organizationId, memberId, resource: { type, id },
+      });
+      return assignments.flatMap((assignment) =>
+        assignment.organizationId === organizationId &&
+        assignment.memberId === memberId &&
+        assignment.resource.type === type &&
+        assignment.resource.id === id
+          ? [assignment.roleId]
+          : [],
+      );
+    });
+
+type ResourceDefinitions = Readonly<Record<string, {
+  readonly roles: Readonly<Record<string, readonly string[]>>;
+}>>;
+type ResourceRoles = ResourceDefinitions[string]["roles"];
+type RoleActions<Roles extends ResourceRoles> = Roles[keyof Roles][number];
+type PermissionResource<Action extends string> =
+  Action extends `${infer Resource}:${string}` ? Resource : Action;
+type PermissionAction<Action extends string, Resource extends string> =
+  Action extends `${Resource}:${infer Value}` ? Value : Action extends Resource ? Action : never;
+
+export type ResourceAccessLabels<Action extends string, Role extends string> = {
+  readonly roles: Readonly<Record<Role, string>>;
+  readonly permissions: {
+    readonly [Resource in PermissionResource<Action>]: {
+      readonly label: string;
+      readonly actions: Readonly<Record<PermissionAction<Action, Resource>, string>>;
+    };
+  };
+};
+
+/** Define display labels from a resource catalog without loading role assignments. */
+export const defineResourceAccessLabels = <const Roles extends ResourceRoles>(
+  _catalog: { readonly roles: Roles },
+  labels: NoInfer<ResourceAccessLabels<RoleActions<Roles>, Extract<keyof Roles, string>>>,
+) => labels;
+
+type ResourceType<Resources> = Extract<keyof Resources, string>;
+type ResourcePermissionArgs<Resources extends ResourceDefinitions> = {
+  [Type in ResourceType<Resources>]: [
+    action: Resources[Type]["roles"][keyof Resources[Type]["roles"]][number],
+    resource: ResourceScope<Type>,
+  ];
+}[ResourceType<Resources>];
+
+/** Define exact-resource policies independently of project-wide grants. */
+export const defineResourceAccess = <
+  const Resources extends ResourceDefinitions,
+  E,
+  R,
+>(options: {
+  readonly resources: Resources;
+  readonly loadRoles: (
+    lookup: ResourceRoleLookup<NoInfer<ResourceType<Resources>>>,
+  ) => Effect.Effect<readonly string[], E, R>;
+}) => {
+  const grants = new Map(Object.entries(options.resources).map(([type, { roles }]) =>
+    [type, new Map(Object.entries(roles))] as const,
+  ));
+  return {
+    catalog: <Type extends ResourceType<Resources>>(type: Type) => {
+      const { roles } = options.resources[type];
+      return { type, roles, actions: [...new Set(Object.values(roles).flat())] };
+    },
+    permission: (...[action, { type, id }]: ResourcePermissionArgs<Resources>): Policy<E, R> =>
+      policy(({ actor, organizationId }) => {
+        if (
+          actor.type !== "user" ||
+          !organizationId ||
+          actor.organizationId !== organizationId ||
+          !id
+        ) return Effect.succeed(false);
+
+        const roles = grants.get(type);
+        if (!roles) return Effect.succeed(false);
+        return options.loadRoles({ organizationId, userId: actor.userId, resource: { type, id } })
+          .pipe(Effect.map((assigned) =>
+            assigned.some((roleId) => roles.get(roleId)?.includes(action) === true),
+          ));
+      }),
+  };
+};
+
 type RoleGrants<Role extends string, Grant extends string> = {
   readonly roleNames: readonly Role[];
   readonly permissionsForRoles: (
@@ -157,18 +276,22 @@ const withMerge = <
   },
 });
 
+type ProjectAccessConfig<
+  Project extends string,
+  Actions extends readonly string[],
+  Role extends string,
+> = {
+  readonly project: Project;
+  readonly permissions: Actions;
+  readonly roles: Readonly<Record<Role, readonly NoInfer<Actions[number]>[] | undefined>>;
+};
+
 /** Define application-owned roles. Role membership must come from the host. */
 export const defineProjectAccess = <
   const Project extends string,
   const Actions extends readonly string[],
   const Role extends string,
->(config: {
-  readonly project: Project;
-  readonly permissions: Actions;
-  readonly roles: Readonly<
-    Record<Role, readonly NoInfer<Actions[number]>[] | undefined>
-  >;
-}): ProjectAccess<
+>(config: ProjectAccessConfig<Project, Actions, Role>): ProjectAccess<
   Project,
   Actions[number],
   Role,

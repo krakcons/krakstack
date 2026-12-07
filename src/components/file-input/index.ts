@@ -17,6 +17,7 @@ const defaultMessages = {
     dropFile: "Drag and drop a file here",
     dropFiles: "Drag and drop files here",
     replaceFile: "Replace file",
+    unsupportedType: "Choose a supported file type.",
   },
   fr: {
     accepts: (accepts: string) => `Accepte : ${accepts}`,
@@ -26,6 +27,7 @@ const defaultMessages = {
     dropFile: "Glissez-déposez un fichier ici",
     dropFiles: "Glissez-déposez des fichiers ici",
     replaceFile: "Remplacer le fichier",
+    unsupportedType: "Choisissez un type de fichier pris en charge.",
   },
 } satisfies Record<"en" | "fr", FilePickerMessages>;
 
@@ -71,6 +73,31 @@ export const fileDescription = (file: File, locale: string) =>
 
 export const filePickerKey = ({ name, size, lastModified }: File) =>
   `${name}:${size}:${lastModified}`;
+
+export const acceptsPickedFiles = (
+  accept: string | undefined,
+  files: readonly File[],
+) => {
+  const types =
+    accept
+      ?.toLowerCase()
+      .split(",")
+      .map((type) => type.trim())
+      .filter(Boolean) ?? [];
+  if (!types.length) return true;
+  return files.every((file) => {
+    const name = file.name.toLowerCase();
+    const mimeType = file.type.toLowerCase();
+    return types.some((type) =>
+      type.startsWith(".")
+        ? name.endsWith(type)
+        : type.endsWith("/*")
+          ? mimeType.startsWith(type.slice(0, -1))
+          : mimeType === type,
+    );
+  });
+};
+
 export const mergePickedFiles = (
   files: readonly File[],
   added: readonly File[],
@@ -97,10 +124,16 @@ export const FilePickerEvents = UiSchema.TaggedEnum({
   Blur: {},
 }).annotate({ identifier: "FilePickerEvents" });
 
+const FilePickerModel = Schema.Struct({
+  dragDepth: Schema.Int,
+  rejected: Schema.Boolean,
+  inputRevision: Schema.Int,
+}).annotate({ identifier: "FilePickerModel" });
+
 export const filePickerOptions = {
   name: "FilePicker",
   props: FilePickerPropsSchema,
-  model: Schema.Int,
+  model: FilePickerModel,
   message: FilePickerMessage,
   events: FilePickerEvents,
   restore: false,
@@ -108,16 +141,18 @@ export const filePickerOptions = {
 
 type Message = typeof FilePickerMessage.Type;
 type Event = typeof FilePickerEvents.Type;
-type Context = Component.Update<number, Message, Event, FilePickerSharedProps>;
-type Step = Component.Step<number, Message, Event>;
+type Model = typeof FilePickerModel.Type;
+type Context = Component.Update<Model, Message, Event, FilePickerSharedProps>;
+type Step = Component.Step<Model, Message, Event>;
 
 const selectFiles = (
   $: Context,
   files: readonly File[],
   dropped: boolean,
-): number | Step => {
+): Step => {
   const events: Event[] = [];
-  if (files.length > 0) {
+  const rejected = !acceptsPickedFiles($.props.accept, files);
+  if (files.length > 0 && !rejected) {
     if ($.props.multiple) {
       events.push(
         FilePickerEvents.FilesChange({
@@ -129,13 +164,17 @@ const selectFiles = (
     }
   }
   if (dropped) events.push(FilePickerEvents.Blur());
-  return $.set(dropped ? 0 : $.model).emit(...events);
+  return $.set({
+    dragDepth: dropped ? 0 : $.model.dragDepth,
+    rejected,
+    inputRevision: $.model.inputRevision + (rejected && !dropped ? 1 : 0),
+  }).emit(...events);
 };
 export const filePickerBehaviours: {
-  init: () => number;
-  update: (context: Context, message: Message) => number | Step;
+  init: () => Model;
+  update: (context: Context, message: Message) => Model | Step;
 } = {
-  init: () => 0,
+  init: () => ({ dragDepth: 0, rejected: false, inputRevision: 0 }),
   update: Component.define(filePickerOptions).update({
     Selected: ($, { files }) => selectFiles($, Redacted.value(files), false),
     Dropped: ($, { files }) => selectFiles($, Redacted.value(files), true),
@@ -147,9 +186,13 @@ export const filePickerBehaviours: {
           ),
         }),
       ),
-    Cleared: ($): Step => $.set($.model).emit(FilePickerEvents.Clear()),
+    Cleared: ($): Step =>
+      $.set({ ...$.model, rejected: false }).emit(FilePickerEvents.Clear()),
     Blurred: ($): Step => $.set($.model).emit(FilePickerEvents.Blur()),
-    DragEntered: ($) => $.model + 1,
-    DragLeft: ($) => Math.max(0, $.model - 1),
+    DragEntered: ($) => ({ ...$.model, dragDepth: $.model.dragDepth + 1 }),
+    DragLeft: ($) => ({
+      ...$.model,
+      dragDepth: Math.max(0, $.model.dragDepth - 1),
+    }),
   }),
 };

@@ -65,6 +65,36 @@ const data: Row[] = [
   { id: "three", name: "Gamma", score: 20 },
 ];
 
+describe("DataTable selection", () => {
+  it("shows the bulk actions menu only while rows are selected", async () => {
+    render(
+      <DataTable
+        columnDefs={columns}
+        getRowId={(row) => row.id}
+        rowData={data}
+        features={{
+          selection: {
+            bulkActions: {
+              items: [{ name: "Archive selected", onClick: vi.fn() }],
+            },
+          },
+        }}
+      />,
+    );
+    const selectAll = await screen.findByRole("checkbox", {
+      name: "Select all rows on this page",
+    });
+    const selectedMenu = () =>
+      screen.queryByRole("menuitem", { name: /^Selected/ });
+
+    expect(selectedMenu()).toBeNull();
+    fireEvent.click(selectAll);
+    expect(selectedMenu()?.textContent).toMatch(/Selected\s*3/);
+    fireEvent.click(selectAll);
+    expect(selectedMenu()).toBeNull();
+  });
+});
+
 describe("DataTable virtualization", () => {
   it("virtualizes from 100 displayed rows unless explicitly disabled", async () => {
     const rows = Array.from({ length: 100 }, (_, index) => ({

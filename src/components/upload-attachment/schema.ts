@@ -3,7 +3,14 @@ import { uploadAttachmentClasses } from "./classes";
 
 export const UploadAttachmentStateSchema = Schema.Union([
   Schema.Struct({
-    status: Schema.Literals(["idle", "processing", "done", "cancelled"]),
+    status: Schema.Literals([
+      "idle",
+      "scanning",
+      "scanning-malware",
+      "processing",
+      "done",
+      "cancelled",
+    ]),
   }),
   Schema.Struct({
     status: Schema.Literal("uploading"),
@@ -15,6 +22,8 @@ export const UploadAttachmentStateSchema = Schema.Union([
 const Messages = Schema.Struct({
   idle: Schema.String,
   uploading: Schema.String,
+  scanning: Schema.optionalKey(Schema.String),
+  "scanning-malware": Schema.optionalKey(Schema.String),
   processing: Schema.String,
   done: Schema.String,
   cancelled: Schema.String,
@@ -45,6 +54,8 @@ export const UploadAttachmentPropsSchema = Schema.Struct({
       Messages.mapFields((fields) => ({
         idle: Schema.optional(fields.idle),
         uploading: Schema.optional(fields.uploading),
+        scanning: fields.scanning,
+        "scanning-malware": fields["scanning-malware"],
         processing: Schema.optional(fields.processing),
         done: Schema.optional(fields.done),
         cancelled: Schema.optional(fields.cancelled),

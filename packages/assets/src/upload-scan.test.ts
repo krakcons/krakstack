@@ -65,6 +65,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
       let staging = "";
       let mode: "clean" | "detected" | "offline" = "clean";
       let scanCount = 0;
+      const firstScanStarted = Promise.withResolvers<void>();
+      const releaseFirstScan = Promise.withResolvers<void>();
       const scanner = ClamAV.layerTest({
         ping: () => Effect.void,
         scan: ({ bytes: scanned }) =>
@@ -74,10 +76,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             if (mode === "offline")
               return Effect.fail(new ClamAVError({ reason: "Unavailable" }));
             objects.set(staging, Uint8Array.of(9, 9, 9));
-            return Effect.succeed(
+            const verdict = Effect.succeed(
               mode === "detected"
                 ? ({ _tag: "Detected", signature: "test" } as const)
                 : ({ _tag: "Clean" } as const),
+            );
+            if (scanCount !== 1) return verdict;
+            firstScanStarted.resolve();
+            return Effect.promise(() => releaseFirstScan.promise).pipe(
+              Effect.andThen(verdict),
             );
           }),
       });
@@ -113,6 +120,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
         Layer.provideMerge(assetsLayer),
         Layer.provideMerge(WorkflowEngine.layerMemory),
       );
+      const plainRuntime = assetUploadScanWorkflowLayer.pipe(
+        Layer.provideMerge(
+          Assets.layer.pipe(Layer.provideMerge(Layer.merge(database, storage))),
+        ),
+        Layer.provideMerge(WorkflowEngine.layerMemory),
+      );
       return Effect.scoped(
         Effect.gen(function* () {
           const assets = yield* Assets;
@@ -129,6 +142,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             Effect.gen(function* () {
               yield* sql`DELETE FROM assets WHERE organization_id = ${organizationId}`;
               yield* sql`DELETE FROM asset_upload_publications WHERE organization_id = ${organizationId}`;
+              yield* sql`DELETE FROM asset_upload_intents WHERE organization_id = ${organizationId}`;
             }).pipe(Effect.orDie),
           );
           const checksum = Buffer.from(
@@ -143,8 +157,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           const stage = (assetId?: string) =>
             Effect.gen(function* () {
               const payload = { ...base, assetId };
-              const upload = yield* assets.createUpload({
+              const upload = yield* assets.beginUpload({
                 organizationId,
+                createdBy,
                 payload,
               });
               staging = upload.uploadUrl;
@@ -202,6 +217,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           expect(yield* assets.list({ organizationId })).toEqual([]);
 
           const { key, request, stagedKey } = yield* queue();
+          yield* Effect.promise(() => firstScanStarted.promise);
+          expect(yield* assets.getUploadScan(key)).toMatchObject({
+            status: "pending",
+            phase: "scanning-malware",
+          });
+          releaseFirstScan.resolve();
           yield* Deferred.await(processingStarted);
           const executionId = yield* FinalizeAssetUploadV1.executionId(key);
           expect(yield* FinalizeAssetUploadV1.poll(executionId)).toEqual(
@@ -290,7 +311,64 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           ).toEqual(published);
           expect(yield* assets.list({ organizationId })).toEqual([]);
         }),
-      ).pipe(Effect.provide(runtime));
+      ).pipe(
+        Effect.provide(runtime),
+        Effect.andThen(
+          Effect.gen(function* () {
+            const assets = yield* Assets;
+            const sql = yield* SqlClient.SqlClient;
+            const organizationId = crypto.randomUUID();
+            const createdBy = "plain-layer-actor";
+            yield* Effect.addFinalizer(() =>
+              Effect.gen(function* () {
+                yield* sql`DELETE FROM assets WHERE organization_id = ${organizationId}`;
+                yield* sql`DELETE FROM asset_upload_publications WHERE organization_id = ${organizationId}`;
+                yield* sql`DELETE FROM asset_upload_intents WHERE organization_id = ${organizationId}`;
+              }).pipe(Effect.orDie),
+            );
+            const checksum = Buffer.from(
+              yield* Effect.promise(() =>
+                crypto.subtle.digest("SHA-256", bytes),
+              ),
+            ).toString("hex");
+            const payload = {
+              name: "plain.png",
+              mimeType: "image/png",
+              byteSize: bytes.length,
+              checksum,
+            };
+            const upload = yield* assets.beginUpload({
+              organizationId,
+              createdBy,
+              payload,
+            });
+            objects.set(upload.uploadUrl, bytes);
+            const key = {
+              organizationId,
+              createdBy,
+              uploadToken: upload.uploadToken,
+            };
+            expect(
+              yield* assets.queueUploadScan({
+                organizationId,
+                createdBy,
+                payload: { ...payload, uploadToken: upload.uploadToken },
+              }),
+            ).toMatchObject({ status: "pending", phase: "verifying" });
+            const published = yield* assets
+              .getUploadScan(key)
+              .pipe(
+                Effect.repeat({ until: ({ status }) => status !== "pending" }),
+              );
+            expect(published).toMatchObject({
+              status: "published",
+              assetId: upload.uploadToken,
+            });
+            const [asset] = yield* assets.list({ organizationId });
+            expect(objects.get(asset.objectKey)).toEqual(bytes);
+          }).pipe(Effect.scoped, Effect.provide(plainRuntime)),
+        ),
+      );
     },
   );
 });

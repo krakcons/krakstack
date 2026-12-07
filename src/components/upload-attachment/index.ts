@@ -10,6 +10,8 @@ const defaultMessages = {
   en: {
     idle: "Ready to upload",
     uploading: "Uploading",
+    scanning: "Verifying file",
+    "scanning-malware": "Checking for malware",
     processing: "Processing",
     done: "Upload complete",
     cancelled: "Upload cancelled",
@@ -20,6 +22,8 @@ const defaultMessages = {
   fr: {
     idle: "Prêt à téléverser",
     uploading: "Téléversement",
+    scanning: "Vérification du fichier",
+    "scanning-malware": "Analyse antivirus",
     processing: "Traitement",
     done: "Téléversement terminé",
     cancelled: "Téléversement annulé",
@@ -41,7 +45,11 @@ export const getUploadAttachmentPresentation = (
   };
   return {
     copy,
-    busy: state.status === "uploading" || state.status === "processing",
+    busy:
+      state.status === "uploading" ||
+      state.status === "scanning" ||
+      state.status === "scanning-malware" ||
+      state.status === "processing",
     retry: state.status === "error" || state.status === "cancelled",
     progress:
       state.status === "uploading" &&

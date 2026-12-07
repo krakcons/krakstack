@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "access-table",
   "title": "Access Table",
-  "description": "Display project role grants and API-key permissions in React.",
+  "description": "Display project or resource role grants and API-key permissions in React.",
   "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
   "registryDependencies": ["@krak-stack/access"],
   "files": [
@@ -14,7 +14,7 @@
     },
     {
       "path": "src/lib/access/table/schema.ts",
-      "content": "import { Schema } from \"effect\";\n\nconst permissions = Schema.Array(Schema.String);\nconst labels = Schema.Record(Schema.String, Schema.String);\nconst AccessTableMessagesSchema = Schema.Struct({\n  action: Schema.optional(Schema.String),\n  allowed: Schema.optional(Schema.String),\n  apiKeyPermissions: Schema.optional(Schema.String),\n  denied: Schema.optional(Schema.String),\n  organizationKey: Schema.optional(Schema.String),\n  resource: Schema.optional(Schema.String),\n  rolePermissions: Schema.optional(Schema.String),\n  userKey: Schema.optional(Schema.String),\n}).annotate({ identifier: \"AccessTableMessages\" });\n\nexport const AccessTablePropsSchema = Schema.Struct({\n  access: Schema.Struct({\n    project: Schema.String,\n    actions: permissions,\n    roles: Schema.Record(Schema.String, Schema.UndefinedOr(permissions)),\n    apiKeys: Schema.optionalKey(\n      Schema.Struct({\n        user: permissions,\n        organization: permissions,\n      }),\n    ),\n  }),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(AccessTableMessagesSchema),\n  labels: Schema.optional(\n    Schema.Struct({\n      roles: Schema.optionalKey(\n        Schema.Record(Schema.String, Schema.UndefinedOr(Schema.String)),\n      ),\n      permissions: Schema.optionalKey(\n        Schema.Record(\n          Schema.String,\n          Schema.Struct({\n            label: Schema.String,\n            actions: labels,\n          }),\n        ),\n      ),\n    }),\n  ),\n}).annotate({ identifier: \"AccessTableProps\" });\n\nexport type AccessTableProps = typeof AccessTablePropsSchema.Type;\nexport type AccessTableMessages = Required<\n  typeof AccessTableMessagesSchema.Type\n>;\n",
+      "content": "import { Schema } from \"effect\";\n\nconst permissions = Schema.Array(Schema.String);\nconst labels = Schema.Record(Schema.String, Schema.String);\nconst AccessTableMessagesSchema = Schema.Struct({\n  action: Schema.optional(Schema.String),\n  allowed: Schema.optional(Schema.String),\n  apiKeyPermissions: Schema.optional(Schema.String),\n  denied: Schema.optional(Schema.String),\n  organizationKey: Schema.optional(Schema.String),\n  resource: Schema.optional(Schema.String),\n  rolePermissions: Schema.optional(Schema.String),\n  userKey: Schema.optional(Schema.String),\n}).annotate({ identifier: \"AccessTableMessages\" });\n\nexport const AccessTablePropsSchema = Schema.Struct({\n  access: Schema.Struct({\n    project: Schema.optionalKey(Schema.String),\n    actions: permissions,\n    roles: Schema.Record(Schema.String, Schema.UndefinedOr(permissions)),\n    apiKeys: Schema.optionalKey(\n      Schema.Struct({\n        user: permissions,\n        organization: permissions,\n      }),\n    ),\n  }),\n  locale: Schema.optional(Schema.String),\n  messages: Schema.optional(AccessTableMessagesSchema),\n  labels: Schema.optional(\n    Schema.Struct({\n      roles: Schema.optionalKey(\n        Schema.Record(Schema.String, Schema.UndefinedOr(Schema.String)),\n      ),\n      permissions: Schema.optionalKey(\n        Schema.Record(\n          Schema.String,\n          Schema.Struct({\n            label: Schema.String,\n            actions: labels,\n          }),\n        ),\n      ),\n    }),\n  ),\n}).annotate({ identifier: \"AccessTableProps\" });\n\nexport type AccessTableProps = typeof AccessTablePropsSchema.Type;\nexport type AccessTableMessages = Required<\n  typeof AccessTableMessagesSchema.Type\n>;\n",
       "type": "registry:lib",
       "target": "lib/access/table/schema.ts"
     },
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-05"
+    "updatedAt": "2026-12-07"
   },
   "type": "registry:component"
 }

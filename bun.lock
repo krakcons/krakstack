@@ -83,7 +83,7 @@
     },
     "packages/assets": {
       "name": "@krak-stack/assets",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "dependencies": {
         "@krak-stack/registry": "workspace:^",
         "@xberg-io/xberg": "1.0.14",
@@ -155,7 +155,7 @@
     },
     "packages/registry": {
       "name": "@krak-stack/registry",
-      "version": "0.11.10",
+      "version": "0.11.12",
       "dependencies": {
         "@oxlint/plugins": "1.78.0",
         "@tiptap/core": "^3.35.1",

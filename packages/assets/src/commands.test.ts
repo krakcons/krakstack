@@ -13,6 +13,54 @@ import {
 } from "./commands.js";
 import { AssetList } from "./queries.js";
 
+const sse = (...states: object[]) =>
+  new Response(
+    states.map((state) => `data: ${JSON.stringify(state)}\n\n`).join(""),
+    {
+      headers: { "content-type": "text/event-stream" },
+    },
+  );
+
+it.effect(
+  "streams finalization progress and finishes without polling the asset",
+  () =>
+    Effect.gen(function* () {
+      const assetId = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
+      const pending = { assetId, uploadStatus: "pending", phase: "verifying" };
+      const paths: string[] = [];
+      let malwareChecks = 0;
+      const result = yield* publishAsset({ assetId }, () => {
+        malwareChecks++;
+      }).pipe(
+        Effect.provide(
+          AssetsClient.layer({ baseUrl: "https://app.example.test" }).pipe(
+            Layer.provide(
+              Layer.succeed(
+                HttpClient.HttpClient,
+                HttpClient.make((request) =>
+                  Effect.sync(() => {
+                    const path = new URL(request.url).pathname;
+                    paths.push(`${request.method} ${path}`);
+                    const response = sse(
+                      pending,
+                      { ...pending, phase: "scanning-malware" },
+                      { assetId, uploadStatus: "published" },
+                    );
+                    return HttpClientResponse.fromWeb(request, response);
+                  }),
+                ),
+              ),
+            ),
+            Layer.merge(Query.layer()),
+          ),
+        ),
+      );
+      expect(result.uploadStatus).toBe("published");
+      expect(malwareChecks).toBe(1);
+      expect(paths).toEqual([`POST /api/assets/${assetId}/complete`]);
+    }),
+);
+
 it.effect(
   "refreshes after publication and after an ambiguous delete failure",
   () =>
@@ -33,17 +81,15 @@ it.effect(
                   request,
                   request.method === "DELETE"
                     ? new Response(null, { status: 500 })
-                    : Response.json(
-                        request.method === "POST"
-                          ? { assetId, uploadStatus }
-                          : {
-                              items: [],
-                              stats: {
-                                assetCount: ++reads,
-                                storageUsedBytes: 0,
-                              },
-                            },
-                      ),
+                    : request.method === "POST"
+                      ? sse({ assetId, uploadStatus })
+                      : Response.json({
+                          items: [],
+                          stats: {
+                            assetCount: ++reads,
+                            storageUsedBytes: 0,
+                          },
+                        }),
                 ),
               ),
             ),

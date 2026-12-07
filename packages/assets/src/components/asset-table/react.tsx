@@ -109,7 +109,8 @@ const ConnectedAssetTable = ({
     send(AssetTableManagementMessage.Replace({ id }));
   const remove = (ids: readonly string[]) =>
     send(AssetTableManagementMessage.Delete({ ids }));
-  const canDelete = access.permissions.includes("delete") && !model.deleting;
+  const hasDeleteAccess = access.permissions.includes("delete");
+  const canDelete = hasDeleteAccess && !model.deleting;
   return (
     <div className="grid gap-4">
       {replacement && access.permissions.includes("update") && (
@@ -159,7 +160,9 @@ const ConnectedAssetTable = ({
         }
         onDeleteSelected={
           props.onDeleteSelected ??
-          (canDelete ? (items) => remove(items.map(({ id }) => id)) : undefined)
+          (hasDeleteAccess
+            ? (items) => remove(items.map(({ id }) => id))
+            : undefined)
         }
       />
     </div>

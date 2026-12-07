@@ -288,6 +288,8 @@
   "new_components_primary_channel": "Choose a primary channel",
   "new_components_channels": "Choose available channels",
   "new_components_upload_progress": "Uploading",
+  "new_components_upload_scanning": "File verification",
+  "new_components_upload_scanning_malware": "Malware check",
   "new_components_upload_processing": "Processing",
   "new_components_upload_done": "Complete",
   "new_components_upload_error": "Show error",

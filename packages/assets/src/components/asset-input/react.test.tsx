@@ -141,6 +141,7 @@ describe("AssetInput", () => {
       status: "published";
       assetId: string;
     }>();
+    const startProcessing = Promise.withResolvers<() => void>();
     const Example = () => {
       const [value, setValue] = useState("");
       return (
@@ -155,8 +156,12 @@ describe("AssetInput", () => {
             setValue(id);
           }}
           uploader={{
+            scanBeforeProcessing: true,
             upload: async () => "staged",
-            publish: () => publish.promise,
+            publish: (_asset, _signal, onProcessing) => {
+              startProcessing.resolve(onProcessing);
+              return publish.promise;
+            },
             onPublished,
           }}
         />
@@ -169,6 +174,9 @@ describe("AssetInput", () => {
     fireEvent.change(input, { target: { files: [file] } });
     await screen.findByRole("dialog", { name: "Upload asset" });
     fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    await screen.findByText("Verifying file", { exact: true });
+    expect(onChange).not.toHaveBeenCalled();
+    (await startProcessing.promise)();
     await screen.findByText("Processing");
     expect(onChange).not.toHaveBeenCalled();
 

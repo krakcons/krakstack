@@ -1,6 +1,111 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { CurrentActor, defineProjectAccess, withPolicy } from "./index";
+import { CurrentActor, defineProjectAccess, defineResourceAccess, rolesFromAssignments, withPolicy } from "./index";
+
+it.effect("matches assignments to the active membership and exact resource", () =>
+  Effect.gen(function* () {
+    const resource = { type: "group", id: "group-a" } as const;
+    const assignment = { organizationId: "org-a", memberId: "member-a", resource, roleId: "viewer" };
+    let memberId: string | null = "member-a";
+    let loaded = 0;
+    let assignments = [assignment];
+    const access = defineResourceAccess({
+      resources: { group: { roles: { viewer: ["learner:read"] } } },
+      loadRoles: rolesFromAssignments({
+        resolveMemberId: (actor) => {
+          expect(actor).toEqual({ organizationId: "org-a", userId: "alice" });
+          return Effect.succeed(memberId);
+        },
+        loadAssignments: (lookup) => {
+          expect(lookup).toEqual({ organizationId: "org-a", memberId, resource });
+          loaded++;
+          return Effect.succeed(assignments);
+        },
+      }),
+    });
+    const read = access.permission("learner:read", resource).pipe(
+      Effect.provideService(CurrentActor, {
+        actor: { type: "user", organizationId: "org-a", userId: "alice", roles: [] },
+        organizationId: "org-a",
+        permissions: new Set(),
+      }),
+    );
+    yield* read;
+    for (const invalid of [
+      { ...assignment, organizationId: "org-b" },
+      { ...assignment, resource: { ...resource, id: "group-b" } },
+      { ...assignment, roleId: "unknown" },
+    ]) {
+      assignments = [invalid];
+      expect(yield* Effect.flip(read)).toMatchObject({ _tag: "Forbidden" });
+    }
+    assignments = [assignment];
+    memberId = null;
+    const before = loaded;
+    expect(yield* Effect.flip(read)).toMatchObject({ _tag: "Forbidden" });
+    expect(loaded).toBe(before);
+    memberId = "member-after-rejoin";
+    expect(yield* Effect.flip(read)).toMatchObject({ _tag: "Forbidden" });
+  }),
+);
+
+it.effect("checks scoped roles without inheriting project-wide access or trusting API keys", () =>
+  Effect.gen(function* () {
+    const base = defineProjectAccess({
+      project: "learning",
+      permissions: ["learner:read"],
+      roles: { admin: ["learner:read"] },
+    });
+    const failure = { _tag: "LookupFailed" } as const;
+    const access = defineResourceAccess({
+      resources: {
+        group: { roles: { viewer: ["learner:read"] } },
+        course: { roles: { viewer: ["course:read"] } },
+      },
+      loadRoles: ({ organizationId, userId, resource }) => {
+        if (resource.id === "unavailable") return Effect.fail(failure);
+        return Effect.succeed(
+          organizationId === "org-a" && userId === "alice" && resource.id === "assigned"
+            ? ["viewer"]
+            : ["unknown"],
+        );
+      },
+    });
+    const actor: CurrentActor["actor"] = {
+      type: "user", organizationId: "org-a", userId: "alice", roles: [],
+    };
+    const run = Effect.provideService(CurrentActor, {
+      actor, organizationId: "org-a", permissions: new Set(),
+    });
+    const group = { type: "group", id: "assigned" } as const;
+    yield* access.permission("learner:read", group).pipe(run);
+    yield* access.permission("course:read", { type: "course", id: group.id }).pipe(run);
+    // @ts-expect-error A course permission cannot be checked against a group.
+    const wrongScope = access.permission("course:read", group);
+    expect(yield* wrongScope.pipe(run, Effect.flip)).toMatchObject({ _tag: "Forbidden" });
+    expect(yield* base.permission("learner:read").pipe(run, Effect.flip))
+      .toMatchObject({ _tag: "Forbidden" });
+    expect(yield* access.permission("learner:read", { ...group, id: "different" }).pipe(run, Effect.flip))
+      .toMatchObject({ _tag: "Forbidden" });
+    expect(yield* access.permission("learner:read", { ...group, id: "unavailable" }).pipe(run, Effect.flip))
+      .toBe(failure);
+    const key: CurrentActor["actor"] = {
+      type: "apiKey", apiKeyId: "key", owner: actor,
+    };
+    for (const context of [
+      { actor, organizationId: "org-b" },
+      { actor: key, organizationId: "org-a" },
+      { actor, organizationId: null },
+    ]) {
+      expect(yield* access.permission("learner:read", group).pipe(
+        Effect.provideService(CurrentActor, {
+          ...context, permissions: base.permissionsForRoles(["admin"]),
+        }),
+        Effect.flip,
+      )).toMatchObject({ _tag: "Forbidden" });
+    }
+  }),
+);
 
 it("merges matching roles without importing new roles or changing the original", () => {
   const courses = defineProjectAccess({

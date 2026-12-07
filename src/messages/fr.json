@@ -288,6 +288,8 @@
   "new_components_primary_channel": "Choisissez un canal principal",
   "new_components_channels": "Choisissez les canaux disponibles",
   "new_components_upload_progress": "Téléversement",
+  "new_components_upload_scanning": "Vérification du fichier",
+  "new_components_upload_scanning_malware": "Analyse antivirus",
   "new_components_upload_processing": "Traitement",
   "new_components_upload_done": "Terminé",
   "new_components_upload_error": "Afficher une erreur",

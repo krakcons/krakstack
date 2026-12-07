@@ -39,7 +39,6 @@ import {
   assetInputPickerOptions,
   assetSelection,
   libraryUpload,
-  assetUploadAccept,
   matchesAssetKind,
 } from "./index";
 import type { AssetInputSharedProps, AssetInputItem } from "./schema";
@@ -321,7 +320,6 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
       ) : connectedUploader && !disabled ? (
         <UploadSession
           {...connectedUploader}
-          accept={assetUploadAccept(kind)}
           kind={kind}
           actions={picker}
           selectsAsset={onChange !== undefined}

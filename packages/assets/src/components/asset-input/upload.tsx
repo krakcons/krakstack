@@ -30,6 +30,7 @@ import {
   assetUploadLayer,
   assetUploadMessages,
   assetUploadState,
+  assetUploadAccept,
   canCloseAssetUpload,
   hasInvalidAssetFiles,
   type AssetUploadOptions,
@@ -57,7 +58,8 @@ const bindTransport = <Context,>(
             publish,
           }));
         },
-        publish: ({ context, publish }, signal) => publish(context, signal),
+        publish: ({ context, publish }, signal, onProcessing, onMalwareCheck) =>
+          publish(context, signal, onProcessing, onMalwareCheck),
       }),
     ),
   );
@@ -70,13 +72,15 @@ const bindTransport = <Context,>(
 };
 
 export const UploadSession = <Context,>({
-  accept,
+  accept: acceptOverride,
   kind,
   multiple,
   upload,
   publish,
   onPublished,
   processingLabel,
+  scanBeforeProcessing,
+  supportedTypesOnly,
   messages,
   locale,
   title,
@@ -96,6 +100,7 @@ export const UploadSession = <Context,>({
   uploadTrigger?: AssetInputSharedProps["uploadTrigger"];
   onReplacementClose?: () => void;
 }) => {
+  const accept = acceptOverride ?? assetUploadAccept(kind, supportedTypesOnly);
   const id = useId();
   const [binding] = useState(() => bindTransport({ upload, publish }));
   useLayoutEffect(() => {
@@ -110,7 +115,13 @@ export const UploadSession = <Context,>({
       label: title,
       multiple,
       ...(kind === undefined ? {} : { kind }),
-      uploader: { accept, messages, processingLabel },
+      uploader: {
+        accept,
+        messages,
+        processingLabel,
+        scanBeforeProcessing,
+        supportedTypesOnly,
+      },
     },
     {
       onEmit: (event) => {
@@ -129,7 +140,7 @@ export const UploadSession = <Context,>({
   const setFiles = (files: readonly File[]) =>
     send(Message.SetFiles({ files: files.map((file) => Redacted.make(file)) }));
   const staged = files.map(Redacted.value);
-  const invalid = hasInvalidAssetFiles(files, kind);
+  const invalid = hasInvalidAssetFiles(files, kind, supportedTypesOnly);
 
   return (
     <>
@@ -235,7 +246,7 @@ export const UploadSession = <Context,>({
           )}
           {invalid && (
             <p role="alert" className="text-destructive text-sm">
-              {labels.kindError}
+              {supportedTypesOnly ? labels.unsupportedType : labels.kindError}
             </p>
           )}
           <DialogFooter>

@@ -23,6 +23,7 @@ export const uploadDialogExample = (locale: string) =>
     multiple: true,
     uploadTrigger: "button",
     uploader: {
+      scanBeforeProcessing: true,
       messages: {
         [locale]: {
           libraryDialogDescription: m.asset_input_preview_upload_description(),
@@ -42,8 +43,19 @@ export const mockUploader: Pick<
     }
     return crypto.randomUUID();
   },
-  publish: async (assetId, signal) => {
-    await Effect.runPromise(Effect.sleep("600 millis"), { signal });
+  publish: async (assetId, signal, onProcessing) => {
+    await Effect.runPromise(Effect.sleep("1.2 seconds"), { signal });
+    onProcessing();
+    await Effect.runPromise(Effect.sleep("1.2 seconds"), { signal });
     return { status: "published", assetId };
+  },
+};
+
+export const mockScanningUploader: typeof mockUploader = {
+  ...mockUploader,
+  publish: async (assetId, signal, onProcessing, onMalwareCheck) => {
+    await Effect.runPromise(Effect.sleep("1 second"), { signal });
+    onMalwareCheck();
+    return mockUploader.publish(assetId, signal, onProcessing, onMalwareCheck);
   },
 };

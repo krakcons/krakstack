@@ -1,5 +1,30 @@
 # @krak-stack/registry
 
+## 0.11.12
+
+### Patch Changes
+
+- Add `defineResourceAccess` for exact-resource role checks across multiple resource types with one assignment lookup, independent of project-wide permissions.
+
+  Pass a resource access catalog directly to Access Table to show which actions each role grants without loading assignments.
+
+  Use `defineResourceAccessLabels` to type-check role and permission labels against a resource catalog.
+
+  Use `rolesFromAssignments` as the `loadRoles` callback to bind grants to the active organization membership, so rejoining with a new membership does not restore old grants.
+
+## 0.11.11
+
+### Patch Changes
+
+- Keep Asset Table selection controls visible during loading, refresh, and deletion.
+  Hide the Data Table bulk actions menu when no rows are selected.
+- Connected Assets uploads work with either Assets layer. Show file verification first, and show the malware check only when the server reports it. Keep publishing gated on verification and any required malware scan. UploadAttachment continues to support a separate Processing state.
+
+  Stream connected upload progress over Server-Sent Events instead of polling from the browser.
+
+  Use the server’s supported file types in the connected upload picker, and reject unsupported dropped files before starting an upload.
+- Enforce FileInput’s `accept` rules for both choosing and dropping files, with a localized error and no change to the existing selection when a batch is rejected.
+
 ## 0.11.10
 
 ### Patch Changes
