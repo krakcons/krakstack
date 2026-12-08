@@ -1,11 +1,12 @@
 import { NodeFileSystem } from "@effect/platform-node";
 import { Docs as DocsService } from "@krak-stack/registry/docs";
-import { DocsRequest } from "@krak-stack/registry/docs/api";
+import { DocsApiGroup, DocsRequest } from "@krak-stack/registry/docs/api";
 import { Docs } from "@krak-stack/registry/docs/react";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect, Layer, ManagedRuntime, Schema } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
+import { HttpApi, HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
 // public/content/en/getting-started.md
 // ---
@@ -16,22 +17,34 @@ import { HttpRouter, HttpServer } from "effect/http";
 // ---
 // Welcome to the documentation.
 
-// docs.server.ts — mount docsApi.handler(request) for GET /api/docs/*.
+// api.ts — add DocsApiGroup to the application's root API before prefixing it.
+const Api = HttpApi.make("ExampleApi").add(DocsApiGroup).prefix("/api");
+
+// docs.server.ts — share the service between the API and SSR loader.
 const docsLayer = DocsService.layer({
   contentDir: "public/content",
 }).pipe(Layer.provide(NodeFileSystem.layer));
 const runtime = ManagedRuntime.make(docsLayer);
 
-export const docsApi = HttpRouter.toWebHandler(
-  DocsService.apiLayer().pipe(
-    Layer.provide(
-      Layer.effect(
-        DocsService,
-        Effect.promise(() => runtime.runPromise(DocsService)),
-      ),
+const docsHandlers = HttpApiBuilder.group(
+  Api,
+  "docs",
+  DocsService.apiHandlers,
+).pipe(
+  Layer.provide(
+    Layer.effect(
+      DocsService,
+      Effect.promise(() => runtime.runPromise(DocsService)),
     ),
-    Layer.provide(HttpServer.layerServices),
   ),
+);
+
+// Mount the application's handler for /api/*.
+export const api = HttpRouter.toWebHandler(
+  Layer.merge(
+    HttpApiBuilder.layer(Api).pipe(Layer.provide(docsHandlers)),
+    HttpApiScalar.layer(Api, { path: "/api/docs" }),
+  ).pipe(Layer.provide(HttpServer.layerServices)),
 );
 
 // docs.$.tsx — the loader supplies the article for SSR and hydration.

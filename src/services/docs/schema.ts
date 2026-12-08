@@ -1,12 +1,19 @@
 import { Schema } from "effect";
 
-export const DocsLocale = Schema.Literals(["en", "fr"]);
+export const DocsLocale = Schema.Literals(["en", "fr"]).annotate({
+  description: "Language of the documentation to read.",
+});
 export const DocsSlug = Schema.String.check(
   Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/),
 );
 export const DocsRequest = Schema.Struct({
   locale: DocsLocale,
-  slug: Schema.optionalKey(Schema.String),
+  slug: Schema.optionalKey(
+    Schema.String.annotate({
+      description:
+        "Article slug, which may contain slashes. Omit to fetch the introduction.",
+    }),
+  ),
 }).annotate({ identifier: "DocsRequest" });
 
 export const DocsLink = Schema.Struct({

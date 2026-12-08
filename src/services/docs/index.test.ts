@@ -2,7 +2,25 @@ import { NodeFileSystem } from "@effect/platform-node";
 import { expect, it } from "@effect/vitest";
 import { Effect, FileSystem, Layer } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
+import { HttpApi, HttpApiBuilder, OpenApi } from "effect/http-api";
+import { DocsApiGroup } from "./api.group";
 import { Docs } from "./index";
+
+const Api = HttpApi.make("TestApi").add(DocsApiGroup).prefix("/api");
+
+it("includes documentation operations in the root OpenAPI reference", () => {
+  const spec = OpenApi.fromApi(Api);
+  expect(spec.tags).toContainEqual(
+    expect.objectContaining({ name: "Docs", description: expect.any(String) }),
+  );
+  for (const endpoint of ["document", "navigation", "search"]) {
+    expect(spec.paths[`/api/docs/${endpoint}`]?.get).toMatchObject({
+      tags: ["Docs"],
+      summary: expect.any(String),
+      description: expect.any(String),
+    });
+  }
+});
 
 it.effect(
   "indexes localized Markdown and serves search without returning page bodies",
@@ -39,7 +57,8 @@ Un jeton personnalisé.
       ]);
       expect(result.page?.rawPath).toBe("/content/fr/sites/template.md");
       const web = HttpRouter.toWebHandler(
-        Docs.apiLayer().pipe(
+        HttpApiBuilder.layer(Api).pipe(
+          Layer.provide(HttpApiBuilder.group(Api, "docs", Docs.apiHandlers)),
           Layer.provide(service),
           Layer.provide(NodeFileSystem.layer),
           Layer.provide(HttpServer.layerServices),

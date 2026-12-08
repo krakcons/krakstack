@@ -19,3 +19,7 @@
 ## Multi-platform Components
 
 - Follow the [multi-platform component style guide](docs/multi-platform-component-style.md) for file layout, platform exports, and registry docs.
+
+## End-to-End Services
+
+- Follow the [end-to-end service guide](docs/end-to-end-services.md) for service boundaries, root API registration, and client integration. Use Docs as the read-only example and Assets as the authenticated workflow example.

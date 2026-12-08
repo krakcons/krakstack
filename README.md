@@ -27,6 +27,8 @@ with package changes, then `bun run version:packages` when preparing a release.
 The three packages are versioned independently and published manually with Bun.
 See the [package release workflow](.changeset/README.md).
 
+For service structure and app integration, see [End-to-end services](docs/end-to-end-services.md), using Docs and Assets as examples.
+
 ## Getting Started
 
 Install dependencies and start the development server:

@@ -1,9 +1,11 @@
 import { NodeFileSystem } from "@effect/platform-node";
 import { Docs as DocsService } from "@krak-stack/registry/docs";
+import { DocsApiGroup } from "@krak-stack/registry/docs/api";
 import { docsBrowserDocumentLayer } from "@krak-stack/registry/docs/client";
 import { Docs } from "@krak-stack/registry/docs/html";
 import { Effect, Layer, Option, Schema } from "effect";
 import { HttpServer } from "effect/http";
+import { HttpApi, HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 import { Route } from "effect/ui";
 import { Command, Router, UiSchema } from "effect/ui";
 import { BrowserRouter, Html, HtmlHydrate, HtmlServer } from "effect/ui/html";
@@ -63,9 +65,15 @@ const App = Html.component({
 // for request-time SSR. Missing articles render the Docs not-found message;
 // to send HTTP 404s or article alias redirects, handle docs.document() in
 // your page handler before rendering.
+const Api = HttpApi.make("ExampleApi").add(DocsApiGroup).prefix("/api");
+const apiLayer = HttpApiBuilder.layer(Api).pipe(
+  Layer.provide(HttpApiBuilder.group(Api, "docs", DocsService.apiHandlers)),
+);
+
 export const docsRoutes = (template: string) =>
-  Layer.merge(
-    DocsService.apiLayer(),
+  Layer.mergeAll(
+    apiLayer,
+    HttpApiScalar.layer(Api, { path: "/api/docs" }),
     layerHttp(App, {
       routes,
       document: (page) => HtmlServer.document(template, page),

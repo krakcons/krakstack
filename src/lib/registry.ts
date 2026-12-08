@@ -73,6 +73,7 @@ export const getRegistryRendererDirectory = (
     .replace(/\/(?:react\.tsx?|html\.ts)$/, "");
 
 export function getRegistryGroup(item: RegistryItem) {
+  if (item.name === "docs" || item.name === "docs-html") return "Services";
   if (
     [
       "service-opentelemetry",
@@ -87,7 +88,6 @@ export function getRegistryGroup(item: RegistryItem) {
     [
       "query-helpers",
       "access",
-      "docs",
       "httpapi-toolkit",
       "httpapi-cli",
       "httpapi-adapter",

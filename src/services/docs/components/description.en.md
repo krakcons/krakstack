@@ -9,4 +9,4 @@ order: 670
 
 # Docs
 
-Write Markdown in `public/content/<locale>/<slug>.md`. Configure `Docs.layer({ contentDir })` and mount `Docs.apiLayer()` to expose navigation and search. Use the React or Effect UI HTML renderer for the page.
+Write Markdown in `public/content/<locale>/<slug>.md`. Add `DocsApiGroup` to the application's root API and bind `Docs.apiHandlers` with `HttpApiBuilder.group`. Provide `Docs.layer({ contentDir })` to the handlers. This exposes the Docs endpoints in the app's Scalar reference. Use the React or Effect UI HTML renderer for the page.

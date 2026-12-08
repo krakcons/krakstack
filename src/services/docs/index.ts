@@ -7,7 +7,7 @@ import {
 import type { HttpRouter } from "effect/http";
 import { join } from "node:path";
 import { compilePage, type CompiledPage } from "./markdown.server";
-import { DocsApi, DocsApiGroup } from "./api.group";
+import { DocsApiGroup } from "./api.group";
 import { DocsDocument } from "./client";
 import { DocsLocale, DocsSlug, type DocsLink } from "./schema";
 
@@ -203,10 +203,5 @@ export class Docs extends Context.Service<
             .search(query.locale, query.q)
             .pipe(Effect.mapError(internalError)),
         ),
-    );
-
-  static readonly apiLayer = () =>
-    HttpApiBuilder.layer(DocsApi).pipe(
-      Layer.provide(HttpApiBuilder.group(DocsApi, "docs", this.apiHandlers)),
     );
 }

@@ -1,5 +1,13 @@
 # @krak-stack/registry
 
+## 0.11.14
+
+### Patch Changes
+
+- **Breaking:** `Docs.apiLayer()` has been removed. Add `DocsApiGroup` from `@krak-stack/registry/docs/api` to your root `Api` before `.prefix("/api")`. Register `HttpApiBuilder.group(Api, "docs", Docs.apiHandlers)` and provide `Docs.layer({ contentDir })` to the handler layer.
+
+  The `/api/docs/*` URLs are unchanged. Scalar now lists them under **Docs**, with descriptions of locale and query inputs, missing articles, legacy slugs, and search results.
+
 ## 0.11.13
 
 ### Patch Changes

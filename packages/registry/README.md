@@ -82,10 +82,12 @@ the map root. Point mode has no radius control.
 
 Write public Markdown in `public/content/<locale>/<slug>.md`. Include YAML
 frontmatter with `title`, `description`, `section`, and a positive integer
-`order`. Configure `Docs.layer({ contentDir })` from
-`@krak-stack/registry/docs` and mount `Docs.apiLayer()` or add `DocsApiGroup`
-to your application API and register `Docs.apiHandlers`. The API exposes
-localized documents, navigation, and search; raw Markdown is served by the host.
+`order`. Add `DocsApiGroup` from `@krak-stack/registry/docs/api` to your root
+`Api` before `.prefix("/api")`. Register
+`HttpApiBuilder.group(Api, "docs", Docs.apiHandlers)` and provide
+`Docs.layer({ contentDir })` to those handlers. This serves localized documents,
+navigation, and search and includes them in the root API's Scalar reference.
+The host serves the raw Markdown.
 
 Use `Docs` from `@krak-stack/registry/docs/react` or
 `@krak-stack/registry/docs/html`, passing `slug` and `locale`. Configure URL
