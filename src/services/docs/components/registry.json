@@ -1,0 +1,150 @@
+[
+  {
+    "order": 670,
+    "item": {
+      "name": "docs",
+      "title": "Documentation",
+      "description": "Localized Markdown documentation with navigation and search.",
+      "type": "registry:component",
+      "meta": {
+        "updatedAt": "2026-12-07"
+      },
+      "registryDependencies": [
+        "@krak-stack/app-brand",
+        "@krak-stack/search-menu",
+        "@krak-stack/sidebar-layout",
+        "@krak-stack/markdown"
+      ],
+      "dependencies": ["effect@^4.2.0", "react"],
+      "files": [
+        {
+          "path": "src/services/docs/components/react.tsx",
+          "type": "registry:component",
+          "target": "services/docs/components/react.tsx"
+        },
+        {
+          "path": "src/services/docs/components/schema.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/schema.ts"
+        },
+        {
+          "path": "src/services/docs/components/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/index.ts"
+        },
+        {
+          "path": "src/services/docs/components/classes.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/classes.ts"
+        },
+        {
+          "path": "src/services/docs/schema.ts",
+          "type": "registry:lib",
+          "target": "services/docs/schema.ts"
+        },
+        {
+          "path": "src/services/docs/client.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client.ts"
+        },
+        {
+          "path": "src/services/docs/api.group.ts",
+          "type": "registry:lib",
+          "target": "services/docs/api.group.ts"
+        },
+        {
+          "path": "src/services/docs/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/index.ts"
+        },
+        {
+          "path": "src/services/docs/markdown.server.ts",
+          "type": "registry:lib",
+          "target": "services/docs/markdown.server.ts"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:lib",
+          "target": "lib/markdown/server.ts"
+        }
+      ]
+    }
+  },
+  {
+    "order": 682,
+    "item": {
+      "name": "docs-html",
+      "title": "Documentation (Effect UI HTML)",
+      "description": "Localized Markdown documentation with navigation and search.",
+      "type": "registry:component",
+      "meta": {
+        "updatedAt": "2026-12-07",
+        "createdAt": "2026-12-03"
+      },
+      "registryDependencies": [
+        "@krak-stack/app-brand-html",
+        "@krak-stack/search-menu-html",
+        "@krak-stack/sidebar-layout-html",
+        "@krak-stack/markdown-html"
+      ],
+      "dependencies": ["effect@^4.2.0"],
+      "files": [
+        {
+          "path": "src/services/docs/components/html.ts",
+          "type": "registry:component",
+          "target": "services/docs/components/html.ts"
+        },
+        {
+          "path": "src/services/docs/components/schema.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/schema.ts"
+        },
+        {
+          "path": "src/services/docs/components/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/index.ts"
+        },
+        {
+          "path": "src/services/docs/components/classes.ts",
+          "type": "registry:lib",
+          "target": "services/docs/components/classes.ts"
+        },
+        {
+          "path": "src/services/docs/schema.ts",
+          "type": "registry:lib",
+          "target": "services/docs/schema.ts"
+        },
+        {
+          "path": "src/services/docs/client.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client.ts"
+        },
+        {
+          "path": "src/services/docs/api.group.ts",
+          "type": "registry:lib",
+          "target": "services/docs/api.group.ts"
+        },
+        {
+          "path": "src/services/docs/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/index.ts"
+        },
+        {
+          "path": "src/services/docs/markdown.server.ts",
+          "type": "registry:lib",
+          "target": "services/docs/markdown.server.ts"
+        },
+        {
+          "path": "src/lib/markdown/server.ts",
+          "type": "registry:lib",
+          "target": "lib/markdown/server.ts"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "type": "registry:lib",
+          "target": "lib/lucide-effect.ts"
+        }
+      ]
+    }
+  }
+]

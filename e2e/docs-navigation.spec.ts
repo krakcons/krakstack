@@ -3,7 +3,7 @@ import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3023";
 
-// This regression covers the production build, not Vite's on-demand MDX path.
+// This regression covers the production Markdown index and router.
 test.skip(
   !process.env.PLAYWRIGHT_PRODUCTION,
   "Requires a production build/server",
@@ -68,14 +68,10 @@ test("HTML DataTable keeps its filters after a docs query update", async ({
 for (const locale of ["en", "fr"]) {
   const loading = locale === "fr" ? "Chargement" : "Loading";
   const copyButton = locale === "fr" ? "Bouton de copie" : "Copy Button";
-  test(`${locale}: docs navigate with static chunks, no document reload or server function`, async ({
+  test(`${locale}: Markdown-backed docs navigate without a document reload`, async ({
     page,
   }) => {
     const serverFunctions: string[] = [];
-    await page.route("**/_serverFn/**", async (route) => {
-      serverFunctions.push(route.request().url());
-      await route.abort();
-    });
     const response = await page.goto(`${origin}/${locale}/docs/time-input`);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["cache-control"]).toBe("private, no-store");
@@ -85,6 +81,9 @@ for (const locale of ["en", "fr"]) {
     const documents: string[] = [];
     page.on("request", (request) => {
       if (request.resourceType() === "document") documents.push(request.url());
+      if (new URL(request.url()).pathname.includes("/_serverFn/")) {
+        serverFunctions.push(request.url());
+      }
     });
 
     await page
@@ -115,7 +114,7 @@ for (const locale of ["en", "fr"]) {
       page.getByRole("heading", { name: copyButton, exact: true }),
     ).toBeVisible();
     expect(documents).toEqual([]);
-    expect(serverFunctions).toEqual([]);
+    expect(serverFunctions.length).toBeGreaterThan(0);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
   });
 }

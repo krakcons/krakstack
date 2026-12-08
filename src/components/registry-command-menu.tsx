@@ -33,7 +33,8 @@ export function RegistryCommandMenu({ className }: { className?: string }) {
           description: site.description(),
           keywords: Array.from(site.keywords),
           icon: <Icon className="size-4" />,
-          onSelect: () => navigate({ to: site.docsHref }),
+          onSelect: () =>
+            navigate({ to: "/docs/$", params: { _splat: `sites/${site.id}` } }),
         };
       }),
     },
@@ -47,8 +48,8 @@ export function RegistryCommandMenu({ className }: { className?: string }) {
           keywords: [item.name],
           onSelect: () =>
             navigate({
-              to: "/docs/{-$slug}",
-              params: { slug: item.name },
+              to: "/docs/$",
+              params: { _splat: item.name },
             }),
         };
       }),

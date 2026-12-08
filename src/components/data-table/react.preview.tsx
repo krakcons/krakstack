@@ -52,7 +52,7 @@ import {
   type PreviewRow,
 } from "./index.preview";
 
-const routeApi = getRouteApi("/docs/{-$slug}");
+const routeApi = getRouteApi("/docs/$");
 const statusIcons = {
   Backlog: Minus,
   "In Progress": Clock,

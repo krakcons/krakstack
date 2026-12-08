@@ -150,7 +150,8 @@ function Home() {
           <div className="ml-auto flex shrink-0 items-center gap-1.5 text-sm sm:gap-2">
             <Link
               className="text-muted-foreground hover:text-foreground hidden px-2 transition-colors md:inline-flex"
-              to="/docs"
+              to="/docs/$"
+              params={{ _splat: "" }}
             >
               {m.home_nav_docs()}
             </Link>
@@ -196,7 +197,8 @@ function Home() {
               <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
                 <Link
                   className={`${buttonVariants({ size: "lg" })} w-full sm:w-auto`}
-                  to="/docs"
+                  to="/docs/$"
+                  params={{ _splat: "" }}
                 >
                   {m.home_browse_registry()}
                   <ArrowRight className="size-4" />
@@ -305,7 +307,8 @@ function Home() {
             {krakstackSites.map((site) => (
               <Link
                 key={site.id}
-                to={site.docsHref}
+                to="/docs/$"
+                params={{ _splat: `sites/${site.id}` }}
                 className="group bg-background hover:bg-muted/50 relative flex min-h-60 flex-col rounded-xl border p-5 transition-colors sm:min-h-64 sm:p-7"
               >
                 <div className="flex items-start justify-between">
@@ -394,8 +397,8 @@ function Home() {
                   {section.items.map((item) => (
                     <Link
                       key={item.name}
-                      params={{ slug: item.name }}
-                      to="/docs/{-$slug}"
+                      params={{ _splat: item.name }}
+                      to="/docs/$"
                       className="group bg-background hover:bg-muted/50 flex min-h-44 min-w-0 flex-col rounded-xl border p-5 transition-colors"
                     >
                       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -434,7 +437,8 @@ function Home() {
             </div>
             <Link
               className={`${buttonVariants({ size: "lg" })} relative mt-8 w-full sm:w-auto lg:mt-0`}
-              to="/docs"
+              to="/docs/$"
+              params={{ _splat: "" }}
             >
               {m.home_get_started()}
               <ArrowRight className="size-4" />
@@ -447,7 +451,11 @@ function Home() {
         <div className="text-muted-foreground mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <span>{m.home_footer_note()}</span>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link className="hover:text-foreground" to="/docs">
+            <Link
+              className="hover:text-foreground"
+              to="/docs/$"
+              params={{ _splat: "" }}
+            >
               {m.home_nav_docs()}
             </Link>
             <a
@@ -595,7 +603,11 @@ function MobileHeaderMenu() {
       >
         <div className="p-1">
           <DropdownMenuItem
-            render={<Link to="/docs">{m.home_nav_docs()}</Link>}
+            render={
+              <Link to="/docs/$" params={{ _splat: "" }}>
+                {m.home_nav_docs()}
+              </Link>
+            }
           />
           <DropdownMenuItem
             render={

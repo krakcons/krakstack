@@ -1,0 +1,161 @@
+import { Schema } from "effect";
+import { Component, UiSchema } from "effect/ui";
+import { AsyncResult } from "effect/reactivity";
+import { DocsSearch } from "../client";
+import { DocsLocale, type DocsLink } from "../schema";
+import type { DocsLayoutProps } from "./schema";
+
+export type DocsHref = (path: string, locale: typeof DocsLocale.Type) => string;
+export const defaultDocsHref: DocsHref = (path) => path;
+
+export const docsGroups = (
+  links: readonly DocsLink[],
+  href: (path: string) => string,
+  labels?: Readonly<Record<string, string>>,
+) =>
+  Array.from(new Set(links.map(({ section }) => section)), (section) => ({
+    label: labels?.[section] ?? section,
+    items: links
+      .filter((link) => link.section === section)
+      .map((link) => ({
+        label: link.title,
+        href: href(link.path),
+        description: link.description,
+        exact: true,
+      })),
+  }));
+
+export const docsDefaultMessages = {
+  en: {
+    toc: "On this page",
+    loading: "Loading documentation…",
+    notFound: "Documentation page not found",
+    search: "Search documentation",
+    searchEmpty: "No results found.",
+    skip: "Skip to content",
+  },
+  fr: {
+    toc: "Sur cette page",
+    loading: "Chargement de la documentation…",
+    notFound: "Page de documentation introuvable",
+    search: "Rechercher dans la documentation",
+    searchEmpty: "Aucun résultat.",
+    skip: "Aller au contenu",
+  },
+};
+
+export const normalizeDocsSearch = (value: string) =>
+  value
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+export const matchesDocsSearch = (query: string) => {
+  const terms = normalizeDocsSearch(query.trim().slice(0, 200)).split(/\s+/);
+  return (searchText: string) =>
+    terms.every((term) => searchText.includes(term));
+};
+
+export const docsSearchGroups = (
+  groups: typeof DocsLayoutProps.Type.groups,
+  query: string,
+) => {
+  const matches = matchesDocsSearch(query);
+  return groups.map(({ label, items }) => ({
+    heading: label,
+    items: items
+      .filter(
+        (item) =>
+          !item.external &&
+          matches(
+            item.searchText ??
+              normalizeDocsSearch(`${item.label} ${item.description ?? ""}`),
+          ),
+      )
+      .map(({ href, label, description }) => ({
+        id: href,
+        label,
+        description,
+      })),
+  }));
+};
+
+export const DocsMessage = UiSchema.TaggedEnum({
+  QueryChanged: { query: Schema.String },
+  Closed: {},
+  Selected: { href: Schema.String },
+}).annotate({ identifier: "DocsLayoutMessage" });
+
+export const DocsEvents = UiSchema.TaggedEnum({
+  Selected: { href: Schema.String },
+}).annotate({ identifier: "DocsEvents" });
+
+export const docsOptions = {
+  name: "DocsLayout",
+  props: Schema.Struct({
+    locale: DocsLocale,
+    remoteSearch: Schema.optional(Schema.Boolean),
+  }),
+  model: Schema.String,
+  message: DocsMessage,
+  events: DocsEvents,
+  restore: false,
+  queries: {
+    search: {
+      query: DocsSearch,
+      debounce: "150 millis",
+      dropPrevious: true,
+      args: ({
+        props,
+        model,
+      }: {
+        props: { locale: "en" | "fr"; remoteSearch?: boolean | undefined };
+        model: string;
+      }) => {
+        const q = model.trim().slice(0, 200);
+        return props.remoteSearch && q
+          ? { locale: props.locale, q }
+          : undefined;
+      },
+    },
+  },
+} as const;
+
+const definition = Component.define(docsOptions);
+type DocsUpdate = Parameters<ReturnType<typeof definition.update>>[0];
+export const docsBehaviours: {
+  init: () => string;
+  update: (
+    $: DocsUpdate,
+    message: typeof DocsMessage.Type,
+  ) => string | ReturnType<DocsUpdate["set"]>;
+} = {
+  init: () => "",
+  update: definition.update({
+    QueryChanged: (_, { query }) => query,
+    Closed: () => "",
+    Selected: ($, { href }) => $.set("").emit(DocsEvents.Selected({ href })),
+  }),
+};
+
+export const searchGroups = (
+  groups: typeof DocsLayoutProps.Type.groups,
+  query: string,
+  result: AsyncResult.AsyncResult<readonly DocsLink[], unknown> | undefined,
+  remote: boolean | undefined,
+  href: (path: string) => string = (path) => path,
+) =>
+  !remote || !query.trim()
+    ? docsSearchGroups(groups, query)
+    : result && AsyncResult.isSuccess(result)
+      ? [
+          {
+            heading: "",
+            items: result.value.map((page) => ({
+              id: href(page.path),
+              label: page.title,
+              description: page.description,
+            })),
+          },
+        ]
+      : [];

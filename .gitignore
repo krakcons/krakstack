@@ -15,3 +15,4 @@ tmp/
 *.tsbuildinfo
 playwright-report/
 test-results/
+/public/content/_registry/

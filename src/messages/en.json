@@ -675,5 +675,19 @@
   "virtualized_combobox_preview_details_description": "Open the list to see thumbnails and file icons alongside each file’s name and type.",
   "virtualized_combobox_preview_details_label": "Choose a file",
   "virtualized_combobox_preview_details_empty": "No files found.",
-  "qr_code_preview_label": "QR code for example.com"
+  "qr_code_preview_label": "QR code for example.com",
+  "docs_search": "Search documentation",
+  "docs_skip": "Skip to content",
+  "docs_toc": "On this page",
+  "docs_source": "View Markdown",
+  "docs_not_found": "Documentation page not found",
+  "docs_section_getting_started": "Getting started",
+  "docs_section_components": "Components",
+  "docs_section_libraries": "Libraries",
+  "docs_section_layers": "Layers",
+  "docs_section_services": "Services",
+  "docs_section_assets": "@krak-stack/assets",
+  "docs_section_notifications": "@krak-stack/notifications",
+  "docs_section_configuration": "Configuration",
+  "docs_section_registry": "Registry"
 }

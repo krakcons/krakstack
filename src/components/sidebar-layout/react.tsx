@@ -1,4 +1,4 @@
-import { Link, Outlet, ScriptOnce } from "@tanstack/react-router";
+import { Link, Outlet, ScriptOnce, useRouter } from "@tanstack/react-router";
 import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
@@ -72,6 +72,7 @@ type AppSidebarProps = {
   footer?: React.ReactNode;
   groups: NavGroup[];
   header?: React.ReactNode;
+  currentPath?: string | undefined;
 };
 
 // Bind the pane before ScriptOnce removes the script node.
@@ -81,7 +82,14 @@ const sidebarScrollScript = `requestAnimationFrame(
   )
 )`;
 
-function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
+function AppSidebar({
+  collapsible,
+  footer,
+  groups,
+  header,
+  currentPath,
+}: AppSidebarProps) {
+  const router = useRouter({ warn: false });
   const { isMobile, openMobile, setOpenMobile } = useSidebar();
   const contentRef = useRef<HTMLDivElement>(null);
   const drawerOpen = isMobile && collapsible !== "none" && openMobile;
@@ -92,6 +100,26 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
 
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false);
+  };
+
+  const navLink = (href: string, exact: boolean) => {
+    if (router)
+      return (
+        <Link
+          to={href}
+          activeOptions={{ exact, includeSearch: false }}
+          activeProps={{ "data-active": "" }}
+        />
+      );
+    const active =
+      currentPath === href || (!exact && currentPath?.startsWith(`${href}/`));
+    return (
+      <a
+        href={href}
+        aria-current={active ? "page" : undefined}
+        data-active={active ? "" : undefined}
+      />
+    );
   };
 
   return (
@@ -110,14 +138,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
                   const render = item.external ? (
                     <a href={item.href} target="_blank" rel="noreferrer" />
                   ) : (
-                    <Link
-                      to={item.href}
-                      activeOptions={{
-                        exact: item.exact ?? false,
-                        includeSearch: false,
-                      }}
-                      activeProps={{ "data-active": "" }}
-                    />
+                    navLink(item.href, item.exact ?? false)
                   );
 
                   return (
@@ -142,16 +163,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
                             <SidebarMenuSubItem key={child.href}>
                               <SidebarMenuSubButton
                                 onClick={closeMobileSidebar}
-                                render={
-                                  <Link
-                                    to={child.href}
-                                    activeOptions={{
-                                      exact: true,
-                                      includeSearch: false,
-                                    }}
-                                    activeProps={{ "data-active": "" }}
-                                  />
-                                }
+                                render={navLink(child.href, true)}
                               >
                                 <span>{child.label()}</span>
                               </SidebarMenuSubButton>
@@ -168,7 +180,7 @@ function AppSidebar({ collapsible, footer, groups, header }: AppSidebarProps) {
         ))}
       </SidebarContent>
       {footer ? <SidebarFooter>{footer}</SidebarFooter> : null}
-      <ScriptOnce>{sidebarScrollScript}</ScriptOnce>
+      {router && <ScriptOnce>{sidebarScrollScript}</ScriptOnce>}
       <SidebarRail />
     </Sidebar>
   );
@@ -209,6 +221,7 @@ export function SidebarPageHeader({
 export function SidebarLayout({
   classes: classOverrides,
   groups,
+  currentPath,
   children,
   sidebarFooter,
   sidebarHeader,
@@ -219,6 +232,7 @@ export function SidebarLayout({
   defaultOpen = true,
 }: Omit<SidebarLayoutProps, "groups"> & {
   groups: NavGroup[];
+  currentPath?: string;
   children?: React.ReactNode;
   sidebarFooter?: React.ReactNode;
   sidebarHeader?: React.ReactNode;
@@ -244,6 +258,7 @@ export function SidebarLayout({
         collapsible={sidebarCollapsible}
         footer={sidebarFooter}
         groups={groups}
+        currentPath={currentPath}
         header={sidebarHeader}
       />
       <SidebarInset

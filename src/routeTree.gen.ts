@@ -13,10 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
-import { Route as DocsIndexRouteImport } from './routes/docs/index'
-import { Route as DocsDeveloperSetupRouteImport } from './routes/docs/developer-setup'
-import { Route as DocsChar123SlugChar125RouteImport } from './routes/docs.{-$slug}'
-import { Route as DocsSitesTemplateRouteImport } from './routes/docs/sites/template'
+import { Route as DocsSplatRouteImport } from './routes/docs.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,24 +35,9 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
   path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocsIndexRoute = DocsIndexRouteImport.update({
-  id: '/docs/',
-  path: '/docs/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsDeveloperSetupRoute = DocsDeveloperSetupRouteImport.update({
-  id: '/docs/developer-setup',
-  path: '/docs/developer-setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsChar123SlugChar125Route = DocsChar123SlugChar125RouteImport.update({
-  id: '/docs/{-$slug}',
-  path: '/docs/{-$slug}',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocsSitesTemplateRoute = DocsSitesTemplateRouteImport.update({
-  id: '/docs/sites/template',
-  path: '/docs/sites/template',
+const DocsSplatRoute = DocsSplatRouteImport.update({
+  id: '/docs/$',
+  path: '/docs/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -64,20 +46,14 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/developer-setup': typeof DocsDeveloperSetupRoute
-  '/docs/{-$slug}': typeof DocsChar123SlugChar125Route
-  '/docs/': typeof DocsIndexRoute
-  '/docs/sites/template': typeof DocsSitesTemplateRoute
+  '/docs/$': typeof DocsSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/developer-setup': typeof DocsDeveloperSetupRoute
-  '/docs/{-$slug}': typeof DocsChar123SlugChar125Route
-  '/docs': typeof DocsIndexRoute
-  '/docs/sites/template': typeof DocsSitesTemplateRoute
+  '/docs/$': typeof DocsSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,42 +61,14 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/$': typeof ApiSplatRoute
-  '/docs/developer-setup': typeof DocsDeveloperSetupRoute
-  '/docs/{-$slug}': typeof DocsChar123SlugChar125Route
-  '/docs/': typeof DocsIndexRoute
-  '/docs/sites/template': typeof DocsSitesTemplateRoute
+  '/docs/$': typeof DocsSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/llms.txt'
-    | '/sitemap.xml'
-    | '/api/$'
-    | '/docs/developer-setup'
-    | '/docs/{-$slug}'
-    | '/docs/'
-    | '/docs/sites/template'
+  fullPaths: '/' | '/llms.txt' | '/sitemap.xml' | '/api/$' | '/docs/$'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/llms.txt'
-    | '/sitemap.xml'
-    | '/api/$'
-    | '/docs/developer-setup'
-    | '/docs/{-$slug}'
-    | '/docs'
-    | '/docs/sites/template'
-  id:
-    | '__root__'
-    | '/'
-    | '/llms.txt'
-    | '/sitemap.xml'
-    | '/api/$'
-    | '/docs/developer-setup'
-    | '/docs/{-$slug}'
-    | '/docs/'
-    | '/docs/sites/template'
+  to: '/' | '/llms.txt' | '/sitemap.xml' | '/api/$' | '/docs/$'
+  id: '__root__' | '/' | '/llms.txt' | '/sitemap.xml' | '/api/$' | '/docs/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -128,10 +76,7 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiSplatRoute: typeof ApiSplatRoute
-  DocsDeveloperSetupRoute: typeof DocsDeveloperSetupRoute
-  DocsChar123SlugChar125Route: typeof DocsChar123SlugChar125Route
-  DocsIndexRoute: typeof DocsIndexRoute
-  DocsSitesTemplateRoute: typeof DocsSitesTemplateRoute
+  DocsSplatRoute: typeof DocsSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -164,32 +109,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs/': {
-      id: '/docs/'
-      path: '/docs'
-      fullPath: '/docs/'
-      preLoaderRoute: typeof DocsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/developer-setup': {
-      id: '/docs/developer-setup'
-      path: '/docs/developer-setup'
-      fullPath: '/docs/developer-setup'
-      preLoaderRoute: typeof DocsDeveloperSetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/{-$slug}': {
-      id: '/docs/{-$slug}'
-      path: '/docs/{-$slug}'
-      fullPath: '/docs/{-$slug}'
-      preLoaderRoute: typeof DocsChar123SlugChar125RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/docs/sites/template': {
-      id: '/docs/sites/template'
-      path: '/docs/sites/template'
-      fullPath: '/docs/sites/template'
-      preLoaderRoute: typeof DocsSitesTemplateRouteImport
+    '/docs/$': {
+      id: '/docs/$'
+      path: '/docs/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -200,10 +124,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiSplatRoute: ApiSplatRoute,
-  DocsDeveloperSetupRoute: DocsDeveloperSetupRoute,
-  DocsChar123SlugChar125Route: DocsChar123SlugChar125Route,
-  DocsIndexRoute: DocsIndexRoute,
-  DocsSitesTemplateRoute: DocsSitesTemplateRoute,
+  DocsSplatRoute: DocsSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

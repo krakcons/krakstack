@@ -31,12 +31,13 @@ const catalog = await read(
 const decodeEntries = Schema.decodeSync(
   Schema.fromJsonString(Schema.Array(OrderedItem)),
 );
-const featurePaths = Array.from(
-  new Bun.Glob("src/components/*/registry.json").scanSync({
+const featurePaths = [
+  ...new Bun.Glob("src/components/*/registry.json").scanSync({
     cwd,
     onlyFiles: true,
   }),
-);
+  "src/services/docs/components/registry.json",
+];
 const features = await Promise.all(
   featurePaths.map((path) => read(path, decodeEntries)),
 );

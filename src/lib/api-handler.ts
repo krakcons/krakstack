@@ -12,15 +12,21 @@ import { apiLayer } from "@/lib/api-builder";
 
 const docsLayer = HttpApiScalar.layer(Api, { path: "/api/docs" });
 const telemetryLayer = Layer.unwrap(
-  Config.option(Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT")).pipe(
-    Effect.map((endpoint) =>
-      Option.isSome(endpoint)
+  Config.all({
+    endpoint: Config.option(Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT")),
+    secret: Config.option(Config.Redacted("APP_SECRET")),
+    origin: Config.option(Config.URL("VITE_SITE_URL")),
+  }).pipe(
+    Effect.map(({ endpoint, secret, origin }) =>
+      Option.isSome(endpoint) && Option.isSome(secret) && Option.isSome(origin)
         ? HttpApiOtlp.layer.pipe(
             Layer.provide(Events.ingestionLayer),
             Layer.provideMerge(
               Events.layerWith({
                 geolocation: "cloudflare",
                 requireConsent: false,
+                secret: secret.value,
+                origin: origin.value.origin,
               }).pipe(
                 Layer.provide(BrowserCrypto.layer),
                 Layer.provideMerge(Otlp.layer),

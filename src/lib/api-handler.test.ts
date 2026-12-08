@@ -5,6 +5,39 @@ import { FetchHttpClient, HttpRouter } from "effect/http";
 import { appLayer } from "./api-handler";
 
 describe("site telemetry integration", () => {
+  it.effect(
+    "serves docs search when the collector is set without an event secret",
+    () =>
+      Effect.gen(function* () {
+        const web = HttpRouter.toWebHandler(
+          appLayer.pipe(
+            Layer.provide(
+              ConfigProvider.layer(
+                ConfigProvider.fromUnknown({
+                  OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector:4318",
+                  OTEL_SDK_DISABLED: "true",
+                  VITE_SITE_URL: "http://localhost",
+                }),
+              ),
+            ),
+          ),
+          { disableLogger: true },
+        );
+        yield* Effect.addFinalizer(() => Effect.promise(web.dispose));
+        const response = yield* Effect.promise(() =>
+          web.handler(
+            new Request(
+              "http://localhost/api/docs/search?locale=en&q=developer+setup",
+            ),
+          ),
+        );
+        expect(response.status).toBe(200);
+        expect(yield* Effect.promise(() => response.json())).toContainEqual(
+          expect.objectContaining({ slug: "developer-setup" }),
+        );
+      }).pipe(Effect.scoped),
+  );
+
   it.effect("serves the API without a configured collector", () =>
     Effect.gen(function* () {
       const web = HttpRouter.toWebHandler(

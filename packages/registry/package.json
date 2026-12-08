@@ -17,6 +17,26 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./docs": {
+      "types": "./dist/services/docs/index.d.ts",
+      "import": "./dist/services/docs/index.js"
+    },
+    "./docs/api": {
+      "types": "./dist/services/docs/api.group.d.ts",
+      "import": "./dist/services/docs/api.group.js"
+    },
+    "./docs/client": {
+      "types": "./dist/services/docs/client.d.ts",
+      "import": "./dist/services/docs/client.js"
+    },
+    "./docs/react": {
+      "types": "./dist/services/docs/components/react.d.ts",
+      "import": "./dist/services/docs/components/react.js"
+    },
+    "./docs/html": {
+      "types": "./dist/services/docs/components/html.d.ts",
+      "import": "./dist/services/docs/components/html.js"
+    },
     "./access": {
       "types": "./dist/lib/access/index.d.ts",
       "import": "./dist/lib/access/index.js"
@@ -300,30 +320,6 @@
     "./opentelemetry": {
       "types": "./dist/services/opentelemetry/index.d.ts",
       "import": "./dist/services/opentelemetry/index.js"
-    },
-    "./docs": {
-      "types": "./dist/lib/docs.d.ts",
-      "import": "./dist/lib/docs.js"
-    },
-    "./docs/server": {
-      "types": "./dist/lib/docs.server.d.ts",
-      "import": "./dist/lib/docs.server.js"
-    },
-    "./docs/component-example": {
-      "types": "./dist/components/registry-previews/component-example.d.ts",
-      "import": "./dist/components/registry-previews/component-example.js"
-    },
-    "./docs/html-preview": {
-      "types": "./dist/components/registry-previews/html-preview.d.ts",
-      "import": "./dist/components/registry-previews/html-preview.js"
-    },
-    "./docs/integrations": {
-      "types": "./dist/lib/docs.integrations.server.d.ts",
-      "import": "./dist/lib/docs.integrations.server.js"
-    },
-    "./documentation-toolkit": {
-      "types": "./dist/lib/documentation-toolkit.d.ts",
-      "import": "./dist/lib/documentation-toolkit.js"
     },
     "./webfetch-toolkit": {
       "types": "./dist/lib/webfetch-toolkit.d.ts",

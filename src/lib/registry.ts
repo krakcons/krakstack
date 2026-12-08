@@ -56,7 +56,7 @@ export const getRegistryRendererPath = (
 ) => {
   for (const { path } of item?.files ?? []) {
     const [, renderer] =
-      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+)\/(react\.tsx?|html\.ts)$/.exec(
+      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+|services\/docs\/components)\/(react\.tsx?|html\.ts)$/.exec(
         path,
       ) ?? [];
     if (renderer?.startsWith(`${platform}.`)) return path;
@@ -68,7 +68,8 @@ export const getRegistryRendererDirectory = (
   platform: "react" | "html",
 ) =>
   getRegistryRendererPath(item, platform)
-    ?.replace(/^(?:packages\/[^/]+\/)?src\/(?:components|lib)\//, "")
+    ?.replace(/^src\/services\/docs\/components\//, "docs/")
+    .replace(/^(?:packages\/[^/]+\/)?src\/(?:components|lib)\//, "")
     .replace(/\/(?:react\.tsx?|html\.ts)$/, "");
 
 export function getRegistryGroup(item: RegistryItem) {
@@ -87,7 +88,6 @@ export function getRegistryGroup(item: RegistryItem) {
       "query-helpers",
       "access",
       "docs",
-      "documentation-toolkit",
       "httpapi-toolkit",
       "httpapi-cli",
       "httpapi-adapter",

@@ -78,55 +78,30 @@ Default presets are 1, 2, 5, 10, 20, 40, 50, 60, 80, 100, 250 and 500 Km.
 The radius popup exposes `data-map-menu-radius-popup` for host styling outside
 the map root. Point mode has no radius control.
 
-## Shared integration documentation
+## Documentation
 
-Generate API, OAuth MCP, and webhook guides in a Bun server loader:
+Write public Markdown in `public/content/<locale>/<slug>.md`. Include YAML
+frontmatter with `title`, `description`, `section`, and a positive integer
+`order`. Configure `Docs.layer({ contentDir })` from
+`@krak-stack/registry/docs` and mount `Docs.apiLayer()` or add `DocsApiGroup`
+to your application API and register `Docs.apiHandlers`. The API exposes
+localized documents, navigation, and search; raw Markdown is served by the host.
 
-```ts
-import {
-  createIntegrationDocs,
-  krakStackWebhookDocs,
-} from "@krak-stack/registry/docs/integrations";
-import { loadMdxDocsDirectory } from "@krak-stack/registry/docs/server";
-import { webhookDefinitions } from "./webhook-definitions";
+Use `Docs` from `@krak-stack/registry/docs/react` or
+`@krak-stack/registry/docs/html`, passing `slug` and `locale`. Configure URL
+localization on `Docs.layer({ href })`, or override the link mapping with
+`options.href` in React. The sidebar and active link use the document's canonical path.
 
-const pages = createIntegrationDocs({
-  appName: "My App",
-  origin: "https://app.example.com",
-  api: true,
-  mcp: true,
-  webhooks: { ...krakStackWebhookDocs, events: webhookDefinitions },
-  pages: await loadMdxDocsDirectory("src/content/docs"),
-});
-```
+React Docs loads the article and sidebar through the Docs API by default.
+The registry site renders Docs on request and supplies initial page data
+through `initialData` and adds interactive previews through `options`.
+Use `messages` for UI copy on either platform, including `messages.source`
+if you want to show a link to the raw Markdown.
 
-Pass records to `createDocsSource({ pages, locales: ["en", "fr"] })` through your
-existing server function. Do not import the generator into browser code.
-Each webhook definition has a `name`, `description: { en, fr }`, and an Effect
-`payload` schema for the complete delivered JSON body. Reuse the sender's
-definitions. The guide links an event summary to grouped field tables, expanding
-references and nested objects, arrays, and dictionaries without schema dumps.
-Required status applies within the containing object; variant-specific fields
-are marked conditional. Source schema annotations retain their authored language.
-
-All guides are opt-in. MCP assumes remote Streamable HTTP with OAuth.
-`krakStackWebhookDocs` explicitly selects the KrakStack webhook sender's public
-signing and delivery policy. Other senders must supply localized `verification`
-and `delivery` Markdown. Never pass secrets. `webhooks: true` keeps the generic
-guide without event definitions or sender-specific policies.
-
-Defaults are `/docs/api-access`, `/docs/mcp`, `/docs/webhooks`, English/French,
-section `integration`, and orders 1000–1002. Configure `basePath`, `section`,
-`order`, `locales`, `api: { referenceUrl }`, or `mcp: { url }` as needed.
-Local `pages` replace defaults by locale and slug. Reserve unique orders and
-matching routing metadata across translations. This does not install endpoints.
-For copied sources, install `@krak-stack/docs-integrations`.
-
-Générez les guides API, MCP OAuth et webhooks sur le serveur Bun. Les définitions
-d’événements produisent des tableaux de champs lisibles et regroupés par charge
-utile. Réutilisez `krakStackWebhookDocs` pour les instructions de vérification et
-de livraison de l’émetteur KrakStack. Les guides sont facultatifs et disponibles
-en français et en anglais ; les pages locales remplacent les valeurs par défaut.
+For Effect UI HTML, provide `Docs.documentQueryLayer` on the server and
+`docsBrowserDocumentLayer` from `@krak-stack/registry/docs/client` in the browser.
+Without SSR, the document Query calls the Docs API on mount. The consumer
+chooses which URLs to prerender and owns page redirects and HTTP status codes.
 
 ## Use
 

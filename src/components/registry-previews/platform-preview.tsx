@@ -50,6 +50,7 @@ const reactPreviews = new Map(
       [
         "/src/components/*/react.preview.tsx",
         "/src/lib/*/*/react.preview.tsx",
+        "/src/services/docs/components/react.preview.tsx",
         "/packages/*/src/components/*/react.preview.tsx",
       ],
       { import: "Preview" },
@@ -76,6 +77,7 @@ const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
   import.meta.glob<HtmlPreviewModule>([
     "/src/components/*/html.preview.ts",
     "/src/lib/*/*/html.preview.ts",
+    "/src/services/docs/components/html.preview.ts",
     "/packages/*/src/components/*/html.preview.ts",
   ]);
 const usage = import.meta.glob<string>(
@@ -84,6 +86,7 @@ const usage = import.meta.glob<string>(
     "/src/components/*/html.usage.ts",
     "/src/lib/*/*/react.usage.tsx",
     "/src/lib/*/*/html.usage.ts",
+    "/src/services/docs/components/*.usage.{ts,tsx}",
     "/packages/*/src/components/*/react.usage.tsx",
     "/packages/*/src/components/*/html.usage.ts",
   ],
@@ -174,7 +177,7 @@ export const getRenderedHtmlPreview = createIsomorphicFn()
   })
   .client((): undefined => undefined);
 
-const docsRoute = getRouteApi("/docs/{-$slug}");
+const docsRoute = getRouteApi("/docs/$");
 const isTableQuery = Schema.is(DataTableQuerySchema);
 
 const HtmlPlatformPreview = ({

@@ -25,7 +25,11 @@ export const Preview = () => {
         <Button type="button" disabled={!dirty} onClick={() => setSaved(draft)}>
           {m.interactions_save_locally()}
         </Button>
-        <Link to="/docs" className="text-sm underline underline-offset-4">
+        <Link
+          to="/docs/$"
+          params={{ _splat: "" }}
+          className="text-sm underline underline-offset-4"
+        >
           {m.interactions_try_leaving()}
         </Link>
       </div>

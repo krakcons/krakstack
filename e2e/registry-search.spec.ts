@@ -83,13 +83,13 @@ test("documentation search keeps the first match selected as results change", as
   }).toPass({ timeout: 5000 });
 
   await input.press("F");
-  await expect(options.first()).toContainText("File Picker");
+  await expect(options.first()).toContainText("File Input");
   await expect(options.first()).toHaveAttribute("aria-selected", "true");
   await input.press("ArrowDown");
   await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
 
   await input.press("i");
   await expect(input).toHaveValue("Fi");
-  await expect(options.first()).toContainText("File Picker");
+  await expect(options.first()).toContainText("File Input");
   await expect(options.first()).toHaveAttribute("aria-selected", "true");
 });

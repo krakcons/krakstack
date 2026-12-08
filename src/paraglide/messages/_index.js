@@ -678,6 +678,20 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_LabelInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_EmptyInputs */
 /** @typedef {{}} Qr_Code_Preview_LabelInputs */
+/** @typedef {{}} Docs_SearchInputs */
+/** @typedef {{}} Docs_SkipInputs */
+/** @typedef {{}} Docs_TocInputs */
+/** @typedef {{}} Docs_SourceInputs */
+/** @typedef {{}} Docs_Not_FoundInputs */
+/** @typedef {{}} Docs_Section_Getting_StartedInputs */
+/** @typedef {{}} Docs_Section_ComponentsInputs */
+/** @typedef {{}} Docs_Section_LibrariesInputs */
+/** @typedef {{}} Docs_Section_LayersInputs */
+/** @typedef {{}} Docs_Section_ServicesInputs */
+/** @typedef {{}} Docs_Section_AssetsInputs */
+/** @typedef {{}} Docs_Section_NotificationsInputs */
+/** @typedef {{}} Docs_Section_ConfigurationInputs */
+/** @typedef {{}} Docs_Section_RegistryInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
 /**
@@ -10143,4 +10157,200 @@ export const qr_code_preview_label = /** @type {((inputs?: Qr_Code_Preview_Label
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.qr_code_preview_label(inputs)
 	return __fr.qr_code_preview_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Search documentation" |
+*
+* @param {Docs_SearchInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_search = /** @type {((inputs?: Docs_SearchInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SearchInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_search(inputs)
+	return __fr.docs_search(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Skip to content" |
+*
+* @param {Docs_SkipInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_skip = /** @type {((inputs?: Docs_SkipInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SkipInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_skip(inputs)
+	return __fr.docs_skip(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "On this page" |
+*
+* @param {Docs_TocInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_toc = /** @type {((inputs?: Docs_TocInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_TocInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_toc(inputs)
+	return __fr.docs_toc(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "View Markdown" |
+*
+* @param {Docs_SourceInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_source = /** @type {((inputs?: Docs_SourceInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SourceInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_source(inputs)
+	return __fr.docs_source(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Documentation page not found" |
+*
+* @param {Docs_Not_FoundInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_not_found = /** @type {((inputs?: Docs_Not_FoundInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Not_FoundInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_not_found(inputs)
+	return __fr.docs_not_found(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Getting started" |
+*
+* @param {Docs_Section_Getting_StartedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_getting_started = /** @type {((inputs?: Docs_Section_Getting_StartedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_Getting_StartedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_getting_started(inputs)
+	return __fr.docs_section_getting_started(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Components" |
+*
+* @param {Docs_Section_ComponentsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_components = /** @type {((inputs?: Docs_Section_ComponentsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_ComponentsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_components(inputs)
+	return __fr.docs_section_components(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Libraries" |
+*
+* @param {Docs_Section_LibrariesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_libraries = /** @type {((inputs?: Docs_Section_LibrariesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_LibrariesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_libraries(inputs)
+	return __fr.docs_section_libraries(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Layers" |
+*
+* @param {Docs_Section_LayersInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_layers = /** @type {((inputs?: Docs_Section_LayersInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_LayersInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_layers(inputs)
+	return __fr.docs_section_layers(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Services" |
+*
+* @param {Docs_Section_ServicesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_services = /** @type {((inputs?: Docs_Section_ServicesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_ServicesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_services(inputs)
+	return __fr.docs_section_services(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "@krak-stack/assets" |
+*
+* @param {Docs_Section_AssetsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_assets = /** @type {((inputs?: Docs_Section_AssetsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_AssetsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_assets(inputs)
+	return __fr.docs_section_assets(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "@krak-stack/notifications" |
+*
+* @param {Docs_Section_NotificationsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_notifications = /** @type {((inputs?: Docs_Section_NotificationsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_NotificationsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_notifications(inputs)
+	return __fr.docs_section_notifications(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Configuration" |
+*
+* @param {Docs_Section_ConfigurationInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_configuration = /** @type {((inputs?: Docs_Section_ConfigurationInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_ConfigurationInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_configuration(inputs)
+	return __fr.docs_section_configuration(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Registry" |
+*
+* @param {Docs_Section_RegistryInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_registry = /** @type {((inputs?: Docs_Section_RegistryInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_RegistryInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_registry(inputs)
+	return __fr.docs_section_registry(inputs)
 });

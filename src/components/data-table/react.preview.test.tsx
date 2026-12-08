@@ -42,7 +42,7 @@ const renderPreview = async (url: string) => {
   });
   const docs = createRoute({
     getParentRoute: () => root,
-    path: "/docs/{-$slug}",
+    path: "/docs/$",
     validateSearch: QueryStandard,
     component: AdvancedPreview,
   });

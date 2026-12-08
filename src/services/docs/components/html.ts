@@ -1,0 +1,343 @@
+import { Schema } from "effect";
+import { AsyncResult } from "effect/reactivity";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
+import { AppBrand } from "@/components/app-brand/html";
+import { SearchMenu } from "@/components/search-menu/html";
+import {
+  SidebarHtmlNavItem,
+  SidebarLayout,
+} from "@/components/sidebar-layout/html";
+import { ChevronDown, ExternalLink } from "@/lib/lucide-effect";
+import { docsArticleClasses as articleClasses } from "./classes";
+import {
+  DocsMessage as Message,
+  DocsEvents,
+  defaultDocsHref,
+  docsBehaviours,
+  docsDefaultMessages,
+  docsGroups,
+  docsOptions,
+  searchGroups,
+  type DocsHref,
+} from "./index";
+import {
+  DocsArticleProps,
+  DocsLayoutProps,
+  DocsPageLink,
+  DocsPropsSchema,
+} from "./schema";
+import { DocsDocument, docsSearchLayer } from "../client";
+import { MarkdownContent } from "@/components/markdown/html";
+import { MarkdownContentPropsSchema } from "@/components/markdown/schema";
+export { matchesDocsSearch, normalizeDocsSearch } from "./index";
+
+const PageLink = DocsPageLink.mapFields((fields) => ({
+  ...fields,
+  icon: SidebarHtmlNavItem.fields.icon,
+})).annotate({ identifier: "DocsHtmlPageLink" });
+
+const LayoutProps = DocsLayoutProps.mapFields((fields) => ({
+  ...fields,
+  groups: Schema.Array(
+    Schema.Struct({ label: Schema.String, items: Schema.Array(PageLink) }),
+  ),
+})).annotate({ identifier: "DocsHtmlLayoutProps" });
+
+const createDocsLayout = (href: DocsHref) =>
+  Html.component({
+    ...docsOptions,
+    props: LayoutProps,
+    slots: ["content", "brandIcon", "headerActions"],
+  })
+    .make({
+      ...docsBehaviours,
+      view: (h, query) => {
+        const {
+          brand,
+          locale,
+          currentPath,
+          groups,
+          repository,
+          searchLabel,
+          searchEmpty,
+          skipLabel,
+          enableShortcut,
+        } = h.props;
+        const contentId = h.id("content");
+        return h.div.children(
+          h.a
+            .attr("href", `#${contentId}`)
+            .class(
+              "bg-background sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:p-2",
+            )
+            .children(skipLabel),
+          SidebarLayout(h, {
+            props: { locale, currentPath, groups },
+            slots: {
+              sidebarHeader: h.a
+                .attrs({ href: brand.href, "aria-label": brand.label })
+                .children(
+                  AppBrand(h, {
+                    props: {
+                      label: brand.label,
+                      subtitle: brand.subtitle ?? "",
+                      variant: "sidebar",
+                      classNames: { label: "leading-4" },
+                    },
+                    slots: { icon: h.slots.brandIcon },
+                  }),
+                ),
+              headerActions: [
+                repository &&
+                  h.a
+                    .attrs({
+                      href: repository.href,
+                      target: "_blank",
+                      rel: "noreferrer",
+                    })
+                    .class(
+                      "text-muted-foreground hover:text-foreground hidden items-center gap-1.5 text-sm lg:flex",
+                    )
+                    .children(repository.label, ExternalLink(h, { size: 14 })),
+                SearchMenu(h, {
+                  props: {
+                    locale,
+                    query,
+                    title: searchLabel,
+                    placeholder: searchLabel,
+                    inputPlaceholder: searchLabel,
+                    emptyMessage: searchEmpty,
+                    enableShortcut,
+                    shouldFilter: false,
+                    groups: searchGroups(
+                      groups,
+                      query,
+                      h.queries.search,
+                      h.props.remoteSearch,
+                      (path) => href(path, locale),
+                    ),
+                  },
+                  onEmit: {
+                    QueryChanged: Message.QueryChanged,
+                    OpenChanged: ({ open }) =>
+                      open ? undefined : Message.Closed(),
+                    Selected: ({ id }) => Message.Selected({ href: id }),
+                  },
+                }),
+                h.slots.headerActions,
+              ],
+              content: h.div
+                .attrs({ id: contentId, tabindex: "-1" })
+                .class("min-w-0 scroll-mt-20")
+                .children(h.slots.content),
+            },
+          }),
+        );
+      },
+    })
+    .pipe(Component.provide(docsSearchLayer));
+
+export const DocsLayout = createDocsLayout(defaultDocsHref);
+
+export const DocsArticle = Html.component({
+  name: "DocsArticle",
+  props: DocsArticleProps,
+  slots: ["body"],
+  model: Schema.Null,
+  message: Schema.Never,
+  restore: false,
+}).make({
+  init: ($) => $.set(null),
+  update: () => null,
+  view: (h) => {
+    const { title, description, tocLabel, headings } = h.props;
+    const toc = () =>
+      h.ol
+        .class(articleClasses.tocList)
+        .children(
+          headings.map(({ id, title, depth }) =>
+            h.li
+              .key(id)
+              .children(
+                h.a
+                  .attr("href", `#${id}`)
+                  .class(
+                    articleClasses.tocLink,
+                    articleClasses.tocLinkLevel[depth],
+                  )
+                  .children(title),
+              ),
+          ),
+        );
+    return h.div.class(articleClasses.container).children(
+      h.div.class(articleClasses.grid).children(
+        h.article.class("min-w-0").children(
+          h.header
+            .class("mb-8 space-y-3")
+            .children(
+              h.h1
+                .class("text-3xl font-bold tracking-tight sm:text-4xl")
+                .children(title),
+              description &&
+                h.p
+                  .class("text-muted-foreground max-w-2xl leading-7")
+                  .children(description),
+            ),
+          headings.length > 0 &&
+            h.details.class(articleClasses.inlineToc).children(
+              h.summary.class(articleClasses.tocTrigger).children(
+                h.span.children(tocLabel),
+                ChevronDown(h, {
+                  size: 16,
+                  className: articleClasses.tocChevron,
+                }),
+              ),
+              h.nav
+                .attr("aria-label", tocLabel)
+                .class(articleClasses.tocPanel)
+                .children(toc()),
+            ),
+          h.slots.body,
+        ),
+        headings.length > 0 &&
+          h.nav
+            .attr("aria-label", tocLabel)
+            .class(articleClasses.sidebarToc)
+            .children(
+              h.p.class("mb-3 text-sm font-semibold").children(tocLabel),
+              toc(),
+            ),
+      ),
+    );
+  },
+});
+
+export const createDocs = ({
+  href: localize = defaultDocsHref,
+}: { href?: DocsHref } = {}) => {
+  const Layout = createDocsLayout(localize);
+  return Html.component({
+    name: "Docs",
+    props: Schema.Struct({
+      ...DocsPropsSchema.fields,
+      layout: Schema.optional(
+        LayoutProps.mapFields(
+          ({
+            searchLabel: _search,
+            searchEmpty: _empty,
+            skipLabel: _skip,
+            ...fields
+          }) => ({
+            ...fields,
+            locale: Schema.optional(fields.locale),
+            currentPath: Schema.optional(fields.currentPath),
+            groups: Schema.optional(fields.groups),
+          }),
+        ),
+      ),
+      article: Schema.optional(
+        DocsArticleProps.mapFields(({ tocLabel: _toc, ...fields }) => fields),
+      ),
+      markdown: Schema.optional(MarkdownContentPropsSchema),
+    }),
+    slots: ["body", "headerActions", "brandIcon"],
+    events: DocsEvents,
+    model: Schema.Null,
+    message: DocsEvents,
+    queries: {
+      document: {
+        query: DocsDocument,
+        dropPrevious: true,
+        args: ({ props }) =>
+          props.article
+            ? undefined
+            : {
+                locale: props.locale ?? props.layout?.locale ?? "en",
+                ...(props.slug && { slug: props.slug }),
+              },
+      },
+    },
+  }).make({
+    init: ($) => $.set(null),
+    update: { Selected: ($, event) => $.emit(event) },
+    view: (h) => {
+      const { layout, article, markdown, messages, slug } = h.props;
+      const locale = h.props.locale ?? layout?.locale ?? "en";
+      const href = (path: string) => localize(path, locale);
+      const defaults = docsDefaultMessages[locale];
+      const result = h.queries.document;
+      const data = AsyncResult.isSuccess(result) ? result.value : undefined;
+      const page = data?.page;
+      const articleProps = {
+        title:
+          page?.title ??
+          (AsyncResult.isInitial(result)
+            ? (messages?.loading ?? defaults.loading)
+            : (messages?.notFound ?? defaults.notFound)),
+        ...(page && { description: page.description }),
+        headings: page?.headings ?? [],
+        ...article,
+        tocLabel: messages?.toc ?? defaults.toc,
+      };
+      const body =
+        markdown ??
+        (page && {
+          html: page.html,
+          codeBlocks: page.codeBlocks,
+          locale: page.locale,
+        });
+      const links = data?.links;
+      const groups = links
+        ? docsGroups(links, href, messages?.sections)
+        : (layout?.groups ?? []);
+      return Layout(h, {
+        props: {
+          ...layout,
+          locale,
+          brand: layout?.brand ?? {
+            href: href("/docs"),
+            label: defaults.search,
+          },
+          currentPath: page
+            ? href(page.path)
+            : (layout?.currentPath ??
+              href(
+                slug && slug !== "introduction" ? `/docs/${slug}` : "/docs",
+              )),
+          remoteSearch: layout?.remoteSearch ?? true,
+          groups,
+          searchLabel: messages?.search ?? defaults.search,
+          searchEmpty: messages?.searchEmpty ?? defaults.searchEmpty,
+          skipLabel: messages?.skip ?? defaults.skip,
+        },
+        onEmit: { Selected: DocsEvents.Selected },
+        slots: {
+          brandIcon: h.slots.brandIcon,
+          headerActions: h.slots.headerActions,
+          content: DocsArticle(h, {
+            props: articleProps,
+            slots: {
+              body: [
+                body && MarkdownContent(h, { props: body }),
+                h.slots.body,
+                page &&
+                  messages?.source &&
+                  h.footer
+                    .class("mt-12 border-t pt-6")
+                    .children(
+                      h.a
+                        .attr("href", page.rawPath)
+                        .class("text-muted-foreground text-sm underline")
+                        .children(messages.source),
+                    ),
+              ],
+            },
+          }),
+        },
+      });
+    },
+  });
+};
+
+export const Docs = createDocs();

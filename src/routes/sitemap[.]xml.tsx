@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { getRegistryDocsPages, makeRegistryDocs } from "@/lib/registry-docs";
+import { Docs } from "@/services/docs";
+import { docsRuntime } from "@/services/docs/runtime.server";
+import { Effect } from "effect";
 
 const origin = "https://krakstack.net";
 const locales = ["en", "fr"] as const;
@@ -13,19 +15,36 @@ const escapeXml = (value: string) =>
     .replaceAll('"', "&quot;");
 
 const sitemap = async () => {
-  const docs = makeRegistryDocs(await getRegistryDocsPages());
-  const paths = ["/", ...docs.pages("en").map((page) => page.path)];
-  const urls = paths.flatMap((path) =>
-    locales.map((locale) => {
-      const localizedPath = path === "/" ? "/" : path;
-      const location = `${origin}/${locale}${localizedPath}`;
-      return `  <url>
+  const navigation = await docsRuntime.runPromise(
+    Docs.use((docs) =>
+      Effect.all({
+        en: docs.navigation("en"),
+        fr: docs.navigation("fr"),
+      }),
+    ),
+  );
+  const paths = new Set([
+    "/",
+    ...Object.values(navigation)
+      .flat()
+      .map((page) => page.path),
+  ]);
+  const urls = [...paths].flatMap((path) =>
+    locales
+      .filter(
+        (locale) =>
+          path === "/" || navigation[locale].some((page) => page.path === path),
+      )
+      .map((locale) => {
+        const localizedPath = path === "/" ? "/" : path;
+        const location = `${origin}/${locale}${localizedPath}`;
+        return `  <url>
     <loc>${escapeXml(location)}</loc>
     <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(`${origin}/en${localizedPath}`)}" />
     <xhtml:link rel="alternate" hreflang="fr" href="${escapeXml(`${origin}/fr${localizedPath}`)}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${origin}/en${localizedPath}`)}" />
   </url>`;
-    }),
+      }),
   );
 
   return `<?xml version="1.0" encoding="UTF-8"?>
