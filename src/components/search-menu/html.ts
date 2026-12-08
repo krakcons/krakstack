@@ -17,6 +17,7 @@ import {
   DialogViewport,
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
+import { Loading } from "@/components/loading/html";
 import { Search as SearchIcon, createLucideIcon } from "@/lib/lucide-effect";
 import {
   resolveSearchMenuClasses,
@@ -147,7 +148,8 @@ export const SearchMenu = Html.component({
             { preventDefault: true },
           )
         : trigger;
-    const items = props.groups.flatMap(({ heading, items }) =>
+    const groups = props.loading ? [] : props.groups;
+    const items = groups.flatMap(({ heading, items }) =>
       items.map((item) => ({
         value: item.id,
         label: item.label,
@@ -236,16 +238,24 @@ export const SearchMenu = Html.component({
                             "absolute inset-y-0 end-2 my-auto focus-visible:outline-ring motion-reduce:transition-none",
                         })?.attr("aria-label", copy.clearSearch),
                       ),
-                      ComboboxEmpty(h, combo).children(
-                        props.emptyMessage ?? copy.emptyMessage,
-                      ),
+                      props.loading
+                        ? Loading(h, {
+                            props: {
+                              className: "px-3 py-5",
+                              label: copy.loadingMessage,
+                              locale,
+                            },
+                          })
+                        : ComboboxEmpty(h, combo).children(
+                            props.emptyMessage ?? copy.emptyMessage,
+                          ),
                       combo
                         .list(h.div)
                         .class(
                           "max-h-72 min-h-0 flex-1 scroll-py-1 overflow-y-auto p-1 outline-none data-[empty]:p-0",
                         )
                         .children(
-                          ...props.groups.map((group) => {
+                          ...groups.map((group) => {
                             const matches = group.items.filter((item) =>
                               visible.has(item.id),
                             );

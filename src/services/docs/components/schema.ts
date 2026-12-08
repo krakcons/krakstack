@@ -11,6 +11,9 @@ export const DocsMessages = Schema.Struct({
   searchEmpty: text,
   skip: text,
   source: text,
+  pageNavigation: text,
+  previous: text,
+  next: text,
   sections: Schema.optional(Schema.Record(Schema.String, Schema.String)),
 }).annotate({ identifier: "DocsMessages" });
 

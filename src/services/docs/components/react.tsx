@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { Blocks, ChevronDown, ExternalLink } from "lucide-react";
+import {
+  Blocks,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+} from "lucide-react";
 import { AppBrand } from "@/components/ui/app-brand";
 import { SearchMenu } from "@/components/ui/search-menu";
 import { SidebarLayout } from "@/components/ui/sidebar-layout";
@@ -15,7 +21,10 @@ import {
 } from "../client";
 import { DocsLocale, type DocsDocumentSchema } from "../schema";
 import { Schema } from "effect";
-import { docsArticleClasses as articleClasses } from "./classes";
+import {
+  docsArticleClasses as articleClasses,
+  docsFooterClasses as footerClasses,
+} from "./classes";
 import {
   DocsMessage,
   defaultDocsHref,
@@ -23,6 +32,8 @@ import {
   docsBehaviours,
   docsDefaultMessages,
   docsGroups,
+  docsPageNeighbors,
+  isDocsSearchLoading,
   searchGroups,
   type DocsHref,
 } from "./index";
@@ -112,6 +123,7 @@ export const Docs = ({
   } = options ?? {};
   const href = (path: string) => localize(path, locale);
   const defaults = docsDefaultMessages[locale];
+  const source = page?.rawPath && (messages?.source ?? defaults.source);
   const groups =
     layout.groups?.map(({ label, items }) => ({
       label,
@@ -120,6 +132,10 @@ export const Docs = ({
         href: item.external ? item.href : href(item.href),
       })),
     })) ?? docsGroups(data?.links ?? [], href, messages?.sections);
+  const currentPath = href(
+    page?.path ?? (slug && slug !== "introduction" ? `/docs/${slug}` : "/docs"),
+  );
+  const { previous, next } = docsPageNeighbors(groups, currentPath);
   const title =
     page?.title ??
     (!data && (!result || AsyncResult.isInitial(result))
@@ -129,10 +145,7 @@ export const Docs = ({
     <DocsLayout
       {...layout}
       locale={locale}
-      currentPath={href(
-        page?.path ??
-          (slug && slug !== "introduction" ? `/docs/${slug}` : "/docs"),
-      )}
+      currentPath={currentPath}
       brand={layout.brand ?? { href: href("/docs"), label: defaults.search }}
       groups={groups}
       remoteSearch={layout.remoteSearch ?? true}
@@ -157,14 +170,54 @@ export const Docs = ({
           />
         )}
         {afterBody}
-        {page && messages?.source && (
-          <footer className="mt-12 border-t pt-6">
-            <a
-              className="text-muted-foreground text-sm underline"
-              href={page.rawPath}
-            >
-              {messages.source}
-            </a>
+        {page && (source || previous || next) && (
+          <footer className={footerClasses.footer}>
+            {source && (
+              <a className={footerClasses.source} href={page.rawPath}>
+                {source}
+              </a>
+            )}
+            {(previous || next) && (
+              <nav
+                aria-label={messages?.pageNavigation ?? defaults.pageNavigation}
+                className={footerClasses.nav}
+              >
+                {previous && (
+                  <a
+                    className={footerClasses.card}
+                    href={previous.href}
+                    rel="prev"
+                  >
+                    <span className={footerClasses.label}>
+                      <ChevronLeft
+                        aria-hidden="true"
+                        className={footerClasses.icon}
+                      />
+                      {messages?.previous ?? defaults.previous}
+                    </span>
+                    <span className={footerClasses.title}>
+                      {previous.label}
+                    </span>
+                  </a>
+                )}
+                {next && (
+                  <a
+                    className={`${footerClasses.card} ${footerClasses.next}`}
+                    href={next.href}
+                    rel="next"
+                  >
+                    <span className={`${footerClasses.label} justify-end`}>
+                      {messages?.next ?? defaults.next}
+                      <ChevronRight
+                        aria-hidden="true"
+                        className={footerClasses.icon}
+                      />
+                    </span>
+                    <span className={footerClasses.title}>{next.label}</span>
+                  </a>
+                )}
+              </nav>
+            )}
           </footer>
         )}
       </DocsArticle>
@@ -252,6 +305,11 @@ export const DocsLayout = ({
               placeholder={`${searchLabel}...`}
               inputPlaceholder={searchLabel}
               emptyMessage={searchEmpty}
+              loading={isDocsSearchLoading(
+                query,
+                queries?.search,
+                props.remoteSearch,
+              )}
               enableShortcut={enableShortcut}
               shouldFilter={false}
               groups={searchGroups(

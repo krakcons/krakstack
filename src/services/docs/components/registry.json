@@ -7,7 +7,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-07"
+        "updatedAt": "2026-12-08"
       },
       "registryDependencies": [
         "@krak-stack/app-brand",
@@ -78,7 +78,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-07",
+        "updatedAt": "2026-12-08",
         "createdAt": "2026-12-03"
       },
       "registryDependencies": [

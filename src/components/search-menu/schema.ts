@@ -8,6 +8,7 @@ const Messages = Schema.Struct({
   placeholder: text,
   inputPlaceholder: text,
   emptyMessage: text,
+  loadingMessage: text,
   clearSearch: text,
 });
 const Translations = Schema.Record(Schema.String, Schema.UndefinedOr(Messages));
@@ -52,5 +53,6 @@ export const SearchMenuPropsSchema = Schema.Struct({
   shortcutScope: Schema.optional(Schema.Literals(["document", "trigger"])),
   open: Schema.optional(Schema.Boolean),
   shouldFilter: Schema.optional(Schema.Boolean),
+  loading: Schema.optional(Schema.Boolean),
 }).annotate({ identifier: "SearchMenuProps" });
 export type SearchMenuProps = typeof SearchMenuPropsSchema.Type;

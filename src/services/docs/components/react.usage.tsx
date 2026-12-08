@@ -68,7 +68,7 @@ function Documentation() {
       options={{
         brand: { href: "/", label: "Example" },
       }}
-      messages={{ source: "View Markdown", sections: { guides: "Guides" } }}
+      messages={{ sections: { guides: "Guides" } }}
     />
   );
 }

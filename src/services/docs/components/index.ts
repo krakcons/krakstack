@@ -25,6 +25,19 @@ export const docsGroups = (
       })),
   }));
 
+export const docsPageNeighbors = (
+  groups: typeof DocsLayoutProps.Type.groups,
+  currentPath: string,
+) => {
+  const pages = groups.flatMap(({ items }) =>
+    items.filter(({ external }) => !external),
+  );
+  const index = pages.findIndex(({ href }) => href === currentPath);
+  return index < 0
+    ? {}
+    : { previous: pages[index - 1], next: pages[index + 1] };
+};
+
 export const docsDefaultMessages = {
   en: {
     toc: "On this page",
@@ -33,6 +46,10 @@ export const docsDefaultMessages = {
     search: "Search documentation",
     searchEmpty: "No results found.",
     skip: "Skip to content",
+    source: "View Markdown",
+    pageNavigation: "Documentation pages",
+    previous: "Previous",
+    next: "Next",
   },
   fr: {
     toc: "Sur cette page",
@@ -41,6 +58,10 @@ export const docsDefaultMessages = {
     search: "Rechercher dans la documentation",
     searchEmpty: "Aucun résultat.",
     skip: "Aller au contenu",
+    source: "Voir le Markdown",
+    pageNavigation: "Pages de documentation",
+    previous: "Précédent",
+    next: "Suivant",
   },
 };
 
@@ -137,6 +158,15 @@ export const docsBehaviours: {
     Selected: ($, { href }) => $.set("").emit(DocsEvents.Selected({ href })),
   }),
 };
+
+export const isDocsSearchLoading = (
+  query: string,
+  result: AsyncResult.AsyncResult<readonly DocsLink[], unknown> | undefined,
+  remote: boolean | undefined,
+) =>
+  !!remote &&
+  !!query.trim() &&
+  (!result || AsyncResult.isInitial(result) || AsyncResult.isWaiting(result));
 
 export const searchGroups = (
   groups: typeof DocsLayoutProps.Type.groups,

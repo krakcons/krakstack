@@ -678,10 +678,6 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_LabelInputs */
 /** @typedef {{}} Virtualized_Combobox_Preview_Details_EmptyInputs */
 /** @typedef {{}} Qr_Code_Preview_LabelInputs */
-/** @typedef {{}} Docs_SearchInputs */
-/** @typedef {{}} Docs_SkipInputs */
-/** @typedef {{}} Docs_TocInputs */
-/** @typedef {{}} Docs_SourceInputs */
 /** @typedef {{}} Docs_Not_FoundInputs */
 /** @typedef {{}} Docs_Section_Getting_StartedInputs */
 /** @typedef {{}} Docs_Section_ComponentsInputs */
@@ -10157,62 +10153,6 @@ export const qr_code_preview_label = /** @type {((inputs?: Qr_Code_Preview_Label
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.qr_code_preview_label(inputs)
 	return __fr.qr_code_preview_label(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Search documentation" |
-*
-* @param {Docs_SearchInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const docs_search = /** @type {((inputs?: Docs_SearchInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SearchInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.docs_search(inputs)
-	return __fr.docs_search(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Skip to content" |
-*
-* @param {Docs_SkipInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const docs_skip = /** @type {((inputs?: Docs_SkipInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SkipInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.docs_skip(inputs)
-	return __fr.docs_skip(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "On this page" |
-*
-* @param {Docs_TocInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const docs_toc = /** @type {((inputs?: Docs_TocInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_TocInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.docs_toc(inputs)
-	return __fr.docs_toc(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "View Markdown" |
-*
-* @param {Docs_SourceInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const docs_source = /** @type {((inputs?: Docs_SourceInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_SourceInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.docs_source(inputs)
-	return __fr.docs_source(inputs)
 });
 /**
 * | output |

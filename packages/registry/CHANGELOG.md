@@ -1,5 +1,14 @@
 # @krak-stack/registry
 
+## 0.11.13
+
+### Patch Changes
+
+- 7841a39: Replace the legacy docs catalog, integration generators, and documentation toolkit with a Markdown-backed `Docs` service, read-only HttpApi, and React and Effect UI HTML renderers. Hosts publish Markdown with frontmatter and pass a slug and locale to `Docs`. React accepts optional `initialData` for SSR and `options` for presentation without a provider. Both renderers share an Effect UI search query.
+- Show a localized loading status in the Docs search menu while results are pending, instead of flashing an empty-results message.
+- Highlight the current sidebar link when TanStack Router rewrites localized URLs.
+- Restore localized previous and next article links in the React and Effect UI HTML documentation footers. Show the raw Markdown link by default with a localized label; hosts that don't serve raw Markdown can hide it with `messages.source: ""`.
+
 ## 0.11.12
 
 ### Patch Changes

@@ -95,8 +95,8 @@ localization on `Docs.layer({ href })`, or override the link mapping with
 React Docs loads the article and sidebar through the Docs API by default.
 The registry site renders Docs on request and supplies initial page data
 through `initialData` and adds interactive previews through `options`.
-Use `messages` for UI copy on either platform, including `messages.source`
-if you want to show a link to the raw Markdown.
+The footer links to the raw Markdown by default. Use `messages.source` to
+override the localized label, or set it to `""` if the host doesn't serve raw Markdown.
 
 For Effect UI HTML, provide `Docs.documentQueryLayer` on the server and
 `docsBrowserDocumentLayer` from `@krak-stack/registry/docs/client` in the browser.

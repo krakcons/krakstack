@@ -106,7 +106,10 @@ function AppSidebar({
     if (router)
       return (
         <Link
-          to={href}
+          // Root-relative links are public URLs and may include a locale prefix.
+          {...(href.startsWith("/") && !href.startsWith("//")
+            ? { href }
+            : { to: href })}
           activeOptions={{ exact, includeSearch: false }}
           activeProps={{ "data-active": "" }}
         />

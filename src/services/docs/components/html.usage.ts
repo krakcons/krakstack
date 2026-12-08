@@ -52,7 +52,7 @@ const App = Html.component({
       props: {
         slug: route.params["*"] || undefined,
         locale: "en",
-        messages: { source: "View Markdown", sections: { guides: "Guides" } },
+        messages: { sections: { guides: "Guides" } },
       },
       onEmit: { Selected: Message.Navigate },
     }),

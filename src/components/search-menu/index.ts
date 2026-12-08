@@ -13,6 +13,7 @@ const defaults = {
     placeholder: "Search...",
     inputPlaceholder: "Search...",
     emptyMessage: "No results found.",
+    loadingMessage: "Searching…",
     clearSearch: "Clear search",
   },
   fr: {
@@ -21,6 +22,7 @@ const defaults = {
     placeholder: "Rechercher...",
     inputPlaceholder: "Rechercher...",
     emptyMessage: "Aucun résultat trouvé.",
+    loadingMessage: "Recherche en cours…",
     clearSearch: "Effacer la recherche",
   },
 };

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Loading } from "@/components/ui/loading";
 import {
   Command,
   CommandDialog,
@@ -63,7 +64,7 @@ export type SearchMenuProps = Omit<SharedProps, "groups"> & {
 
 export function SearchMenu({
   classes: classOverrides,
-  groups,
+  groups: resultGroups,
   locale: localeOverride,
   title,
   description,
@@ -81,6 +82,7 @@ export function SearchMenu({
   query,
   onQueryChange,
   shouldFilter,
+  loading = false,
 }: SearchMenuProps) {
   const searchMenuClasses = resolveSearchMenuClasses(classOverrides);
   const locale = useKrakstackLocale(localeOverride);
@@ -90,6 +92,7 @@ export function SearchMenu({
   const resolvedPlaceholder = placeholder ?? labels.placeholder;
   const resolvedInputPlaceholder = inputPlaceholder ?? labels.inputPlaceholder;
   const resolvedEmptyMessage = emptyMessage ?? labels.emptyMessage;
+  const groups = loading ? [] : resultGroups;
   // React elements in the result list belong to the view, not the model.
   const { model, send } = React.useView(SearchModel, { open, query });
   const isOpen = open ?? model.open;
@@ -244,7 +247,15 @@ export function SearchMenu({
             )}
           </div>
           <CommandList ref={listRef}>
-            <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
+            {loading ? (
+              <Loading
+                className="py-6"
+                label={labels.loadingMessage}
+                locale={locale}
+              />
+            ) : (
+              <CommandEmpty>{resolvedEmptyMessage}</CommandEmpty>
+            )}
             {groups.map((group) => (
               <CommandGroup heading={group.heading} key={group.heading}>
                 {group.items.map((item) => (

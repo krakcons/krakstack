@@ -164,12 +164,6 @@ const DocsHost = ({
       slug={slug}
       locale={locale}
       initialData={{ page, links }}
-      messages={{
-        toc: m.docs_toc(),
-        search: m.docs_search(),
-        skip: m.docs_skip(),
-        source: m.docs_source(),
-      }}
       options={{
         href: docsHref,
         headings,

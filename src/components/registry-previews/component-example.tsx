@@ -22,7 +22,7 @@ export const ComponentInstallation = ({
   onTabChange?: (tab: InstallationTab) => void;
 }) => (
   <section
-    className="mb-12 grid min-w-0 scroll-mt-24 gap-4"
+    className="my-12 grid min-w-0 scroll-mt-24 gap-4"
     aria-labelledby="installation"
   >
     <h2 id="installation" className="text-xl font-semibold tracking-tight">

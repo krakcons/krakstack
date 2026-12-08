@@ -155,7 +155,7 @@
     },
     "packages/registry": {
       "name": "@krak-stack/registry",
-      "version": "0.11.12",
+      "version": "0.11.13",
       "dependencies": {
         "@oxlint/plugins": "1.78.0",
         "@tiptap/core": "^3.35.1",

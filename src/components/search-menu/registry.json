@@ -44,10 +44,13 @@
           "target": "components/ui/search-menu.tsx"
         }
       ],
-      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider",
+        "@krak-stack/loading"
+      ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-08"
       }
     }
   },
@@ -60,9 +63,12 @@
       "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-08"
       },
-      "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+      "registryDependencies": [
+        "@krak-stack/krakstack-provider-html",
+        "@krak-stack/loading-html"
+      ],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
         {

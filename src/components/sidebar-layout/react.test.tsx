@@ -5,6 +5,7 @@ import {
   createRoute,
   createRouter,
   RouterProvider,
+  type LocationRewrite,
 } from "@tanstack/react-router";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -30,21 +31,56 @@ const groups: NavGroup[] = [
   },
 ];
 
-const renderSidebar = async (path: string) => {
+const renderSidebar = async (
+  path: string,
+  navigation = groups,
+  rewrite?: LocationRewrite,
+) => {
   const root = createRootRoute({
-    component: () => <SidebarLayout groups={groups} />,
+    component: () => <SidebarLayout groups={navigation} />,
   });
   const route = createRoute({ getParentRoute: () => root, path: "$" });
   const router = createRouter({
     trailingSlash: "preserve",
     routeTree: root.addChildren([route]),
     history: createMemoryHistory({ initialEntries: [path] }),
+    rewrite,
   });
   await router.load();
   return renderToStaticMarkup(<RouterProvider router={router} />);
 };
 
 describe("SidebarLayout navigation", () => {
+  it("highlights the current localized link when the router rewrites URLs", async () => {
+    const markup = await renderSidebar(
+      "/fr/docs/guide?mode=preview",
+      [
+        {
+          label: () => "Documentation",
+          items: [
+            { label: () => "Accueil", href: "/fr/docs", exact: true },
+            { label: () => "Guide", href: "/fr/docs/guide", exact: true },
+          ],
+        },
+      ],
+      {
+        input: ({ url }) => {
+          url.pathname = url.pathname.replace(/^\/fr(?=\/|$)/, "");
+          return url;
+        },
+        output: ({ url }) => {
+          if (!url.pathname.startsWith("/fr/"))
+            url.pathname = `/fr${url.pathname}`;
+          return url;
+        },
+      },
+    );
+    const active = [...markup.matchAll(/<a\b[^>]*aria-current="page"[^>]*>/g)];
+    expect(active).toHaveLength(1);
+    expect(active[0]?.[0]).toContain('href="/fr/docs/guide"');
+    expect(active[0]?.[0]).toContain('data-active=""');
+  });
+
   it.each([
     ["/admin", "/admin"],
     ["/admin/courses", "/admin/courses"],

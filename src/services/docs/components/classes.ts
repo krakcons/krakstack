@@ -15,3 +15,15 @@ export const docsArticleClasses = {
   sidebarToc:
     "sticky top-20 hidden max-h-[calc(100svh-5rem)] self-start overflow-y-auto @3xl/docs-article:block",
 } as const;
+
+export const docsFooterClasses = {
+  footer: "mt-12 grid gap-6 border-t pt-6",
+  source: "text-muted-foreground w-fit text-sm underline",
+  nav: "grid gap-3 sm:grid-cols-2",
+  card: "hover:bg-muted/50 focus-visible:ring-ring rounded-lg border p-4 transition-colors focus-visible:ring-2 focus-visible:outline-none",
+  next: "text-right sm:col-start-2",
+  label:
+    "text-muted-foreground flex items-center gap-1 text-xs font-medium uppercase",
+  icon: "size-3.5 shrink-0",
+  title: "mt-1 block font-semibold wrap-break-word",
+} as const;

@@ -8,8 +8,16 @@ import {
   SidebarHtmlNavItem,
   SidebarLayout,
 } from "@/components/sidebar-layout/html";
-import { ChevronDown, ExternalLink } from "@/lib/lucide-effect";
-import { docsArticleClasses as articleClasses } from "./classes";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+} from "@/lib/lucide-effect";
+import {
+  docsArticleClasses as articleClasses,
+  docsFooterClasses as footerClasses,
+} from "./classes";
 import {
   DocsMessage as Message,
   DocsEvents,
@@ -17,6 +25,8 @@ import {
   docsBehaviours,
   docsDefaultMessages,
   docsGroups,
+  docsPageNeighbors,
+  isDocsSearchLoading,
   docsOptions,
   searchGroups,
   type DocsHref,
@@ -108,6 +118,11 @@ const createDocsLayout = (href: DocsHref) =>
                     placeholder: searchLabel,
                     inputPlaceholder: searchLabel,
                     emptyMessage: searchEmpty,
+                    loading: isDocsSearchLoading(
+                      query,
+                      h.queries.search,
+                      h.props.remoteSearch,
+                    ),
                     enableShortcut,
                     shouldFilter: false,
                     groups: searchGroups(
@@ -269,6 +284,7 @@ export const createDocs = ({
       const result = h.queries.document;
       const data = AsyncResult.isSuccess(result) ? result.value : undefined;
       const page = data?.page;
+      const source = page?.rawPath && (messages?.source ?? defaults.source);
       const articleProps = {
         title:
           page?.title ??
@@ -291,6 +307,11 @@ export const createDocs = ({
       const groups = links
         ? docsGroups(links, href, messages?.sections)
         : (layout?.groups ?? []);
+      const currentPath = page
+        ? href(page.path)
+        : (layout?.currentPath ??
+          href(slug && slug !== "introduction" ? `/docs/${slug}` : "/docs"));
+      const { previous, next } = docsPageNeighbors(groups, currentPath);
       return Layout(h, {
         props: {
           ...layout,
@@ -299,12 +320,7 @@ export const createDocs = ({
             href: href("/docs"),
             label: defaults.search,
           },
-          currentPath: page
-            ? href(page.path)
-            : (layout?.currentPath ??
-              href(
-                slug && slug !== "introduction" ? `/docs/${slug}` : "/docs",
-              )),
+          currentPath,
           remoteSearch: layout?.remoteSearch ?? true,
           groups,
           searchLabel: messages?.search ?? defaults.search,
@@ -322,15 +338,57 @@ export const createDocs = ({
                 body && MarkdownContent(h, { props: body }),
                 h.slots.body,
                 page &&
-                  messages?.source &&
-                  h.footer
-                    .class("mt-12 border-t pt-6")
-                    .children(
+                  (source || previous || next) &&
+                  h.footer.class(footerClasses.footer).children(
+                    source &&
                       h.a
                         .attr("href", page.rawPath)
-                        .class("text-muted-foreground text-sm underline")
-                        .children(messages.source),
-                    ),
+                        .class(footerClasses.source)
+                        .children(source),
+                    (previous || next) &&
+                      h.nav
+                        .attr(
+                          "aria-label",
+                          messages?.pageNavigation ?? defaults.pageNavigation,
+                        )
+                        .class(footerClasses.nav)
+                        .children(
+                          previous &&
+                            h.a
+                              .attr("href", previous.href)
+                              .attr("rel", "prev")
+                              .class(footerClasses.card)
+                              .children(
+                                h.span.class(footerClasses.label).children(
+                                  ChevronLeft(h, {
+                                    className: footerClasses.icon,
+                                  }),
+                                  messages?.previous ?? defaults.previous,
+                                ),
+                                h.span
+                                  .class(footerClasses.title)
+                                  .children(previous.label),
+                              ),
+                          next &&
+                            h.a
+                              .attr("href", next.href)
+                              .attr("rel", "next")
+                              .class(footerClasses.card, footerClasses.next)
+                              .children(
+                                h.span
+                                  .class(footerClasses.label, "justify-end")
+                                  .children(
+                                    messages?.next ?? defaults.next,
+                                    ChevronRight(h, {
+                                      className: footerClasses.icon,
+                                    }),
+                                  ),
+                                h.span
+                                  .class(footerClasses.title)
+                                  .children(next.label),
+                              ),
+                        ),
+                  ),
               ],
             },
           }),
