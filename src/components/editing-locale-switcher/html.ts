@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from "@/components/effectcn/select";
 import { SquarePen as EditIcon } from "@/lib/lucide-effect";
-import { resolveEditingLocaleSwitcherClasses } from "./classes";
 import {
   EditingLocaleSwitcherMessage as Message,
   editingLocaleMessages,
@@ -37,10 +36,7 @@ export const EditingLocaleSwitcher = Html.component({
 }).make({
   ...editingLocaleSwitcherBehaviours,
   view: (h, open) => {
-    const editingLocaleSwitcherClasses = resolveEditingLocaleSwitcherClasses(
-      h.props.classes,
-    );
-    const { value, locale, locales, messages } = h.props;
+    const { classes, value, locale, locales, messages } = h.props;
     const labels = editingLocaleMessages(
       locale ?? h.reads.localeConfig?.locale,
       messages,
@@ -61,7 +57,9 @@ export const EditingLocaleSwitcher = Html.component({
       },
       view: (select) =>
         h.div.children(
-          SelectTrigger(h, select, { class: editingLocaleSwitcherClasses.root })
+          SelectTrigger(h, select, {
+            class: classes?.root ?? "w-fit max-w-full min-w-0",
+          })
             .attr("aria-label", labels.label)
             .children(
               EditIcon(h, { size: 16, className: "sm:hidden" }),
