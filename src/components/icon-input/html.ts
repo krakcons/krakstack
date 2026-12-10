@@ -4,7 +4,6 @@ import { Html } from "effect/ui/html";
 import { Combobox, VirtualList } from "effect/ui/kit";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
-  ComboboxButton,
   ComboboxEmpty,
   ComboboxItem,
   ComboboxItemIndicator,
@@ -56,7 +55,7 @@ export const IconInput = Html.component({
       value: icon,
     }));
     const icon = (name: string) =>
-      h.img.class("size-5 shrink-0 dark:invert").attrs({
+      h.img.class("block size-5 shrink-0 object-contain dark:invert").attrs({
         src: `https://api.iconify.design/${encodeURIComponent(collection)}/${encodeURIComponent(name)}.svg`,
         alt: "",
         loading: "lazy",
@@ -91,99 +90,124 @@ export const IconInput = Html.component({
       },
       view: (combo) =>
         h.div.children(
-          ComboboxButton(h, combo, { class: "w-8.5 justify-center px-0" })
+          combo
+            .trigger(
+              h.button.class(
+                buttonVariants({
+                  variant: "outline",
+                  size: "icon",
+                  class: "overflow-hidden data-[popup-open]:bg-accent",
+                }),
+              ),
+            )
             .attrs({ "aria-label": copy.select, title: value })
             .children(value ? icon(value) : SearchIcon(h)),
           ComboboxPositioner(h, combo).children(
             ComboboxPopup(h, combo, { class: "h-80 w-80 min-w-0" })
               .attr("aria-label", copy.select)
               .children(
-                h.div.class("flex min-w-0 shrink-0 border-b").children(
-                  ComboboxSearchInput(h, combo, {
-                    placeholder: copy.searchPlaceholder,
-                  }),
-                ),
-                (!model.query.trim() || results !== null) &&
-                  ComboboxEmpty(h, combo).children(
-                    h.div.class("grid place-items-center gap-2").children(
-                      SearchIcon(h, { size: 20 }),
-                      h.p.children(
-                        model.query ? copy.empty : copy.searchPrompt,
-                      ),
-                      h.a
-                        .class(buttonVariants({ variant: "link", size: "sm" }))
-                        .attrs({
-                          href: iconifyCollectionUrl(collection),
-                          rel: "noreferrer",
-                          target: "_blank",
-                        })
-                        .children(
-                          copy.browse,
-                          ExternalLinkIcon(h, { size: 12 }),
-                        ),
-                    ),
-                  ),
-                VirtualList(h, {
-                  props: {
-                    count: combo.items.length,
-                    keys: combo.items.map(({ value }) => value),
-                    itemSize: 36,
-                    initialCount: 8,
-                    overscan: 6,
-                    measure: false,
-                    scrollTo:
-                      model.highlight &&
-                      items.some(
-                        ({ value }) => value === model.highlight?.value,
-                      )
-                        ? {
-                            target: {
-                              _tag: "Key",
-                              key: model.highlight.value,
-                            },
-                            id: `${model.highlight.value}:${model.highlight.revision}`,
-                            align: "nearest",
-                          }
-                        : undefined,
-                  },
-                  view: (list) =>
-                    list
-                      .viewport(
-                        h.div.class("min-h-0 overflow-auto overscroll-contain"),
-                      )
-                      .attr("tabindex", "-1")
-                      .children(
-                        list.list(combo.list(h.div)).children(
-                          ...list.items.map((index) => {
-                            const { value, label } = combo.items[index]!;
-                            return list
-                              .item({
-                                element: h.div
-                                  .key(value)
-                                  .attr("role", "presentation"),
-                                index,
-                              })
-                              .children(
-                                ComboboxItem(h, combo, {
-                                  class: "h-full",
-                                  value,
-                                })
-                                  .attrs({
-                                    "aria-posinset": String(index + 1),
-                                    "aria-setsize": String(combo.items.length),
-                                  })
-                                  .children(
-                                    icon(value),
-                                    h.span
-                                      .class("flex-1 truncate")
-                                      .children(label),
-                                    ComboboxItemIndicator(h, combo, { value }),
-                                  ),
-                              );
-                          }),
-                        ),
-                      ),
+                ComboboxSearchInput(h, combo, {
+                  placeholder: copy.searchPlaceholder,
                 }),
+                (!model.query.trim() || results !== null) &&
+                  ComboboxEmpty(h, combo, {
+                    class:
+                      "grid min-h-0 flex-1 place-items-center overflow-auto",
+                  }).children(
+                    h.div
+                      .class("grid place-items-center gap-2 text-center")
+                      .children(
+                        SearchIcon(h, { size: 20 }),
+                        h.p.children(
+                          model.query ? copy.empty : copy.searchPrompt,
+                        ),
+                        h.a
+                          .class(
+                            buttonVariants({
+                              variant: "link",
+                              size: "sm",
+                              class: "text-primary",
+                            }),
+                          )
+                          .attrs({
+                            href: iconifyCollectionUrl(collection),
+                            rel: "noreferrer",
+                            target: "_blank",
+                          })
+                          .children(
+                            copy.browse,
+                            ExternalLinkIcon(h, { size: 12 }),
+                          ),
+                      ),
+                  ),
+                combo.items.length > 0 &&
+                  VirtualList(h, {
+                    props: {
+                      count: combo.items.length,
+                      keys: combo.items.map(({ value }) => value),
+                      itemSize: 36,
+                      initialCount: 8,
+                      overscan: 6,
+                      measure: false,
+                      scrollTo:
+                        model.highlight &&
+                        items.some(
+                          ({ value }) => value === model.highlight?.value,
+                        )
+                          ? {
+                              target: {
+                                _tag: "Key",
+                                key: model.highlight.value,
+                              },
+                              id: `${model.highlight.value}:${model.highlight.revision}`,
+                              align: "nearest",
+                            }
+                          : undefined,
+                    },
+                    view: (list) =>
+                      list
+                        .viewport(
+                          h.div.class(
+                            "min-h-0 flex-1 overflow-auto overscroll-contain",
+                          ),
+                        )
+                        .attr("tabindex", "-1")
+                        .children(
+                          list.list(combo.list(h.div)).children(
+                            ...list.items.map((index) => {
+                              const { value, label } = combo.items[index]!;
+                              return list
+                                .item({
+                                  element: h.div
+                                    .key(value)
+                                    .attr("role", "presentation"),
+                                  index,
+                                })
+                                .children(
+                                  ComboboxItem(h, combo, {
+                                    class: "h-full",
+                                    value,
+                                  })
+                                    .attrs({
+                                      "aria-posinset": String(index + 1),
+                                      "aria-setsize": String(
+                                        combo.items.length,
+                                      ),
+                                    })
+                                    .children(
+                                      icon(value),
+                                      h.span
+                                        .class("min-w-0 flex-1 truncate")
+                                        .children(label),
+                                      ComboboxItemIndicator(h, combo, {
+                                        value,
+                                      }),
+                                    ),
+                                );
+                            }),
+                          ),
+                        ),
+                  }),
               ),
           ),
         ),

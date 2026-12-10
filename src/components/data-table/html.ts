@@ -104,7 +104,10 @@ import type {
   DataTableRow,
   DataTableRowAction,
 } from "./schema";
-import { DataTablePreferencesSchema } from "./schema";
+import {
+  DataTablePreferencesSchema,
+  defaultDataTableListDisplay,
+} from "./schema";
 import {
   booleanCellControl,
   resolveTableClasses,
@@ -434,6 +437,7 @@ export const DataTable = Html.component({
             presentation !== "actions" &&
             "relationship" in presentation;
           const showTitle =
+            inBar ||
             relationship ||
             presentation === "actions" ||
             (presentation && "selectedCount" in presentation);
@@ -719,7 +723,10 @@ export const DataTable = Html.component({
                               .class("w-3")
                               .children(checked ? "✓" : ""),
                           indicator(icon),
-                          detail ?? name,
+                          detail ??
+                            (relationship
+                              ? h.span.class("min-w-0 truncate").attr("title", name).children(name)
+                              : name),
                         );
                         return separatorBefore
                           ? h.div.children(MenuSeparator(h, menu), content)
@@ -1045,6 +1052,7 @@ export const DataTable = Html.component({
             label: string;
             imageSrc?: string;
           }[] = isTableList(value) ? value : [];
+          const display = column.display ?? defaultDataTableListDisplay;
           const visible = current.slice(0, column.visibleCount ?? 3);
           const overflow = current.length - visible.length;
           const badgeSummary = () =>
@@ -1117,7 +1125,7 @@ export const DataTable = Html.component({
                 false,
                 {
                   relationship:
-                    column.display === "badge" && current.length
+                    display === "badge" && current.length
                       ? badgeSummary()
                       : h.span.class("min-w-0 truncate").children(
                           current.length
@@ -1133,12 +1141,15 @@ export const DataTable = Html.component({
               ),
             );
           }
-          if (column.display && !column.options && !column.allowRemove) {
+          if (!column.options && !column.allowRemove) {
+            const directAction = column.directItemAction && column.itemActions?.length === 1
+              ? column.itemActions[0]
+              : undefined;
             const label =
               column.actionsLabel ??
               (column.itemActions?.length ? copy.actions : copy.listDetails);
             const summary =
-              column.display === "icon"
+              display === "icon"
                 ? h.span
                     .class("flex min-w-0 items-center overflow-hidden")
                     .children(
@@ -1156,7 +1167,7 @@ export const DataTable = Html.component({
                           )
                           .children(`+${overflow}`),
                     )
-                : column.display === "badge"
+                : display === "badge"
                   ? badgeSummary()
                   : h.span
                       .class("min-w-0 truncate")
@@ -1174,7 +1185,7 @@ export const DataTable = Html.component({
                       id: value,
                       name: label,
                       detail:
-                        column.display === "icon"
+                        display === "icon"
                           ? h.span
                               .class(tableListEntryClasses.detail)
                               .children(
@@ -1182,7 +1193,17 @@ export const DataTable = Html.component({
                                 h.span.class("truncate").children(label),
                               )
                           : undefined,
-                      ...(column.itemActions?.length
+                      ...(directAction
+                        ? {
+                            disabled: directAction.disabled,
+                            message: Message.ItemActionRequested({
+                              rowId: row.id,
+                              columnId: column.id,
+                              itemId: value,
+                              actionId: directAction.id,
+                            }),
+                          }
+                        : column.itemActions?.length
                         ? {
                             children: column.itemActions.map((action) => ({
                               ...action,
@@ -1215,7 +1236,7 @@ export const DataTable = Html.component({
                     h.li
                       .key(value)
                       .class(
-                        column.display === "badge"
+                        display === "badge"
                           ? cn(badgeClass, badgeVariants.secondary)
                           : "bg-muted rounded-sm ps-2 inline-flex items-center gap-1",
                       )
@@ -1664,7 +1685,9 @@ export const DataTable = Html.component({
               Input(h, {
                 class: cn("ps-9", query.globalFilter && "pe-10"),
                 element: h.input.attrs({
-                  type: "search",
+                   type: "text",
+                   role: "searchbox",
+                   inputmode: "search",
                   placeholder: copy.search,
                 }),
                 props: { value: query.globalFilter ?? "" },
@@ -1677,7 +1700,7 @@ export const DataTable = Html.component({
                   variant: "ghost",
                   onPress: Message.SearchChanged({ value: "" }),
                 })
-                  .attr("aria-label", copy.search)
+                   .attr("aria-label", copy.searchClear)
                   .children(X(h, { size: 16 })),
             ),
           ((features.filtering && filterColumns.length > 0) ||
@@ -1731,9 +1754,10 @@ export const DataTable = Html.component({
                             ? [
                                 {
                                   id: keyOf("clear-filters"),
-                                  name: copy.filtersClear,
-                                  icon: "clear" as const,
-                                  message: Message.FiltersCleared(),
+                                   name: copy.filtersClear,
+                                   icon: "clear" as const,
+                                   separatorBefore: true,
+                                   message: Message.FiltersCleared(),
                                 },
                               ]
                             : []),
@@ -1769,8 +1793,9 @@ export const DataTable = Html.component({
                                   : direction === "desc"
                                     ? copy.sortDesc
                                     : copy.sortClear,
-                              icon: direction ?? "clear",
-                              message: Message.SortRequested({
+                               icon: direction ?? "clear",
+                               separatorBefore: direction === null,
+                               message: Message.SortRequested({
                                 columnId: column.id,
                                 direction,
                               }),

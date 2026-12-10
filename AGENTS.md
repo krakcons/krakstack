@@ -22,8 +22,8 @@ The application is divided into two areas: frontend and backend.
 
 ### Frontend
 
-- React with TanStack Start and TanStack Router.
-- shadcn UI primitives, installed registry components, and KrakStack-owned multi-platform components built on Effect UI Kit where appropriate.
+- Use the host application's frontend stack. This site uses React with TanStack Start and TanStack Router; Effect UI HTML apps use `effect/ui` and `effect/ui/html` without requiring TanStack Start.
+- Use KrakStack registry components for the host renderer: `/react` with shadcn primitives for React, or `/html` with EffectCN primitives for Effect UI HTML. Share schemas and behavior across renderers rather than coupling them to either router.
 - Effect service state for data loading and mutations.
 - Prefer existing app form, table, dialog, and data-fetching patterns before adding new abstractions.
 
@@ -53,13 +53,16 @@ The application is divided into two areas: frontend and backend.
 - `tmp/` contains local temporary files that should not be committed.
 - `src/components/` contains UI components.
 - `src/components/ui/` contains shadcn-managed primitives. Do not edit directly.
+- In Effect UI HTML apps, `src/components/effectcn/` contains EffectCN primitives when the registry targets that directory. Do not edit registry-managed files directly.
 - `src/db/` contains the Effect SQL migration runner.
 - `src/db/migrations/` contains versioned SQL migrations.
 - `src/hooks/` contains shared React hooks.
 - `src/lib/` contains shared utilities.
 - `src/messages/` contains i18n source files.
 - `src/paraglide/` contains generated i18n runtime. Do not edit directly.
-- `src/routes/` contains TanStack Start file-based routes.
+- `src/routes/` contains route-level page components in either stack.
+  - **TanStack Start:** Follow TanStack Router's file naming conventions. Let the router generate `src/routeTree.gen.ts`; do not edit it by hand.
+  - **Effect UI HTML:** Declare URL patterns and schemas explicitly with `Route.make` and compose them with `Route.union`. Share the typed route table between browser navigation and server rendering. Page filenames organize code; they do not define URLs.
 - `src/routes/docs/` contains documentation pages.
 - `src/services/` contains Effect service definitions, API handlers, schemas, and client state.
 - `src/api.ts` defines the root Effect API.
@@ -123,6 +126,8 @@ A typical service should use this structure:
 - `src/services/<name>/client/form.tsx` defines reusable create/edit forms.
 - `src/services/<name>/client/table.tsx` defines data tables and row actions.
 
+Keep route-level page components in `src/routes/`, not in service client modules. Keep reusable feature UI, such as forms and tables, with the service and compose it in the route.
+
 Service methods should accept object inputs, scope by the current user or tenant where applicable, and avoid exposing cross-tenant data.
 
 ## Database
@@ -162,8 +167,11 @@ Use Effect durable workflows for operations that must survive interruption, retr
 ## Tooling
 
 - Use KrakStack Components where possible and keep installed registry components current.
-- Install KrakStack registry items with shadcn using the `@krak-stack` registry alias configured in `components.json`; do not copy registry item files manually unless explicitly requested.
-- Before creating a custom component, check the shadcn MCP server for a compatible component or registry item.
+- The shadcn CLI installs registry source files for both renderers. The CLI does not determine the renderer; the registry item does.
+  - **React:** Use shadcn UI primitives, e.g. `bunx --bun shadcn@latest add button`. Bare names resolve to the shadcn React registry.
+  - **Effect UI HTML:** Use EffectCN, the styled primitives built on `effect/ui/kit`. In the consuming app's `components.json`, configure `registries["@effectcn"]` as `https://www.effectcn.com/r/{name}.json`, then use e.g. `bunx --bun shadcn@latest add @effectcn/button`. Import from the installed EffectCN files; do not use React shadcn primitives in HTML views.
+- For KrakStack items, use the consuming app's `@krak-stack` alias in `components.json`. Select the registry item for the correct renderer; HTML variants use `-html` where published (e.g. `@krak-stack/data-table-html`). Do not copy registry item files manually unless explicitly requested.
+- Before creating a custom component, check the shadcn MCP server for an item compatible with the host renderer.
 - Use shadcn through the registry workflow. If needed, initialize MCP with `bunx --bun shadcn@latest mcp init --client opencode`.
 
 ## Testing

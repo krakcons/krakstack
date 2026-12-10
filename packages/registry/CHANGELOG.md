@@ -1,5 +1,22 @@
 # @krak-stack/registry
 
+## 0.11.16
+
+### Patch Changes
+
+- Forward the placeholder to the Effect UI combobox so empty triggers show it even when the host uses the standard EffectCN trigger.
+- 4674ef3: Make the Effect UI editing locale switcher fit its contents instead of stretching on narrow screens or inheriting the select trigger's minimum width.
+- Fix the Effect UI icon picker trigger to show only the icon, center the empty state, and use the theme's primary text color for the browse link.
+- Let HTML DataTable list columns opt into direct item activation with `directItemAction: true` when they have exactly one item action. Truncate long list menu labels while keeping the full label available.
+- Show only one clear button in the HTML DataTable search and give it a distinct accessible name.
+- Show headings in HTML DataTable toolbar menus and separate the clear filter and sort actions from the other options.
+
+## 0.11.15
+
+### Patch Changes
+
+- Default read-only list columns in the Effect UI HTML Data Table to the same comma-separated summary and details menu as React. Explicit badge and icon displays and editable list controls are unchanged.
+
 ## 0.11.14
 
 ### Patch Changes

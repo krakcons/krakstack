@@ -177,7 +177,7 @@ import type {
   DataTableColumn as ModelColumn,
   DataTableProps as ModelProps,
 } from "./schema";
-import { DataTableViewSchema } from "./schema";
+import { DataTableViewSchema, defaultDataTableListDisplay } from "./schema";
 
 export type DataTableBadgeOptions = {
   options?: readonly (DataTableBadgeOption & { icon?: ReactNode })[];
@@ -4599,7 +4599,7 @@ const DataTableListMenu = ({
   addOptions,
   addSearchLabel,
   className,
-  display = "list",
+  display = defaultDataTableListDisplay,
   force = false,
   items,
   label,
@@ -4819,7 +4819,7 @@ const DataTableListSummaryContent = ({
   locale,
   messages,
   totalCount = items.length,
-  display = "list",
+  display = defaultDataTableListDisplay,
   showMenu,
   visibleCount = 3,
 }: DataTableListSummaryProps & { showMenu: boolean }) => {

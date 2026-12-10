@@ -3,6 +3,8 @@ import type { createLucideIcon } from "@/lib/lucide-effect";
 import { tableClasses } from "./classes";
 import { ColumnFilter, TextFilterOperator } from "@/lib/query";
 
+export const defaultDataTableListDisplay = "list";
+
 const TableClassesOverridesSchema = Schema.Record(
   Schema.Literals(Struct.keys(tableClasses)),
   Schema.optionalKey(Schema.String),
@@ -274,6 +276,7 @@ const DataTableFieldSchema = Schema.Union([
     options: Schema.optionalKey(Schema.Array(DataTableItemSchema)),
     allowRemove: Schema.optionalKey(Schema.Boolean),
     itemActions: Schema.optionalKey(Schema.Array(DataTableActionSchema)),
+    directItemAction: Schema.optionalKey(Schema.Boolean),
     itemActionIcons: Schema.optionalKey(
       Schema.Record(Schema.String, TableIconSchema),
     ),
@@ -323,6 +326,7 @@ export const DataTableLabelsSchema = Schema.Struct({
   loading: Schema.optionalKey(Schema.String),
   removeItem: Schema.optionalKey(Schema.String),
   search: Schema.optionalKey(Schema.String),
+  searchClear: Schema.optionalKey(Schema.String),
   selectAllRows: Schema.optionalKey(Schema.String),
   selectRow: Schema.optionalKey(Schema.String),
   selected: Schema.optionalKey(Schema.String),

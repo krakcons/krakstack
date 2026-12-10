@@ -72,6 +72,28 @@ const decodeMediaType = Schema.decodeUnknownOption(SupportedMediaType);
 const decodeContentLength = Schema.decodeUnknownOption(
   Schema.FiniteFromString.check(Schema.isGreaterThanOrEqualTo(0)),
 );
+const decodeRetryAfterSeconds = Schema.decodeUnknownOption(
+  Schema.String.check(Schema.isPattern(/^\d+$/))
+    .pipe(
+      Schema.decodeTo(
+        Schema.NumberFromString.check(
+          Schema.isInt(),
+          Schema.isBetween({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER }),
+        ),
+      ),
+    )
+    .annotate({ identifier: "WebFetchRetryAfterSeconds" }),
+);
+const decodeRetryAfterDate = Schema.decodeUnknownOption(
+  Schema.String.check(
+    Schema.makeFilter((value) => {
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) && date.toUTCString() === value
+        ? undefined
+        : "Expected an HTTP date";
+    }),
+  ).annotate({ identifier: "WebFetchRetryAfterDate" }),
+);
 
 export const WebFetchRequest = Schema.Struct({
   url: WebFetchUrl,
@@ -100,6 +122,7 @@ export type WebFetchResponse = typeof WebFetchResponse.Type;
 
 export const WebFetchFailure = Schema.Struct({
   code: Schema.Literals([
+    "blocked",
     "invalid-response",
     "too-large",
     "unavailable",
@@ -118,6 +141,35 @@ const failure = (
   code: WebFetchFailure["code"],
   message: string,
 ): WebFetchFailure => ({ code, message });
+
+const retryAfterHint = (header: string | undefined): string => {
+  if (header === undefined) return "";
+  const seconds = decodeRetryAfterSeconds(header);
+  if (Option.isSome(seconds)) {
+    return ` The site asks callers to wait ${seconds.value} seconds.`;
+  }
+
+  const date = decodeRetryAfterDate(header);
+  return Option.isSome(date)
+    ? ` The site asks callers to wait until ${date.value}.`
+    : "";
+};
+
+const httpFailureMessage = (
+  status: number,
+  retryAfter: string | undefined,
+): string => {
+  switch (status) {
+    case 401:
+      return "The site requires authentication (HTTP 401).";
+    case 403:
+      return "The site denied access to the page (HTTP 403).";
+    case 429:
+      return `The site rate-limited the request (HTTP 429).${retryAfterHint(retryAfter)}`;
+    default:
+      return `The web page could not be fetched (HTTP ${status})`;
+  }
+};
 
 const truncateContent = (content: string, maxCharacters: number) => {
   if (content.length <= maxCharacters) {
@@ -168,20 +220,46 @@ export const WebFetchToolkitLayer = (
               "user-agent": "krak-stack-webfetch/1.0",
             }),
           );
-          const response = yield* HttpClient.filterStatusOk(http)
-            .execute(request)
-            .pipe(
-              Effect.mapError(() =>
-                failure("unavailable", "The web page could not be fetched"),
+          const response = yield* http.execute(request).pipe(
+            Effect.mapError(() =>
+              failure("unavailable", "The web page could not be fetched"),
+            ),
+            Effect.timeoutOrElse({
+              duration: "20 seconds",
+              orElse: () =>
+                Effect.fail(
+                  failure("unavailable", "The web page request timed out"),
+                ),
+            }),
+          );
+
+          const wafAction = response.headers["x-amzn-waf-action"];
+          if (
+            response.headers["cf-mitigated"] === "challenge" ||
+            wafAction === "challenge" ||
+            wafAction === "captcha"
+          ) {
+            const challenge =
+              wafAction === "captcha" ? "CAPTCHA" : "browser challenge";
+            return yield* Effect.fail(
+              failure(
+                "blocked",
+                `The site returned a ${challenge} (HTTP ${response.status}). Open the page in a browser to view it.`,
               ),
-              Effect.timeoutOrElse({
-                duration: "20 seconds",
-                orElse: () =>
-                  Effect.fail(
-                    failure("unavailable", "The web page request timed out"),
-                  ),
-              }),
             );
+          }
+
+          if (response.status < 200 || response.status >= 300) {
+            return yield* Effect.fail(
+              failure(
+                "unavailable",
+                httpFailureMessage(
+                  response.status,
+                  response.headers["retry-after"],
+                ),
+              ),
+            );
+          }
 
           const contentLength = response.headers["content-length"];
           if (contentLength !== undefined) {

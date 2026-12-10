@@ -170,16 +170,16 @@ describe("DataTable HTML", () => {
       const results = play.expect(HtmlLocator.role("status"));
       yield* results.toHaveText("2 results");
       yield* play.expect(button("Go to next page")).toBeAbsent();
-      yield* play.type(
-        HtmlLocator.role("searchbox", { name: "Search" }),
-        "$50.00",
-      );
+      const search = HtmlLocator.role("searchbox", { name: "Search" });
+      yield* play.expect(search).toHaveAttribute("type", "text");
+      yield* play.type(search, "$50.00");
       yield* play
         .expect(HtmlLocator.role("cell", { name: "$50.00" }))
         .toExist();
       yield* play.expect(checkbox("Select row: B")).toBeAbsent();
       yield* results.toHaveText("1 results");
-      yield* play.click(button("Search"));
+      yield* play.click(button("Clear search"));
+      yield* play.expect(button("Clear search")).toBeAbsent();
       yield* play.expect(checkbox("Select row: B")).toExist();
     }).pipe(Effect.provide(TestHost.layer())),
   );
@@ -701,7 +701,8 @@ describe("DataTable HTML", () => {
       }).pipe(Effect.provide(TestHost.layer())),
   );
 
-  it.effect("opens a badge list even when every item fits in the cell", () =>
+  const listDisplays = [undefined, "badge"] as const;
+  it.effect.each(listDisplays)("opens list details with display %s even when every item fits", (display) =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(DataTable, {
         label: "Projects",
@@ -710,7 +711,7 @@ describe("DataTable HTML", () => {
             id: "categories",
             headerName: "Categories",
             type: "list",
-            display: "badge",
+            ...(display === undefined ? {} : { display }),
           },
         ],
         rowData: [
@@ -727,11 +728,46 @@ describe("DataTable HTML", () => {
         ],
       });
       const trigger = button("View all items: Signup funnel");
+      if (display === undefined)
+        yield* play.expect(trigger).toHaveText("Growth, Product");
       yield* play.expect(item("Growth")).toBeAbsent();
       yield* play.click(trigger);
       yield* play.expect(item("Growth")).toExist();
       yield* play.expect(item("Product")).toExist();
     }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect(
+    "activates a list item directly when its only action is opted in",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          label: "Categories",
+          columnDefs: [{
+            id: "topics",
+            headerName: "Topics",
+            type: "list",
+            directItemAction: true,
+            actionsLabel: "Topics",
+            itemActions: [{ id: "view", name: "View topic" }],
+          }],
+          rowData: [{
+            id: "housing",
+            label: "Housing",
+            cells: { topics: [{ value: "shelters", label: "Emergency shelters" }] },
+          }],
+        });
+        yield* play.click(button("Topics: Housing"));
+        yield* play.click(item("Emergency shelters"));
+        expect(play.root.emitted).toContainEqual(
+          DataTableEvents.ItemActionRequested({
+            rowId: "housing",
+            columnId: "topics",
+            itemId: "shelters",
+            actionId: "view",
+          }),
+        );
+      }).pipe(Effect.provide(TestHost.layer())),
   );
 
   it.effect(
