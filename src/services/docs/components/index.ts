@@ -25,6 +25,50 @@ export const docsGroups = (
       })),
   }));
 
+/** Move related links into the sidebar only; search and page neighbors stay flat. */
+export const docsSidebarGroups = <
+  Item extends { href: string; label: string; external?: boolean | undefined },
+>(
+  groups: readonly { label: string; items: readonly Item[] }[],
+  parents: Readonly<Record<string, string>> = {},
+  href: (path: string) => string = (path) => path,
+) => {
+  const parentPaths = new Map(
+    Object.entries(parents).map(([child, parent]) => [
+      href(child),
+      href(parent),
+    ]),
+  );
+  const pages = groups.flatMap(({ items }) =>
+    items.filter((item) => !item.external),
+  );
+  const roots = new Set(
+    pages.map(({ href }) => href).filter((path) => !parentPaths.has(path)),
+  );
+  const children = new Map<string, { href: string; label: string }[]>();
+  const nested = new Set<string>();
+  for (const page of pages) {
+    const parent = parentPaths.get(page.href);
+    // Only nest under a visible root; otherwise keep the link at the top level.
+    if (!parent || !roots.has(parent)) continue;
+    const siblings = children.get(parent) ?? [];
+    siblings.push({ href: page.href, label: page.label });
+    children.set(parent, siblings);
+    nested.add(page.href);
+  }
+  return groups
+    .map(({ label, items }) => ({
+      label,
+      items: items
+        .filter((item) => item.external || !nested.has(item.href))
+        .map((item) => {
+          const subitems = item.external ? undefined : children.get(item.href);
+          return { ...item, children: subitems };
+        }),
+    }))
+    .filter(({ items }) => items.length > 0);
+};
+
 export const docsPageNeighbors = (
   groups: typeof DocsLayoutProps.Type.groups,
   currentPath: string,

@@ -26,6 +26,7 @@ import {
   docsDefaultMessages,
   docsGroups,
   docsPageNeighbors,
+  docsSidebarGroups,
   isDocsSearchLoading,
   docsOptions,
   searchGroups,
@@ -83,7 +84,15 @@ const createDocsLayout = (href: DocsHref) =>
             )
             .children(skipLabel),
           SidebarLayout(h, {
-            props: { locale, currentPath, groups },
+            props: {
+              locale,
+              currentPath,
+              groups: docsSidebarGroups(
+                groups,
+                h.props.sidebarParents,
+                (path) => href(path, locale),
+              ),
+            },
             slots: {
               sidebarHeader: h.a
                 .attrs({ href: brand.href, "aria-label": brand.label })

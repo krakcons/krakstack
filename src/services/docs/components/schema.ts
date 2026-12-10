@@ -37,6 +37,12 @@ export const DocsLayoutProps = Schema.Struct({
   groups: Schema.Array(
     Schema.Struct({ label: Schema.String, items: Schema.Array(DocsPageLink) }),
   ),
+  // Child page path → parent page path, before localization.
+  sidebarParents: Schema.optional(
+    Schema.Record(Schema.String, Schema.String).annotate({
+      identifier: "DocsSidebarParents",
+    }),
+  ),
   brand: Schema.Struct({
     href: Schema.String,
     label: Schema.String,

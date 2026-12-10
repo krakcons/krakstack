@@ -33,6 +33,7 @@ import {
   docsDefaultMessages,
   docsGroups,
   docsPageNeighbors,
+  docsSidebarGroups,
   isDocsSearchLoading,
   searchGroups,
   type DocsHref,
@@ -267,14 +268,22 @@ export const DocsLayout = ({
       <SidebarLayout
         currentPath={props.currentPath}
         sidebarCollapsible="offcanvas"
-        groups={groups.map(({ label, items }) => ({
-          label: () => label,
-          items: items.map(({ label, badge, ...item }) => ({
-            ...item,
+        groups={docsSidebarGroups(groups, props.sidebarParents, searchHref).map(
+          ({ label, items }) => ({
             label: () => label,
-            ...(badge === undefined ? {} : { badge: () => badge }),
-          })),
-        }))}
+            items: items.map(({ label, badge, children, ...item }) => ({
+              ...item,
+              label: () => label,
+              ...(badge === undefined ? {} : { badge: () => badge }),
+              ...(children && {
+                children: children.map(({ href, label }) => ({
+                  href,
+                  label: () => label,
+                })),
+              }),
+            })),
+          }),
+        )}
         sidebarHeader={
           <a href={brand.href} aria-label={brand.label}>
             <AppBrand

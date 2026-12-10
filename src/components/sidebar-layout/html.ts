@@ -102,9 +102,14 @@ type IconRenderer = ReturnType<typeof createLucideIcon>;
 const IconRenderer = Schema.declare((value): value is IconRenderer =>
   Predicate.isFunction(value),
 ).annotate({ identifier: "SidebarIconRenderer" });
+const ChildItem = Schema.Struct({
+  label: NavItemSchema.fields.label,
+  href: NavItemSchema.fields.href,
+}).annotate({ identifier: "SidebarHtmlChildItem" });
 export const SidebarHtmlNavItem = NavItemSchema.mapFields((fields) => ({
   ...fields,
   icon: Schema.optional(Schema.Union([IconRenderer, IconNode])),
+  children: Schema.optional(Schema.Array(ChildItem)),
 }));
 const Group = Schema.Struct({
   label: Schema.String,
@@ -238,6 +243,7 @@ export const SidebarLayout = Html.component({
                                 )
                                 .children(item.badge),
                           );
+                        const subitems = item.children ?? [];
                         return h.li.key(item.href).children(
                           narrow
                             ? Tooltip(h, {
@@ -287,6 +293,45 @@ export const SidebarLayout = Html.component({
                                       Message.SetMobileOpen({ open: false }),
                                     )
                                   : link,
+                              ),
+                          !narrow &&
+                            subitems.length > 0 &&
+                            h.ul
+                              .attr("aria-label", item.label)
+                              .class(
+                                "border-sidebar-border mx-3.5 grid gap-1 border-l px-2.5 py-0.5",
+                              )
+                              .children(
+                                subitems.map((child) => {
+                                  const active = isNavItemActive(currentPath, {
+                                    ...child,
+                                    exact: true,
+                                  });
+                                  const link = h.a
+                                    .attrs({
+                                      href: child.href,
+                                      "aria-current": active
+                                        ? "page"
+                                        : undefined,
+                                      "data-active": active ? "" : undefined,
+                                    })
+                                    .class(
+                                      "hover:bg-sidebar-accent data-[active]:bg-sidebar-accent block rounded-md px-2 py-1 text-sm data-[active]:font-medium",
+                                    );
+                                  return h.li
+                                    .key(child.href)
+                                    .children(
+                                      (mobile
+                                        ? link.on(
+                                            "click",
+                                            Message.SetMobileOpen({
+                                              open: false,
+                                            }),
+                                          )
+                                        : link
+                                      ).children(child.label),
+                                    );
+                                }),
                               ),
                         );
                       }),

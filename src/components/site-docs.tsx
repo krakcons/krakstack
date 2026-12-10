@@ -109,6 +109,14 @@ const sectionLabels: Readonly<Record<string, () => string>> = {
   registry: m.docs_section_registry,
 };
 
+const sidebarParents = {
+  "/docs/access-table": "/docs/access",
+  "/docs/permissions-input": "/docs/access",
+  "/docs/webhook-delivery-table": "/docs/webhooks",
+  "/docs/audit-log-table": "/docs/events",
+  "/docs/tracking-notice": "/docs/events",
+};
+
 const docsHref = (path: string, locale: "en" | "fr") =>
   localizeHref(path, { locale });
 
@@ -168,6 +176,7 @@ const DocsHost = ({
         href: docsHref,
         headings,
         groups,
+        sidebarParents,
         brand: {
           href: localize("/"),
           label: "KrakStack",

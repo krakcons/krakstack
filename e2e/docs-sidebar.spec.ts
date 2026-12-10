@@ -2,6 +2,32 @@ import { expect, test } from "@playwright/test";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3003";
 
+for (const locale of ["en", "fr"]) {
+  test(`${locale}: service component links navigate from a nested sidebar list`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const base = `/${locale}/docs`;
+    await page.goto(`${origin}${base}/webhooks`);
+
+    const sidebar = page.locator('[data-slot="sidebar-content"]');
+    const parent = sidebar.locator(`a[href="${base}/webhooks"]`);
+    const service = sidebar.getByRole("listitem").filter({
+      has: page.locator(`a[href="${base}/webhooks"]`),
+    });
+    const child = service
+      .getByRole("list")
+      .locator(`a[href="${base}/webhook-delivery-table"]`);
+    await expect(
+      sidebar.locator(`a[href="${base}/webhook-delivery-table"]`),
+    ).toHaveCount(1);
+    await expect(parent).toHaveAttribute("aria-current", "page");
+    await child.click();
+    await expect(child).toHaveAttribute("aria-current", "page");
+    await expect(parent).not.toHaveAttribute("aria-current", "page");
+  });
+}
+
 for (const hydrate of [true, false]) {
   test(`opening a docs page centers its active sidebar link ${hydrate ? "with" : "without"} hydration`, async ({
     page,

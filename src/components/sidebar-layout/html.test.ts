@@ -63,7 +63,18 @@ it.effect("opens one mobile drawer and closes it when returning to desktop", () 
       init: () => null,
       update: () => null,
       view: (h) => SidebarLayout(h, {
-        props: { groups: [{ label: "Workspace", items: [{ label: "Tasks", href: "/admin" }] }] },
+        props: {
+          currentPath: "/admin/history",
+          groups: [{
+            label: "Workspace",
+            items: [{
+              label: "Tasks",
+              href: "/admin",
+              exact: true,
+              children: [{ label: "Task history", href: "/admin/history" }],
+            }],
+          }],
+        },
         slots: { sidebarHeader: h.button.children("Organization") },
       }),
     });
@@ -77,6 +88,11 @@ it.effect("opens one mobile drawer and closes it when returning to desktop", () 
     yield* play.click(toggle);
     yield* play.expect(drawer).toExist();
     yield* play.expect(organization).toHaveCount(1);
+    const history = HtmlLocator.role("link", { name: "Task history" });
+    yield* play.expect(history).toHaveAttribute("aria-current", "page");
+    yield* play.click(history);
+    yield* play.expect(drawer).toBeAbsent();
+    yield* play.click(toggle);
     yield* TestMediaQueries.set(desktopSidebarQuery, true);
     yield* play.expect(drawer).toBeAbsent();
     yield* play.expect(toggle).toHaveCount(2);
