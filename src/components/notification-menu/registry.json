@@ -54,9 +54,10 @@
       "type": "registry:component",
       "title": "Notification Menu (Effect UI HTML)",
       "description": "Inbox and archive popover with host-owned mutations and navigation.",
+      "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the inbox and archive tabs.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-10"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],

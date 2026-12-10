@@ -2,14 +2,15 @@
 
 import { Component, View } from "effect/ui";
 import { useId } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { React } from "@/lib/effect-ui-adapter/react";
 import {
   permissionsInputActionsClass,
@@ -79,20 +80,23 @@ export const PermissionsInput = ({
       {props.description && (
         <p className="text-muted-foreground text-sm">{props.description}</p>
       )}
-      <div className={classes.groups}>
+      <Accordion
+        className={classes.groups}
+        multiple
+        value={[...model]}
+        onValueChange={(ids) => send(Message.Groups({ ids }))}
+      >
         {groups.map(({ id, label, options }) => (
-          <Collapsible
-            key={id}
-            open={model.includes(id)}
-            onOpenChange={(open) => send(Message.Group({ id, open }))}
-          >
-            <CollapsibleTrigger className={classes.trigger}>
+          <AccordionItem key={id} value={id}>
+            <AccordionTrigger
+              className={`${classes.trigger} [&_[data-slot=accordion-trigger-icon]]:ml-0`}
+            >
               <span>{label}</span>{" "}
-              <Badge variant="secondary" className="tabular-nums">
+              <Badge variant="secondary" className="ml-auto tabular-nums">
                 {selectedCount(options, selected)}/{options.length}
               </Badge>
-            </CollapsibleTrigger>
-            <CollapsibleContent className={classes.options}>
+            </AccordionTrigger>
+            <AccordionContent className={classes.options}>
               {options.map((option) => (
                 <label
                   key={option.id}
@@ -108,10 +112,10 @@ export const PermissionsInput = ({
                   {option.label}
                 </label>
               ))}
-            </CollapsibleContent>
-          </Collapsible>
+            </AccordionContent>
+          </AccordionItem>
         ))}
-      </div>
+      </Accordion>
     </fieldset>
   );
 };

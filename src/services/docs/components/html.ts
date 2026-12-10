@@ -9,6 +9,7 @@ import {
   SidebarLayout,
 } from "@/components/sidebar-layout/html";
 import {
+  Blocks,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -87,6 +88,7 @@ const createDocsLayout = (href: DocsHref) =>
             props: {
               locale,
               currentPath,
+              sidebarCollapsible: "offcanvas",
               groups: docsSidebarGroups(
                 groups,
                 h.props.sidebarParents,
@@ -101,10 +103,21 @@ const createDocsLayout = (href: DocsHref) =>
                     props: {
                       label: brand.label,
                       subtitle: brand.subtitle ?? "",
+                      imageSrc: brand.imageSrc,
                       variant: "sidebar",
                       classNames: { label: "leading-4" },
                     },
-                    slots: { icon: h.slots.brandIcon },
+                    slots: {
+                      icon: [
+                        h.span
+                          .class("peer contents")
+                          .children(h.slots.brandIcon),
+                        Blocks(h, {
+                          size: 16,
+                          className: "hidden peer-empty:block",
+                        }),
+                      ],
+                    },
                   }),
                 ),
               headerActions: [

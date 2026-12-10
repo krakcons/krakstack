@@ -83,13 +83,17 @@ const update: (
   message: Message,
 ) => Model = Component.define(sidebarLayoutOptions).update({
   SetOpen: ($, { open }) => ({ ...$.model, open, tooltipHref: null }),
-  SetMobileOpen: ($, { open }) => ({ ...$.model, mobileOpen: open }),
+  SetMobileOpen: ($, { open }) => ({
+    ...$.model,
+    mobileOpen: open,
+    tooltipHref: null,
+  }),
   SetMobileViewport: ($, { mobile }) =>
     $.model.mobile === mobile
       ? $.model
       : { ...$.model, mobile, mobileOpen: false, tooltipHref: null },
   SetItemTooltip: ($, { href, open }) =>
-    open && !$.model.open && !$.model.mobile
+    open
       ? { ...$.model, tooltipHref: href }
       : $.model.tooltipHref === href
         ? { ...$.model, tooltipHref: null }

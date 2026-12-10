@@ -9,6 +9,13 @@ import {
   PopoverPositioner,
   PopoverTitle,
 } from "@/components/effectcn/popover";
+import {
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsRoot,
+  TabsTab,
+} from "@/components/effectcn/tabs";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   Copy,
@@ -595,28 +602,21 @@ export const EmailEditor = Html.component({
                 : undefined,
           },
           view: (tabs) =>
-            tabs.root(h.div.class("space-y-4")).children(
-              tabs.list(h.div.class("flex gap-1")).children(
+            TabsRoot(h, tabs).children(
+              TabsList(h, tabs, { variant: "segmented" }).children(
                 ...(["design", "preview"] as const).map((value) =>
-                  tabs
-                    .tab({
-                      element: h.button.class(
-                        buttonVariants({
-                          variant: model.mode === value ? "outline" : "ghost",
-                          size: "sm",
-                        }),
-                      ),
-                      value,
-                    })
-                    .children(value === "design" ? copy.edit : copy.preview),
+                  TabsTab(h, tabs, { value }).children(
+                    value === "design" ? copy.edit : copy.preview,
+                  ),
                 ),
+                TabsIndicator(h, tabs, {
+                  class: "motion-reduce:transition-none",
+                }),
               ),
-              tabs
-                .panel({ element: h.div, value: "design" })
-                ?.children(design()),
-              tabs
-                .panel({ element: h.div, value: "preview" })
-                ?.children(h.slots.preview),
+              TabsPanel(h, tabs, { value: "design" })?.children(design()),
+              TabsPanel(h, tabs, { value: "preview" })?.children(
+                h.slots.preview,
+              ),
             ),
         }),
         invalid &&

@@ -1,7 +1,13 @@
 import { Link, Outlet, ScriptOnce, useRouter } from "@tanstack/react-router";
 import { Component, View } from "effect/ui";
 import type { LucideIcon } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type Ref,
+} from "react";
 import { React as EffectReact } from "@/lib/effect-ui-adapter/react";
 
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +31,18 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-import { resolveSidebarLayoutClasses } from "./classes";
+import {
+  resolveSidebarLayoutClasses,
+  sidebarBrandHeaderClasses,
+  sidebarBrandHeaderViewportClass,
+} from "./classes";
 import {
   centerActiveSidebarLink,
   SidebarLayoutMessage as Message,
@@ -82,6 +97,45 @@ const sidebarScrollScript = `requestAnimationFrame(
   )
 )`;
 
+function SidebarLinkTooltip({
+  label,
+  collapsed,
+  sidebarState,
+  render,
+}: {
+  label: string;
+  collapsed: boolean;
+  sidebarState: "expanded" | "collapsed";
+  render: (labelRef: Ref<HTMLSpanElement>) => ReactElement;
+}) {
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [tooltip, setTooltip] = useState({ sidebarState, open: false });
+  if (tooltip.sidebarState !== sidebarState)
+    setTooltip({ sidebarState, open: false });
+  return (
+    <Tooltip
+      open={tooltip.sidebarState === sidebarState && tooltip.open}
+      onOpenChange={(requested) => {
+        const text = labelRef.current;
+        setTooltip({
+          sidebarState,
+          open:
+            requested &&
+            (collapsed || Boolean(text && text.scrollWidth > text.clientWidth)),
+        });
+      }}
+    >
+      <TooltipTrigger render={render(labelRef)} />
+      <TooltipContent
+        side="right"
+        className="bg-white text-zinc-950 shadow-md ring-1 ring-black/10 [&>svg]:bg-white [&>svg]:fill-white"
+      >
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 function AppSidebar({
   collapsible,
   footer,
@@ -90,9 +144,10 @@ function AppSidebar({
   currentPath,
 }: AppSidebarProps) {
   const router = useRouter({ warn: false });
-  const { isMobile, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, openMobile, setOpenMobile, state } = useSidebar();
   const contentRef = useRef<HTMLDivElement>(null);
   const drawerOpen = isMobile && collapsible !== "none" && openMobile;
+  const collapsed = collapsible === "icon" && state === "collapsed";
 
   useLayoutEffect(() => {
     centerActiveSidebarLink(contentRef.current);
@@ -127,7 +182,18 @@ function AppSidebar({
 
   return (
     <Sidebar collapsible={collapsible}>
-      {header && <SidebarHeader>{header}</SidebarHeader>}
+      {header && (
+        <div className={sidebarBrandHeaderViewportClass}>
+          <SidebarHeader
+            className={sidebarBrandHeaderClasses(
+              !isMobile || collapsible === "none",
+              collapsed && !isMobile,
+            )}
+          >
+            {header}
+          </SidebarHeader>
+        </div>
+      )}
       <SidebarContent
         ref={contentRef}
         className="group-data-[collapsible=icon]:overflow-x-hidden group-data-[collapsible=icon]:overflow-y-auto"
@@ -138,30 +204,44 @@ function AppSidebar({
             <SidebarGroupContent>
               <SidebarMenu aria-label={group.label()}>
                 {group.items.map((item) => {
+                  const label = item.label();
                   const render = item.external ? (
                     <a href={item.href} target="_blank" rel="noreferrer" />
                   ) : (
                     navLink(item.href, item.exact ?? false)
                   );
+                  const menuButton = (labelRef?: Ref<HTMLSpanElement>) => (
+                    <SidebarMenuButton
+                      className="h-auto min-h-8"
+                      onClick={closeMobileSidebar}
+                      render={render}
+                    >
+                      {item.icon ? <item.icon /> : null}
+                      <span className="min-w-0 truncate" ref={labelRef}>
+                        {label}
+                      </span>
+                      {item.badge ? (
+                        <Badge className="ml-auto" variant="secondary">
+                          {item.badge()}
+                        </Badge>
+                      ) : null}
+                    </SidebarMenuButton>
+                  );
 
                   return (
                     <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        className="h-auto min-h-8"
-                        onClick={closeMobileSidebar}
-                        render={render}
-                        tooltip={item.label()}
-                      >
-                        {item.icon ? <item.icon /> : null}
-                        <span>{item.label()}</span>
-                        {item.badge ? (
-                          <Badge className="ml-auto" variant="secondary">
-                            {item.badge()}
-                          </Badge>
-                        ) : null}
-                      </SidebarMenuButton>
+                      {isMobile ? (
+                        menuButton()
+                      ) : (
+                        <SidebarLinkTooltip
+                          sidebarState={state}
+                          label={label}
+                          collapsed={collapsed}
+                          render={menuButton}
+                        />
+                      )}
                       {item.children?.length ? (
-                        <SidebarMenuSub aria-label={item.label()}>
+                        <SidebarMenuSub aria-label={label}>
                           {item.children.map((child) => (
                             <SidebarMenuSubItem key={child.href}>
                               <SidebarMenuSubButton

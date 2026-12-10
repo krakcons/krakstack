@@ -289,6 +289,7 @@ export const DocsLayout = ({
             <AppBrand
               label={brand.label}
               icon={Blocks}
+              {...(brand.imageSrc ? { imageSrc: brand.imageSrc } : {})}
               subtitle={brand.subtitle ?? ""}
               variant="sidebar"
             />

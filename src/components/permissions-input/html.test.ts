@@ -22,6 +22,30 @@ const props = {
 };
 const button = (name: string) => HtmlLocator.role("button", { name });
 
+it.effect("keeps other permission groups open when toggling a group", () =>
+  Effect.gen(function* () {
+    const play = yield* HtmlPlay.make(PermissionsInput, {
+      ...props,
+      groups: [
+        ...props.groups,
+        {
+          id: "reports",
+          label: "Reports",
+          options: [{ id: "export", label: "Export" }],
+        },
+      ],
+    });
+    const documents = button("Documents 1/2");
+    const reports = button("Reports 0/1");
+    yield* play.expect(documents).toHaveAttribute("aria-expanded", "true");
+    yield* play.click(reports);
+    yield* play.expect(documents).toHaveAttribute("aria-expanded", "true");
+    yield* play.expect(reports).toHaveAttribute("aria-expanded", "true");
+    yield* play.click(documents);
+    yield* play.expect(reports).toHaveAttribute("aria-expanded", "true");
+  }).pipe(Effect.provide(TestHost.layer())),
+);
+
 it.effect(
   "emits changes only for displayed permissions and leaves selection controlled",
   () =>

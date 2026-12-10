@@ -3,7 +3,7 @@ import { Component, UiSchema } from "effect/ui";
 import { PermissionsInputProps } from "./schema";
 
 export const PermissionsInputMessage = UiSchema.TaggedEnum({
-  Group: { id: Schema.String, open: Schema.Boolean },
+  Groups: { ids: Schema.Array(Schema.String) },
   Toggle: { id: Schema.String, checked: Schema.Boolean },
   All: { checked: Schema.Boolean },
 }).annotate({ identifier: "PermissionsInputMessage" });
@@ -46,12 +46,7 @@ const update: (
 ) => Model | Component.Step<Model, Message, Events, never> = Component.define(
   permissionsInputOptions,
 ).update({
-  Group: ($, { id, open }) => {
-    const groups = new Set($.model);
-    if (open) groups.add(id);
-    else groups.delete(id);
-    return [...groups];
-  },
+  Groups: (_, { ids }) => ids,
   Toggle: ($, { id, checked }) =>
     $.props.disabled || !optionIds($.props).includes(id)
       ? $.model

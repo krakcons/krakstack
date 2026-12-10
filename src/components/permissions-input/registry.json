@@ -6,7 +6,8 @@
       "type": "registry:component",
       "title": "Permissions Input",
       "description": "A controlled picker for grouped permissions.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-06" },
+      "docs": "Install the shadcn `accordion` primitive for permission groups.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-10" },
       "dependencies": ["react", "effect@^4.2.0"],
       "files": [
         {
@@ -49,7 +50,8 @@
       "type": "registry:component",
       "title": "Permissions Input (Effect UI HTML)",
       "description": "A controlled picker for grouped permissions without React.",
-      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-05" },
+      "docs": "Install `@effectcn/accordion` at `@/components/effectcn/accordion` for the permission groups.",
+      "meta": { "createdAt": "2026-12-05", "updatedAt": "2026-12-10" },
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {

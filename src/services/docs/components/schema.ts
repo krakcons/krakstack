@@ -47,6 +47,7 @@ export const DocsLayoutProps = Schema.Struct({
     href: Schema.String,
     label: Schema.String,
     subtitle: text,
+    imageSrc: text,
   }),
   repository: Schema.optional(
     Schema.Struct({ href: Schema.String, label: Schema.String }),

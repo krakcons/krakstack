@@ -77,9 +77,10 @@
       "type": "registry:component",
       "title": "Email Editor (Deprecated) (Effect UI HTML)",
       "description": "Legacy email canvas with Tiptap text editing, element settings, pointer and keyboard reordering, and host-provided delivery preview. Use Email Composer for new integrations.",
+      "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the design and preview tabs.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-10",
         "deprecated": true,
         "replacedBy": "email-composer"
       },

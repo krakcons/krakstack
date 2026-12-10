@@ -17,3 +17,19 @@ export const resolveSidebarLayoutClasses = (
   ...sidebarLayoutClasses,
   ...overrides,
 });
+
+export const sidebarBrandHeaderViewportClass = "shrink-0 overflow-x-clip";
+
+export const sidebarBrandHeaderClasses = (
+  desktop: boolean,
+  collapsed: boolean,
+) =>
+  desktop
+    ? [
+        "w-64 [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:items-start! [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:justify-start!",
+        "[&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:transition-[padding] [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:duration-200 [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:ease-in-out motion-reduce:[&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:transition-none",
+        collapsed
+          ? "[&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:px-0! [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:pt-1! [&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:pb-3!"
+          : "[&>[data-slot=app-brand],&>a>[data-slot=app-brand]]:p-2!",
+      ].join(" ")
+    : undefined;

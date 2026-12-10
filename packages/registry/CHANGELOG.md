@@ -1,5 +1,16 @@
 # @krak-stack/registry
 
+## 0.11.18
+
+### Patch Changes
+
+- Support `brand.imageSrc` in React and Effect UI docs layouts so logos use the standard AppBrand image styling.
+- Fully hide the Effect UI HTML docs sidebar when closed, matching the React docs layout.
+- Use EffectCN Tabs for the HTML notification menu and legacy email editor, and a swipe-to-dismiss Drawer for the mobile sidebar. The drawer blurs the page behind it, matching the React sidebar. Install `@effectcn/tabs` and `@effectcn/drawer` under `@/components/effectcn` before upgrading the affected components.
+- b712135: Support nesting related pages under a parent page in the React and Effect UI HTML documentation sidebars.
+- Use a multi-open accordion for permission groups in both React and Effect UI HTML. Install the shadcn `accordion` or `@effectcn/accordion` primitive for your renderer before upgrading.
+- Keep the sidebar brand aligned as the rail collapses in both React and HTML, and show white, arrowed tooltips only for collapsed or truncated links. HTML consumers should install `@effectcn/tooltip` at `@/components/effectcn/tooltip` before upgrading.
+
 ## 0.11.17
 
 ### Patch Changes

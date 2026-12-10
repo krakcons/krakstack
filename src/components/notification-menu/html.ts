@@ -1,5 +1,6 @@
+import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { Popover, ScrollArea, makeTabs } from "effect/ui/kit";
+import { Popover, ScrollArea, Tabs } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   PopoverPopup,
@@ -12,6 +13,13 @@ import {
   ScrollAreaScrollbar,
   ScrollAreaViewport,
 } from "@/components/effectcn/scroll-area";
+import {
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsRoot,
+  TabsTab,
+} from "@/components/effectcn/tabs";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
   Archive as ArchiveIcon,
@@ -37,10 +45,7 @@ import {
 } from "./index";
 import { NotificationMenuTab } from "./schema";
 
-const MenuTabs = makeTabs({ value: NotificationMenuTab });
-// Segmented Tabs from effectcn, using the typed Kit tabs' native parts.
-const tabClass =
-  "relative z-10 inline-flex h-7 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 text-[13px] font-medium whitespace-nowrap text-muted-foreground outline-offset-0 select-none transition-colors duration-150 hover:text-foreground data-[active]:text-foreground";
+const isNotificationMenuTab = Schema.is(NotificationMenuTab);
 export type NotificationMenuProps = typeof notificationMenuOptions.props.Type;
 export type { NotificationTextItem as NotificationItem } from "./schema";
 
@@ -127,213 +132,197 @@ export const NotificationMenu = Html.component({
                 PopoverTitle(h, popover, {
                   class: notificationMenuClasses.header,
                 }).children(labels.notifications),
-                MenuTabs(h, {
+                Tabs(h, {
                   props: { value: model.tab, tabs },
                   onEmit: {
-                    Selected: ({ value }) => Message.Tab({ tab: value }),
+                    Selected: ({ value }) =>
+                      isNotificationMenuTab(value)
+                        ? Message.Tab({ tab: value })
+                        : undefined,
                   },
                   view: (parts) =>
-                    parts.root(h.div.class("flex min-h-0 flex-col")).children(
-                      parts
-                        .list(
-                          h.div.class(
-                            "relative isolate mx-2 my-2 flex shrink-0 gap-0.5 rounded-md bg-muted p-[3px]",
-                          ),
-                        )
-                        .children(
-                          parts
-                            .tab({
-                              element: h.button.class(tabClass),
-                              value: "inbox",
-                            })
-                            .children(
-                              InboxIcon(h, { size: 16 }),
-                              h.span.class("truncate").children(labels.inbox),
-                              inbox.length > 0 &&
-                                h.span
-                                  .class(
-                                    "rounded-full bg-secondary px-1.5 text-xs text-secondary-foreground tabular-nums",
-                                  )
-                                  .children(String(inbox.length)),
-                            ),
-                          parts
-                            .tab({
-                              element: h.button.class(tabClass),
-                              value: "archive",
-                            })
-                            .children(
-                              ArchiveTabIcon(h, { size: 16 }),
-                              h.span
-                                .class("truncate")
-                                .children(labels.archived),
-                            ),
-                          parts.indicator(
-                            h.span.class(
-                              "pointer-events-none absolute top-0 left-0 h-[var(--active-tab-height)] w-[var(--active-tab-width)] translate-x-[var(--active-tab-left)] translate-y-[var(--active-tab-top)] rounded-sm bg-background shadow-sm transition-[translate,width,height] duration-200 ease-out motion-reduce:transition-none",
-                            ),
-                          ),
+                    TabsRoot(h, parts, { class: "min-h-0 gap-0" }).children(
+                      TabsList(h, parts, {
+                        variant: "segmented",
+                        fill: true,
+                        class: "mx-2 my-2 data-[fill]:w-auto",
+                      }).children(
+                        TabsTab(h, parts, {
+                          class: "min-w-0",
+                          value: "inbox",
+                        }).children(
+                          InboxIcon(h, { size: 16 }),
+                          h.span.class("truncate").children(labels.inbox),
+                          inbox.length > 0 &&
+                            h.span
+                              .class(
+                                "rounded-full bg-secondary px-1.5 text-xs text-secondary-foreground tabular-nums",
+                              )
+                              .children(String(inbox.length)),
                         ),
-                      parts
-                        .panel({
-                          element: h.div.class("flex min-h-0 flex-col"),
-                          value: model.tab,
-                        })
-                        ?.children(
-                          model.tab === "inbox" &&
-                            props.canArchive &&
-                            inboxIds.length > 0 &&
-                            h.div
-                              .class("shrink-0 border-b p-2")
-                              .children(
-                                archiveButton(
-                                  inboxIds,
-                                  labels.archiveAll,
-                                  true,
-                                ),
-                              ),
-                          props.isLoading
-                            ? h.p
-                                .attr("role", "status")
-                                .class("p-6 text-sm")
-                                .children(labels.loading)
-                            : props.error || rows.length === 0
-                              ? h.div
-                                  .class(
-                                    "grid justify-items-center gap-2 p-6 text-center",
-                                  )
-                                  .children(
-                                    (props.error
-                                      ? AlertIcon
+                        TabsTab(h, parts, {
+                          class: "min-w-0",
+                          value: "archive",
+                        }).children(
+                          ArchiveTabIcon(h, { size: 16 }),
+                          h.span.class("truncate").children(labels.archived),
+                        ),
+                        TabsIndicator(h, parts, {
+                          class: "motion-reduce:transition-none",
+                        }),
+                      ),
+                      TabsPanel(h, parts, {
+                        class: "flex min-h-0 flex-col",
+                        value: model.tab,
+                      })?.children(
+                        model.tab === "inbox" &&
+                          props.canArchive &&
+                          inboxIds.length > 0 &&
+                          h.div
+                            .class("shrink-0 border-b p-2")
+                            .children(
+                              archiveButton(inboxIds, labels.archiveAll, true),
+                            ),
+                        props.isLoading
+                          ? h.p
+                              .attr("role", "status")
+                              .class("p-6 text-sm")
+                              .children(labels.loading)
+                          : props.error || rows.length === 0
+                            ? h.div
+                                .class(
+                                  "grid justify-items-center gap-2 p-6 text-center",
+                                )
+                                .children(
+                                  (props.error
+                                    ? AlertIcon
+                                    : model.tab === "inbox"
+                                      ? BellDotIcon
+                                      : ArchiveIcon)(h),
+                                  h.strong.children(
+                                    props.error
+                                      ? labels.errorTitle
                                       : model.tab === "inbox"
-                                        ? BellDotIcon
-                                        : ArchiveIcon)(h),
-                                    h.strong.children(
+                                        ? labels.emptyInboxTitle
+                                        : labels.emptyArchiveTitle,
+                                  ),
+                                  h.p
+                                    .class("text-muted-foreground text-sm")
+                                    .children(
                                       props.error
-                                        ? labels.errorTitle
+                                        ? labels.errorDescription
                                         : model.tab === "inbox"
-                                          ? labels.emptyInboxTitle
-                                          : labels.emptyArchiveTitle,
+                                          ? labels.emptyInboxDescription
+                                          : labels.emptyArchiveDescription,
                                     ),
-                                    h.p
-                                      .class("text-muted-foreground text-sm")
-                                      .children(
-                                        props.error
-                                          ? labels.errorDescription
-                                          : model.tab === "inbox"
-                                            ? labels.emptyInboxDescription
-                                            : labels.emptyArchiveDescription,
-                                      ),
-                                  )
-                              : ScrollArea(h, {
-                                  view: (area) =>
-                                    ScrollAreaRoot(h, area, {
+                                )
+                            : ScrollArea(h, {
+                                view: (area) =>
+                                  ScrollAreaRoot(h, area, {
+                                    class:
+                                      "flex min-h-0 flex-col rounded-none border-0 bg-transparent",
+                                  }).children(
+                                    ScrollAreaViewport(h, area, {
                                       class:
-                                        "flex min-h-0 flex-col rounded-none border-0 bg-transparent",
+                                        "h-auto min-h-0 max-h-[min(24rem,60svh)]",
                                     }).children(
-                                      ScrollAreaViewport(h, area, {
-                                        class:
-                                          "h-auto min-h-0 max-h-[min(24rem,60svh)]",
+                                      ScrollAreaContent(h, area, {
+                                        class: "w-full min-w-0",
                                       }).children(
-                                        ScrollAreaContent(h, area, {
-                                          class: "w-full min-w-0",
-                                        }).children(
-                                          h.ul
-                                            .class("w-full min-w-0 divide-y")
-                                            .children(
-                                              rows.map((item) => {
-                                                const unread =
-                                                  !item.readAt &&
-                                                  !item.archivedAt;
-                                                const canArchive =
-                                                  props.canArchive &&
-                                                  model.tab === "inbox";
-                                                const rowClass = cn(
-                                                  notificationRowLayout,
-                                                  canArchive &&
-                                                    notificationArchiveInset,
-                                                );
-                                                const details = h.span
-                                                  .class(
-                                                    "grid min-w-0 gap-1 text-sm",
-                                                  )
-                                                  .children(
+                                        h.ul
+                                          .class("w-full min-w-0 divide-y")
+                                          .children(
+                                            rows.map((item) => {
+                                              const unread =
+                                                !item.readAt &&
+                                                !item.archivedAt;
+                                              const canArchive =
+                                                props.canArchive &&
+                                                model.tab === "inbox";
+                                              const rowClass = cn(
+                                                notificationRowLayout,
+                                                canArchive &&
+                                                  notificationArchiveInset,
+                                              );
+                                              const details = h.span
+                                                .class(
+                                                  "grid min-w-0 gap-1 text-sm",
+                                                )
+                                                .children(
+                                                  h.span
+                                                    .class(
+                                                      "flex items-center gap-2 font-medium",
+                                                    )
+                                                    .children(
+                                                      unread &&
+                                                        h.span
+                                                          .attr(
+                                                            "aria-hidden",
+                                                            "true",
+                                                          )
+                                                          .class(
+                                                            "size-2 shrink-0 rounded-full bg-primary",
+                                                          ),
+                                                      item.title,
+                                                    ),
+                                                  item.description &&
                                                     h.span
                                                       .class(
-                                                        "flex items-center gap-2 font-medium",
+                                                        "line-clamp-2 text-muted-foreground text-xs",
                                                       )
                                                       .children(
-                                                        unread &&
-                                                          h.span
-                                                            .attr(
-                                                              "aria-hidden",
-                                                              "true",
-                                                            )
-                                                            .class(
-                                                              "size-2 shrink-0 rounded-full bg-primary",
-                                                            ),
+                                                        item.description,
+                                                      ),
+                                                  h.span
+                                                    .class(
+                                                      "text-muted-foreground text-xs",
+                                                    )
+                                                    .children(
+                                                      item.timestampLabel ??
+                                                        formatNotificationDate(
+                                                          item.createdAt,
+                                                          locale,
+                                                        ),
+                                                    ),
+                                                );
+                                              return h.li
+                                                .key(item.id)
+                                                .class(
+                                                  cn(
+                                                    "relative w-full min-w-0",
+                                                    unread && "bg-muted/70",
+                                                  ),
+                                                )
+                                                .children(
+                                                  item.href
+                                                    ? h.a
+                                                        .class(
+                                                          cn(
+                                                            "hover:bg-muted block focus-visible:outline-offset-[-2px]",
+                                                            rowClass,
+                                                          ),
+                                                        )
+                                                        .attr("href", item.href)
+                                                        .children(details)
+                                                    : h.div
+                                                        .class(rowClass)
+                                                        .children(details),
+                                                  canArchive &&
+                                                    archiveButton(
+                                                      [item.id],
+                                                      labels.archiveItem(
                                                         item.title,
                                                       ),
-                                                    item.description &&
-                                                      h.span
-                                                        .class(
-                                                          "line-clamp-2 text-muted-foreground text-xs",
-                                                        )
-                                                        .children(
-                                                          item.description,
-                                                        ),
-                                                    h.span
-                                                      .class(
-                                                        "text-muted-foreground text-xs",
-                                                      )
-                                                      .children(
-                                                        item.timestampLabel ??
-                                                          formatNotificationDate(
-                                                            item.createdAt,
-                                                            locale,
-                                                          ),
-                                                      ),
-                                                  );
-                                                return h.li
-                                                  .key(item.id)
-                                                  .class(
-                                                    cn(
-                                                      "relative w-full min-w-0",
-                                                      unread && "bg-muted/70",
                                                     ),
-                                                  )
-                                                  .children(
-                                                    item.href
-                                                      ? h.a
-                                                          .class(
-                                                            cn(
-                                                              "hover:bg-muted block focus-visible:outline-offset-[-2px]",
-                                                              rowClass,
-                                                            ),
-                                                          )
-                                                          .attr(
-                                                            "href",
-                                                            item.href,
-                                                          )
-                                                          .children(details)
-                                                      : h.div
-                                                          .class(rowClass)
-                                                          .children(details),
-                                                    canArchive &&
-                                                      archiveButton(
-                                                        [item.id],
-                                                        labels.archiveItem(
-                                                          item.title,
-                                                        ),
-                                                      ),
-                                                  );
-                                              }),
-                                            ),
-                                        ),
+                                                );
+                                            }),
+                                          ),
                                       ),
-                                      ScrollAreaScrollbar(h, area),
                                     ),
-                                }),
-                        ),
+                                    ScrollAreaScrollbar(h, area),
+                                  ),
+                              }),
+                      ),
                     ),
                 }),
               ),
