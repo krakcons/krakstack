@@ -1,5 +1,12 @@
 # @krak-stack/registry
 
+## 0.11.17
+
+### Patch Changes
+
+- 34c7237: Add a controlled React CSV column mapper with source samples, required-field labels, and an English/French header toggle.
+- b970b74: Report Cloudflare and AWS WAF challenges as blocked in the Web Fetch Toolkit. Explain authentication requirements, access denials, and rate limits, including valid Retry-After hints.
+
 ## 0.11.16
 
 ### Patch Changes
@@ -57,6 +64,7 @@
   Stream connected upload progress over Server-Sent Events instead of polling from the browser.
 
   Use the server’s supported file types in the connected upload picker, and reject unsupported dropped files before starting an upload.
+
 - Enforce FileInput’s `accept` rules for both choosing and dropping files, with a localized error and no change to the existing selection when a batch is rejected.
 
 ## 0.11.10
@@ -66,6 +74,7 @@
 - Align Effect HTML data table list avatars and menu spacing with React. Support optional list image URLs, resource-style reference cells, and icons on list item actions.
 
   Match sticky data table headers, row actions, and results footers to the dialog background when rendered inside a dialog.
+
 - Fix shadcn source installation of the React adapter and support HTML locale reads on both Effect 4.2.0 and 4.2.1.
 - Add a QRCode component for React and Effect UI HTML. Both renderers generate accessible inline SVG locally using the same encoder.
 - Import `{ React }` from `@krak-stack/registry/effect-ui-adapter/react` to define models with `React.component(options).make(behaviours)` and read typed query snapshots with `React.useView(Component, props)` instead of `useModel`. Source installs place the adapter at `@/lib/effect-ui-adapter/react`.
@@ -82,9 +91,11 @@
 - 386a549: Add built-in Download and Copy link actions and show image thumbnails beside filenames in the React and Effect UI HTML Asset Table. Set a stable, authorized `url` on each row, or keep handling actions in the app.
 
   Effect UI HTML Data Table row actions accept an optional icon renderer, which Asset Table uses to match the React row menu icons.
+
 - bac7f20: Refresh managed image thumbnails after an asset is replaced without changing its shared link. Show image thumbnails in selected Asset Input attachments.
 
   Show local image thumbnails in the upload dialog, both before upload and during progress.
+
 - 386a549: Move the React and Effect UI HTML implementations of Asset Input and Asset Table into the Assets package. Both packages build from that source, so existing registry imports and source installs keep working.
 - bac7f20: Expose project roles, permission policies, and `CurrentActor` through `@krak-stack/registry/access`, without coupling reusable services to an authentication provider. Assets reads the verified request actor directly and ships a standalone `AssetsAccess` role definition. `Assets.apiLayer()` uses those grants by default and accepts an explicit permission matrix for existing projects.
 
@@ -103,13 +114,16 @@
   Start uploads at `POST /api/assets`, fetch details at `GET /api/assets/:assetId`, and search or read document chunks at `GET /api/assets/:assetId/chunks`. HTTP clients use chunk IDs instead of processing IDs.
 
   Move asset authoring HTTP handlers into the package: document retrieval, statistics, scanned uploads, replacement, and bulk deletion. Upload intents bind actor, organization, and replacement target. Export browser transport and mutation Commands through `@krak-stack/assets/commands`.
+
 - 386a549: Add built-in image, icon, and description support for virtualized combobox options in React and Effect UI HTML. Asset Input now uses the built-in option layout.
 - 386a549: Add Effect UI HTML versions of Asset Input and Asset Table. Share upload staging, progress, cancellation and publication retry between React and Effect UI, while keeping transport and asset selection application-owned.
 
   Keep publication retries isolated to their upload job, preserve cancellation when the HTML field is disabled, and match the React asset picker’s trigger and option alignment.
+
 - 386a549: Show a rounded progress bar that fills the remaining space beside the Uploading label in React and Effect UI HTML attachments.
 
   Restore the default Effect UI HTML attachment icons when no custom file icon is supplied.
+
 - bac7f20: Add a controlled Permissions Input for React and Effect UI HTML. Hosts supply grouped, assignable permissions and receive selection changes without coupling the picker to an authentication provider.
 - 386a549: Use the same default Data Table row height and separators in React and Effect UI HTML. Override them with `classes.row` on either renderer.
 - 504c0e3: Center the active navigation link when Sidebar Layout opens without scrolling the page or re-centering on every navigation.
