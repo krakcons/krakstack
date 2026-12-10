@@ -2124,6 +2124,26 @@
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
     },
     {
+      "name": "csv-column-mapper",
+      "type": "registry:component",
+      "title": "CSV Column Mapper",
+      "description": "Match source columns to import fields by position, with sample values and a first-row header toggle.",
+      "meta": {
+        "createdAt": "2026-12-10",
+        "updatedAt": "2026-12-10"
+      },
+      "docs": "The host supplies parsed column headers and samples, owns the mapping, and validates the import. Bring your own shadcn Select and Checkbox. See /docs/csv-column-mapper.",
+      "registryDependencies": ["@krak-stack/krakstack-provider"],
+      "dependencies": ["react"],
+      "files": [
+        {
+          "path": "src/components/csv-column-mapper/react.tsx",
+          "type": "registry:component",
+          "target": "components/csv-column-mapper/react.tsx"
+        }
+      ]
+    },
+    {
       "name": "choice-cards",
       "type": "registry:component",
       "title": "Choice Cards",
