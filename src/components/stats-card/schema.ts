@@ -16,6 +16,7 @@ export const StatsCardPropsSchema = Schema.Struct({
   description: Schema.String,
   className: Schema.optional(Schema.String),
   size: Schema.optional(Schema.Literals(["default", "sm"])),
+  variant: Schema.optional(Schema.Literals(["card", "embedded"])),
   valueClassName: Schema.optional(Schema.String),
 }).annotate({ identifier: "StatsCardProps" });
 

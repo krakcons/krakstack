@@ -1,8 +1,7 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { Layers as LayersIcon } from "@/lib/lucide-effect";
-import { StatsCard } from "./html";
-import { statsCardPreviewProps } from "./index.preview";
+import { MetricCard, MetricTabs } from "./html.usage";
+import { metricTabsPreviewClass, statsCardPreviewProps } from "./index.preview";
 
 export const Preview = Html.component({
   name: "StatsCardPreview",
@@ -11,11 +10,24 @@ export const Preview = Html.component({
 }).make({
   init: () => null,
   update: () => null,
-  view: (h) =>
-    h.div.class("max-w-sm").children(
-      StatsCard(h, {
-        props: statsCardPreviewProps(),
-        slots: { icon: LayersIcon(h, { size: 16 }) },
-      }),
-    ),
+  view: (h) => {
+    const { cardHeading, tabsHeading, card, label, metrics } =
+      statsCardPreviewProps();
+    return h.div
+      .class("w-full max-w-lg space-y-6")
+      .children(
+        h.section
+          .class("max-w-sm space-y-3")
+          .children(
+            h.h3.class("text-sm font-medium").children(cardHeading),
+            h.div.class("group/card-link").children(MetricCard(h, card)),
+          ),
+        h.section
+          .class(metricTabsPreviewClass)
+          .children(
+            h.h3.class("text-sm font-medium").children(tabsHeading),
+            MetricTabs(h, { props: { label, metrics } }),
+          ),
+      );
+  },
 });

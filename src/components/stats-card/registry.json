@@ -4,7 +4,7 @@
     "item": {
       "name": "stats-card",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-11"
       },
       "type": "registry:block",
       "title": "Stats Card",
@@ -44,7 +44,7 @@
       "description": "Display a metric, title, and description with optional icon and content slots.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-11"
       },
       "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
       "registryDependencies": [],

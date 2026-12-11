@@ -1,9 +1,10 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { resolveStatsCardClasses } from "./classes";
+import { embeddedStatsCardClasses, resolveStatsCardClasses } from "./classes";
 import { StatsCardPropsSchema } from "./schema";
 
 export type { StatsCardProps } from "./schema";
+export { statsCardTabsClasses } from "./classes";
 
 export const StatsCard = Html.component({
   name: "StatsCard",
@@ -25,6 +26,14 @@ export const StatsCard = Html.component({
       size = "default",
       valueClassName,
     } = h.props;
+    if (h.props.variant === "embedded") {
+      return h.span.class(embeddedStatsCardClasses.root, h.props.classes?.root, className).children(
+        h.span.class(embeddedStatsCardClasses.header).children(title, h.slots.icon),
+        h.span.class(statsCardClasses.value, valueClassName).children(String(value)),
+        h.slots.content,
+        description && h.span.class(statsCardClasses.description).children(description),
+      );
+    }
     return h.div
       .attrs({ "data-slot": "card", "data-size": size })
       .class(

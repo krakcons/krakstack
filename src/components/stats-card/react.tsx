@@ -8,8 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { resolveStatsCardClasses } from "./classes";
+import { embeddedStatsCardClasses, resolveStatsCardClasses } from "./classes";
 import type { StatsCardProps as SharedProps } from "./schema";
+
+export { statsCardTabsClasses } from "./classes";
 
 export type StatsCardProps = SharedProps & {
   icon: ReactNode;
@@ -33,10 +35,22 @@ export const StatsCard = ({
   children,
   className,
   size = "default",
+  variant = "card",
   valueClassName,
 }: StatsCardProps) => {
   const statsCardClasses = resolveStatsCardClasses(classOverrides);
   const normalizedIcon = normalizeIcon(icon);
+
+  if (variant === "embedded") {
+    return (
+      <span className={[embeddedStatsCardClasses.root, classOverrides?.root, className].filter(Boolean).join(" ")}>
+        <span className={embeddedStatsCardClasses.header}>{title}{normalizedIcon}</span>
+        <span className={[statsCardClasses.value, valueClassName].filter(Boolean).join(" ")}>{value}</span>
+        {children}
+        {description && <span className={statsCardClasses.description}>{description}</span>}
+      </span>
+    );
+  }
 
   return (
     <Card

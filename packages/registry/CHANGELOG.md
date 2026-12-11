@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.21
+
+### Patch Changes
+
+- Add an embedded StatsCard variant and connected tab styles for React and Effect UI HTML.
+
 ## 0.11.20
 
 ### Patch Changes
