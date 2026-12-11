@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.20
+
+### Patch Changes
+
+- Keep data table search inputs responsive while debouncing filter updates in React and Effect UI HTML. Align the search input with the toolbar menubar and keep the clear button the same size and position across renderers.
+
 ## 0.11.19
 
 ### Patch Changes

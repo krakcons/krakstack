@@ -16,6 +16,8 @@ const cellTriggerFocus =
 // Sticky regions must stay opaque when rows or columns scroll underneath.
 export const tableSurfaceContext =
   "in-[[role=dialog]]:[--data-table-dialog-surface:var(--popover)]";
+export const tableSearchClearClass =
+  "absolute inset-y-0 end-1 my-auto size-7 rounded-md p-0 [&_svg]:size-4";
 const tableSurface =
   "bg-[color:var(--data-table-surface,var(--data-table-dialog-surface,var(--background)))]";
 
@@ -37,7 +39,7 @@ export const tableClasses = {
   toolbarSearch: "relative min-w-0 flex-[1_1_12rem]",
   toolbarMenus: "w-max min-w-0 max-w-full",
   menubar:
-    "h-auto w-full flex-wrap justify-start border border-input bg-transparent",
+    "h-auto min-h-9 w-full flex-wrap justify-start border border-input bg-transparent py-0.5",
   cell: "overflow-hidden",
   cellContent: "min-w-0 wrap-anywhere",
   actionTrigger: `size-8 ${cellTriggerFocus}`,

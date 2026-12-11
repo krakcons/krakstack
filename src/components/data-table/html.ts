@@ -88,6 +88,7 @@ import {
   tableBadgeFilterOptions,
   tableFeatures,
   tableQuery,
+  tableSearchValue,
   tableDataColumns,
   tableInitials,
   tablePreferences,
@@ -115,6 +116,7 @@ import {
   tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
+  tableSearchClearClass,
   tableSurfaceContext,
 } from "./classes";
 
@@ -255,6 +257,7 @@ export const DataTable = Html.component({
     const locale = props.locale ?? h.reads.localeConfig?.locale ?? "en";
     const copy = htmlDataTableMessages(locale, props.messages);
     const query = tableQuery(props, model);
+    const searchValue = tableSearchValue(model.searchDraft, query.globalFilter);
     const features = tableFeatures(props);
     const columns = props.columnDefs.filter(
       ({ id }) => model.columnVisibility[id] !== false,
@@ -1683,24 +1686,24 @@ export const DataTable = Html.component({
                   "text-muted-foreground pointer-events-none absolute top-1/2 start-3 -translate-y-1/2",
               }),
               Input(h, {
-                class: cn("ps-9", query.globalFilter && "pe-10"),
+                class: cn("h-9 ps-9", searchValue && "pe-10"),
                 element: h.input.attrs({
-                   type: "text",
-                   role: "searchbox",
-                   inputmode: "search",
+                  type: "text",
+                  role: "searchbox",
+                  inputmode: "search",
                   placeholder: copy.search,
                 }),
-                props: { value: query.globalFilter ?? "" },
+                props: { value: searchValue },
                 onUpdate: ({ value }) => Message.SearchChanged({ value }),
               }).attr("aria-label", copy.search),
-              !!query.globalFilter &&
+              !!searchValue &&
                 Button(h, {
-                  class: "absolute end-1 top-1/2 -translate-y-1/2",
+                  class: cn(tableSearchClearClass, "active:translate-y-0"),
                   size: "icon-sm",
                   variant: "ghost",
-                  onPress: Message.SearchChanged({ value: "" }),
+                  onPress: Message.SearchCleared(),
                 })
-                   .attr("aria-label", copy.searchClear)
+                  .attr("aria-label", copy.searchClear)
                   .children(X(h, { size: 16 })),
             ),
           ((features.filtering && filterColumns.length > 0) ||

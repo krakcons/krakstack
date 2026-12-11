@@ -125,6 +125,7 @@ import {
   tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
+  tableSearchClearClass,
   tableSurfaceContext,
 } from "./classes";
 import {
@@ -166,6 +167,7 @@ import {
   readTablePreferences,
   writeTablePreferences,
   tablePreferences,
+  tableSearchValue,
 } from "./index";
 import type {
   DataTableCommonFeatures,
@@ -1392,7 +1394,10 @@ type DataTableStore<TData extends RowData> = {
   config: ResolvedConfig<TData>;
   state: DataTableState;
   model: DataTableModel<TData> & { page: number; paginationVisible: boolean };
-  ui: Pick<TableModel, "exporting" | "exportFailed" | "failedImages">;
+  ui: Pick<
+    TableModel,
+    "exporting" | "exportFailed" | "failedImages" | "searchDraft"
+  >;
 };
 
 type Send = (message: typeof Message.Type) => void;
@@ -1927,6 +1932,10 @@ const DataTableToolbar = <TData extends RowData>({
   const exportPending = useRef(false);
   const { exporting, exportFailed } = store.ui;
   const { features, labels } = store.config;
+  const searchValue = tableSearchValue(
+    store.ui.searchDraft,
+    store.state.globalFilter,
+  );
   const model = deriveModel(store);
   const selectedRows = getSelectedRows(store, model);
   const grouping = features.grouping;
@@ -1990,13 +1999,16 @@ const DataTableToolbar = <TData extends RowData>({
               send(Message.SearchChanged({ value: event.target.value }))
             }
             placeholder={labels.filter}
-            value={store.state.globalFilter ?? ""}
+            value={searchValue}
           />
-          {store.state.globalFilter ? (
+          {searchValue ? (
             <Button
               aria-label={labels.filter}
-              className="absolute top-1/2 right-1 size-7 -translate-y-1/2 active:not-aria-[haspopup]:-translate-y-1/2"
-              onClick={() => send(Message.SearchChanged({ value: "" }))}
+              className={cn(
+                tableSearchClearClass,
+                "active:not-aria-[haspopup]:translate-y-0",
+              )}
+              onClick={() => send(Message.SearchCleared())}
               size="icon"
               variant="ghost"
             >

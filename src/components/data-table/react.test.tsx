@@ -171,7 +171,7 @@ describe("DataTable virtualization", () => {
     fireEvent.change(screen.getByPlaceholderText("Filter results..."), {
       target: { value: "Record 19" },
     });
-    expect(viewport.scrollTop).toBe(0);
+    await waitFor(() => expect(viewport.scrollTop).toBe(0));
     // Unlike browsers, jsdom does not emit scroll events for scrollTop writes.
     fireEvent.scroll(viewport);
     await screen.findByText("Record 19");
@@ -2596,7 +2596,7 @@ describe("DataTable model", () => {
     expect(screen.queryByText("Record 101")).toBeNull();
   });
 
-  it("controls API-ready query state while keeping UI state internal", () => {
+  it("shows rapid search input immediately and requests only the final query", async () => {
     const onStateChange = vi.fn();
     render(
       <DataTable
@@ -2621,17 +2621,23 @@ describe("DataTable model", () => {
     );
     expect(onStateChange).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByDisplayValue("Alpha"), {
-      target: { value: "Beta" },
-    });
-    expect(onStateChange).toHaveBeenCalledWith(
-      expect.objectContaining({
-        page: 0,
-        pageSize: 10,
-        globalFilter: "Beta",
-        sort: [{ id: "name", direction: "desc" }],
-      }),
+    const input = screen.getByRole<HTMLInputElement>("textbox");
+    for (const value of ["B", "Be", "Bet", "Beta"]) {
+      fireEvent.change(input, { target: { value } });
+      expect(input.value).toBe(value);
+    }
+    expect(onStateChange).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(onStateChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          page: 0,
+          pageSize: 10,
+          globalFilter: "Beta",
+          sort: [{ id: "name", direction: "desc" }],
+        }),
+      ),
     );
+    expect(input.value).toBe("Beta");
   });
 
   it("clears a controlled filter in one click when the URL state omits the cleared field", () => {

@@ -661,6 +661,9 @@ export const DataTableMessage = UiSchema.TaggedEnum({
   },
   SubmenuClosed: { key: Schema.String },
   SearchChanged: { value: Schema.String },
+  SearchCleared: {},
+  SearchSettled: { value: Schema.String },
+  SearchReconciled: {},
   FilterInputChanged: {
     field: Schema.Literals(["primary", "secondary"]),
     value: Schema.String,
@@ -699,6 +702,13 @@ export const dataTableOptions = {
     failedImages: Schema.Array(Schema.String),
     selectedRowIds: Schema.Array(Schema.String),
     query: DataTableQuerySchema,
+    searchDraft: Schema.NullOr(
+      Schema.Struct({
+        value: Schema.String,
+        base: Schema.String,
+        submitted: Schema.NullOr(Schema.String),
+      }),
+    ),
     preferencesLoaded: Schema.Boolean,
     columnVisibility: Schema.Record(Schema.String, Schema.Boolean),
     columnSizing: Schema.Record(Schema.String, Schema.Finite),
@@ -743,6 +753,22 @@ export const tableQuery = (
   model: TableModel,
 ): DataTablePublicState =>
   props.state ?? { ...model.query, sort: props.sort ?? model.query.sort };
+
+const activeSearchDraft = (
+  draft: TableModel["searchDraft"],
+  applied: string,
+) =>
+  draft && (draft.base === applied || draft.submitted === applied)
+    ? draft
+    : null;
+
+export const tableSearchValue = (
+  draft: TableModel["searchDraft"],
+  globalFilter: string | undefined,
+) =>
+  activeSearchDraft(draft, globalFilter ?? "")?.value ??
+  globalFilter ??
+  "";
 
 export const tableFeatures = (props: DataTableProps) => ({
   ...props.features,
@@ -1020,6 +1046,25 @@ const changeQuery = (
       : { ...state, sort: $.props.sort ? $.model.query.sort : state.sort },
   }).emit(DataTableEvents.StateChanged({ state }));
   return legacy ? step.emit(legacy) : step;
+};
+
+const applySearch = ($: TableUpdate, value: string) => {
+  const base = tableQuery($.props, $.model).globalFilter ?? "";
+  const draft = activeSearchDraft($.model.searchDraft, base);
+  if (value === base && draft?.base === base && draft.submitted !== null)
+    return $.evolve({ searchDraft: { ...draft, value } });
+  return changeQuery(
+    $,
+    { globalFilter: value || undefined, page: 0 },
+    {
+      menu: null,
+      // Keep showing the submitted text until the controlled query catches up.
+      searchDraft:
+        $.props.state && value !== base
+          ? { value, base, submitted: value }
+          : null,
+    },
+  );
 };
 
 export const tableFilterDraft = (
@@ -1570,14 +1615,37 @@ const update: (
       }),
     SubmenuClosed: ($, { key }) =>
       $.model.submenu === key ? $.evolve({ submenu: null }) : $.model,
-    SearchChanged: ($, { value }) =>
-      tableFeatures($.props).search
-        ? changeQuery(
-            $,
-            { globalFilter: value || undefined, page: 0 },
-            { menu: null },
-          )
-        : $.model,
+    SearchChanged: ($, { value }) => {
+      if (!tableFeatures($.props).search) return $.model;
+      const base = tableQuery($.props, $.model).globalFilter ?? "";
+      const draft = activeSearchDraft($.model.searchDraft, base);
+      return $.evolve({
+        searchDraft: {
+          value,
+          base,
+          submitted: draft?.base === base ? draft.submitted : null,
+        },
+      });
+    },
+    SearchCleared: ($) =>
+      tableFeatures($.props).search ? applySearch($, "") : $.model,
+    SearchSettled: ($, { value }) => {
+      const base = tableQuery($.props, $.model).globalFilter ?? "";
+      const draft = activeSearchDraft($.model.searchDraft, base);
+      return tableFeatures($.props).search && draft?.value === value
+        ? applySearch($, value)
+        : $.model;
+    },
+    SearchReconciled: ($) => {
+      const base = tableQuery($.props, $.model).globalFilter ?? "";
+      const draft = activeSearchDraft($.model.searchDraft, base);
+      return $.evolve({
+        searchDraft:
+          tableFeatures($.props).search && draft && draft.value !== base
+            ? { ...draft, base, submitted: null }
+            : null,
+      });
+    },
     FilterInputChanged: ($, { field, value }) => {
       const draft = $.model.filterDraft;
       return draft
@@ -1777,15 +1845,32 @@ export const dataTableBehaviours = {
     model: TableModel;
   }) => {
     const correction = serverPageCorrection(props, model);
-    return correction
-      ? [
-          Subscription.make(
-            "reconcile-server-page",
-            [correction.requested, correction.page, correction.size],
-            () => Stream.make(DataTableMessage.ServerPageInvalidated()),
-          ),
-        ]
-      : [];
+    const applied = tableQuery(props, model).globalFilter ?? "";
+    const draft = model.searchDraft;
+    const searchEnabled = tableFeatures(props).search;
+    return [
+      correction &&
+        Subscription.make(
+          "reconcile-server-page",
+          [correction.requested, correction.page, correction.size],
+          () => Stream.make(DataTableMessage.ServerPageInvalidated()),
+        ),
+      draft &&
+        (!searchEnabled || draft.base !== applied
+          ? Subscription.make(
+              "reconcile-search",
+              Stream.make(DataTableMessage.SearchReconciled()),
+            )
+          : draft.value !== draft.submitted &&
+            (draft.value !== applied || draft.submitted === null) &&
+            Subscription.make("debounce-search", draft.value, (value) =>
+              Stream.fromEffect(
+                Effect.sleep("250 millis").pipe(
+                  Effect.as(DataTableMessage.SearchSettled({ value })),
+                ),
+              ),
+            )),
+    ];
   },
   init: ({ props }: { props: DataTableProps }): TableModel => ({
     menu: null,
@@ -1793,6 +1878,7 @@ export const dataTableBehaviours = {
     menuQuery: "",
     failedImages: [],
     selectedRowIds: [],
+    searchDraft: null,
     query: {
       globalFilter: props.initialState?.globalFilter,
       filters: props.initialState?.filters,

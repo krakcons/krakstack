@@ -2,6 +2,7 @@
 import { expect, it } from "@effect/vitest";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { Effect } from "effect";
+import { TestClock } from "effect/testing";
 import { BrowserHost } from "effect/ui/html";
 import { Preview } from "./html.preview";
 import { DataTable } from "./html";
@@ -115,20 +116,29 @@ it.effect(
         yield* Effect.promise(() =>
           within(target).findByDisplayValue("Signup"),
         );
-        const field = within(target).getByDisplayValue("Signup");
-        fireEvent.input(field, { target: { value: "Billing" } });
+        const field =
+          within(target).getByDisplayValue<HTMLInputElement>("Signup");
+        for (const value of ["B", "Bil", "Billing"]) {
+          fireEvent.input(field, { target: { value } });
+          expect(field.value).toBe(value);
+        }
+        expect(requested).toEqual([]);
+        yield* TestClock.adjust("250 millis");
         yield* Effect.promise(() =>
           waitFor(() =>
-            expect(requested).toContainEqual({
-              ...state,
-              globalFilter: "Billing",
-            }),
+            expect(requested).toEqual([{ ...state, globalFilter: "Billing" }]),
           ),
         );
+        expect(field.value).toBe("Billing");
+        fireEvent.input(field, { target: { value: "Billing dashboard" } });
+        publish({ ...state, globalFilter: "Billing" });
+        expect(field.value).toBe("Billing dashboard");
         publish({ ...state, globalFilter: "Release" });
         yield* Effect.promise(() =>
           within(target).findByDisplayValue("Release"),
         );
+        yield* TestClock.adjust("250 millis");
+        expect(requested).toEqual([{ ...state, globalFilter: "Billing" }]);
       }),
     ),
 );

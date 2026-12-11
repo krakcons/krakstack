@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { TestClock } from "effect/testing";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
 import { DataTable, DataTableEdit, DataTableEvents } from "./html";
@@ -173,6 +174,7 @@ describe("DataTable HTML", () => {
       const search = HtmlLocator.role("searchbox", { name: "Search" });
       yield* play.expect(search).toHaveAttribute("type", "text");
       yield* play.type(search, "$50.00");
+      yield* TestClock.adjust("250 millis");
       yield* play
         .expect(HtmlLocator.role("cell", { name: "$50.00" }))
         .toExist();
@@ -332,6 +334,7 @@ describe("DataTable HTML", () => {
           HtmlLocator.role("searchbox", { name: "Search" }),
           "gam",
         );
+        yield* TestClock.adjust("250 millis");
         yield* play.expect(checkbox("Select row: Gamma")).toExist();
         yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
         yield* play.expect(button("Go to next page")).toBeDisabled();
@@ -482,6 +485,7 @@ describe("DataTable HTML", () => {
           HtmlLocator.role("searchbox", { name: "Search" }),
           "beta",
         );
+        yield* TestClock.adjust("250 millis");
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
         yield* play.click(item("Columns"));
@@ -524,6 +528,7 @@ describe("DataTable HTML", () => {
           HtmlLocator.role("searchbox", { name: "Search" }),
           "draft",
         );
+        yield* TestClock.adjust("250 millis");
         expect(play.root.emitted).toContainEqual(
           DataTableEvents.StateChanged({
             state: { ...state, page: 0, globalFilter: "draft" },
