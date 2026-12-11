@@ -1,15 +1,13 @@
 import { Effect, Redacted } from "effect";
 import { Mount, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { CopyButton } from "@/components/copy-button/html";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import { inputVariants } from "@/components/effectcn/input";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
-  Check,
   CircleAlert as AlertIcon,
-  Copy,
   RefreshCw as RetryIcon,
-  TriangleAlert,
 } from "@/lib/lucide-effect";
 import { resolveErrorComponentClasses } from "./classes";
 import {
@@ -56,10 +54,10 @@ export const makeErrorComponent = (renderFeedback?: FeedbackView) =>
         locale,
         model.reportedAt,
       );
-      const current =
-        model.copied && Redacted.value(model.copied.report) === report
-          ? model.copied
-          : null;
+      const redactedReport = Redacted.make(report);
+      const copyFailed =
+        model.failedReport !== null &&
+        Redacted.value(model.failedReport) === report;
       return h.main
         .class(
           `flex min-h-[60vh] items-center justify-center p-6 ${h.props.className ?? ""}`,
@@ -87,29 +85,29 @@ export const makeErrorComponent = (renderFeedback?: FeedbackView) =>
                   .children(copy.home),
                 renderFeedback?.(h, report),
               ),
-              Button(h, {
-                props: { type: "button" },
-                variant: "link",
-                onPress: Message.Copy({ report: Redacted.make(report) }),
-              }).children(
-                current?.success
-                  ? Check(h, { size: 16 })
-                  : current?.success === false
-                    ? TriangleAlert(h, { size: 16 })
-                    : Copy(h, { size: 16 }),
-                copy.copy,
-              ),
-              h.p
-                .attr("role", "status")
-                .class(current?.success === false ? "text-sm" : "sr-only")
-                .children(
-                  current
-                    ? current.success
-                      ? copy.copied
-                      : copy.copyFailed
-                    : "",
-                ),
-              current?.success === false &&
+              CopyButton(h, {
+                props: {
+                  value: redactedReport,
+                  copyVariant: "large",
+                  variant: "link",
+                  className: "text-primary",
+                  locale,
+                  messages: {
+                    [locale]: {
+                      copy: copy.copy,
+                      copied: copy.copied,
+                      copyFailed: copy.copyFailed,
+                    },
+                  },
+                },
+                onEmit: {
+                  Copied: () => Message.Copied(),
+                  CopyFailed: () =>
+                    Message.CopyFailed({ report: redactedReport }),
+                },
+              }),
+              copyFailed && h.p.class("text-sm").children(copy.copyFailed),
+              copyFailed &&
                 h.textarea
                   .class(inputVariants({ class: "h-auto min-h-16 py-2" }))
                   .onMount(SelectReportOnFocus({}))

@@ -1,5 +1,5 @@
-import { Effect, Redacted, Schema } from "effect";
-import { Command, Component, UiSchema } from "effect/ui";
+import { Schema } from "effect";
+import { Component, UiSchema } from "effect/ui";
 import {
   ErrorComponentHtmlPropsSchema,
   type ErrorComponentMessageTranslations,
@@ -90,33 +90,16 @@ export const errorComponentReport = (
 const Report = Schema.Redacted(Schema.String, { disallowJsonEncode: true });
 export const ErrorComponentMessage = UiSchema.TaggedEnum({
   Retry: {},
-  Copy: { report: Report },
-  Copied: { report: Report, success: Schema.Boolean },
+  Copied: {},
+  CopyFailed: { report: Report },
 });
 export const ErrorComponentEvents = UiSchema.TaggedEnum({ Retry: {} });
-const CopyReport = Command.make(
-  "error-component/CopyReport",
-  { args: { report: Report }, mode: "switch" },
-  ({ report }) =>
-    Effect.tryPromise(() =>
-      navigator.clipboard.writeText(Redacted.value(report)),
-    ).pipe(
-      Effect.match({
-        onSuccess: () =>
-          ErrorComponentMessage.Copied({ report, success: true }),
-        onFailure: () =>
-          ErrorComponentMessage.Copied({ report, success: false }),
-      }),
-    ),
-);
 export const errorComponentOptions = {
   name: "ErrorComponent",
   props: ErrorComponentHtmlPropsSchema,
   model: Schema.Struct({
     reportedAt: Schema.String,
-    copied: Schema.NullOr(
-      Schema.Struct({ report: Report, success: Schema.Boolean }),
-    ),
+    failedReport: Schema.NullOr(Report),
   }),
   message: ErrorComponentMessage,
   events: ErrorComponentEvents,
@@ -136,11 +119,14 @@ const update: (
     $.props.retryable === false
       ? $.model
       : $.emit(ErrorComponentEvents.Retry()),
-  Copy: ($, { report }) => $.run(CopyReport.make({ report })),
-  Copied: ($, { report, success }) => $.evolve({ copied: { report, success } }),
+  Copied: ($) => $.evolve({ failedReport: null }),
+  CopyFailed: ($, { report }) => $.evolve({ failedReport: report }),
 });
 
 export const errorComponentBehaviours = {
-  init: (): Model => ({ reportedAt: new Date().toISOString(), copied: null }),
+  init: (): Model => ({
+    reportedAt: new Date().toISOString(),
+    failedReport: null,
+  }),
   update,
 };
