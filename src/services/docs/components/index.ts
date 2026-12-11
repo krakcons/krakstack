@@ -8,6 +8,17 @@ import type { DocsLayoutProps } from "./schema";
 export type DocsHref = (path: string, locale: typeof DocsLocale.Type) => string;
 export const defaultDocsHref: DocsHref = (path) => path;
 
+export const isDocsDocumentLoading = <A, E>(
+  result: AsyncResult.AsyncResult<A, E> | undefined,
+  page: { readonly slug: string; readonly locale: string } | undefined,
+  locale: typeof DocsLocale.Type,
+  slug: string | undefined,
+) =>
+  !result ||
+  AsyncResult.isInitial(result) ||
+  (AsyncResult.isWaiting(result) &&
+    (page?.slug !== (slug || "introduction") || page.locale !== locale));
+
 export const docsGroups = (
   links: readonly DocsLink[],
   href: (path: string) => string,

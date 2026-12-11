@@ -9,10 +9,25 @@ import {
   docsOptions,
   docsBehaviours,
   docsPageNeighbors,
+  isDocsDocumentLoading,
   isDocsSearchLoading,
   docsSearchGroups,
 } from "./index";
 import { docsSearchLayer } from "../client";
+
+it("loads a new docs article without hiding the current article on refresh", () => {
+  const page = { slug: "introduction", locale: "en" };
+  const refreshing = AsyncResult.success(page, { waiting: true });
+  expect(
+    isDocsDocumentLoading(AsyncResult.initial(), undefined, "en", undefined),
+  ).toBe(true);
+  expect(isDocsDocumentLoading(refreshing, page, "en", undefined)).toBe(false);
+  expect(isDocsDocumentLoading(refreshing, page, "en", "search")).toBe(true);
+  expect(isDocsDocumentLoading(refreshing, page, "fr", undefined)).toBe(true);
+  expect(
+    isDocsDocumentLoading(AsyncResult.success({}), undefined, "en", "missing"),
+  ).toBe(false);
+});
 
 it("shows loading only while a nonempty remote search is pending", () => {
   expect(isDocsSearchLoading("guide", undefined, true)).toBe(true);

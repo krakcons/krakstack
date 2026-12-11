@@ -9,6 +9,22 @@ test.skip(
   "Requires a production build/server",
 );
 
+test.describe("docs introduction SSR", () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const locale of ["en", "fr"]) {
+    test(`${locale}: the default docs route renders the article without JavaScript`, async ({
+      page,
+    }) => {
+      const response = await page.goto(`${origin}/${locale}/docs`);
+      expect(response?.status()).toBe(200);
+      await expect(
+        page.getByRole("article").getByRole("heading", { level: 1 }),
+      ).toHaveText("Introduction");
+    });
+  }
+});
+
 test("webhook DataTable hydrates and the HTML status filter works", async ({
   page,
 }) => {

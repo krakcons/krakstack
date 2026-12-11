@@ -3,6 +3,7 @@ import { AsyncResult } from "effect/reactivity";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { AppBrand } from "@/components/app-brand/html";
+import { Loading } from "@/components/loading/html";
 import { SearchMenu } from "@/components/search-menu/html";
 import {
   SidebarHtmlNavItem,
@@ -28,6 +29,7 @@ import {
   docsGroups,
   docsPageNeighbors,
   docsSidebarGroups,
+  isDocsDocumentLoading,
   isDocsSearchLoading,
   docsOptions,
   searchGroups,
@@ -285,7 +287,6 @@ export const createDocs = ({
     queries: {
       document: {
         query: DocsDocument,
-        dropPrevious: true,
         args: ({ props }) =>
           props.article
             ? undefined
@@ -305,14 +306,12 @@ export const createDocs = ({
       const defaults = docsDefaultMessages[locale];
       const result = h.queries.document;
       const data = AsyncResult.isSuccess(result) ? result.value : undefined;
-      const page = data?.page;
+      const loading =
+        !article && isDocsDocumentLoading(result, data?.page, locale, slug);
+      const page = loading ? undefined : data?.page;
       const source = page?.rawPath && (messages?.source ?? defaults.source);
       const articleProps = {
-        title:
-          page?.title ??
-          (AsyncResult.isInitial(result)
-            ? (messages?.loading ?? defaults.loading)
-            : (messages?.notFound ?? defaults.notFound)),
+        title: page?.title ?? messages?.notFound ?? defaults.notFound,
         ...(page && { description: page.description }),
         headings: page?.headings ?? [],
         ...article,
@@ -353,67 +352,76 @@ export const createDocs = ({
         slots: {
           brandIcon: h.slots.brandIcon,
           headerActions: h.slots.headerActions,
-          content: DocsArticle(h, {
-            props: articleProps,
-            slots: {
-              body: [
-                body && MarkdownContent(h, { props: body }),
-                h.slots.body,
-                page &&
-                  (source || previous || next) &&
-                  h.footer.class(footerClasses.footer).children(
-                    source &&
-                      h.a
-                        .attr("href", page.rawPath)
-                        .class(footerClasses.source)
-                        .children(source),
-                    (previous || next) &&
-                      h.nav
-                        .attr(
-                          "aria-label",
-                          messages?.pageNavigation ?? defaults.pageNavigation,
-                        )
-                        .class(footerClasses.nav)
-                        .children(
-                          previous &&
-                            h.a
-                              .attr("href", previous.href)
-                              .attr("rel", "prev")
-                              .class(footerClasses.card)
-                              .children(
-                                h.span.class(footerClasses.label).children(
-                                  ChevronLeft(h, {
-                                    className: footerClasses.icon,
-                                  }),
-                                  messages?.previous ?? defaults.previous,
-                                ),
-                                h.span
-                                  .class(footerClasses.title)
-                                  .children(previous.label),
-                              ),
-                          next &&
-                            h.a
-                              .attr("href", next.href)
-                              .attr("rel", "next")
-                              .class(footerClasses.card, footerClasses.next)
-                              .children(
-                                h.span
-                                  .class(footerClasses.label, "justify-end")
+          content: loading
+            ? Loading(h, {
+                props: {
+                  locale,
+                  label: messages?.loading ?? defaults.loading,
+                  variant: "centered",
+                },
+              })
+            : DocsArticle(h, {
+                props: articleProps,
+                slots: {
+                  body: [
+                    body && MarkdownContent(h, { props: body }),
+                    h.slots.body,
+                    page &&
+                      (source || previous || next) &&
+                      h.footer.class(footerClasses.footer).children(
+                        source &&
+                          h.a
+                            .attr("href", page.rawPath)
+                            .class(footerClasses.source)
+                            .children(source),
+                        (previous || next) &&
+                          h.nav
+                            .attr(
+                              "aria-label",
+                              messages?.pageNavigation ??
+                                defaults.pageNavigation,
+                            )
+                            .class(footerClasses.nav)
+                            .children(
+                              previous &&
+                                h.a
+                                  .attr("href", previous.href)
+                                  .attr("rel", "prev")
+                                  .class(footerClasses.card)
                                   .children(
-                                    messages?.next ?? defaults.next,
-                                    ChevronRight(h, {
-                                      className: footerClasses.icon,
-                                    }),
+                                    h.span.class(footerClasses.label).children(
+                                      ChevronLeft(h, {
+                                        className: footerClasses.icon,
+                                      }),
+                                      messages?.previous ?? defaults.previous,
+                                    ),
+                                    h.span
+                                      .class(footerClasses.title)
+                                      .children(previous.label),
                                   ),
-                                h.span
-                                  .class(footerClasses.title)
-                                  .children(next.label),
-                              ),
-                        ),
-                  ),
-              ],
-            },
-          }),
+                              next &&
+                                h.a
+                                  .attr("href", next.href)
+                                  .attr("rel", "next")
+                                  .class(footerClasses.card, footerClasses.next)
+                                  .children(
+                                    h.span
+                                      .class(footerClasses.label, "justify-end")
+                                      .children(
+                                        messages?.next ?? defaults.next,
+                                        ChevronRight(h, {
+                                          className: footerClasses.icon,
+                                        }),
+                                      ),
+                                    h.span
+                                      .class(footerClasses.title)
+                                      .children(next.label),
+                                  ),
+                            ),
+                      ),
+                  ],
+                },
+              }),
         },
       });
     },

@@ -13,7 +13,8 @@
         "@krak-stack/app-brand",
         "@krak-stack/search-menu",
         "@krak-stack/sidebar-layout",
-        "@krak-stack/markdown"
+        "@krak-stack/markdown",
+        "@krak-stack/loading"
       ],
       "dependencies": ["effect@^4.2.0", "react"],
       "files": [
@@ -85,7 +86,8 @@
         "@krak-stack/app-brand-html",
         "@krak-stack/search-menu-html",
         "@krak-stack/sidebar-layout-html",
-        "@krak-stack/markdown-html"
+        "@krak-stack/markdown-html",
+        "@krak-stack/loading-html"
       ],
       "dependencies": ["effect@^4.2.0"],
       "files": [

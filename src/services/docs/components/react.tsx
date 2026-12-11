@@ -7,6 +7,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { AppBrand } from "@/components/ui/app-brand";
+import { Loading } from "@/components/ui/loading";
 import { SearchMenu } from "@/components/ui/search-menu";
 import { SidebarLayout } from "@/components/ui/sidebar-layout";
 import { React } from "@/lib/effect-ui-adapter/react";
@@ -34,6 +35,7 @@ import {
   docsGroups,
   docsPageNeighbors,
   docsSidebarGroups,
+  isDocsDocumentLoading,
   isDocsSearchLoading,
   searchGroups,
   type DocsHref,
@@ -56,7 +58,6 @@ const documentModel = React.component({
   queries: {
     document: {
       query: DocsDocument,
-      dropPrevious: true,
       args: ({ props }) =>
         props.prefetched
           ? undefined
@@ -100,7 +101,7 @@ export const Docs = ({
 }: ReactDocsProps) => {
   const locale = requestedLocale ?? initialData?.page?.locale ?? "en";
   const initial =
-    initialData?.page?.slug === (slug ?? "introduction") &&
+    initialData?.page?.slug === (slug || "introduction") &&
     initialData.page.locale === locale
       ? initialData
       : undefined;
@@ -113,7 +114,9 @@ export const Docs = ({
   const data =
     initial ??
     (result && AsyncResult.isSuccess(result) ? result.value : undefined);
-  const page = data?.page;
+  const loading =
+    !initial && isDocsDocumentLoading(result, data?.page, locale, slug);
+  const page = loading ? undefined : data?.page;
   const {
     href: localize = defaultDocsHref,
     headerActions,
@@ -137,11 +140,7 @@ export const Docs = ({
     page?.path ?? (slug && slug !== "introduction" ? `/docs/${slug}` : "/docs"),
   );
   const { previous, next } = docsPageNeighbors(groups, currentPath);
-  const title =
-    page?.title ??
-    (!data && (!result || AsyncResult.isInitial(result))
-      ? (messages?.loading ?? defaults.loading)
-      : (messages?.notFound ?? defaults.notFound));
+  const title = page?.title ?? messages?.notFound ?? defaults.notFound;
   return (
     <DocsLayout
       {...layout}
@@ -156,72 +155,82 @@ export const Docs = ({
       headerActions={headerActions}
       searchHref={href}
     >
-      <DocsArticle
-        title={title}
-        description={page?.description}
-        headings={headings ?? page?.headings ?? []}
-        tocLabel={messages?.toc ?? defaults.toc}
-      >
-        {beforeBody}
-        {page && (
-          <MarkdownContent
-            html={page.html}
-            codeBlocks={page.codeBlocks}
-            locale={page.locale}
-          />
-        )}
-        {afterBody}
-        {page && (source || previous || next) && (
-          <footer className={footerClasses.footer}>
-            {source && (
-              <a className={footerClasses.source} href={page.rawPath}>
-                {source}
-              </a>
-            )}
-            {(previous || next) && (
-              <nav
-                aria-label={messages?.pageNavigation ?? defaults.pageNavigation}
-                className={footerClasses.nav}
-              >
-                {previous && (
-                  <a
-                    className={footerClasses.card}
-                    href={previous.href}
-                    rel="prev"
-                  >
-                    <span className={footerClasses.label}>
-                      <ChevronLeft
-                        aria-hidden="true"
-                        className={footerClasses.icon}
-                      />
-                      {messages?.previous ?? defaults.previous}
-                    </span>
-                    <span className={footerClasses.title}>
-                      {previous.label}
-                    </span>
-                  </a>
-                )}
-                {next && (
-                  <a
-                    className={`${footerClasses.card} ${footerClasses.next}`}
-                    href={next.href}
-                    rel="next"
-                  >
-                    <span className={`${footerClasses.label} justify-end`}>
-                      {messages?.next ?? defaults.next}
-                      <ChevronRight
-                        aria-hidden="true"
-                        className={footerClasses.icon}
-                      />
-                    </span>
-                    <span className={footerClasses.title}>{next.label}</span>
-                  </a>
-                )}
-              </nav>
-            )}
-          </footer>
-        )}
-      </DocsArticle>
+      {loading ? (
+        <Loading
+          locale={locale}
+          label={messages?.loading ?? defaults.loading}
+          variant="centered"
+        />
+      ) : (
+        <DocsArticle
+          title={title}
+          description={page?.description}
+          headings={headings ?? page?.headings ?? []}
+          tocLabel={messages?.toc ?? defaults.toc}
+        >
+          {beforeBody}
+          {page && (
+            <MarkdownContent
+              html={page.html}
+              codeBlocks={page.codeBlocks}
+              locale={page.locale}
+            />
+          )}
+          {afterBody}
+          {page && (source || previous || next) && (
+            <footer className={footerClasses.footer}>
+              {source && (
+                <a className={footerClasses.source} href={page.rawPath}>
+                  {source}
+                </a>
+              )}
+              {(previous || next) && (
+                <nav
+                  aria-label={
+                    messages?.pageNavigation ?? defaults.pageNavigation
+                  }
+                  className={footerClasses.nav}
+                >
+                  {previous && (
+                    <a
+                      className={footerClasses.card}
+                      href={previous.href}
+                      rel="prev"
+                    >
+                      <span className={footerClasses.label}>
+                        <ChevronLeft
+                          aria-hidden="true"
+                          className={footerClasses.icon}
+                        />
+                        {messages?.previous ?? defaults.previous}
+                      </span>
+                      <span className={footerClasses.title}>
+                        {previous.label}
+                      </span>
+                    </a>
+                  )}
+                  {next && (
+                    <a
+                      className={`${footerClasses.card} ${footerClasses.next}`}
+                      href={next.href}
+                      rel="next"
+                    >
+                      <span className={`${footerClasses.label} justify-end`}>
+                        {messages?.next ?? defaults.next}
+                        <ChevronRight
+                          aria-hidden="true"
+                          className={footerClasses.icon}
+                        />
+                      </span>
+                      <span className={footerClasses.title}>{next.label}</span>
+                    </a>
+                  )}
+                </nav>
+              )}
+            </footer>
+          )}
+        </DocsArticle>
+      )}
     </DocsLayout>
   );
 };

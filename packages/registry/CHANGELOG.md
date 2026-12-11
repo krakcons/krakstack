@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.19
+
+### Patch Changes
+
+- Render the prefetched introduction on the default docs route. Show the shared Loading component when a docs article still needs to load, without replacing the sidebar or clearing its previous navigation links.
+
 ## 0.11.18
 
 ### Patch Changes
