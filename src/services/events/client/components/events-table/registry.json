@@ -1,0 +1,84 @@
+[
+  {
+    "order": 757,
+    "item": {
+      "name": "events-table",
+      "title": "Events Table",
+      "description": "Browse analytics events and open their sessions.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/events-table/react.tsx",
+          "target": "services/events/client/components/events-table/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/schema.ts",
+          "target": "services/events/client/components/events-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/index.ts",
+          "target": "services/events/client/components/events-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  },
+  {
+    "order": 758,
+    "item": {
+      "name": "events-table-html",
+      "title": "Events Table (Effect UI HTML)",
+      "description": "Browse analytics events and open their sessions in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table-html"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/events-table/html.ts",
+          "target": "services/events/client/components/events-table/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/schema.ts",
+          "target": "services/events/client/components/events-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/index.ts",
+          "target": "services/events/client/components/events-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  }
+]

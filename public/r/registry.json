@@ -4778,11 +4778,12 @@
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-10-18",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-12"
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
-        "@krak-stack/query-helpers"
+        "@krak-stack/query-helpers",
+        "@krak-stack/access"
       ],
       "dependencies": [
         "effect@latest",
@@ -4822,6 +4823,31 @@
           "path": "src/services/events/browser.ts",
           "type": "registry:file",
           "target": "services/events/browser.ts"
+        },
+        {
+          "path": "src/services/events/reporting.schema.ts",
+          "type": "registry:file",
+          "target": "services/events/reporting.schema.ts"
+        },
+        {
+          "path": "src/services/events/reporting.ts",
+          "type": "registry:file",
+          "target": "services/events/reporting.ts"
+        },
+        {
+          "path": "src/services/events/api.group.ts",
+          "type": "registry:file",
+          "target": "services/events/api.group.ts"
+        },
+        {
+          "path": "src/services/events/api.builder.ts",
+          "type": "registry:file",
+          "target": "services/events/api.builder.ts"
+        },
+        {
+          "path": "src/services/events/client/index.ts",
+          "type": "registry:file",
+          "target": "services/events/client/index.ts"
         }
       ]
     },
@@ -5058,6 +5084,130 @@
       ]
     },
     {
+      "name": "events-table",
+      "title": "Events Table",
+      "description": "Browse analytics events and open their sessions.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/events-table/react.tsx",
+          "target": "services/events/client/components/events-table/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/schema.ts",
+          "target": "services/events/client/components/events-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/index.ts",
+          "target": "services/events/client/components/events-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "events-table-html",
+      "title": "Events Table (Effect UI HTML)",
+      "description": "Browse analytics events and open their sessions in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table-html"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/events-table/html.ts",
+          "target": "services/events/client/components/events-table/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/schema.ts",
+          "target": "services/events/client/components/events-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/events-table/index.ts",
+          "target": "services/events/client/components/events-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "sessions-table",
+      "title": "Sessions Table",
+      "description": "Browse analytics sessions and their activity.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table",
+        "@krak-stack/identicon"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/sessions-table/react.tsx",
+          "target": "services/events/client/components/sessions-table/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/schema.ts",
+          "target": "services/events/client/components/sessions-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/index.ts",
+          "target": "services/events/client/components/sessions-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "service-opentelemetry",
       "title": "OpenTelemetry",
       "description": "Server and browser OpenTelemetry for errors, traces, metrics, logs, and named events.",
@@ -5112,6 +5262,129 @@
           "path": "src/services/opentelemetry/web-vitals.ts",
           "type": "registry:file",
           "target": "services/opentelemetry/web-vitals.ts"
+        }
+      ]
+    },
+    {
+      "name": "sessions-table-html",
+      "title": "Sessions Table (Effect UI HTML)",
+      "description": "Browse analytics sessions and their activity in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table-html",
+        "@krak-stack/identicon-html"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/sessions-table/html.ts",
+          "target": "services/events/client/components/sessions-table/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/schema.ts",
+          "target": "services/events/client/components/sessions-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/index.ts",
+          "target": "services/events/client/components/sessions-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "session-details",
+      "title": "Session Details",
+      "description": "Show a session overview and activity timeline.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/events-table",
+        "@krak-stack/identicon",
+        "@krak-stack/stats-card"
+      ],
+      "dependencies": ["lucide-react@^1.18.0"],
+      "files": [
+        {
+          "path": "src/services/events/client/components/session-details/react.tsx",
+          "target": "services/events/client/components/session-details/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/schema.ts",
+          "target": "services/events/client/components/session-details/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/index.ts",
+          "target": "services/events/client/components/session-details/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/classes.ts",
+          "target": "services/events/client/components/session-details/classes.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "session-details-html",
+      "title": "Session Details (Effect UI HTML)",
+      "description": "Show a session overview and activity timeline in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": {
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12"
+      },
+      "registryDependencies": [
+        "@krak-stack/events-table-html",
+        "@krak-stack/identicon-html",
+        "@krak-stack/stats-card-html"
+      ],
+      "dependencies": ["lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/services/events/client/components/session-details/html.ts",
+          "target": "services/events/client/components/session-details/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/schema.ts",
+          "target": "services/events/client/components/session-details/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/index.ts",
+          "target": "services/events/client/components/session-details/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/classes.ts",
+          "target": "services/events/client/components/session-details/classes.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "target": "lib/lucide-effect.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -5445,7 +5718,7 @@
     {
       "name": "stats-card",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-12"
       },
       "type": "registry:block",
       "title": "Stats Card",
@@ -5482,7 +5755,7 @@
       "description": "Display a metric, title, and description with optional icon and content slots.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-12"
       },
       "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
       "registryDependencies": [],

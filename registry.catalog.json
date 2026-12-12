@@ -576,11 +576,12 @@
         "type": "registry:lib",
         "meta": {
           "createdAt": "2026-10-18",
-          "updatedAt": "2026-12-03"
+          "updatedAt": "2026-12-12"
         },
         "registryDependencies": [
           "@krak-stack/service-opentelemetry",
-          "@krak-stack/query-helpers"
+          "@krak-stack/query-helpers",
+          "@krak-stack/access"
         ],
         "dependencies": [
           "effect@latest",
@@ -620,6 +621,31 @@
             "path": "src/services/events/browser.ts",
             "type": "registry:file",
             "target": "services/events/browser.ts"
+          },
+          {
+            "path": "src/services/events/reporting.schema.ts",
+            "type": "registry:file",
+            "target": "services/events/reporting.schema.ts"
+          },
+          {
+            "path": "src/services/events/reporting.ts",
+            "type": "registry:file",
+            "target": "services/events/reporting.ts"
+          },
+          {
+            "path": "src/services/events/api.group.ts",
+            "type": "registry:file",
+            "target": "services/events/api.group.ts"
+          },
+          {
+            "path": "src/services/events/api.builder.ts",
+            "type": "registry:file",
+            "target": "services/events/api.builder.ts"
+          },
+          {
+            "path": "src/services/events/client/index.ts",
+            "type": "registry:file",
+            "target": "services/events/client/index.ts"
           }
         ]
       }

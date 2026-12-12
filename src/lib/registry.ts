@@ -56,7 +56,7 @@ export const getRegistryRendererPath = (
 ) => {
   for (const { path } of item?.files ?? []) {
     const [, renderer] =
-      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+|services\/docs\/components)\/(react\.tsx?|html\.ts)$/.exec(
+      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+|services\/docs\/components|services\/[^/]+\/client\/components\/[^/]+)\/(react\.tsx?|html\.ts)$/.exec(
         path,
       ) ?? [];
     if (renderer?.startsWith(`${platform}.`)) return path;
@@ -69,6 +69,7 @@ export const getRegistryRendererDirectory = (
 ) =>
   getRegistryRendererPath(item, platform)
     ?.replace(/^src\/services\/docs\/components\//, "docs/")
+    .replace(/^src\/services\/([^/]+)\/client\/components\//, "$1/")
     .replace(/^(?:packages\/[^/]+\/)?src\/(?:components|lib)\//, "")
     .replace(/\/(?:react\.tsx?|html\.ts)$/, "");
 

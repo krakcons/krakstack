@@ -8,14 +8,14 @@ tenant authorization, persistence, mutations, and durable workflows.
 
 ## Organize by boundary
 
-| Where | Owns | Examples |
-| --- | --- | --- |
-| `schema.ts` | Effect schemas and inferred types for inputs and results | [Docs](../src/services/docs/schema.ts), [Assets](../packages/assets/src/schema.ts) |
-| `index.ts` | `Context.Service`, domain operations, and dependency layers. No browser or HTTP request objects. | [Docs](../src/services/docs/index.ts), [Assets](../packages/assets/src/index.ts) |
-| `api.group.ts` | Endpoint paths, schemas, errors, and OpenAPI annotations. Safe for typed clients to import. | [Docs](../src/services/docs/api.group.ts), [Assets](../packages/assets/src/api.group.ts) |
-| HTTP handlers | Bind the group to service operations, map errors, and enforce request policy. Use `api.builder.ts` when the implementation warrants a separate file. | [Site API builder](../src/lib/api-builder.ts), [Assets handlers](../packages/assets/src/api.builder.ts) |
-| `client.ts`, and queries or commands as needed | Typed HTTP client, query keys, mutations, and invalidation. No filesystem, database, or storage implementation imports. | [Docs client](../src/services/docs/client.ts), [Assets client](../packages/assets/src/client.ts) |
-| `components/` | Shared behavior and renderer-specific views. Host routes own page layout, redirects, and app-specific content. | [Docs React and HTML](../src/services/docs/components), [Asset Table](../packages/assets/src/components/asset-table) |
+| Where                                          | Owns                                                                                                                                                 | Examples                                                                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `schema.ts`                                    | Effect schemas and inferred types for inputs and results                                                                                             | [Docs](../src/services/docs/schema.ts), [Assets](../packages/assets/src/schema.ts)                                   |
+| `index.ts`                                     | `Context.Service`, domain operations, and dependency layers. No browser or HTTP request objects.                                                     | [Docs](../src/services/docs/index.ts), [Assets](../packages/assets/src/index.ts)                                     |
+| `api.group.ts`                                 | Endpoint paths, schemas, errors, and OpenAPI annotations. Safe for typed clients to import.                                                          | [Docs](../src/services/docs/api.group.ts), [Assets](../packages/assets/src/api.group.ts)                             |
+| HTTP handlers                                  | Bind the group to service operations, map errors, and enforce request policy. Use `api.builder.ts` when the implementation warrants a separate file. | [Site API builder](../src/lib/api-builder.ts), [Assets handlers](../packages/assets/src/api.builder.ts)              |
+| `client.ts`, and queries or commands as needed | Typed HTTP client, query keys, mutations, and invalidation. No filesystem, database, or storage implementation imports.                              | [Docs client](../src/services/docs/client.ts), [Assets client](../packages/assets/src/client.ts)                     |
+| `components/`                                  | Shared behavior and renderer-specific views. Host routes own page layout, redirects, and app-specific content.                                       | [Docs React and HTML](../src/services/docs/components), [Asset Table](../packages/assets/src/components/asset-table) |
 
 Add only the files you need. For shared React and HTML components, follow the
 [multi-platform component guide](multi-platform-component-style.md).
@@ -126,6 +126,94 @@ workflow payloads rather than depending on a live request context.
   changes. Keep storage credentials and storage internals server-side.
   See the [Assets integration guide](../packages/assets/README.md#api-composition)
   for runtime layers, upload lifecycle, and renderer setup.
+
+## Events and sessions
+
+Events history is opt-in. Add `EventsApiGroup` from
+`@krak-stack/registry/events/api` to the host API before `.prefix("/api")`
+and attach the host's verified actor middleware. Bind it against that same API:
+
+```ts
+import { eventsApiHandlers } from "@krak-stack/registry/events/api-builder";
+
+export const eventsHandler = HttpApiBuilder.group(Api, "events", (handlers) =>
+  handlers.handleAll(
+    eventsApiHandlers({
+      analyticsRead: Access.qualify("analytics:read"),
+      auditRead: Access.qualify("audit:read"),
+    }),
+  ),
+);
+```
+
+Import `EventsReporting` from `@krak-stack/registry/events/reporting` and wire
+`HttpRouter.provideRequest(EventsReporting.layer({ serviceName }))` into the
+API layer. Use the same PostgreSQL database and service name as Events
+ingestion. Run the existing Events migrations
+first; sessions are derived from events. The default handlers only read the
+verified actor's organization. Hosts with a different visibility policy can
+bind their own handlers against the same group, applying their policy before
+pagination and aggregation.
+
+In Effect UI HTML, provide `eventsBrowserQueryLayer(origin)` from
+`@krak-stack/registry/events/queries` once at the browser root. The React
+components use the same-origin API by default. `EventsTable`, `SessionsTable`,
+and `SessionDetails` own their Effect UI queries. Lists open on the first page
+with 20 rows by default; pass `initialState` only to restore a deep link. The
+host handles navigation or URL updates on emitted events. No fetched rows or
+query results are passed through the route.
+
+`scopeKey` is an opaque, redacted client cache key for the active identity and
+organization. It is not sent to the API and does not grant access. Change it
+and remount the view after an account or organization switch. For authenticated
+SSR, supply request-scoped query layers and never share snapshots across users.
+
+All views include English and French defaults. Pass optional, locale-keyed
+`messages` to override only the strings you need. See the
+[Events Table](../src/services/events/client/components/events-table/html.usage.ts),
+[Sessions Table](../src/services/events/client/components/sessions-table/html.usage.ts),
+and [Session Details](../src/services/events/client/components/session-details/html.usage.ts)
+examples.
+
+### Audit log without analytics reporting
+
+Register `EventsAuditApiGroup` instead of `EventsApiGroup` to expose only
+`GET /api/events/audit`, under the same `events` group. Attach the host's
+verified actor middleware just as for the full group. Bind
+`handlers.handle("listAudit", makeListAuditHandler(Access.qualify("audit:read")))`
+and provide the host's existing SQL-backed `Events` service with
+`HttpRouter.provideRequest`. You don't need `EventsReporting`, browser tracking,
+or new migrations.
+
+The handler uses the verified active organization and requires the host's
+qualified audit permission. Analytics permission doesn't grant audit access.
+It accepts the existing `EventQuery` and returns the same pagination and
+record shape used by `AuditLogTable`, with only the fields the table uses.
+Custom event properties and trace metadata are not returned.
+
+Render `AuditLog` from `@krak-stack/registry/events/audit-log/react` or
+`@krak-stack/registry/events/audit-log/html`. It owns fetching, filters, paging,
+and retry. HTML hosts provide `auditLogBrowserQueryLayer(origin)` at the app
+root, or use the `AuditLog` query service's `.toLayer(...)` with their own
+authenticated HTTP client.
+
+```tsx
+import { AuditLog } from "@krak-stack/registry/events/audit-log/react";
+
+<AuditLog
+  scopeKey={scopeKey}
+  events={actionLabels}
+  messages={{ en: { title: "Activity history" } }}
+/>;
+```
+
+In an HTML view, the equivalent minimal call is
+`AuditLog(h, { props: { scopeKey } })`. Like the event and session lists, it
+defaults to the first page with 20 rows. Pass `initialState` for deep links
+and listen for state changes only if the route needs URL synchronization.
+Apps such as Kokobi's Courses and Learning
+can keep their existing event labels and qualified permissions. When migrating
+from `/api/audit`, keep the old route until existing consumers switch.
 
 ## Verify the boundaries
 

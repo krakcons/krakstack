@@ -163,6 +163,7 @@ export const loadRegistryDocsPages = async () => {
     Promise.all([
       loadComponentDescriptions("src/components", "*"),
       loadComponentDescriptions("src/services", "docs/components"),
+      loadComponentDescriptions("src/services", "events/client/components/*"),
     ]).then((pages) => pages.flat()),
     loadComponentDescriptions("packages", "*/src/components/*"),
     loadConfigurationExamples(),

@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.20",
+  "version": "0.11.21",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -280,6 +280,58 @@
     "./events/migrations": {
       "types": "./dist/services/events/migrations.d.ts",
       "import": "./dist/services/events/migrations.js"
+    },
+    "./events/api": {
+      "types": "./dist/services/events/api.group.d.ts",
+      "import": "./dist/services/events/api.group.js"
+    },
+    "./events/api-builder": {
+      "types": "./dist/services/events/api.builder.d.ts",
+      "import": "./dist/services/events/api.builder.js"
+    },
+    "./events/queries": {
+      "types": "./dist/services/events/client/index.d.ts",
+      "import": "./dist/services/events/client/index.js"
+    },
+    "./events/audit-log/html": {
+      "types": "./dist/services/events/client/components/audit-log/html.d.ts",
+      "import": "./dist/services/events/client/components/audit-log/html.js"
+    },
+    "./events/audit-log/react": {
+      "types": "./dist/services/events/client/components/audit-log/react.d.ts",
+      "import": "./dist/services/events/client/components/audit-log/react.js"
+    },
+    "./events/reporting": {
+      "types": "./dist/services/events/reporting.d.ts",
+      "import": "./dist/services/events/reporting.js"
+    },
+    "./events/reporting/schema": {
+      "types": "./dist/services/events/reporting.schema.d.ts",
+      "import": "./dist/services/events/reporting.schema.js"
+    },
+    "./events/events-table/react": {
+      "types": "./dist/services/events/client/components/events-table/react.d.ts",
+      "import": "./dist/services/events/client/components/events-table/react.js"
+    },
+    "./events/events-table/html": {
+      "types": "./dist/services/events/client/components/events-table/html.d.ts",
+      "import": "./dist/services/events/client/components/events-table/html.js"
+    },
+    "./events/sessions-table/react": {
+      "types": "./dist/services/events/client/components/sessions-table/react.d.ts",
+      "import": "./dist/services/events/client/components/sessions-table/react.js"
+    },
+    "./events/sessions-table/html": {
+      "types": "./dist/services/events/client/components/sessions-table/html.d.ts",
+      "import": "./dist/services/events/client/components/sessions-table/html.js"
+    },
+    "./events/session-details/react": {
+      "types": "./dist/services/events/client/components/session-details/react.d.ts",
+      "import": "./dist/services/events/client/components/session-details/react.js"
+    },
+    "./events/session-details/html": {
+      "types": "./dist/services/events/client/components/session-details/html.d.ts",
+      "import": "./dist/services/events/client/components/session-details/html.js"
     },
     "./agent": {
       "types": "./dist/services/agent/index.d.ts",

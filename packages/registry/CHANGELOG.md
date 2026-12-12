@@ -1,5 +1,23 @@
 # @krak-stack/registry
 
+## 0.11.21
+
+### Patch Changes
+
+- 665d06f: Add Identicon for React and Effect UI HTML. Generate geometric, pixel, rings, user, bot, or face SVG icons from a stable ID without an avatar service or image request. Opt in to reduced-motion-aware hover animation with `animated`.
+- ec52962: Use the shared CopyButton in the Effect UI error component, matching React's primary-colored copy action and default feedback timeout while keeping the selectable report available when copying fails.
+- Add the Events API group, Effect UI queries, and reusable React and HTML event lists, session lists, and session details.
+
+  Add an organization-scoped audit log endpoint and Effect UI query for the existing Audit Log Table. Audit-only hosts can mount it without analytics reporting.
+
+  Support server-side text search in the Events Table alongside its existing filters.
+  Enable local search, event-type filtering, and date filtering in the session activity timeline.
+
+  Add `StatsCardGroup` for connected metric cards and tabs, with native balanced wrapping where supported and an `active` highlight for the selected tab. Use the group for the session overview.
+
+  Use matching face identicons in the Sessions table and session overview.
+- 32bb952: Open the Effect UI HTML editing locale menu below its trigger by default, matching the React switcher.
+
 ## 0.11.20
 
 ### Patch Changes

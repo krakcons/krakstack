@@ -1,0 +1,83 @@
+[
+  {
+    "order": 762,
+    "item": {
+      "name": "session-details",
+      "title": "Session Details",
+      "description": "Show a session overview and activity timeline.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/events-table",
+        "@krak-stack/identicon",
+        "@krak-stack/stats-card"
+      ],
+      "dependencies": ["lucide-react@^1.18.0"],
+      "files": [
+        {
+          "path": "src/services/events/client/components/session-details/react.tsx",
+          "target": "services/events/client/components/session-details/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/schema.ts",
+          "target": "services/events/client/components/session-details/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/index.ts",
+          "target": "services/events/client/components/session-details/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/classes.ts",
+          "target": "services/events/client/components/session-details/classes.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  },
+  {
+    "order": 763,
+    "item": {
+      "name": "session-details-html",
+      "title": "Session Details (Effect UI HTML)",
+      "description": "Show a session overview and activity timeline in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/events-table-html",
+        "@krak-stack/identicon-html",
+        "@krak-stack/stats-card-html"
+      ],
+      "dependencies": ["lucide@^1.83.0"],
+      "files": [
+        {
+          "path": "src/services/events/client/components/session-details/html.ts",
+          "target": "services/events/client/components/session-details/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/schema.ts",
+          "target": "services/events/client/components/session-details/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/index.ts",
+          "target": "services/events/client/components/session-details/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/session-details/classes.ts",
+          "target": "services/events/client/components/session-details/classes.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/lucide-effect.ts",
+          "target": "lib/lucide-effect.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  }
+]

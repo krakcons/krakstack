@@ -226,8 +226,8 @@ export const identiconArtwork = (
 };
 
 /** A local image source for components that accept an image but not a view. */
-export const identiconImage = (seed: string) => {
-  const { background, paths } = identiconArtwork(seed);
+export const identiconImage = (seed: string, variant?: IdenticonVariant) => {
+  const { background, paths } = identiconArtwork(seed, variant);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${background}"/>${paths.map(({ d, fill }) => `<path d="${d}" fill="${fill}"/>`).join("")}</svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 };

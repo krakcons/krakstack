@@ -31,6 +31,8 @@
     "../../src/services/events/index.ts",
     "../../src/services/events/browser.ts",
     "../../src/services/events/migrations.ts",
+    "../../src/services/events/api.builder.ts",
+    "../../src/services/events/client/index.ts",
     "../../src/services/agent/client/index.ts",
     "../../src/services/agent/index.ts",
     "../../src/services/agent/schema.ts",
@@ -62,6 +64,8 @@
     "../../src/components/*/react.tsx",
     "../../src/components/*/react.ts",
     "../../src/components/*/html.ts",
+    "../../src/services/events/client/components/*/react.tsx",
+    "../../src/services/events/client/components/*/html.ts",
     "../assets/src/components/*/react.tsx",
     "../assets/src/components/*/html.ts"
   ]

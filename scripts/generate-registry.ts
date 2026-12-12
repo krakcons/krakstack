@@ -37,6 +37,10 @@ const featurePaths = [
     onlyFiles: true,
   }),
   "src/services/docs/components/registry.json",
+  ...new Bun.Glob("src/services/*/client/components/*/registry.json").scanSync({
+    cwd,
+    onlyFiles: true,
+  }),
 ];
 const features = await Promise.all(
   featurePaths.map((path) => read(path, decodeEntries)),

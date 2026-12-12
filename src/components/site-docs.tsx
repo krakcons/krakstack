@@ -114,6 +114,9 @@ const sidebarParents = {
   "/docs/permissions-input": "/docs/access",
   "/docs/webhook-delivery-table": "/docs/webhooks",
   "/docs/audit-log-table": "/docs/events",
+  "/docs/events-table": "/docs/events",
+  "/docs/sessions-table": "/docs/events",
+  "/docs/session-details": "/docs/events",
   "/docs/tracking-notice": "/docs/events",
 };
 

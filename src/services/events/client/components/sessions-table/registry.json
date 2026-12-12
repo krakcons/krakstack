@@ -1,0 +1,86 @@
+[
+  {
+    "order": 759,
+    "item": {
+      "name": "sessions-table",
+      "title": "Sessions Table",
+      "description": "Browse analytics sessions and their activity.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table",
+        "@krak-stack/identicon"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/sessions-table/react.tsx",
+          "target": "services/events/client/components/sessions-table/react.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/schema.ts",
+          "target": "services/events/client/components/sessions-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/index.ts",
+          "target": "services/events/client/components/sessions-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  },
+  {
+    "order": 761,
+    "item": {
+      "name": "sessions-table-html",
+      "title": "Sessions Table (Effect UI HTML)",
+      "description": "Browse analytics sessions and their activity in Effect UI HTML.",
+      "type": "registry:component",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "registryDependencies": [
+        "@krak-stack/service-events",
+        "@krak-stack/data-table-html",
+        "@krak-stack/identicon-html"
+      ],
+      "files": [
+        {
+          "path": "src/services/events/client/components/sessions-table/html.ts",
+          "target": "services/events/client/components/sessions-table/html.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/schema.ts",
+          "target": "services/events/client/components/sessions-table/schema.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/sessions-table/index.ts",
+          "target": "services/events/client/components/sessions-table/index.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/list-model.ts",
+          "target": "services/events/client/components/list-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/services/events/client/components/table.ts",
+          "target": "services/events/client/components/table.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  }
+]
