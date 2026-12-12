@@ -1,0 +1,68 @@
+[
+  {
+    "order": 862,
+    "item": {
+      "name": "identicon",
+      "type": "registry:component",
+      "title": "Identicon",
+      "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons from a stable seed, with optional hover motion.",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "files": [
+        {
+          "path": "src/components/identicon/react.tsx",
+          "type": "registry:component",
+          "target": "@components/identicon/react.tsx"
+        },
+        {
+          "path": "src/components/identicon/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/classes.ts"
+        },
+        {
+          "path": "src/components/identicon/index.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/index.ts"
+        },
+        {
+          "path": "src/components/identicon/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/schema.ts"
+        }
+      ],
+      "dependencies": ["react", "effect@^4.2.0"]
+    }
+  },
+  {
+    "order": 863,
+    "item": {
+      "name": "identicon-html",
+      "type": "registry:component",
+      "title": "Identicon (Effect UI HTML)",
+      "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons in Effect UI HTML, with optional hover motion.",
+      "meta": { "createdAt": "2026-12-12", "updatedAt": "2026-12-12" },
+      "files": [
+        {
+          "path": "src/components/identicon/html.ts",
+          "type": "registry:component",
+          "target": "@components/identicon/html.ts"
+        },
+        {
+          "path": "src/components/identicon/classes.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/classes.ts"
+        },
+        {
+          "path": "src/components/identicon/index.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/index.ts"
+        },
+        {
+          "path": "src/components/identicon/schema.ts",
+          "type": "registry:lib",
+          "target": "@components/identicon/schema.ts"
+        }
+      ],
+      "dependencies": ["effect@^4.2.0"]
+    }
+  }
+]
