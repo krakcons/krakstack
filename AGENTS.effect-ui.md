@@ -8,6 +8,7 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to `effect/ui` and `eff
 - In `components.json`, configure `registries["@effectcn"]` as `https://www.effectcn.com/r/{name}.json`. Install with a command such as `bunx --bun shadcn@latest add @effectcn/button`. Import from the installed files (typically `src/components/effectcn/`); do not edit them directly.
 - Use schema-backed component models and typed messages. Keep views and updates pure: updates describe one-shot work with `Command`, and the component declares ongoing inputs with `Subscription`. Provide platform services through layers rather than accessing browser globals from views.
 - Keep local UI state in the component model. Use `Query` for server reads and `Command` for mutations. Invalidate affected queries after successful mutations rather than keeping a second copy of server data in the component model.
+- Put service-backed queries, commands, and their layers in `src/services/<name>/client/`. Start with `client/index.ts`; split into `client/api.ts`, `client/queries.ts`, and `client/commands.ts` as needed.
 
 ## Routes and hydration
 

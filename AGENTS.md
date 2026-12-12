@@ -107,8 +107,10 @@ A typical service should use this structure:
 - `src/services/<name>/workflows.ts` defines versioned durable workflows and their activity orchestration.
 - `src/services/<name>/api.group.ts` defines the HttpApiGroup contract.
 - `src/services/<name>/api.builder.ts` wires the service into the root API with auth and error mapping.
+- `src/services/<name>/client/` holds the typed API client and client-side data integration. Follow the renderer-specific guide for state bindings.
+- `src/services/<name>/client/components/` holds reusable service UI, such as forms and tables.
 
-Keep route-level page components in `src/routes/`, not in service client modules. Keep reusable feature UI, such as forms and tables, with the service and compose it in the route.
+Keep route-level page components in `src/routes/` and compose reusable service UI there.
 
 Service methods should accept object inputs, scope by the current user or tenant where applicable, and avoid exposing cross-tenant data.
 
