@@ -7,7 +7,9 @@ export const Preview = Html.component({
   name: "AccessTablePreview",
   props: Schema.Struct({ locale: Schema.Literals(["en", "fr"]) }),
   model: Schema.Null,
+  message: Schema.Never,
 }).make({
   init: () => null,
+  update: () => null,
   view: (h) => AccessTable(h, { props: example(h.props.locale) }),
 });

@@ -11,6 +11,7 @@ it.effect("rejects a dropped file that does not match accept", () =>
     const Picker = Html.component({
       name: "FileInputTest",
       model: Schema.Null,
+      message: Schema.Never,
     }).make({
       init: () => null,
       update: () => null,

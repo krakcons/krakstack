@@ -17,10 +17,12 @@ it("exposes the adapter functions only through the named React export", () => {
 it("keeps a command binding stable while forwarding to the latest callback", async () => {
   const pending = Promise.withResolvers<string>();
   const bind = (run: (value: string) => Promise<string>) => ({ run });
+  const initialProps: { save: (value: string) => Promise<string> } = {
+    save: () => pending.promise,
+  };
   const { result, rerender } = renderHook(
-    ({ save }: { save: (value: string) => Promise<string> }) =>
-      React.useCommandBinding(save, bind),
-    { initialProps: { save: () => pending.promise } },
+    ({ save }) => React.useCommandBinding(save, bind),
+    { initialProps },
   );
   const binding = result.current;
   const started = binding.run("first");

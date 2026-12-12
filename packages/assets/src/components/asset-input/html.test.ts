@@ -4,7 +4,24 @@ import { Component } from "effect/ui";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { Locator, TestHost } from "effect/ui/testing";
 import { AssetInput, assetUploadLayer } from "./html";
-import { AssetLibraryActions } from "../../services/assets/library";
+import {
+  AssetLibraryActions,
+  disabledAssetListLayer,
+} from "../../services/assets/library";
+
+const testLayer = Layer.mergeAll(
+  TestHost.layer(),
+  disabledAssetListLayer,
+  Layer.succeed(AssetLibraryActions, {
+    upload: () => Effect.die("Unexpected library upload"),
+    publish: () => Effect.die("Unexpected library publication"),
+    remove: () => Effect.die("Unexpected library deletion"),
+  }),
+  assetUploadLayer({
+    upload: () => Promise.reject(new Error("Unexpected upload")),
+    publish: () => Promise.reject(new Error("Unexpected publication")),
+  }),
+);
 
 const props = {
   label: "Documents",
@@ -33,7 +50,7 @@ it.effect("shows the thumbnail for the selected image", () =>
       ],
     });
     yield* play.expect(Locator.attr("src", `${url}?v=1000`)).toExist();
-  }).pipe(Effect.provide(TestHost.layer())),
+  }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect("opens the upload dialog without staging a file", () =>
@@ -63,7 +80,7 @@ it.effect("opens the upload dialog without staging a file", () =>
     yield* play.expect(dialog).toExist();
     yield* play.expect(chooseFile).toExist();
     expect(uploads).toBe(0);
-  }).pipe(Effect.provide(TestHost.layer())),
+  }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect("rejects a dropped image in a document upload", () =>
@@ -88,7 +105,7 @@ it.effect("rejects a dropped image in a document upload", () =>
     yield* play.expect(HtmlLocator.role("alert")).toExist();
     expect(uploads).toBe(0);
     expect(play.root.emitted).toHaveLength(0);
-  }).pipe(Effect.provide(TestHost.layer())),
+  }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect(
@@ -127,7 +144,7 @@ it.effect(
       expect(
         play.root.emitted.find((event) => event._tag === "Published")?.assetId,
       ).toBe("existing");
-    }).pipe(Effect.provide(TestHost.layer())),
+    }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect(
@@ -164,7 +181,7 @@ it.effect(
       expect(result?.assetId).toBe(file.name);
       expect(result && Redacted.value(result.file)).toBe(file);
       yield* play.expect(dialog).toExist();
-    }).pipe(Effect.provide(TestHost.layer())),
+    }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect("retries the correct publication when two inputs share a file", () =>
@@ -198,7 +215,7 @@ it.effect("retries the correct publication when two inputs share a file", () =>
       expect.objectContaining({ _tag: "Published", assetId: "1" }),
     );
     expect(transfers).toBe(2);
-  }).pipe(Effect.provide(TestHost.layer())),
+  }).pipe(Effect.provide(testLayer)),
 );
 
 it.effect("can cancel an active upload after disabling the field", () =>
@@ -232,5 +249,5 @@ it.effect("can cancel an active upload after disabling the field", () =>
     yield* play.expect(dialog).toBeAbsent();
     expect(publications).toBe(0);
     expect(play.root.emitted).toHaveLength(0);
-  }).pipe(Effect.provide(TestHost.layer())),
+  }).pipe(Effect.provide(testLayer)),
 );

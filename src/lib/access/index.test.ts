@@ -1,6 +1,13 @@
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { CurrentActor, defineProjectAccess, defineResourceAccess, rolesFromAssignments, withPolicy } from "./index";
+import {
+  CurrentActor,
+  defineProjectAccess,
+  defineResourceAccess,
+  rolesFromAssignments,
+  withPolicy,
+  type ResourceRoleAssignment,
+} from "./index";
 
 it.effect("matches assignments to the active membership and exact resource", () =>
   Effect.gen(function* () {
@@ -8,7 +15,7 @@ it.effect("matches assignments to the active membership and exact resource", () 
     const assignment = { organizationId: "org-a", memberId: "member-a", resource, roleId: "viewer" };
     let memberId: string | null = "member-a";
     let loaded = 0;
-    let assignments = [assignment];
+    let assignments: ResourceRoleAssignment<"group">[] = [assignment];
     const access = defineResourceAccess({
       resources: { group: { roles: { viewer: ["learner:read"] } } },
       loadRoles: rolesFromAssignments({
@@ -27,7 +34,7 @@ it.effect("matches assignments to the active membership and exact resource", () 
       Effect.provideService(CurrentActor, {
         actor: { type: "user", organizationId: "org-a", userId: "alice", roles: [] },
         organizationId: "org-a",
-        permissions: new Set(),
+        permissions: new Set<string>(),
       }),
     );
     yield* read;
@@ -75,7 +82,7 @@ it.effect("checks scoped roles without inheriting project-wide access or trustin
       type: "user", organizationId: "org-a", userId: "alice", roles: [],
     };
     const run = Effect.provideService(CurrentActor, {
-      actor, organizationId: "org-a", permissions: new Set(),
+      actor, organizationId: "org-a", permissions: new Set<string>(),
     });
     const group = { type: "group", id: "assigned" } as const;
     yield* access.permission("learner:read", group).pipe(run);

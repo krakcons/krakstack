@@ -11,9 +11,14 @@ import {
 
 // The app provides its authenticated AssetsClient to this component.
 export const makeConnectedLibrary = (access: AssetLibraryAccess) =>
-  Html.component({ name: "ConnectedLibrary", model: Schema.Null })
+  Html.component({
+    name: "ConnectedLibrary",
+    model: Schema.Null,
+    message: Schema.Never,
+  })
     .make({
       init: () => null,
+      update: () => null,
       view: (h) => AssetTable(h, { props: { access } }),
     })
     .pipe(Component.provide(assetLibraryLayer));
