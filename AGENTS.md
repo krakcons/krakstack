@@ -25,21 +25,9 @@ The application is divided into two areas: frontend and backend.
 
 - Use the host application's frontend stack and the matching KrakStack registry components. Share schemas and behavior across renderers rather than coupling them to either router.
 - Before building an interactive control from lower-level primitives, check **shadcn/ui for React** or **EffectCN for Effect UI HTML**. Use plain semantic markup for ordinary content and layout.
-- Use Effect service state for data loading and mutations.
+- Load and mutate server data through Effect services using the renderer-specific client patterns linked above.
 - Prefer existing app form, table, dialog, and data-fetching patterns before adding new abstractions.
 - Keep failures in optional widgets local so the surrounding page remains usable. Show an explicit error and retry when the page requires the failing dependency.
-
-### Client State And Mutations
-
-- Define server queries with Effect Atom and keep authoritative query atoms wrapped in `Atom.optimistic(...)` when previous successful data should remain visible during refresh.
-- Default to `Atom.optimisticFn(...)` for create, update, and delete operations when the expected client-side result can be calculated safely.
-- Do not expose a plain `ApiClient.mutation(...)` directly to a form when an existing query atom can be updated optimistically and rolled back on failure.
-- Reconcile optimistic state with authoritative server data after a successful mutation by invalidating the relevant queries.
-- Keep invalidation policy beside the mutation definition rather than repeating domain dependencies in form submit handlers when practical.
-- Use a plain mutation when the result cannot be predicted safely, including imports, generated results, complex server transformations, and destructive operations with unknown side effects.
-- For paginated, filtered, sorted, or localized query families, do not guess which cached results a mutation affects. Scope the optimistic mutation to an explicit query instance, or introduce a canonical entity store when updates must appear across every query.
-- Name query-retention and mutation-optimism concepts precisely: `Atom.optimistic(queryAtom)` preserves provisional or previous query state, while `Atom.optimisticFn(...)` applies an optimistic mutation reducer with rollback.
-- Use `src/agent-examples/service/atom.ts` in the KrakStack reference repository as the required starting pattern for optimistic CRUD atoms, then adapt it to the application's real `AtomHttpApi` query and mutation atoms.
 
 ### Backend
 
@@ -61,7 +49,7 @@ The application is divided into two areas: frontend and backend.
 - `src/paraglide/` contains generated i18n runtime. Do not edit directly.
 - `src/routes/` contains route-level page components.
 - `src/routes/docs/` contains documentation pages.
-- `src/services/` contains Effect service definitions, API handlers, schemas, and client state.
+- `src/services/` contains Effect service definitions, API handlers, schemas, and client integrations.
 - `src/api.ts` defines the root Effect API.
 
 ### Multi-platform Components
@@ -119,7 +107,6 @@ A typical service should use this structure:
 - `src/services/<name>/workflows.ts` defines versioned durable workflows and their activity orchestration.
 - `src/services/<name>/api.group.ts` defines the HttpApiGroup contract.
 - `src/services/<name>/api.builder.ts` wires the service into the root API with auth and error mapping.
-- `src/services/<name>/client/atom.ts` defines query and mutation atoms.
 
 Keep route-level page components in `src/routes/`, not in service client modules. Keep reusable feature UI, such as forms and tables, with the service and compose it in the route.
 
@@ -207,7 +194,6 @@ Before implementing or substantially refactoring one of the areas below, read th
 | HttpApi contract      | `src/agent-examples/service/api.group.ts`   |
 | HttpApi handlers      | `src/agent-examples/service/api.builder.ts` |
 | Root API registration | `src/agent-examples/service/api-entry.ts`   |
-| Client atoms          | `src/agent-examples/service/atom.ts`        |
 
 <!-- intent-skills:start -->
 

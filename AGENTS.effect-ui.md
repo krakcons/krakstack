@@ -7,7 +7,7 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to `effect/ui` and `eff
 - Use KrakStack's `/html` exports and select `-html` registry items where published (for example, `@krak-stack/data-table-html`). Use EffectCN before reaching for raw `effect/ui/kit` or building an interactive control directly in `effect/ui/html`. Do not import React shadcn primitives into HTML views.
 - In `components.json`, configure `registries["@effectcn"]` as `https://www.effectcn.com/r/{name}.json`. Install with a command such as `bunx --bun shadcn@latest add @effectcn/button`. Import from the installed files (typically `src/components/effectcn/`); do not edit them directly.
 - Use schema-backed component models and typed messages. Keep views and updates pure: updates describe one-shot work with `Command`, and the component declares ongoing inputs with `Subscription`. Provide platform services through layers rather than accessing browser globals from views.
-- Keep local UI state in the component model and shared server state in service atoms. Use `UiAtom.share` to connect existing atoms to components rather than duplicating their state in the model.
+- Keep local UI state in the component model. Use `Query` for server reads and `Command` for mutations. Invalidate affected queries after successful mutations rather than keeping a second copy of server data in the component model.
 
 ## Routes and hydration
 

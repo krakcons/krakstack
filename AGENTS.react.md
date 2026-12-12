@@ -9,6 +9,15 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to React code.
 - Put shared React hooks in `src/hooks/`. Keep component-only state local and read or update shared Effect Atom state through `@effect/atom-react` hooks such as `useAtomValue` and `useAtomSet`. Do not mirror query results in React state.
 - Put reusable service forms and tables in `src/services/<name>/client/` (for example, `form.tsx` and `table.tsx`). Before implementing or substantially refactoring them, read `src/agent-examples/service/form.tsx` or `src/agent-examples/service/table.tsx` in the KrakStack reference and the nearest local implementation.
 
+## Client atoms and mutations
+
+- Define server queries and mutations in `src/services/<name>/client/atom.ts` using Effect Atom. Before implementing or substantially refactoring client atoms, read `src/agent-examples/service/atom.ts` in the KrakStack reference and the nearest local implementation. Adapt the example to the application's `AtomHttpApi` client.
+- Wrap a query with `Atom.optimistic(queryAtom)` when previous successful or provisional data should remain visible during refresh.
+- Use `Atom.optimisticFn(...)` for create, update, and delete operations when the client can predict the result safely. It applies an optimistic update and rolls it back on failure. In this case, wire forms to the optimistic mutation rather than directly to `ApiClient.mutation(...)`.
+- Use a plain mutation when the client cannot safely predict the result, such as for imports, generated results, complex server transformations, or destructive operations with unknown side effects.
+- Invalidate affected queries after a successful mutation to reconcile with authoritative server data. Keep invalidation policy beside the mutation definition rather than repeating it in form submit handlers when practical.
+- For paginated, filtered, sorted, or localized queries, do not guess which cached results a mutation affects. Scope optimistic updates to an explicit query instance, or use a canonical entity store when updates must appear across every query.
+
 ## TanStack Start and Router
 
 - This site uses TanStack Start and TanStack Router. In TanStack Start apps, follow the router's file naming conventions in `src/routes/`. Let the router generate `src/routeTree.gen.ts`; do not edit it by hand.
