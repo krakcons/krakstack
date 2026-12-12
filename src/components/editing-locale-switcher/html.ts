@@ -45,7 +45,7 @@ export const EditingLocaleSwitcher = Html.component({
       (value) => ({ value, label: labels.localeName(value) }),
     );
     return Select(h, {
-      props: { open, items, value },
+      props: { open, items, value, alignItemWithTrigger: false, sideOffset: 4 },
       onEmit: {
         RequestedOpen: () => Message.Opened(),
         RequestedClose: () => Message.Closed(),
