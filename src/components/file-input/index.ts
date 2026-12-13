@@ -114,8 +114,6 @@ export const FilePickerMessage = UiSchema.TaggedEnum({
   Removed: { index: Schema.Int },
   Cleared: {},
   Blurred: {},
-  DragEntered: {},
-  DragLeft: {},
 }).annotate({ identifier: "FilePickerMessage" });
 export const FilePickerEvents = UiSchema.TaggedEnum({
   Change: { file: Schema.Redacted(Schema.File) },
@@ -125,7 +123,6 @@ export const FilePickerEvents = UiSchema.TaggedEnum({
 }).annotate({ identifier: "FilePickerEvents" });
 
 const FilePickerModel = Schema.Struct({
-  dragDepth: Schema.Int,
   rejected: Schema.Boolean,
   inputRevision: Schema.Int,
 }).annotate({ identifier: "FilePickerModel" });
@@ -165,7 +162,6 @@ const selectFiles = (
   }
   if (dropped) events.push(FilePickerEvents.Blur());
   return $.set({
-    dragDepth: dropped ? 0 : $.model.dragDepth,
     rejected,
     inputRevision: $.model.inputRevision + (rejected && !dropped ? 1 : 0),
   }).emit(...events);
@@ -174,7 +170,7 @@ export const filePickerBehaviours: {
   init: () => Model;
   update: (context: Context, message: Message) => Model | Step;
 } = {
-  init: () => ({ dragDepth: 0, rejected: false, inputRevision: 0 }),
+  init: () => ({ rejected: false, inputRevision: 0 }),
   update: Component.define(filePickerOptions).update({
     Selected: ($, { files }) => selectFiles($, Redacted.value(files), false),
     Dropped: ($, { files }) => selectFiles($, Redacted.value(files), true),
@@ -189,10 +185,5 @@ export const filePickerBehaviours: {
     Cleared: ($): Step =>
       $.set({ ...$.model, rejected: false }).emit(FilePickerEvents.Clear()),
     Blurred: ($): Step => $.set($.model).emit(FilePickerEvents.Blur()),
-    DragEntered: ($) => ({ ...$.model, dragDepth: $.model.dragDepth + 1 }),
-    DragLeft: ($) => ({
-      ...$.model,
-      dragDepth: Math.max(0, $.model.dragDepth - 1),
-    }),
   }),
 };

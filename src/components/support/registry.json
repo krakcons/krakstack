@@ -76,7 +76,7 @@
       "description": "Localized support forms and dialogs for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-13"
       },
       "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],

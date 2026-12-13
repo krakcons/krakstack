@@ -17,6 +17,12 @@ describe("HTML ToastProvider", () => {
       );
       const view = within(host);
       fireEvent.click(view.getByRole("button", { name: "Toast with action" }));
+      expect(
+        await view.findByRole("button", {
+          name: "Dismiss notification",
+          hidden: true,
+        }),
+      ).toBeTruthy();
       fireEvent.click(
         await view.findByRole("button", { name: "Undo", hidden: true }),
       );

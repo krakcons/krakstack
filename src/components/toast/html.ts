@@ -21,7 +21,6 @@ import {
   Info as InfoIcon,
   LoaderCircle,
   TriangleAlert,
-  X,
 } from "@/lib/lucide-effect";
 import { cn } from "@/lib/utils";
 import { resolveToastClasses } from "./classes";
@@ -90,61 +89,80 @@ export const ToastProvider = <Msg, R>(
         options.view(),
         ToastViewport(h, provider, {
           position,
-          label: copy.notifications,
-          class: classNames?.viewport,
-        }).children(
-          provider.toasts.map((toast) => {
-            const { type } = toast;
-            const Icon =
-              type === "loading" ||
-              type === "success" ||
-              type === "error" ||
-              type === "warning"
-                ? icons[type]
-                : InfoIcon;
-            const action = options.action?.(toast.id);
-            return Toast(h, provider, toast, {
-              class: classNames?.toast,
-            }).children(
-              ToastContent(h, provider, toast, {
-                class: classNames?.content,
-              }).children(
-                Icon(h, {
-                  size: 16,
-                  className: cn(
-                    "mt-px shrink-0",
-                    type === "loading" && toastClasses.pendingIcon,
-                    type === "error" && "text-destructive",
-                    type === "warning" && "text-amber-600",
-                    type === "success" && "text-emerald-600",
-                    classNames?.icon,
-                  ),
-                }),
-                ToastText(h, { class: classNames?.body }).children(
-                  toast.title !== undefined &&
-                    ToastTitle(h, provider, toast, {
-                      class: classNames?.title,
-                    }),
-                  toast.description !== undefined &&
-                    ToastDescription(h, provider, toast, {
-                      class: classNames?.description,
-                    }),
-                  action &&
-                    ToastAction(h, provider, toast, {
-                      class: classNames?.action,
-                    })
-                      .on("click", action.message)
-                      .children(action.label),
-                  options.renderAction?.(toast.id),
+          class: cn("pointer-events-none z-[100]", classNames?.viewport),
+        })
+          .attrs({
+            "aria-label": copy.notifications,
+            "data-slot": "toast-viewport",
+            "data-position": position,
+          })
+          .children(
+            provider.toasts.map((toast) => {
+              const { type } = toast;
+              const Icon =
+                type === "loading" ||
+                type === "success" ||
+                type === "error" ||
+                type === "warning"
+                  ? icons[type]
+                  : InfoIcon;
+              const action = options.action?.(toast.id);
+              return Toast(h, provider, toast, {
+                class: cn(
+                  "not-data-[limited]:pointer-events-auto",
+                  classNames?.toast,
                 ),
-                ToastClose(h, provider, toast, {
-                  label: copy.dismiss,
-                  class: classNames?.close,
-                }).children(X(h, { size: 16 })),
-              ),
-            );
-          }),
-        ),
+              })
+                .attr("data-slot", "toast")
+                .children(
+                  ToastContent(h, provider, toast, {
+                    class: classNames?.content,
+                  })
+                    .attr("data-slot", "toast-content")
+                    .children(
+                      Icon(h, {
+                        size: 16,
+                        className: cn(
+                          "mt-px shrink-0",
+                          type === "loading" && toastClasses.pendingIcon,
+                          type === "error" && "text-destructive",
+                          type === "warning" && "text-amber-600",
+                          type === "success" && "text-emerald-600",
+                          classNames?.icon,
+                        ),
+                      }),
+                      ToastText(h, {
+                        class: cn("[overflow-wrap:anywhere]", classNames?.body),
+                      })
+                        .attr("data-slot", "toast-body")
+                        .children(
+                          toast.title !== undefined &&
+                            ToastTitle(h, provider, toast, {
+                              class: classNames?.title,
+                            }).attr("data-slot", "toast-title"),
+                          toast.description !== undefined &&
+                            ToastDescription(h, provider, toast, {
+                              class: classNames?.description,
+                            }).attr("data-slot", "toast-description"),
+                          action &&
+                            ToastAction(h, provider, toast, {
+                              class: classNames?.action,
+                            })
+                              .attr("data-slot", "toast-action")
+                              .on("click", action.message)
+                              .children(action.label),
+                          options.renderAction?.(toast.id),
+                        ),
+                      ToastClose(h, provider, toast, {
+                        class: classNames?.close,
+                      }).attrs({
+                        "aria-label": copy.dismiss,
+                        "data-slot": "toast-close",
+                      }),
+                    ),
+                );
+            }),
+          ),
       ),
   });
 };

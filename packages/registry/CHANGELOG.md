@@ -1,5 +1,12 @@
 # @krak-stack/registry
 
+## 0.11.23
+
+### Patch Changes
+
+- Fix the Effect UI HTML FileInput to use the public EffectCN FileDrop parts, so it works with an unmodified EffectCN installation.
+- Use stock EffectCN Calendar, Menubar, Combobox, Dialog, and Toast APIs in HTML components so consumers no longer need KrakStack-specific primitive extensions.
+
 ## 0.11.22
 
 ### Patch Changes

@@ -125,6 +125,9 @@
   --color-brand-foreground: var(--primary-foreground);
   --color-brand-soft: var(--secondary);
   --color-brand-soft-foreground: var(--secondary-foreground);
+  --color-brand-wash: color-mix(in oklab, var(--primary) 9%, var(--background));
+  --color-success: light-dark(#15803d, #4ade80);
+  --color-warning: light-dark(#b45309, #fbbf24);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);

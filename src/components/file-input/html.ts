@@ -1,12 +1,13 @@
 import { Effect, Redacted, Schema, Stream } from "effect";
 import { Component, Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { FileDrop } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   FileDropHint,
   FileDropIcon,
   FileDropTitle,
-  fileDropZoneClass,
+  FileDropZone,
 } from "@/components/effectcn/file-drop";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
@@ -37,7 +38,6 @@ import {
   FileUp as ChooseIcon,
   X as RemoveIcon,
 } from "@/lib/lucide-effect";
-import { cn } from "@/lib/utils";
 import { resolveFileInputClasses } from "./classes";
 import { fileType } from "./file-type";
 import {
@@ -132,7 +132,7 @@ export const FileInput = Html.component({
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...filePickerBehaviours,
-  view: (h, { dragDepth, rejected, inputRevision }) => {
+  view: (h, { rejected, inputRevision }) => {
     const fileInputClasses = resolveFileInputClasses(h.props.classes);
     const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
@@ -148,10 +148,8 @@ export const FileInput = Html.component({
     // required state, or blur event. The shared model validates both paths.
     const chooser = h.label
       .class(
-        cn(
-          buttonVariants({ variant: "outline" }),
-          "focus-within:ring-ring relative cursor-pointer overflow-hidden focus-within:ring-2",
-        ),
+        buttonVariants({ variant: "outline" }),
+        "focus-within:ring-ring relative cursor-pointer overflow-hidden focus-within:ring-2",
       )
       .children(
         ChooseIcon(h),
@@ -197,41 +195,40 @@ export const FileInput = Html.component({
               .class("text-muted-foreground break-words text-xs")
               .children(fileDescription(file, locale)),
         );
-    const dropzone = h.div
-      .class(cn(fileDropZoneClass, "min-h-32 min-w-0"))
-      .attrs({
-        "data-dragging": dragDepth > 0 ? "true" : "false",
-        "data-drag-over": dragDepth > 0 ? "" : undefined,
-      })
-      .dropTarget({ accepts: ["Files"], dropEffect: "copy" })
-      .on("dragenter", FilePickerMessage.DragEntered())
-      .on("dragleave", FilePickerMessage.DragLeft())
-      .on("drop", ({ files }) =>
-        FilePickerMessage.Dropped({ files: Redacted.make(files) }),
-      )
-      .children(
-        FileDropIcon(h).children(UploadIcon(h)),
-        h.div
-          .class("min-w-0")
-          .children(
-            FileDropTitle(h).children(
-              p.multiple ? copy.dropFiles : copy.dropFile,
-            ),
-            p.showAcceptHint !== false &&
-              p.accept &&
-              FileDropHint(h, { class: "break-words" }).children(
-                copy.accepts(p.accept ?? ""),
+    const dropzone = FileDrop(h, {
+      // Use FileDrop for drag feedback; the native input and drop zone share
+      // FileInput's batch validation and controlled value.
+      props: { multiple: true },
+      onEmit: {
+        Picked: ({ files }) =>
+          FilePickerMessage.Dropped({ files: Redacted.make(files) }),
+        Rejected: () => undefined,
+      },
+      view: (drop) =>
+        FileDropZone(h, drop, { class: "min-h-32 min-w-0" }).children(
+          FileDropIcon(h).children(UploadIcon(h)),
+          h.div
+            .class("min-w-0")
+            .children(
+              FileDropTitle(h).children(
+                p.multiple ? copy.dropFiles : copy.dropFile,
               ),
-          ),
-        h.div
-          .class("flex flex-wrap items-center justify-center gap-2")
-          .children(chooser, h.slots.actions),
-        rejected &&
-          h.p
-            .attr("role", "alert")
-            .class("text-destructive text-sm")
-            .children(copy.unsupportedType),
-      );
+              p.showAcceptHint !== false &&
+                p.accept &&
+                FileDropHint(h, { class: "break-words" }).children(
+                  copy.accepts(p.accept ?? ""),
+                ),
+            ),
+          h.div
+            .class("flex flex-wrap items-center justify-center gap-2")
+            .children(chooser, h.slots.actions),
+          rejected &&
+            h.p
+              .attr("role", "alert")
+              .class("text-destructive text-sm")
+              .children(copy.unsupportedType),
+        ),
+    });
     const preview =
       p.image && (p.file || p.image.src)
         ? h.img.class("h-auto max-w-full rounded border object-contain").attrs({

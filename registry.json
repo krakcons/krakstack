@@ -609,7 +609,7 @@
       "description": "A date-only text field with a keyboard-accessible bounded calendar.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-13"
       },
       "files": [
         {
@@ -766,7 +766,7 @@
       "description": "Accessible timeout, dismiss, placement, and actions on Effect Kit Toast.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-13"
       },
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
@@ -2008,7 +2008,7 @@
       "description": "Localized support forms and dialogs for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-13"
       },
       "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -3259,7 +3259,7 @@
       "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-11"
+        "updatedAt": "2026-12-13"
       },
       "registryDependencies": [
         "@krak-stack/krakstack-provider-html",
@@ -3336,7 +3336,7 @@
       "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-13"
       },
       "files": [
         {
@@ -5830,7 +5830,7 @@
       "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-10"
+        "updatedAt": "2026-12-13"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],

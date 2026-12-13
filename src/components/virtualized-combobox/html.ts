@@ -110,20 +110,37 @@ export const VirtualizedCombobox = Html.component({
             ? model.highlight
             : undefined;
         return h.div.class("relative min-w-0").children(
-          (props.triggerIcon
+          (props.triggerIcon ||
+          props.triggerLabel !== undefined ||
+          [...selected].some((value) => !optionsByValue.has(value))
             ? combo
-                .trigger(h.button.class(buttonVariants({ variant: "outline" })))
+                .trigger(
+                  h.button.class(
+                    buttonVariants({
+                      variant: "outline",
+                      class: !props.triggerIcon
+                        ? "w-full min-w-0 justify-start aria-invalid:border-destructive"
+                        : undefined,
+                    }),
+                  ),
+                )
                 .children(
-                  props.triggerIcon(h, { size: 16 }),
-                  props.triggerLabel ??
-                    selectedLabel(props.value, props.placeholder),
+                  props.triggerIcon?.(h, { size: 16 }),
+                  h.span
+                    .class(
+                      "truncate",
+                      !props.triggerIcon && selected.size > 0 && "pr-7",
+                    )
+                    .children(
+                      props.triggerLabel ??
+                        selectedLabel(props.value, props.placeholder),
+                    ),
                 )
             : ComboboxButton(h, combo, {
-                class: "w-full min-w-0 aria-invalid:border-destructive",
-                value:
-                  props.triggerLabel ??
-                  selectedLabel(props.value, props.placeholder),
-                valueClass: selected.size > 0 ? "pr-7" : undefined,
+                class:
+                  selected.size > 0
+                    ? "w-full min-w-0 gap-8 aria-invalid:border-destructive"
+                    : "w-full min-w-0 aria-invalid:border-destructive",
               })
           ).attrs({
             "aria-label": props.ariaLabel,

@@ -1,13 +1,13 @@
 import { expect, it } from "@effect/vitest";
-import { Effect, Schema } from "effect";
+import { Effect, Redacted, Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
 import { FileInput } from "./html";
 
-it.effect("rejects a dropped file that does not match accept", () =>
+it.effect("rejects unsupported drops and accepts a matching file", () =>
   Effect.gen(function* () {
-    let changed = false;
+    const changed: File[] = [];
     const Picker = Html.component({
       name: "FileInputTest",
       model: Schema.Null,
@@ -25,7 +25,8 @@ it.effect("rejects a dropped file that does not match accept", () =>
             locale: "en",
           },
           onEmit: (event) => {
-            if (event._tag === "Change") changed = true;
+            if (event._tag === "Change")
+              changed.push(Redacted.value(event.file));
             return undefined;
           },
         }),
@@ -35,7 +36,11 @@ it.effect("rejects a dropped file that does not match accept", () =>
       files: [new File(["zip"], "course.zip", { type: "application/zip" })],
     });
     yield* play.expect(HtmlLocator.role("alert")).toExist();
-    expect(changed).toBe(false);
+    expect(changed).toEqual([]);
+    const pdf = new File(["pdf"], "document.pdf", { type: "application/pdf" });
+    yield* play.drop(HtmlLocator.label("Choose file"), { files: [pdf] });
+    yield* play.expect(HtmlLocator.role("alert")).toBeAbsent();
+    expect(changed.map((file) => file.name)).toEqual(["document.pdf"]);
   }).pipe(Effect.provide(TestHost.layer())),
 );
 

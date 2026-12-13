@@ -19,6 +19,7 @@
   },
   "iconLibrary": "lucide",
   "registries": {
-    "@krak-stack": "http://localhost:3000/r/{name}.json"
+    "@krak-stack": "http://localhost:3000/r/{name}.json",
+    "@effectcn": "https://www.effectcn.com/r/{name}.json"
   }
 }

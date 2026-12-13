@@ -452,19 +452,17 @@ export const DataTable = Html.component({
             .class(relationship ? tableClasses.relationshipCell : "")
             .children(
               (inBar
-                ? MenubarTrigger(
-                    h,
-                    menu,
-                    accessibleLabel,
-                    presentation &&
+                ? MenubarTrigger(h, menu, {
+                    class:
+                      presentation &&
                       presentation !== "actions" &&
                       "selectedCount" in presentation
-                      ? cn(
-                          tableClasses.selectedTrigger,
-                          "data-[popup-open]:bg-primary/90 data-[popup-open]:text-primary-foreground",
-                        )
-                      : undefined,
-                  )
+                        ? cn(
+                            tableClasses.selectedTrigger,
+                            "data-[popup-open]:bg-primary/90 data-[popup-open]:text-primary-foreground",
+                          )
+                        : undefined,
+                  }).attr("aria-label", accessibleLabel)
                 : menu.trigger({
                     element: h.button
                       .class(
@@ -728,7 +726,10 @@ export const DataTable = Html.component({
                           indicator(icon),
                           detail ??
                             (relationship
-                              ? h.span.class("min-w-0 truncate").attr("title", name).children(name)
+                              ? h.span
+                                  .class("min-w-0 truncate")
+                                  .attr("title", name)
+                                  .children(name)
                               : name),
                         );
                         return separatorBefore
@@ -1145,9 +1146,10 @@ export const DataTable = Html.component({
             );
           }
           if (!column.options && !column.allowRemove) {
-            const directAction = column.directItemAction && column.itemActions?.length === 1
-              ? column.itemActions[0]
-              : undefined;
+            const directAction =
+              column.directItemAction && column.itemActions?.length === 1
+                ? column.itemActions[0]
+                : undefined;
             const label =
               column.actionsLabel ??
               (column.itemActions?.length ? copy.actions : copy.listDetails);
@@ -1207,19 +1209,19 @@ export const DataTable = Html.component({
                             }),
                           }
                         : column.itemActions?.length
-                        ? {
-                            children: column.itemActions.map((action) => ({
-                              ...action,
-                              rowIcon: column.itemActionIcons?.[action.id],
-                              message: Message.ItemActionRequested({
-                                rowId: row.id,
-                                columnId: column.id,
-                                itemId: value,
-                                actionId: action.id,
-                              }),
-                            })),
-                          }
-                        : { keepOpen: true }),
+                          ? {
+                              children: column.itemActions.map((action) => ({
+                                ...action,
+                                rowIcon: column.itemActionIcons?.[action.id],
+                                message: Message.ItemActionRequested({
+                                  rowId: row.id,
+                                  columnId: column.id,
+                                  itemId: value,
+                                  actionId: action.id,
+                                }),
+                              })),
+                            }
+                          : { keepOpen: true }),
                     })),
                     false,
                     undefined,
@@ -1720,7 +1722,7 @@ export const DataTable = Html.component({
               props: { modal: false },
               view: (bar) =>
                 h.div.class(tableClasses.toolbarMenus).children(
-                  MenubarRoot(h, bar, tableClasses.menubar).children(
+                  MenubarRoot(h, bar, { class: tableClasses.menubar }).children(
                     !blocked &&
                       selectedCount > 0 &&
                       selection &&
@@ -1757,10 +1759,10 @@ export const DataTable = Html.component({
                             ? [
                                 {
                                   id: keyOf("clear-filters"),
-                                   name: copy.filtersClear,
-                                   icon: "clear" as const,
-                                   separatorBefore: true,
-                                   message: Message.FiltersCleared(),
+                                  name: copy.filtersClear,
+                                  icon: "clear" as const,
+                                  separatorBefore: true,
+                                  message: Message.FiltersCleared(),
                                 },
                               ]
                             : []),
@@ -1796,9 +1798,9 @@ export const DataTable = Html.component({
                                   : direction === "desc"
                                     ? copy.sortDesc
                                     : copy.sortClear,
-                               icon: direction ?? "clear",
-                               separatorBefore: direction === null,
-                               message: Message.SortRequested({
+                              icon: direction ?? "clear",
+                              separatorBefore: direction === null,
+                              message: Message.SortRequested({
                                 columnId: column.id,
                                 direction,
                               }),

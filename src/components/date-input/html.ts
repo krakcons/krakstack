@@ -189,8 +189,12 @@ export const DateInput = Html.component({
                                     h.section
                                       .key(grid.title)
                                       .children(
-                                        CalendarHeader(h, calendar, grid),
-                                        CalendarGrid(h, calendar, grid),
+                                        CalendarHeader(h, calendar, {
+                                          month: grid,
+                                        }),
+                                        CalendarGrid(h, calendar, {
+                                          month: grid,
+                                        }),
                                       ),
                                   ),
                                 ),

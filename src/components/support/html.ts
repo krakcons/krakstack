@@ -357,9 +357,7 @@ export const SupportDialog = SupportHtml.make({
                     ),
                   DialogCloseIcon(h, dialog, {
                     label: messages.close,
-                    disabled: status === "pending",
-                    icon: X(h, { size: 16 }),
-                  }),
+                  }).disabled(status === "pending"),
                   !success && supportForm(h, model),
                 ),
             ),

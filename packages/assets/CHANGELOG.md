@@ -1,5 +1,14 @@
 # @krak-stack/assets
 
+## 0.1.9
+
+### Patch Changes
+
+- Use stock EffectCN Calendar, Menubar, Combobox, Dialog, and Toast APIs in HTML components so consumers no longer need KrakStack-specific primitive extensions.
+- Updated dependencies
+- Updated dependencies
+  - @krak-stack/registry@0.11.23
+
 ## 0.1.8
 
 ### Patch Changes
