@@ -47,8 +47,8 @@ The application is divided into two areas: frontend and backend.
 - `src/lib/` contains shared utilities.
 - `src/messages/` contains i18n source files.
 - `src/paraglide/` contains generated i18n runtime. Do not edit directly.
-- `src/routes/` contains route-level page components.
-- `src/routes/docs/` contains documentation pages.
+- `src/routes/` contains route-level page components
+- `src/router.ts` contains route specification based on routes in `src/routes`
 - `src/services/` contains Effect service definitions, API handlers, schemas, and client integrations.
 - `src/api.ts` defines the root Effect API.
 
@@ -196,16 +196,3 @@ Before implementing or substantially refactoring one of the areas below, read th
 | HttpApi contract      | `src/agent-examples/service/api.group.ts`   |
 | HttpApi handlers      | `src/agent-examples/service/api.builder.ts` |
 | Root API registration | `src/agent-examples/service/api-entry.ts`   |
-
-<!-- intent-skills:start -->
-
-## Skill Loading
-
-Before substantial work:
-
-- Skill check: run `npx @tanstack/intent@latest list`, or use skills already listed in context.
-- Skill guidance: if one local skill clearly matches the task, run `npx @tanstack/intent@latest load <package>#<skill>` and follow the returned `SKILL.md`.
-- Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
-- Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
-
-<!-- intent-skills:end -->
