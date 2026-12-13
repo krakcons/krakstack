@@ -73,6 +73,8 @@ export const IconInput = Html.component({
         inputValue: model.query,
         inputInPopup: true,
         virtualized: true,
+        side: "bottom",
+        align: "start",
         sideOffset: 6,
       },
       onEmit: {

@@ -3084,7 +3084,7 @@
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-10"
+        "updatedAt": "2026-12-13"
       },
       "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
       "files": [
