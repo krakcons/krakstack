@@ -161,17 +161,12 @@ Use Effect durable workflows for operations that must survive interruption, retr
 - Test meaningful behavior and regression risks: business rules, authorization, tenant isolation, persistence, state transitions, validation, and error handling. Include focused regression tests for bug fixes when practical.
 - Do not add or run tests solely for copy, translations, documentation, styling, layout, or static markup unless explicitly requested. Test UI changes only when meaningful behavior changes.
 - Reuse existing coverage and prefer the smallest test at the lowest effective layer; do not duplicate cases across unit, integration, and end-to-end tests.
+- For frontend tests, follow the testing guidance in [AGENTS.react.md](AGENTS.react.md#testing) or [AGENTS.effect-ui.md](AGENTS.effect-ui.md#testing).
 - Use Vitest with `@effect/vitest`, importing `describe`, `expect`, and `it` from it. Keep `*.test.ts` / `*.test.tsx` beside code; use `it.effect` and `Effect.provide(...)` for Effect programs.
 - Isolate mutable state with fresh test layers or explicit resets.
 - Persistence tests must use real Postgres through `TEST_DATABASE_URL`, never `DATABASE_URL`; pure logic needs no database. Run migrations first and use `SqlClient` with parameterized SQL for setup and cleanup.
-
-## End-to-End Testing
-
-- Use Playwright selectively for critical journeys requiring a browser or frontend-to-API integration; keep specs in `e2e/*.spec.ts` and lower-level edge cases in Vitest.
 - Assert observable outcomes with accessible locators. Avoid incidental prose, CSS classes, DOM structure, and presentation snapshots unless they are explicit requirements.
-- Use unique, deterministic data, isolate sessions, and clean up persistent state. Database-backed tests must use `TEST_DATABASE_URL`, never `DATABASE_URL`.
-- E2E tests are slow: run them as final validation after implementation, not iteratively after each edit; rerun only to verify fixes for E2E failures. Use focused coverage with `bun run test:e2e -- e2e/<name>.spec.ts` or `bun run test:e2e -- --grep "<test name>"`; reserve the full suite for broad changes, insufficient focused coverage, or explicit requests.
-- Diagnose failures with traces or screenshots; do not weaken assertions, add arbitrary sleeps, or increase timeouts without investigating.
+- In integration and end-to-end tests, use unique, deterministic data, isolate sessions, and clean up persistent state.
 
 ## Checks
 

@@ -21,3 +21,9 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to React code.
 ## TanStack Start and Router
 
 - This site uses TanStack Start and TanStack Router. In TanStack Start apps, follow the router's file naming conventions in `src/routes/`. Let the router generate `src/routeTree.gen.ts`; do not edit it by hand.
+
+## Testing
+
+- Use Playwright selectively for critical React journeys that need a real browser or frontend-to-API integration. Keep browser specs in `e2e/*.spec.ts` and lower-level edge cases in Vitest.
+- Run focused browser specs for final validation with `bun run test:e2e -- e2e/<name>.spec.ts` or `bun run test:e2e -- --grep "<test name>"`. Reserve the full suite for broad changes, insufficient focused coverage, or explicit requests.
+- Diagnose failures with traces or screenshots. Do not weaken assertions, add arbitrary sleeps, or increase timeouts without investigating.
