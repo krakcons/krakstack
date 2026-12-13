@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.23",
+  "version": "0.11.24",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -439,6 +439,10 @@
     "./icon-input": {
       "types": "./dist/components/icon-input/react.d.ts",
       "import": "./dist/components/icon-input/react.js"
+    },
+    "./icon-input/html": {
+      "types": "./dist/components/icon-input/html.d.ts",
+      "import": "./dist/components/icon-input/html.js"
     },
     "./krakstack-provider": {
       "types": "./dist/components/krakstack-provider/react.d.ts",

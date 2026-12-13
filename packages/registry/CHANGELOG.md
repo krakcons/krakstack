@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.24
+
+### Patch Changes
+
+- Expose the Effect UI HTML icon picker at `@krak-stack/registry/icon-input/html`, including its TypeScript declarations.
+
 ## 0.11.23
 
 ### Patch Changes
