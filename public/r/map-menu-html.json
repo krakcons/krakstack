@@ -57,7 +57,13 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-05"
+    "updatedAt": "2026-12-05",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/combobox",
+      "@effectcn/dialog",
+      "@effectcn/input"
+    ]
   },
   "type": "registry:component"
 }

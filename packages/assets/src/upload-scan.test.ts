@@ -1,11 +1,23 @@
+import { Credentials } from "@distilled.cloud/s3/Credentials";
+import { Endpoint } from "@distilled.cloud/s3/Endpoint";
 import { PgClient } from "@effect/sql-pg";
 import { describe, expect, it } from "@effect/vitest";
 import { ClamAV, ClamAVError } from "@krak-stack/registry/clamav";
-import { S3Service } from "@krak-stack/registry/service-s3";
-import { Config, Context, Deferred, Effect, Layer, Option } from "effect";
+import {
+  Config,
+  Context,
+  Deferred,
+  Effect,
+  Fiber,
+  Layer,
+  Option,
+  Redacted,
+} from "effect";
+import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import { SqlClient } from "effect/sql";
 import { WorkflowEngine } from "effect/workflow";
+import { afterEach, beforeEach, vi } from "vitest";
 import { Assets } from "./index.js";
 import { FinalizeAssetUploadV1 } from "./workflow.js";
 import { assetUploadScanWorkflowLayer } from "./workflows.js";
@@ -22,45 +34,58 @@ const database = PgClient.layerConfig({
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
+  beforeEach(() => {
+    vi.stubEnv("S3_BUCKET", "assets");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
   it.effect(
     "publishes the scanned snapshot once and preserves it after failed replacements",
     () => {
-      const objects = new Map<string, Uint8Array>();
-      const unused = () => Effect.die("Unexpected S3 operation");
-      const storage = S3Service.testLayer({
-        file: unused,
-        text: unused,
-        json: unused,
-        bytes: unused,
-        arrayBuffer: unused,
-        stat: unused,
-        exists: (key) => Effect.sync(() => objects.has(key)),
-        size: unused,
-        list: unused,
-        presign: (key) => Effect.succeed(key),
-        stream: (key) =>
-          Effect.sync(
-            () =>
-              new ReadableStream<Uint8Array<ArrayBuffer>>({
-                start(controller) {
-                  const value = objects.get(key);
-                  if (value) controller.enqueue(value.slice());
-                  controller.close();
-                },
-              }),
-          ),
-        write: (key, bytes) =>
-          Effect.sync(() => {
-            if (!(bytes instanceof Uint8Array))
-              throw new Error("Expected bytes");
-            objects.set(key, bytes.slice());
-            return bytes.length;
-          }),
-        delete: (key) =>
-          Effect.sync(() => {
-            objects.delete(key);
-          }),
-      });
+      const objects = new Map<string, Uint8Array<ArrayBuffer>>();
+      let stalledKey: string | undefined;
+      const requestStarted = Promise.withResolvers<void>();
+      const keyFromUrl = (url: URL) =>
+        decodeURIComponent(url.pathname.slice("/assets/".length));
+      const fetchS3 = Object.assign(
+        async (...[input, init]: Parameters<typeof fetch>) => {
+          const request = new Request(input, init);
+          const url = new URL(request.url);
+          expect(url.origin).toBe("https://storage.example.test");
+          expect(url.pathname).toMatch(/^\/assets\//);
+          expect(request.headers.get("authorization")).toContain("/auto/s3/");
+          expect(request.headers.get("x-amz-security-token")).toBe(
+            "test-token",
+          );
+          const key = keyFromUrl(url);
+          const object = objects.get(key);
+          switch (request.method) {
+            case "HEAD":
+              return new Response(null, { status: object ? 200 : 404 });
+            case "GET":
+              if (key === stalledKey) {
+                requestStarted.resolve();
+                return new Promise<Response>((_, reject) => {
+                  request.signal.addEventListener(
+                    "abort",
+                    () => reject(request.signal.reason),
+                    { once: true },
+                  );
+                });
+              }
+              return new Response(object, { status: object ? 200 : 404 });
+            case "PUT":
+              objects.set(key, new Uint8Array(await request.arrayBuffer()));
+              return new Response(null);
+            case "DELETE":
+              objects.delete(key);
+              return new Response(null, { status: 204 });
+            default:
+              throw new Error(`Unexpected S3 method: ${request.method}`);
+          }
+        },
+        { preconnect: () => {} },
+      );
       const bytes = Uint8Array.of(1, 2, 3);
       let staging = "";
       let mode: "clean" | "detected" | "offline" = "clean";
@@ -88,7 +113,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             );
           }),
       });
-      const dependencies = Layer.mergeAll(database, scanner, storage);
+      // Match R2.layerS3(): credentials and endpoint, without a Region layer.
+      const s3Layer = Layer.mergeAll(
+        Layer.succeed(
+          Credentials,
+          Effect.succeed({
+            accessKeyId: Redacted.make("test-access-key"),
+            secretAccessKey: Redacted.make("test-secret-key"),
+            sessionToken: Redacted.make("test-token"),
+            region: "auto",
+          }),
+        ),
+        Layer.succeed(Endpoint, Effect.succeed("https://storage.example.test")),
+        FetchHttpClient.layer,
+      );
+      const dependencies = Layer.mergeAll(database, scanner, s3Layer);
       const assetsLayer = Assets.layerWithMalwareScanning.pipe(
         Layer.flatMap((layer) =>
           Layer.effectContext(
@@ -122,7 +161,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
       );
       const plainRuntime = assetUploadScanWorkflowLayer.pipe(
         Layer.provideMerge(
-          Assets.layer.pipe(Layer.provideMerge(Layer.merge(database, storage))),
+          Assets.layer.pipe(
+            Layer.provide(s3Layer),
+            Layer.provideMerge(database),
+          ),
         ),
         Layer.provideMerge(WorkflowEngine.layerMemory),
       );
@@ -162,15 +204,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
                 createdBy,
                 payload,
               });
-              staging = upload.uploadUrl;
+              const url = new URL(upload.uploadUrl);
+              expect(url.searchParams.get("X-Amz-Expires")).toBe("900");
+              expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(
+                "content-type;host",
+              );
+              staging = keyFromUrl(url);
               const request = {
                 organizationId,
                 createdBy,
                 payload: { ...payload, uploadToken: upload.uploadToken },
               };
               expect(
-                (yield* assets.completeUpload(request).pipe(Effect.flip))._tag,
-              ).toBe("AssetUploadInvalid");
+                yield* assets.completeUpload(request).pipe(Effect.flip),
+              ).toMatchObject({ _tag: "AssetUploadInvalid" });
               return {
                 key: {
                   organizationId,
@@ -207,6 +254,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
           expect(yield* FinalizeAssetUploadV1.poll(missingExecutionId)).toEqual(
             Option.none(),
           );
+          const stalled = yield* stage();
+          stalledKey = stalled.stagedKey;
+          const stalledExecutionId = yield* FinalizeAssetUploadV1.executionId(
+            stalled.key,
+          );
+          const scan = yield* assets
+            .validateAndPublishUpload(
+              stalled.key,
+              { payload: base, assetId: stalled.key.uploadToken },
+              stalledExecutionId,
+            )
+            .pipe(Effect.flip, Effect.forkChild);
+          yield* Effect.promise(() => requestStarted.promise);
+          yield* TestClock.adjust("60 seconds");
+          expect(yield* Fiber.join(scan)).toMatchObject({
+            _tag: "TimeoutError",
+          });
+          stalledKey = undefined;
           const wrongSize = yield* stage();
           objects.set(wrongSize.stagedKey, Uint8Array.of(1));
           expect(
@@ -264,14 +329,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             "pending",
           );
           expect(
-            (yield* assets.download({ organizationId, assetId: asset.id })).url,
+            keyFromUrl(
+              new URL(
+                (yield* assets.download({ organizationId, assetId: asset.id }))
+                  .url,
+              ),
+            ),
           ).toBe(asset.objectKey);
 
           mode = "detected";
           yield* TestClock.adjust("15 seconds");
           expect((yield* waitForStatus(replacement)).status).toBe("rejected");
           expect(
-            (yield* assets.download({ organizationId, assetId: asset.id })).url,
+            keyFromUrl(
+              new URL(
+                (yield* assets.download({ organizationId, assetId: asset.id }))
+                  .url,
+              ),
+            ),
           ).toBe(asset.objectKey);
 
           mode = "clean";
@@ -281,7 +356,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             organizationId,
             assetId: asset.id,
           });
-          expect(current.url).not.toBe(asset.objectKey);
+          expect(keyFromUrl(new URL(current.url))).not.toBe(asset.objectKey);
           expect(
             (yield* assets.validateAndPublishUpload(key, original, executionId))
               .status,
@@ -301,8 +376,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             )).status,
           ).toBe("invalid");
           expect(
-            yield* assets.download({ organizationId, assetId: asset.id }),
-          ).toEqual(current);
+            keyFromUrl(
+              new URL(
+                (yield* assets.download({ organizationId, assetId: asset.id }))
+                  .url,
+              ),
+            ),
+          ).toBe(keyFromUrl(new URL(current.url)));
           yield* assets.remove({ organizationId, assetId: asset.id });
           // The staging PUT can still be valid when the publish reply was lost.
           objects.set(stagedKey, bytes);
@@ -342,7 +422,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
               createdBy,
               payload,
             });
-            objects.set(upload.uploadUrl, bytes);
+            objects.set(keyFromUrl(new URL(upload.uploadUrl)), bytes);
             const key = {
               organizationId,
               createdBy,
@@ -368,6 +448,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             expect(objects.get(asset.objectKey)).toEqual(bytes);
           }).pipe(Effect.scoped, Effect.provide(plainRuntime)),
         ),
+        Effect.provideService(FetchHttpClient.Fetch, fetchS3),
       );
     },
   );

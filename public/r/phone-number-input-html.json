@@ -36,7 +36,12 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/combobox",
+      "@effectcn/input"
+    ]
   },
   "docs": "See /docs/phone-number-input and select Effect UI · HTML for examples and installation.",
   "type": "registry:component"

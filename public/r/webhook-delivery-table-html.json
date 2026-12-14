@@ -27,7 +27,16 @@
   ],
   "meta": {
     "createdAt": "2026-12-03",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/checkbox",
+      "@effectcn/dialog",
+      "@effectcn/input",
+      "@effectcn/menu",
+      "@effectcn/menubar",
+      "@effectcn/select"
+    ]
   },
   "type": "registry:component"
 }

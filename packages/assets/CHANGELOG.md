@@ -1,5 +1,11 @@
 # @krak-stack/assets
 
+## 0.1.10
+
+### Patch Changes
+
+- Use Distilled Cloud's S3 client directly so Assets no longer needs Bun. Keep `S3_BUCKET` and replace `Layer.provide(S3Service.layer)` with an application-owned layer providing Distilled Cloud S3 credentials, an Effect HTTP client, and an endpoint for non-AWS storage. AWS `fromEnv()` and Cloudflare `R2.layerS3()` are supported choices.
+
 ## 0.1.9
 
 ### Patch Changes

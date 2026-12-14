@@ -39,7 +39,8 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-06",
+    "externalRegistryDependencies": ["attachment", "button"]
   },
   "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
   "type": "registry:component"

@@ -1,4 +1,5 @@
 import registry from "../../registry.json";
+import packagePrimitives from "./package-registry-primitives.generated.json";
 import { Option, Schema } from "effect";
 
 const NEW_REGISTRY_ITEM_DAYS = 14;
@@ -9,9 +10,50 @@ const RegistryItemDateSchema = Schema.DateFromString.pipe(
     ),
   ),
 );
+const LayerDependencySchema = Schema.Literals([
+  "cluster-sharding",
+  "cluster-message-storage",
+  "sql-client",
+  "s3-credentials",
+  "s3-endpoint",
+  "http-client",
+  "file-system",
+  "workflow-engine",
+  "otlp",
+  "clamav",
+  "dns",
+  "notification-transports",
+  "reminder-handlers",
+]).annotate({ identifier: "LayerDependency" });
+export type LayerDependency = typeof LayerDependencySchema.Type;
+
+const ConditionalLayerSchema = Schema.Struct({
+  dependency: LayerDependencySchema,
+  when: Schema.Literals([
+    "custom-s3",
+    "asset-workflows",
+    "asset-scanning",
+    "event-storage",
+    "event-subscribers",
+    "notification-delivery",
+    "notification-reminders",
+  ]),
+}).annotate({ identifier: "ConditionalLayer" });
+export type ConditionalLayer = typeof ConditionalLayerSchema.Type;
+
 const RegistryItemMetaSchema = Schema.Struct({
   createdAt: Schema.optional(RegistryItemDateSchema),
   updatedAt: Schema.optional(RegistryItemDateSchema),
+  runtimeDependencies: Schema.optional(Schema.Array(Schema.Literal("bun"))),
+  layerDependencies: Schema.optional(Schema.Array(LayerDependencySchema)),
+  conditionalLayerDependencies: Schema.optional(
+    Schema.Array(ConditionalLayerSchema),
+  ),
+  externalRegistryDependencies: Schema.optional(
+    Schema.Array(
+      Schema.String.check(Schema.isPattern(/^(?:@effectcn\/)?[a-z0-9-]+$/)),
+    ),
+  ),
 }).annotate({ identifier: "RegistryItemMeta" });
 const decodeRegistryItemMeta = Schema.decodeUnknownOption(
   RegistryItemMetaSchema,
@@ -46,6 +88,73 @@ export const isRegistryItemNew = (
 export const getRegistryItemMeta = (item: { meta?: unknown }) =>
   Option.getOrUndefined(decodeRegistryItemMeta(item.meta));
 
+// npm-only docs pages do not have shadcn registry items.
+const packageLayerDependencies = new Map<string, readonly LayerDependency[]>([
+  ["assets", ["sql-client", "s3-credentials", "http-client"]],
+  ["webhooks", ["sql-client", "workflow-engine", "dns"]],
+  ["notifications", ["sql-client"]],
+]);
+
+const packageConditionalLayers = new Map<string, readonly ConditionalLayer[]>([
+  [
+    "assets",
+    [
+      { dependency: "s3-endpoint", when: "custom-s3" },
+      { dependency: "workflow-engine", when: "asset-workflows" },
+      { dependency: "clamav", when: "asset-scanning" },
+    ],
+  ],
+  ["notifications", [
+    { dependency: "notification-transports", when: "notification-delivery" },
+    { dependency: "reminder-handlers", when: "notification-reminders" },
+  ]],
+]);
+
+export const getRegistryDocsSlug = (name: string) =>
+  name === "service-events" ? "events" : name;
+
+// The npm guide and the source-install item share service requirements, not install lists.
+const serviceMetadataForDocs = (slug: string, item?: RegistryItem) => {
+  const source =
+    item ?? (slug === "events" ? getRegistryItem("service-events") : undefined);
+  return source && getRegistryItemMeta(source);
+};
+
+export const getLayerDependencies = (slug: string, item?: RegistryItem) =>
+  serviceMetadataForDocs(slug, item)?.layerDependencies ??
+  packageLayerDependencies.get(slug);
+
+export const getConditionalLayerDependencies = (
+  slug: string,
+  item?: RegistryItem,
+) =>
+  serviceMetadataForDocs(slug, item)?.conditionalLayerDependencies ??
+  packageConditionalLayers.get(slug);
+
+const guidePackages = new Map<string, readonly string[]>([
+  ["assets", ["@krak-stack/assets", "@effect/sql-pg", "effect"]],
+  ["events", ["@krak-stack/registry", "effect"]],
+  ["webhooks", ["@krak-stack/registry", "effect"]],
+  ["speech", ["@krak-stack/registry", "effect"]],
+  ["notifications", ["@krak-stack/notifications", "@effect/sql-pg", "effect"]],
+  ["notifications-administration", ["@krak-stack/notifications", "@krak-stack/registry"]],
+]);
+
+export const getPackageDependencies = (slug: string, item?: RegistryItem) =>
+  item?.dependencies ?? guidePackages.get(slug);
+
+const packagePrimitivesByDirectory = new Map(Object.entries(packagePrimitives));
+
+export const getExternalRegistryDependencies = (
+  item: RegistryItem | undefined,
+  editSource?: string,
+) =>
+  item
+    ? getRegistryItemMeta(item)?.externalRegistryDependencies
+    : packagePrimitivesByDirectory.get(
+        editSource?.replace(/\/description\.[^.]+\.md$/, "") ?? "",
+      );
+
 export function getRegistryItem(slug: string) {
   return installItemsByName.get(slug);
 }
@@ -77,16 +186,6 @@ export function getRegistryGroup(item: RegistryItem) {
   if (item.name === "docs" || item.name === "docs-html") return "Services";
   if (
     [
-      "service-opentelemetry",
-      "service-cloudflare-ai-gateway",
-      "embedding-layer",
-      "workflow-layer",
-    ].includes(item.name)
-  ) {
-    return "Layers";
-  }
-  if (
-    [
       "query-helpers",
       "access",
       "httpapi-toolkit",
@@ -96,6 +195,7 @@ export function getRegistryGroup(item: RegistryItem) {
       "seo",
       "webfetch-toolkit",
       "rich-text",
+      "krakmotion",
       "email-document",
     ].includes(item.name)
   ) {

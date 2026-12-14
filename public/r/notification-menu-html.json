@@ -39,7 +39,13 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-10",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/popover",
+      "@effectcn/scroll-area",
+      "@effectcn/tabs"
+    ]
   },
   "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the inbox and archive tabs.",
   "type": "registry:component"

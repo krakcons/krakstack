@@ -15,8 +15,8 @@ export const ComponentInstallation = ({
   onTabChange,
 }: {
   labels: { installation: string; package: string; command: string };
-  packageContent: ReactNode;
-  commandContent: ReactNode;
+  packageContent?: ReactNode;
+  commandContent?: ReactNode;
   platformSelector?: ReactNode;
   tab?: InstallationTab;
   onTabChange?: (tab: InstallationTab) => void;
@@ -29,24 +29,45 @@ export const ComponentInstallation = ({
       {labels.installation}
     </h2>
     {platformSelector}
-    <Tabs
-      className="min-w-0"
-      {...(tab === undefined ? { defaultValue: "package" } : { value: tab })}
-      onValueChange={(value) => {
-        if (value === "package" || value === "command") onTabChange?.(value);
-      }}
-    >
-      <TabsList variant="line" aria-label={labels.installation}>
-        <TabsTrigger value="package">{labels.package}</TabsTrigger>
-        <TabsTrigger value="command">{labels.command}</TabsTrigger>
-      </TabsList>
-      <TabsContent value="package" className="grid gap-3">
-        {packageContent}
-      </TabsContent>
-      <TabsContent value="command" className="grid gap-3">
-        {commandContent}
-      </TabsContent>
-    </Tabs>
+    {packageContent && commandContent ? (
+      <Tabs
+        className="min-w-0"
+        {...(tab === undefined ? { defaultValue: "package" } : { value: tab })}
+        onValueChange={(value) => {
+          if (value === "package" || value === "command") onTabChange?.(value);
+        }}
+      >
+        <TabsList variant="line" aria-label={labels.installation}>
+          <TabsTrigger value="package">{labels.package}</TabsTrigger>
+          <TabsTrigger value="command">{labels.command}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="package" className="grid gap-3">
+          {packageContent}
+        </TabsContent>
+        <TabsContent value="command" className="grid gap-3">
+          {commandContent}
+        </TabsContent>
+      </Tabs>
+    ) : (
+      (packageContent ?? commandContent)
+    )}
+  </section>
+);
+
+export const ComponentUsage = ({
+  title,
+  code,
+  language,
+}: {
+  title: string;
+  code: string;
+  language: "ts" | "tsx";
+}) => (
+  <section className="grid min-w-0 gap-3">
+    <h2 id="usage" className="text-xl font-semibold tracking-tight">
+      {title}
+    </h2>
+    <CodeBlock code={code} language={language} />
   </section>
 );
 
@@ -120,14 +141,13 @@ export const ComponentExample = ({
           ))}
         </Tabs>
       </section>
-      <section className="grid min-w-0 gap-3">
-        <h2 id="usage" className="text-xl font-semibold tracking-tight">
-          {labels.usage}
-        </h2>
-        {selected && (
-          <CodeBlock code={selected.usage} language={selected.language} />
-        )}
-      </section>
+      {selected && (
+        <ComponentUsage
+          title={labels.usage}
+          code={selected.usage}
+          language={selected.language}
+        />
+      )}
     </div>
   );
 };

@@ -2,9 +2,13 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
 import type { RegistryItem } from "@/lib/registry";
+import type { DocsPage } from "@/services/docs";
 import { getRegistryInstallation } from "@/lib/registry-installation";
 import { m } from "@/paraglide/messages";
-import { ComponentInstallation } from "./registry-previews/component-example";
+import {
+  ComponentInstallation,
+  ComponentUsage,
+} from "./registry-previews/component-example";
 import { RegistryPlatformTabIcon } from "./registry-platform-icons";
 
 const labels = () => ({
@@ -12,6 +16,44 @@ const labels = () => ({
   package: m.registry_docs_install_package(),
   command: m.registry_docs_install_command(),
 });
+
+export const ServiceInstallation = ({
+  setup,
+}: {
+  setup: NonNullable<DocsPage["serviceSetup"]>;
+}) => {
+  const { preference, select } = useRegistryTabPreference("installation");
+  return (
+    <>
+      <ComponentInstallation
+        labels={labels()}
+        tab={preference}
+        onTabChange={select}
+        packageContent={
+          setup.packageCommand && (
+            <CodeBlock code={setup.packageCommand} language="bash" />
+          )
+        }
+        commandContent={
+          setup.sourceCommands.length > 0
+            ? setup.sourceCommands.map((code) => (
+                <CodeBlock key={code} code={code} language="bash" />
+              ))
+            : undefined
+        }
+      />
+      <ComponentUsage
+        title={m.registry_docs_usage()}
+        code={
+          preference === "command" && setup.sourceUsage
+            ? setup.sourceUsage
+            : setup.usage
+        }
+        language={setup.language}
+      />
+    </>
+  );
+};
 
 export const NotificationsInstallation = ({ feature }: { feature: string }) => {
   const { preference, select } = useRegistryTabPreference("installation");

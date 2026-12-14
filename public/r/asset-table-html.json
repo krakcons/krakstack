@@ -45,7 +45,19 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-06",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/checkbox",
+      "@effectcn/combobox",
+      "@effectcn/dialog",
+      "@effectcn/field",
+      "@effectcn/file-drop",
+      "@effectcn/input",
+      "@effectcn/menu",
+      "@effectcn/menubar",
+      "@effectcn/select"
+    ]
   },
   "type": "registry:component"
 }

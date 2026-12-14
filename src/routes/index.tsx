@@ -13,6 +13,7 @@ import { RegistryCommandMenu } from "@/components/registry-command-menu";
 import { krakstackRepositories } from "@/lib/krakstack-repositories";
 import { krakstackSites } from "@/lib/krakstack-sites";
 import {
+  getRegistryDocsSlug,
   getRegistryGroup,
   isRegistryItemNew,
   registryItems,
@@ -397,7 +398,7 @@ function Home() {
                   {section.items.map((item) => (
                     <Link
                       key={item.name}
-                      params={{ _splat: item.name }}
+                      params={{ _splat: getRegistryDocsSlug(item.name) }}
                       to="/docs/$"
                       className="group bg-background hover:bg-muted/50 flex min-h-44 min-w-0 flex-col rounded-xl border p-5 transition-colors"
                     >

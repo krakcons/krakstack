@@ -32,7 +32,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-10",
+    "externalRegistryDependencies": ["@effectcn/accordion", "@effectcn/button"]
   },
   "docs": "Install `@effectcn/accordion` at `@/components/effectcn/accordion` for the permission groups.",
   "type": "registry:component"

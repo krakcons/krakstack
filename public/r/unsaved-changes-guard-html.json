@@ -27,7 +27,11 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": [
+      "@effectcn/alert-dialog",
+      "@effectcn/button"
+    ]
   },
   "type": "registry:component"
 }

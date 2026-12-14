@@ -41,7 +41,8 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["button"]
   },
   "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",
   "type": "registry:block"

@@ -15,10 +15,6 @@ updatedAt: 2026-11-25
 
 Use `@krak-stack/registry/clamav` to scan files from a server or worker. The client works without Assets, PostgreSQL, or a workflow engine. It sends file bytes to a private [`clamd` socket](https://docs.clamav.net/manual/Usage/ClamdProtocol.html#instream), not to an HTTP API. The daemon does not need access to your object storage.
 
-## Install
-
-Install a release of `@krak-stack/registry` that includes the `./clamav` export, with Effect 4.1.
-
 ## Connect a backend
 
 Run `clamd` on a private network and allow only the servers or workers that need to scan files to connect. Set `CLAMAV_HOST` to the daemon's private hostname and `CLAMAV_PORT` if it differs from `3310`. ClamAV's TCP socket has no authentication or encryption. Do not expose it publicly or call it from the browser.

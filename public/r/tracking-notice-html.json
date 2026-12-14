@@ -36,7 +36,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-05"
+    "updatedAt": "2026-12-05",
+    "externalRegistryDependencies": ["@effectcn/button", "@effectcn/dialog"]
   },
   "type": "registry:component"
 }

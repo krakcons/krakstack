@@ -39,7 +39,9 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14",
+    "runtimeDependencies": ["bun"],
+    "externalRegistryDependencies": ["@effectcn/button"]
   },
   "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
   "type": "registry:block"

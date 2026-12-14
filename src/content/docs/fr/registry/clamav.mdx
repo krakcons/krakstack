@@ -15,10 +15,6 @@ updatedAt: 2026-11-25
 
 Utilisez `@krak-stack/registry/clamav` pour analyser des fichiers depuis un serveur ou un worker. Le client fonctionne sans Assets, PostgreSQL ni moteur de workflows. Il envoie les octets à un [socket privé de `clamd`](https://docs.clamav.net/manual/Usage/ClamdProtocol.html#instream), et non à une API HTTP. Le démon n'a pas besoin d'accéder au stockage objet.
 
-## Installation
-
-Installez une version de `@krak-stack/registry` qui inclut l'export `./clamav`, avec Effect 4.1.
-
 ## Connecter un service côté serveur
 
 Exécutez `clamd` sur un réseau privé et autorisez uniquement les serveurs ou workers qui doivent analyser les fichiers à s'y connecter. Renseignez `CLAMAV_HOST` avec le nom d'hôte privé du démon et `CLAMAV_PORT` si le port diffère de `3310`. Le socket TCP de ClamAV ne fournit ni authentification ni chiffrement. Ne l'exposez pas publiquement et ne l'appelez pas depuis un navigateur.

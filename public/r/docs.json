@@ -38,7 +38,7 @@
     },
     {
       "path": "src/services/docs/schema.ts",
-      "content": "import { Schema } from \"effect\";\n\nexport const DocsLocale = Schema.Literals([\"en\", \"fr\"]).annotate({\n  description: \"Language of the documentation to read.\",\n});\nexport const DocsSlug = Schema.String.check(\n  Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/),\n);\nexport const DocsRequest = Schema.Struct({\n  locale: DocsLocale,\n  slug: Schema.optionalKey(\n    Schema.String.annotate({\n      description:\n        \"Article slug, which may contain slashes. Omit to fetch the introduction.\",\n    }),\n  ),\n}).annotate({ identifier: \"DocsRequest\" });\n\nexport const DocsLink = Schema.Struct({\n  slug: DocsSlug,\n  path: Schema.String,\n  title: Schema.String,\n  description: Schema.String,\n  section: Schema.String,\n  icon: Schema.optionalKey(Schema.String),\n  order: Schema.Number,\n}).annotate({ identifier: \"DocsLink\" });\n\nexport const DocsMetadata = Schema.Struct({\n  title: Schema.NonEmptyString,\n  description: Schema.String,\n  section: Schema.NonEmptyString,\n  order: Schema.Int.check(Schema.isGreaterThan(0)),\n  icon: Schema.optionalKey(Schema.String),\n  updatedAt: Schema.optionalKey(Schema.String),\n  createdAt: Schema.optionalKey(Schema.String),\n  legacySlugs: Schema.optionalKey(Schema.Array(DocsSlug)),\n  editSource: Schema.optionalKey(Schema.String),\n}).annotate({ identifier: \"DocsMetadata\" });\n\nexport type DocsLink = typeof DocsLink.Type;\n\nexport const DocsPageSchema = Schema.Struct({\n  ...DocsMetadata.fields,\n  ...DocsLink.fields,\n  locale: DocsLocale,\n  rawPath: Schema.String,\n  html: Schema.String,\n  headings: Schema.Array(\n    Schema.Struct({\n      id: Schema.String,\n      title: Schema.String,\n      depth: Schema.Literals([2, 3]),\n    }),\n  ),\n  codeBlocks: Schema.Array(\n    Schema.Struct({ code: Schema.String, language: Schema.String }),\n  ),\n}).annotate({ identifier: \"DocsPage\" });\n\nexport const DocsDocumentSchema = Schema.Struct({\n  page: Schema.optional(DocsPageSchema),\n  links: Schema.Array(DocsLink),\n  redirectTo: Schema.optionalKey(Schema.String),\n}).annotate({ identifier: \"DocsDocument\" });\n",
+      "content": "import { Schema } from \"effect\";\n\nexport const DocsLocale = Schema.Literals([\"en\", \"fr\"]).annotate({\n  description: \"Language of the documentation to read.\",\n});\nexport const DocsSlug = Schema.String.check(\n  Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/),\n);\nexport const DocsRequest = Schema.Struct({\n  locale: DocsLocale,\n  slug: Schema.optionalKey(\n    Schema.String.annotate({\n      description:\n        \"Article slug, which may contain slashes. Omit to fetch the introduction.\",\n    }),\n  ),\n}).annotate({ identifier: \"DocsRequest\" });\n\nexport const DocsLink = Schema.Struct({\n  slug: DocsSlug,\n  path: Schema.String,\n  title: Schema.String,\n  description: Schema.String,\n  section: Schema.String,\n  icon: Schema.optionalKey(Schema.String),\n  order: Schema.Number,\n}).annotate({ identifier: \"DocsLink\" });\n\nexport const DocsMetadata = Schema.Struct({\n  title: Schema.NonEmptyString,\n  description: Schema.String,\n  section: Schema.NonEmptyString,\n  order: Schema.Int.check(Schema.isGreaterThan(0)),\n  icon: Schema.optionalKey(Schema.String),\n  updatedAt: Schema.optionalKey(Schema.String),\n  createdAt: Schema.optionalKey(Schema.String),\n  legacySlugs: Schema.optionalKey(Schema.Array(DocsSlug)),\n  editSource: Schema.optionalKey(Schema.String),\n  serviceSetup: Schema.optionalKey(\n    Schema.Struct({\n      packageCommand: Schema.optionalKey(Schema.String),\n      sourceCommands: Schema.Array(Schema.String),\n      usage: Schema.NonEmptyString,\n      sourceUsage: Schema.optionalKey(Schema.NonEmptyString),\n      language: Schema.Literals([\"ts\", \"tsx\"]),\n    }).annotate({ identifier: \"DocsServiceSetup\" }),\n  ),\n}).annotate({ identifier: \"DocsMetadata\" });\n\nexport type DocsLink = typeof DocsLink.Type;\n\nexport const DocsPageSchema = Schema.Struct({\n  ...DocsMetadata.fields,\n  ...DocsLink.fields,\n  locale: DocsLocale,\n  rawPath: Schema.String,\n  html: Schema.String,\n  headings: Schema.Array(\n    Schema.Struct({\n      id: Schema.String,\n      title: Schema.String,\n      depth: Schema.Literals([2, 3]),\n    }),\n  ),\n  codeBlocks: Schema.Array(\n    Schema.Struct({ code: Schema.String, language: Schema.String }),\n  ),\n}).annotate({ identifier: \"DocsPage\" });\n\nexport const DocsDocumentSchema = Schema.Struct({\n  page: Schema.optional(DocsPageSchema),\n  links: Schema.Array(DocsLink),\n  redirectTo: Schema.optionalKey(Schema.String),\n}).annotate({ identifier: \"DocsDocument\" });\n",
       "type": "registry:lib",
       "target": "services/docs/schema.ts"
     },
@@ -74,7 +74,16 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-14",
+    "runtimeDependencies": ["bun"],
+    "layerDependencies": ["file-system"],
+    "externalRegistryDependencies": [
+      "badge",
+      "button",
+      "command",
+      "sidebar",
+      "tooltip"
+    ]
   },
   "type": "registry:component"
 }

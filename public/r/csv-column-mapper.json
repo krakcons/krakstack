@@ -15,7 +15,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-10",
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-10",
+    "externalRegistryDependencies": ["checkbox", "select"]
   },
   "docs": "The host supplies parsed column headers and samples, owns the mapping, and validates the import. Bring your own shadcn Select and Checkbox. See /docs/csv-column-mapper.",
   "type": "registry:component"

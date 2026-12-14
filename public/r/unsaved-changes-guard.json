@@ -37,7 +37,8 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["alert-dialog"]
   },
   "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
   "type": "registry:component"

@@ -45,7 +45,8 @@
   ],
   "meta": {
     "createdAt": "2026-11-11",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["button", "input-group", "popover"]
   },
   "type": "registry:component"
 }

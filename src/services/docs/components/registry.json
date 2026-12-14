@@ -7,7 +7,9 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-10"
+        "updatedAt": "2026-12-14",
+        "runtimeDependencies": ["bun"],
+        "layerDependencies": ["file-system"]
       },
       "registryDependencies": [
         "@krak-stack/app-brand",
@@ -79,8 +81,10 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-10",
-        "createdAt": "2026-12-03"
+        "updatedAt": "2026-12-14",
+        "createdAt": "2026-12-03",
+        "runtimeDependencies": ["bun"],
+        "layerDependencies": ["file-system"]
       },
       "registryDependencies": [
         "@krak-stack/app-brand-html",

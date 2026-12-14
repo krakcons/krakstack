@@ -36,7 +36,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-13"
+    "updatedAt": "2026-12-13",
+    "externalRegistryDependencies": ["@effectcn/button", "@effectcn/combobox"]
   },
   "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
   "type": "registry:component"

@@ -13,7 +13,7 @@ import {
   AssetNotFound,
   AssetTextChunkInvalid,
   type AssetPermission,
-  type AssetUploadInvalid,
+  AssetUploadInvalid,
   type AssetUploadScanKey,
   type AssetUploadProgressSchema,
 } from "./schema.js";
@@ -31,18 +31,11 @@ const requirePermission = (
 
 const storageError = () => new HttpApiError.InternalServerError();
 const assetFileUrl = (id: string) => `/api/assets/${id}/file`;
-const uploadError = (
-  error:
-    | AssetUploadInvalid
-    | AssetNotFound
-    | HttpApiError.Forbidden
-    | HttpApiError.Unauthorized
-    | { readonly _tag: "S3ServiceError" | "SqlError" | "SchemaError" },
-) =>
-  error._tag === "AssetUploadInvalid" ||
-  error._tag === "Forbidden" ||
-  error._tag === "Unauthorized" ||
-  error._tag === "AssetNotFound"
+const uploadError = (error: unknown) =>
+  error instanceof AssetUploadInvalid ||
+  error instanceof HttpApiError.Forbidden ||
+  error instanceof HttpApiError.Unauthorized ||
+  error instanceof AssetNotFound
     ? error
     : storageError();
 

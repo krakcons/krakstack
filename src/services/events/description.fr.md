@@ -1,49 +1,46 @@
 ---
 title: Événements
+slug: events
+locale: fr
+install:
+  packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
+  registryItem: service-events
 description: Abonnez des traitements serveur à des workflows Effect durables, sans second bus ni tables d'abonnement.
 order: 20
 section: services
 type: how-to
 createdAt: 2026-10-31
-updatedAt: 2026-10-31
+updatedAt: 2026-12-14
+legacySlugs: ["service-events"]
 ---
 # Événements
 
 `@krak-stack/registry/events` regroupe les événements d'audit serveur, l'analytique et les abonnements nommés aux événements serveur. Les abonnés utilisent le `WorkflowEngine` Effect partagé de l'application. Aucun second bus, couche de workers, table d'abonnement ou registre de livraison n'est ajouté.
 
-Les abonnements sont actuellement disponibles dans l'archive de développement du registre. Tant qu'une version publiée ne les inclut pas, installez cette archive :
+L’exemple utilise les chemins npm. Si vous installez les sources, utilisez plutôt les chemins locaux de vos services.
 
-```bash
-bun add /chemin/vers/krak-stack-registry-dev.tgz
-```
+<!-- service-setup -->
+
+## Configurer l’analytique et l’historique d’audit
+
+Fournissez `Otlp.layer` à Events. Configurez `APP_SECRET` (au moins 32 caractères, uniquement côté serveur), `VITE_SITE_URL` et l’exportateur OTLP. Utilisez `Events.layerWith({ requireConsent: true })` pour appliquer le consentement à l’analytique facultative côté serveur. Fournissez `Events.ingestionLayer` au gestionnaire HTTP OTLP pour recevoir les événements du navigateur.
+
+Dans le navigateur, composez `BrowserEvents.layer()` de `@krak-stack/registry/events/browser` avec `BrowserOtlp.layer()`. Par défaut, l’analytique attend le consentement. Placez l’[avis de suivi](/docs/tracking-notice) dans un pied de page permanent pour permettre aux lecteurs de modifier leur choix. Le refus ou le retrait du consentement arrête l’analytique facultative, mais pas les diagnostics essentiels ni l’audit. L’analytique sans cookies peut produire un identifiant de visiteur pseudonyme renouvelé chaque jour ; elle n’est donc pas nécessairement anonyme.
+
+Sans SQL, les événements sont transmis au collecteur sans garantie de livraison. Fournissez un `SqlClient` PostgreSQL ou SQLite pour conserver l’historique dans l’application. `Events.layer` exécute les migrations ; utilisez `Events.baseLayer` si l’application les exécute séparément. Limitez les requêtes à une organisation vérifiée et au service configuré. Les événements d’audit exigent des annotations d’acteur vérifiées et une cible typée. Conservez un identifiant d’événement stable pour les nouvelles tentatives. Consultez [OpenTelemetry](/docs/service-opentelemetry) pour configurer l’exportateur et les Web Vitals.
+
+## Composants
+
+- L’[avis de suivi](/docs/tracking-notice) recueille et met à jour le consentement.
+- Le [tableau des événements](/docs/events-table) présente l’historique des événements.
+- Le [journal d’audit](/docs/audit-log-table) présente les événements d’audit serveur.
+- Le [tableau des sessions](/docs/sessions-table) et le [détail des sessions](/docs/session-details) présentent les visites et leurs événements.
 
 ## Enregistrer un abonné
 
 `Events.subscribe(...)` retourne une couche. Enregistrez les abonnements au démarrage, avant d'accepter des requêtes, puis fournissez cette même instance d'Events aux services qui publient des événements.
 
-```ts
-import { Effect, Layer } from "effect";
-import { Events } from "@krak-stack/registry/events";
-
-const completionSubscriber = Events.subscribe({
-  name: "completion-handler-v1",
-  events: ["learner.completed"],
-  handle: (event) =>
-    Effect.logInfo("Achèvement reçu", {
-      eventId: event.eventId,
-      learnerId: event.properties?.learnerId,
-    }),
-});
-
-const applicationEvents = completionSubscriber.pipe(
-  Layer.provideMerge(Events.layer),
-  Layer.provide(sharedWorkflowEngineLayer),
-  Layer.provide(sharedTelemetryLayer),
-  Layer.provide(sharedDatabaseLayer),
-);
-```
-
-Les valeurs `shared*Layer` représentent les couches existantes de votre application. La couche de télémétrie fournit les dépendances de télémétrie et de cryptographie d'Events. La persistance d'Events et le moteur de workflows SQL doivent utiliser **la même instance de `SqlClient` et le même pool**. Le moteur en mémoire convient aux tests, pas à la livraison durable en production.
+Passez les couches de workflows, de télémétrie et de base de données de votre application à `makeApplicationEvents` dans l’exemple d’utilisation. La persistance d’Events et le moteur de workflows SQL doivent utiliser **la même instance de `SqlClient` et le même pool**. Le moteur en mémoire convient aux tests, pas à la livraison durable en production.
 
 Les dépendances du gestionnaire sont fournies lors de la construction de la couche d'abonnement. Un gestionnaire n'hérite pas de la requête HTTP ni de la session de publication : transmettez les identifiants validés du locataire et de l'acteur dans l'événement.
 

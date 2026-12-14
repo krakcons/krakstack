@@ -5,7 +5,7 @@ import {
   type SearchMenuGroup,
 } from "@krak-stack/registry/search-menu";
 import { krakstackSites } from "@/lib/krakstack-sites";
-import { getRegistryGroup, registryItems } from "@/lib/registry";
+import { getRegistryDocsSlug, getRegistryGroup, registryItems } from "@/lib/registry";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
 
@@ -49,7 +49,7 @@ export function RegistryCommandMenu({ className }: { className?: string }) {
           onSelect: () =>
             navigate({
               to: "/docs/$",
-              params: { _splat: item.name },
+              params: { _splat: getRegistryDocsSlug(item.name) },
             }),
         };
       }),

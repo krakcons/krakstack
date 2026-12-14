@@ -1,5 +1,9 @@
 ---
 title: Notifications
+slug: notifications
+locale: en
+install:
+  packages: ["@krak-stack/notifications@0.3.0", "@effect/sql-pg@4.1.0", "effect@4.1.0"]
 description: Configure durable notification delivery, APNs/FCM push, and direct authentication email with the KrakStack notifications package.
 order: 17
 section: notifications
@@ -12,6 +16,8 @@ type: how-to
 The backend stays Effect-only: it does not depend on React, TanStack or registry.
 For optional React screens, protected administrative APIs and Effect Atom helpers,
 see [Administration](/docs/notifications-administration).
+
+<!-- service-setup -->
 
 ## Responsibility matrix
 
@@ -50,10 +56,6 @@ for examples, transaction/replay contracts and the breaking-release retirement p
 ## Installation
 
 Install the backend with the Effect PostgreSQL driver:
-
-```bash
-bun add @krak-stack/notifications@0.3.0 @effect/sql-pg@4.1.0 effect@4.1.0
-```
 
 Install only the optional email provider used by the application:
 

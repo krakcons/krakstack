@@ -15,6 +15,7 @@ import {
 import {
   NotificationsInstallation,
   RegistryInstallation,
+  ServiceInstallation,
 } from "@/components/registry-installation";
 import { registryPlatformIcons } from "@/components/registry-platform-icons";
 import { Card } from "@/components/ui/card";
@@ -34,15 +35,29 @@ import {
 } from "@/lib/registry-tab-preferences";
 import { m } from "@/paraglide/messages";
 import {
+  getConditionalLayerDependencies,
+  getExternalRegistryDependencies,
+  getLayerDependencies,
+  getPackageDependencies,
   getRegistryItem,
+  getRegistryItemMeta,
+  getRegistryDocsSlug,
   getRegistryRendererDirectory,
+  type ConditionalLayer,
+  type LayerDependency,
   type RegistryItem,
 } from "@/lib/registry";
 import { loadDocs } from "@/services/docs/load.functions";
 import { getLocale } from "@/paraglide/runtime";
-import { TrackingNotice } from "@/components/tracking-notice/react";
 import { notFound, redirect, useLoaderData } from "@tanstack/react-router";
-import { ArrowUpRight, Blocks, Package, PanelsTopLeft } from "lucide-react";
+import {
+  ArrowUpRight,
+  Blocks,
+  Layers,
+  Package,
+  PanelsTopLeft,
+  Terminal,
+} from "lucide-react";
 
 export const loadSiteDocs = async (slug?: string) => {
   const locale = getLocale();
@@ -58,18 +73,21 @@ export const loadSiteDocs = async (slug?: string) => {
   }
   const item = getRegistryItem(page.slug);
   const tabPreferences =
+    page.serviceSetup ||
     (item && hasInstallationTabs(item.name)) ||
     getNotificationsFeature(page.editSource ?? "")
       ? getRegistryTabPreferences()
       : undefined;
-  const [, renderedHtml] = await Promise.all([
-    item
-      ? preloadReactPreview(item)
-      : preloadPackagePreview(page.editSource ?? ""),
-    item && tabPreferences?.platform === "html"
-      ? getRenderedHtmlPreview(item)
-      : undefined,
-  ]);
+  const [, renderedHtml] = page.serviceSetup
+    ? []
+    : await Promise.all([
+        item
+          ? preloadReactPreview(item)
+          : preloadPackagePreview(page.editSource ?? ""),
+        item && tabPreferences?.platform === "html"
+          ? getRenderedHtmlPreview(item)
+          : undefined,
+      ]);
   return {
     item,
     links,
@@ -101,7 +119,6 @@ const sectionLabels: Readonly<Record<string, () => string>> = {
   "getting-started": m.docs_section_getting_started,
   components: m.docs_section_components,
   libraries: m.docs_section_libraries,
-  layers: m.docs_section_layers,
   services: m.docs_section_services,
   assets: m.docs_section_assets,
   notifications: m.docs_section_notifications,
@@ -135,31 +152,39 @@ const DocsHost = ({
   const { theme, setTheme } = useTheme();
   const locale = page.locale;
   const notifications = getNotificationsFeature(page.editSource ?? "");
-  const preview = item
-    ? getPlatformPreview(item)
-    : getPackagePreview(page.editSource ?? "");
+  const preview = page.serviceSetup
+    ? undefined
+    : item
+      ? getPlatformPreview(item)
+      : getPackagePreview(page.editSource ?? "");
   const install = item && hasInstallationTabs(item.name);
-  const dependencies = item
-    ? getDependencyGroups(getRegistryInstallItem(item, platform))
-    : [];
-  const localize = (path: string) => localizeHref(path, { locale });
-  const groups = Array.from(
-    new Set(links.map((link) => link.section)),
-    (section) => ({
-      label: sectionLabels[section]?.() ?? section,
-      items: links
-        .filter(
-          (link) =>
-            link.section === section && link.slug !== "service-persistence",
-        )
-        .map((link) => ({
-          href: link.path,
-          label: link.title,
-          description: link.description,
-          exact: true,
-        })),
-    }),
+  const dependencies = getDependencyGroups(
+    page.slug,
+    item && getRegistryInstallItem(item, platform),
+    page.editSource,
   );
+  const localize = (path: string) => localizeHref(path, { locale });
+  const sections = [...new Set(links.map((link) => link.section))];
+  const componentsIndex = sections.indexOf("components");
+  const servicesIndex = sections.indexOf("services");
+  if (servicesIndex !== -1 && componentsIndex > servicesIndex) {
+    sections.splice(componentsIndex, 1);
+    sections.splice(servicesIndex, 0, "components");
+  }
+  const groups = sections.map((section) => ({
+    label: sectionLabels[section]?.() ?? section,
+    items: links
+      .filter(
+        (link) =>
+          link.section === section && link.slug !== "service-persistence",
+      )
+      .map((link) => ({
+        href: link.path,
+        label: link.title,
+        description: link.description,
+        exact: true,
+      })),
+  }));
   const headings: DocsPage["headings"] = [];
   const addHeading = (section: { id: string; title: () => string }) =>
     headings.push({ id: section.id, title: section.title(), depth: 2 });
@@ -167,7 +192,9 @@ const DocsHost = ({
     addHeading(registryDocsSections.preview);
     addHeading(registryDocsSections.usage);
   }
-  if (install || notifications) addHeading(registryDocsSections.installation);
+  if (install || notifications || page.serviceSetup)
+    addHeading(registryDocsSections.installation);
+  if (page.serviceSetup) addHeading(registryDocsSections.usage);
   headings.push(...page.headings);
   if (dependencies.length) addHeading(registryDocsSections.dependencies);
   return (
@@ -203,7 +230,9 @@ const DocsHost = ({
                 renderedHtml={renderedHtml}
               />
             )}
-            {install ? (
+            {page.serviceSetup ? (
+              <ServiceInstallation setup={page.serviceSetup} />
+            ) : install ? (
               <RegistryInstallation
                 item={item}
                 showPlatformSelector={
@@ -218,9 +247,6 @@ const DocsHost = ({
         afterBody: (
           <>
             {dependencies.length > 0 && <Dependencies groups={dependencies} />}
-            {item?.name === "service-events" && (
-              <TrackingNotice locale={locale} />
-            )}
           </>
         ),
       }}
@@ -228,24 +254,159 @@ const DocsHost = ({
   );
 };
 
-const getDependencyGroups = (item: RegistryItem) =>
-  [
+const getDependencyGroups = (
+  slug: string,
+  item?: RegistryItem,
+  editSource?: string,
+) => {
+  const meta = item && getRegistryItemMeta(item);
+  return [
+    {
+      title: m.registry_docs_runtime(),
+      items: meta?.runtimeDependencies?.map((runtime) => runtimes[runtime]),
+    },
+    {
+      title: m.registry_docs_service_dependencies(),
+      items: getLayerDependencies(slug, item)?.map(describeLayer),
+    },
+    {
+      title: m.registry_docs_conditional_service_dependencies(),
+      items: getConditionalLayerDependencies(slug, item)?.map(
+        describeConditionalLayer,
+      ),
+    },
     {
       title: m.registry_docs_packages(),
-      items: item.dependencies,
-      describe: describePackage,
+      items: getPackageDependencies(slug, item)?.map(describePackage),
     },
     {
       title: m.registry_docs_dev_dependencies(),
-      items: item.devDependencies,
-      describe: describePackage,
+      items: item?.devDependencies?.map(describePackage),
     },
     {
       title: m.registry_docs_registry_dependencies(),
-      items: item.registryDependencies,
-      describe: describeRegistryDependency,
+      items: item?.registryDependencies?.map(describeRegistryDependency),
+    },
+    {
+      title: m.registry_docs_external_primitives(),
+      items: getExternalRegistryDependencies(item, editSource)?.map(
+        describeRegistryPrimitive,
+      ),
     },
   ].filter((section) => section.items?.length);
+};
+
+const layerDetails = {
+  "cluster-sharding": {
+    title: "Sharding",
+    detail: "effect/cluster",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/Sharding.ts",
+  },
+  "cluster-message-storage": {
+    title: "MessageStorage",
+    detail: "effect/cluster",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/cluster/MessageStorage.ts",
+  },
+  "sql-client": {
+    title: "SqlClient",
+    detail: "effect/sql",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/sql/SqlClient.ts",
+  },
+  "s3-credentials": {
+    title: "Credentials",
+    detail: "@distilled.cloud/s3/Credentials",
+    href: "https://github.com/alchemy-run/distilled/tree/main/packages/s3#use-it-with-your-own-keys",
+  },
+  "s3-endpoint": {
+    title: "Endpoint",
+    detail: "@distilled.cloud/s3/Endpoint",
+    href: "https://github.com/alchemy-run/distilled/tree/main/packages/s3#use-it-with-your-own-keys",
+  },
+  "http-client": {
+    title: "HttpClient",
+    detail: "effect/http",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/http/HttpClient.ts",
+  },
+  "file-system": {
+    title: "FileSystem",
+    detail: "effect/FileSystem",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/FileSystem.ts",
+  },
+  "workflow-engine": {
+    title: "WorkflowEngine",
+    detail: "effect/workflow",
+    href: "/docs/workflow-layer",
+  },
+  otlp: {
+    title: "Otlp.layer",
+    detail: "Otlp · OtlpEvents",
+    href: "/docs/service-opentelemetry",
+  },
+  dns: {
+    title: "Dns",
+    detail: "effect/net/Dns",
+    href: "https://github.com/Effect-TS/effect/blob/main/packages/effect/src/net/Dns.ts",
+  },
+  "notification-transports": {
+    title: "NotificationTransportRegistry",
+    detail: "@krak-stack/notifications/transport",
+    href: "/docs/notifications",
+  },
+  "reminder-handlers": {
+    title: "ReminderHandlerRegistry",
+    detail: "@krak-stack/notifications/runtime",
+    href: "/docs/notifications",
+  },
+  clamav: {
+    title: "ClamAV",
+    detail: "@krak-stack/registry/clamav",
+    href: "/docs/clamav",
+  },
+} satisfies Record<
+  LayerDependency,
+  { title: string; detail: string; href: string }
+>;
+
+const describeLayer = (dependency: LayerDependency) => ({
+  ...layerDetails[dependency],
+  icon: Layers,
+});
+
+const layerConditions = {
+  "custom-s3": m.registry_docs_s3_endpoint_condition,
+  "asset-workflows": m.registry_docs_asset_workflows_condition,
+  "asset-scanning": m.registry_docs_asset_scanning_condition,
+  "event-storage": m.registry_docs_event_storage_condition,
+  "event-subscribers": m.registry_docs_event_subscribers_condition,
+  "notification-delivery": m.registry_docs_notification_delivery_condition,
+  "notification-reminders": m.registry_docs_notification_reminders_condition,
+};
+
+const describeConditionalLayer = ({ dependency, when }: ConditionalLayer) => ({
+  ...describeLayer(dependency),
+  detail: `${layerDetails[dependency].detail} · ${layerConditions[when]()}`,
+});
+
+const describeRegistryPrimitive = (dependency: string) => {
+  const effectcn = dependency.startsWith("@effectcn/");
+  return {
+    title: effectcn ? dependency.slice("@effectcn/".length) : dependency,
+    href: effectcn
+      ? "https://www.effectcn.com/"
+      : "https://ui.shadcn.com/docs/components",
+    detail: effectcn ? "EffectCN" : "shadcn/ui",
+    icon: effectcn ? registryPlatformIcons["platform-html"] : PanelsTopLeft,
+  };
+};
+
+const runtimes = {
+  bun: {
+    href: "https://bun.com/",
+    title: "Bun",
+    detail: "bun.com",
+    icon: Terminal,
+  },
+};
 
 function Dependencies({
   groups,
@@ -266,17 +427,11 @@ function Dependencies({
           <section className="grid min-w-0 gap-3" key={section.title}>
             <h3 className="text-sm font-medium">{section.title}</h3>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {section.items?.map((dependency) => {
-                const {
-                  href,
-                  title,
-                  detail,
-                  icon: Icon,
-                } = section.describe(dependency);
+              {section.items?.map(({ href, title, detail, icon: Icon }) => {
                 const external = !href.startsWith("/");
 
                 return (
-                  <li className="min-w-0" key={dependency}>
+                  <li className="min-w-0" key={`${href}:${title}:${detail}`}>
                     <a
                       className="group focus-visible:ring-ring block h-full rounded-xl focus-visible:ring-2 focus-visible:outline-none"
                       href={href}
@@ -339,6 +494,8 @@ function describePackage(dependency: string) {
 }
 
 function describeRegistryDependency(dependency: string) {
+  if (dependency.startsWith("@effectcn/"))
+    return describeRegistryPrimitive(dependency);
   const registryPrefix = "@krak-stack/";
   if (dependency.startsWith(registryPrefix)) {
     const name = dependency.slice(registryPrefix.length);
@@ -349,7 +506,7 @@ function describeRegistryDependency(dependency: string) {
         ? "react"
         : undefined;
     return {
-      href: `/docs/${encodeURIComponent(name)}`,
+      href: `/docs/${encodeURIComponent(getRegistryDocsSlug(name))}`,
       title: platform
         ? (item?.title ?? name).replace(
             / \((?:Effect UI HTML|HTML|React)\)$/,

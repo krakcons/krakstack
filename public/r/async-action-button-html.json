@@ -39,7 +39,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["@effectcn/button"]
   },
   "docs": "Provide the host action with RunAsyncAction.layerFromEffect or RunAsyncAction.layerFromAction. See /docs/async-action-button and select Effect UI · HTML.",
   "type": "registry:component"

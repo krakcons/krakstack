@@ -8,6 +8,11 @@ Both renderers use Tailwind and the app's CSS theme. Use the consumer's `@/compo
 
 When upstream effectcn ships compatible sources, use them for new primitives and replace local compatibility copies as they are refreshed.
 
+Registry generation lists **App-provided registry primitives** for the selected
+renderer, including ones needed by its KrakStack dependencies. Package-only
+component pages use the same list. These are informational requirements, not
+`registryDependencies` that the installer copies into the app.
+
 ## File layout
 
 Keep each component in one directory under `src/components/`. Add only the files it needs:

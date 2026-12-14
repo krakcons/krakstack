@@ -1,10 +1,14 @@
 ---
 title: Fichiers et documents
+slug: assets
+locale: fr
+install:
+  packages: ["@krak-stack/assets", "@effect/sql-pg@^4.2.0", "effect@^4.2.0"]
 description: Stockez des fichiers par organisation, traitez les documents durablement et retrouvez des passages pertinents avec le package assets de KrakStack.
 order: 18
 section: assets
 type: how-to
-updatedAt: 2026-12-05
+updatedAt: 2026-12-14
 ---
 # Fichiers et documents
 
@@ -12,13 +16,7 @@ updatedAt: 2026-12-05
 
 La recherche fait partie d'`Assets`, sans service séparé. Les agents recherchent les fragments pertinents et lisent des passages sélectionnés au lieu de charger tout le document dans leur contexte.
 
-## Installation
-
-Installez le package et ses dépendances homologues Effect :
-
-```bash
-bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
-```
+<!-- service-setup -->
 
 Le package exporte du code ESM compilé et des déclarations TypeScript. Installez-le comme dépendance ; ce n'est pas un élément du registre shadcn.
 
@@ -26,19 +24,20 @@ Le package exporte du code ESM compilé et des déclarations TypeScript. Install
 
 Cet exemple connecte une bibliothèque React à une API Assets qui analyse les fichiers avant publication. Les commentaires indiquent où placer chaque partie. Votre application fournit la couche PostgreSQL, le moteur durable de workflows et l’authentification.
 
+Assets utilise directement le client S3 de Distilled Cloud et ne nécessite pas Bun. Définissez `S3_BUCKET` et fournissez les identifiants S3 et le client HTTP Effect de votre application, ainsi qu'une URL de service pour un stockage hors AWS. Le [README d’Assets](https://github.com/krakcons/krakstack/tree/main/packages/assets#service-wiring) montre comment créer `s3Layer` avec `fromEnv()` pour AWS ou `R2.layerS3()` pour Cloudflare. Si vous utilisiez le client S3 de Bun, conservez `S3_BUCKET` et remplacez `S3Service.layer` par cette couche.
+
 ```tsx
 // assets.server.ts — configurez le stockage, l’analyse et les workflows.
 import { Assets, AssetsAccess } from "@krak-stack/assets";
 import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
 import { ClamAV } from "@krak-stack/registry/clamav";
-import { S3Service } from "@krak-stack/registry/service-s3";
 import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
-import { databaseLayer, workflowEngineLayer } from "./infrastructure";
+import { databaseLayer, s3Layer, workflowEngineLayer } from "./infrastructure";
 
 const assetsLayer = Assets.layerWithMalwareScanning.pipe(
   Layer.provide(ClamAV.layer),
-  Layer.provide(S3Service.layer),
+  Layer.provide(s3Layer),
   Layer.provide(databaseLayer),
 );
 

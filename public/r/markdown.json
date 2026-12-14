@@ -48,7 +48,9 @@
   ],
   "meta": {
     "createdAt": "2026-08-27",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14",
+    "runtimeDependencies": ["bun"],
+    "externalRegistryDependencies": ["button"]
   },
   "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
   "type": "registry:block"

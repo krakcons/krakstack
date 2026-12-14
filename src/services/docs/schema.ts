@@ -36,6 +36,15 @@ export const DocsMetadata = Schema.Struct({
   createdAt: Schema.optionalKey(Schema.String),
   legacySlugs: Schema.optionalKey(Schema.Array(DocsSlug)),
   editSource: Schema.optionalKey(Schema.String),
+  serviceSetup: Schema.optionalKey(
+    Schema.Struct({
+      packageCommand: Schema.optionalKey(Schema.String),
+      sourceCommands: Schema.Array(Schema.String),
+      usage: Schema.NonEmptyString,
+      sourceUsage: Schema.optionalKey(Schema.NonEmptyString),
+      language: Schema.Literals(["ts", "tsx"]),
+    }).annotate({ identifier: "DocsServiceSetup" }),
+  ),
 }).annotate({ identifier: "DocsMetadata" });
 
 export type DocsLink = typeof DocsLink.Type;

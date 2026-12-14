@@ -33,7 +33,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["@effectcn/input", "@effectcn/select"]
   },
   "docs": "See /docs/select-with-custom-input and select Effect UI · HTML for examples and installation.",
   "type": "registry:component"

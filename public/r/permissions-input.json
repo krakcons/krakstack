@@ -44,7 +44,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-10",
+    "externalRegistryDependencies": ["badge", "button", "checkbox"]
   },
   "docs": "Install the shadcn `accordion` primitive for permission groups.",
   "type": "registry:component"

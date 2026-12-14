@@ -39,7 +39,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-12"
+    "updatedAt": "2026-12-12",
+    "externalRegistryDependencies": ["@effectcn/select"]
   },
   "type": "registry:component"
 }

@@ -116,7 +116,13 @@
     "createdAt": "2026-12-02",
     "updatedAt": "2026-12-10",
     "deprecated": true,
-    "replacedBy": "email-composer"
+    "replacedBy": "email-composer",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/input",
+      "@effectcn/popover",
+      "@effectcn/tabs"
+    ]
   },
   "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the design and preview tabs.",
   "type": "registry:component"

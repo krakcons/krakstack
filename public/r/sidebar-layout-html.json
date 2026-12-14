@@ -38,7 +38,12 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-10"
+    "updatedAt": "2026-12-10",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/drawer",
+      "@effectcn/tooltip"
+    ]
   },
   "docs": "Install `@effectcn/tooltip` for the collapsed icon rail and `@effectcn/drawer` for the swipe-to-close mobile sidebar. Both primitives are imported from `@/components/effectcn`.",
   "type": "registry:component"

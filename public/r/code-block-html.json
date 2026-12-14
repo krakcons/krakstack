@@ -36,7 +36,8 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-03",
+    "externalRegistryDependencies": ["@effectcn/button"]
   },
   "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
   "type": "registry:block"

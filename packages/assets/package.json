@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/assets",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Organization-scoped Effect asset storage, durable document processing, and searchable passages with PostgreSQL, S3, and Xberg.",
   "homepage": "https://krakstack.net/docs/assets",
   "license": "MIT",
@@ -91,13 +91,14 @@
     "lint": "oxlint src"
   },
   "dependencies": {
+    "@distilled.cloud/s3": "https://pkg.distilled.cloud/@distilled.cloud/s3/-/fab7a5e20694ed72c61266f861c01fae9609fa4a97c04dcad0197357a44278a6.tgz",
     "@krak-stack/registry": "workspace:^",
     "@xberg-io/xberg": "1.0.14"
   },
   "devDependencies": {
     "@effect/sql-pg": "4.2.0",
     "@effect/vitest": "4.2.0",
-    "@types/bun": "^1.4.0",
+    "@types/node": "^22.19.21",
     "effect": "4.2.0",
     "oxlint": "1.72.0",
     "typescript": "7.0.1-rc",

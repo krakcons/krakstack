@@ -45,7 +45,13 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-13"
+    "updatedAt": "2026-12-13",
+    "externalRegistryDependencies": [
+      "@effectcn/button",
+      "@effectcn/dialog",
+      "@effectcn/field",
+      "@effectcn/input"
+    ]
   },
   "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
   "type": "registry:component"

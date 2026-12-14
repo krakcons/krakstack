@@ -6,6 +6,30 @@ registers that group in its root API, provides the runtime dependencies, and
 decides how pages render. **Docs** is the read-only example; **Assets** adds
 tenant authorization, persistence, mutations, and durable workflows.
 
+For registry items, list host-provided Effect services in
+`meta.layerDependencies`. These appear under **Services to provide**: the name
+is the service, and the host supplies its implementation with `Layer.provide`.
+Use `meta.conditionalLayerDependencies` for services needed only by particular
+features, such as durable subscribers. Neither field affects what the registry
+CLI installs. Keep package installs in `dependencies` and registry installs in
+`registryDependencies`.
+
+## Document a service
+
+Keep `description.en.md`, `description.fr.md`, and a shared `usage.ts` beside
+the service implementation. In each description, set `slug`, `locale`, and
+`install.packages` in the frontmatter. Add `install.registryItem` if the
+service is also available as a source install. Put `<!-- service-setup -->`
+after the introduction. `bun run docs:build` attaches the install commands and
+example to the page for the shared Installation and Usage panels. When both
+install methods are available, the selected method determines which import
+paths the example shows. Existing
+service guides without a `usage.ts` use their first TypeScript example. Keep
+detailed workflows and configuration in the description; service guides do not
+mount live previews. See
+[Events](../src/services/events/description.en.md) and
+[Speech](../src/services/speech/description.en.md).
+
 ## Organize by boundary
 
 | Where                                          | Owns                                                                                                                                                 | Examples                                                                                                             |

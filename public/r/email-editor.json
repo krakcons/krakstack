@@ -71,7 +71,15 @@
     "createdAt": "2026-11-16",
     "updatedAt": "2026-12-03",
     "deprecated": true,
-    "replacedBy": "email-composer"
+    "replacedBy": "email-composer",
+    "externalRegistryDependencies": [
+      "button",
+      "dropdown-menu",
+      "input",
+      "popover",
+      "select",
+      "tabs"
+    ]
   },
   "type": "registry:component"
 }

@@ -51,7 +51,8 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-06",
+    "externalRegistryDependencies": ["button", "input", "label"]
   },
   "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
   "type": "registry:component"

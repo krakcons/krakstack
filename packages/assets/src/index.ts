@@ -1,6 +1,13 @@
 import { Digest, SecureRandom } from "effect/crypto";
+import * as S3 from "@distilled.cloud/s3";
+import { Credentials } from "@distilled.cloud/s3/Credentials";
+import { Endpoint } from "@distilled.cloud/s3/Endpoint";
+import { Region } from "@distilled.cloud/s3/Region";
+import { presignS3Url } from "@distilled.cloud/s3/Presign";
+import { HttpClient } from "effect/http";
 import {
   Array,
+  Config,
   Context,
   Effect,
   Exit,
@@ -12,7 +19,6 @@ import {
 } from "effect";
 import { SqlClient, SqlSchema } from "effect/sql";
 import { extract, ExtractInputKind } from "@xberg-io/xberg";
-import { S3Service } from "@krak-stack/registry/service-s3";
 import { ClamAV } from "@krak-stack/registry/clamav";
 import { AssetsAccess, type AssetsAuthorization } from "./access.js";
 
@@ -106,7 +112,42 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
     );
     yield* Schema.decodeEffect(AssetProcessingLimitsSchema)(options);
     const sql = yield* SqlClient.SqlClient;
-    const s3 = yield* S3Service;
+    const bucket = yield* Config.NonEmptyString("S3_BUCKET");
+    const s3Context = yield* Effect.context<
+      Credentials | HttpClient.HttpClient
+    >();
+    const region = Context.getOrUndefined(s3Context, Region);
+    const s3 = Effect.provideContext(
+      s3Context.pipe(
+        Context.pick(Credentials, Endpoint, HttpClient.HttpClient),
+        // Presigning expects a Region service, but providers like R2 only
+        // put their signing region on the resolved credentials.
+        Context.add(
+          Region,
+          region ??
+            Context.get(s3Context, Credentials).pipe(
+              Effect.map(({ region }) => region),
+            ),
+        ),
+      ),
+    );
+    const object = (key: string) => ({ Bucket: bucket, Key: key });
+    const readObjectBytes = (key: string) =>
+      S3.getObject(object(key)).pipe(
+        s3,
+        Effect.flatMap(({ Body }) => Stream.runCollect(Body ?? Stream.empty)),
+        Effect.map((chunks) => {
+          const bytes = new Uint8Array(
+            chunks.reduce((size, chunk) => size + chunk.byteLength, 0),
+          );
+          let offset = 0;
+          for (const chunk of chunks) {
+            bytes.set(chunk, offset);
+            offset += chunk.byteLength;
+          }
+          return bytes;
+        }),
+      );
     const semaphore = yield* Semaphore.make(options.concurrency);
 
     const { list, query, stats, readAsset, lockAsset } = makeAssetCatalog(sql);
@@ -184,11 +225,13 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         : `organizations/${organizationId}/uploads/${uploadToken}`;
       return {
         uploadToken,
-        uploadUrl: yield* s3.presign(objectKey, {
+        uploadUrl: yield* presignS3Url({
+          bucket,
+          key: objectKey,
           method: "PUT",
-          type: payload.mimeType,
+          contentType: payload.mimeType,
           expiresIn: 900,
-        }),
+        }).pipe(s3),
         contentType: payload.mimeType,
       };
     });
@@ -263,16 +306,16 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         payload,
       );
       const objectKey = `organizations/${organizationId}/uploads/${payload.uploadToken}`;
-      const bytes = yield* s3.bytes(objectKey);
+      const bytes = yield* readObjectBytes(objectKey);
       if (bytes.byteLength !== payload.byteSize) {
-        yield* s3.delete(objectKey).pipe(Effect.ignore);
+        yield* S3.deleteObject(object(objectKey)).pipe(s3, Effect.ignore);
         return yield* new AssetUploadInvalid({
           message: `Uploaded file size mismatch: expected ${payload.byteSize} bytes, stored ${bytes.byteLength} bytes`,
         });
       }
       const checksum = yield* sha256(bytes);
       if (checksum !== payload.checksum.toLowerCase()) {
-        yield* s3.delete(objectKey).pipe(Effect.ignore);
+        yield* S3.deleteObject(object(objectKey)).pipe(s3, Effect.ignore);
         return yield* new AssetUploadInvalid({
           message: `Uploaded file checksum mismatch: expected ${payload.checksum.toLowerCase()}, stored ${checksum}`,
         });
@@ -316,7 +359,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
             })),
           );
       if (!completion) {
-        yield* s3.delete(objectKey).pipe(Effect.ignore);
+        yield* S3.deleteObject(object(objectKey)).pipe(s3, Effect.ignore);
         return payload.assetId
           ? yield* new AssetNotFound({ assetId: payload.assetId })
           : yield* Effect.die("Asset completion returned no row");
@@ -325,7 +368,10 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         completion.previousObjectKey &&
         completion.previousObjectKey !== objectKey
       ) {
-        yield* s3.delete(completion.previousObjectKey).pipe(Effect.ignore);
+        yield* S3.deleteObject(object(completion.previousObjectKey)).pipe(
+          s3,
+          Effect.ignore,
+        );
       }
       yield* startProcessing(completion.completed);
       return completion.completed;
@@ -410,7 +456,12 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       const status = yield* getUploadScan(key);
       if (status.status !== "pending") return status;
 
-      if (!(yield* s3.exists(stagingKey(key))))
+      const exists = yield* S3.headObject(object(stagingKey(key))).pipe(
+        s3,
+        Effect.as(true),
+        Effect.catchTag("NotFound", () => Effect.succeed(false)),
+      );
+      if (!exists)
         return yield* new AssetUploadInvalid({
           message:
             "No staged file found; complete the upload before requesting a scan",
@@ -437,21 +488,22 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
     const readVerifiedUpload = Effect.fn("Assets.readVerifiedUpload")(
       function* (key: ScanKey, payload: typeof AssetUploadPayloadSchema.Type) {
         yield* validateUpload(payload);
-        const stream = yield* s3.stream(stagingKey(key));
         const bytes = new Uint8Array(payload.byteSize);
         let offset = 0;
-        yield* Stream.fromReadableStream({
-          evaluate: () => stream,
-          onError: () => "Could not read staged upload",
-        }).pipe(
-          Stream.runForEachWhile((chunk) =>
-            Effect.sync(() => {
-              const start = offset;
-              offset += chunk.length;
-              if (offset > bytes.length) return false;
-              bytes.set(chunk, start);
-              return true;
-            }),
+        yield* S3.getObject(object(stagingKey(key))).pipe(
+          s3,
+          Effect.flatMap(({ Body }) =>
+            (Body ?? Stream.empty).pipe(
+              Stream.runForEachWhile((chunk) =>
+                Effect.sync(() => {
+                  const start = offset;
+                  offset += chunk.length;
+                  if (offset > bytes.length) return false;
+                  bytes.set(chunk, start);
+                  return true;
+                }),
+              ),
+            ),
           ),
           Effect.timeout("60 seconds"),
         );
@@ -548,9 +600,12 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
               })} ON CONFLICT (id) DO NOTHING RETURNING id`;
               if (!inserted.length) return invalid;
             }
-            yield* s3
-              .write(objectKey, bytes, { type: payload.mimeType })
-              .pipe(Effect.timeout("60 seconds"));
+            yield* S3.putObject({
+              ...object(objectKey),
+              Body: bytes,
+              ContentLength: bytes.byteLength,
+              ContentType: payload.mimeType,
+            }).pipe(s3, Effect.timeout("60 seconds"));
             yield* sql`INSERT INTO asset_upload_publications ${sql.insert({
               organizationId,
               uploadToken,
@@ -583,9 +638,11 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
             request.previousObjectKey &&
             request.previousObjectKey !== asset.value.objectKey
           )
-            yield* s3
-              .delete(request.previousObjectKey)
-              .pipe(Effect.timeout("30 seconds"), Effect.ignore);
+            yield* S3.deleteObject(object(request.previousObjectKey)).pipe(
+              s3,
+              Effect.timeout("30 seconds"),
+              Effect.ignore,
+            );
           yield* startProcessing(asset.value);
         }
       },
@@ -602,10 +659,12 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       if (Option.isNone(found)) return yield* new AssetNotFound({ assetId });
       const asset = found.value;
       return {
-        url: yield* s3.presign(asset.objectKey, {
+        url: yield* presignS3Url({
+          bucket,
+          key: asset.objectKey,
           method: "GET",
           expiresIn: 900,
-        }),
+        }).pipe(s3),
       };
     });
 
@@ -619,9 +678,16 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       }) {
         const found = yield* readAsset({ organizationId, assetId });
         if (Option.isNone(found)) return yield* new AssetNotFound({ assetId });
+        const { Body } = yield* S3.getObject(
+          object(found.value.objectKey),
+        ).pipe(s3);
         return {
           name: found.value.name,
-          body: yield* s3.stream(found.value.objectKey),
+          body: Stream.toReadableStream(
+            (Body ?? Stream.empty).pipe(
+              Stream.map((chunk) => new Uint8Array(chunk)),
+            ),
+          ),
         };
       },
     );
@@ -705,9 +771,9 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
             "Document exceeds the extraction size limit",
           );
         }
-        const bytes = yield* s3
-          .bytes(row.asset.objectKey)
-          .pipe(Effect.mapError((error) => error.message));
+        const bytes = yield* readObjectBytes(row.asset.objectKey).pipe(
+          Effect.mapError((error) => error.message),
+        );
         if (bytes.byteLength > options.maxInputBytes)
           return yield* Effect.fail(
             "Document exceeds the extraction size limit",
@@ -857,7 +923,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
           return asset.value;
         }),
       );
-      yield* s3.delete(asset.objectKey);
+      yield* S3.deleteObject(object(asset.objectKey)).pipe(s3);
       return asset;
     });
 

@@ -37,7 +37,22 @@
   ],
   "meta": {
     "createdAt": "2026-12-03",
-    "updatedAt": "2026-12-05"
+    "updatedAt": "2026-12-05",
+    "externalRegistryDependencies": [
+      "badge",
+      "button",
+      "card",
+      "checkbox",
+      "dropdown-menu",
+      "field",
+      "input",
+      "label",
+      "menubar",
+      "scroll-area",
+      "select",
+      "table",
+      "tooltip"
+    ]
   },
   "type": "registry:component"
 }

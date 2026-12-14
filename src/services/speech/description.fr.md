@@ -1,5 +1,9 @@
 ---
 title: Parole
+slug: speech
+locale: fr
+install:
+  packages: ["@krak-stack/registry", "effect@^4.2.0"]
 description: Transcrivez des enregistrements et générez de l'audio avec un service Effect utilisant Cloudflare AI Gateway.
 order: 19
 section: services
@@ -11,13 +15,9 @@ updatedAt: 2026-11-26
 
 `@krak-stack/registry/speech` fournit la transcription avec `@cf/openai/whisper-large-v3-turbo` et la synthèse vocale avec `elevenlabs/eleven-flash-v2-5`. Il ne dépend ni d'une application, ni d'une base de données, ni de l'authentification, des sessions ou de React.
 
-## Installation
-
-```bash
-bun add @krak-stack/registry effect@^4.2.0
-```
-
 Les exports vocaux nécessitent la version **0.1.59 ou ultérieure** du registre. Il s'agit d'imports de package, pas d'un élément du registre shadcn.
+
+<!-- service-setup -->
 
 | Import | Rôle |
 | --- | --- |
@@ -29,19 +29,6 @@ Les exports vocaux nécessitent la version **0.1.59 ou ultérieure** du registre
 
 Fournissez l'URL du compte Cloudflare, un secret réservé au serveur autorisant l'accès à Workers AI et l'identifiant AI Gateway. Le service accepte les URL de compte se terminant par `/ai/v1` ou `/ai/run`. Pour la synthèse, ajoutez des [crédits de facturation unifiée AI Gateway](https://developers.cloudflare.com/ai-gateway/features/unified-billing/#load-credits) au compte Cloudflare. Aucune clé ni aucun SDK propre au fournisseur n'est nécessaire.
 
-```ts
-import { Speech } from "@krak-stack/registry/speech";
-import { Redacted } from "effect";
-
-// Fournissez le secret depuis la configuration sécurisée du serveur.
-const makeSpeechLayer = (apiKey: Redacted.Redacted<string>) =>
-  Speech.layer({
-    baseUrl: "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1",
-    apiKey,
-    gatewayId: "my-gateway",
-  });
-```
-
 `Speech.layer(...)` inclut le client HTTP Fetch. La configuration est explicite ; le service ne lit pas les variables d'environnement.
 
 Les modèles ne sont pas configurables, car leurs formats de requête et de réponse diffèrent.
@@ -49,25 +36,6 @@ Les modèles ne sont pas configurables, car leurs formats de requête et de rép
 ## Transcrire un enregistrement
 
 Fournissez les octets audio et leur type MIME. Omettez `language` pour la détection automatique ou indiquez un code de deux ou trois lettres minuscules, comme `en`, `fr` ou `de`.
-
-```ts
-import { Speech } from "@krak-stack/registry/speech";
-import { Effect } from "effect";
-
-const transcribe = (audio: Uint8Array) =>
-  Effect.gen(function* () {
-    const speech = yield* Speech;
-    return yield* speech.transcribe({
-      audio,
-      mimeType: "audio/webm",
-      language: "fr",
-    });
-  });
-
-// À la frontière serveur, fournissez makeSpeechLayer(serverApiKey) :
-// Effect.runPromise(transcribe(recordedBytes).pipe(Effect.provide(speechLayer)))
-// Résultat : { text: "Bonjour." }
-```
 
 L'audio doit être non vide et ne pas dépasser **2 Mio**. Les types MIME acceptés sont `audio/webm`, `audio/ogg`, `audio/mp4` et `audio/wav`. Le contrat HTTP valide ces limites ; les appels directs au service doivent valider les entrées non fiables avec le schéma exporté `TranscribeAudio`. Un texte retourné vide signifie qu'aucune parole n'a été détectée. L'application décide d'ajouter la transcription à un brouillon ou de l'envoyer.
 

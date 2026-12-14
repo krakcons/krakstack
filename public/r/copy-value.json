@@ -36,7 +36,8 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-06",
+    "externalRegistryDependencies": ["button", "input-group", "label"]
   },
   "docs": "## Overview\n\nA read-only copyable input modeled on Kokobi’s CopyableInput. Set showLabel to display an input label, and pass a Lucide icon to icon to display it before the value. Set secret to enable reveal/hide and optional auto-hide. Masking is presentation, not security: only supply values the current viewer is authorized to receive. See /docs/copy-value for installation, examples, API reference and accessibility guidance.",
   "type": "registry:component"
