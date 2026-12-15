@@ -63,10 +63,21 @@
  *   bun run server.ts
  */
 
-import path from "node:path";
+import { BunHttpServer, BunRuntime, BunServices } from "@effect/platform-bun";
+import {
+  Config,
+  Effect,
+  FileSystem,
+  Option,
+  Path,
+  Result,
+  Stream,
+} from "effect";
+import { Mime } from "effect/http";
+import { NetAddress } from "effect/net";
+import { Hex } from "effect/encoding";
 
 // Configuration
-const SERVER_PORT = Number(process.env.PORT ?? 3000);
 const CLIENT_DIRECTORY = "./dist/client";
 const SERVER_ENTRY_POINT = "./dist/server/server.js";
 
@@ -89,43 +100,41 @@ const log = {
   },
 };
 
-// Preloading configuration from environment variables
-const MAX_PRELOAD_BYTES = Number(
-  process.env.ASSET_PRELOAD_MAX_SIZE ?? 5 * 1024 * 1024, // 5MB default
-);
+const serverConfig = Config.all({
+  port: Config.Int("PORT").pipe(Config.withDefault(3000)),
+  maxPreloadBytes: Config.Int("ASSET_PRELOAD_MAX_SIZE").pipe(
+    Config.withDefault(5 * 1024 * 1024),
+  ),
+  include: Config.String("ASSET_PRELOAD_INCLUDE_PATTERNS").pipe(
+    Config.withDefault(""),
+  ),
+  exclude: Config.String("ASSET_PRELOAD_EXCLUDE_PATTERNS").pipe(
+    Config.withDefault(""),
+  ),
+  verbose: Config.Boolean("ASSET_PRELOAD_VERBOSE_LOGGING").pipe(
+    Config.withDefault(false),
+  ),
+  etag: Config.Boolean("ASSET_PRELOAD_ENABLE_ETAG").pipe(
+    Config.withDefault(true),
+  ),
+  gzip: Config.Boolean("ASSET_PRELOAD_ENABLE_GZIP").pipe(
+    Config.withDefault(true),
+  ),
+  gzipMinBytes: Config.Int("ASSET_PRELOAD_GZIP_MIN_SIZE").pipe(
+    Config.withDefault(1024),
+  ),
+  gzipTypes: Config.String("ASSET_PRELOAD_GZIP_MIME_TYPES").pipe(
+    Config.withDefault(
+      "text/,application/javascript,application/json,application/xml,image/svg+xml",
+    ),
+  ),
+});
 
-// Parse comma-separated include patterns (no defaults)
-const INCLUDE_PATTERNS = (process.env.ASSET_PRELOAD_INCLUDE_PATTERNS ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean)
-  .map((pattern: string) => convertGlobToRegExp(pattern));
-
-// Parse comma-separated exclude patterns (no defaults)
-const EXCLUDE_PATTERNS = (process.env.ASSET_PRELOAD_EXCLUDE_PATTERNS ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean)
-  .map((pattern: string) => convertGlobToRegExp(pattern));
-
-// Verbose logging flag
-const VERBOSE = process.env.ASSET_PRELOAD_VERBOSE_LOGGING === "true";
-
-// Optional ETag feature
-const ENABLE_ETAG =
-  (process.env.ASSET_PRELOAD_ENABLE_ETAG ?? "true") === "true";
-
-// Optional Gzip feature
-const ENABLE_GZIP =
-  (process.env.ASSET_PRELOAD_ENABLE_GZIP ?? "true") === "true";
-const GZIP_MIN_BYTES = Number(process.env.ASSET_PRELOAD_GZIP_MIN_SIZE ?? 1024); // 1KB
-const GZIP_TYPES = (
-  process.env.ASSET_PRELOAD_GZIP_MIME_TYPES ??
-  "text/,application/javascript,application/json,application/xml,image/svg+xml"
-)
-  .split(",")
-  .map((v) => v.trim())
-  .filter(Boolean);
+const commaSeparated = (value: string) =>
+  value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 /**
  * Convert a simple glob pattern to a regular expression
@@ -142,9 +151,9 @@ function convertGlobToRegExp(globPattern: string): RegExp {
 /**
  * Compute ETag for a given data buffer
  */
-function computeEtag(data: Uint8Array): string {
-  const hash = Bun.hash(data);
-  return `W/"${hash.toString(16)}-${data.byteLength.toString()}"`;
+async function computeEtag(data: Uint8Array): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new Uint8Array(data));
+  return `W/"${Hex.encode(new Uint8Array(hash))}-${data.byteLength}"`;
 }
 
 /**
@@ -180,18 +189,22 @@ interface PreloadResult {
 /**
  * Check if a file is eligible for preloading based on configured patterns
  */
-function isFileEligibleForPreloading(relativePath: string): boolean {
+function isFileEligibleForPreloading(
+  relativePath: string,
+  include: readonly RegExp[],
+  exclude: readonly RegExp[],
+): boolean {
   const fileName = relativePath.split(/[/\\]/).pop() ?? relativePath;
 
   // If include patterns are specified, file must match at least one
-  if (INCLUDE_PATTERNS.length > 0) {
-    if (!INCLUDE_PATTERNS.some((pattern) => pattern.test(fileName))) {
+  if (include.length > 0) {
+    if (!include.some((pattern) => pattern.test(fileName))) {
       return false;
     }
   }
 
   // If exclude patterns are specified, file must not match any
-  if (EXCLUDE_PATTERNS.some((pattern) => pattern.test(fileName))) {
+  if (exclude.some((pattern) => pattern.test(fileName))) {
     return false;
   }
 
@@ -201,8 +214,11 @@ function isFileEligibleForPreloading(relativePath: string): boolean {
 /**
  * Check if a MIME type is compressible
  */
-function isMimeTypeCompressible(mimeType: string): boolean {
-  return GZIP_TYPES.some((type) =>
+function isMimeTypeCompressible(
+  mimeType: string,
+  types: readonly string[],
+): boolean {
+  return types.some((type) =>
     type.endsWith("/") ? mimeType.startsWith(type) : mimeType === type,
   );
 }
@@ -210,15 +226,23 @@ function isMimeTypeCompressible(mimeType: string): boolean {
 /**
  * Conditionally compress data based on size and MIME type
  */
-function compressDataIfAppropriate(
+async function compressDataIfAppropriate(
   data: Uint8Array,
   mimeType: string,
-): Uint8Array | undefined {
-  if (!ENABLE_GZIP) return undefined;
-  if (data.byteLength < GZIP_MIN_BYTES) return undefined;
-  if (!isMimeTypeCompressible(mimeType)) return undefined;
+  enabled: boolean,
+  minBytes: number,
+  types: readonly string[],
+): Promise<Uint8Array | undefined> {
+  if (
+    !enabled ||
+    data.byteLength < minBytes ||
+    !isMimeTypeCompressible(mimeType, types)
+  )
+    return undefined;
   try {
-    return Bun.gzipSync(Uint8Array.from(data));
+    const body = new Blob([new Uint8Array(data)]).stream();
+    const compressed = body.pipeThrough(new CompressionStream("gzip"));
+    return new Uint8Array(await new Response(compressed).arrayBuffer());
   } catch {
     return undefined;
   }
@@ -238,7 +262,7 @@ function createResponseHandler(
         : "no-cache",
     });
 
-    if (ENABLE_ETAG && asset.etag) {
+    if (asset.etag) {
       const ifNone = req.headers.get("if-none-match");
       if (ifNone && ifNone === asset.etag) {
         return new Response(null, {
@@ -249,11 +273,7 @@ function createResponseHandler(
       headers.set("ETag", asset.etag);
     }
 
-    if (
-      ENABLE_GZIP &&
-      asset.gz &&
-      req.headers.get("accept-encoding")?.includes("gzip")
-    ) {
+    if (asset.gz && req.headers.get("accept-encoding")?.includes("gzip")) {
       headers.set("Content-Encoding", "gzip");
       headers.set("Content-Length", String(asset.gz.byteLength));
       const gzCopy = new Uint8Array(asset.gz);
@@ -267,25 +287,21 @@ function createResponseHandler(
 }
 
 /**
- * Create composite glob pattern from include patterns
- */
-function createCompositeGlobPattern(): Bun.Glob {
-  const raw = (process.env.ASSET_PRELOAD_INCLUDE_PATTERNS ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (raw.length === 0) return new Bun.Glob("**/*");
-  if (raw.length === 1) return new Bun.Glob(raw[0]);
-  return new Bun.Glob(`{${raw.join(",")}}`);
-}
-
-/**
  * Initialize static routes with intelligent preloading strategy
  * Small files are loaded into memory, large files are served on-demand
  */
-async function initializeStaticRoutes(
+const initializeStaticRoutes = Effect.fnUntraced(function* (
   clientDirectory: string,
-): Promise<PreloadResult> {
+  config: Config.Success<typeof serverConfig>,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const MAX_PRELOAD_BYTES = config.maxPreloadBytes;
+  const VERBOSE = config.verbose;
+  const rawInclude = commaSeparated(config.include);
+  const include = rawInclude.map(convertGlobToRegExp);
+  const exclude = commaSeparated(config.exclude).map(convertGlobToRegExp);
+  const gzipTypes = commaSeparated(config.gzipTypes);
   const routes: Record<string, (req: Request) => Response | Promise<Response>> =
     {};
   const loaded: AssetMetadata[] = [];
@@ -296,90 +312,117 @@ async function initializeStaticRoutes(
     console.log(
       `Max preload size: ${(MAX_PRELOAD_BYTES / 1024 / 1024).toFixed(2)} MB`,
     );
-    if (INCLUDE_PATTERNS.length > 0) {
-      console.log(
-        `Include patterns: ${process.env.ASSET_PRELOAD_INCLUDE_PATTERNS ?? ""}`,
-      );
+    if (include.length > 0) {
+      console.log(`Include patterns: ${config.include}`);
     }
-    if (EXCLUDE_PATTERNS.length > 0) {
-      console.log(
-        `Exclude patterns: ${process.env.ASSET_PRELOAD_EXCLUDE_PATTERNS ?? ""}`,
-      );
+    if (exclude.length > 0) {
+      console.log(`Exclude patterns: ${config.exclude}`);
     }
   }
 
   let totalPreloadedBytes = 0;
 
-  try {
-    const glob = createCompositeGlobPattern();
-    for await (const relativePath of glob.scan({ cwd: clientDirectory })) {
+  const scan = yield* Effect.result(
+    fs.glob(rawInclude.length > 0 ? rawInclude : "**/*", {
+      root: clientDirectory,
+    }),
+  );
+  if (Result.isFailure(scan)) {
+    log.error(
+      `Failed to load static files from ${clientDirectory}: ${String(scan.failure)}`,
+    );
+  } else {
+    for (const relativePath of scan.success) {
       const filepath = path.join(clientDirectory, relativePath);
-      const route = `/${relativePath.split(path.sep).join(path.posix.sep)}`;
+      const route = `/${relativePath}`;
 
-      try {
-        // Get file metadata
-        const file = Bun.file(filepath);
+      const loadedFile = yield* Effect.result(
+        Effect.gen(function* () {
+          const file = yield* fs.stat(filepath);
 
-        // Skip if file doesn't exist or is empty
-        if (!(await file.exists()) || file.size === 0) {
-          continue;
-        }
+          // Skip if file doesn't exist or is empty
+          if (file.type !== "File" || file.size === 0n) return;
 
-        const metadata: AssetMetadata = {
-          route,
-          size: file.size,
-          type: file.type || "application/octet-stream",
-        };
-
-        // Determine if file should be preloaded
-        const matchesPattern = isFileEligibleForPreloading(relativePath);
-        const withinSizeLimit = file.size <= MAX_PRELOAD_BYTES;
-
-        if (matchesPattern && withinSizeLimit) {
-          // Preload small files into memory with ETag and Gzip support
-          const bytes = new Uint8Array(await file.arrayBuffer());
-          const gz = compressDataIfAppropriate(bytes, metadata.type);
-          const etag = ENABLE_ETAG ? computeEtag(bytes) : undefined;
-          const asset: InMemoryAsset = {
-            raw: bytes,
-            type: metadata.type,
-            immutable: !metadata.type.startsWith("text/html"),
-            size: bytes.byteLength,
+          const size = Number(file.size);
+          const mime = Option.getOrElse(
+            Mime.getType(filepath),
+            () => "application/octet-stream",
+          );
+          const metadata: AssetMetadata = {
+            route,
+            size,
+            type: mime.startsWith("text/") ? `${mime}; charset=utf-8` : mime,
           };
 
-          if (gz) asset.gz = gz;
-          if (etag) asset.etag = etag;
-          routes[route] = createResponseHandler(asset);
+          // Determine if file should be preloaded
+          const matchesPattern = isFileEligibleForPreloading(
+            relativePath,
+            include,
+            exclude,
+          );
+          const withinSizeLimit = size <= MAX_PRELOAD_BYTES;
 
-          loaded.push({ ...metadata, size: bytes.byteLength });
-          totalPreloadedBytes += bytes.byteLength;
-        } else {
-          // Serve large or filtered files on-demand
-          routes[route] = () => {
-            const fileOnDemand = Bun.file(filepath);
-            return new Response(fileOnDemand, {
-              headers: {
-                "Content-Type": metadata.type,
-                "Cache-Control": metadata.type.startsWith("text/html")
-                  ? "no-cache"
-                  : "public, max-age=3600",
-              },
-            });
-          };
+          if (matchesPattern && withinSizeLimit) {
+            // Preload small files into memory with ETag and Gzip support
+            const bytes = yield* fs.readFile(filepath);
+            const gz = yield* Effect.promise(() =>
+              compressDataIfAppropriate(
+                bytes,
+                mime,
+                config.gzip,
+                config.gzipMinBytes,
+                gzipTypes,
+              ),
+            );
+            const etag = config.etag
+              ? yield* Effect.promise(() => computeEtag(bytes))
+              : undefined;
+            const asset: InMemoryAsset = {
+              raw: bytes,
+              type: metadata.type,
+              immutable: !metadata.type.startsWith("text/html"),
+              size: bytes.byteLength,
+            };
 
-          skipped.push(metadata);
-        }
-        // TanStack Start emits prerendered pages as <path>/index.html.
-        // Serve them at their canonical URLs, not only the filename URL.
-        if (route.endsWith("/index.html")) {
-          const pagePath = route.slice(0, -"index.html".length);
-          routes[pagePath] = routes[route]!;
-          if (pagePath !== "/") routes[pagePath.slice(0, -1)] = routes[route]!;
-        }
-      } catch (error: unknown) {
-        if (error instanceof Error && error.name !== "EISDIR") {
-          log.error(`Failed to load ${filepath}: ${error.message}`);
-        }
+            if (gz) asset.gz = gz;
+            if (etag) asset.etag = etag;
+            routes[route] = createResponseHandler(asset);
+
+            loaded.push({ ...metadata, size: bytes.byteLength });
+            totalPreloadedBytes += bytes.byteLength;
+          } else {
+            // Serve large or filtered files on-demand
+            routes[route] = () => {
+              return new Response(
+                Stream.toReadableStream(fs.stream(filepath)),
+                {
+                  headers: {
+                    "Content-Type": metadata.type,
+                    "Cache-Control": metadata.type.startsWith("text/html")
+                      ? "no-cache"
+                      : "public, max-age=3600",
+                  },
+                },
+              );
+            };
+
+            skipped.push(metadata);
+          }
+          // TanStack Start emits prerendered pages as <path>/index.html.
+          // Serve them at their canonical URLs, not only the filename URL.
+          if (route.endsWith("/index.html")) {
+            const pagePath = route.slice(0, -"index.html".length);
+            routes[pagePath] = routes[route]!;
+            if (pagePath !== "/")
+              routes[pagePath.slice(0, -1)] = routes[route]!;
+          }
+        }),
+      );
+      if (
+        Result.isFailure(loadedFile) &&
+        loadedFile.failure.reason._tag !== "NotFound"
+      ) {
+        log.error(`Failed to load ${filepath}: ${loadedFile.failure.message}`);
       }
     }
 
@@ -499,52 +542,41 @@ async function initializeStaticRoutes(
         `${String(skipped.length)} files will be served on-demand (${String(tooLarge)} too large, ${String(filtered)} filtered)`,
       );
     }
-  } catch (error) {
-    log.error(
-      `Failed to load static files from ${clientDirectory}: ${String(error)}`,
-    );
   }
 
-  return { routes, loaded, skipped };
-}
+  return { routes, loaded, skipped } satisfies PreloadResult;
+});
 
 /**
  * Initialize the server
  */
-async function initializeServer() {
+const initializeServer = Effect.gen(function* () {
+  const config = yield* serverConfig;
   log.header("Starting Production Server");
 
   // Load TanStack Start server handler
-  let handler: { fetch: (request: Request) => Response | Promise<Response> };
-  try {
-    const serverModule = await import(SERVER_ENTRY_POINT);
-    handler = serverModule.default;
-    log.success("TanStack Start application handler initialized");
-  } catch (error) {
-    log.error(`Failed to load server handler: ${String(error)}`);
-    process.exit(1);
-  }
+  const handler: { fetch: (request: Request) => Response | Promise<Response> } =
+    yield* Effect.tryPromise({
+      try: async () => (await import(SERVER_ENTRY_POINT)).default,
+      catch: (error) =>
+        new Error("Failed to load server handler", { cause: error }),
+    });
+  log.success("TanStack Start application handler initialized");
 
   // Build static routes with intelligent preloading
-  const { routes } = await initializeStaticRoutes(CLIENT_DIRECTORY);
+  const { routes } = yield* initializeStaticRoutes(CLIENT_DIRECTORY, config);
 
   // Create Bun server
-  const server = Bun.serve({
-    port: SERVER_PORT,
+  const server = yield* BunHttpServer.make({
+    port: config.port,
+    idleTimeout: 10,
 
     routes: {
       // Serve static assets (preloaded or on-demand)
       ...routes,
 
       // Fallback to TanStack Start handler for all other routes
-      "/*": (req: Request) => {
-        try {
-          return handler.fetch(req);
-        } catch (error) {
-          log.error(`Server handler error: ${String(error)}`);
-          return new Response("Internal Server Error", { status: 500 });
-        }
-      },
+      "/*": (req: Request) => handler.fetch(req),
     },
 
     // Global error handler
@@ -556,11 +588,12 @@ async function initializeServer() {
     },
   });
 
-  log.success(`Server listening on http://localhost:${String(server.port)}`);
-}
-
-// Initialize the server
-initializeServer().catch((error) => {
-  log.error(`Failed to start server: ${String(error)}`);
-  process.exit(1);
+  log.success(
+    `Server listening on ${NetAddress.formatUrlUnsafe(server.address, "http")}`,
+  );
+  return yield* Effect.never;
 });
+
+BunRuntime.runMain(
+  initializeServer.pipe(Effect.scoped, Effect.provide(BunServices.layer)),
+);

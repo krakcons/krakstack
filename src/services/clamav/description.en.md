@@ -23,7 +23,7 @@ Run `clamd` on a private network and allow only the servers or workers that need
 
 
 
-In production, provide the layer once to your server or worker runtime so calls share its concurrency limit. Use `ClamAV.layerWith({ host, port })` for explicit configuration or `ClamAV.layerTest({ scan, ping })` to inject test behavior.
+In production, provide the layer once to your server or worker runtime so calls share its concurrency limit. Provide `ClamAVTransport` with `BunSocket.makeNet` from `@effect/platform-bun` or `NodeSocket.makeNet` from `@effect/platform-node`. The scanning service itself does not choose a runtime. Use `ClamAV.layerWith({ host, port })` for explicit configuration or `ClamAV.layerTest({ scan, ping })` to inject test behavior.
 
 ## Handle verdicts and errors
 

@@ -1,5 +1,6 @@
+import { BunFileSystem, BunPath } from "@effect/platform-bun";
+import { Effect, FileSystem, Path } from "effect";
 import { defineConfig } from "vite";
-import { fileURLToPath } from "node:url";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -12,7 +13,11 @@ const config = defineConfig({
   resolve: {
     dedupe: ["effect"],
     alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "@": Effect.runSync(
+        Path.Path.use((path) =>
+          path.fromFileUrl(new URL("./src", import.meta.url)),
+        ).pipe(Effect.provide(BunPath.layer)),
+      ),
     },
     tsconfigPaths: true,
   },
@@ -45,9 +50,12 @@ const config = defineConfig({
           return;
         const file = id.slice(0, -"?compiled-markdown".length);
         this.addWatchFile(file);
-        const { html, codeBlocks } = compileMarkdown(
-          await Bun.file(file).text(),
+        const source = await Effect.runPromise(
+          FileSystem.FileSystem.use((fs) => fs.readFileString(file)).pipe(
+            Effect.provide(BunFileSystem.layer),
+          ),
         );
+        const { html, codeBlocks } = compileMarkdown(source);
         return `export default ${JSON.stringify({ html, codeBlocks })};`;
       },
     },

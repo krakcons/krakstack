@@ -15,20 +15,26 @@ Use `@krak-stack/registry/docs/registry` in your Bun build script. It generates 
 For npm-only components, point `itemsDir` at your feature folders and set `packageName`. For example, KrakStack Auth can generate pages for its SDK:
 
 ```ts
+import { NodeRuntime, NodeServices } from "@effect/platform-node";
+import { Effect } from "effect";
 import {
   loadDocsItems,
   writeDocsItems,
 } from "@krak-stack/registry/docs/registry";
 
-const pages = await loadDocsItems({
-  itemsDir: "packages/sdk/src/components",
-  packageName: "@krak-stack/auth",
-  platforms: [
-    { name: "React", value: "react" },
-    { name: "HTML", value: "html" },
-  ],
-});
-await writeDocsItems("public/content", pages);
+NodeRuntime.runMain(
+  Effect.gen(function* () {
+    const pages = yield* loadDocsItems({
+      itemsDir: "packages/sdk/src/components",
+      packageName: "@krak-stack/auth",
+      platforms: [
+        { name: "React", value: "react" },
+        { name: "HTML", value: "html" },
+      ],
+    });
+    yield* writeDocsItems("public/content", pages);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
 ```
 
 Run the script from the project root before bundling. Use the same generated content directory with your [Docs service](/docs/docs). The writer replaces only the generated `_registry` subtree and rejects collisions with handwritten pages.

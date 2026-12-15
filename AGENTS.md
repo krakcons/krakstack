@@ -86,6 +86,12 @@ Follow the [multi-platform component style guide](docs/multi-platform-component-
 - Expose `SqlSchema` operations directly when they already provide the complete service method; do not add pass-through `Effect.fn` wrappers.
 - Add OpenTelemetry through Effect runtime patterns where relevant.
 
+### Runtime Portability
+
+- Keep application code, shared packages, and script logic runtime-agnostic. Before reaching for a `node:*` import or a `Bun.*` API, check the project's installed Effect version for an existing module or service that meets the need. If one exists, use it instead (for example, `FileSystem` for file I/O and `Path` for path manipulation).
+- Depend on Effect's runtime-neutral interfaces and provide runtime-specific layers at the entry point. If no suitable Effect API exists and runtime-specific code is unavoidable, isolate it in a small adapter and document why it is needed.
+- Before finishing a change, review added or modified code for ad hoc runtime calls and replace them wherever Effect already provides an equivalent. Using Bun to launch a script does not require the script logic to use Bun APIs.
+
 ## Schema
 
 - Use Effect `Schema` for all parsing, decoding, validation, and type-safe boundary checks.

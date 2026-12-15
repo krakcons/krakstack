@@ -2,8 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer, Schema, Stream } from "effect";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-import { FileExtractionService } from "@/services/file-extraction";
-
 import {
   WebFetchRequest,
   WebFetchToolkit,
@@ -16,7 +14,6 @@ describe("web fetch toolkit", () => {
       const error = yield* WebFetchToolkit.pipe(
         Effect.provide(
           WebFetchToolkitLayer({ maxResponseBytes: 0 }).pipe(
-            Layer.provideMerge(FileExtractionService.layer),
             Layer.provideMerge(
               Layer.succeed(
                 HttpClient.HttpClient,
@@ -60,11 +57,7 @@ describe("web fetch toolkit", () => {
       });
       expect(JSON.stringify(results[0]?.result)).toContain("Effect");
     }).pipe(
-      Effect.provide(
-        WebFetchToolkitLayer().pipe(
-          Layer.provideMerge(FileExtractionService.layer),
-        ),
-      ),
+      Effect.provide(WebFetchToolkitLayer()),
       Effect.provideService(HttpClient.HttpClient, client),
     );
   });
@@ -113,7 +106,7 @@ describe("web fetch toolkit", () => {
     {
       title: "does not mistake an ordinary 403 for a browser challenge",
       status: 403,
-      headers: new Headers({ "server": "cloudflare" }),
+      headers: new Headers({ server: "cloudflare" }),
       code: "unavailable",
       message: "denied access to the page (HTTP 403)",
     },
@@ -174,11 +167,7 @@ describe("web fetch toolkit", () => {
           message: status === 429 ? message : expect.stringContaining(message),
         });
       }).pipe(
-        Effect.provide(
-          WebFetchToolkitLayer().pipe(
-            Layer.provideMerge(FileExtractionService.layer),
-          ),
-        ),
+        Effect.provide(WebFetchToolkitLayer()),
         Effect.provideService(HttpClient.HttpClient, client),
       );
     });
@@ -209,11 +198,7 @@ describe("web fetch toolkit", () => {
       expect(results[0]?.isFailure).toBe(true);
       expect(results[0]?.result).toMatchObject({ code: "too-large" });
     }).pipe(
-      Effect.provide(
-        WebFetchToolkitLayer().pipe(
-          Layer.provideMerge(FileExtractionService.layer),
-        ),
-      ),
+      Effect.provide(WebFetchToolkitLayer()),
       Effect.provideService(HttpClient.HttpClient, client),
     );
   });
@@ -242,11 +227,7 @@ describe("web fetch toolkit", () => {
         truncated: true,
       });
     }).pipe(
-      Effect.provide(
-        WebFetchToolkitLayer({ maxContentCharacters: 5 }).pipe(
-          Layer.provideMerge(FileExtractionService.layer),
-        ),
-      ),
+      Effect.provide(WebFetchToolkitLayer({ maxContentCharacters: 5 })),
       Effect.provideService(HttpClient.HttpClient, client),
     );
   });

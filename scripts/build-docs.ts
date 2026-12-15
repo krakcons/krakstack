@@ -1,6 +1,14 @@
+import { BunRuntime, BunServices } from "@effect/platform-bun";
+import { Effect } from "effect";
 import { writeDocsItems } from "@/services/docs/registry";
 import { loadRegistryDocsPages } from "./collect-docs";
 
-const pages = await loadRegistryDocsPages();
-await writeDocsItems("public/content", pages);
-console.log(`Published ${pages.length} localized registry Markdown files.`);
+BunRuntime.runMain(
+  Effect.gen(function* () {
+    const pages = yield* loadRegistryDocsPages;
+    yield* writeDocsItems("public/content", pages);
+    yield* Effect.log(
+      `Published ${pages.length} localized registry Markdown files.`,
+    );
+  }).pipe(Effect.provide(BunServices.layer)),
+);

@@ -1,4 +1,5 @@
 import type { Body, SendEmailCommandInput } from "@aws-sdk/client-sesv2";
+import { Base64 } from "effect/encoding";
 import { Buffer } from "node:buffer";
 import type { SendMailOptions } from "nodemailer";
 
@@ -19,6 +20,8 @@ interface EmailRequestInput {
   readonly attachments?: NotificationTransportInput["attachments"];
 }
 
+const utf8 = new TextEncoder();
+
 // SES requires MIME encoded words for non-ASCII display names. Encoding every
 // name also keeps quotes and address-like text from changing the mailbox.
 // Limit each word to 72 characters (RFC 2047 permits at most 75), without
@@ -27,18 +30,14 @@ const encodeSenderName = (name: string): string => {
   const chunks: string[] = [];
   let chunk = "";
   for (const character of name) {
-    if (Buffer.byteLength(chunk + character, "utf8") > 45) {
+    if (utf8.encode(chunk + character).byteLength > 45) {
       chunks.push(chunk);
       chunk = "";
     }
     chunk += character;
   }
   if (chunk) chunks.push(chunk);
-  return chunks
-    .map(
-      (value) => `=?UTF-8?B?${Buffer.from(value, "utf8").toString("base64")}?=`,
-    )
-    .join(" ");
+  return chunks.map((value) => `=?UTF-8?B?${Base64.encode(value)}?=`).join(" ");
 };
 
 export const sesEmailRequest = ({

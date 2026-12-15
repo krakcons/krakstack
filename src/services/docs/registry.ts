@@ -1,6 +1,5 @@
-import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
-import { Schema } from "effect";
+import { Effect, FileSystem, Path, Schema } from "effect";
+import type { PlatformError } from "effect/PlatformError";
 
 import { formatPlatformDependencies } from "./dependency-markdown";
 import { splitMarkdown } from "./markdown.server";
@@ -19,14 +18,18 @@ export type DocsItemPage = typeof DocsGuide.Type & {
   appendix?: string;
 };
 
-export const readDocsItem = async (path: string) => {
-  const { metadata, body } = splitMarkdown(path, await Bun.file(path).text());
+export const readDocsItem = Effect.fnUntraced(function* (path: string) {
+  const fs = yield* FileSystem.FileSystem;
+  const { metadata, body } = splitMarkdown(
+    path,
+    yield* fs.readFileString(path),
+  );
   return {
     ...Schema.decodeUnknownSync(DocsItemFrontmatter)(metadata),
     source: body,
     sourceFile: path,
   };
-};
+});
 
 export const docsRegistryCommand = (namespace: string, name: string) =>
   `bunx shadcn@latest add ${namespace}/${name}`;
@@ -54,17 +57,28 @@ export const docsInstallUsage = (
   };
 };
 
-const firstExisting = async (paths: readonly string[]) => {
+const firstExisting = Effect.fnUntraced(function* (paths: readonly string[]) {
+  const fs = yield* FileSystem.FileSystem;
   for (const path of paths) {
-    if (await Bun.file(path).exists()) return path;
+    if (yield* isFile(fs, path)) return path;
   }
-};
+});
 
-export const readDocsExampleFiles = async (
+const isFile = (fs: FileSystem.FileSystem, path: string) =>
+  fs.stat(path).pipe(
+    Effect.map(({ type }) => type === "File"),
+    Effect.catchIf(
+      (error) => error.reason._tag === "NotFound",
+      () => Effect.succeed(false),
+    ),
+  );
+
+export const readDocsExampleFiles = Effect.fnUntraced(function* (
   directory: string,
   platform: string,
   prefix = "",
-) => {
+) {
+  const { join } = yield* Path.Path;
   const find = (kind: "preview" | "usage") =>
     firstExisting([
       join(directory, platform, `${prefix}${kind}.tsx`),
@@ -73,17 +87,17 @@ export const readDocsExampleFiles = async (
       join(directory, `${prefix}${platform}.${kind}.tsx`),
       join(directory, `${prefix}${platform}.${kind}.ts`),
     ]);
-  const [previewFile, usageFile] = await Promise.all([
-    find("preview"),
-    find("usage"),
-  ]);
+  const [previewFile, usageFile] = yield* Effect.all(
+    [find("preview"), find("usage")],
+    { concurrency: 2 },
+  );
   return {
     ...(previewFile && { previewFile }),
     ...(usageFile && { usageFile }),
   };
-};
+});
 
-export const loadDocsItems = async ({
+export const loadDocsItems = Effect.fnUntraced(function* ({
   itemsDir,
   pattern = "**",
   packageName,
@@ -95,24 +109,29 @@ export const loadDocsItems = async ({
   packageName?: string;
   platforms?: typeof DocsItemPlatforms.Type;
   registry?: { path: string; namespace: string };
-}): Promise<DocsItemPage[]> => {
+}) {
+  const fs = yield* FileSystem.FileSystem;
+  const { basename, dirname, join } = yield* Path.Path;
   const configured = Schema.decodeUnknownSync(DocsItemPlatforms)(platforms);
   const manifest = registry
     ? Schema.decodeSync(Schema.fromJsonString(DocsRegistryManifest))(
-        await Bun.file(registry.path).text(),
+        yield* fs.readFileString(registry.path),
       )
     : undefined;
   const items = new Map(manifest?.items.map((item) => [item.name, item]));
-  const paths = await Array.fromAsync(
-    new Bun.Glob(`${pattern}/{description,*.description}.{en,fr}.md`).scan({
-      cwd: itemsDir,
-      onlyFiles: true,
-    }),
-  );
-  return Promise.all(
-    paths.sort().map(async (file) => {
+  const match = `${pattern}/{description,*.description}.{en,fr}.md`;
+  const paths = yield* fs.glob([match, `!${match}/`], { root: itemsDir });
+  return yield* Effect.forEach(
+    paths.sort(),
+    Effect.fnUntraced(function* (
+      file: string,
+    ): Effect.fn.Return<
+      DocsItemPage,
+      PlatformError,
+      FileSystem.FileSystem | Path.Path
+    > {
       const path = join(itemsDir, file);
-      const { install, ...page } = await readDocsItem(path);
+      const { install, ...page } = yield* readDocsItem(path);
       const suffix = `description.${page.locale}.md`;
       if (!path.endsWith(suffix))
         throw new Error(`${path} does not match locale ${page.locale}`);
@@ -126,43 +145,45 @@ export const loadDocsItems = async ({
         registry && items.has(item)
           ? docsRegistryCommand(registry.namespace, item)
           : undefined;
-      const examples = (
-        await Promise.all(
-          configured.map(
-            async ({ name: label, value, registrySuffix = `-${value}` }) => {
-              const { previewFile, usageFile } = await readDocsExampleFiles(
-                dirname(path),
-                value,
-                prefix,
-              );
-              const sourceCommand = sourceInstall(`${name}${registrySuffix}`);
-              const item = items.get(`${name}${registrySuffix}`);
-              const dependencies = [
-                ...new Set([
-                  ...(item?.dependencies ?? []),
-                  ...(item?.devDependencies ?? []),
-                  ...(item?.registryDependencies ?? []),
-                ]),
-              ];
-              if (!previewFile && !usageFile && !sourceCommand) return;
-              return {
-                name: label,
-                value,
-                ...(previewFile && { previewFile }),
-                ...(usageFile && { usageFile }),
-                ...(sourceCommand && { sourceCommand }),
-                ...(dependencies.length > 0 && { dependencies }),
-              };
-            },
-          ),
-        )
-      ).filter((example) => example !== undefined);
+      const examples = (yield* Effect.forEach(
+        configured,
+        Effect.fnUntraced(function* ({
+          name: label,
+          value,
+          registrySuffix = `-${value}`,
+        }) {
+          const { previewFile, usageFile } = yield* readDocsExampleFiles(
+            dirname(path),
+            value,
+            prefix,
+          );
+          const sourceCommand = sourceInstall(`${name}${registrySuffix}`);
+          const item = items.get(`${name}${registrySuffix}`);
+          const dependencies = [
+            ...new Set([
+              ...(item?.dependencies ?? []),
+              ...(item?.devDependencies ?? []),
+              ...(item?.registryDependencies ?? []),
+            ]),
+          ];
+          if (!previewFile && !usageFile && !sourceCommand) return;
+          return {
+            name: label,
+            value,
+            ...(previewFile && { previewFile }),
+            ...(usageFile && { usageFile }),
+            ...(sourceCommand && { sourceCommand }),
+            ...(dependencies.length > 0 && { dependencies }),
+          };
+        }),
+        { concurrency: 2 },
+      )).filter((example) => example !== undefined);
       const packages =
         install?.packages ??
         (packageName && !install ? [packageName] : undefined);
       const packageCommand = packages && `bun add ${packages.join(" ")}`;
-      const sharedUsage = install && Bun.file(`${base}usage.ts`);
-      if (sharedUsage && (await sharedUsage.exists())) {
+      const sharedUsage = `${base}usage.ts`;
+      if (install && (yield* isFile(fs, sharedUsage))) {
         return {
           ...page,
           source: page.source.replace("<!-- service-setup -->", ""),
@@ -177,7 +198,7 @@ export const loadDocsItems = async ({
               ),
             ],
             ...docsInstallUsage(
-              (await sharedUsage.text()).trim(),
+              (yield* fs.readFileString(sharedUsage)).trim(),
               install.imports,
             ),
             language: "ts",
@@ -194,8 +215,9 @@ export const loadDocsItems = async ({
         }),
       };
     }),
+    { concurrency: 8 },
   );
-};
+});
 
 const fence = (language: string, content: string) => {
   const ticks = "`".repeat(
@@ -255,11 +277,12 @@ const labels = {
   },
 };
 
-const setupMarkdown = async ({
+const setupMarkdown = Effect.fnUntraced(function* ({
   locale,
   itemExamples,
   serviceSetup,
-}: DocsItemPage) => {
+}: DocsItemPage) {
+  const fs = yield* FileSystem.FileSystem;
   const copy = labels[locale];
   if (serviceSetup) {
     const { packageCommand, sourceCommands, usage, sourceUsage, language } =
@@ -346,17 +369,19 @@ const setupMarkdown = async ({
         : []),
     ];
   });
-  const examples = await Promise.all(
-    platforms
-      .filter(({ usageFile }) => usageFile !== undefined)
-      .map(async (platform) => ({
+  const examples = yield* Effect.forEach(
+    platforms,
+    Effect.fnUntraced(function* (platform) {
+      if (!platform.usageFile) return undefined;
+      return {
         label: platform.name,
         platform: platform.value,
         markdown: fence(
-          platform.usageFile?.endsWith(".tsx") ? "tsx" : "ts",
-          (await Bun.file(platform.usageFile!).text()).trimEnd(),
+          platform.usageFile.endsWith(".tsx") ? "tsx" : "ts",
+          (yield* fs.readFileString(platform.usageFile)).trimEnd(),
         ),
-      })),
+      };
+    }),
   );
   const dependencies = formatPlatformDependencies(
     platforms,
@@ -376,26 +401,27 @@ const setupMarkdown = async ({
           )
         : undefined,
     installation: tabsMarkdown(installation),
-    usage: tabsMarkdown(examples),
+    usage: tabsMarkdown(examples.filter((example) => example !== undefined)),
     dependencies,
   };
-};
+});
 
 /** Publish only the generated subtree; handwritten docs remain host-owned. */
-export const writeDocsItems = async (
+export const writeDocsItems = Effect.fnUntraced(function* (
   contentDir: string,
   pages: readonly DocsItemPage[],
   { includeSetup = true }: { includeSetup?: boolean } = {},
-) => {
-  await mkdir(contentDir, { recursive: true });
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const { dirname, join } = yield* Path.Path;
+  yield* fs.makeDirectory(contentDir, { recursive: true });
   const handwritten = new Map<string, string>();
   const validateMetadata = Schema.decodeUnknownSync(DocsMetadata);
-  for await (const entry of new Bun.Glob("{en,fr}/**/*.md").scan({
-    cwd: contentDir,
-    onlyFiles: true,
+  for (const entry of yield* fs.glob(["{en,fr}/**/*.md", "!{en,fr}/**/*.md/"], {
+    root: contentDir,
   })) {
     const file = join(contentDir, entry);
-    const { metadata } = splitMarkdown(file, await Bun.file(file).text());
+    const { metadata } = splitMarkdown(file, yield* fs.readFileString(file));
     const { legacySlugs } = validateMetadata(metadata);
     handwritten.set(entry.slice(0, -3), file);
     for (const alias of legacySlugs ?? [])
@@ -417,49 +443,48 @@ export const writeDocsItems = async (
     }
   }
 
-  const staging = await mkdtemp(join(contentDir, ".docs-items-"));
+  const staging = yield* fs.makeTempDirectoryScoped({
+    directory: contentDir,
+    prefix: ".docs-items-",
+  });
   const output = join(contentDir, "_registry");
-  try {
-    for (const page of pages) {
-      const { locale, slug, sourceFile, source, appendix, ...metadata } = page;
-      const setup = includeSetup ? await setupMarkdown(page) : {};
-      const copy = labels[locale];
-      const section = (title: string, body?: string) =>
-        body ? `## ${title}\n\n${body}` : "";
-      const dependencyHeading = `## ${copy.dependencies}`;
-      const dependencies = appendix?.startsWith(`${dependencyHeading}\n\n`)
-        ? appendix.slice(dependencyHeading.length).trim()
-        : setup.dependencies;
-      const file = join(staging, locale, `${slug}.md`);
-      const frontmatter = Object.entries({
-        ...metadata,
-        editSource: sourceFile ?? metadata.editSource,
-      })
-        .filter(([, value]) => value !== undefined)
-        .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
-        .join("\n");
-      await mkdir(dirname(file), { recursive: true });
-      await Bun.write(
-        file,
-        `---\n${frontmatter}\n---\n\n# ${metadata.title}\n\n${[
-          section(copy.preview, setup.preview),
-          section(copy.install, setup.installation),
-          section(copy.usage, setup.usage),
-          includeSetup && !/^## Description\s/m.test(source)
-            ? section(copy.description, source.trim())
-            : source.trim(),
-          section(copy.dependencies, dependencies),
-          ...(appendix && !appendix.startsWith(`${dependencyHeading}\n\n`)
-            ? [appendix]
-            : []),
-        ]
-          .filter(Boolean)
-          .join("\n\n")}\n`,
-      );
-    }
-    await rm(output, { recursive: true, force: true });
-    await rename(staging, output);
-  } finally {
-    await rm(staging, { recursive: true, force: true });
+  for (const page of pages) {
+    const { locale, slug, sourceFile, source, appendix, ...metadata } = page;
+    const setup = includeSetup ? yield* setupMarkdown(page) : {};
+    const copy = labels[locale];
+    const section = (title: string, body?: string) =>
+      body ? `## ${title}\n\n${body}` : "";
+    const dependencyHeading = `## ${copy.dependencies}`;
+    const dependencies = appendix?.startsWith(`${dependencyHeading}\n\n`)
+      ? appendix.slice(dependencyHeading.length).trim()
+      : setup.dependencies;
+    const file = join(staging, locale, `${slug}.md`);
+    const frontmatter = Object.entries({
+      ...metadata,
+      editSource: sourceFile ?? metadata.editSource,
+    })
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+      .join("\n");
+    yield* fs.makeDirectory(dirname(file), { recursive: true });
+    yield* fs.writeFileString(
+      file,
+      `---\n${frontmatter}\n---\n\n# ${metadata.title}\n\n${[
+        section(copy.preview, setup.preview),
+        section(copy.install, setup.installation),
+        section(copy.usage, setup.usage),
+        includeSetup && !/^## Description\s/m.test(source)
+          ? section(copy.description, source.trim())
+          : source.trim(),
+        section(copy.dependencies, dependencies),
+        ...(appendix && !appendix.startsWith(`${dependencyHeading}\n\n`)
+          ? [appendix]
+          : []),
+      ]
+        .filter(Boolean)
+        .join("\n\n")}\n`,
+    );
   }
-};
+  yield* fs.remove(output, { recursive: true, force: true });
+  yield* fs.rename(staging, output);
+}, Effect.scoped);

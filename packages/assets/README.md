@@ -32,14 +32,21 @@ register any HTTP routes.
 
 Provide `ClamAV.layer` from `@krak-stack/registry/clamav` to
 `Assets.layerWithMalwareScanning` alongside the usual PostgreSQL and S3 layers.
+Supply `ClamAVTransport` using your runtime's Effect TCP connector, such as
+`BunSocket.makeNet` or `NodeSocket.makeNet`.
 Use `assetWorkflowsLayer` to register both workflows with the same Assets service
 and host-provided engine:
 
 ```ts
 import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
+import { ClamAV, ClamAVTransport } from "@krak-stack/registry/clamav";
+import { Layer } from "effect";
+import { connectClamAV, databaseLayer, s3Layer, workflowEngineLayer } from "./infrastructure";
 
 const assets = Assets.layerWithMalwareScanning.pipe(
-  Layer.provide(ClamAV.layer),
+  Layer.provide(ClamAV.layer.pipe(
+    Layer.provide(Layer.succeed(ClamAVTransport, connectClamAV)),
+  )),
   Layer.provide(s3Layer),
   Layer.provide(databaseLayer),
 );

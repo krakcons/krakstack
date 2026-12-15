@@ -54,7 +54,7 @@ test("webhook DataTable hydrates and the HTML status filter works", async ({
 test("installation method updates the usage snippet and persists on reload", async ({
   page,
 }) => {
-  await page.goto(`${origin}/en/docs/service-s3`);
+  await page.goto(`${origin}/en/docs/events`);
   const article = page.getByRole("article");
   const installation = article.getByRole("tablist").nth(0);
   const usage = article.getByRole("tablist").nth(1);
@@ -69,7 +69,7 @@ test("installation method updates the usage snippet and persists on reload", asy
   );
   await expect(
     article.getByRole("tabpanel", { name: "Command" }).nth(1),
-  ).toContainText("@/services/s3");
+  ).toContainText("@/services/events");
 
   await page.reload();
   await expect(

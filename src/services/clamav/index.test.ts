@@ -1,7 +1,13 @@
+import { BunSocket } from "@effect/platform-bun";
 import { createServer, type Socket } from "node:net";
 import { describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
-import { ClamAV } from "./index";
+import { Effect, Layer } from "effect";
+import { ClamAV, ClamAVTransport } from "./index";
+
+const scanner = (port: number) =>
+  ClamAV.layerWith({ host: "127.0.0.1", port }).pipe(
+    Layer.provide(Layer.succeed(ClamAVTransport, BunSocket.makeNet)),
+  );
 
 const withServer = (handle: (socket: Socket) => void) =>
   Effect.acquireRelease(
@@ -45,7 +51,7 @@ describe("ClamAV TCP client", () => {
         });
         const verdict = yield* ClamAV.use((clamav) =>
           clamav.scan({ bytes }),
-        ).pipe(Effect.provide(ClamAV.layerWith({ host: "127.0.0.1", port })));
+        ).pipe(Effect.provide(scanner(port)));
         expect(verdict).toEqual({ _tag: "Clean" });
       }),
     ),
@@ -73,7 +79,7 @@ describe("ClamAV TCP client", () => {
         ).pipe(
           Effect.map((verdict) => verdict._tag),
           Effect.catch((error) => Effect.succeed(error.reason)),
-          Effect.provide(ClamAV.layerWith({ host: "127.0.0.1", port })),
+          Effect.provide(scanner(port)),
         );
         expect(result).toBe(expected);
       }),

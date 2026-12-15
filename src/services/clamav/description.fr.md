@@ -23,7 +23,7 @@ Exécutez `clamd` sur un réseau privé et autorisez uniquement les serveurs ou 
 
 
 
-En production, fournissez la couche une seule fois au runtime du serveur ou du worker pour que les appels partagent sa limite de concurrence. Utilisez `ClamAV.layerWith({ host, port })` pour une configuration explicite ou `ClamAV.layerTest({ scan, ping })` pour injecter le comportement des tests.
+En production, fournissez la couche une seule fois au serveur ou au worker pour que les appels partagent sa limite de concurrence. Fournissez `ClamAVTransport` avec `BunSocket.makeNet` de `@effect/platform-bun` ou `NodeSocket.makeNet` de `@effect/platform-node`. Le service d’analyse ne choisit pas d’environnement d’exécution. Utilisez `ClamAV.layerWith({ host, port })` pour une configuration explicite ou `ClamAV.layerTest({ scan, ping })` pour injecter le comportement des tests.
 
 ## Interpréter les résultats et les erreurs
 

@@ -12,15 +12,14 @@ install:
   imports:
     {
       "@/lib/webfetch-toolkit": "@krak-stack/registry/webfetch-toolkit",
-      "@/services/file-extraction": "@krak-stack/registry/service-file-extraction",
     }
 ---
 
 # Web Fetch Toolkit
 
-`webfetch-toolkit` reads a known public HTTPS URL with Effect `HttpClient` and uses the Xberg-backed `FileExtractionService` to return bounded Markdown. It does not search for URLs or use a paid search provider.
+`webfetch-toolkit` reads a known public HTTPS URL with Effect `HttpClient` and calls Xberg directly to return bounded Markdown. It does not search for URLs or use a paid search provider.
 
-`WebFetchToolkit` defines the fixed tool contract. `WebFetchToolkitLayer(options?)` supplies the implementation, validates limits in its Effect error channel, and acquires HTTP and extraction services during layer acquisition.
+`WebFetchToolkit` defines the fixed tool contract. `WebFetchToolkitLayer(options?)` supplies the implementation and validates limits during layer acquisition. The host only needs to provide an Effect HTTP client.
 
 <!-- service-setup -->
 
@@ -31,16 +30,12 @@ import { Effect, Layer } from "effect";
 import { Toolkit } from "effect/ai";
 import { FetchHttpClient } from "effect/http";
 import { WebFetchToolkit, WebFetchToolkitLayer } from "@/lib/webfetch-toolkit";
-import { FileExtractionService } from "@/services/file-extraction";
 
 const toolkitDefinition = Toolkit.merge(application.toolkit, WebFetchToolkit);
 const webFetchLayer = WebFetchToolkitLayer({
   maxResponseBytes: 5 * 1024 * 1024,
   maxContentCharacters: 50_000,
-}).pipe(
-  Layer.provide(FileExtractionService.layer),
-  Layer.provide(FetchHttpClient.layer),
-);
+}).pipe(Layer.provide(FetchHttpClient.layer));
 const toolsLayer = Layer.mergeAll(application.layer, webFetchLayer);
 const toolkit = yield * toolkitDefinition.pipe(Effect.provide(toolsLayer));
 

@@ -1,11 +1,10 @@
-import { Context, Effect, FileSystem, Layer, Schema } from "effect";
+import { Context, Effect, FileSystem, Layer, Path, Schema } from "effect";
 import {
   HttpApiBuilder,
   HttpApiError,
   type HttpApiGroup,
 } from "effect/http-api";
 import type { HttpRouter } from "effect/http";
-import { join } from "node:path";
 import { compilePage, type CompiledPage } from "./markdown.server";
 import { DocsApiGroup } from "./api.group";
 import { DocsDocument } from "./client";
@@ -40,7 +39,7 @@ const toLink = ({
 });
 const toPage = ({ searchText: _search, ...page }: Page): DocsPage => page;
 
-const load = (fs: FileSystem.FileSystem, contentDir: string) =>
+const load = (fs: FileSystem.FileSystem, path: Path.Path, contentDir: string) =>
   Effect.gen(function* () {
     const entries = yield* fs.readDirectory(contentDir, { recursive: true });
     const pages = yield* Effect.forEach(
@@ -49,7 +48,7 @@ const load = (fs: FileSystem.FileSystem, contentDir: string) =>
       ),
       (entry) =>
         Effect.gen(function* () {
-          const file = join(contentDir, entry);
+          const file = path.join(contentDir, entry);
           const info = yield* fs.lstat(file);
           if (info.type !== "File") return;
           const text = yield* fs.readFileString(file);
@@ -120,7 +119,8 @@ const make = ({
 }) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
-    const build = load(fs, contentDir);
+    const path = yield* Path.Path;
+    const build = load(fs, path, contentDir);
     const index = cache ? yield* Effect.cached(build) : build;
     const localize = <A extends DocsLink>(link: A, locale: Locale): A => ({
       ...link,
@@ -176,7 +176,7 @@ export class Docs extends Context.Service<
   Effect.Success<ReturnType<typeof make>>
 >()("Docs") {
   static readonly layer = (options: Parameters<typeof make>[0]) =>
-    Layer.effect(this, make(options));
+    Layer.effect(this, make(options)).pipe(Layer.provide(Path.layer));
 
   static readonly documentQueryLayer = DocsDocument.toLayer(
     ({ locale, slug }) =>

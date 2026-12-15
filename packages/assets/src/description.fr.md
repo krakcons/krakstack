@@ -22,13 +22,15 @@ bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
 // assets.server.ts — configurez le stockage, l’analyse et les workflows.
 import { Assets, AssetsAccess } from "@krak-stack/assets";
 import { assetWorkflowsLayer } from "@krak-stack/assets/workflows";
-import { ClamAV } from "@krak-stack/registry/clamav";
+import { ClamAV, ClamAVTransport } from "@krak-stack/registry/clamav";
 import { Layer } from "effect";
 import { HttpRouter } from "effect/http";
-import { databaseLayer, s3Layer, workflowEngineLayer } from "./infrastructure";
+import { connectClamAV, databaseLayer, s3Layer, workflowEngineLayer } from "./infrastructure";
 
 const assetsLayer = Assets.layerWithMalwareScanning.pipe(
-  Layer.provide(ClamAV.layer),
+  Layer.provide(ClamAV.layer.pipe(
+    Layer.provide(Layer.succeed(ClamAVTransport, connectClamAV)),
+  )),
   Layer.provide(s3Layer),
   Layer.provide(databaseLayer),
 );

@@ -516,22 +516,6 @@
       "types": "./dist/services/clamav/index.d.ts",
       "import": "./dist/services/clamav/index.js"
     },
-    "./service-s3": {
-      "types": "./dist/services/s3/index.d.ts",
-      "import": "./dist/services/s3/index.js"
-    },
-    "./service-s3/schema": {
-      "types": "./dist/services/s3/schema.d.ts",
-      "import": "./dist/services/s3/schema.js"
-    },
-    "./service-file-extraction": {
-      "types": "./dist/services/file-extraction/index.d.ts",
-      "import": "./dist/services/file-extraction/index.js"
-    },
-    "./service-file-extraction/schema": {
-      "types": "./dist/services/file-extraction/schema.d.ts",
-      "import": "./dist/services/file-extraction/schema.js"
-    },
     "./service-health": {
       "types": "./dist/services/health/index.d.ts",
       "import": "./dist/services/health/index.js"

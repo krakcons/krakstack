@@ -15,20 +15,26 @@ Utilisez `@krak-stack/registry/docs/registry` dans votre script de compilation B
 Pour des composants distribués uniquement par npm, indiquez le dossier des composants dans `itemsDir` et définissez `packageName`. Par exemple, KrakStack Auth peut générer les pages de son SDK :
 
 ```ts
+import { NodeRuntime, NodeServices } from "@effect/platform-node";
+import { Effect } from "effect";
 import {
   loadDocsItems,
   writeDocsItems,
 } from "@krak-stack/registry/docs/registry";
 
-const pages = await loadDocsItems({
-  itemsDir: "packages/sdk/src/components",
-  packageName: "@krak-stack/auth",
-  platforms: [
-    { name: "React", value: "react" },
-    { name: "HTML", value: "html" },
-  ],
-});
-await writeDocsItems("public/content", pages);
+NodeRuntime.runMain(
+  Effect.gen(function* () {
+    const pages = yield* loadDocsItems({
+      itemsDir: "packages/sdk/src/components",
+      packageName: "@krak-stack/auth",
+      platforms: [
+        { name: "React", value: "react" },
+        { name: "HTML", value: "html" },
+      ],
+    });
+    yield* writeDocsItems("public/content", pages);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
 ```
 
 Exécutez le script depuis la racine du projet avant la compilation. Configurez le [service Docs](/fr/docs/docs) pour qu’il lise ce même dossier de contenu. Le script ne remplace que le sous-dossier généré `_registry` et refuse les conflits avec les pages rédigées à la main.

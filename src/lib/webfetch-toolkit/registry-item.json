@@ -8,8 +8,7 @@
     "createdAt": "2026-08-15",
     "updatedAt": "2026-12-14"
   },
-  "registryDependencies": ["@krak-stack/service-file-extraction"],
-  "dependencies": ["effect@latest"],
+  "dependencies": ["effect@latest", "@xberg-io/xberg@1.0.14"],
   "files": [
     {
       "path": "src/lib/webfetch-toolkit.ts",

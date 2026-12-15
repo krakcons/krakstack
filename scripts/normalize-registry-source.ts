@@ -1,5 +1,5 @@
-import { posix } from "node:path";
-import { Schema } from "effect";
+import { BunRuntime, BunServices } from "@effect/platform-bun";
+import { Effect, FileSystem, Path, Schema } from "effect";
 
 const RegistryRecord = Schema.Record(Schema.String, Schema.Unknown);
 const decodeItem = Schema.decodeSync(Schema.fromJsonString(RegistryRecord));
@@ -18,6 +18,7 @@ const registryAdapterImport = 'from "@/lib/effect-ui-adapter/react.ts"';
 // Source renderers live one level deeper than their established install
 // targets. Rebase module specifiers without changing those targets.
 const rebaseRendererImports = (
+  posix: Path.Path,
   path: unknown,
   target: unknown,
   content: string,
@@ -41,17 +42,37 @@ const rebaseRendererImports = (
   );
 };
 
-for await (const path of new Bun.Glob("public/r/*.json").scan(".")) {
-  const item = decodeItem(await Bun.file(path).text());
-  if (!item.files) continue;
-  const files = decodeFiles(item.files).map((file) => {
-    if (!isString(file.content)) return file;
-    return {
-      ...file,
-      content: rebaseRendererImports(file.path, file.target, file.content)
-        .replace(sourceLintDirective, "")
-        .replaceAll(adapterImport, registryAdapterImport),
-    };
-  });
-  await Bun.write(path, JSON.stringify({ ...item, files }, null, 2) + "\n");
-}
+const normalizeRegistrySource = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const posix = yield* Path.Path;
+  const paths = yield* fs.glob(["public/r/*.json", "!public/r/*.json/"]);
+  for (const path of paths) {
+    const item = decodeItem(yield* fs.readFileString(path));
+    if (!item.files) continue;
+    const files = decodeFiles(item.files).map((file) => {
+      if (!isString(file.content)) return file;
+      return {
+        ...file,
+        content: rebaseRendererImports(
+          posix,
+          file.path,
+          file.target,
+          file.content,
+        )
+          .replace(sourceLintDirective, "")
+          .replaceAll(adapterImport, registryAdapterImport),
+      };
+    });
+    yield* fs.writeFileString(
+      path,
+      JSON.stringify({ ...item, files }, null, 2) + "\n",
+    );
+  }
+});
+
+BunRuntime.runMain(
+  normalizeRegistrySource.pipe(
+    Effect.provide(Path.layer),
+    Effect.provide(BunServices.layer),
+  ),
+);

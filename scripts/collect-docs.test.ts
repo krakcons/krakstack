@@ -1,9 +1,13 @@
 import { expect, it } from "@effect/vitest";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { NodeServices } from "@effect/platform-node";
+import { Effect, FileSystem } from "effect";
 import { getRegistryGroup, getRegistryItem } from "@/lib/registry";
 import { compilePage } from "@/services/docs/markdown.server";
 import { writeDocsItems } from "@/services/docs/registry";
-import { loadRegistryDocsPages } from "./collect-docs";
+import { loadRegistryDocsPages as loadPages } from "./collect-docs";
+
+const loadRegistryDocsPages = () =>
+  Effect.runPromise(loadPages.pipe(Effect.provide(NodeServices.layer)));
 
 it("publishes registry docs only for discovered descriptions", async () => {
   const pages = await loadRegistryDocsPages();
@@ -24,10 +28,6 @@ it("generates matching usage for each supported service install method", async (
     const setup = (slug: string) =>
       pages.find((page) => page.slug === slug && page.locale === locale)
         ?.serviceSetup;
-    expect(setup("service-s3")?.usage).toContain(
-      "@krak-stack/registry/service-s3",
-    );
-    expect(setup("service-s3")?.sourceUsage).toContain("@/services/s3");
     expect(setup("events")?.usage).toContain("@krak-stack/registry/events");
     expect(setup("events")?.sourceUsage).toContain("@/services/events");
     expect(setup("workflow-layer")?.usage).toContain(
@@ -41,82 +41,84 @@ it("generates matching usage for each supported service install method", async (
   }
 });
 
-it("writes platform setup and dependencies into the site Markdown body", async () => {
-  const pages = (await loadRegistryDocsPages()).filter(
-    ({ slug, locale }) => slug === "markdown" && locale === "en",
-  );
-  await mkdir("tmp", { recursive: true });
-  const output = await mkdtemp("tmp/site-docs-");
-  try {
-    await writeDocsItems(output, pages);
-    const path = `${output}/_registry/en/markdown.md`;
-    const page = compilePage(path, await Bun.file(path).text());
-    expect(
-      page.itemExamples?.platforms.map(({ previewFile }) => previewFile),
-    ).toEqual([
-      "src/components/markdown/react/preview.tsx",
-      "src/components/markdown/html/preview.ts",
-    ]);
-    const tabs = page.codeBlocks.flatMap(({ tabs }) => tabs ?? []);
-    expect(
-      tabs.find(({ label, preview }) => label === "Effect UI HTML" && preview)
-        ?.preview,
-    ).toBe("html");
-    expect(
-      tabs.find(
-        ({ label, platform }) => label === "Command" && platform === "html",
-      )?.codeBlocks,
-    ).toContainEqual({
-      code: "bunx shadcn@latest add @krak-stack/markdown-html",
-      language: "sh",
-    });
-    expect(
-      tabs.find(
-        ({ label, platform }) => label === "Package" && platform === "html",
-      )?.codeBlocks,
-    ).toContainEqual({
-      code: "@krak-stack/registry/markdown/html",
-      language: "text",
-    });
-    expect(page.html).toContain('href="https://www.npmjs.com/package/parse5"');
-    expect(
-      page.html.match(/href="https:\/\/www\.npmjs\.com\/package\/effect"/g),
-    ).toHaveLength(1);
-    expect(page.html).toContain("parse5@^8.0.1</code></a> — Effect UI HTML");
-    expect(page.html).toContain('href="/en/docs/code-block-html"');
-    expect(page.html).toContain(
-      'href="https://ui.shadcn.com/docs/components/tabs"',
-    );
-    expect(page.html).toContain('href="https://bun.com/"');
-    expect(page.html).toContain("<strong>Runtime</strong>");
-    expect(
-      page.headings
-        .slice(page.headings.findIndex(({ id }) => id === "dependencies"))
-        .map(({ id }) => id),
-    ).toEqual(["dependencies"]);
-    expect(
-      page.headings
-        .map(({ id }) => id)
-        .filter((id) =>
-          [
-            "preview",
-            "installation",
-            "usage",
-            "description",
-            "dependencies",
-          ].includes(id),
-        ),
-    ).toEqual([
-      "preview",
-      "installation",
-      "usage",
-      "description",
-      "dependencies",
-    ]);
-  } finally {
-    await rm(output, { recursive: true, force: true });
-  }
-});
+it.effect(
+  "writes platform setup and dependencies into the site Markdown body",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const pages = (yield* loadPages).filter(
+        ({ slug, locale }) => slug === "markdown" && locale === "en",
+      );
+      const output = yield* fs.makeTempDirectoryScoped();
+      yield* writeDocsItems(output, pages);
+      const path = `${output}/_registry/en/markdown.md`;
+      const page = compilePage(path, yield* fs.readFileString(path));
+      expect(
+        page.itemExamples?.platforms.map(({ previewFile }) => previewFile),
+      ).toEqual([
+        "src/components/markdown/react/preview.tsx",
+        "src/components/markdown/html/preview.ts",
+      ]);
+      const tabs = page.codeBlocks.flatMap(({ tabs }) => tabs ?? []);
+      expect(
+        tabs.find(({ label, preview }) => label === "Effect UI HTML" && preview)
+          ?.preview,
+      ).toBe("html");
+      expect(
+        tabs.find(
+          ({ label, platform }) => label === "Command" && platform === "html",
+        )?.codeBlocks,
+      ).toContainEqual({
+        code: "bunx shadcn@latest add @krak-stack/markdown-html",
+        language: "sh",
+      });
+      expect(
+        tabs.find(
+          ({ label, platform }) => label === "Package" && platform === "html",
+        )?.codeBlocks,
+      ).toContainEqual({
+        code: "@krak-stack/registry/markdown/html",
+        language: "text",
+      });
+      expect(page.html).toContain(
+        'href="https://www.npmjs.com/package/parse5"',
+      );
+      expect(
+        page.html.match(/href="https:\/\/www\.npmjs\.com\/package\/effect"/g),
+      ).toHaveLength(1);
+      expect(page.html).toContain("parse5@^8.0.1</code></a> — Effect UI HTML");
+      expect(page.html).toContain('href="/en/docs/code-block-html"');
+      expect(page.html).toContain(
+        'href="https://ui.shadcn.com/docs/components/tabs"',
+      );
+      expect(page.html).toContain('href="https://bun.com/"');
+      expect(page.html).toContain("<strong>Runtime</strong>");
+      expect(
+        page.headings
+          .slice(page.headings.findIndex(({ id }) => id === "dependencies"))
+          .map(({ id }) => id),
+      ).toEqual(["dependencies"]);
+      expect(
+        page.headings
+          .map(({ id }) => id)
+          .filter((id) =>
+            [
+              "preview",
+              "installation",
+              "usage",
+              "description",
+              "dependencies",
+            ].includes(id),
+          ),
+      ).toEqual([
+        "preview",
+        "installation",
+        "usage",
+        "description",
+        "dependencies",
+      ]);
+    }).pipe(Effect.provide(NodeServices.layer)),
+);
 
 it("groups provider docs and generates setup for both install methods", async () => {
   const item = getRegistryItem("provider-cnpg");

@@ -1,5 +1,5 @@
-import { createConnection } from "node:net";
 import { Config, Context, Effect, Layer, Schema, Semaphore } from "effect";
+import { Socket } from "effect/socket";
 
 export type ClamAVVerdict =
   | { readonly _tag: "Clean" }
@@ -19,67 +19,73 @@ export class ClamAVError extends Schema.TaggedError<ClamAVError>()(
 ) {}
 
 type Endpoint = { readonly host: string; readonly port: number };
+export class ClamAVTransport extends Context.Service<
+  ClamAVTransport,
+  (endpoint: Endpoint) => Effect.Effect<Socket.Socket, Socket.SocketError>
+>()("krak-stack/ClamAVTransport") {}
+
 const maxBytes = 100 * 1024 * 1024;
 
-const request = (endpoint: Endpoint, bytes?: Uint8Array) =>
-  Effect.tryPromise({
-    try: (signal) =>
-      new Promise<string>((resolve, reject) => {
-        const socket = createConnection({ ...endpoint, signal });
-        let reply = Buffer.alloc(0);
-        let sent = bytes === undefined;
-        const fail = (reason: ClamAVError["reason"]) => {
-          reject(new ClamAVError({ reason }));
-          socket.destroy();
-        };
-        socket.on("error", () => fail("Unavailable"));
-        socket.on("close", () => {
-          const end = reply.indexOf(0);
-          if (end < 0)
-            return fail(reply.length ? "InvalidReply" : "Unavailable");
-          if (end !== reply.length - 1) return fail("InvalidReply");
-          const line = reply.toString("utf8", 0, end);
-          if (!sent && line === "stream: OK") return fail("InvalidReply");
-          resolve(line);
-        });
-        socket.on("data", (part: Buffer) => {
-          if (reply.length + part.length > 4096) return fail("InvalidReply");
-          reply = Buffer.concat([reply, part]);
-        });
-        socket.once("connect", () => {
-          if (!bytes) {
-            socket.write("zPING\0");
-            return;
-          }
-          let offset = 0;
-          const send = () => {
-            if (socket.destroyed) return;
-            if (offset === bytes.length) {
-              sent = true;
-              socket.write(Buffer.alloc(4));
-              return;
-            }
-            const size = Math.min(64 * 1024, bytes.length - offset);
-            const frame = Buffer.allocUnsafe(4 + size);
-            frame.writeUInt32BE(size);
-            frame.set(bytes.subarray(offset, offset + size), 4);
-            offset += size;
-            socket.write(frame, (error) => {
-              if (error) fail("Unavailable");
-              else send();
-            });
-          };
-          socket.write("zINSTREAM\0", (error) => {
-            if (error) fail("Unavailable");
-            else send();
-          });
-        });
-      }),
-    catch: (error) =>
-      error instanceof ClamAVError
-        ? error
-        : new ClamAVError({ reason: "Unavailable" }),
+const request = (
+  connect: ClamAVTransport["Service"],
+  endpoint: Endpoint,
+  bytes?: Uint8Array,
+) =>
+  Effect.gen(function* () {
+    const socket = yield* connect(endpoint);
+    const pull = yield* Socket.readerBytes(socket);
+    const writer = yield* socket.writer;
+
+    let sent = bytes === undefined;
+    const send = Effect.gen(function* () {
+      if (bytes === undefined) return yield* writer.write("zPING\0");
+      yield* writer.write("zINSTREAM\0");
+      for (let offset = 0; offset < bytes.length;) {
+        const size = Math.min(64 * 1024, bytes.length - offset);
+        const frame = new Uint8Array(4 + size);
+        new DataView(frame.buffer).setUint32(0, size);
+        frame.set(bytes.subarray(offset, offset + size), 4);
+        yield* writer.write(frame);
+        offset += size;
+      }
+      sent = true;
+      yield* writer.write(new Uint8Array(4));
+    });
+
+    const reply = new Uint8Array(4096);
+    let length = 0;
+    const read = Effect.gen(function* () {
+      while (true) {
+        for (const chunk of yield* pull) {
+          if (length + chunk.length > reply.length)
+            return yield* new ClamAVError({ reason: "InvalidReply" });
+          reply.set(chunk, length);
+          length += chunk.length;
+        }
+      }
+    }).pipe(
+      Effect.catchTag("SocketError", (error) =>
+        error.reason._tag === "SocketCloseError"
+          ? Effect.void
+          : Effect.fail(error),
+      ),
+    );
+    // Send and receive concurrently: clamd may reject an upload before it ends.
+    yield* Effect.raceFirst(read, send.pipe(Effect.andThen(Effect.never)));
+    const end = reply.subarray(0, length).indexOf(0);
+    if (end < 0 || end !== length - 1)
+      return yield* new ClamAVError({
+        reason: length ? "InvalidReply" : "Unavailable",
+      });
+    const line = new TextDecoder().decode(reply.subarray(0, end));
+    if (!sent && line === "stream: OK")
+      return yield* new ClamAVError({ reason: "InvalidReply" });
+    return line;
   }).pipe(
+    Effect.scoped,
+    Effect.catchTag("SocketError", () =>
+      Effect.fail(new ClamAVError({ reason: "Unavailable" })),
+    ),
     Effect.timeoutOrElse({
       duration: "60 seconds",
       orElse: () => Effect.fail(new ClamAVError({ reason: "Timeout" })),
@@ -114,6 +120,7 @@ export class ClamAV extends Context.Service<
 
   private static readonly make = (endpoint: Endpoint) =>
     Effect.gen(function* () {
+      const connect = yield* ClamAVTransport;
       const semaphore = yield* Semaphore.make(2);
       const scan = Effect.fn("ClamAV.scan")(function* ({
         bytes,
@@ -122,7 +129,9 @@ export class ClamAV extends Context.Service<
       }) {
         if (bytes.length === 0 || bytes.length > maxBytes)
           return { _tag: "Unscannable" } as const;
-        const line = yield* semaphore.withPermit(request(endpoint, bytes));
+        const line = yield* semaphore.withPermit(
+          request(connect, endpoint, bytes),
+        );
         if (line === "stream: OK") return { _tag: "Clean" } as const;
         if (/^INSTREAM size limit exceeded\.? ERROR$/.test(line))
           return { _tag: "Unscannable" } as const;
@@ -141,7 +150,7 @@ export class ClamAV extends Context.Service<
         });
       });
       const ping = Effect.fn("ClamAV.ping")(function* () {
-        if ((yield* request(endpoint)) !== "PONG") {
+        if ((yield* request(connect, endpoint)) !== "PONG") {
           return yield* new ClamAVError({ reason: "InvalidReply" });
         }
       });

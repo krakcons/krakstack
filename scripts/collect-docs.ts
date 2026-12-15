@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Effect, FileSystem, Schema } from "effect";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
 import { formatPlatformDependencies } from "@/services/docs/dependency-markdown";
@@ -31,11 +31,15 @@ import {
 
 const firstRegistryPageOrder = 4;
 
-const loadConfigurationExamples = async () => {
-  const [agents, bunfig, oxlint] = await Promise.all(
-    ["AGENTS.md", "bunfig.toml", ".oxlintrc.json"].map((path) =>
-      Bun.file(path).text(),
-    ),
+const loadConfigurationExamples = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const [agents, bunfig, oxlint] = yield* Effect.all(
+    [
+      fs.readFileString("AGENTS.md"),
+      fs.readFileString("bunfig.toml"),
+      fs.readFileString(".oxlintrc.json"),
+    ],
+    { concurrency: 3 },
   );
   return new Map([
     ["agents", agents.replace(/^# AGENTS\s*$/m, "## AGENTS.md")],
@@ -47,7 +51,7 @@ const loadConfigurationExamples = async () => {
       ].join("\n\n"),
     ],
   ]);
-};
+});
 
 const loadDescriptions = () =>
   loadDocsItems({
@@ -272,22 +276,23 @@ const packagePage = (page: DocsPage): DocsPage => {
   };
 };
 
-export const loadRegistryDocsPages = async () => {
-  const [guides, configurationExamples] = await Promise.all([
-    loadDescriptions(),
-    loadConfigurationExamples(),
-  ]);
+export const loadRegistryDocsPages = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const [guides, configurationExamples] = yield* Effect.all(
+    [loadDescriptions(), loadConfigurationExamples],
+    { concurrency: 2 },
+  );
   const catalogNames = new Set(registryItems.map(({ name }) => name));
   const reservedOrders = new Set(
     guides
       .filter(({ slug }) => !catalogNames.has(slug))
       .map(({ order }) => order),
   );
-  for await (const file of new Bun.Glob("{en,fr}/**/*.md").scan({
-    cwd: "public/content",
+  for (const file of yield* fs.glob(["{en,fr}/**/*.md", "!{en,fr}/**/*.md/"], {
+    root: "public/content",
   })) {
     const path = `public/content/${file}`;
-    const { metadata } = splitMarkdown(path, await Bun.file(path).text());
+    const { metadata } = splitMarkdown(path, yield* fs.readFileString(path));
     reservedOrders.add(Schema.decodeUnknownSync(DocsMetadata)(metadata).order);
   }
   const documented = new Set(guides.map(({ slug }) => slug));
@@ -312,4 +317,4 @@ export const loadRegistryDocsPages = async () => {
         : packagePage(guide);
     return { ...page, appendix: dependencyAppendix(page, item) };
   });
-};
+});
