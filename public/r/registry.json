@@ -5054,6 +5054,43 @@
       ]
     },
     {
+      "name": "provider-keel",
+      "type": "registry:lib",
+      "title": "Keel",
+      "description": "Install the Keel Kubernetes image update controller with Alchemy.",
+      "meta": {
+        "createdAt": "2026-12-14",
+        "updatedAt": "2026-12-14"
+      },
+      "dependencies": [
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ],
+      "files": [
+        {
+          "path": "src/lib/providers/keel/index.ts",
+          "type": "registry:lib",
+          "target": "lib/providers/keel/index.ts"
+        },
+        {
+          "path": "src/lib/providers/keel/types.generated.ts",
+          "type": "registry:lib",
+          "target": "lib/providers/keel/types.generated.ts"
+        },
+        {
+          "path": "src/lib/providers/keel/resources.generated.ts",
+          "type": "registry:lib",
+          "target": "lib/providers/keel/resources.generated.ts"
+        },
+        {
+          "path": "src/lib/providers/keel/schemas.generated.ts",
+          "type": "registry:lib",
+          "target": "lib/providers/keel/schemas.generated.ts"
+        }
+      ]
+    },
+    {
       "name": "service-events",
       "title": "Events",
       "description": "Cookieless analytics, transactional server audit events, and built-in workflow subscribers, with inherited actor context and event-derived visits.",

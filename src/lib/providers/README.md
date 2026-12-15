@@ -18,6 +18,8 @@ repository access to type-check.
 - **Chart values** come from `values.schema.json`. A required field supplied by
   `values.yaml` is optional to callers. Where upstream leaves the shape open
   or publishes no schema, the generated types cannot describe those values.
+  A chart without an upstream schema can opt into a partial
+  `fallbackValuesSchema`; keep it open to other chart options.
 - **CRD types** come from the rendered `CustomResourceDefinition` objects.
   Rendering includes chart templates and the `crds/` directory. The generator
   covers every served API version and emits `spec` and `status` types where

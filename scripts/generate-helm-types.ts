@@ -281,14 +281,17 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
        import type * as Types from ${JSON.stringify(typeFile)};`,
       `type ChartProps<Values> = InputProps<
          Omit<Kubernetes.HelmChartProps, "chart" | "repo" | "version" | "values"> & { values?: Values }
-       >;
+       >;` +
+        (target.charts.some((chart) => chart.includeCrds)
+          ? `
        type ManifestMetadata = NonNullable<Kubernetes.KubernetesManifest["metadata"]>;
        type ResourceProps<Spec, Metadata> = InputProps<{
          cluster: Kubernetes.ManifestProps["cluster"];
          metadata: Metadata;
          spec: Spec;
        }>;
-       type NamedMetadata = ManifestMetadata & { name: string };`,
+       type NamedMetadata = ManifestMetadata & { name: string };`
+          : ""),
     ];
     for (const chart of target.charts) {
       yield* claim(chart.binding);
@@ -337,6 +340,14 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
           defaults,
         );
       } else {
+      } else if ("fallbackValuesSchema" in chart) {
+        yield* addSchema(
+          chart.values,
+          chart.fallbackValuesSchema,
+          "values",
+          `Partial local schema for ${chart.chart} ${chart.version}. Other chart options are accepted without validation.`,
+          `${chart.source}/values.yaml`,
+        );
         yield* Console.warn(
           `${chart.chart} ${chart.version} has no values.schema.json`,
         );

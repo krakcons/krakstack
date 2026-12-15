@@ -524,6 +524,10 @@
       "types": "./dist/lib/providers/cnpg/index.d.ts",
       "import": "./dist/lib/providers/cnpg/index.js"
     },
+    "./providers/keel": {
+      "types": "./dist/lib/providers/keel/index.d.ts",
+      "import": "./dist/lib/providers/keel/index.js"
+    },
     "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },

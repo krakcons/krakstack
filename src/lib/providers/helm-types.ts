@@ -58,4 +58,49 @@ export const helmTypeTargets = [
       },
     ],
   },
+  {
+    output: "src/lib/providers/keel/types.generated.ts",
+    schemas: "src/lib/providers/keel/schemas.generated.ts",
+    reference: "src/lib/providers/keel/reference.generated.md",
+    resources: "src/lib/providers/keel/resources.generated.ts",
+    charts: [
+      {
+        repo: "https://keel-hq.github.io/keel",
+        chart: "keel",
+        version: "v1.2.2",
+        source: "https://github.com/keel-hq/keel/tree/keel-v1.2.2/chart/keel",
+        values: "KeelValues",
+        binding: "Keel",
+        includeCrds: false,
+        fallbackValuesSchema: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            helmProvider: {
+              type: "object",
+              additionalProperties: true,
+              properties: { enabled: { type: "boolean" } },
+            },
+            polling: {
+              type: "object",
+              additionalProperties: true,
+              properties: {
+                enabled: { type: "boolean" },
+                defaultSchedule: { type: "string" },
+              },
+            },
+            service: {
+              type: "object",
+              additionalProperties: true,
+              properties: { enabled: { type: "boolean" } },
+            },
+            nodeSelector: {
+              type: "object",
+              additionalProperties: { type: "string" },
+            },
+          },
+        },
+      },
+    ],
+  },
 ];

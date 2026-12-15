@@ -124,6 +124,7 @@
     "src/lib/httpapi-toolkit/registry-item.json",
     "src/lib/httpapi-cli/registry-item.json",
     "src/lib/providers/cnpg/registry-item.json",
+    "src/lib/providers/keel/registry-item.json",
     "src/services/events/registry-item.json",
     "src/components/webhook-delivery-table/react/registry-item.json",
     "src/components/webhook-delivery-table/html/registry-item.json",
