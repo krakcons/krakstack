@@ -528,6 +528,10 @@
       "types": "./dist/lib/providers/keel/index.d.ts",
       "import": "./dist/lib/providers/keel/index.js"
     },
+    "./providers/longhorn": {
+      "types": "./dist/lib/providers/longhorn/index.d.ts",
+      "import": "./dist/lib/providers/longhorn/index.js"
+    },
     "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },

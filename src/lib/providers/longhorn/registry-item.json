@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-longhorn",
+  "type": "registry:lib",
+  "title": "Longhorn",
+  "description": "Install Longhorn and manage Kubernetes storage and recurring backup jobs with Alchemy.",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": [
+    "alchemy@2.0.0-beta.88",
+    "@alchemy.run/kubernetes@2.0.0-beta.88",
+    "effect@^4.2.0"
+  ],
+  "files": [
+    {
+      "path": "src/lib/providers/longhorn/index.ts",
+      "type": "registry:lib",
+      "target": "lib/providers/longhorn/index.ts"
+    },
+    {
+      "path": "src/lib/providers/longhorn/types.generated.ts",
+      "type": "registry:lib",
+      "target": "lib/providers/longhorn/types.generated.ts"
+    },
+    {
+      "path": "src/lib/providers/longhorn/resources.generated.ts",
+      "type": "registry:lib",
+      "target": "lib/providers/longhorn/resources.generated.ts"
+    },
+    {
+      "path": "src/lib/providers/longhorn/schemas.generated.ts",
+      "type": "registry:lib",
+      "target": "lib/providers/longhorn/schemas.generated.ts"
+    }
+  ]
+}

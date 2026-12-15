@@ -103,4 +103,45 @@ export const helmTypeTargets = [
       },
     ],
   },
+  {
+    output: "src/lib/providers/longhorn/types.generated.ts",
+    schemas: "src/lib/providers/longhorn/schemas.generated.ts",
+    reference: "src/lib/providers/longhorn/reference.generated.md",
+    resources: "src/lib/providers/longhorn/resources.generated.ts",
+    charts: [
+      {
+        repo: "https://charts.longhorn.io",
+        chart: "longhorn",
+        version: "1.12.0",
+        source: "https://github.com/longhorn/longhorn/tree/v1.12.0/chart",
+        values: "LonghornValues",
+        binding: "Longhorn",
+        includeCrds: true,
+        fallbackValuesSchema: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            persistence: {
+              type: "object",
+              additionalProperties: true,
+              properties: {
+                defaultClass: { type: "boolean" },
+                defaultClassReplicaCount: { type: "integer" },
+                reclaimPolicy: { enum: ["Retain", "Delete"] },
+              },
+            },
+            defaultBackupStore: {
+              type: "object",
+              additionalProperties: true,
+              properties: {
+                backupTarget: { type: ["string", "null"] },
+                backupTargetCredentialSecret: { type: ["string", "null"] },
+                pollInterval: { type: ["integer", "null"], minimum: 0 },
+              },
+            },
+          },
+        },
+      },
+    ],
+  },
 ];

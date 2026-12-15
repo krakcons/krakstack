@@ -24,8 +24,9 @@ repository access to type-check.
   Rendering includes chart templates and the `crds/` directory. The generator
   covers every served API version and emits `spec` and `status` types where
   present. The storage version uses the bare kind name; other served versions
-  get a suffix. If a CRD has no `spec`, its binding is a lookup that returns
-  an Alchemy resource reference, not the raw status.
+  get a suffix. Writable fields outside `spec` go in `fields` and are placed
+  at the manifest root. If a CRD has neither `spec` nor writable fields, its
+  binding is a lookup that returns an Alchemy resource reference, not the raw status.
 
 The constructors preserve the caller’s Alchemy ID. Chart constructors fix the
 chart version, while CRD constructors accept `{ cluster, metadata, spec }`

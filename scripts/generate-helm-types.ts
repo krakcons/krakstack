@@ -27,6 +27,7 @@ const Crd = Schema.Struct({
         schema: Schema.Struct({
           openAPIV3Schema: Schema.Struct({
             properties: Schema.Record(Schema.String, Schema.JsonObject),
+            required: Schema.optionalKey(Schema.Array(Schema.String)),
           }),
         }),
       }),
@@ -339,7 +340,6 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
           `${chart.source}/values.schema.json`,
           defaults,
         );
-      } else {
       } else if ("fallbackValuesSchema" in chart) {
         yield* addSchema(
           chart.values,
@@ -348,6 +348,7 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
           `Partial local schema for ${chart.chart} ${chart.version}. Other chart options are accepted without validation.`,
           `${chart.source}/values.yaml`,
         );
+      } else {
         yield* Console.warn(
           `${chart.chart} ${chart.version} has no values.schema.json`,
         );
@@ -404,6 +405,7 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
               apiVersion: `${spec.group}/${name}`,
               scope: spec.scope,
               properties: schema.openAPIV3Schema.properties ?? {},
+              required: schema.openAPIV3Schema.required ?? [],
             })),
         )
         .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
@@ -414,13 +416,9 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
       for (const entry of servedVersions) {
         yield* claim(entry.name);
         const { spec, status, ...fields } = entry.properties;
-        const extraFields = Object.keys(fields).filter(
-          (key) => !["apiVersion", "kind", "metadata"].includes(key),
+        const extraFields = Object.entries(fields).filter(
+          ([key]) => !["apiVersion", "kind", "metadata"].includes(key),
         );
-        if (extraFields.length)
-          return yield* new GenerationError({
-            message: `${entry.kind} ${entry.apiVersion}: unsupported top-level CRD fields: ${extraFields.join(", ")}`,
-          });
         const origin = `${entry.kind} (${entry.apiVersion}) from ${chart.chart} ${chart.version}.`;
         const identity = `apiVersion: ${JSON.stringify(entry.apiVersion)}, kind: ${JSON.stringify(entry.kind)}`;
         if (status) {
@@ -432,6 +430,42 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
             `Observed status of ${origin}`,
             chart.source,
           );
+        }
+        const metadata =
+          entry.scope === "Namespaced"
+            ? "NamedMetadata"
+            : "NamedMetadata & { namespace?: never }";
+        if (extraFields.length) {
+          const fieldsType = `${entry.name}Fields`;
+          yield* addSchema(
+            fieldsType,
+            {
+              type: "object",
+              properties: Object.fromEntries(extraFields),
+              required: entry.required.filter((key) =>
+                extraFields.some(([field]) => field === key),
+              ),
+            },
+            "spec",
+            `Writable top-level fields of ${origin}`,
+            chart.source,
+          );
+          const specType = `${entry.name}Spec`;
+          if (spec)
+            yield* addSchema(specType, spec, "spec", origin, chart.source);
+          bindings.push(
+            `export const ${entry.name} = (id: string, { cluster, metadata, ${spec ? "spec, " : ""}fields }: InputProps<{
+              cluster: Kubernetes.ManifestProps["cluster"];
+              metadata: ${metadata};
+              ${spec ? `spec: Types.${specType};` : ""}
+              fields: InputProps<Types.${fieldsType}>;
+            }, "fields">) =>
+              Kubernetes.Manifest(id, {
+                cluster,
+                manifest: { ...fields, ${identity}, metadata${spec ? ", spec" : ""} },
+              });`,
+          );
+          continue;
         }
         if (!spec) {
           const lookupProps =
@@ -449,10 +483,6 @@ export const generateHelmTypes = Effect.fnUntraced(function* <E, R>({
         }
         const specType = `${entry.name}Spec`;
         yield* addSchema(specType, spec, "spec", origin, chart.source);
-        const metadata =
-          entry.scope === "Namespaced"
-            ? "NamedMetadata"
-            : "NamedMetadata & { namespace?: never }";
         bindings.push(
           `export const ${entry.name} = (id: string, { cluster, metadata, spec }: ResourceProps<Types.${specType}, ${metadata}>) =>
              Kubernetes.Manifest(id, {
