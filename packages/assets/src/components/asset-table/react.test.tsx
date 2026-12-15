@@ -338,6 +338,7 @@ describe("AssetTable", () => {
     );
     render(
       <AssetTable
+        dialogCloseIcon
         assets={[
           {
             ...asset,
@@ -350,5 +351,7 @@ describe("AssetTable", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Copy link" }));
     expect(await screen.findByDisplayValue(absoluteUrl)).toBeTruthy();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(absoluteUrl);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

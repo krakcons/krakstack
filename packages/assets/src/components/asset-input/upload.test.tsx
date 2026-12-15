@@ -28,6 +28,59 @@ const selectFile = (file: File) => {
 };
 
 describe("AssetInput uploads", () => {
+  it("dismisses the uploader with the close icon instead of a footer Cancel button", async () => {
+    render(
+      <AssetInput
+        label="Assets"
+        uploadTrigger="button"
+        dialogCloseIcon
+        uploader={{
+          upload: async (file) => file.name,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.queryByRole("button", { name: "Cancel" })).toBeNull();
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("uploads inside the caller's dialog without opening a second dialog", async () => {
+    const onPublished = vi.fn();
+    const file = new File(["report"], "report.pdf", {
+      type: "application/pdf",
+    });
+    render(
+      <dialog open aria-label="Import document">
+        <AssetInput
+          label="Assets"
+          uploadMode="inline"
+          uploader={{
+            upload: async (file) => file.name,
+            publish: async (assetId) => ({ status: "published", assetId }),
+            onPublished,
+          }}
+        />
+      </dialog>,
+    );
+
+    const dialog = within(
+      screen.getByRole("dialog", { name: "Import document" }),
+    );
+    fireEvent.drop(dialog.getByRole("button", { name: "Choose file" }), {
+      dataTransfer: { files: [file] },
+    });
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(onPublished).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole("button", { name: "Upload" }));
+    await waitFor(() =>
+      expect(onPublished).toHaveBeenCalledWith(file.name, file),
+    );
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  });
+
   it("rejects dropped archives before starting a supported-types-only upload", async () => {
     const upload = vi.fn(async () => "staged");
     render(

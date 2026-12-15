@@ -40,6 +40,7 @@ export const AssetTableMessagesSchema = Schema.Record(
 
 export const AssetTablePropsSchema = Schema.Struct({
   assets: Schema.optionalKey(Schema.Array(AssetTableItemSchema)),
+  dialogCloseIcon: Schema.optionalKey(Schema.Boolean),
   access: Schema.optionalKey(AssetLibraryAccessSchema),
   locale: text,
   timeZone: text,

@@ -7,6 +7,7 @@ import { Dialog, Field } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   DialogBackdrop,
+  DialogCloseIcon,
   DialogDescription,
   DialogHeader,
   DialogPopup,
@@ -23,7 +24,7 @@ import {
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { UploadAttachment } from "@/components/upload-attachment/html";
 import { VirtualizedCombobox } from "@/components/virtualized-combobox/html";
-import { FolderOpen, X } from "@/lib/lucide-effect";
+import { FolderOpen, Upload, X } from "@/lib/lucide-effect";
 import { assetImage } from "../../../services/assets/url";
 import {
   AssetInputMessage as Message,
@@ -132,7 +133,9 @@ const AssetInputView = Html.component({
           files:
             staged && p.multiple ? model.files.map(Redacted.value) : undefined,
         },
-        slots: { actions: staged ? undefined : picker },
+        slots: {
+          actions: !staged || p.uploadMode === "inline" ? picker : undefined,
+        },
         onEmit: (event) => {
           const files =
             event._tag === "Change"
@@ -149,7 +152,61 @@ const AssetInputView = Html.component({
         },
       });
     const showPicker = p.multiple || ids.length === 0;
-    const buttonTrigger = p.uploadTrigger === "button" && upload && !p.disabled;
+    const inline = p.uploadMode === "inline";
+    const buttonTrigger =
+      !inline && p.uploadTrigger === "button" && upload && !p.disabled;
+    const invalid = hasInvalidAssetFiles(
+      model.files,
+      p.kind,
+      upload?.supportedTypesOnly,
+    );
+    const uploadBody = () =>
+      h.div.class("grid min-w-0 gap-2").children(
+        model.jobs.length > 0
+          ? model.jobs.map((job) => {
+              const file = Redacted.value(job.file);
+              return UploadAttachment(h, {
+                key: String(job.id),
+                props: {
+                  name: file.name,
+                  state: assetUploadState(job, copy),
+                  locale,
+                  canCancel: true,
+                  canRetry: Boolean(
+                    upload && !p.disabled && job.phase === "error",
+                  ),
+                  canRemove: inline || job.phase !== "done",
+                  messages: upload?.processingLabel
+                    ? { [locale]: { processing: upload.processingLabel } }
+                    : undefined,
+                },
+                slots: { fileIcon: FileThumbnail(h, file) },
+                onEmit: (event) =>
+                  event._tag === "Retry"
+                    ? Message.Retry({ id: job.id })
+                    : Message.RemoveJob({ id: job.id }),
+              });
+            })
+          : upload && !p.disabled && choose(true),
+        invalid &&
+          h.p
+            .attr("role", "alert")
+            .class("text-destructive text-sm")
+            .children(
+              upload?.supportedTypesOnly
+                ? copy.unsupportedType
+                : copy.kindError,
+            ),
+      );
+    const confirm =
+      upload &&
+      !p.disabled &&
+      !model.jobs.length &&
+      model.files.length > 0 &&
+      Button(h, {
+        props: { type: "button", disabled: invalid },
+        onPress: Message.Upload(),
+      }).children(copy.upload);
     return Field(h, {
       props: { disabled: p.disabled },
       view: (field) =>
@@ -217,10 +274,22 @@ const AssetInputView = Html.component({
                     );
                 }),
               ),
-          showPicker &&
-            (upload && !p.disabled && !buttonTrigger ? choose(false) : picker),
+          inline && upload && (!p.disabled || model.jobs.length > 0)
+            ? (showPicker || model.jobs.length > 0) &&
+                h.div
+                  .class("grid min-w-0 gap-2")
+                  .children(
+                    uploadBody(),
+                    confirm &&
+                      h.div.class("flex justify-end").children(confirm),
+                  )
+            : showPicker &&
+                (upload && !p.disabled && !buttonTrigger
+                  ? choose(false)
+                  : picker),
           showPicker && !p.disabled && !upload && h.slots.uploadAction,
-          (upload || model.open) &&
+          !inline &&
+            (upload || model.open) &&
             Dialog(h, {
               props: { open: model.open },
               onEmit: (event) =>
@@ -239,7 +308,7 @@ const AssetInputView = Html.component({
                       .trigger(
                         h.button.class(buttonVariants()).attr("type", "button"),
                       )
-                      .children(copy.upload),
+                      .children(Upload(h), copy.upload),
                   dialog.portal(h.div.class("relative z-50"))?.children(
                     DialogBackdrop(h, dialog),
                     DialogViewport(h, dialog, {
@@ -261,88 +330,29 @@ const AssetInputView = Html.component({
                               : copy.libraryDialogDescription,
                           ),
                         ),
-                        model.jobs.length > 0
-                          ? h.div
-                              .class("grid min-w-0 grid-cols-1 gap-2")
-                              .children(
-                                model.jobs.map((job) => {
-                                  const file = Redacted.value(job.file);
-                                  return UploadAttachment(h, {
-                                    key: String(job.id),
-                                    props: {
-                                      name: file.name,
-                                      state: assetUploadState(job, copy),
-                                      locale,
-                                      canCancel: true,
-                                      canRetry: Boolean(
-                                        upload &&
-                                        !p.disabled &&
-                                        job.phase === "error",
-                                      ),
-                                      canRemove: job.phase !== "done",
-                                      messages: upload?.processingLabel
-                                        ? {
-                                            [locale]: {
-                                              processing:
-                                                upload.processingLabel,
-                                            },
-                                          }
-                                        : undefined,
-                                    },
-                                    slots: {
-                                      fileIcon: FileThumbnail(h, file),
-                                    },
-                                    onEmit: (event) =>
-                                      event._tag === "Retry"
-                                        ? Message.Retry({ id: job.id })
-                                        : Message.RemoveJob({ id: job.id }),
-                                  });
-                                }),
-                              )
-                          : upload && !p.disabled && choose(true),
-                        hasInvalidAssetFiles(
-                          model.files,
-                          p.kind,
-                          upload?.supportedTypesOnly,
-                        ) &&
-                          h.p
-                            .attr("role", "alert")
-                            .class("text-destructive text-sm")
+                        uploadBody(),
+                        p.dialogCloseIcon &&
+                          DialogCloseIcon(h, dialog, { label: copy.close }),
+                        (!p.dialogCloseIcon || confirm) &&
+                          h.div
+                            .class("flex flex-wrap justify-end gap-2")
                             .children(
-                              upload?.supportedTypesOnly
-                                ? copy.unsupportedType
-                                : copy.kindError,
-                            ),
-                        h.div
-                          .class("flex flex-wrap justify-end gap-2")
-                          .children(
-                            dialog
-                              .close(
-                                h.button
-                                  .class(buttonVariants({ variant: "outline" }))
-                                  .attr("type", "button"),
-                              )
-                              .children(
-                                canCloseAssetUpload(model.jobs)
-                                  ? copy.close
-                                  : copy.cancel,
-                              ),
-                            upload &&
-                              !p.disabled &&
-                              !model.jobs.length &&
-                              model.files.length > 0 &&
-                              Button(h, {
-                                props: {
-                                  type: "button",
-                                  disabled: hasInvalidAssetFiles(
-                                    model.files,
-                                    p.kind,
-                                    upload.supportedTypesOnly,
+                              !p.dialogCloseIcon &&
+                                dialog
+                                  .close(
+                                    h.button
+                                      .class(
+                                        buttonVariants({ variant: "outline" }),
+                                      )
+                                      .attr("type", "button"),
+                                  )
+                                  .children(
+                                    canCloseAssetUpload(model.jobs)
+                                      ? copy.close
+                                      : copy.cancel,
                                   ),
-                                },
-                                onPress: Message.Upload(),
-                              }).children(copy.upload),
-                          ),
+                              confirm,
+                            ),
                       ),
                     ),
                   ),

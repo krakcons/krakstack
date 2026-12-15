@@ -9,6 +9,7 @@ import { CopyButton, WriteClipboard } from "@/components/copy-button/html";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   DialogBackdrop,
+  DialogCloseIcon,
   DialogDescription,
   DialogHeader,
   DialogPopup,
@@ -366,13 +367,15 @@ const AssetTableView = Html.component({
                           },
                         }),
                       ),
-                      dialog
-                        .close(
-                          h.button
-                            .class(buttonVariants({ variant: "outline" }))
-                            .attr("type", "button"),
-                        )
-                        .children(labels.close),
+                      h.props.dialogCloseIcon
+                        ? DialogCloseIcon(h, dialog, { label: labels.close })
+                        : dialog
+                            .close(
+                              h.button
+                                .class(buttonVariants({ variant: "outline" }))
+                                .attr("type", "button"),
+                            )
+                            .children(labels.close),
                     ),
                   ),
                 ),

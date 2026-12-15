@@ -2,6 +2,7 @@
 
 import { Redacted } from "effect";
 import { Component, View } from "effect/ui";
+import { Upload, X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -38,6 +39,22 @@ import {
 import type { AssetInputSharedProps } from "./schema";
 
 export type { AssetPublication, AssetUploadOptions } from "./index";
+
+export const AssetDialogCloseIcon = ({ label }: { label: string }) => (
+  <DialogClose
+    aria-label={label}
+    render={
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="absolute top-4 right-4"
+      />
+    }
+  >
+    <X aria-hidden="true" />
+  </DialogClose>
+);
 
 const model = Component.define(assetInputOptions).make({
   ...assetInputBehaviours,
@@ -88,6 +105,8 @@ export const UploadSession = <Context,>({
   selectsAsset,
   showPicker,
   uploadTrigger,
+  uploadMode,
+  dialogCloseIcon,
   onReplacementClose,
 }: AssetUploadOptions<Context> & {
   locale: string;
@@ -98,6 +117,8 @@ export const UploadSession = <Context,>({
   multiple?: boolean;
   kind?: import("./schema").AssetKind;
   uploadTrigger?: AssetInputSharedProps["uploadTrigger"];
+  uploadMode?: AssetInputSharedProps["uploadMode"];
+  dialogCloseIcon?: AssetInputSharedProps["dialogCloseIcon"];
   onReplacementClose?: () => void;
 }) => {
   const accept = acceptOverride ?? assetUploadAccept(kind, supportedTypesOnly);
@@ -114,6 +135,7 @@ export const UploadSession = <Context,>({
     {
       label: title,
       multiple,
+      uploadMode,
       ...(kind === undefined ? {} : { kind }),
       uploader: {
         accept,
@@ -141,6 +163,82 @@ export const UploadSession = <Context,>({
     send(Message.SetFiles({ files: files.map((file) => Redacted.make(file)) }));
   const staged = files.map(Redacted.value);
   const invalid = hasInvalidAssetFiles(files, kind, supportedTypesOnly);
+  const inline = uploadMode === "inline";
+  const uploadBody = (
+    <>
+      {jobs.length ? (
+        <div className="grid min-w-0 grid-cols-1 gap-2">
+          {jobs.map((job) => {
+            const file = Redacted.value(job.file);
+            const remove = () => send(Message.RemoveJob({ id: job.id }));
+            return (
+              <UploadAttachment
+                key={job.id}
+                className="w-full min-w-0 flex-nowrap focus-within:ring-0"
+                name={file.name}
+                fileIcon={<FileThumbnail file={file} />}
+                state={assetUploadState(job, labels)}
+                locale={locale}
+                messages={
+                  processingLabel
+                    ? { [locale]: { processing: processingLabel } }
+                    : undefined
+                }
+                onCancel={remove}
+                onRetry={
+                  job.phase === "error"
+                    ? () => send(Message.Retry({ id: job.id }))
+                    : undefined
+                }
+                onRemove={inline || job.phase !== "done" ? remove : undefined}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <FileInput
+          id={`${id}-staged`}
+          showImageThumbnails
+          name=""
+          title={title}
+          multiple={multiple}
+          file={multiple ? undefined : staged[0]}
+          files={multiple ? staged : undefined}
+          accept={accept}
+          actions={inline ? actions : undefined}
+          showAcceptHint={false}
+          canClear
+          onChange={(file) => setFiles([file])}
+          onFilesChange={setFiles}
+          onClear={() => setFiles([])}
+          locale={locale}
+        />
+      )}
+      {invalid && (
+        <p role="alert" className="text-destructive text-sm">
+          {supportedTypesOnly ? labels.unsupportedType : labels.kindError}
+        </p>
+      )}
+    </>
+  );
+  const confirm = !jobs.length && staged.length > 0 && (
+    <Button
+      type="button"
+      disabled={invalid}
+      onClick={() => send(Message.Upload())}
+    >
+      {labels.upload}
+    </Button>
+  );
+  if (inline)
+    return (
+      (showPicker || jobs.length > 0) && (
+        <div className="grid min-w-0 gap-2">
+          {uploadBody}
+          {confirm && <div className="flex justify-end">{confirm}</div>}
+        </div>
+      )
+    );
 
   return (
     <>
@@ -174,6 +272,7 @@ export const UploadSession = <Context,>({
         {showPicker && uploadTrigger === "button" && (
           <div className="flex flex-wrap items-center gap-2">
             <DialogTrigger render={<Button type="button" />}>
+              <Upload aria-hidden="true" />
               {labels.upload}
             </DialogTrigger>
             {actions}
@@ -184,7 +283,7 @@ export const UploadSession = <Context,>({
           className="max-h-[85dvh] min-w-0 grid-cols-1 overflow-x-hidden overflow-y-auto [overflow-wrap:anywhere]"
         >
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className={dialogCloseIcon ? "pr-8" : undefined}>
               {isReplacement
                 ? title
                 : selectsAsset
@@ -197,72 +296,20 @@ export const UploadSession = <Context,>({
                 : labels.libraryDialogDescription}
             </DialogDescription>
           </DialogHeader>
-          {jobs.length ? (
-            <div className="grid min-w-0 grid-cols-1 gap-2">
-              {jobs.map((job) => {
-                const file = Redacted.value(job.file);
-                const remove = () => send(Message.RemoveJob({ id: job.id }));
-                return (
-                  <UploadAttachment
-                    key={job.id}
-                    className="w-full min-w-0 flex-nowrap focus-within:ring-0"
-                    name={file.name}
-                    fileIcon={<FileThumbnail file={file} />}
-                    state={assetUploadState(job, labels)}
-                    locale={locale}
-                    messages={
-                      processingLabel
-                        ? { [locale]: { processing: processingLabel } }
-                        : undefined
-                    }
-                    onCancel={remove}
-                    onRetry={
-                      job.phase === "error"
-                        ? () => send(Message.Retry({ id: job.id }))
-                        : undefined
-                    }
-                    onRemove={job.phase === "done" ? undefined : remove}
-                  />
-                );
-              })}
-            </div>
-          ) : (
-            <FileInput
-              id={`${id}-staged`}
-              showImageThumbnails
-              name=""
-              title={title}
-              multiple={multiple}
-              file={multiple ? undefined : staged[0]}
-              files={multiple ? staged : undefined}
-              accept={accept}
-              showAcceptHint={false}
-              canClear
-              onChange={(file) => setFiles([file])}
-              onFilesChange={setFiles}
-              onClear={() => setFiles([])}
-              locale={locale}
-            />
+          {uploadBody}
+          {(!dialogCloseIcon || confirm) && (
+            <DialogFooter>
+              {!dialogCloseIcon && (
+                <DialogClose
+                  render={<Button type="button" variant="outline" />}
+                >
+                  {canCloseAssetUpload(jobs) ? labels.close : labels.cancel}
+                </DialogClose>
+              )}
+              {confirm}
+            </DialogFooter>
           )}
-          {invalid && (
-            <p role="alert" className="text-destructive text-sm">
-              {supportedTypesOnly ? labels.unsupportedType : labels.kindError}
-            </p>
-          )}
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {canCloseAssetUpload(jobs) ? labels.close : labels.cancel}
-            </DialogClose>
-            {!jobs.length && staged.length > 0 && (
-              <Button
-                type="button"
-                disabled={invalid}
-                onClick={() => send(Message.Upload())}
-              >
-                {labels.upload}
-              </Button>
-            )}
-          </DialogFooter>
+          {dialogCloseIcon && <AssetDialogCloseIcon label={labels.close} />}
         </DialogContent>
       </Dialog>
     </>

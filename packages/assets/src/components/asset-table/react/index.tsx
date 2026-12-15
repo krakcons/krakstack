@@ -7,7 +7,7 @@ import { AsyncResult } from "effect/reactivity";
 import { useMemo, type JSX } from "react";
 import { AssetInput } from "../../asset-input/react";
 import { libraryUpload } from "../../asset-input/index";
-import { UploadSession } from "../../asset-input/upload";
+import { AssetDialogCloseIcon, UploadSession } from "../../asset-input/upload";
 import type { AssetLibraryRuntime } from "../../../services/assets/library";
 import { FileTypeIcon } from "@/components/file-input/react";
 import { formatBytes } from "@/components/data-table/index";
@@ -121,6 +121,7 @@ const ConnectedAssetTable = ({
           locale={locale}
           selectsAsset={false}
           showPicker={false}
+          dialogCloseIcon={props.dialogCloseIcon}
           onReplacementClose={() => replace(null)}
         />
       )}
@@ -131,6 +132,7 @@ const ConnectedAssetTable = ({
           runtime={runtime}
           access={access}
           multiple
+          dialogCloseIcon={props.dialogCloseIcon}
         />
       )}
       {model.failed && (
@@ -193,6 +195,7 @@ const AssetTableView = <T extends AssetTableItem>({
   locale: localeOverride,
   timeZone,
   messages,
+  dialogCloseIcon,
   onDownload,
   onCopyLink,
   onReplace,
@@ -358,7 +361,9 @@ const AssetTableView = <T extends AssetTableItem>({
             className="max-h-[85dvh] min-w-0 overflow-y-auto"
           >
             <DialogHeader>
-              <DialogTitle className="break-words">
+              <DialogTitle
+                className={dialogCloseIcon ? "pr-8 break-words" : "break-words"}
+              >
                 {dialogAsset.name}
               </DialogTitle>
               <DialogDescription>
@@ -378,11 +383,17 @@ const AssetTableView = <T extends AssetTableItem>({
                 locale={locale}
               />
             </div>
-            <DialogFooter>
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                {labels.close}
-              </DialogClose>
-            </DialogFooter>
+            {dialogCloseIcon ? (
+              <AssetDialogCloseIcon label={labels.close} />
+            ) : (
+              <DialogFooter>
+                <DialogClose
+                  render={<Button type="button" variant="outline" />}
+                >
+                  {labels.close}
+                </DialogClose>
+              </DialogFooter>
+            )}
           </DialogContent>
         )}
       </Dialog>

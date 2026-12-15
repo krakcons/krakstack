@@ -56,6 +56,8 @@ type CommonProps = Pick<
   | "access"
   | "replaceId"
   | "uploadTrigger"
+  | "uploadMode"
+  | "dialogCloseIcon"
 > & {
   runtime?: AssetLibraryRuntime;
   onPublished?: (id: string) => void;
@@ -113,6 +115,8 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
     messages,
     multiple,
     uploadTrigger,
+    uploadMode,
+    dialogCloseIcon,
   } = props;
   const { runtime, access, replaceId } = props;
   const listAccess =
@@ -271,6 +275,7 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
       <FieldTitle
         id={`${id}-label`}
         className={
+          uploadMode !== "inline" &&
           uploadTrigger === "button" &&
           !onChange &&
           !disabled &&
@@ -295,6 +300,8 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
           selectsAsset={assets !== undefined}
           showPicker={showPicker}
           uploadTrigger={uploadTrigger}
+          uploadMode={uploadMode}
+          dialogCloseIcon={dialogCloseIcon}
           locale={locale}
           title={label}
           multiple={multiple}
@@ -325,6 +332,8 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
           selectsAsset={onChange !== undefined}
           showPicker={showPicker}
           uploadTrigger={uploadTrigger}
+          uploadMode={uploadMode}
+          dialogCloseIcon={dialogCloseIcon}
           locale={locale}
           title={label}
           multiple={multiple}

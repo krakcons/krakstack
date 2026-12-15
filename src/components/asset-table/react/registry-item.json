@@ -6,7 +6,7 @@
   "description": "Browse assets with image thumbnails, download, and copy-link actions.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-15"
   },
   "registryDependencies": [
     "@krak-stack/asset-input",

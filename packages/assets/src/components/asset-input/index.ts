@@ -410,8 +410,14 @@ const update: (
           }
         : $.model,
     SetFiles: ($, { files }) =>
-      $.model.open
-        ? { ...$.model, files: $.props.multiple ? files : files.slice(0, 1) }
+      ($.model.open || $.props.uploadMode === "inline") &&
+      $.props.uploader &&
+      !$.props.disabled
+        ? {
+            ...$.model,
+            open: true,
+            files: $.props.multiple ? files : files.slice(0, 1),
+          }
         : $.model,
     // Cancel work immediately, but keep the last view intact during the exit.
     Dismiss: ($) =>

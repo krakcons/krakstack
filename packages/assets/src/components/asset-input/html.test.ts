@@ -83,6 +83,34 @@ it.effect("opens the upload dialog without staging a file", () =>
   }).pipe(Effect.provide(testLayer)),
 );
 
+it.effect("confirms and publishes a file inline without opening a dialog", () =>
+  Effect.gen(function* () {
+    const file = report();
+    const input = AssetInput.pipe(
+      Component.provide(
+        assetUploadLayer({
+          upload: async (file) => file.name,
+          publish: async (assetId) => ({ status: "published", assetId }),
+        }),
+      ),
+    );
+    const play = yield* HtmlPlay.make(input, {
+      ...props,
+      uploadMode: "inline",
+    });
+    const dialog = HtmlLocator.role("dialog");
+    yield* play.expect(uploadButton).toBeAbsent();
+    yield* play.drop(chooseFile, { files: [file] });
+    yield* play.expect(dialog).toBeAbsent();
+    expect(play.root.emitted).toHaveLength(0);
+    yield* play.click(uploadButton);
+    expect(play.root.emitted).toContainEqual(
+      expect.objectContaining({ _tag: "Published", assetId: file.name }),
+    );
+    yield* play.expect(dialog).toBeAbsent();
+  }).pipe(Effect.provide(testLayer)),
+);
+
 it.effect("rejects a dropped image in a document upload", () =>
   Effect.gen(function* () {
     let uploads = 0;

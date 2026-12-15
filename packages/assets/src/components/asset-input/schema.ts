@@ -53,6 +53,8 @@ export const AssetInputPropsSchema = Schema.Struct({
   access: Schema.optionalKey(AssetLibraryAccessSchema),
   replaceId: text,
   uploadTrigger: Schema.optionalKey(Schema.Literal("button")),
+  uploadMode: Schema.optionalKey(Schema.Literals(["dialog", "inline"])),
+  dialogCloseIcon: flag,
   assets: Schema.optionalKey(Schema.Array(AssetInputItemSchema)),
   kind: Schema.optionalKey(AssetKindSchema),
   value: Schema.optionalKey(

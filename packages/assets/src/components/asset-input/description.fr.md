@@ -12,6 +12,8 @@ Après publication, `onChange` reçoit le nouvel identifiant. Utilisez `uploader
 
 Définissez `uploadTrigger="button"` pour afficher un bouton **Téléverser** à la place de la zone de dépôt intégrée. Le bouton ouvre la boîte de dialogue sans fichier sélectionné.
 
+Définissez `uploadMode="inline"` pour afficher la sélection des fichiers, la confirmation et la progression du téléversement dans `AssetInput`, sans ouvrir de boîte de dialogue. Utilisez ce mode dans une page ou dans une boîte de dialogue que vous gérez. Ce mode ignore `uploadTrigger`.
+
 Activez `multiple` pour choisir plusieurs fichiers existants ou les téléverser en groupe. Dans ce mode, `value` et `onChange` utilisent des tableaux d’identifiants. Le champ reste disponible pour ajouter d’autres fichiers. Omettez `assets`, `value` et `onChange` pour permettre uniquement le téléversement. Omettez `uploader` pour permettre uniquement la sélection, ou fournissez une commande personnalisée dans `uploadAction`.
 
 ## Rappels de téléversement personnalisés
