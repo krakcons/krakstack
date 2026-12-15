@@ -50,6 +50,7 @@ export type { AssetKind, AssetInputItem } from "../schema";
 type CommonProps = Pick<
   AssetInputSharedProps,
   | "label"
+  | "accept"
   | "disabled"
   | "locale"
   | "messages"
@@ -107,6 +108,7 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
     assets: suppliedAssets,
     kind,
     label,
+    accept,
     onChange,
     uploader: suppliedUploader,
     uploadAction,
@@ -296,6 +298,7 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
       {suppliedUploader && !disabled ? (
         <UploadSession
           {...suppliedUploader}
+          allowedTypes={accept}
           actions={picker}
           selectsAsset={assets !== undefined}
           showPicker={showPicker}
@@ -327,6 +330,7 @@ const AssetInputView = <Context,>(props: AssetInputProps<Context>) => {
       ) : connectedUploader && !disabled ? (
         <UploadSession
           {...connectedUploader}
+          allowedTypes={accept}
           kind={kind}
           actions={picker}
           selectsAsset={onChange !== undefined}

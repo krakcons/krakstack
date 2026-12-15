@@ -66,7 +66,12 @@ import { limitTextBytes } from "./text.js";
 import { migrateAssets } from "./migrations.js";
 import { makeAssetsApiLayer, makeAssetsHandlers } from "./api.builder.js";
 import { makeAssetCatalog } from "./catalog.js";
-import { assetUploadMimeTypes } from "./services/assets/schema.js";
+import { isAssetUploadAllowed } from "./services/assets/schema.js";
+
+export type AssetsOptions = Partial<AssetProcessingOptions> & {
+  /** Optional FileInput-style restriction on the built-in upload types. */
+  readonly uploadAccept?: string;
+};
 
 const migrationsLayer = Layer.effectDiscard(migrateAssets);
 
@@ -77,7 +82,7 @@ const stagingKey = ({
   `scan-staging/organizations/${organizationId}/${uploadToken}`;
 const scannedKey = (organizationId: string, executionId: string) =>
   `organizations/${organizationId}/scanned/${executionId}`;
-const validateUpload = (payload: AssetUploadPayload) => {
+const validateUpload = (payload: AssetUploadPayload, uploadAccept?: string) => {
   if (!Schema.is(AssetUploadSizeSchema)(payload.byteSize)) {
     return Effect.fail(
       new AssetUploadInvalid({
@@ -85,7 +90,7 @@ const validateUpload = (payload: AssetUploadPayload) => {
       }),
     );
   }
-  if (!assetUploadMimeTypes.has(payload.mimeType)) {
+  if (!isAssetUploadAllowed(payload, uploadAccept)) {
     return Effect.fail(
       new AssetUploadInvalid({ message: "Unsupported file type" }),
     );
@@ -105,7 +110,23 @@ const sha256 = (bytes: Uint8Array) =>
     Effect.provide(Digest.layerWebCrypto),
   );
 
-const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
+const resolveOptions = (options: AssetsOptions) => ({
+  ...defaultAssetProcessingOptions,
+  ...options,
+  extraction: {
+    ...defaultAssetProcessingOptions.extraction,
+    ...options.extraction,
+    chunking: {
+      ...defaultAssetProcessingOptions.extraction.chunking,
+      ...options.extraction?.chunking,
+    },
+  },
+});
+
+const make = (
+  options: ReturnType<typeof resolveOptions>,
+  scanner?: ClamAV["Service"],
+) =>
   Effect.gen(function* () {
     const random = yield* SecureRandom.SecureRandom.pipe(
       Effect.provide(SecureRandom.layerWebCrypto),
@@ -208,7 +229,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       payload: AssetUploadPayload;
       stage: boolean;
     }) {
-      yield* validateUpload(payload);
+      yield* validateUpload(payload, options.uploadAccept);
       if (payload.assetId) {
         const asset = yield* readAsset({
           organizationId,
@@ -301,7 +322,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
         return yield* new AssetUploadInvalid({
           message: "This project requires scanned upload finalization",
         });
-      yield* validateUpload(payload);
+      yield* validateUpload(payload, options.uploadAccept);
       yield* Schema.decodeUnknownEffect(AssetUploadCompletionPayloadSchema)(
         payload,
       );
@@ -442,7 +463,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
       const { uploadToken, ...file } = yield* Schema.decodeUnknownEffect(
         AssetUploadCompletionPayloadSchema,
       )(payload);
-      yield* validateUpload(file);
+      yield* validateUpload(file, options.uploadAccept);
       const key = yield* Schema.decodeUnknownEffect(AssetUploadScanKey)({
         organizationId,
         createdBy,
@@ -487,7 +508,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
     const scanSlots = yield* Semaphore.make(2);
     const readVerifiedUpload = Effect.fn("Assets.readVerifiedUpload")(
       function* (key: ScanKey, payload: typeof AssetUploadPayloadSchema.Type) {
-        yield* validateUpload(payload);
+        yield* validateUpload(payload, options.uploadAccept);
         const bytes = new Uint8Array(payload.byteSize);
         let offset = 0;
         yield* S3.getObject(object(stagingKey(key))).pipe(
@@ -534,7 +555,7 @@ const make = (options: AssetProcessingOptions, scanner?: ClamAV["Service"]) =>
           receipt.executionId === executionId
             ? uploadStatus(uploadToken, "published", receipt.assetId)
             : invalid;
-        yield* validateUpload(payload);
+        yield* validateUpload(payload, options.uploadAccept);
         const receipt = yield* readUploadPublication(key);
         if (Option.isSome(receipt)) return receiptStatus(receipt.value);
         const current = Option.getOrUndefined(yield* readAsset(scope));
@@ -971,36 +992,26 @@ export class Assets extends Context.Service<
   static readonly apiHandlers = (access: AssetsAuthorization = AssetsAccess) =>
     makeAssetsHandlers(this, access);
 
-  static readonly layerWithoutMigrationsWith = (
-    options: Partial<AssetProcessingOptions>,
-  ) =>
-    Layer.effect(
-      this,
-      make({
-        ...defaultAssetProcessingOptions,
-        ...options,
-        extraction: {
-          ...defaultAssetProcessingOptions.extraction,
-          ...options.extraction,
-          chunking: {
-            ...defaultAssetProcessingOptions.extraction.chunking,
-            ...options.extraction?.chunking,
-          },
-        },
-      }),
-    );
+  static readonly layerWithoutMigrationsWith = (options: AssetsOptions) =>
+    Layer.effect(this, make(resolveOptions(options)));
 
   static readonly layerWithoutMigrations = this.layerWithoutMigrationsWith({});
 
-  static readonly layerWith = (options: Partial<AssetProcessingOptions>) =>
+  static readonly layerWith = (options: AssetsOptions) =>
     this.layerWithoutMigrationsWith(options).pipe(
       Layer.provide(migrationsLayer),
     );
 
   static readonly layer = this.layerWith({});
 
-  static readonly layerWithMalwareScanning = Layer.effect(
-    this,
-    ClamAV.use((scanner) => make(defaultAssetProcessingOptions, scanner)),
-  ).pipe(Layer.provide(migrationsLayer));
+  static readonly layerWithOptionsAndMalwareScanning = (
+    options: AssetsOptions,
+  ) =>
+    Layer.effect(
+      this,
+      ClamAV.use((scanner) => make(resolveOptions(options), scanner)),
+    ).pipe(Layer.provide(migrationsLayer));
+
+  static readonly layerWithMalwareScanning =
+    this.layerWithOptionsAndMalwareScanning({});
 }

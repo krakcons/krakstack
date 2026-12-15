@@ -10,7 +10,8 @@ import {
 import {
   assetFileMimeType,
   assetUploadAcceptTypes,
-  assetUploadMimeTypes,
+  isAssetUploadAllowed,
+  matchesAssetUploadAccept,
 } from "../../services/assets/schema";
 import {
   AssetInputPickerPropsSchema,
@@ -137,19 +138,24 @@ export const hasInvalidAssetFiles = (
   files: readonly Redacted.Redacted<File>[],
   kind?: AssetKind,
   supportedTypesOnly = false,
+  accept?: string,
 ) =>
   files.some((staged) => {
     const file = Redacted.value(staged);
+    const metadata = { name: file.name, mimeType: assetFileMimeType(file) };
     if (supportedTypesOnly) {
-      const mimeType = assetFileMimeType(file);
       return (
-        !assetUploadMimeTypes.has(mimeType) || !matchesAssetKind(mimeType, kind)
+        !isAssetUploadAllowed(metadata, accept) ||
+        !matchesAssetKind(metadata.mimeType, kind)
       );
     }
     const mimeType = file.name.toLowerCase().endsWith(".vtt")
       ? "text/vtt"
       : file.type;
-    return !matchesAssetKind(mimeType, kind);
+    return (
+      !matchesAssetUploadAccept(accept, metadata) ||
+      !matchesAssetKind(mimeType, kind)
+    );
   });
 export const assetSelection = (value: AssetInputSharedProps["value"]) =>
   Schema.is(Schema.String)(value) ? (value ? [value] : []) : (value ?? []);
@@ -435,6 +441,7 @@ const update: (
           $.model.files,
           $.props.kind,
           $.props.uploader.supportedTypesOnly,
+          $.props.accept,
         )
       )
         return $.model;

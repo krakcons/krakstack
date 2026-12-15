@@ -12,6 +12,8 @@
 
   Allow ZIP archives, including Apple Health exports, in the general Assets uploader and store them without document extraction.
 
+- Add FileInput-style `accept` to React and Effect UI HTML AssetInput and `uploadAccept` to the Assets server layers. Projects can use the same value on both sides to restrict built-in upload types.
+
 ## 0.1.10
 
 ### Patch Changes

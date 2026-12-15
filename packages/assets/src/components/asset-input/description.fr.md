@@ -14,6 +14,8 @@ Définissez `uploadTrigger="button"` pour afficher un bouton **Téléverser** à
 
 Définissez `uploadMode="inline"` pour afficher la sélection des fichiers, la confirmation et la progression du téléversement dans `AssetInput`, sans ouvrir de boîte de dialogue. Utilisez ce mode dans une page ou dans une boîte de dialogue que vous gérez. Ce mode ignore `uploadTrigger`.
 
+Utilisez `accept=".zip,application/pdf"` pour limiter les fichiers sélectionnables. Sur le serveur, donnez la même valeur à l’option `uploadAccept` de la couche Assets pour appliquer cette restriction aux téléversements directs. Un projet peut restreindre les types pris en charge, mais ne peut pas en ajouter par cette option.
+
 Activez `multiple` pour choisir plusieurs fichiers existants ou les téléverser en groupe. Dans ce mode, `value` et `onChange` utilisent des tableaux d’identifiants. Le champ reste disponible pour ajouter d’autres fichiers. Omettez `assets`, `value` et `onChange` pour permettre uniquement le téléversement. Omettez `uploader` pour permettre uniquement la sélection, ou fournissez une commande personnalisée dans `uploadAction`.
 
 ## Rappels de téléversement personnalisés

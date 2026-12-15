@@ -50,6 +50,35 @@ export const assetUploadAcceptTypes = (
     ).filter(Boolean),
   ].join(",");
 
+export const matchesAssetUploadAccept = (
+  accept: string | undefined,
+  { name, mimeType }: { readonly name: string; readonly mimeType: string },
+) => {
+  const types =
+    accept
+      ?.toLowerCase()
+      .split(",")
+      .map((type) => type.trim())
+      .filter(Boolean) ?? [];
+  if (!types.length) return true;
+  const filename = name.toLowerCase();
+  const mime = mimeType.toLowerCase();
+  return types.some((type) =>
+    type.startsWith(".")
+      ? filename.endsWith(type)
+      : type.endsWith("/*")
+        ? mime.startsWith(type.slice(0, -1))
+        : mime === type,
+  );
+};
+
+export const isAssetUploadAllowed = (
+  file: Parameters<typeof matchesAssetUploadAccept>[1],
+  accept?: string,
+) =>
+  assetUploadMimeTypes.has(file.mimeType) &&
+  matchesAssetUploadAccept(accept, file);
+
 export const AssetHttpUrl = Schema.String.check(
   Schema.makeFilter((value) => {
     if (!/^https?:\/\/[^/]/i.test(value) || /[\s\\]/u.test(value)) return false;

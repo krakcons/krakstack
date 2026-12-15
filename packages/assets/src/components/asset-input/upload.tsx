@@ -90,6 +90,7 @@ const bindTransport = <Context,>(
 
 export const UploadSession = <Context,>({
   accept: acceptOverride,
+  allowedTypes,
   kind,
   multiple,
   upload,
@@ -110,6 +111,7 @@ export const UploadSession = <Context,>({
   onReplacementClose,
 }: AssetUploadOptions<Context> & {
   locale: string;
+  allowedTypes?: AssetInputSharedProps["accept"];
   title: string;
   actions?: ReactNode;
   selectsAsset: boolean;
@@ -121,7 +123,10 @@ export const UploadSession = <Context,>({
   dialogCloseIcon?: AssetInputSharedProps["dialogCloseIcon"];
   onReplacementClose?: () => void;
 }) => {
-  const accept = acceptOverride ?? assetUploadAccept(kind, supportedTypesOnly);
+  const accept =
+    allowedTypes ??
+    acceptOverride ??
+    assetUploadAccept(kind, supportedTypesOnly);
   const id = useId();
   const [binding] = useState(() => bindTransport({ upload, publish }));
   useLayoutEffect(() => {
@@ -134,6 +139,7 @@ export const UploadSession = <Context,>({
     binding.component,
     {
       label: title,
+      accept: allowedTypes,
       multiple,
       uploadMode,
       ...(kind === undefined ? {} : { kind }),
@@ -162,7 +168,12 @@ export const UploadSession = <Context,>({
   const setFiles = (files: readonly File[]) =>
     send(Message.SetFiles({ files: files.map((file) => Redacted.make(file)) }));
   const staged = files.map(Redacted.value);
-  const invalid = hasInvalidAssetFiles(files, kind, supportedTypesOnly);
+  const invalid = hasInvalidAssetFiles(
+    files,
+    kind,
+    supportedTypesOnly,
+    allowedTypes,
+  );
   const inline = uploadMode === "inline";
   const uploadBody = (
     <>
@@ -216,7 +227,9 @@ export const UploadSession = <Context,>({
       )}
       {invalid && (
         <p role="alert" className="text-destructive text-sm">
-          {supportedTypesOnly ? labels.unsupportedType : labels.kindError}
+          {allowedTypes || supportedTypesOnly
+            ? labels.unsupportedType
+            : labels.kindError}
         </p>
       )}
     </>

@@ -14,6 +14,8 @@ Set `uploadTrigger="button"` to show an **Upload** button instead of the inline 
 
 Set `uploadMode="inline"` to keep file selection, confirmation, and upload progress inside `AssetInput` without opening a dialog. Use it on a page or inside a dialog you manage. This mode ignores `uploadTrigger`.
 
+Use `accept=".zip,application/pdf"` to restrict which files can be selected. Set the same `uploadAccept` value on the server’s Assets layer to enforce it for direct uploads. A project can narrow the built-in upload types, but cannot add unsupported types this way.
+
 Set `multiple` to enable **Choose assets** and batch uploads. In multiple mode, `value` and `onChange` use arrays of asset IDs. The field stays available so users can add more files or assets. Omit `assets`, `value`, and `onChange` for an upload-only field. Omit `uploader` for selection only, or pass a custom control as `uploadAction`.
 
 ## Custom upload callbacks

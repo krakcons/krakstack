@@ -122,6 +122,7 @@ const AssetInputView = Html.component({
           multiple: p.multiple,
           locale,
           accept:
+            p.accept ??
             upload?.accept ??
             assetUploadAccept(p.kind, upload?.supportedTypesOnly),
           showAcceptHint: false,
@@ -159,6 +160,7 @@ const AssetInputView = Html.component({
       model.files,
       p.kind,
       upload?.supportedTypesOnly,
+      p.accept,
     );
     const uploadBody = () =>
       h.div.class("grid min-w-0 gap-2").children(
@@ -193,7 +195,7 @@ const AssetInputView = Html.component({
             .attr("role", "alert")
             .class("text-destructive text-sm")
             .children(
-              upload?.supportedTypesOnly
+              p.accept || upload?.supportedTypesOnly
                 ? copy.unsupportedType
                 : copy.kindError,
             ),

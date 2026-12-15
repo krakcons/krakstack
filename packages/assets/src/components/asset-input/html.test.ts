@@ -111,6 +111,25 @@ it.effect("confirms and publishes a file inline without opening a dialog", () =>
   }).pipe(Effect.provide(testLayer)),
 );
 
+it.effect(
+  "rejects a supported file outside the project picker restriction",
+  () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(AssetInput, {
+        label: "Archives",
+        accept: ".zip",
+        uploader: { supportedTypesOnly: true },
+        uploadMode: "inline",
+      });
+      yield* play.drop(chooseFile, { files: [report()] });
+      yield* play.expect(uploadButton).toBeAbsent();
+      yield* play.drop(chooseFile, {
+        files: [new File(["test"], "export.zip")],
+      });
+      yield* play.expect(uploadButton).toExist();
+    }).pipe(Effect.provide(testLayer)),
+);
+
 it.effect("rejects a dropped image in a document upload", () =>
   Effect.gen(function* () {
     let uploads = 0;

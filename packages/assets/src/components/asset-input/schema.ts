@@ -50,6 +50,7 @@ export type AssetUploadProps = typeof AssetUploadPropsSchema.Type;
 
 export const AssetInputPropsSchema = Schema.Struct({
   label: Schema.String,
+  accept: text,
   access: Schema.optionalKey(AssetLibraryAccessSchema),
   replaceId: text,
   uploadTrigger: Schema.optionalKey(Schema.Literal("button")),
