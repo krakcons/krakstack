@@ -1,5 +1,19 @@
 # @krak-stack/registry
 
+## 0.11.29
+
+### Patch Changes
+
+- c9c526a: Add an Edit action to the React and Effect UI HTML asset tables so users with update access can rename assets without replacing their files, changing their URLs, or losing indexed text.
+
+  Reuse indexed passages independently of the filename, and validate passage byte ranges in PostgreSQL.
+- 6a5a73a: Re-export Distilled S3's `Credentials` and `Endpoint` services as `S3Credentials` and `S3Endpoint` so apps can supply their own layers without importing Distilled Cloud directly. Assets layer options can override `S3_BUCKET` with `bucket`.
+- Move Assets into `@krak-stack/registry/assets`. Replace `@krak-stack/assets` in existing imports with `@krak-stack/registry/assets`, keeping the same subpaths. There is no compatibility package. Install the optional `@distilled.cloud/s3`, `@effect/sql-pg`, and `@xberg-io/xberg` peers in server deployments that run Assets. Client and UI imports do not require them. Existing database migrations and workflow names are unchanged.
+
+  The old Registry component imports also move: replace `@krak-stack/registry/asset-input/{react,html}` and `@krak-stack/registry/asset-table/{react,html}` with `@krak-stack/registry/assets/asset-input/{react,html}` and `@krak-stack/registry/assets/asset-table/{react,html}`, respectively. shadcn install commands are unchanged.
+
+  Add a dependency-free root entry point that exports `registryVersion`, so tools such as Bundlephobia can resolve `@krak-stack/registry`. Continue importing components and services from their subpaths.
+
 ## 0.11.28
 
 ### Patch Changes

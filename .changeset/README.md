@@ -6,7 +6,6 @@ packages:
 | Package                     | Directory                |
 | --------------------------- | ------------------------ |
 | `@krak-stack/registry`      | `packages/registry`      |
-| `@krak-stack/assets`        | `packages/assets`        |
 | `@krak-stack/notifications` | `packages/notifications` |
 
 The private site application is not versioned or published. Publishing remains
@@ -26,9 +25,7 @@ with the implementation. Do not manually bump package versions.
 
 A changeset can cover several packages. Unrelated packages do not need to be
 released together. Changesets only coordinates dependencies declared with the
-`workspace:` protocol; existing published-version pins remain unchanged. In
-particular, assets currently pins registry to `0.1.42` and is not automatically
-upgraded whenever registry is released.
+`workspace:` protocol; existing published-version pins remain unchanged.
 
 Registry source and metadata changes still require `bun run registry:build` as
 described in `PROJECT_AGENTS.md`. Changesets does not replace that build.
@@ -62,8 +59,8 @@ bun publish --access public
 ```
 
 Run the dry run first and inspect the package contents. Existing `prepack` checks
-are preserved: registry builds and checks imports; assets runs type checking,
-tests, and its build; notifications requires `TEST_DATABASE_URL` and runs its
+are preserved: registry builds and checks imports; notifications requires
+`TEST_DATABASE_URL` and runs its
 release checks. Never substitute `DATABASE_URL` for the test database.
 
 Publish only the packages whose versions changed. If a release introduces a

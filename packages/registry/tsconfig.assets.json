@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noCheck": true
+  },
+  "files": [
+    "../../src/services/assets/index.ts",
+    "../../src/services/assets/workflows.ts",
+    "../../src/services/assets/client/commands.ts"
+  ],
+  "include": []
+}

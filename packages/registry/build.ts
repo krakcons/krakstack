@@ -12,13 +12,7 @@ const buildRegistry = Effect.gen(function* () {
   const { dirname, extname, relative, resolve } = paths;
   const packageRoot = yield* paths.fromFileUrl(new URL(".", import.meta.url));
   const sourceRoot = resolve(packageRoot, "../../src");
-  const assetRoot = resolve(packageRoot, "../assets/src");
-  const assetComponents = ["asset-input", "asset-table"];
-  const isAssetSource = (path: string) =>
-    assetComponents.some((name) => path.startsWith(`components/${name}/`)) ||
-    path.startsWith("services/assets/");
-  const sourceFor = (path: string) =>
-    resolve(isAssetSource(path) ? assetRoot : sourceRoot, path);
+  const sourceFor = (path: string) => resolve(sourceRoot, path);
   const distRoot = resolve(packageRoot, "dist");
 
   // Expand the catalog only for the public npm entry, not for copied sources
@@ -63,15 +57,25 @@ const buildRegistry = Effect.gen(function* () {
     packageRoot,
   );
 
-  for (const path of [
-    ...assetComponents.map((name) => `components/${name}`),
-    "services/assets",
-  ]) {
-    const declarations = resolve(stagingRoot, "packages/assets/src", path);
-    const target = resolve(outputRoot, path);
-    yield* fs.makeDirectory(dirname(target), { recursive: true });
-    yield* fs.copy(declarations, target, { overwrite: true });
-  }
+  // Emit Assets as ESM modules instead of bundling each export in isolation.
+  // The service, API, and client must share the same schemas and service tags.
+  const assetModules = resolve(stagingRoot, "asset-modules");
+  yield* runBuildCommand(
+    [
+      "bunx",
+      "tsc",
+      "-p",
+      resolve(packageRoot, "tsconfig.assets.json"),
+      "--outDir",
+      assetModules,
+    ],
+    packageRoot,
+  );
+  yield* fs.copy(
+    resolve(assetModules, "src/services/assets"),
+    resolve(outputRoot, "services/assets"),
+    { overwrite: true },
+  );
 
   const RegistryPackageExport = Schema.Struct({
     import: Schema.String,
@@ -109,6 +113,9 @@ const buildRegistry = Effect.gen(function* () {
     setup(build) {
       build.onResolve({ filter: /^\.{1,2}\// }, ({ path, importer }) => {
         const resolved = relative(sourceRoot, resolve(dirname(importer), path));
+        if (resolved === "services/assets/client/library") {
+          return { path: "@krak-stack/registry/assets/library", external: true };
+        }
         if (isConsumerPrimitive(resolved)) {
           return { path: `@/${resolved}`, external: true };
         }
@@ -176,7 +183,13 @@ const buildRegistry = Effect.gen(function* () {
     resolve(outputRoot, "components"),
   )).filter((entry) => entry.type === "Directory");
   const entries = (yield* Effect.forEach(
-    Object.values(packageJson.exports).filter(Schema.is(RegistryPackageExport)),
+    Object.values(packageJson.exports)
+      .filter(Schema.is(RegistryPackageExport))
+      .filter(
+        ({ import: path }) =>
+          !path.startsWith("./dist/services/assets/") ||
+          path.startsWith("./dist/services/assets/client/components/"),
+      ),
     Effect.fnUntraced(function* ({ import: output }) {
       const relativeOutput = output.replace(/^\.\/dist\//, "");
       if (relativeOutput.includes("*")) {
@@ -288,10 +301,7 @@ const buildRegistry = Effect.gen(function* () {
 
     if (!sourceTarget) return specifier;
 
-    const assetPath = relative(assetRoot, sourceTarget);
-    const relativeSource = isAssetSource(assetPath)
-      ? assetPath
-      : relative(sourceRoot, sourceTarget);
+    const relativeSource = relative(sourceRoot, sourceTarget);
     if (isConsumerPrimitive(relativeSource)) {
       return `@/${relativeSource.replace(/\.(?:tsx?|jsx?)$/, "")}`;
     }

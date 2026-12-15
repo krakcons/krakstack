@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "asset-table-html",
+  "type": "registry:component",
+  "title": "Asset Table (Effect UI HTML)",
+  "description": "Browse assets with thumbnails and actions to download, copy links, and rename files in Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-15"
+  },
+  "registryDependencies": [
+    "@krak-stack/asset-input-html",
+    "@krak-stack/copy-button-html",
+    "@krak-stack/data-table-html",
+    "@krak-stack/file-input-html",
+    "@krak-stack/krakstack-provider-html"
+  ],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/services/assets/client/url.ts",
+      "type": "registry:lib",
+      "target": "services/assets/url.ts"
+    },
+    {
+      "path": "src/services/assets/schema.ts",
+      "type": "registry:lib",
+      "target": "services/assets/schema.ts"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/html/index.ts",
+      "type": "registry:component",
+      "target": "components/asset-table/html.ts"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/index.ts",
+      "type": "registry:lib",
+      "target": "components/asset-table/index.ts"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/schema.ts",
+      "type": "registry:lib",
+      "target": "components/asset-table/schema.ts"
+    }
+  ]
+}

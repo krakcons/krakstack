@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "asset-table",
+  "type": "registry:component",
+  "title": "Asset Table",
+  "description": "Browse assets with thumbnails and actions to download, copy links, and rename files.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-15"
+  },
+  "registryDependencies": [
+    "@krak-stack/asset-input",
+    "@krak-stack/copy-button",
+    "@krak-stack/data-table",
+    "@krak-stack/file-input",
+    "@krak-stack/krakstack-provider"
+  ],
+  "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/services/assets/client/url.ts",
+      "type": "registry:lib",
+      "target": "services/assets/url.ts"
+    },
+    {
+      "path": "src/services/assets/schema.ts",
+      "type": "registry:lib",
+      "target": "services/assets/schema.ts"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/asset-table/react.tsx"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/index.ts",
+      "type": "registry:lib",
+      "target": "components/asset-table/index.ts"
+    },
+    {
+      "path": "src/services/assets/client/components/asset-table/schema.ts",
+      "type": "registry:lib",
+      "target": "components/asset-table/schema.ts"
+    },
+    {
+      "path": "src/lib/effect-ui-adapter/react.ts",
+      "type": "registry:lib",
+      "target": "lib/effect-ui-adapter/react.ts"
+    },
+    {
+      "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+      "type": "registry:lib",
+      "target": "lib/effect-ui-adapter/model-runtime.ts"
+    }
+  ]
+}

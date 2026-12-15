@@ -10,6 +10,32 @@ bun add @krak-stack/registry
 
 Install the peer dependencies required by the items you use. Each item's registry documentation lists its dependencies and setup.
 
+The bare package import exposes only `registryVersion`. To measure browser bundle
+size, bundle the subpaths your app imports; the root entry does not load components
+or services.
+
+## Assets
+
+See the [Assets guide](https://krakstack.net/docs/assets). Replace
+`@krak-stack/assets` in existing imports with `@krak-stack/registry/assets`, keeping
+the same subpaths. For example, the typed client is at
+`@krak-stack/registry/assets/client`, and the table is at
+`@krak-stack/registry/assets/asset-table/react` or `/html`.
+
+Apps running the Assets server install the optional PostgreSQL, S3, and Xberg peers:
+
+```sh
+bun add @effect/sql-pg@^4.2.0 @distilled.cloud/s3@1.0.0-rc.24 @xberg-io/xberg@1.0.14
+```
+
+Apps using only the browser client or UI do not need those peers.
+
+En français : remplacez `@krak-stack/assets` par `@krak-stack/registry/assets`
+dans vos imports. Les dépendances PostgreSQL, S3 et Xberg sont nécessaires au
+serveur Assets, mais pas au client navigateur ni aux composants.
+
+## Renderer dependencies
+
 Effect UI HTML consumers do not need React or React DOM. React consumers
 install the React peers required by their components, including
 `react-day-picker` for Date Input, `@tiptap/react` and

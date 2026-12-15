@@ -45,7 +45,7 @@ If you use the package's styling helpers, add its Tailwind source to your global
 
 The package is the best fit for shared runtime code, Effect services, HTTP API helpers, and components that should remain dependency-managed.
 
-For file storage, durable document processing, and searchable passages, use the dedicated [`@krak-stack/assets` package](/docs/assets).
+For file storage, durable document processing, and searchable passages, use [`@krak-stack/registry/assets`](/docs/assets).
 
 ## Install from the shadcn registry
 

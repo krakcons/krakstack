@@ -4005,42 +4005,42 @@
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
       "files": [
         {
-          "path": "packages/assets/src/services/assets/library.ts",
+          "path": "src/services/assets/client/library.ts",
           "type": "registry:lib",
           "target": "services/assets/library.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/use-library.ts",
+          "path": "src/services/assets/client/use-library.ts",
           "type": "registry:lib",
           "target": "services/assets/use-library.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/url.ts",
+          "path": "src/services/assets/client/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/schema.ts",
+          "path": "src/services/assets/schema.ts",
           "type": "registry:lib",
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/react/index.tsx",
+          "path": "src/services/assets/client/components/asset-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/asset-input/react.tsx"
         },
         {
-          "path": "packages/assets/src/components/asset-input/upload.tsx",
+          "path": "src/services/assets/client/components/asset-input/upload.tsx",
           "type": "registry:component",
           "target": "components/asset-input/upload.tsx"
         },
         {
-          "path": "packages/assets/src/components/asset-input/index.ts",
+          "path": "src/services/assets/client/components/asset-input/index.ts",
           "type": "registry:lib",
           "target": "components/asset-input/index.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/schema.ts",
+          "path": "src/services/assets/client/components/asset-input/schema.ts",
           "type": "registry:lib",
           "target": "components/asset-input/schema.ts"
         },
@@ -4093,27 +4093,27 @@
       "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
       "files": [
         {
-          "path": "packages/assets/src/services/assets/url.ts",
+          "path": "src/services/assets/client/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/schema.ts",
+          "path": "src/services/assets/schema.ts",
           "type": "registry:lib",
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/react/index.tsx",
+          "path": "src/services/assets/client/components/asset-table/react/index.tsx",
           "type": "registry:component",
           "target": "components/asset-table/react.tsx"
         },
         {
-          "path": "packages/assets/src/components/asset-table/index.ts",
+          "path": "src/services/assets/client/components/asset-table/index.ts",
           "type": "registry:lib",
           "target": "components/asset-table/index.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/schema.ts",
+          "path": "src/services/assets/client/components/asset-table/schema.ts",
           "type": "registry:lib",
           "target": "components/asset-table/schema.ts"
         },
@@ -4154,32 +4154,32 @@
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
         {
-          "path": "packages/assets/src/services/assets/library.ts",
+          "path": "src/services/assets/client/library.ts",
           "type": "registry:lib",
           "target": "services/assets/library.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/url.ts",
+          "path": "src/services/assets/client/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/schema.ts",
+          "path": "src/services/assets/schema.ts",
           "type": "registry:lib",
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/html/index.ts",
+          "path": "src/services/assets/client/components/asset-input/html/index.ts",
           "type": "registry:component",
           "target": "components/asset-input/html.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/index.ts",
+          "path": "src/services/assets/client/components/asset-input/index.ts",
           "type": "registry:lib",
           "target": "components/asset-input/index.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/schema.ts",
+          "path": "src/services/assets/client/components/asset-input/schema.ts",
           "type": "registry:lib",
           "target": "components/asset-input/schema.ts"
         },
@@ -4221,27 +4221,27 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "packages/assets/src/services/assets/url.ts",
+          "path": "src/services/assets/client/url.ts",
           "type": "registry:lib",
           "target": "services/assets/url.ts"
         },
         {
-          "path": "packages/assets/src/services/assets/schema.ts",
+          "path": "src/services/assets/schema.ts",
           "type": "registry:lib",
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/html/index.ts",
+          "path": "src/services/assets/client/components/asset-table/html/index.ts",
           "type": "registry:component",
           "target": "components/asset-table/html.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/index.ts",
+          "path": "src/services/assets/client/components/asset-table/index.ts",
           "type": "registry:lib",
           "target": "components/asset-table/index.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/schema.ts",
+          "path": "src/services/assets/client/components/asset-table/schema.ts",
           "type": "registry:lib",
           "target": "components/asset-table/schema.ts"
         }

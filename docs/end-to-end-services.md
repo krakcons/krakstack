@@ -48,12 +48,12 @@ shared build script and file conventions.
 
 | Where                                          | Owns                                                                                                                                                 | Examples                                                                                                             |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `schema.ts`                                    | Effect schemas and inferred types for inputs and results                                                                                             | [Docs](../src/services/docs/schema.ts), [Assets](../packages/assets/src/schema.ts)                                   |
-| `index.ts`                                     | `Context.Service`, domain operations, and dependency layers. No browser or HTTP request objects.                                                     | [Docs](../src/services/docs/index.ts), [Assets](../packages/assets/src/index.ts)                                     |
-| `api.group.ts`                                 | Endpoint paths, schemas, errors, and OpenAPI annotations. Safe for typed clients to import.                                                          | [Docs](../src/services/docs/api.group.ts), [Assets](../packages/assets/src/api.group.ts)                             |
-| HTTP handlers                                  | Bind the group to service operations, map errors, and enforce request policy. Use `api.builder.ts` when the implementation warrants a separate file. | [Site API builder](../src/lib/api-builder.ts), [Assets handlers](../packages/assets/src/api.builder.ts)              |
-| `client.ts`, and queries or commands as needed | Typed HTTP client, query keys, mutations, and invalidation. No filesystem, database, or storage implementation imports.                              | [Docs client](../src/services/docs/client.ts), [Assets client](../packages/assets/src/client.ts)                     |
-| `components/`                                  | Shared behavior and renderer-specific views. Host routes own page layout, redirects, and app-specific content.                                       | [Docs React and HTML](../src/services/docs/components), [Asset Table](../packages/assets/src/components/asset-table) |
+| `schema.ts`                                    | Effect schemas and inferred types for inputs and results                                                                                             | [Docs](../src/services/docs/schema.ts), [Assets API](../src/services/assets/api.schema.ts) |
+| `index.ts`                                     | `Context.Service`, domain operations, and dependency layers. No browser or HTTP request objects.                                                     | [Docs](../src/services/docs/index.ts), [Assets](../src/services/assets/index.ts) |
+| `api.group.ts`                                 | Endpoint paths, schemas, errors, and OpenAPI annotations. Safe for typed clients to import.                                                          | [Docs](../src/services/docs/api.group.ts), [Assets](../src/services/assets/api.group.ts) |
+| HTTP handlers                                  | Bind the group to service operations, map errors, and enforce request policy. Use `api.builder.ts` when the implementation warrants a separate file. | [Site API builder](../src/lib/api-builder.ts), [Assets handlers](../src/services/assets/api.builder.ts) |
+| `client/`                                      | Typed HTTP client, query keys, mutations, and invalidation. No filesystem, database, or storage implementation imports.                              | [Docs client](../src/services/docs/client.ts), [Assets client](../src/services/assets/client/index.ts) |
+| `client/components/`                           | Shared behavior and renderer-specific views. Host routes own page layout, redirects, and app-specific content.                                       | [Docs React and HTML](../src/services/docs/components), [Asset Table](../src/services/assets/client/components/asset-table) |
 
 Add only the files you need. For shared React and HTML components, follow the
 [multi-platform component guide](multi-platform-component-style.md).
@@ -68,7 +68,7 @@ independent router layer does not add its endpoints to the root OpenAPI spec.
 ```ts
 // api.ts — example host with public Docs and authenticated Assets
 import { ActorRequired } from "@krak-stack/auth/server";
-import { AssetsApiGroup } from "@krak-stack/assets/api";
+import { AssetsApiGroup } from "@krak-stack/registry/assets/api";
 import { DocsApiGroup } from "@krak-stack/registry/docs/api";
 import { HttpApi } from "effect/http-api";
 
@@ -80,7 +80,7 @@ export const Api = HttpApi.make("AppApi")
 
 ```ts
 // api-builder.ts — handler bindings; provide host layers at composition time
-import { Assets } from "@krak-stack/assets";
+import { Assets } from "@krak-stack/registry/assets";
 import { Docs } from "@krak-stack/registry/docs";
 import { HttpApiBuilder } from "effect/http-api";
 import { Api } from "./api";
@@ -125,7 +125,7 @@ expects the default `AssetsAccess` grants. If the host already defines
 `asset:read` in its project policy, pass a matrix instead:
 
 ```ts
-import { AssetsAccess } from "@krak-stack/assets/access";
+import { AssetsAccess } from "@krak-stack/registry/assets/access";
 
 // Access is the host's project access definition.
 const assetAccess = AssetsAccess.fromMatrix({
@@ -136,7 +136,7 @@ const assetAccess = AssetsAccess.fromMatrix({
 ```
 
 This matrix is read-only: omitted operations are denied. The
-[Assets HTTP handlers](../packages/assets/src/api.builder.ts) take tenant
+[Assets HTTP handlers](../src/services/assets/api.builder.ts) take tenant
 scope from `CurrentActor`, not from request input, and check the required
 grant before storage access. For access to an individual attachment, verify
 both permission to the parent record and its relationship to the attachment.
@@ -159,10 +159,10 @@ workflow payloads rather than depending on a live request context.
   queries and commands. An upload reserves an asset, sends bytes to the
   signed upload URL, then asks the API to finalize it. The server checks
   the verified actor and organization; the
-  [durable workflow](../packages/assets/src/workflows.ts) handles scan and
+  [durable workflow](../src/services/assets/workflows.ts) handles scan and
   publication. The client refreshes the relevant asset queries as state
   changes. Keep storage credentials and storage internals server-side.
-  See the [Assets integration guide](../packages/assets/README.md#api-composition)
+  See the [Assets integration guide](assets.md#api-composition)
   for runtime layers, upload lifecycle, and renderer setup.
 
 ## Events and sessions

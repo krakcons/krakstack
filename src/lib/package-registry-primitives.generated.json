@@ -1,17 +1,4 @@
 {
-  "packages/assets/src/components/asset-input": [
-    "attachment",
-    "button",
-    "dialog",
-    "field"
-  ],
-  "packages/assets/src/components/asset-table": [
-    "attachment",
-    "button",
-    "dialog",
-    "field",
-    "input"
-  ],
   "packages/notifications/src/components/campaigns": [
     "alert-dialog",
     "attachment",

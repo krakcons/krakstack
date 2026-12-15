@@ -15,7 +15,9 @@ component pages use the same list. These are informational requirements, not
 
 ## File layout
 
-Keep each component in one directory under `src/components/`. Add only the files it needs:
+Keep each standalone component in one directory under `src/components/`. Put
+service-backed components under `src/services/<service>/client/components/`.
+Add only the files each component needs:
 
 | File                                  | What belongs there                                                                                             |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |

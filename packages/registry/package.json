@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.28",
+  "version": "0.11.29",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -15,8 +15,78 @@
     "CHANGELOG.md"
   ],
   "type": "module",
+  "main": "./dist/index.js",
   "sideEffects": false,
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./assets": {
+      "types": "./dist/services/assets/index.d.ts",
+      "import": "./dist/services/assets/index.js"
+    },
+    "./assets/schema": {
+      "types": "./dist/services/assets/api.schema.d.ts",
+      "import": "./dist/services/assets/api.schema.js"
+    },
+    "./assets/api": {
+      "types": "./dist/services/assets/api.group.d.ts",
+      "import": "./dist/services/assets/api.group.js"
+    },
+    "./assets/access": {
+      "types": "./dist/services/assets/access.d.ts",
+      "import": "./dist/services/assets/access.js"
+    },
+    "./assets/client": {
+      "types": "./dist/services/assets/client/index.d.ts",
+      "import": "./dist/services/assets/client/index.js"
+    },
+    "./assets/queries": {
+      "types": "./dist/services/assets/client/queries.d.ts",
+      "import": "./dist/services/assets/client/queries.js"
+    },
+    "./assets/commands": {
+      "types": "./dist/services/assets/client/commands.d.ts",
+      "import": "./dist/services/assets/client/commands.js"
+    },
+    "./assets/library": {
+      "types": "./dist/services/assets/client/library.d.ts",
+      "import": "./dist/services/assets/client/library.js"
+    },
+    "./assets/asset-input/react": {
+      "types": "./dist/services/assets/client/components/asset-input/react/index.d.ts",
+      "import": "./dist/services/assets/client/components/asset-input/react/index.js"
+    },
+    "./assets/asset-input/html": {
+      "types": "./dist/services/assets/client/components/asset-input/html/index.d.ts",
+      "import": "./dist/services/assets/client/components/asset-input/html/index.js"
+    },
+    "./assets/asset-table/react": {
+      "types": "./dist/services/assets/client/components/asset-table/react/index.d.ts",
+      "import": "./dist/services/assets/client/components/asset-table/react/index.js"
+    },
+    "./assets/asset-table/html": {
+      "types": "./dist/services/assets/client/components/asset-table/html/index.d.ts",
+      "import": "./dist/services/assets/client/components/asset-table/html/index.js"
+    },
+    "./assets/processing": {
+      "types": "./dist/services/assets/processing.d.ts",
+      "import": "./dist/services/assets/processing.js"
+    },
+    "./assets/workflow": {
+      "types": "./dist/services/assets/workflow.d.ts",
+      "import": "./dist/services/assets/workflow.js"
+    },
+    "./assets/migrations": {
+      "types": "./dist/services/assets/migrations.d.ts",
+      "import": "./dist/services/assets/migrations.js"
+    },
+    "./assets/workflows": {
+      "types": "./dist/services/assets/workflows.d.ts",
+      "import": "./dist/services/assets/workflows.js"
+    },
     "./docs": {
       "types": "./dist/services/docs/index.d.ts",
       "import": "./dist/services/docs/index.js"
@@ -576,7 +646,7 @@
   },
   "scripts": {
     "build": "NODE_ENV=production bun run build.ts",
-    "check:release": "bun run build && bun -e 'await import(\"@lucas-barake/effect-form-react\"); await import(\"./dist/components/effect-form/react/index.js\")'",
+    "check:release": "bun run build && bun -e 'await import(\"@krak-stack/registry\"); await import(\"@krak-stack/registry/assets/client\"); await import(\"@lucas-barake/effect-form-react\"); await import(\"./dist/components/effect-form/react/index.js\")'",
     "prepack": "bun run check:release"
   },
   "dependencies": {
@@ -595,6 +665,7 @@
     "@alchemy.run/kubernetes": "2.0.0-beta.84 || 2.0.0-beta.88",
     "@aws-sdk/client-sesv2": "^3.1068.0",
     "@base-ui/react": "^1.5.0",
+    "@distilled.cloud/s3": "1.0.0-rc.24",
     "@effect/atom-react": "^4.1.0",
     "@effect/platform-browser": "^4.1.0",
     "@effect/sql-pg": "^4.1.0",
@@ -623,6 +694,9 @@
     "react-dom": "^19.2.0"
   },
   "peerDependenciesMeta": {
+    "@distilled.cloud/s3": {
+      "optional": true
+    },
     "@alchemy.run/kubernetes": {
       "optional": true
     },

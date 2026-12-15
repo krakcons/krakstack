@@ -26,12 +26,7 @@ export const getRegistryInstallation = (
     ? platform
     : "react";
   const component = getRegistryRendererDirectory(installItem, renderer);
-  const packageName = getRegistryRendererPath(
-    installItem,
-    renderer,
-  )?.startsWith("packages/assets/")
-    ? "@krak-stack/assets"
-    : "@krak-stack/registry";
+  const packageName = "@krak-stack/registry";
 
   return {
     command: `bunx shadcn@latest add @krak-stack/${installItem.name}`,

@@ -16,7 +16,7 @@ KrakStack Site is the public registry and documentation site for KrakStack. It p
 
 ## Packages
 
-- [`@krak-stack/assets`](./packages/assets) provides organization-scoped asset storage and document processing.
+- [`@krak-stack/registry/assets`](./docs/assets.md) provides organization-scoped asset storage and document processing.
 - [`@krak-stack/notifications`](./packages/notifications) is the recommended durable notification package. It owns PostgreSQL migrations, inbox and preference operations, delivery attempts, Effect persisted-queue jobs, workers, scheduling, and one-shot reminders.
 - [`@krak-stack/registry`](./packages/registry) publishes tree-shakable components and source-compatible Effect services.
 

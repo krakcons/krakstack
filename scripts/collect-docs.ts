@@ -241,9 +241,7 @@ const registryPage = (
     section:
       item.name === "notification-menu"
         ? "notifications"
-        : guide.section === "assets"
-          ? "assets"
-          : sectionByGroup[getRegistryGroup(item)],
+        : sectionByGroup[getRegistryGroup(item)],
     ...(createdAt && { createdAt }),
     ...(updatedAt && { updatedAt }),
     ...(platforms.length > 0 && { itemExamples: { platforms } }),

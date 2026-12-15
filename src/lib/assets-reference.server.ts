@@ -1,4 +1,4 @@
-import { AssetsApi } from "@krak-stack/assets/api";
+import { AssetsApi } from "@krak-stack/registry/assets/api";
 import { Effect, Layer } from "effect";
 import { HttpRouter, HttpServer, HttpServerResponse } from "effect/http";
 import { HttpApiScalar, OpenApi } from "effect/http-api";

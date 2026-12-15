@@ -67,12 +67,12 @@ const htmlSourceItems = registryItems.flatMap((item) => {
 
 it.each(htmlSourceItems)(
   "connects the $name HTML source item to a React-free renderer",
-  ({ item, installItem, name }) => {
+  ({ item, installItem }) => {
     const component = getRegistryRendererDirectory(installItem, "html");
     expect(component).toBeDefined();
     expect(getRegistryInstallation(item, "html")).toMatchObject({
       command: `bunx shadcn@latest add @krak-stack/${installItem.name}`,
-      packagePath: `@krak-stack/${name === "asset-input" || name === "asset-table" ? "assets" : "registry"}/${component}/html`,
+      packagePath: `@krak-stack/registry/${component}/html`,
     });
     expect(getRegistryRendererDirectory(installItem, "react")).toBeUndefined();
     const reactDependencies = (installItem.dependencies ?? []).filter(

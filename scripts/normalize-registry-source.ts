@@ -15,6 +15,14 @@ const sourceLintDirective =
 const adapterImport = 'from "@/lib/effect-ui-adapter/react"';
 const registryAdapterImport = 'from "@/lib/effect-ui-adapter/react.ts"';
 
+// Assets lives under the service's client directory in this repository, but
+// source installs retain their existing paths in the consuming app.
+const assetsInstallPath = (source: string) =>
+  source
+    .replace(/^src\/services\/assets\/client\/components\//, "components/")
+    .replace(/^src\/services\/assets\/(?:client\/)?/, "services/assets/")
+    .replace(/\/(react|html)\/index(\.tsx?)?$/, "/$1$2");
+
 // Source renderers live one level deeper than their established install
 // targets. Rebase module specifiers without changing those targets.
 const rebaseRendererImports = (
@@ -24,18 +32,22 @@ const rebaseRendererImports = (
   content: string,
 ) => {
   if (!isString(path) || !isString(target)) return content;
+  const assets = path.startsWith("src/services/assets/");
   const renderer = /\/(react|html)\/index\.(tsx?)$/.exec(path);
-  if (!renderer || posix.basename(target) !== `${renderer[1]}.${renderer[2]}`)
+  if (
+    !assets &&
+    (!renderer || posix.basename(target) !== `${renderer[1]}.${renderer[2]}`)
+  )
     return content;
 
   const sourceDirectory = posix.dirname(path);
   return content.replace(
     /(\b(?:from\s+|import\s*(?:\(\s*)?))(["'])(\.{1,2}\/[^"'\n]+)\2/g,
     (_match, prefix: string, quote: string, specifier: string) => {
-      const relative = posix.relative(
-        posix.dirname(sourceDirectory),
-        posix.join(sourceDirectory, specifier),
-      );
+      const sourceImport = posix.join(sourceDirectory, specifier);
+      const relative = assets
+        ? posix.relative(posix.dirname(target), assetsInstallPath(sourceImport))
+        : posix.relative(posix.dirname(sourceDirectory), sourceImport);
       const next = relative.startsWith(".") ? relative : `./${relative}`;
       return `${prefix}${quote}${next}${quote}`;
     },

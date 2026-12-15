@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AssetsAccess } from "@krak-stack/assets/access";
+import { AssetsAccess } from "@krak-stack/registry/assets/access";
 import { AccessTable } from "@/lib/access/table/react";
 import { escapeHtml } from "@/components/markdown/server";
 import type { DocsPage } from "./index";

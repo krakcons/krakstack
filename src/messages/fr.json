@@ -697,7 +697,6 @@
   "docs_section_libraries": "Bibliothèques",
   "docs_section_providers": "Fournisseurs",
   "docs_section_services": "Services",
-  "docs_section_assets": "@krak-stack/assets",
   "docs_section_notifications": "@krak-stack/notifications",
   "docs_section_configuration": "Configuration",
   "docs_section_registry": "Registre"

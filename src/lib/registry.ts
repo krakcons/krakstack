@@ -134,7 +134,16 @@ export const getConditionalLayerDependencies = (
   packageConditionalLayers.get(slug);
 
 const guidePackages = new Map<string, readonly string[]>([
-  ["assets", ["@krak-stack/assets", "@effect/sql-pg", "effect"]],
+  [
+    "assets",
+    [
+      "@krak-stack/registry",
+      "@distilled.cloud/s3",
+      "@effect/sql-pg",
+      "@xberg-io/xberg",
+      "effect",
+    ],
+  ],
   ["events", ["@krak-stack/registry", "effect"]],
   ["webhooks", ["@krak-stack/registry", "effect"]],
   ["speech", ["@krak-stack/registry", "effect"]],

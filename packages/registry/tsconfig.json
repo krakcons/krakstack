@@ -11,6 +11,10 @@
     "sourceMap": false
   },
   "files": [
+    "../../src/index.ts",
+    "../../src/services/assets/index.ts",
+    "../../src/services/assets/workflows.ts",
+    "../../src/services/assets/client/commands.ts",
     "../../src/services/docs/index.ts",
     "../../src/services/docs/registry.ts",
     "../../src/services/docs/api.group.ts",
@@ -66,9 +70,9 @@
     "../../src/components/*/react/index.tsx",
     "../../src/components/*/react/index.ts",
     "../../src/components/*/html/index.ts",
+    "../../src/services/assets/client/components/*/react/index.tsx",
+    "../../src/services/assets/client/components/*/html/index.ts",
     "../../src/services/events/client/components/*/react/index.tsx",
-    "../../src/services/events/client/components/*/html/index.ts",
-    "../assets/src/components/*/react/index.tsx",
-    "../assets/src/components/*/html/index.ts"
+    "../../src/services/events/client/components/*/html/index.ts"
   ]
 }
