@@ -81,7 +81,7 @@ describe("AssetInput uploads", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
   });
 
-  it("rejects dropped archives before starting a supported-types-only upload", async () => {
+  it("rejects unsupported files before starting a supported-types-only upload", async () => {
     const upload = vi.fn(async () => "staged");
     render(
       <AssetInput
@@ -98,7 +98,9 @@ describe("AssetInput uploads", () => {
     fireEvent.drop(screen.getByRole("button", { name: "Choose files" }), {
       dataTransfer: {
         files: [
-          new File(["archive"], "course.zip", { type: "application/zip" }),
+          new File(["fixture"], "app.exe", {
+            type: "application/octet-stream",
+          }),
         ],
       },
     });

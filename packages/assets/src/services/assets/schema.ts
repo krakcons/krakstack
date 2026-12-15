@@ -16,6 +16,7 @@ const mimeByExtension = new Map([
   ["txt", "text/plain"],
   ["vtt", "text/vtt"],
   ["xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  ["zip", "application/zip"],
 ]);
 
 export const assetUploadMimeTypes: ReadonlySet<string> = new Set([

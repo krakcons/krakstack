@@ -116,6 +116,8 @@ describe("fileMimeType", () => {
     ["sample.json", "text/plain", "application/json"],
     ["sample.md", "application/octet-stream", "text/markdown"],
     ["sample.txt", "application/octet-stream", "text/plain"],
+    ["export.zip", "", "application/zip"],
+    ["export.ZIP", "application/x-zip-compressed", "application/zip"],
   ])("uses the canonical MIME type for %s", (name, type, expected) => {
     expect(fileMimeType({ name, type })).toBe(expected);
   });

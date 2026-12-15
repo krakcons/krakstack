@@ -137,7 +137,7 @@ it.effect("rejects a dropped image in a document upload", () =>
 );
 
 it.effect(
-  "uses the connected transport for a replacement and emits its published ID",
+  "publishes a ZIP with no browser MIME type through the connected transport",
   () =>
     Effect.gen(function* () {
       const requests: string[] = [];
@@ -163,12 +163,14 @@ it.effect(
         access: { scopeKey: "actor:org", permissions: ["update"] },
         replaceId: "existing",
       });
-      yield* play.drop(chooseFile, { files: [report()] });
+      yield* play.drop(chooseFile, {
+        files: [new File(["test"], "export.zip")],
+      });
       yield* play.click(uploadButton);
       yield* play
         .expect(HtmlLocator.role("button", { name: "Close" }))
         .toExist();
-      expect(requests).toEqual(["report.pdf:existing", "existing:replacement"]);
+      expect(requests).toEqual(["export.zip:existing", "existing:replacement"]);
       expect(
         play.root.emitted.find((event) => event._tag === "Published")?.assetId,
       ).toBe("existing");
