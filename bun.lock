@@ -87,7 +87,7 @@
     },
     "packages/assets": {
       "name": "@krak-stack/assets",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "dependencies": {
         "@distilled.cloud/s3": "https://pkg.distilled.cloud/@distilled.cloud/s3/-/fab7a5e20694ed72c61266f861c01fae9609fa4a97c04dcad0197357a44278a6.tgz",
         "@krak-stack/registry": "workspace:^",
