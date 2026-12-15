@@ -57,10 +57,11 @@ describe("AssetTable", () => {
     await waitFor(() => expect(thumbnail()).toBe(`${url}?v=${+updatedAt}`));
   });
 
-  it("loads before showing scoped rows and refreshes after publication and deletion", async () => {
+  it("loads scoped rows and refreshes after renaming, publishing, and deleting", async () => {
     const id = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
     const reads = vi.fn();
     const deleteRow = vi.fn();
+    const renameRow = vi.fn();
     let name = "First organization.pdf";
     let names = [name];
     const publishedId = "8b926c4e-5137-4ad4-8406-bf855fed5eea";
@@ -82,6 +83,14 @@ describe("AssetTable", () => {
             HttpClient.HttpClient,
             HttpClient.make((request) =>
               Effect.gen(function* () {
+                if (request.method === "PATCH") {
+                  renameRow(request.url);
+                  names[0] = "Renamed.pdf";
+                  return HttpClientResponse.fromWeb(
+                    request,
+                    new Response(null, { status: 204 }),
+                  );
+                }
                 if (request.method === "DELETE") {
                   deleteRow(request.url);
                   yield* Effect.promise(() => pendingDelete);
@@ -167,11 +176,31 @@ describe("AssetTable", () => {
       rerender(
         <AssetTable
           runtime={runtime}
-          access={{ scopeKey: "b", permissions: ["list", "delete"] }}
+          access={{ scopeKey: "b", permissions: ["list", "update", "delete"] }}
         />,
       );
       expect(screen.queryByText("First organization.pdf")).toBeNull();
       expect(await screen.findByText(name)).toBeTruthy();
+      const actions = (filename: string) =>
+        within(
+          screen.getByRole("row", { name: new RegExp(filename) }),
+        ).getByRole("button", { name: "Actions" });
+      fireEvent.click(actions(name));
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+      const edit = within(await screen.findByRole("dialog", { name: "Edit" }));
+      const field = edit.getByRole("textbox", { name: "Name" });
+      expect(field).toHaveProperty("value", name);
+      fireEvent.change(field, { target: { value: " " } });
+      fireEvent.click(edit.getByRole("button", { name: "Save" }));
+      expect(await edit.findByRole("alert")).toBeTruthy();
+      expect(renameRow).not.toHaveBeenCalled();
+      fireEvent.change(field, { target: { value: "Renamed.pdf" } });
+      fireEvent.click(edit.getByRole("button", { name: "Save" }));
+      name = "Renamed.pdf";
+      expect(await screen.findByText(name)).toBeTruthy();
+      expect(renameRow).toHaveBeenCalledWith(
+        `https://app.example.test/api/assets/${id}`,
+      );
       await runtime.runPromise(
         AssetLibraryActions.use((actions) =>
           actions.publish({ assetId: publishedId }),
@@ -179,7 +208,7 @@ describe("AssetTable", () => {
       );
       expect(await screen.findByText("Published.pdf")).toBeTruthy();
       const originalRow = screen.getByRole("row", {
-        name: /Second organization/,
+        name: /Renamed\.pdf/,
       });
       fireEvent.click(
         within(originalRow).getByRole("button", { name: "Actions" }),
@@ -204,7 +233,7 @@ describe("AssetTable", () => {
       expect(deleteRow).toHaveBeenCalledOnce();
       expect(screen.getByText("Published.pdf")).toBeTruthy();
       expect(selectAll().hasAttribute("disabled")).toBe(false);
-      expect(reads).toHaveBeenCalledTimes(6);
+      expect(reads).toHaveBeenCalledTimes(7);
 
       const hook = renderHook(() => useAssetLibrary(runtime, access));
       await waitFor(() => expect(hook.result.current.status).toBe("ready"));

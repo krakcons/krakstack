@@ -198,6 +198,10 @@ export const assetLibraryLayer = Layer.merge(
           ),
         remove: (ids) =>
           deleteAssets(ids).pipe(Effect.provideService(AssetsClient, client)),
+        rename: (assetId, name) =>
+          client.assets
+            .renameAsset({ params: { assetId }, payload: { name } })
+            .pipe(Effect.tap(() => AssetList.invalidate())),
       });
     }),
   ),

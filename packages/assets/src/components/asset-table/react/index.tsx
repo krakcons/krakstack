@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Link2, RefreshCw, Trash2 } from "lucide-react";
+import { Download, Link2, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { Component } from "effect/ui";
 import { Layer } from "effect";
 import { AsyncResult } from "effect/reactivity";
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/data-table";
 import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogClose,
@@ -43,7 +44,7 @@ import {
   assetTableLibraryOptions,
   assetTableLibraryBehaviours,
   AssetTableManagementMessage,
-  RemoveAssetRows,
+  assetTableManagementLayer,
   assetUrl,
 } from "../index";
 import type { AssetTableItem, AssetTableSharedProps } from "../schema";
@@ -58,6 +59,7 @@ export interface AssetTableProps<
   status?: DataTableStatus;
   onDownload?: (asset: T) => void;
   onCopyLink?: (asset: T) => void;
+  onEdit?: (asset: T) => void;
   onReplace?: (asset: T) => void;
   onDelete?: (asset: T) => void;
   onDeleteSelected?: (assets: T[]) => void;
@@ -92,7 +94,7 @@ const ConnectedAssetTable = ({
     () =>
       managementModel.pipe(
         Component.provide(
-          RemoveAssetRows.layer.pipe(Layer.provideMerge(runtime.layer)),
+          assetTableManagementLayer.pipe(Layer.provideMerge(runtime.layer)),
         ),
       ),
     [runtime],
@@ -111,9 +113,13 @@ const ConnectedAssetTable = ({
     send(AssetTableManagementMessage.Delete({ ids }));
   const hasDeleteAccess = access.permissions.includes("delete");
   const canDelete = hasDeleteAccess && !model.deleting;
+  const canUpdate = access.permissions.includes("update");
+  const edit = canUpdate ? model.edit : null;
+  const saving = edit?.status === "saving";
+  const closeEdit = () => send(AssetTableManagementMessage.CloseEdit());
   return (
     <div className="grid gap-4">
-      {replacement && access.permissions.includes("update") && (
+      {replacement && canUpdate && (
         <UploadSession
           key={replacement.id}
           {...libraryUpload(runtime.runPromise, locale, replacement.id)}
@@ -125,6 +131,66 @@ const ConnectedAssetTable = ({
           onReplacementClose={() => replace(null)}
         />
       )}
+      <Dialog
+        open={Boolean(edit)}
+        onOpenChange={(open) => !open && closeEdit()}
+      >
+        {edit && (
+          <DialogContent showCloseButton={false}>
+            <DialogHeader>
+              <DialogTitle>{labels.edit}</DialogTitle>
+              <DialogDescription>{labels.renameDescription}</DialogDescription>
+            </DialogHeader>
+            <form
+              className="grid gap-4"
+              aria-busy={saving}
+              onSubmit={(event) => {
+                event.preventDefault();
+                send(AssetTableManagementMessage.SaveName());
+              }}
+            >
+              <Input
+                aria-label={labels.name}
+                aria-invalid={edit.status === "invalid"}
+                value={edit.name}
+                disabled={saving}
+                onChange={(event) =>
+                  send(
+                    AssetTableManagementMessage.ChangeName({
+                      name: event.target.value,
+                    }),
+                  )
+                }
+              />
+              {(edit.status === "invalid" || edit.status === "failed") && (
+                <p role="alert" className="text-destructive text-sm">
+                  {edit.status === "invalid"
+                    ? labels.renameInvalid
+                    : labels.renameFailed}
+                </p>
+              )}
+              <DialogFooter>
+                {!props.dialogCloseIcon && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={closeEdit}
+                    disabled={saving}
+                  >
+                    {labels.close}
+                  </Button>
+                )}
+                <Button type="submit" disabled={saving}>
+                  {labels.save}
+                </Button>
+              </DialogFooter>
+            </form>
+            {props.dialogCloseIcon && !saving && (
+              <AssetDialogCloseIcon label={labels.close} />
+            )}
+          </DialogContent>
+        )}
+      </Dialog>
       {access.permissions.includes("create") && (
         <AssetInput
           label={labels.title}
@@ -151,11 +217,15 @@ const ConnectedAssetTable = ({
               : undefined,
           ...props.status,
         }}
-        onReplace={
-          props.onReplace ??
-          (access.permissions.includes("update")
-            ? ({ id }) => replace(id)
+        onEdit={
+          props.onEdit ??
+          (canUpdate
+            ? ({ id, name }) =>
+                send(AssetTableManagementMessage.Edit({ id, name }))
             : undefined)
+        }
+        onReplace={
+          props.onReplace ?? (canUpdate ? ({ id }) => replace(id) : undefined)
         }
         onDelete={
           props.onDelete ?? (canDelete ? ({ id }) => remove([id]) : undefined)
@@ -198,6 +268,7 @@ const AssetTableView = <T extends AssetTableItem>({
   dialogCloseIcon,
   onDownload,
   onCopyLink,
+  onEdit,
   onReplace,
   onDelete,
   onDeleteSelected,
@@ -295,6 +366,13 @@ const AssetTableView = <T extends AssetTableItem>({
               assetId: id,
             }),
           )),
+    });
+  if (onEdit)
+    actions.push({
+      id: "edit",
+      name: labels.edit,
+      icon: <Pencil />,
+      onClick: onEdit,
     });
   if (onReplace)
     actions.push({

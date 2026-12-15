@@ -97,7 +97,7 @@ it.effect(
           {
             actorId: "other-org",
             organizationId: "org-b",
-            permissions: ["read"],
+            permissions: ["read", "update"],
           },
         ],
         [
@@ -183,6 +183,12 @@ it.effect(
                   ? Effect.succeed({ url: signedUrl })
                   : Effect.fail(new AssetNotFound({ assetId }));
               },
+              rename: ({ assetId, organizationId, name }) => {
+                expect(name).toBe("New logo.png");
+                return organizationId === "org-a" && assetId === id
+                  ? Effect.void
+                  : Effect.fail(new AssetNotFound({ assetId }));
+              },
               downloadAttachment: ({ organizationId, assetId }) =>
                 organizationId === "org-a" && assetId === id
                   ? Effect.succeed({
@@ -260,7 +266,12 @@ it.effect(
         { disableLogger: true },
       );
       yield* Effect.addFinalizer(() => Effect.promise(web.dispose));
-      const request = (path: string, session: string, body?: object | "POST") =>
+      const request = (
+        path: string,
+        session: string,
+        body?: object | "POST",
+        method = "POST",
+      ) =>
         Effect.promise(() => {
           const verified = sessions.get(session);
           return web.handler(
@@ -268,7 +279,7 @@ it.effect(
               ...(body === "POST"
                 ? { method: "POST" }
                 : body
-                  ? { method: "POST", body: JSON.stringify(body) }
+                  ? { method, body: JSON.stringify(body) }
                   : {}),
               headers: {
                 ...(body ? { "content-type": "application/json" } : {}),
@@ -296,6 +307,12 @@ it.effect(
           );
         });
       const file = `/api/assets/${id}/file`;
+      const rename = (session: string, name: string) =>
+        request(`/api/assets/${id}`, session, { name }, "PATCH");
+      expect((yield* rename("member", "  New logo.png  ")).status).toBe(204);
+      expect((yield* rename("member", "   ")).status).toBe(400);
+      expect((yield* rename("lister", "New logo.png")).status).toBe(403);
+      expect((yield* rename("other-org", "New logo.png")).status).toBe(404);
       const list = yield* request("/api/assets?search=logo", "member");
       expect(list.status).toBe(200);
       expect(list.headers.get("cache-control")).toBe("private, no-store");

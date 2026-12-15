@@ -1,4 +1,4 @@
-import { Effect, Redacted, Schema } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import { WriteClipboard } from "@/components/copy-button/index";
 import {
@@ -17,14 +17,43 @@ import {
   AssetLibraryActions,
   assetLibraryQuery,
 } from "../../services/assets/library";
+import { AssetNameSchema } from "../../services/assets/schema";
 
 const Manage = UiSchema.TaggedEnum({
   Replace: { id: Schema.NullOr(Schema.String) },
+  Edit: { id: Schema.String, name: Schema.String },
+  ChangeName: { name: Schema.String },
+  CloseEdit: {},
+  SaveName: {},
+  NameSaved: { failed: Schema.Boolean },
   Delete: { ids: Schema.Array(Schema.String) },
   Deleted: { failed: Schema.Boolean },
   ActionRequested: { action: AssetActionSchema, assetId: Schema.String },
   DeleteSelected: { assetIds: Schema.Array(Schema.String) },
 });
+
+export class RenameAssetRow extends Command.Service<RenameAssetRow>()(
+  "asset-table/RenameAsset",
+  {
+    args: { id: Schema.String, name: Schema.String },
+    success: Manage,
+  },
+) {
+  static readonly layer = this.toLayer(
+    Effect.map(
+      AssetLibraryActions,
+      (transport) =>
+        ({ id, name }) =>
+          transport.rename(id, name).pipe(
+            Effect.match({
+              onSuccess: () => Manage.NameSaved({ failed: false }),
+              onFailure: () => Manage.NameSaved({ failed: true }),
+            }),
+          ),
+    ),
+  );
+}
+
 export class RemoveAssetRows extends Command.Service<RemoveAssetRows>()(
   "asset-table/DeleteAssets",
   {
@@ -47,10 +76,22 @@ export class RemoveAssetRows extends Command.Service<RemoveAssetRows>()(
     ),
   );
 }
+export const assetTableManagementLayer = Layer.merge(
+  RemoveAssetRows.layer,
+  RenameAssetRow.layer,
+);
 export const assetTableManagementOptions = {
   name: "AssetTableManagement",
   model: Schema.Struct({
     replaceId: Schema.NullOr(Schema.String),
+    edit: Schema.NullOr(
+      Schema.Struct({
+        id: Schema.String,
+        original: Schema.String,
+        name: Schema.String,
+        status: Schema.Literals(["idle", "invalid", "saving", "failed"]),
+      }),
+    ),
     deleting: Schema.Boolean,
     failed: Schema.Boolean,
   }),
@@ -98,9 +139,39 @@ const managementUpdate: (
       ManagementModel,
       ManagementMessage,
       ManagementEvent,
-      RemoveAssetRows
+      RemoveAssetRows | RenameAssetRow
     > = management.update({
   Replace: ($, { id }) => $.evolve({ replaceId: id }),
+  Edit: ($, { id, name }) =>
+    $.model.edit?.status === "saving"
+      ? $.model
+      : $.evolve({ edit: { id, original: name, name, status: "idle" } }),
+  ChangeName: ($, { name }) => {
+    const edit = $.model.edit;
+    return !edit || edit.status === "saving"
+      ? $.model
+      : $.evolve({ edit: { ...edit, name, status: "idle" } });
+  },
+  CloseEdit: ($) =>
+    $.model.edit?.status === "saving" ? $.model : $.evolve({ edit: null }),
+  SaveName: ($) => {
+    const edit = $.model.edit;
+    if (!edit || edit.status === "saving") return $.model;
+    if (edit.name === edit.original) return $.evolve({ edit: null });
+    const result = Schema.decodeResult(AssetNameSchema)(edit.name);
+    if (result._tag === "Failure")
+      return $.evolve({ edit: { ...edit, status: "invalid" } });
+    if (result.success === edit.original) return $.evolve({ edit: null });
+    return $.evolve({ edit: { ...edit, status: "saving" } }).run(
+      RenameAssetRow.make({ id: edit.id, name: result.success }),
+    );
+  },
+  NameSaved: ($, { failed }) => {
+    const edit = $.model.edit;
+    return edit?.status === "saving"
+      ? $.evolve({ edit: failed ? { ...edit, status: "failed" } : null })
+      : $.model;
+  },
   Delete: ($, { ids }) =>
     $.model.deleting
       ? $.model
@@ -114,6 +185,7 @@ const managementUpdate: (
 export const assetTableManagementBehaviours = {
   init: (): ManagementModel => ({
     replaceId: null,
+    edit: null,
     deleting: false,
     failed: false,
   }),
@@ -131,6 +203,12 @@ const defaultMessages = {
     created: "Created",
     updated: "Updated",
     download: "Download",
+    edit: "Edit",
+    renameDescription: "Change the name without replacing the file.",
+    renameInvalid:
+      "Enter a name of 1–255 characters without slashes or control characters.",
+    renameFailed: "Could not rename the asset. Try again.",
+    save: "Save",
     replace: "Replace",
     delete: "Delete",
     deleteSelected: "Delete selected",
@@ -152,6 +230,12 @@ const defaultMessages = {
     created: "Date de création",
     updated: "Dernière modification",
     download: "Télécharger",
+    edit: "Modifier",
+    renameDescription: "Changez le nom sans remplacer le fichier.",
+    renameInvalid:
+      "Saisissez un nom de 1 à 255 caractères, sans barre oblique ni caractère de contrôle.",
+    renameFailed: "Impossible de renommer le fichier. Réessayez.",
+    save: "Enregistrer",
     replace: "Remplacer",
     delete: "Supprimer",
     deleteSelected: "Supprimer la sélection",

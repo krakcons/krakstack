@@ -194,6 +194,10 @@ export class AssetLibraryActions extends Context.Service<
     readonly remove: (
       ids: readonly string[],
     ) => Effect.Effect<AssetDeleteReport, unknown, Query.Cache>;
+    readonly rename: (
+      assetId: string,
+      name: string,
+    ) => Effect.Effect<void, unknown, Query.Cache>;
   }
 >()("@krak-stack/assets/AssetLibraryActions") {}
 

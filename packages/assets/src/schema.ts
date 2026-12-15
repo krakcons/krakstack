@@ -1,4 +1,9 @@
 import { Schema } from "effect";
+import { AssetNameSchema } from "./services/assets/schema.js";
+
+export const AssetRenamePayloadSchema = Schema.Struct({
+  name: AssetNameSchema,
+}).annotate({ identifier: "AssetRenamePayload" });
 
 export const AssetPermissionSchema = Schema.Literals([
   "list",
@@ -181,7 +186,15 @@ export const AssetExtractedChunkSchema = Schema.Struct({
   byteEnd: NonNegativeInt,
   firstPage: Schema.NullOr(Schema.Int),
   lastPage: Schema.NullOr(Schema.Int),
-}).annotate({ identifier: "AssetExtractedChunk" });
+})
+  .check(
+    Schema.makeFilter(
+      ({ byteStart, byteEnd }) =>
+        byteEnd >= byteStart ||
+        "The end offset must not precede the start offset",
+    ),
+  )
+  .annotate({ identifier: "AssetExtractedChunk" });
 
 export const AssetIndexedTextSchema = Schema.Struct({
   ...AssetExtractedTextSchema.fields,
@@ -448,11 +461,15 @@ export const AssetRequestSchema = Schema.Struct({
   ...AssetParamsSchema.fields,
 }).annotate({ identifier: "AssetRequest" });
 
+export const AssetRenameRequestSchema = Schema.Struct({
+  ...AssetRequestSchema.fields,
+  ...AssetRenamePayloadSchema.fields,
+}).annotate({ identifier: "AssetRenameRequest" });
+
 export const AssetProcessingSchema = Schema.Struct({
   id: Schema.String.check(Schema.isUUID()),
   assetId: Schema.String.check(Schema.isUUID()),
   checksum: Schema.String,
-  filename: Schema.String,
   mimeType: Schema.String,
   processorVersion: Schema.Int,
   status: Schema.Literals(["pending", "running", "completed", "failed"]),

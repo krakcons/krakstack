@@ -3,7 +3,7 @@
   "name": "asset-table",
   "type": "registry:component",
   "title": "Asset Table",
-  "description": "Browse assets with image thumbnails, download, and copy-link actions.",
+  "description": "Browse assets with thumbnails and actions to download, copy links, and rename files.",
   "meta": {
     "createdAt": "2026-12-05",
     "updatedAt": "2026-12-15"

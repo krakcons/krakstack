@@ -10,8 +10,8 @@
       "fr": "Tableau de fichiers"
     },
     "description": {
-      "en": "Browse and manage file metadata.",
-      "fr": "Parcourir et gérer les métadonnées des fichiers."
+      "en": "Browse, rename, and manage assets.",
+      "fr": "Parcourir, renommer et gérer les fichiers."
     },
     "section": "assets",
     "order": 24

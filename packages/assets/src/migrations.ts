@@ -7,6 +7,8 @@ import chunksMigration from "./migrations/0002_chunks.js";
 import uploadPublicationsMigration from "./migrations/0003_upload_publications.js";
 import uploadIntentsMigration from "./migrations/0004_upload_intents.js";
 import uploadFinalizationMigration from "./migrations/0005_upload_finalization.js";
+import assetOriginalNameMigration from "./migrations/0006_asset_original_name.js";
+import assetExtractionIdentityMigration from "./migrations/0007_asset_extraction_identity.js";
 
 export const assetMigrations = PgMigrator.fromRecord({
   "1_assets": initialMigration,
@@ -14,6 +16,8 @@ export const assetMigrations = PgMigrator.fromRecord({
   "3_upload_publications": uploadPublicationsMigration,
   "4_upload_intents": uploadIntentsMigration,
   "5_upload_finalization": uploadFinalizationMigration,
+  "6_asset_original_name": assetOriginalNameMigration,
+  "7_asset_extraction_identity": assetExtractionIdentityMigration,
 });
 
 // No schema dump is requested, so layer startup needs only the SQL client.

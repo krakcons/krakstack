@@ -137,11 +137,9 @@ const make = (
     );
     yield* Schema.decodeEffect(AssetProcessingLimitsSchema)(options);
     const sql = yield* SqlClient.SqlClient;
-    const bucket = yield* (
-      options.bucket === undefined
-        ? Config.NonEmptyString("S3_BUCKET")
-        : Schema.decodeUnknownEffect(Schema.NonEmptyString)(options.bucket)
-    );
+    const bucket = yield* options.bucket === undefined
+      ? Config.NonEmptyString("S3_BUCKET")
+      : Schema.decodeUnknownEffect(Schema.NonEmptyString)(options.bucket);
     const s3Context = yield* Effect.context<
       Credentials | HttpClient.HttpClient
     >();
@@ -179,7 +177,8 @@ const make = (
       );
     const semaphore = yield* Semaphore.make(options.concurrency);
 
-    const { list, query, stats, readAsset, lockAsset } = makeAssetCatalog(sql);
+    const { list, query, stats, rename, readAsset, lockAsset } =
+      makeAssetCatalog(sql);
     const readProcessing = SqlSchema.findOneOption({
       Request: AssetProcessingIdSchema,
       Result: AssetProcessingSchema,
@@ -203,9 +202,9 @@ const make = (
         Request: AssetRowSchema,
         Result: AssetProcessingSchema,
         execute: (asset) => sql`
-          INSERT INTO asset_processings (id, asset_id, checksum, filename, mime_type, processor_version)
-          VALUES (${candidateId}, ${asset.id}, ${asset.checksum}, ${asset.name}, ${asset.mimeType}, ${options.processorVersion})
-          ON CONFLICT (asset_id, checksum, filename, mime_type, processor_version)
+          INSERT INTO asset_processings (id, asset_id, checksum, mime_type, processor_version)
+          VALUES (${candidateId}, ${asset.id}, ${asset.checksum}, ${asset.mimeType}, ${options.processorVersion})
+          ON CONFLICT (asset_id, checksum, mime_type, processor_version)
           DO UPDATE SET status = asset_processings.status RETURNING *
         `,
       })(asset);
@@ -737,7 +736,7 @@ const make = (
         Request: AssetRowSchema,
         Result: AssetProcessingSchema,
         execute: (asset) =>
-          sql`SELECT * FROM asset_processings WHERE asset_id = ${asset.id} AND checksum = ${asset.checksum} AND filename = ${asset.name} AND mime_type = ${asset.mimeType} AND processor_version = ${options.processorVersion} LIMIT 1`,
+          sql`SELECT * FROM asset_processings WHERE asset_id = ${asset.id} AND checksum = ${asset.checksum} AND mime_type = ${asset.mimeType} AND processor_version = ${options.processorVersion} LIMIT 1`,
       })(asset);
       if (
         Option.isNone(foundProcessing) ||
@@ -778,7 +777,6 @@ const make = (
         const row = { processing: processing.value, asset: asset.value };
         if (
           row.asset.checksum !== row.processing.checksum ||
-          row.asset.name !== row.processing.filename ||
           row.asset.mimeType !== row.processing.mimeType ||
           row.processing.processorVersion !== options.processorVersion
         ) {
@@ -815,7 +813,6 @@ const make = (
                 {
                   kind: ExtractInputKind.Bytes,
                   bytes,
-                  filename: row.asset.name,
                   mimeType: row.asset.mimeType,
                 },
                 options.extraction,
@@ -898,7 +895,7 @@ const make = (
           // Lock the asset before the processing record, matching replacement's lock order.
           const [asset] = yield* sql`SELECT id FROM assets
           WHERE id = ${processing.processing.assetId} AND checksum = ${processing.processing.checksum}
-            AND name = ${processing.processing.filename} AND mime_type = ${processing.processing.mimeType}
+            AND mime_type = ${processing.processing.mimeType}
           FOR UPDATE`;
           if (
             !asset ||
@@ -960,6 +957,7 @@ const make = (
       list,
       query,
       stats,
+      rename,
       createUpload,
       beginUpload,
       getUploadIntent,

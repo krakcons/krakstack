@@ -1,9 +1,11 @@
-import { Effect } from "effect";
+import { Effect, Option, Schema } from "effect";
 import { SqlSchema, type SqlClient } from "effect/sql";
 import {
   AssetListRequestSchema,
   AssetOrganizationRequestSchema,
   AssetRequestSchema,
+  AssetRenameRequestSchema,
+  AssetNotFound,
   AssetRowSchema,
   AssetStatsSchema,
 } from "./schema.js";
@@ -50,6 +52,29 @@ export const makeAssetCatalog = (sql: SqlClient.SqlClient) => {
           FROM assets WHERE organization_id = ${organizationId}`,
   });
 
+  const saveName = SqlSchema.findOneOption({
+    Request: AssetRenameRequestSchema,
+    Result: Schema.Struct({ id: AssetRowSchema.fields.id }),
+    execute: ({ organizationId, assetId, name }) =>
+      sql`UPDATE assets
+        SET name = ${name},
+            updated_at = CASE WHEN name <> ${name} THEN now() ELSE updated_at END
+        WHERE id = ${assetId} AND organization_id = ${organizationId}
+        RETURNING id`,
+  });
+
+  const rename = Effect.fn("Assets.rename")(function* (
+    request: typeof AssetRenameRequestSchema.Type,
+  ) {
+    const validated = yield* Schema.decodeEffect(AssetRenameRequestSchema)(
+      request,
+    );
+    const row = yield* saveName(validated);
+    if (Option.isNone(row))
+      return yield* new AssetNotFound({ assetId: request.assetId });
+    return yield* Effect.void;
+  });
+
   const query = Effect.fn("Assets.query")(function* (
     request: typeof AssetListRequestSchema.Type,
   ) {
@@ -62,6 +87,7 @@ export const makeAssetCatalog = (sql: SqlClient.SqlClient) => {
     list,
     query,
     stats,
+    rename,
     readAsset: findAsset(false),
     lockAsset: findAsset(true),
   };

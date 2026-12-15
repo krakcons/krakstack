@@ -386,6 +386,23 @@ export const makeAssetsHandlers = (
         );
       }).pipe(Effect.mapError(uploadError)),
   ),
+  renameAsset: handler(
+    AssetsApi,
+    "assets",
+    "renameAsset",
+    ({ params, payload }) =>
+      Effect.gen(function* () {
+        const { organizationId } = yield* requirePermission(access, "update");
+        const assets = yield* Effect.service(service);
+        yield* assets
+          .rename({ ...params, ...payload, organizationId })
+          .pipe(
+            Effect.mapError((error) =>
+              error._tag === "AssetNotFound" ? error : storageError(),
+            ),
+          );
+      }),
+  ),
   deleteAssets: handler(AssetsApi, "assets", "deleteAssets", ({ payload }) =>
     Effect.gen(function* () {
       const { organizationId } = yield* requirePermission(access, "delete");

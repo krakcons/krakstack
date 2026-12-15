@@ -1,5 +1,11 @@
 import { Schema } from "effect";
 
+export const AssetNameSchema = Schema.Trim.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(255),
+  Schema.isPattern(/^[^/\\\p{Cc}]+$/u),
+).annotate({ identifier: "AssetName" });
+
 const mimeByExtension = new Map([
   ["csv", "text/csv"],
   [

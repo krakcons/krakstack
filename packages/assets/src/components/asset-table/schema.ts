@@ -24,6 +24,11 @@ export const AssetTableMessagesSchema = Schema.Record(
     created: text,
     updated: text,
     download: text,
+    edit: text,
+    renameDescription: text,
+    renameInvalid: text,
+    renameFailed: text,
+    save: text,
     replace: text,
     delete: text,
     deleteSelected: text,
@@ -51,6 +56,7 @@ export type AssetTableSharedProps = typeof AssetTablePropsSchema.Type;
 export const AssetActionSchema = Schema.Literals([
   "download",
   "copyLink",
+  "edit",
   "replace",
   "delete",
 ]).annotate({ identifier: "AssetAction" });

@@ -18,6 +18,7 @@ import {
   AssetChunksQuerySchema,
   AssetChunksResponseSchema,
   AssetParamsSchema,
+  AssetRenamePayloadSchema,
   AssetTextChunkInvalid,
   AssetTextVersionChanged,
   AssetUploadInvalid,
@@ -129,6 +130,18 @@ export const AssetsApiGroup = HttpApiGroup.make("assets")
         summary: "Finalize an upload and stream its progress",
         description:
           "Call after the signed PUT succeeds. Requires the initiating actor and the original create or update permission. Pass attemptId for replacements. Streams the current status and subsequent changes, then closes after a terminal status.",
+      }),
+    ),
+    HttpApiEndpoint.patch("renameAsset", "/assets/:assetId", {
+      params: AssetParamsSchema,
+      payload: AssetRenamePayloadSchema,
+      success: HttpApiSchema.NoContent,
+      error: [...accessErrors, AssetNotFound, internal],
+    }).annotateMerge(
+      OpenApi.annotations({
+        summary: "Rename an asset",
+        description:
+          "Requires update access. Changes the name without replacing the file.",
       }),
     ),
     HttpApiEndpoint.delete("deleteAssets", "/assets", {

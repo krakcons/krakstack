@@ -16,6 +16,7 @@ const testLayer = Layer.mergeAll(
     upload: () => Effect.die("Unexpected library upload"),
     publish: () => Effect.die("Unexpected library publication"),
     remove: () => Effect.die("Unexpected library deletion"),
+    rename: () => Effect.die("Unexpected library rename"),
   }),
   assetUploadLayer({
     upload: () => Promise.reject(new Error("Unexpected upload")),
@@ -174,6 +175,7 @@ it.effect(
                 return { status: "published" as const, assetId };
               }),
             remove: () => Effect.die("Unexpected deletion"),
+            rename: () => Effect.die("Unexpected rename"),
           }),
         ),
       );

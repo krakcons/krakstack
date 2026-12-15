@@ -9,7 +9,8 @@
     "attachment",
     "button",
     "dialog",
-    "field"
+    "field",
+    "input"
   ],
   "packages/notifications/src/components/campaigns": [
     "alert-dialog",

@@ -42,7 +42,7 @@ export const makeRetrieval = <E, R>({
         CASE WHEN p.status = 'completed' AND p.truncated IS DISTINCT FROM false
           THEN 'Incomplete extraction requires reprocessing' ELSE p.failure END AS failure
       FROM assets a LEFT JOIN asset_processings p ON p.asset_id = a.id
-        AND p.checksum = a.checksum AND p.filename = a.name AND p.mime_type = a.mime_type
+        AND p.checksum = a.checksum AND p.mime_type = a.mime_type
         AND p.processor_version = ${processorVersion}
       WHERE a.id = ${assetId} AND a.organization_id = ${organizationId}
       ${lock ? sql`FOR SHARE OF a` : sql``}
