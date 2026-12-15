@@ -2,31 +2,78 @@
 
 import * as Kubernetes from "@alchemy.run/kubernetes";
 import type { InputProps } from "alchemy";
+import type * as Effect from "effect/Effect";
+import * as Output from "alchemy/Output";
 import type * as Types from "./types.generated";
 
-type ChartProps<Values> = InputProps<
+type ChartProps<Values, Static extends "values" = never> = InputProps<
   Omit<Kubernetes.HelmChartProps, "chart" | "repo" | "version" | "values"> & {
+    /** Overrides for the pinned chart's default values. */
     values?: Values;
-  }
->;
+  },
+  Static
+> & {
+  /** An Alchemy output to wait for before rendering the chart. */
+  after?: Output.Output<unknown>;
+};
+
 type ManifestMetadata = NonNullable<Kubernetes.KubernetesManifest["metadata"]>;
-type ResourceProps<Spec, Metadata> = InputProps<{
-  cluster: Kubernetes.ManifestProps["cluster"];
-  metadata: Metadata;
-  spec: Spec;
-}>;
+type ResourceProps<Spec, Metadata, Static extends "spec" = never> = InputProps<
+  {
+    /** The Kubernetes cluster on which to apply the resource. */
+    cluster: Kubernetes.ManifestProps["cluster"];
+    /** The resource name, namespace, and other Kubernetes metadata. */
+    metadata: Metadata;
+    /** The desired configuration for this custom resource. */
+    spec: Spec;
+  },
+  Static
+>;
 type NamedMetadata = ManifestMetadata & { name: string };
 
 export const OperatorVersion = "0.29.0";
-export const Operator = (id: string, props: ChartProps<Types.OperatorValues>) =>
+/** Render and apply the cloudnative-pg Helm chart, pinned to 0.29.0. */
+
+export const Operator: {
+  /** Render and apply the cloudnative-pg Helm chart, pinned to 0.29.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.OperatorValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the cloudnative-pg Helm chart, pinned to 0.29.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.OperatorValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.OperatorValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "cloudnative-pg",
+    chart:
+      after === undefined
+        ? "cloudnative-pg"
+        : Output.map(after, () => "cloudnative-pg"),
     repo: "https://cloudnative-pg.github.io/charts",
     version: OperatorVersion,
   });
 
-export const Backup = (
+/** Apply a Backup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Backup: {
+  /** Apply a Backup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Backup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.BackupSpec, NamedMetadata>,
 ) =>
@@ -39,8 +86,35 @@ export const Backup = (
       spec,
     },
   });
+export const BackupFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Backup";
+      metadata: NamedMetadata;
+      spec: Types.BackupSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Cluster = (
+/** Apply a Cluster (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Cluster: {
+  /** Apply a Cluster (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ClusterSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Cluster (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ClusterSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.ClusterSpec, NamedMetadata>,
 ) =>
@@ -53,8 +127,42 @@ export const Cluster = (
       spec,
     },
   });
+export const ClusterFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Cluster";
+      metadata: NamedMetadata;
+      spec: Types.ClusterSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const ClusterImageCatalog = (
+/** Apply a ClusterImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const ClusterImageCatalog: {
+  /** Apply a ClusterImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<
+      Types.ClusterImageCatalogSpec,
+      NamedMetadata & { namespace?: never },
+      "spec"
+    >,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a ClusterImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<
+      Types.ClusterImageCatalogSpec,
+      NamedMetadata & { namespace?: never }
+    >,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -74,8 +182,35 @@ export const ClusterImageCatalog = (
       spec,
     },
   });
+export const ClusterImageCatalogFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "ClusterImageCatalog";
+      metadata: NamedMetadata & { namespace?: never };
+      spec: Types.ClusterImageCatalogSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Database = (
+/** Apply a Database (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Database: {
+  /** Apply a Database (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.DatabaseSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Database (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.DatabaseSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.DatabaseSpec, NamedMetadata>,
 ) =>
@@ -88,8 +223,35 @@ export const Database = (
       spec,
     },
   });
+export const DatabaseFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Database";
+      metadata: NamedMetadata;
+      spec: Types.DatabaseSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const DatabaseRole = (
+/** Apply a DatabaseRole (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const DatabaseRole: {
+  /** Apply a DatabaseRole (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.DatabaseRoleSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a DatabaseRole (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.DatabaseRoleSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -106,6 +268,18 @@ export const DatabaseRole = (
       spec,
     },
   });
+export const DatabaseRoleFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "DatabaseRole";
+      metadata: NamedMetadata;
+      spec: Types.DatabaseRoleSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
 /** Look up a FailoverQuorum reference. The CRD has no writable spec. */
 export const FailoverQuorum = (
@@ -117,7 +291,22 @@ export const FailoverQuorum = (
     kind: "FailoverQuorum",
   });
 
-export const ImageCatalog = (
+/** Apply a ImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const ImageCatalog: {
+  /** Apply a ImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ImageCatalogSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a ImageCatalog (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ImageCatalogSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -134,8 +323,35 @@ export const ImageCatalog = (
       spec,
     },
   });
+export const ImageCatalogFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "ImageCatalog";
+      metadata: NamedMetadata;
+      spec: Types.ImageCatalogSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Pooler = (
+/** Apply a Pooler (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Pooler: {
+  /** Apply a Pooler (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.PoolerSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Pooler (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.PoolerSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.PoolerSpec, NamedMetadata>,
 ) =>
@@ -148,8 +364,35 @@ export const Pooler = (
       spec,
     },
   });
+export const PoolerFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Pooler";
+      metadata: NamedMetadata;
+      spec: Types.PoolerSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Publication = (
+/** Apply a Publication (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Publication: {
+  /** Apply a Publication (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.PublicationSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Publication (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.PublicationSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -166,8 +409,35 @@ export const Publication = (
       spec,
     },
   });
+export const PublicationFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Publication";
+      metadata: NamedMetadata;
+      spec: Types.PublicationSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const ScheduledBackup = (
+/** Apply a ScheduledBackup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const ScheduledBackup: {
+  /** Apply a ScheduledBackup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ScheduledBackupSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a ScheduledBackup (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ScheduledBackupSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -184,8 +454,35 @@ export const ScheduledBackup = (
       spec,
     },
   });
+export const ScheduledBackupFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "ScheduledBackup";
+      metadata: NamedMetadata;
+      spec: Types.ScheduledBackupSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Subscription = (
+/** Apply a Subscription (postgresql.cnpg.io/v1) to Kubernetes. */
+
+export const Subscription: {
+  /** Apply a Subscription (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SubscriptionSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Subscription (postgresql.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SubscriptionSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -202,20 +499,92 @@ export const Subscription = (
       spec,
     },
   });
-
-export const BarmanPluginVersion = "0.8.0";
-export const BarmanPlugin = (
+export const SubscriptionFromManifest = (
   id: string,
-  props: ChartProps<Types.BarmanPluginValues>,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "postgresql.cnpg.io/v1";
+      kind: "Subscription";
+      metadata: NamedMetadata;
+      spec: Types.SubscriptionSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
+
+export const BarmanPluginV070Version = "0.7.0";
+/** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.7.0. */
+
+export const BarmanPluginV070: {
+  /** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.7.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.BarmanPluginV070Values, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.7.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.BarmanPluginV070Values>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (
+  id: string,
+  { after, ...props }: ChartProps<Types.BarmanPluginV070Values>,
 ) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "plugin-barman-cloud",
+    chart:
+      after === undefined
+        ? "plugin-barman-cloud"
+        : Output.map(after, () => "plugin-barman-cloud"),
+    repo: "https://cloudnative-pg.github.io/charts",
+    version: BarmanPluginV070Version,
+  });
+
+export const BarmanPluginVersion = "0.8.0";
+/** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.8.0. */
+
+export const BarmanPlugin: {
+  /** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.8.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.BarmanPluginValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the plugin-barman-cloud Helm chart, pinned to 0.8.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.BarmanPluginValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.BarmanPluginValues>) =>
+  Kubernetes.HelmChart(id, {
+    ...props,
+    chart:
+      after === undefined
+        ? "plugin-barman-cloud"
+        : Output.map(after, () => "plugin-barman-cloud"),
     repo: "https://cloudnative-pg.github.io/charts",
     version: BarmanPluginVersion,
   });
 
-export const ObjectStore = (
+/** Apply a ObjectStore (barmancloud.cnpg.io/v1) to Kubernetes. */
+
+export const ObjectStore: {
+  /** Apply a ObjectStore (barmancloud.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ObjectStoreSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a ObjectStore (barmancloud.cnpg.io/v1) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ObjectStoreSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -232,33 +601,90 @@ export const ObjectStore = (
       spec,
     },
   });
+export const ObjectStoreFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "barmancloud.cnpg.io/v1";
+      kind: "ObjectStore";
+      metadata: NamedMetadata;
+      spec: Types.ObjectStoreSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
 export const ClusterChartVersion = "0.9.0";
-export const ClusterChart = (
-  id: string,
-  props: ChartProps<Types.ClusterChartValues>,
-) =>
+/** Render and apply the cluster Helm chart, pinned to 0.9.0. */
+
+export const ClusterChart: {
+  /** Render and apply the cluster Helm chart, pinned to 0.9.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.ClusterChartValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the cluster Helm chart, pinned to 0.9.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.ClusterChartValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.ClusterChartValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "cluster",
+    chart: after === undefined ? "cluster" : Output.map(after, () => "cluster"),
     repo: "https://cloudnative-pg.github.io/charts",
     version: ClusterChartVersion,
   });
 
 export const SandboxVersion = "0.6.1";
-export const Sandbox = (id: string, props: ChartProps<Types.SandboxValues>) =>
+/** Render and apply the cnpg-sandbox Helm chart, pinned to 0.6.1. */
+
+export const Sandbox: {
+  /** Render and apply the cnpg-sandbox Helm chart, pinned to 0.6.1. */
+
+  (
+    id: string,
+    props: ChartProps<Types.SandboxValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the cnpg-sandbox Helm chart, pinned to 0.6.1. */
+
+  (
+    id: string,
+    props: ChartProps<Types.SandboxValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.SandboxValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "cnpg-sandbox",
+    chart:
+      after === undefined
+        ? "cnpg-sandbox"
+        : Output.map(after, () => "cnpg-sandbox"),
     repo: "https://cloudnative-pg.github.io/charts",
     version: SandboxVersion,
   });
 
 export const PgbenchVersion = "0.1.0";
-export const Pgbench = (id: string, props: ChartProps<Types.PgbenchValues>) =>
+/** Render and apply the pgbench Helm chart, pinned to 0.1.0. */
+
+export const Pgbench: {
+  /** Render and apply the pgbench Helm chart, pinned to 0.1.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.PgbenchValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the pgbench Helm chart, pinned to 0.1.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.PgbenchValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.PgbenchValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "pgbench",
+    chart: after === undefined ? "pgbench" : Output.map(after, () => "pgbench"),
     repo: "https://cloudnative-pg.github.io/charts",
     version: PgbenchVersion,
   });

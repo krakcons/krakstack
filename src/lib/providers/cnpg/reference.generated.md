@@ -468,6 +468,40 @@ Kubernetes-specific extensions (not a substitute for server validation): `x-kube
 - `publicationName` (required; string) — The name of the publication inside the PostgreSQL database in the "publisher"
 - `subscriptionReclaimPolicy` (optional; string; `"delete"`, `"retain"`; default: `"retain"`) — The policy for end-of-life maintenance of this subscription
 
+## `BarmanPluginV070Values`
+
+Helm values for plugin-barman-cloud 0.7.0. [Upstream source](https://github.com/cloudnative-pg/charts/tree/plugin-barman-cloud-v0.7.0/charts/plugin-barman-cloud/values.schema.json).
+
+- `additionalArgs` (optional; default supplied upstream) — Additional arguments to be added to the operator's args list.
+- `additionalEnv` (optional; default supplied upstream) — Array containing extra environment variables which can be templated.
+- `affinity` (optional; default supplied upstream) — Affinity for the operator to be installed.
+- `certificate` (optional; object; default supplied upstream)
+- `commonAnnotations` (optional; default supplied upstream) — Annotations to be added to all other resources.
+- `containerSecurityContext` (optional; object; default supplied upstream) — Container Security Context.
+- `crds` (optional; object; default supplied upstream)
+- `dnsPolicy` (optional; string; default: `""`)
+- `fullnameOverride` (optional; string; default: `""`)
+- `global` (optional; object) — Global values are values that can be accessed from any chart or subchart by exactly the same name.
+- `hostNetwork` (optional; boolean; default: `false`)
+- `image` (optional; object; default supplied upstream)
+- `imagePullSecrets` (optional; default supplied upstream)
+- `nameOverride` (optional; string; default: `""`)
+- `namespaceOverride` (optional; string; default: `""`)
+- `nodeSelector` (optional; default supplied upstream) — Nodeselector for the operator to be installed.
+- `podAnnotations` (optional; default supplied upstream) — Annotations to be added to the pod.
+- `podLabels` (optional; default supplied upstream) — Labels to be added to the pod.
+- `podSecurityContext` (optional; object; default supplied upstream) — Security Context for the whole pod.
+- `priorityClassName` (optional; string; default: `""`) — Priority indicates the importance of a Pod relative to other Pods.
+- `rbac` (optional; object; default supplied upstream)
+- `replicaCount` (optional; integer; default: `1`)
+- `resources` (optional; default supplied upstream)
+- `service` (optional; object; default supplied upstream)
+- `serviceAccount` (optional; object; default supplied upstream)
+- `sidecarImage` (optional; object; default supplied upstream)
+- `tolerations` (optional; default supplied upstream) — Tolerations for the operator to be installed.
+- `topologySpreadConstraints` (optional; default supplied upstream) — Topology Spread Constraints for the operator to be installed.
+- `updateStrategy` (optional; default supplied upstream) — Update strategy for the operator. ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+
 ## `BarmanPluginValues`
 
 Helm values for plugin-barman-cloud 0.8.0. [Upstream source](https://github.com/cloudnative-pg/charts/tree/plugin-barman-cloud-v0.8.0/charts/plugin-barman-cloud/values.schema.json).

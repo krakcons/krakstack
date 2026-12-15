@@ -532,6 +532,42 @@
       "types": "./dist/lib/providers/longhorn/index.d.ts",
       "import": "./dist/lib/providers/longhorn/index.js"
     },
+    "./providers/cert-manager": {
+      "types": "./dist/lib/providers/cert-manager/index.d.ts",
+      "import": "./dist/lib/providers/cert-manager/index.js"
+    },
+    "./providers/clickhouse": {
+      "types": "./dist/lib/providers/clickhouse/index.d.ts",
+      "import": "./dist/lib/providers/clickhouse/index.js"
+    },
+    "./providers/gateway-api": {
+      "types": "./dist/lib/providers/gateway-api/index.d.ts",
+      "import": "./dist/lib/providers/gateway-api/index.js"
+    },
+    "./providers/grafana": {
+      "types": "./dist/lib/providers/grafana/index.d.ts",
+      "import": "./dist/lib/providers/grafana/index.js"
+    },
+    "./providers/kubeai": {
+      "types": "./dist/lib/providers/kubeai/index.d.ts",
+      "import": "./dist/lib/providers/kubeai/index.js"
+    },
+    "./providers/metrics-server": {
+      "types": "./dist/lib/providers/metrics-server/index.d.ts",
+      "import": "./dist/lib/providers/metrics-server/index.js"
+    },
+    "./providers/opentelemetry": {
+      "types": "./dist/lib/providers/opentelemetry/index.d.ts",
+      "import": "./dist/lib/providers/opentelemetry/index.js"
+    },
+    "./providers/percona": {
+      "types": "./dist/lib/providers/percona/index.d.ts",
+      "import": "./dist/lib/providers/percona/index.js"
+    },
+    "./providers/traefik": {
+      "types": "./dist/lib/providers/traefik/index.d.ts",
+      "import": "./dist/lib/providers/traefik/index.js"
+    },
     "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },
@@ -556,7 +592,7 @@
     "web-vitals": "^5.1.0"
   },
   "peerDependencies": {
-    "@alchemy.run/kubernetes": "2.0.0-beta.88",
+    "@alchemy.run/kubernetes": "2.0.0-beta.84 || 2.0.0-beta.88",
     "@aws-sdk/client-sesv2": "^3.1068.0",
     "@base-ui/react": "^1.5.0",
     "@effect/atom-react": "^4.1.0",
@@ -575,7 +611,7 @@
     "@tiptap/react": "^3.35.1",
     "@tiptap/static-renderer": "^3.35.1",
     "@xberg-io/xberg": "1.0.14",
-    "alchemy": "2.0.0-beta.88",
+    "alchemy": "2.0.0-beta.84 || 2.0.0-beta.88",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",

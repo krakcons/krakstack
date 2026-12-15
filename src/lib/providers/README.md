@@ -1,8 +1,10 @@
 # Helm-backed providers
 
 Keep each provider’s docs, registry item, and generated files in its own
-directory. `schemas.generated.ts` contains Effect Schema validators,
-`types.generated.ts` derives public types from those schemas, and
+directory. `schemas.generated.ts` exports Effect Schema validators, and
+`types.generated.ts` exports the public types with upstream JSDoc. Import
+`OperatorValues` for the type and `OperatorValuesSchema` for validation.
+Both are generated from the same schema representation, and
 `resources.generated.ts` supplies the Alchemy constructors.
 `reference.generated.md` lists upstream fields, descriptions and defaults.
 

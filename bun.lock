@@ -174,7 +174,7 @@
         "web-vitals": "^5.1.0",
       },
       "peerDependencies": {
-        "@alchemy.run/kubernetes": "2.0.0-beta.88",
+        "@alchemy.run/kubernetes": "2.0.0-beta.84 || 2.0.0-beta.88",
         "@aws-sdk/client-sesv2": "^3.1068.0",
         "@base-ui/react": "^1.5.0",
         "@effect/atom-react": "^4.1.0",
@@ -193,7 +193,7 @@
         "@tiptap/react": "^3.35.1",
         "@tiptap/static-renderer": "^3.35.1",
         "@xberg-io/xberg": "1.0.14",
-        "alchemy": "2.0.0-beta.88",
+        "alchemy": "2.0.0-beta.84 || 2.0.0-beta.88",
         "class-variance-authority": "^0.7.1",
         "cmdk": "^1.1.1",
         "cn": "^0.3.0",

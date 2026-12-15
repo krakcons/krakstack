@@ -2,20 +2,6 @@
 
 import * as Schema from "effect/Schema";
 
-export type KeelValuesSchema = {
-  readonly helmProvider?: { readonly enabled?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly polling?: {
-    readonly enabled?: boolean;
-    readonly defaultSchedule?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly service?: { readonly enabled?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly nodeSelector?: { readonly [x: string]: string };
-} & { readonly [x: string]: Schema.Json };
-
 export const KeelValuesSchema = Schema.StructWithRest(
   Schema.Struct({
     helmProvider: Schema.optionalKey(

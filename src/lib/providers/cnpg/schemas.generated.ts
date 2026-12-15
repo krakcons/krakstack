@@ -2,174 +2,6 @@
 
 import * as Schema from "effect/Schema";
 
-export type OperatorValuesSchema = {
-  readonly additionalArgs?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly additionalEnv?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly affinity?: { readonly [x: string]: Schema.Json };
-  readonly commonAnnotations?: { readonly [x: string]: Schema.Json };
-  readonly config?: {
-    readonly clusterWide?: boolean;
-    readonly create?: boolean;
-    readonly data?: { readonly [x: string]: Schema.Json };
-    readonly maxConcurrentReconciles?: number;
-    readonly name?: string;
-    readonly secret?: boolean;
-  } & { readonly [x: string]: Schema.Json };
-  readonly containerSecurityContext?: {
-    readonly allowPrivilegeEscalation?: boolean;
-    readonly capabilities?: {
-      readonly drop?: globalThis.ReadonlyArray<string>;
-    } & { readonly [x: string]: Schema.Json };
-    readonly readOnlyRootFilesystem?: boolean;
-    readonly runAsGroup?: number;
-    readonly runAsUser?: number;
-    readonly seccompProfile?: { readonly type?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-  } & { readonly [x: string]: Schema.Json };
-  readonly crds?: { readonly create?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly dnsPolicy?: string;
-  readonly fullnameOverride?: string;
-  readonly global?: { readonly [x: string]: Schema.Json };
-  readonly hostNetwork?: boolean;
-  readonly image?: {
-    readonly pullPolicy?: string;
-    readonly repository?: string;
-    readonly tag?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly imagePullSecrets?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly monitoring?: {
-    readonly grafanaDashboard?: {
-      readonly annotations?: { readonly [x: string]: Schema.Json };
-      readonly configMapName?: string;
-      readonly create?: boolean;
-      readonly labels?: { readonly [x: string]: Schema.Json };
-      readonly namespace?: string;
-      readonly sidecarLabel?: string;
-      readonly sidecarLabelValue?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly podMonitorAdditionalLabels?: { readonly [x: string]: Schema.Json };
-    readonly podMonitorEnabled?: boolean;
-    readonly podMonitorMetricRelabelings?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly podMonitorRelabelings?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-  } & { readonly [x: string]: Schema.Json };
-  readonly monitoringQueriesConfigMap?: {
-    readonly name?: string;
-    readonly queries?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly nameOverride?: string;
-  readonly namespaceOverride?: string;
-  readonly nodeSelector?: { readonly [x: string]: Schema.Json };
-  readonly podAnnotations?: { readonly [x: string]: Schema.Json };
-  readonly podLabels?: { readonly [x: string]: Schema.Json };
-  readonly podSecurityContext?: {
-    readonly runAsNonRoot?: boolean;
-    readonly seccompProfile?: { readonly type?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-  } & { readonly [x: string]: Schema.Json };
-  readonly priorityClassName?: string;
-  readonly rbac?: {
-    readonly aggregateClusterRoles?: boolean;
-    readonly create?: boolean;
-  } & { readonly [x: string]: Schema.Json };
-  readonly replicaCount?: number;
-  readonly resources?: { readonly [x: string]: Schema.Json };
-  readonly service?: {
-    readonly ipFamilies?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly ipFamilyPolicy?: string;
-    readonly name?: string;
-    readonly port?: number;
-    readonly type?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly serviceAccount?: {
-    readonly create?: boolean;
-    readonly name?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly tolerations?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly topologySpreadConstraints?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly updateStrategy?: { readonly [x: string]: Schema.Json };
-  readonly webhook?: {
-    readonly livenessProbe?: { readonly initialDelaySeconds?: number } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly mutating?: {
-      readonly create?: boolean;
-      readonly failurePolicy?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly port?: number;
-    readonly readinessProbe?: { readonly initialDelaySeconds?: number } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly startupProbe?: {
-      readonly failureThreshold?: number;
-      readonly periodSeconds?: number;
-    } & { readonly [x: string]: Schema.Json };
-    readonly validating?: {
-      readonly create?: boolean;
-      readonly failurePolicy?: string;
-    } & { readonly [x: string]: Schema.Json };
-  } & { readonly [x: string]: Schema.Json };
-} & { readonly [x: string]: Schema.Json };
-
 export const OperatorValuesSchema = Schema.StructWithRest(
   Schema.Struct({
     additionalArgs: Schema.optionalKey(
@@ -894,68 +726,6 @@ export const OperatorValuesSchema = Schema.StructWithRest(
   ],
 ).annotate({ identifier: "OperatorValuesSchema" });
 
-export type BackupStatusSchema = {
-  readonly azureCredentials?: {
-    readonly connectionString?: { readonly key: string; readonly name: string };
-    readonly inheritFromAzureAD?: boolean;
-    readonly storageAccount?: { readonly key: string; readonly name: string };
-    readonly storageKey?: { readonly key: string; readonly name: string };
-    readonly storageSasToken?: { readonly key: string; readonly name: string };
-    readonly useDefaultAzureCredentials?: boolean;
-  };
-  readonly backupId?: string;
-  readonly backupLabelFile?: string;
-  readonly backupName?: string;
-  readonly beginLSN?: string;
-  readonly beginWal?: string;
-  readonly commandError?: string;
-  readonly commandOutput?: string;
-  readonly destinationPath?: string;
-  readonly encryption?: string;
-  readonly endLSN?: string;
-  readonly endWal?: string;
-  readonly endpointCA?: { readonly key: string; readonly name: string };
-  readonly endpointURL?: string;
-  readonly error?: string;
-  readonly googleCredentials?: {
-    readonly applicationCredentials?: {
-      readonly key: string;
-      readonly name: string;
-    };
-    readonly gkeEnvironment?: boolean;
-  };
-  readonly instanceID?: {
-    readonly ContainerID?: string;
-    readonly podName?: string;
-    readonly sessionID?: string;
-  };
-  readonly majorVersion?: number;
-  readonly method?: string;
-  readonly online?: boolean;
-  readonly phase?: string;
-  readonly pluginMetadata?: { readonly [x: string]: string };
-  readonly reconciliationStartedAt?: string;
-  readonly reconciliationTerminatedAt?: string;
-  readonly s3Credentials?: {
-    readonly accessKeyId?: { readonly key: string; readonly name: string };
-    readonly inheritFromIAMRole?: boolean;
-    readonly region?: { readonly key: string; readonly name: string };
-    readonly secretAccessKey?: { readonly key: string; readonly name: string };
-    readonly sessionToken?: { readonly key: string; readonly name: string };
-  };
-  readonly serverName?: string;
-  readonly snapshotBackupStatus?: {
-    readonly elements?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly tablespaceName?: string;
-      readonly type: string;
-    }>;
-  };
-  readonly startedAt?: string;
-  readonly stoppedAt?: string;
-  readonly tablespaceMapFile?: string;
-};
-
 export const BackupStatusSchema = Schema.Struct({
   azureCredentials: Schema.optionalKey(
     Schema.Struct({
@@ -1264,21 +1034,6 @@ export const BackupStatusSchema = Schema.Struct({
   identifier: "BackupStatusSchema",
 });
 
-export type BackupSpecSchema = {
-  readonly cluster: { readonly name: string };
-  readonly method?: "barmanObjectStore" | "volumeSnapshot" | "plugin";
-  readonly online?: boolean;
-  readonly onlineConfiguration?: {
-    readonly immediateCheckpoint?: boolean;
-    readonly waitForArchive?: boolean;
-  };
-  readonly pluginConfiguration?: {
-    readonly name: string;
-    readonly parameters?: { readonly [x: string]: string };
-  };
-  readonly target?: "primary" | "prefer-standby";
-};
-
 export const BackupSpecSchema = Schema.Struct({
   cluster: Schema.Struct({
     name: Schema.String.annotate({ description: "Name of the referent." }),
@@ -1345,175 +1100,6 @@ export const BackupSpecSchema = Schema.Struct({
     "Specification of the desired behavior of the backup.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "BackupSpecSchema",
 });
-
-export type ClusterStatusSchema = {
-  readonly availableArchitectures?: globalThis.ReadonlyArray<{
-    readonly goArch: string;
-    readonly hash: string;
-  }>;
-  readonly certificates?: {
-    readonly clientCASecret?: string;
-    readonly expirations?: { readonly [x: string]: string };
-    readonly replicationTLSSecret?: string;
-    readonly serverAltDNSNames?: globalThis.ReadonlyArray<string>;
-    readonly serverCASecret?: string;
-    readonly serverTLSSecret?: string;
-  };
-  readonly cloudNativePGCommitHash?: string;
-  readonly cloudNativePGOperatorHash?: string;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastTransitionTime: string;
-    readonly message: string;
-    readonly observedGeneration?: number;
-    readonly reason: string;
-    readonly status: "True" | "False" | "Unknown";
-    readonly type: string;
-  }>;
-  readonly configMapResourceVersion?: {
-    readonly metrics?: { readonly [x: string]: string };
-  };
-  readonly currentPrimary?: string;
-  readonly currentPrimaryFailingSinceTimestamp?: string;
-  readonly currentPrimaryTimestamp?: string;
-  readonly danglingPVC?: globalThis.ReadonlyArray<string>;
-  readonly demotionToken?: string;
-  readonly firstRecoverabilityPoint?: string;
-  readonly firstRecoverabilityPointByMethod?: { readonly [x: string]: string };
-  readonly healthyPVC?: globalThis.ReadonlyArray<string>;
-  readonly image?: string;
-  readonly initializingPVC?: globalThis.ReadonlyArray<string>;
-  readonly instanceNames?: globalThis.ReadonlyArray<string>;
-  readonly instances?: number;
-  readonly instancesReportedState?: {
-    readonly [x: string]: {
-      readonly ip?: string;
-      readonly isPrimary: boolean;
-      readonly timeLineID?: number;
-    };
-  };
-  readonly instancesStatus?: {
-    readonly [x: string]: globalThis.ReadonlyArray<string>;
-  };
-  readonly jobCount?: number;
-  readonly lastFailedBackup?: string;
-  readonly lastPromotionToken?: string;
-  readonly lastSuccessfulBackup?: string;
-  readonly lastSuccessfulBackupByMethod?: { readonly [x: string]: string };
-  readonly latestGeneratedNode?: number;
-  readonly managedRolesStatus?: {
-    readonly byStatus?: {
-      readonly [x: string]: globalThis.ReadonlyArray<string>;
-    };
-    readonly cannotReconcile?: {
-      readonly [x: string]: globalThis.ReadonlyArray<string>;
-    };
-    readonly passwordStatus?: {
-      readonly [x: string]: {
-        readonly resourceVersion?: string;
-        readonly transactionID?: number;
-      };
-    };
-  };
-  readonly onlineUpdateEnabled?: boolean;
-  readonly operatorCertificateFingerprint?: string;
-  readonly pgDataImageInfo?: {
-    readonly extensions?: globalThis.ReadonlyArray<{
-      readonly bin_path?: globalThis.ReadonlyArray<string>;
-      readonly dynamic_library_path?: globalThis.ReadonlyArray<string>;
-      readonly env?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-      readonly extension_control_path?: globalThis.ReadonlyArray<string>;
-      readonly image?: {
-        readonly pullPolicy?: string;
-        readonly reference?: string;
-      };
-      readonly ld_library_path?: globalThis.ReadonlyArray<string>;
-      readonly name: string;
-    }>;
-    readonly image: string;
-    readonly majorVersion: number;
-  };
-  readonly phase?: string;
-  readonly phaseReason?: string;
-  readonly pluginStatus?: globalThis.ReadonlyArray<{
-    readonly backupCapabilities?: globalThis.ReadonlyArray<string>;
-    readonly capabilities?: globalThis.ReadonlyArray<string>;
-    readonly name: string;
-    readonly operatorCapabilities?: globalThis.ReadonlyArray<string>;
-    readonly restoreJobHookCapabilities?: globalThis.ReadonlyArray<string>;
-    readonly status?: string;
-    readonly version: string;
-    readonly walCapabilities?: globalThis.ReadonlyArray<string>;
-  }>;
-  readonly podSelectorRefs?: globalThis.ReadonlyArray<{
-    readonly ips?: globalThis.ReadonlyArray<string>;
-    readonly name: string;
-  }>;
-  readonly poolerIntegrations?: {
-    readonly pgBouncerIntegration?: {
-      readonly secrets?: globalThis.ReadonlyArray<string>;
-    };
-  };
-  readonly pvcCount?: number;
-  readonly readService?: string;
-  readonly readyInstances?: number;
-  readonly resizingPVC?: globalThis.ReadonlyArray<string>;
-  readonly secretsResourceVersion?: {
-    readonly applicationSecretVersion?: string;
-    readonly barmanEndpointCA?: string;
-    readonly caSecretVersion?: string;
-    readonly clientCaSecretVersion?: string;
-    readonly externalClusterSecretVersion?: { readonly [x: string]: string };
-    readonly managedRoleSecretVersion?: { readonly [x: string]: string };
-    readonly metrics?: { readonly [x: string]: string };
-    readonly replicationSecretVersion?: string;
-    readonly serverCaSecretVersion?: string;
-    readonly serverSecretVersion?: string;
-    readonly superuserSecretVersion?: string;
-  };
-  readonly selector?: string;
-  readonly switchReplicaClusterStatus?: { readonly inProgress?: boolean };
-  readonly systemID?: string;
-  readonly tablespacesStatus?: globalThis.ReadonlyArray<{
-    readonly error?: string;
-    readonly name: string;
-    readonly owner?: string;
-    readonly state: string;
-  }>;
-  readonly targetPgDataImageInfo?: {
-    readonly extensions?: globalThis.ReadonlyArray<{
-      readonly bin_path?: globalThis.ReadonlyArray<string>;
-      readonly dynamic_library_path?: globalThis.ReadonlyArray<string>;
-      readonly env?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-      readonly extension_control_path?: globalThis.ReadonlyArray<string>;
-      readonly image?: {
-        readonly pullPolicy?: string;
-        readonly reference?: string;
-      };
-      readonly ld_library_path?: globalThis.ReadonlyArray<string>;
-      readonly name: string;
-    }>;
-    readonly image: string;
-    readonly majorVersion: number;
-  };
-  readonly targetPrimary?: string;
-  readonly targetPrimaryTimestamp?: string;
-  readonly timelineID?: number;
-  readonly topology?: {
-    readonly instances?: {
-      readonly [x: string]: { readonly [x: string]: string };
-    };
-    readonly nodesUsed?: number;
-    readonly successfullyExtracted?: boolean;
-  };
-  readonly unusablePVC?: globalThis.ReadonlyArray<string>;
-  readonly writeService?: string;
-};
 
 export const ClusterStatusSchema = Schema.Struct({
   availableArchitectures: Schema.optionalKey(
@@ -2423,1105 +2009,6 @@ export const ClusterStatusSchema = Schema.Struct({
     "Most recently observed status of the cluster. This data may not be up\nto date. Populated by the system. Read-only.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "ClusterStatusSchema",
 });
-
-export type ClusterSpecSchema = {
-  readonly affinity?: {
-    readonly additionalPodAffinity?: {
-      readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-        readonly podAffinityTerm: {
-          readonly labelSelector?: {
-            readonly matchExpressions?: globalThis.ReadonlyArray<{
-              readonly key: string;
-              readonly operator: string;
-              readonly values?: globalThis.ReadonlyArray<string>;
-            }>;
-            readonly matchLabels?: { readonly [x: string]: string };
-          };
-          readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-          readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-          readonly namespaceSelector?: {
-            readonly matchExpressions?: globalThis.ReadonlyArray<{
-              readonly key: string;
-              readonly operator: string;
-              readonly values?: globalThis.ReadonlyArray<string>;
-            }>;
-            readonly matchLabels?: { readonly [x: string]: string };
-          };
-          readonly namespaces?: globalThis.ReadonlyArray<string>;
-          readonly topologyKey: string;
-        };
-        readonly weight: number;
-      }>;
-      readonly requiredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-        readonly labelSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-        readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-        readonly namespaceSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly namespaces?: globalThis.ReadonlyArray<string>;
-        readonly topologyKey: string;
-      }>;
-    };
-    readonly additionalPodAntiAffinity?: {
-      readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-        readonly podAffinityTerm: {
-          readonly labelSelector?: {
-            readonly matchExpressions?: globalThis.ReadonlyArray<{
-              readonly key: string;
-              readonly operator: string;
-              readonly values?: globalThis.ReadonlyArray<string>;
-            }>;
-            readonly matchLabels?: { readonly [x: string]: string };
-          };
-          readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-          readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-          readonly namespaceSelector?: {
-            readonly matchExpressions?: globalThis.ReadonlyArray<{
-              readonly key: string;
-              readonly operator: string;
-              readonly values?: globalThis.ReadonlyArray<string>;
-            }>;
-            readonly matchLabels?: { readonly [x: string]: string };
-          };
-          readonly namespaces?: globalThis.ReadonlyArray<string>;
-          readonly topologyKey: string;
-        };
-        readonly weight: number;
-      }>;
-      readonly requiredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-        readonly labelSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-        readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-        readonly namespaceSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly namespaces?: globalThis.ReadonlyArray<string>;
-        readonly topologyKey: string;
-      }>;
-    };
-    readonly enablePodAntiAffinity?: boolean;
-    readonly nodeAffinity?: {
-      readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-        readonly preference: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchFields?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-        };
-        readonly weight: number;
-      }>;
-      readonly requiredDuringSchedulingIgnoredDuringExecution?: {
-        readonly nodeSelectorTerms: globalThis.ReadonlyArray<{
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchFields?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-        }>;
-      };
-    };
-    readonly nodeSelector?: { readonly [x: string]: string };
-    readonly podAntiAffinityType?: string;
-    readonly tolerations?: globalThis.ReadonlyArray<{
-      readonly effect?: string;
-      readonly key?: string;
-      readonly operator?: string;
-      readonly tolerationSeconds?: number;
-      readonly value?: string;
-    }>;
-    readonly topologyKey?: string;
-  };
-  readonly backup?: {
-    readonly barmanObjectStore?: {
-      readonly azureCredentials?: {
-        readonly connectionString?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly inheritFromAzureAD?: boolean;
-        readonly storageAccount?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly storageKey?: { readonly key: string; readonly name: string };
-        readonly storageSasToken?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly useDefaultAzureCredentials?: boolean;
-      };
-      readonly data?: {
-        readonly additionalCommandArgs?: globalThis.ReadonlyArray<string>;
-        readonly compression?: "bzip2" | "gzip" | "lz4" | "snappy";
-        readonly encryption?: "AES256" | "aws:kms";
-        readonly immediateCheckpoint?: boolean;
-        readonly jobs?: number;
-      };
-      readonly destinationPath: string;
-      readonly endpointCA?: { readonly key: string; readonly name: string };
-      readonly endpointURL?: string;
-      readonly googleCredentials?: {
-        readonly applicationCredentials?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly gkeEnvironment?: boolean;
-      };
-      readonly historyTags?: { readonly [x: string]: string };
-      readonly s3Credentials?: {
-        readonly accessKeyId?: { readonly key: string; readonly name: string };
-        readonly inheritFromIAMRole?: boolean;
-        readonly region?: { readonly key: string; readonly name: string };
-        readonly secretAccessKey?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly sessionToken?: { readonly key: string; readonly name: string };
-      };
-      readonly serverName?: string;
-      readonly tags?: { readonly [x: string]: string };
-      readonly wal?: {
-        readonly archiveAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-        readonly compression?:
-          "bzip2" | "gzip" | "lz4" | "snappy" | "xz" | "zstd";
-        readonly encryption?: "AES256" | "aws:kms";
-        readonly maxParallel?: number;
-        readonly restoreAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-      };
-    };
-    readonly retentionPolicy?: string;
-    readonly target?: "primary" | "prefer-standby";
-    readonly volumeSnapshot?: {
-      readonly annotations?: { readonly [x: string]: string };
-      readonly className?: string;
-      readonly labels?: { readonly [x: string]: string };
-      readonly online?: boolean;
-      readonly onlineConfiguration?: {
-        readonly immediateCheckpoint?: boolean;
-        readonly waitForArchive?: boolean;
-      };
-      readonly snapshotOwnerReference?: "none" | "cluster" | "backup";
-      readonly tablespaceClassName?: { readonly [x: string]: string };
-      readonly walClassName?: string;
-    };
-  };
-  readonly bootstrap?: {
-    readonly initdb?: {
-      readonly builtinLocale?: string;
-      readonly dataChecksums?: boolean;
-      readonly database?: string;
-      readonly encoding?: string;
-      readonly icuLocale?: string;
-      readonly icuRules?: string;
-      readonly import?: {
-        readonly databases: globalThis.ReadonlyArray<string>;
-        readonly pgDumpExtraOptions?: globalThis.ReadonlyArray<string>;
-        readonly pgRestoreDataOptions?: globalThis.ReadonlyArray<string>;
-        readonly pgRestoreExtraOptions?: globalThis.ReadonlyArray<string>;
-        readonly pgRestorePostdataOptions?: globalThis.ReadonlyArray<string>;
-        readonly pgRestorePredataOptions?: globalThis.ReadonlyArray<string>;
-        readonly postImportApplicationSQL?: globalThis.ReadonlyArray<string>;
-        readonly roles?: globalThis.ReadonlyArray<string>;
-        readonly schemaOnly?: boolean;
-        readonly source: { readonly externalCluster: string };
-        readonly type: "microservice" | "monolith";
-      };
-      readonly locale?: string;
-      readonly localeCType?: string;
-      readonly localeCollate?: string;
-      readonly localeProvider?: string;
-      readonly options?: globalThis.ReadonlyArray<string>;
-      readonly owner?: string;
-      readonly postInitApplicationSQL?: globalThis.ReadonlyArray<string>;
-      readonly postInitApplicationSQLRefs?: {
-        readonly configMapRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-        readonly secretRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-      };
-      readonly postInitSQL?: globalThis.ReadonlyArray<string>;
-      readonly postInitSQLRefs?: {
-        readonly configMapRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-        readonly secretRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-      };
-      readonly postInitTemplateSQL?: globalThis.ReadonlyArray<string>;
-      readonly postInitTemplateSQLRefs?: {
-        readonly configMapRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-        readonly secretRefs?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly name: string;
-        }>;
-      };
-      readonly secret?: { readonly name: string };
-      readonly walSegmentSize?: number;
-    };
-    readonly pg_basebackup?: {
-      readonly database?: string;
-      readonly owner?: string;
-      readonly secret?: { readonly name: string };
-      readonly source: string;
-    };
-    readonly recovery?: {
-      readonly backup?: {
-        readonly endpointCA?: { readonly key: string; readonly name: string };
-        readonly name: string;
-      };
-      readonly database?: string;
-      readonly owner?: string;
-      readonly recoveryTarget?: {
-        readonly backupID?: string;
-        readonly exclusive?: boolean;
-        readonly targetImmediate?: boolean;
-        readonly targetLSN?: string;
-        readonly targetName?: string;
-        readonly targetTLI?: string;
-        readonly targetTime?: string;
-        readonly targetXID?: string;
-      };
-      readonly secret?: { readonly name: string };
-      readonly source?: string;
-      readonly volumeSnapshots?: {
-        readonly storage: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-        };
-        readonly tablespaceStorage?: {
-          readonly [x: string]: {
-            readonly apiGroup?: string;
-            readonly kind: string;
-            readonly name: string;
-          };
-        };
-        readonly walStorage?: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-        };
-      };
-    };
-  };
-  readonly certificates?: {
-    readonly clientCASecret?: string;
-    readonly replicationTLSSecret?: string;
-    readonly serverAltDNSNames?: globalThis.ReadonlyArray<string>;
-    readonly serverCASecret?: string;
-    readonly serverTLSSecret?: string;
-  };
-  readonly description?: string;
-  readonly enablePDB?: boolean;
-  readonly enableSuperuserAccess?: boolean;
-  readonly env?: globalThis.ReadonlyArray<{
-    readonly name: string;
-    readonly value?: string;
-    readonly valueFrom?: {
-      readonly configMapKeyRef?: {
-        readonly key: string;
-        readonly name?: string;
-        readonly optional?: boolean;
-      };
-      readonly fieldRef?: {
-        readonly apiVersion?: string;
-        readonly fieldPath: string;
-      };
-      readonly fileKeyRef?: {
-        readonly key: string;
-        readonly optional?: boolean;
-        readonly path: string;
-        readonly volumeName: string;
-      };
-      readonly resourceFieldRef?: {
-        readonly containerName?: string;
-        readonly divisor?: number | string;
-        readonly resource: string;
-      };
-      readonly secretKeyRef?: {
-        readonly key: string;
-        readonly name?: string;
-        readonly optional?: boolean;
-      };
-    };
-  }>;
-  readonly envFrom?: globalThis.ReadonlyArray<{
-    readonly configMapRef?: {
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-    readonly prefix?: string;
-    readonly secretRef?: {
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-  }>;
-  readonly ephemeralVolumeSource?: {
-    readonly volumeClaimTemplate?: {
-      readonly metadata?: { readonly [x: string]: never };
-      readonly spec: {
-        readonly accessModes?: globalThis.ReadonlyArray<string>;
-        readonly dataSource?: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-        };
-        readonly dataSourceRef?: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-          readonly namespace?: string;
-        };
-        readonly resources?: {
-          readonly limits?: { readonly [x: string]: number | string };
-          readonly requests?: { readonly [x: string]: number | string };
-        };
-        readonly selector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly storageClassName?: string;
-        readonly volumeAttributesClassName?: string;
-        readonly volumeMode?: string;
-        readonly volumeName?: string;
-      };
-    };
-  };
-  readonly ephemeralVolumesSizeLimit?: {
-    readonly shm?: number | string;
-    readonly temporaryData?: number | string;
-  };
-  readonly externalClusters?: globalThis.ReadonlyArray<{
-    readonly barmanObjectStore?: {
-      readonly azureCredentials?: {
-        readonly connectionString?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly inheritFromAzureAD?: boolean;
-        readonly storageAccount?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly storageKey?: { readonly key: string; readonly name: string };
-        readonly storageSasToken?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly useDefaultAzureCredentials?: boolean;
-      };
-      readonly data?: {
-        readonly additionalCommandArgs?: globalThis.ReadonlyArray<string>;
-        readonly compression?: "bzip2" | "gzip" | "lz4" | "snappy";
-        readonly encryption?: "AES256" | "aws:kms";
-        readonly immediateCheckpoint?: boolean;
-        readonly jobs?: number;
-      };
-      readonly destinationPath: string;
-      readonly endpointCA?: { readonly key: string; readonly name: string };
-      readonly endpointURL?: string;
-      readonly googleCredentials?: {
-        readonly applicationCredentials?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly gkeEnvironment?: boolean;
-      };
-      readonly historyTags?: { readonly [x: string]: string };
-      readonly s3Credentials?: {
-        readonly accessKeyId?: { readonly key: string; readonly name: string };
-        readonly inheritFromIAMRole?: boolean;
-        readonly region?: { readonly key: string; readonly name: string };
-        readonly secretAccessKey?: {
-          readonly key: string;
-          readonly name: string;
-        };
-        readonly sessionToken?: { readonly key: string; readonly name: string };
-      };
-      readonly serverName?: string;
-      readonly tags?: { readonly [x: string]: string };
-      readonly wal?: {
-        readonly archiveAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-        readonly compression?:
-          "bzip2" | "gzip" | "lz4" | "snappy" | "xz" | "zstd";
-        readonly encryption?: "AES256" | "aws:kms";
-        readonly maxParallel?: number;
-        readonly restoreAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-      };
-    };
-    readonly connectionParameters?: { readonly [x: string]: string };
-    readonly name: string;
-    readonly password?: {
-      readonly key: string;
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-    readonly plugin?: {
-      readonly enabled?: boolean;
-      readonly isWALArchiver?: boolean;
-      readonly name: string;
-      readonly parameters?: { readonly [x: string]: string };
-    };
-    readonly sslCert?: {
-      readonly key: string;
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-    readonly sslKey?: {
-      readonly key: string;
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-    readonly sslRootCert?: {
-      readonly key: string;
-      readonly name?: string;
-      readonly optional?: boolean;
-    };
-  }>;
-  readonly failoverDelay?: number;
-  readonly imageCatalogRef?: {
-    readonly apiGroup?: string;
-    readonly kind: string;
-    readonly major: number;
-    readonly name: string;
-  };
-  readonly imageName?: string;
-  readonly imagePullPolicy?: string;
-  readonly imagePullSecrets?: globalThis.ReadonlyArray<{
-    readonly name: string;
-  }>;
-  readonly inheritedMetadata?: {
-    readonly annotations?: { readonly [x: string]: string };
-    readonly labels?: { readonly [x: string]: string };
-  };
-  readonly instances?: number;
-  readonly livenessProbeTimeout?: number;
-  readonly logLevel?: "error" | "warning" | "info" | "debug" | "trace";
-  readonly managed?: {
-    readonly roles?: globalThis.ReadonlyArray<{
-      readonly bypassrls?: boolean;
-      readonly comment?: string;
-      readonly connectionLimit?: number;
-      readonly createdb?: boolean;
-      readonly createrole?: boolean;
-      readonly disablePassword?: boolean;
-      readonly ensure?: "present" | "absent";
-      readonly inRoles?: globalThis.ReadonlyArray<string>;
-      readonly inherit?: boolean;
-      readonly login?: boolean;
-      readonly name: string;
-      readonly passwordSecret?: { readonly name: string };
-      readonly replication?: boolean;
-      readonly superuser?: boolean;
-      readonly validUntil?: string;
-    }>;
-    readonly services?: {
-      readonly additional?: globalThis.ReadonlyArray<{
-        readonly selectorType: "rw" | "r" | "ro";
-        readonly serviceTemplate: {
-          readonly metadata?: {
-            readonly annotations?: { readonly [x: string]: string };
-            readonly labels?: { readonly [x: string]: string };
-            readonly name?: string;
-          };
-          readonly spec?: {
-            readonly allocateLoadBalancerNodePorts?: boolean;
-            readonly clusterIP?: string;
-            readonly clusterIPs?: globalThis.ReadonlyArray<string>;
-            readonly externalIPs?: globalThis.ReadonlyArray<string>;
-            readonly externalName?: string;
-            readonly externalTrafficPolicy?: string;
-            readonly healthCheckNodePort?: number;
-            readonly internalTrafficPolicy?: string;
-            readonly ipFamilies?: globalThis.ReadonlyArray<string>;
-            readonly ipFamilyPolicy?: string;
-            readonly loadBalancerClass?: string;
-            readonly loadBalancerIP?: string;
-            readonly loadBalancerSourceRanges?: globalThis.ReadonlyArray<string>;
-            readonly ports?: globalThis.ReadonlyArray<{
-              readonly appProtocol?: string;
-              readonly name?: string;
-              readonly nodePort?: number;
-              readonly port: number;
-              readonly protocol?: string;
-              readonly targetPort?: number | string;
-            }>;
-            readonly publishNotReadyAddresses?: boolean;
-            readonly selector?: { readonly [x: string]: string };
-            readonly sessionAffinity?: string;
-            readonly sessionAffinityConfig?: {
-              readonly clientIP?: { readonly timeoutSeconds?: number };
-            };
-            readonly trafficDistribution?: string;
-            readonly type?: string;
-          };
-        };
-        readonly updateStrategy?: "patch" | "replace";
-      }>;
-      readonly disabledDefaultServices?: globalThis.ReadonlyArray<
-        "rw" | "r" | "ro"
-      >;
-    };
-  };
-  readonly maxSyncReplicas?: number;
-  readonly minSyncReplicas?: number;
-  readonly monitoring?: {
-    readonly customQueriesConfigMap?: globalThis.ReadonlyArray<{
-      readonly key: string;
-      readonly name: string;
-    }>;
-    readonly customQueriesSecret?: globalThis.ReadonlyArray<{
-      readonly key: string;
-      readonly name: string;
-    }>;
-    readonly disableDefaultQueries?: boolean;
-    readonly enablePodMonitor?: boolean;
-    readonly metricsQueriesTTL?: string;
-    readonly podMonitorMetricRelabelings?: globalThis.ReadonlyArray<{
-      readonly action?:
-        | "replace"
-        | "Replace"
-        | "keep"
-        | "Keep"
-        | "drop"
-        | "Drop"
-        | "hashmod"
-        | "HashMod"
-        | "labelmap"
-        | "LabelMap"
-        | "labeldrop"
-        | "LabelDrop"
-        | "labelkeep"
-        | "LabelKeep"
-        | "lowercase"
-        | "Lowercase"
-        | "uppercase"
-        | "Uppercase"
-        | "keepequal"
-        | "KeepEqual"
-        | "dropequal"
-        | "DropEqual";
-      readonly modulus?: number;
-      readonly regex?: string;
-      readonly replacement?: string;
-      readonly separator?: string;
-      readonly sourceLabels?: globalThis.ReadonlyArray<string>;
-      readonly targetLabel?: string;
-    }>;
-    readonly podMonitorRelabelings?: globalThis.ReadonlyArray<{
-      readonly action?:
-        | "replace"
-        | "Replace"
-        | "keep"
-        | "Keep"
-        | "drop"
-        | "Drop"
-        | "hashmod"
-        | "HashMod"
-        | "labelmap"
-        | "LabelMap"
-        | "labeldrop"
-        | "LabelDrop"
-        | "labelkeep"
-        | "LabelKeep"
-        | "lowercase"
-        | "Lowercase"
-        | "uppercase"
-        | "Uppercase"
-        | "keepequal"
-        | "KeepEqual"
-        | "dropequal"
-        | "DropEqual";
-      readonly modulus?: number;
-      readonly regex?: string;
-      readonly replacement?: string;
-      readonly separator?: string;
-      readonly sourceLabels?: globalThis.ReadonlyArray<string>;
-      readonly targetLabel?: string;
-    }>;
-    readonly tls?: { readonly enabled?: boolean };
-  };
-  readonly nodeMaintenanceWindow?: {
-    readonly inProgress?: boolean;
-    readonly reusePVC?: boolean;
-  };
-  readonly plugins?: globalThis.ReadonlyArray<{
-    readonly enabled?: boolean;
-    readonly isWALArchiver?: boolean;
-    readonly name: string;
-    readonly parameters?: { readonly [x: string]: string };
-  }>;
-  readonly podSecurityContext?: {
-    readonly appArmorProfile?: {
-      readonly localhostProfile?: string;
-      readonly type: string;
-    };
-    readonly fsGroup?: number;
-    readonly fsGroupChangePolicy?: string;
-    readonly runAsGroup?: number;
-    readonly runAsNonRoot?: boolean;
-    readonly runAsUser?: number;
-    readonly seLinuxChangePolicy?: string;
-    readonly seLinuxOptions?: {
-      readonly level?: string;
-      readonly role?: string;
-      readonly type?: string;
-      readonly user?: string;
-    };
-    readonly seccompProfile?: {
-      readonly localhostProfile?: string;
-      readonly type: string;
-    };
-    readonly supplementalGroups?: globalThis.ReadonlyArray<number>;
-    readonly supplementalGroupsPolicy?: string;
-    readonly sysctls?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly value: string;
-    }>;
-    readonly windowsOptions?: {
-      readonly gmsaCredentialSpec?: string;
-      readonly gmsaCredentialSpecName?: string;
-      readonly hostProcess?: boolean;
-      readonly runAsUserName?: string;
-    };
-  };
-  readonly podSelectorRefs?: globalThis.ReadonlyArray<{
-    readonly name: string;
-    readonly selector: {
-      readonly matchExpressions?: globalThis.ReadonlyArray<{
-        readonly key: string;
-        readonly operator: string;
-        readonly values?: globalThis.ReadonlyArray<string>;
-      }>;
-      readonly matchLabels?: { readonly [x: string]: string };
-    };
-  }>;
-  readonly postgresGID?: number;
-  readonly postgresUID?: number;
-  readonly postgresql?: {
-    readonly enableAlterSystem?: boolean;
-    readonly extensions?: globalThis.ReadonlyArray<{
-      readonly bin_path?: globalThis.ReadonlyArray<string>;
-      readonly dynamic_library_path?: globalThis.ReadonlyArray<string>;
-      readonly env?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-      readonly extension_control_path?: globalThis.ReadonlyArray<string>;
-      readonly image?: {
-        readonly pullPolicy?: string;
-        readonly reference?: string;
-      };
-      readonly ld_library_path?: globalThis.ReadonlyArray<string>;
-      readonly name: string;
-    }>;
-    readonly ldap?: {
-      readonly bindAsAuth?: {
-        readonly prefix?: string;
-        readonly suffix?: string;
-      };
-      readonly bindSearchAuth?: {
-        readonly baseDN?: string;
-        readonly bindDN?: string;
-        readonly bindPassword?: {
-          readonly key: string;
-          readonly name?: string;
-          readonly optional?: boolean;
-        };
-        readonly searchAttribute?: string;
-        readonly searchFilter?: string;
-      };
-      readonly port?: number;
-      readonly scheme?: "ldap" | "ldaps";
-      readonly server?: string;
-      readonly tls?: boolean;
-    };
-    readonly parameters?: { readonly [x: string]: string };
-    readonly pg_hba?: globalThis.ReadonlyArray<string>;
-    readonly pg_ident?: globalThis.ReadonlyArray<string>;
-    readonly promotionTimeout?: number;
-    readonly shared_preload_libraries?: globalThis.ReadonlyArray<string>;
-    readonly syncReplicaElectionConstraint?: {
-      readonly enabled: boolean;
-      readonly nodeLabelsAntiAffinity?: globalThis.ReadonlyArray<string>;
-    };
-    readonly synchronous?: {
-      readonly dataDurability?: "required" | "preferred";
-      readonly failoverQuorum?: boolean;
-      readonly maxStandbyNamesFromCluster?: number;
-      readonly method: "any" | "first";
-      readonly number: number;
-      readonly standbyNamesPost?: globalThis.ReadonlyArray<string>;
-      readonly standbyNamesPre?: globalThis.ReadonlyArray<string>;
-    };
-  };
-  readonly primaryLease?: {
-    readonly leaseDurationSeconds?: number;
-    readonly releasedLeaseDurationSeconds?: number;
-    readonly renewDeadlineSeconds?: number;
-    readonly retryPeriodSeconds?: number;
-  };
-  readonly primaryUpdateMethod?: "switchover" | "restart";
-  readonly primaryUpdateStrategy?: "unsupervised" | "supervised";
-  readonly priorityClassName?: string;
-  readonly probes?: {
-    readonly liveness?: {
-      readonly failureThreshold?: number;
-      readonly initialDelaySeconds?: number;
-      readonly isolationCheck?: {
-        readonly connectionTimeout?: number;
-        readonly enabled?: boolean;
-        readonly requestTimeout?: number;
-      };
-      readonly periodSeconds?: number;
-      readonly successThreshold?: number;
-      readonly terminationGracePeriodSeconds?: number;
-      readonly timeoutSeconds?: number;
-    };
-    readonly readiness?: {
-      readonly failureThreshold?: number;
-      readonly initialDelaySeconds?: number;
-      readonly maximumLag?: number | string;
-      readonly periodSeconds?: number;
-      readonly successThreshold?: number;
-      readonly terminationGracePeriodSeconds?: number;
-      readonly timeoutSeconds?: number;
-      readonly type?: "pg_isready" | "streaming" | "query";
-    };
-    readonly startup?: {
-      readonly failureThreshold?: number;
-      readonly initialDelaySeconds?: number;
-      readonly maximumLag?: number | string;
-      readonly periodSeconds?: number;
-      readonly successThreshold?: number;
-      readonly terminationGracePeriodSeconds?: number;
-      readonly timeoutSeconds?: number;
-      readonly type?: "pg_isready" | "streaming" | "query";
-    };
-  };
-  readonly projectedVolumeTemplate?: {
-    readonly defaultMode?: number;
-    readonly sources?: globalThis.ReadonlyArray<{
-      readonly clusterTrustBundle?: {
-        readonly labelSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly name?: string;
-        readonly optional?: boolean;
-        readonly path: string;
-        readonly signerName?: string;
-      };
-      readonly configMap?: {
-        readonly items?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly mode?: number;
-          readonly path: string;
-        }>;
-        readonly name?: string;
-        readonly optional?: boolean;
-      };
-      readonly downwardAPI?: {
-        readonly items?: globalThis.ReadonlyArray<{
-          readonly fieldRef?: {
-            readonly apiVersion?: string;
-            readonly fieldPath: string;
-          };
-          readonly mode?: number;
-          readonly path: string;
-          readonly resourceFieldRef?: {
-            readonly containerName?: string;
-            readonly divisor?: number | string;
-            readonly resource: string;
-          };
-        }>;
-      };
-      readonly podCertificate?: {
-        readonly certificateChainPath?: string;
-        readonly credentialBundlePath?: string;
-        readonly keyPath?: string;
-        readonly keyType: string;
-        readonly maxExpirationSeconds?: number;
-        readonly signerName: string;
-        readonly userAnnotations?: { readonly [x: string]: string };
-      };
-      readonly secret?: {
-        readonly items?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly mode?: number;
-          readonly path: string;
-        }>;
-        readonly name?: string;
-        readonly optional?: boolean;
-      };
-      readonly serviceAccountToken?: {
-        readonly audience?: string;
-        readonly expirationSeconds?: number;
-        readonly path: string;
-      };
-    }>;
-  };
-  readonly replica?: {
-    readonly enabled?: boolean;
-    readonly minApplyDelay?: string;
-    readonly primary?: string;
-    readonly promotionToken?: string;
-    readonly self?: string;
-    readonly source: string;
-  };
-  readonly replicationSlots?: {
-    readonly highAvailability?: {
-      readonly enabled?: boolean;
-      readonly slotPrefix?: string;
-      readonly synchronizeLogicalDecoding?: boolean;
-    };
-    readonly synchronizeReplicas?: {
-      readonly enabled?: boolean;
-      readonly excludePatterns?: globalThis.ReadonlyArray<string>;
-    };
-    readonly updateInterval?: number;
-  };
-  readonly resources?: {
-    readonly claims?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly request?: string;
-    }>;
-    readonly limits?: { readonly [x: string]: number | string };
-    readonly requests?: { readonly [x: string]: number | string };
-  };
-  readonly schedulerName?: string;
-  readonly seccompProfile?: {
-    readonly localhostProfile?: string;
-    readonly type: string;
-  };
-  readonly securityContext?: {
-    readonly allowPrivilegeEscalation?: boolean;
-    readonly appArmorProfile?: {
-      readonly localhostProfile?: string;
-      readonly type: string;
-    };
-    readonly capabilities?: {
-      readonly add?: globalThis.ReadonlyArray<string>;
-      readonly drop?: globalThis.ReadonlyArray<string>;
-    };
-    readonly privileged?: boolean;
-    readonly procMount?: string;
-    readonly readOnlyRootFilesystem?: boolean;
-    readonly runAsGroup?: number;
-    readonly runAsNonRoot?: boolean;
-    readonly runAsUser?: number;
-    readonly seLinuxOptions?: {
-      readonly level?: string;
-      readonly role?: string;
-      readonly type?: string;
-      readonly user?: string;
-    };
-    readonly seccompProfile?: {
-      readonly localhostProfile?: string;
-      readonly type: string;
-    };
-    readonly windowsOptions?: {
-      readonly gmsaCredentialSpec?: string;
-      readonly gmsaCredentialSpecName?: string;
-      readonly hostProcess?: boolean;
-      readonly runAsUserName?: string;
-    };
-  };
-  readonly serviceAccountName?: string;
-  readonly serviceAccountTemplate?: {
-    readonly metadata: {
-      readonly annotations?: { readonly [x: string]: string };
-      readonly labels?: { readonly [x: string]: string };
-      readonly name?: string;
-    };
-  };
-  readonly smartShutdownTimeout?: number;
-  readonly startDelay?: number;
-  readonly stopDelay?: number;
-  readonly storage?: {
-    readonly pvcTemplate?: {
-      readonly accessModes?: globalThis.ReadonlyArray<string>;
-      readonly dataSource?: {
-        readonly apiGroup?: string;
-        readonly kind: string;
-        readonly name: string;
-      };
-      readonly dataSourceRef?: {
-        readonly apiGroup?: string;
-        readonly kind: string;
-        readonly name: string;
-        readonly namespace?: string;
-      };
-      readonly resources?: {
-        readonly limits?: { readonly [x: string]: number | string };
-        readonly requests?: { readonly [x: string]: number | string };
-      };
-      readonly selector?: {
-        readonly matchExpressions?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly operator: string;
-          readonly values?: globalThis.ReadonlyArray<string>;
-        }>;
-        readonly matchLabels?: { readonly [x: string]: string };
-      };
-      readonly storageClassName?: string;
-      readonly volumeAttributesClassName?: string;
-      readonly volumeMode?: string;
-      readonly volumeName?: string;
-    };
-    readonly resizeInUseVolumes?: boolean;
-    readonly size?: string;
-    readonly storageClass?: string;
-  };
-  readonly superuserSecret?: { readonly name: string };
-  readonly switchoverDelay?: number;
-  readonly tablespaces?: globalThis.ReadonlyArray<{
-    readonly name: string;
-    readonly owner?: { readonly name?: string };
-    readonly storage: {
-      readonly pvcTemplate?: {
-        readonly accessModes?: globalThis.ReadonlyArray<string>;
-        readonly dataSource?: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-        };
-        readonly dataSourceRef?: {
-          readonly apiGroup?: string;
-          readonly kind: string;
-          readonly name: string;
-          readonly namespace?: string;
-        };
-        readonly resources?: {
-          readonly limits?: { readonly [x: string]: number | string };
-          readonly requests?: { readonly [x: string]: number | string };
-        };
-        readonly selector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly storageClassName?: string;
-        readonly volumeAttributesClassName?: string;
-        readonly volumeMode?: string;
-        readonly volumeName?: string;
-      };
-      readonly resizeInUseVolumes?: boolean;
-      readonly size?: string;
-      readonly storageClass?: string;
-    };
-    readonly temporary?: boolean;
-  }>;
-  readonly topologySpreadConstraints?: globalThis.ReadonlyArray<{
-    readonly labelSelector?: {
-      readonly matchExpressions?: globalThis.ReadonlyArray<{
-        readonly key: string;
-        readonly operator: string;
-        readonly values?: globalThis.ReadonlyArray<string>;
-      }>;
-      readonly matchLabels?: { readonly [x: string]: string };
-    };
-    readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-    readonly maxSkew: number;
-    readonly minDomains?: number;
-    readonly nodeAffinityPolicy?: string;
-    readonly nodeTaintsPolicy?: string;
-    readonly topologyKey: string;
-    readonly whenUnsatisfiable: string;
-  }>;
-  readonly walStorage?: {
-    readonly pvcTemplate?: {
-      readonly accessModes?: globalThis.ReadonlyArray<string>;
-      readonly dataSource?: {
-        readonly apiGroup?: string;
-        readonly kind: string;
-        readonly name: string;
-      };
-      readonly dataSourceRef?: {
-        readonly apiGroup?: string;
-        readonly kind: string;
-        readonly name: string;
-        readonly namespace?: string;
-      };
-      readonly resources?: {
-        readonly limits?: { readonly [x: string]: number | string };
-        readonly requests?: { readonly [x: string]: number | string };
-      };
-      readonly selector?: {
-        readonly matchExpressions?: globalThis.ReadonlyArray<{
-          readonly key: string;
-          readonly operator: string;
-          readonly values?: globalThis.ReadonlyArray<string>;
-        }>;
-        readonly matchLabels?: { readonly [x: string]: string };
-      };
-      readonly storageClassName?: string;
-      readonly volumeAttributesClassName?: string;
-      readonly volumeMode?: string;
-      readonly volumeName?: string;
-    };
-    readonly resizeInUseVolumes?: boolean;
-    readonly size?: string;
-    readonly storageClass?: string;
-  };
-};
 
 export const ClusterSpecSchema = Schema.Struct({
   affinity: Schema.optionalKey(
@@ -9334,32 +7821,6 @@ export const ClusterSpecSchema = Schema.Struct({
   identifier: "ClusterSpecSchema",
 });
 
-export type ClusterImageCatalogSpecSchema = {
-  readonly componentImages?: globalThis.ReadonlyArray<{
-    readonly image: string;
-    readonly key: string;
-  }>;
-  readonly images: globalThis.ReadonlyArray<{
-    readonly extensions?: globalThis.ReadonlyArray<{
-      readonly bin_path?: globalThis.ReadonlyArray<string>;
-      readonly dynamic_library_path?: globalThis.ReadonlyArray<string>;
-      readonly env?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-      readonly extension_control_path?: globalThis.ReadonlyArray<string>;
-      readonly image?: {
-        readonly pullPolicy?: string;
-        readonly reference?: string;
-      };
-      readonly ld_library_path?: globalThis.ReadonlyArray<string>;
-      readonly name: string;
-    }>;
-    readonly image: string;
-    readonly major: number;
-  }>;
-};
-
 export const ClusterImageCatalogSpecSchema = Schema.Struct({
   componentImages: Schema.optionalKey(
     Schema.Array(
@@ -9548,32 +8009,6 @@ export const ClusterImageCatalogSpecSchema = Schema.Struct({
   identifier: "ClusterImageCatalogSpecSchema",
 });
 
-export type DatabaseStatusSchema = {
-  readonly applied?: boolean;
-  readonly extensions?: globalThis.ReadonlyArray<{
-    readonly applied: boolean;
-    readonly message?: string;
-    readonly name: string;
-  }>;
-  readonly fdws?: globalThis.ReadonlyArray<{
-    readonly applied: boolean;
-    readonly message?: string;
-    readonly name: string;
-  }>;
-  readonly message?: string;
-  readonly observedGeneration?: number;
-  readonly schemas?: globalThis.ReadonlyArray<{
-    readonly applied: boolean;
-    readonly message?: string;
-    readonly name: string;
-  }>;
-  readonly servers?: globalThis.ReadonlyArray<{
-    readonly applied: boolean;
-    readonly message?: string;
-    readonly name: string;
-  }>;
-};
-
 export const DatabaseStatusSchema = Schema.Struct({
   applied: Schema.optionalKey(
     Schema.Boolean.annotate({
@@ -9675,69 +8110,6 @@ export const DatabaseStatusSchema = Schema.Struct({
     "Most recently observed status of the Database. This data may not be up to\ndate. Populated by the system. Read-only.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "DatabaseStatusSchema",
 });
-
-export type DatabaseSpecSchema = {
-  readonly allowConnections?: boolean;
-  readonly builtinLocale?: string;
-  readonly cluster: { readonly name?: string };
-  readonly collationVersion?: string;
-  readonly connectionLimit?: number;
-  readonly databaseReclaimPolicy?: "delete" | "retain";
-  readonly encoding?: string;
-  readonly ensure?: "present" | "absent";
-  readonly extensions?: globalThis.ReadonlyArray<{
-    readonly ensure?: "present" | "absent";
-    readonly name: string;
-    readonly schema?: string;
-    readonly version?: string;
-  }>;
-  readonly fdws?: globalThis.ReadonlyArray<{
-    readonly ensure?: "present" | "absent";
-    readonly handler?: string;
-    readonly name: string;
-    readonly options?: globalThis.ReadonlyArray<{
-      readonly ensure?: "present" | "absent";
-      readonly name: string;
-      readonly value: string;
-    }>;
-    readonly owner?: string;
-    readonly usage?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly type?: "grant" | "revoke";
-    }>;
-    readonly validator?: string;
-  }>;
-  readonly icuLocale?: string;
-  readonly icuRules?: string;
-  readonly isTemplate?: boolean;
-  readonly locale?: string;
-  readonly localeCType?: string;
-  readonly localeCollate?: string;
-  readonly localeProvider?: string;
-  readonly name: string;
-  readonly owner: string;
-  readonly schemas?: globalThis.ReadonlyArray<{
-    readonly ensure?: "present" | "absent";
-    readonly name: string;
-    readonly owner?: string;
-  }>;
-  readonly servers?: globalThis.ReadonlyArray<{
-    readonly ensure?: "present" | "absent";
-    readonly fdw: string;
-    readonly name: string;
-    readonly options?: globalThis.ReadonlyArray<{
-      readonly ensure?: "present" | "absent";
-      readonly name: string;
-      readonly value: string;
-    }>;
-    readonly usage?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly type?: "grant" | "revoke";
-    }>;
-  }>;
-  readonly tablespace?: string;
-  readonly template?: string;
-};
 
 export const DatabaseSpecSchema = Schema.Struct({
   allowConnections: Schema.optionalKey(
@@ -10074,25 +8446,6 @@ export const DatabaseSpecSchema = Schema.Struct({
   identifier: "DatabaseSpecSchema",
 });
 
-export type DatabaseRoleStatusSchema = {
-  readonly applied?: boolean;
-  readonly clientCertificate?: {
-    readonly expiration?: string;
-    readonly message?: string;
-  };
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastTransitionTime: string;
-    readonly message: string;
-    readonly observedGeneration?: number;
-    readonly reason: string;
-    readonly status: "True" | "False" | "Unknown";
-    readonly type: string;
-  }>;
-  readonly message?: string;
-  readonly observedGeneration?: number;
-  readonly secretResourceVersion?: string;
-};
-
 export const DatabaseRoleStatusSchema = Schema.Struct({
   applied: Schema.optionalKey(
     Schema.Boolean.annotate({
@@ -10225,27 +8578,6 @@ export const DatabaseRoleStatusSchema = Schema.Struct({
   identifier: "DatabaseRoleStatusSchema",
 });
 
-export type DatabaseRoleSpecSchema = {
-  readonly bypassrls?: boolean;
-  readonly clientCertificate?: { readonly enabled?: boolean };
-  readonly cluster: { readonly name?: string };
-  readonly comment?: string;
-  readonly connectionLimit?: number;
-  readonly createdb?: boolean;
-  readonly createrole?: boolean;
-  readonly databaseRoleReclaimPolicy?: "delete" | "retain";
-  readonly disablePassword?: boolean;
-  readonly ensure?: "present" | "absent";
-  readonly inRoles?: globalThis.ReadonlyArray<string>;
-  readonly inherit?: boolean;
-  readonly login?: boolean;
-  readonly name: string;
-  readonly passwordSecret?: { readonly name: string };
-  readonly replication?: boolean;
-  readonly superuser?: boolean;
-  readonly validUntil?: string;
-};
-
 export const DatabaseRoleSpecSchema = Schema.Struct({
   bypassrls: Schema.optionalKey(
     Schema.Boolean.annotate({
@@ -10371,13 +8703,6 @@ export const DatabaseRoleSpecSchema = Schema.Struct({
   identifier: "DatabaseRoleSpecSchema",
 });
 
-export type FailoverQuorumStatusSchema = {
-  readonly method?: string;
-  readonly primary?: string;
-  readonly standbyNames?: globalThis.ReadonlyArray<string>;
-  readonly standbyNumber?: number;
-};
-
 export const FailoverQuorumStatusSchema = Schema.Struct({
   method: Schema.optionalKey(
     Schema.String.annotate({
@@ -10406,32 +8731,6 @@ export const FailoverQuorumStatusSchema = Schema.Struct({
   description: "Most recently observed status of the failover quorum.",
   identifier: "FailoverQuorumStatusSchema",
 });
-
-export type ImageCatalogSpecSchema = {
-  readonly componentImages?: globalThis.ReadonlyArray<{
-    readonly image: string;
-    readonly key: string;
-  }>;
-  readonly images: globalThis.ReadonlyArray<{
-    readonly extensions?: globalThis.ReadonlyArray<{
-      readonly bin_path?: globalThis.ReadonlyArray<string>;
-      readonly dynamic_library_path?: globalThis.ReadonlyArray<string>;
-      readonly env?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly value: string;
-      }>;
-      readonly extension_control_path?: globalThis.ReadonlyArray<string>;
-      readonly image?: {
-        readonly pullPolicy?: string;
-        readonly reference?: string;
-      };
-      readonly ld_library_path?: globalThis.ReadonlyArray<string>;
-      readonly name: string;
-    }>;
-    readonly image: string;
-    readonly major: number;
-  }>;
-};
 
 export const ImageCatalogSpecSchema = Schema.Struct({
   componentImages: Schema.optionalKey(
@@ -10621,26 +8920,6 @@ export const ImageCatalogSpecSchema = Schema.Struct({
   identifier: "ImageCatalogSpecSchema",
 });
 
-export type PoolerStatusSchema = {
-  readonly error?: string;
-  readonly image?: string;
-  readonly instances?: number;
-  readonly phase?: "active" | "paused" | "inactive" | "failed";
-  readonly phaseReason?: string;
-  readonly secrets?: {
-    readonly clientCA?: { readonly name?: string; readonly version?: string };
-    readonly clientTLS?: { readonly name?: string; readonly version?: string };
-    readonly pgBouncerSecrets?: {
-      readonly authQuery?: {
-        readonly name?: string;
-        readonly version?: string;
-      };
-    };
-    readonly serverCA?: { readonly name?: string; readonly version?: string };
-    readonly serverTLS?: { readonly name?: string; readonly version?: string };
-  };
-};
-
 export const PoolerStatusSchema = Schema.Struct({
   error: Schema.optionalKey(
     Schema.String.annotate({
@@ -10748,1447 +9027,6 @@ export const PoolerStatusSchema = Schema.Struct({
     "Most recently observed status of the Pooler. This data may not be up to\ndate. Populated by the system. Read-only.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "PoolerStatusSchema",
 });
-
-export type PoolerSpecSchema = {
-  readonly cluster: { readonly name: string };
-  readonly deploymentStrategy?: {
-    readonly rollingUpdate?: {
-      readonly maxSurge?: number | string;
-      readonly maxUnavailable?: number | string;
-    };
-    readonly type?: string;
-  };
-  readonly instances?: number;
-  readonly monitoring?: {
-    readonly enablePodMonitor?: boolean;
-    readonly podMonitorMetricRelabelings?: globalThis.ReadonlyArray<{
-      readonly action?:
-        | "replace"
-        | "Replace"
-        | "keep"
-        | "Keep"
-        | "drop"
-        | "Drop"
-        | "hashmod"
-        | "HashMod"
-        | "labelmap"
-        | "LabelMap"
-        | "labeldrop"
-        | "LabelDrop"
-        | "labelkeep"
-        | "LabelKeep"
-        | "lowercase"
-        | "Lowercase"
-        | "uppercase"
-        | "Uppercase"
-        | "keepequal"
-        | "KeepEqual"
-        | "dropequal"
-        | "DropEqual";
-      readonly modulus?: number;
-      readonly regex?: string;
-      readonly replacement?: string;
-      readonly separator?: string;
-      readonly sourceLabels?: globalThis.ReadonlyArray<string>;
-      readonly targetLabel?: string;
-    }>;
-    readonly podMonitorRelabelings?: globalThis.ReadonlyArray<{
-      readonly action?:
-        | "replace"
-        | "Replace"
-        | "keep"
-        | "Keep"
-        | "drop"
-        | "Drop"
-        | "hashmod"
-        | "HashMod"
-        | "labelmap"
-        | "LabelMap"
-        | "labeldrop"
-        | "LabelDrop"
-        | "labelkeep"
-        | "LabelKeep"
-        | "lowercase"
-        | "Lowercase"
-        | "uppercase"
-        | "Uppercase"
-        | "keepequal"
-        | "KeepEqual"
-        | "dropequal"
-        | "DropEqual";
-      readonly modulus?: number;
-      readonly regex?: string;
-      readonly replacement?: string;
-      readonly separator?: string;
-      readonly sourceLabels?: globalThis.ReadonlyArray<string>;
-      readonly targetLabel?: string;
-    }>;
-    readonly tls?: { readonly enabled?: boolean };
-  };
-  readonly pgbouncer: {
-    readonly authQuery?: string;
-    readonly authQuerySecret?: { readonly name: string };
-    readonly clientCASecret?: { readonly name: string };
-    readonly clientTLSSecret?: { readonly name: string };
-    readonly image?: string;
-    readonly imageCatalogRef?: {
-      readonly apiGroup?: string;
-      readonly key: string;
-      readonly kind: string;
-      readonly name: string;
-    };
-    readonly parameters?: { readonly [x: string]: string };
-    readonly paused?: boolean;
-    readonly pg_hba?: globalThis.ReadonlyArray<string>;
-    readonly poolMode?: "session" | "transaction";
-    readonly serverCASecret?: { readonly name: string };
-    readonly serverTLSSecret?: { readonly name: string };
-  };
-  readonly serviceAccountName?: string;
-  readonly serviceTemplate?: {
-    readonly metadata?: {
-      readonly annotations?: { readonly [x: string]: string };
-      readonly labels?: { readonly [x: string]: string };
-      readonly name?: string;
-    };
-    readonly spec?: {
-      readonly allocateLoadBalancerNodePorts?: boolean;
-      readonly clusterIP?: string;
-      readonly clusterIPs?: globalThis.ReadonlyArray<string>;
-      readonly externalIPs?: globalThis.ReadonlyArray<string>;
-      readonly externalName?: string;
-      readonly externalTrafficPolicy?: string;
-      readonly healthCheckNodePort?: number;
-      readonly internalTrafficPolicy?: string;
-      readonly ipFamilies?: globalThis.ReadonlyArray<string>;
-      readonly ipFamilyPolicy?: string;
-      readonly loadBalancerClass?: string;
-      readonly loadBalancerIP?: string;
-      readonly loadBalancerSourceRanges?: globalThis.ReadonlyArray<string>;
-      readonly ports?: globalThis.ReadonlyArray<{
-        readonly appProtocol?: string;
-        readonly name?: string;
-        readonly nodePort?: number;
-        readonly port: number;
-        readonly protocol?: string;
-        readonly targetPort?: number | string;
-      }>;
-      readonly publishNotReadyAddresses?: boolean;
-      readonly selector?: { readonly [x: string]: string };
-      readonly sessionAffinity?: string;
-      readonly sessionAffinityConfig?: {
-        readonly clientIP?: { readonly timeoutSeconds?: number };
-      };
-      readonly trafficDistribution?: string;
-      readonly type?: string;
-    };
-  };
-  readonly template?: {
-    readonly metadata?: {
-      readonly annotations?: { readonly [x: string]: string };
-      readonly labels?: { readonly [x: string]: string };
-      readonly name?: string;
-    };
-    readonly spec?: {
-      readonly activeDeadlineSeconds?: number;
-      readonly affinity?: {
-        readonly nodeAffinity?: {
-          readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-            readonly preference: {
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchFields?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-            };
-            readonly weight: number;
-          }>;
-          readonly requiredDuringSchedulingIgnoredDuringExecution?: {
-            readonly nodeSelectorTerms: globalThis.ReadonlyArray<{
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchFields?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-            }>;
-          };
-        };
-        readonly podAffinity?: {
-          readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-            readonly podAffinityTerm: {
-              readonly labelSelector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-              readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-              readonly namespaceSelector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly namespaces?: globalThis.ReadonlyArray<string>;
-              readonly topologyKey: string;
-            };
-            readonly weight: number;
-          }>;
-          readonly requiredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-            readonly labelSelector?: {
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchLabels?: { readonly [x: string]: string };
-            };
-            readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-            readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-            readonly namespaceSelector?: {
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchLabels?: { readonly [x: string]: string };
-            };
-            readonly namespaces?: globalThis.ReadonlyArray<string>;
-            readonly topologyKey: string;
-          }>;
-        };
-        readonly podAntiAffinity?: {
-          readonly preferredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-            readonly podAffinityTerm: {
-              readonly labelSelector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-              readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-              readonly namespaceSelector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly namespaces?: globalThis.ReadonlyArray<string>;
-              readonly topologyKey: string;
-            };
-            readonly weight: number;
-          }>;
-          readonly requiredDuringSchedulingIgnoredDuringExecution?: globalThis.ReadonlyArray<{
-            readonly labelSelector?: {
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchLabels?: { readonly [x: string]: string };
-            };
-            readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-            readonly mismatchLabelKeys?: globalThis.ReadonlyArray<string>;
-            readonly namespaceSelector?: {
-              readonly matchExpressions?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly operator: string;
-                readonly values?: globalThis.ReadonlyArray<string>;
-              }>;
-              readonly matchLabels?: { readonly [x: string]: string };
-            };
-            readonly namespaces?: globalThis.ReadonlyArray<string>;
-            readonly topologyKey: string;
-          }>;
-        };
-      };
-      readonly automountServiceAccountToken?: boolean;
-      readonly containers: globalThis.ReadonlyArray<{
-        readonly args?: globalThis.ReadonlyArray<string>;
-        readonly command?: globalThis.ReadonlyArray<string>;
-        readonly env?: globalThis.ReadonlyArray<{
-          readonly name: string;
-          readonly value?: string;
-          readonly valueFrom?: {
-            readonly configMapKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-            readonly fieldRef?: {
-              readonly apiVersion?: string;
-              readonly fieldPath: string;
-            };
-            readonly fileKeyRef?: {
-              readonly key: string;
-              readonly optional?: boolean;
-              readonly path: string;
-              readonly volumeName: string;
-            };
-            readonly resourceFieldRef?: {
-              readonly containerName?: string;
-              readonly divisor?: number | string;
-              readonly resource: string;
-            };
-            readonly secretKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-          };
-        }>;
-        readonly envFrom?: globalThis.ReadonlyArray<{
-          readonly configMapRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-          readonly prefix?: string;
-          readonly secretRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-        }>;
-        readonly image?: string;
-        readonly imagePullPolicy?: string;
-        readonly lifecycle?: {
-          readonly postStart?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly preStop?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly stopSignal?: string;
-        };
-        readonly livenessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly name: string;
-        readonly ports?: globalThis.ReadonlyArray<{
-          readonly containerPort: number;
-          readonly hostIP?: string;
-          readonly hostPort?: number;
-          readonly name?: string;
-          readonly protocol?: string;
-        }>;
-        readonly readinessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly resizePolicy?: globalThis.ReadonlyArray<{
-          readonly resourceName: string;
-          readonly restartPolicy: string;
-        }>;
-        readonly resources?: {
-          readonly claims?: globalThis.ReadonlyArray<{
-            readonly name: string;
-            readonly request?: string;
-          }>;
-          readonly limits?: { readonly [x: string]: number | string };
-          readonly requests?: { readonly [x: string]: number | string };
-        };
-        readonly restartPolicy?: string;
-        readonly restartPolicyRules?: globalThis.ReadonlyArray<{
-          readonly action: string;
-          readonly exitCodes?: {
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<number>;
-          };
-        }>;
-        readonly securityContext?: {
-          readonly allowPrivilegeEscalation?: boolean;
-          readonly appArmorProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly capabilities?: {
-            readonly add?: globalThis.ReadonlyArray<string>;
-            readonly drop?: globalThis.ReadonlyArray<string>;
-          };
-          readonly privileged?: boolean;
-          readonly procMount?: string;
-          readonly readOnlyRootFilesystem?: boolean;
-          readonly runAsGroup?: number;
-          readonly runAsNonRoot?: boolean;
-          readonly runAsUser?: number;
-          readonly seLinuxOptions?: {
-            readonly level?: string;
-            readonly role?: string;
-            readonly type?: string;
-            readonly user?: string;
-          };
-          readonly seccompProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly windowsOptions?: {
-            readonly gmsaCredentialSpec?: string;
-            readonly gmsaCredentialSpecName?: string;
-            readonly hostProcess?: boolean;
-            readonly runAsUserName?: string;
-          };
-        };
-        readonly startupProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly stdin?: boolean;
-        readonly stdinOnce?: boolean;
-        readonly terminationMessagePath?: string;
-        readonly terminationMessagePolicy?: string;
-        readonly tty?: boolean;
-        readonly volumeDevices?: globalThis.ReadonlyArray<{
-          readonly devicePath: string;
-          readonly name: string;
-        }>;
-        readonly volumeMounts?: globalThis.ReadonlyArray<{
-          readonly mountPath: string;
-          readonly mountPropagation?: string;
-          readonly name: string;
-          readonly readOnly?: boolean;
-          readonly recursiveReadOnly?: string;
-          readonly subPath?: string;
-          readonly subPathExpr?: string;
-        }>;
-        readonly workingDir?: string;
-      }>;
-      readonly dnsConfig?: {
-        readonly nameservers?: globalThis.ReadonlyArray<string>;
-        readonly options?: globalThis.ReadonlyArray<{
-          readonly name?: string;
-          readonly value?: string;
-        }>;
-        readonly searches?: globalThis.ReadonlyArray<string>;
-      };
-      readonly dnsPolicy?: string;
-      readonly enableServiceLinks?: boolean;
-      readonly ephemeralContainers?: globalThis.ReadonlyArray<{
-        readonly args?: globalThis.ReadonlyArray<string>;
-        readonly command?: globalThis.ReadonlyArray<string>;
-        readonly env?: globalThis.ReadonlyArray<{
-          readonly name: string;
-          readonly value?: string;
-          readonly valueFrom?: {
-            readonly configMapKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-            readonly fieldRef?: {
-              readonly apiVersion?: string;
-              readonly fieldPath: string;
-            };
-            readonly fileKeyRef?: {
-              readonly key: string;
-              readonly optional?: boolean;
-              readonly path: string;
-              readonly volumeName: string;
-            };
-            readonly resourceFieldRef?: {
-              readonly containerName?: string;
-              readonly divisor?: number | string;
-              readonly resource: string;
-            };
-            readonly secretKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-          };
-        }>;
-        readonly envFrom?: globalThis.ReadonlyArray<{
-          readonly configMapRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-          readonly prefix?: string;
-          readonly secretRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-        }>;
-        readonly image?: string;
-        readonly imagePullPolicy?: string;
-        readonly lifecycle?: {
-          readonly postStart?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly preStop?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly stopSignal?: string;
-        };
-        readonly livenessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly name: string;
-        readonly ports?: globalThis.ReadonlyArray<{
-          readonly containerPort: number;
-          readonly hostIP?: string;
-          readonly hostPort?: number;
-          readonly name?: string;
-          readonly protocol?: string;
-        }>;
-        readonly readinessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly resizePolicy?: globalThis.ReadonlyArray<{
-          readonly resourceName: string;
-          readonly restartPolicy: string;
-        }>;
-        readonly resources?: {
-          readonly claims?: globalThis.ReadonlyArray<{
-            readonly name: string;
-            readonly request?: string;
-          }>;
-          readonly limits?: { readonly [x: string]: number | string };
-          readonly requests?: { readonly [x: string]: number | string };
-        };
-        readonly restartPolicy?: string;
-        readonly restartPolicyRules?: globalThis.ReadonlyArray<{
-          readonly action: string;
-          readonly exitCodes?: {
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<number>;
-          };
-        }>;
-        readonly securityContext?: {
-          readonly allowPrivilegeEscalation?: boolean;
-          readonly appArmorProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly capabilities?: {
-            readonly add?: globalThis.ReadonlyArray<string>;
-            readonly drop?: globalThis.ReadonlyArray<string>;
-          };
-          readonly privileged?: boolean;
-          readonly procMount?: string;
-          readonly readOnlyRootFilesystem?: boolean;
-          readonly runAsGroup?: number;
-          readonly runAsNonRoot?: boolean;
-          readonly runAsUser?: number;
-          readonly seLinuxOptions?: {
-            readonly level?: string;
-            readonly role?: string;
-            readonly type?: string;
-            readonly user?: string;
-          };
-          readonly seccompProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly windowsOptions?: {
-            readonly gmsaCredentialSpec?: string;
-            readonly gmsaCredentialSpecName?: string;
-            readonly hostProcess?: boolean;
-            readonly runAsUserName?: string;
-          };
-        };
-        readonly startupProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly stdin?: boolean;
-        readonly stdinOnce?: boolean;
-        readonly targetContainerName?: string;
-        readonly terminationMessagePath?: string;
-        readonly terminationMessagePolicy?: string;
-        readonly tty?: boolean;
-        readonly volumeDevices?: globalThis.ReadonlyArray<{
-          readonly devicePath: string;
-          readonly name: string;
-        }>;
-        readonly volumeMounts?: globalThis.ReadonlyArray<{
-          readonly mountPath: string;
-          readonly mountPropagation?: string;
-          readonly name: string;
-          readonly readOnly?: boolean;
-          readonly recursiveReadOnly?: string;
-          readonly subPath?: string;
-          readonly subPathExpr?: string;
-        }>;
-        readonly workingDir?: string;
-      }>;
-      readonly hostAliases?: globalThis.ReadonlyArray<{
-        readonly hostnames?: globalThis.ReadonlyArray<string>;
-        readonly ip: string;
-      }>;
-      readonly hostIPC?: boolean;
-      readonly hostNetwork?: boolean;
-      readonly hostPID?: boolean;
-      readonly hostUsers?: boolean;
-      readonly hostname?: string;
-      readonly hostnameOverride?: string;
-      readonly imagePullSecrets?: globalThis.ReadonlyArray<{
-        readonly name?: string;
-      }>;
-      readonly initContainers?: globalThis.ReadonlyArray<{
-        readonly args?: globalThis.ReadonlyArray<string>;
-        readonly command?: globalThis.ReadonlyArray<string>;
-        readonly env?: globalThis.ReadonlyArray<{
-          readonly name: string;
-          readonly value?: string;
-          readonly valueFrom?: {
-            readonly configMapKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-            readonly fieldRef?: {
-              readonly apiVersion?: string;
-              readonly fieldPath: string;
-            };
-            readonly fileKeyRef?: {
-              readonly key: string;
-              readonly optional?: boolean;
-              readonly path: string;
-              readonly volumeName: string;
-            };
-            readonly resourceFieldRef?: {
-              readonly containerName?: string;
-              readonly divisor?: number | string;
-              readonly resource: string;
-            };
-            readonly secretKeyRef?: {
-              readonly key: string;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-          };
-        }>;
-        readonly envFrom?: globalThis.ReadonlyArray<{
-          readonly configMapRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-          readonly prefix?: string;
-          readonly secretRef?: {
-            readonly name?: string;
-            readonly optional?: boolean;
-          };
-        }>;
-        readonly image?: string;
-        readonly imagePullPolicy?: string;
-        readonly lifecycle?: {
-          readonly postStart?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly preStop?: {
-            readonly exec?: {
-              readonly command?: globalThis.ReadonlyArray<string>;
-            };
-            readonly httpGet?: {
-              readonly host?: string;
-              readonly httpHeaders?: globalThis.ReadonlyArray<{
-                readonly name: string;
-                readonly value: string;
-              }>;
-              readonly path?: string;
-              readonly port: number | string;
-              readonly scheme?: string;
-            };
-            readonly sleep?: { readonly seconds: number };
-            readonly tcpSocket?: {
-              readonly host?: string;
-              readonly port: number | string;
-            };
-          };
-          readonly stopSignal?: string;
-        };
-        readonly livenessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly name: string;
-        readonly ports?: globalThis.ReadonlyArray<{
-          readonly containerPort: number;
-          readonly hostIP?: string;
-          readonly hostPort?: number;
-          readonly name?: string;
-          readonly protocol?: string;
-        }>;
-        readonly readinessProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly resizePolicy?: globalThis.ReadonlyArray<{
-          readonly resourceName: string;
-          readonly restartPolicy: string;
-        }>;
-        readonly resources?: {
-          readonly claims?: globalThis.ReadonlyArray<{
-            readonly name: string;
-            readonly request?: string;
-          }>;
-          readonly limits?: { readonly [x: string]: number | string };
-          readonly requests?: { readonly [x: string]: number | string };
-        };
-        readonly restartPolicy?: string;
-        readonly restartPolicyRules?: globalThis.ReadonlyArray<{
-          readonly action: string;
-          readonly exitCodes?: {
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<number>;
-          };
-        }>;
-        readonly securityContext?: {
-          readonly allowPrivilegeEscalation?: boolean;
-          readonly appArmorProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly capabilities?: {
-            readonly add?: globalThis.ReadonlyArray<string>;
-            readonly drop?: globalThis.ReadonlyArray<string>;
-          };
-          readonly privileged?: boolean;
-          readonly procMount?: string;
-          readonly readOnlyRootFilesystem?: boolean;
-          readonly runAsGroup?: number;
-          readonly runAsNonRoot?: boolean;
-          readonly runAsUser?: number;
-          readonly seLinuxOptions?: {
-            readonly level?: string;
-            readonly role?: string;
-            readonly type?: string;
-            readonly user?: string;
-          };
-          readonly seccompProfile?: {
-            readonly localhostProfile?: string;
-            readonly type: string;
-          };
-          readonly windowsOptions?: {
-            readonly gmsaCredentialSpec?: string;
-            readonly gmsaCredentialSpecName?: string;
-            readonly hostProcess?: boolean;
-            readonly runAsUserName?: string;
-          };
-        };
-        readonly startupProbe?: {
-          readonly exec?: {
-            readonly command?: globalThis.ReadonlyArray<string>;
-          };
-          readonly failureThreshold?: number;
-          readonly grpc?: { readonly port: number; readonly service?: string };
-          readonly httpGet?: {
-            readonly host?: string;
-            readonly httpHeaders?: globalThis.ReadonlyArray<{
-              readonly name: string;
-              readonly value: string;
-            }>;
-            readonly path?: string;
-            readonly port: number | string;
-            readonly scheme?: string;
-          };
-          readonly initialDelaySeconds?: number;
-          readonly periodSeconds?: number;
-          readonly successThreshold?: number;
-          readonly tcpSocket?: {
-            readonly host?: string;
-            readonly port: number | string;
-          };
-          readonly terminationGracePeriodSeconds?: number;
-          readonly timeoutSeconds?: number;
-        };
-        readonly stdin?: boolean;
-        readonly stdinOnce?: boolean;
-        readonly terminationMessagePath?: string;
-        readonly terminationMessagePolicy?: string;
-        readonly tty?: boolean;
-        readonly volumeDevices?: globalThis.ReadonlyArray<{
-          readonly devicePath: string;
-          readonly name: string;
-        }>;
-        readonly volumeMounts?: globalThis.ReadonlyArray<{
-          readonly mountPath: string;
-          readonly mountPropagation?: string;
-          readonly name: string;
-          readonly readOnly?: boolean;
-          readonly recursiveReadOnly?: string;
-          readonly subPath?: string;
-          readonly subPathExpr?: string;
-        }>;
-        readonly workingDir?: string;
-      }>;
-      readonly nodeName?: string;
-      readonly nodeSelector?: { readonly [x: string]: string };
-      readonly os?: { readonly name: string };
-      readonly overhead?: { readonly [x: string]: number | string };
-      readonly preemptionPolicy?: string;
-      readonly priority?: number;
-      readonly priorityClassName?: string;
-      readonly readinessGates?: globalThis.ReadonlyArray<{
-        readonly conditionType: string;
-      }>;
-      readonly resourceClaims?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly resourceClaimName?: string;
-        readonly resourceClaimTemplateName?: string;
-      }>;
-      readonly resources?: {
-        readonly claims?: globalThis.ReadonlyArray<{
-          readonly name: string;
-          readonly request?: string;
-        }>;
-        readonly limits?: { readonly [x: string]: number | string };
-        readonly requests?: { readonly [x: string]: number | string };
-      };
-      readonly restartPolicy?: string;
-      readonly runtimeClassName?: string;
-      readonly schedulerName?: string;
-      readonly schedulingGates?: globalThis.ReadonlyArray<{
-        readonly name: string;
-      }>;
-      readonly schedulingGroup?: { readonly podGroupName?: string };
-      readonly securityContext?: {
-        readonly appArmorProfile?: {
-          readonly localhostProfile?: string;
-          readonly type: string;
-        };
-        readonly fsGroup?: number;
-        readonly fsGroupChangePolicy?: string;
-        readonly runAsGroup?: number;
-        readonly runAsNonRoot?: boolean;
-        readonly runAsUser?: number;
-        readonly seLinuxChangePolicy?: string;
-        readonly seLinuxOptions?: {
-          readonly level?: string;
-          readonly role?: string;
-          readonly type?: string;
-          readonly user?: string;
-        };
-        readonly seccompProfile?: {
-          readonly localhostProfile?: string;
-          readonly type: string;
-        };
-        readonly supplementalGroups?: globalThis.ReadonlyArray<number>;
-        readonly supplementalGroupsPolicy?: string;
-        readonly sysctls?: globalThis.ReadonlyArray<{
-          readonly name: string;
-          readonly value: string;
-        }>;
-        readonly windowsOptions?: {
-          readonly gmsaCredentialSpec?: string;
-          readonly gmsaCredentialSpecName?: string;
-          readonly hostProcess?: boolean;
-          readonly runAsUserName?: string;
-        };
-      };
-      readonly serviceAccount?: string;
-      readonly serviceAccountName?: string;
-      readonly setHostnameAsFQDN?: boolean;
-      readonly shareProcessNamespace?: boolean;
-      readonly subdomain?: string;
-      readonly terminationGracePeriodSeconds?: number;
-      readonly tolerations?: globalThis.ReadonlyArray<{
-        readonly effect?: string;
-        readonly key?: string;
-        readonly operator?: string;
-        readonly tolerationSeconds?: number;
-        readonly value?: string;
-      }>;
-      readonly topologySpreadConstraints?: globalThis.ReadonlyArray<{
-        readonly labelSelector?: {
-          readonly matchExpressions?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly operator: string;
-            readonly values?: globalThis.ReadonlyArray<string>;
-          }>;
-          readonly matchLabels?: { readonly [x: string]: string };
-        };
-        readonly matchLabelKeys?: globalThis.ReadonlyArray<string>;
-        readonly maxSkew: number;
-        readonly minDomains?: number;
-        readonly nodeAffinityPolicy?: string;
-        readonly nodeTaintsPolicy?: string;
-        readonly topologyKey: string;
-        readonly whenUnsatisfiable: string;
-      }>;
-      readonly volumes?: globalThis.ReadonlyArray<{
-        readonly awsElasticBlockStore?: {
-          readonly fsType?: string;
-          readonly partition?: number;
-          readonly readOnly?: boolean;
-          readonly volumeID: string;
-        };
-        readonly azureDisk?: {
-          readonly cachingMode?: string;
-          readonly diskName: string;
-          readonly diskURI: string;
-          readonly fsType?: string;
-          readonly kind?: string;
-          readonly readOnly?: boolean;
-        };
-        readonly azureFile?: {
-          readonly readOnly?: boolean;
-          readonly secretName: string;
-          readonly shareName: string;
-        };
-        readonly cephfs?: {
-          readonly monitors: globalThis.ReadonlyArray<string>;
-          readonly path?: string;
-          readonly readOnly?: boolean;
-          readonly secretFile?: string;
-          readonly secretRef?: { readonly name?: string };
-          readonly user?: string;
-        };
-        readonly cinder?: {
-          readonly fsType?: string;
-          readonly readOnly?: boolean;
-          readonly secretRef?: { readonly name?: string };
-          readonly volumeID: string;
-        };
-        readonly configMap?: {
-          readonly defaultMode?: number;
-          readonly items?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly mode?: number;
-            readonly path: string;
-          }>;
-          readonly name?: string;
-          readonly optional?: boolean;
-        };
-        readonly csi?: {
-          readonly driver: string;
-          readonly fsType?: string;
-          readonly nodePublishSecretRef?: { readonly name?: string };
-          readonly readOnly?: boolean;
-          readonly volumeAttributes?: { readonly [x: string]: string };
-        };
-        readonly downwardAPI?: {
-          readonly defaultMode?: number;
-          readonly items?: globalThis.ReadonlyArray<{
-            readonly fieldRef?: {
-              readonly apiVersion?: string;
-              readonly fieldPath: string;
-            };
-            readonly mode?: number;
-            readonly path: string;
-            readonly resourceFieldRef?: {
-              readonly containerName?: string;
-              readonly divisor?: number | string;
-              readonly resource: string;
-            };
-          }>;
-        };
-        readonly emptyDir?: {
-          readonly medium?: string;
-          readonly sizeLimit?: number | string;
-        };
-        readonly ephemeral?: {
-          readonly volumeClaimTemplate?: {
-            readonly metadata?: { readonly [x: string]: never };
-            readonly spec: {
-              readonly accessModes?: globalThis.ReadonlyArray<string>;
-              readonly dataSource?: {
-                readonly apiGroup?: string;
-                readonly kind: string;
-                readonly name: string;
-              };
-              readonly dataSourceRef?: {
-                readonly apiGroup?: string;
-                readonly kind: string;
-                readonly name: string;
-                readonly namespace?: string;
-              };
-              readonly resources?: {
-                readonly limits?: { readonly [x: string]: number | string };
-                readonly requests?: { readonly [x: string]: number | string };
-              };
-              readonly selector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly storageClassName?: string;
-              readonly volumeAttributesClassName?: string;
-              readonly volumeMode?: string;
-              readonly volumeName?: string;
-            };
-          };
-        };
-        readonly fc?: {
-          readonly fsType?: string;
-          readonly lun?: number;
-          readonly readOnly?: boolean;
-          readonly targetWWNs?: globalThis.ReadonlyArray<string>;
-          readonly wwids?: globalThis.ReadonlyArray<string>;
-        };
-        readonly flexVolume?: {
-          readonly driver: string;
-          readonly fsType?: string;
-          readonly options?: { readonly [x: string]: string };
-          readonly readOnly?: boolean;
-          readonly secretRef?: { readonly name?: string };
-        };
-        readonly flocker?: {
-          readonly datasetName?: string;
-          readonly datasetUUID?: string;
-        };
-        readonly gcePersistentDisk?: {
-          readonly fsType?: string;
-          readonly partition?: number;
-          readonly pdName: string;
-          readonly readOnly?: boolean;
-        };
-        readonly gitRepo?: {
-          readonly directory?: string;
-          readonly repository: string;
-          readonly revision?: string;
-        };
-        readonly glusterfs?: {
-          readonly endpoints: string;
-          readonly path: string;
-          readonly readOnly?: boolean;
-        };
-        readonly hostPath?: { readonly path: string; readonly type?: string };
-        readonly image?: {
-          readonly pullPolicy?: string;
-          readonly reference?: string;
-        };
-        readonly iscsi?: {
-          readonly chapAuthDiscovery?: boolean;
-          readonly chapAuthSession?: boolean;
-          readonly fsType?: string;
-          readonly initiatorName?: string;
-          readonly iqn: string;
-          readonly iscsiInterface?: string;
-          readonly lun: number;
-          readonly portals?: globalThis.ReadonlyArray<string>;
-          readonly readOnly?: boolean;
-          readonly secretRef?: { readonly name?: string };
-          readonly targetPortal: string;
-        };
-        readonly name: string;
-        readonly nfs?: {
-          readonly path: string;
-          readonly readOnly?: boolean;
-          readonly server: string;
-        };
-        readonly persistentVolumeClaim?: {
-          readonly claimName: string;
-          readonly readOnly?: boolean;
-        };
-        readonly photonPersistentDisk?: {
-          readonly fsType?: string;
-          readonly pdID: string;
-        };
-        readonly portworxVolume?: {
-          readonly fsType?: string;
-          readonly readOnly?: boolean;
-          readonly volumeID: string;
-        };
-        readonly projected?: {
-          readonly defaultMode?: number;
-          readonly sources?: globalThis.ReadonlyArray<{
-            readonly clusterTrustBundle?: {
-              readonly labelSelector?: {
-                readonly matchExpressions?: globalThis.ReadonlyArray<{
-                  readonly key: string;
-                  readonly operator: string;
-                  readonly values?: globalThis.ReadonlyArray<string>;
-                }>;
-                readonly matchLabels?: { readonly [x: string]: string };
-              };
-              readonly name?: string;
-              readonly optional?: boolean;
-              readonly path: string;
-              readonly signerName?: string;
-            };
-            readonly configMap?: {
-              readonly items?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly mode?: number;
-                readonly path: string;
-              }>;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-            readonly downwardAPI?: {
-              readonly items?: globalThis.ReadonlyArray<{
-                readonly fieldRef?: {
-                  readonly apiVersion?: string;
-                  readonly fieldPath: string;
-                };
-                readonly mode?: number;
-                readonly path: string;
-                readonly resourceFieldRef?: {
-                  readonly containerName?: string;
-                  readonly divisor?: number | string;
-                  readonly resource: string;
-                };
-              }>;
-            };
-            readonly podCertificate?: {
-              readonly certificateChainPath?: string;
-              readonly credentialBundlePath?: string;
-              readonly keyPath?: string;
-              readonly keyType: string;
-              readonly maxExpirationSeconds?: number;
-              readonly signerName: string;
-              readonly userAnnotations?: { readonly [x: string]: string };
-            };
-            readonly secret?: {
-              readonly items?: globalThis.ReadonlyArray<{
-                readonly key: string;
-                readonly mode?: number;
-                readonly path: string;
-              }>;
-              readonly name?: string;
-              readonly optional?: boolean;
-            };
-            readonly serviceAccountToken?: {
-              readonly audience?: string;
-              readonly expirationSeconds?: number;
-              readonly path: string;
-            };
-          }>;
-        };
-        readonly quobyte?: {
-          readonly group?: string;
-          readonly readOnly?: boolean;
-          readonly registry: string;
-          readonly tenant?: string;
-          readonly user?: string;
-          readonly volume: string;
-        };
-        readonly rbd?: {
-          readonly fsType?: string;
-          readonly image: string;
-          readonly keyring?: string;
-          readonly monitors: globalThis.ReadonlyArray<string>;
-          readonly pool?: string;
-          readonly readOnly?: boolean;
-          readonly secretRef?: { readonly name?: string };
-          readonly user?: string;
-        };
-        readonly scaleIO?: {
-          readonly fsType?: string;
-          readonly gateway: string;
-          readonly protectionDomain?: string;
-          readonly readOnly?: boolean;
-          readonly secretRef: { readonly name?: string };
-          readonly sslEnabled?: boolean;
-          readonly storageMode?: string;
-          readonly storagePool?: string;
-          readonly system: string;
-          readonly volumeName?: string;
-        };
-        readonly secret?: {
-          readonly defaultMode?: number;
-          readonly items?: globalThis.ReadonlyArray<{
-            readonly key: string;
-            readonly mode?: number;
-            readonly path: string;
-          }>;
-          readonly optional?: boolean;
-          readonly secretName?: string;
-        };
-        readonly storageos?: {
-          readonly fsType?: string;
-          readonly readOnly?: boolean;
-          readonly secretRef?: { readonly name?: string };
-          readonly volumeName?: string;
-          readonly volumeNamespace?: string;
-        };
-        readonly vsphereVolume?: {
-          readonly fsType?: string;
-          readonly storagePolicyID?: string;
-          readonly storagePolicyName?: string;
-          readonly volumePath: string;
-        };
-      }>;
-    };
-  };
-  readonly type?: "rw" | "ro" | "r";
-};
 
 export const PoolerSpecSchema = Schema.Struct({
   cluster: Schema.Struct({
@@ -20230,12 +17068,6 @@ export const PoolerSpecSchema = Schema.Struct({
   identifier: "PoolerSpecSchema",
 });
 
-export type PublicationStatusSchema = {
-  readonly applied?: boolean;
-  readonly message?: string;
-  readonly observedGeneration?: number;
-};
-
 export const PublicationStatusSchema = Schema.Struct({
   applied: Schema.optionalKey(
     Schema.Boolean.annotate({
@@ -20259,26 +17091,6 @@ export const PublicationStatusSchema = Schema.Struct({
   description: "PublicationStatus defines the observed state of Publication",
   identifier: "PublicationStatusSchema",
 });
-
-export type PublicationSpecSchema = {
-  readonly cluster: { readonly name?: string };
-  readonly dbname: string;
-  readonly name: string;
-  readonly parameters?: { readonly [x: string]: string };
-  readonly publicationReclaimPolicy?: "delete" | "retain";
-  readonly target: {
-    readonly allTables?: boolean;
-    readonly objects?: globalThis.ReadonlyArray<{
-      readonly table?: {
-        readonly columns?: globalThis.ReadonlyArray<string>;
-        readonly name: string;
-        readonly only?: boolean;
-        readonly schema?: string;
-      };
-      readonly tablesInSchema?: string;
-    }>;
-  };
-};
 
 export const PublicationSpecSchema = Schema.Struct({
   cluster: Schema.Struct({
@@ -20370,13 +17182,6 @@ export const PublicationSpecSchema = Schema.Struct({
   identifier: "PublicationSpecSchema",
 });
 
-export type ScheduledBackupStatusSchema = {
-  readonly error?: string;
-  readonly lastCheckTime?: string;
-  readonly lastScheduleTime?: string;
-  readonly nextScheduleTime?: string;
-};
-
 export const ScheduledBackupStatusSchema = Schema.Struct({
   error: Schema.optionalKey(
     Schema.String.annotate({
@@ -20407,25 +17212,6 @@ export const ScheduledBackupStatusSchema = Schema.Struct({
     "Most recently observed status of the ScheduledBackup. This data may not be up\nto date. Populated by the system. Read-only.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "ScheduledBackupStatusSchema",
 });
-
-export type ScheduledBackupSpecSchema = {
-  readonly backupOwnerReference?: "none" | "self" | "cluster";
-  readonly cluster: { readonly name: string };
-  readonly immediate?: boolean;
-  readonly method?: "barmanObjectStore" | "volumeSnapshot" | "plugin";
-  readonly online?: boolean;
-  readonly onlineConfiguration?: {
-    readonly immediateCheckpoint?: boolean;
-    readonly waitForArchive?: boolean;
-  };
-  readonly pluginConfiguration?: {
-    readonly name: string;
-    readonly parameters?: { readonly [x: string]: string };
-  };
-  readonly schedule: string;
-  readonly suspend?: boolean;
-  readonly target?: "primary" | "prefer-standby";
-};
 
 export const ScheduledBackupSpecSchema = Schema.Struct({
   backupOwnerReference: Schema.optionalKey(
@@ -20516,12 +17302,6 @@ export const ScheduledBackupSpecSchema = Schema.Struct({
   identifier: "ScheduledBackupSpecSchema",
 });
 
-export type SubscriptionStatusSchema = {
-  readonly applied?: boolean;
-  readonly message?: string;
-  readonly observedGeneration?: number;
-};
-
 export const SubscriptionStatusSchema = Schema.Struct({
   applied: Schema.optionalKey(
     Schema.Boolean.annotate({
@@ -20545,17 +17325,6 @@ export const SubscriptionStatusSchema = Schema.Struct({
   description: "SubscriptionStatus defines the observed state of Subscription",
   identifier: "SubscriptionStatusSchema",
 });
-
-export type SubscriptionSpecSchema = {
-  readonly cluster: { readonly name?: string };
-  readonly dbname: string;
-  readonly externalClusterName: string;
-  readonly name: string;
-  readonly parameters?: { readonly [x: string]: string };
-  readonly publicationDBName?: string;
-  readonly publicationName: string;
-  readonly subscriptionReclaimPolicy?: "delete" | "retain";
-};
 
 export const SubscriptionSpecSchema = Schema.Struct({
   cluster: Schema.Struct({
@@ -20609,189 +17378,573 @@ export const SubscriptionSpecSchema = Schema.Struct({
   identifier: "SubscriptionSpecSchema",
 });
 
-export type BarmanPluginValuesSchema = {
-  readonly additionalArgs?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-  readonly additionalEnv?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-  readonly affinity?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly certificate?: {
-    readonly createClientCertificate?: boolean;
-    readonly createIssuer?: boolean;
-    readonly createServerCertificate?: boolean;
-    readonly duration?: string;
-    readonly issuerName?: string;
-    readonly renewBefore?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly commonAnnotations?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly containerSecurityContext?: {
-    readonly allowPrivilegeEscalation?: boolean;
-    readonly capabilities?: {
-      readonly drop?: globalThis.ReadonlyArray<string>;
-    } & { readonly [x: string]: Schema.Json };
-    readonly readOnlyRootFilesystem?: boolean;
-    readonly runAsGroup?: number;
-    readonly runAsUser?: number;
-    readonly seccompProfile?: { readonly type?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-  } & { readonly [x: string]: Schema.Json };
-  readonly crds?: { readonly create?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly dnsPolicy?: string;
-  readonly fullnameOverride?: string;
-  readonly global?: { readonly [x: string]: Schema.Json };
-  readonly hostNetwork?: boolean;
-  readonly image?: {
-    readonly pullPolicy?: string;
-    readonly registry?: string;
-    readonly repository?: string;
-    readonly tag?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly imagePullSecrets?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-  readonly logLevel?: "error" | "warning" | "info" | "debug" | "trace";
-  readonly nameOverride?: string;
-  readonly namespaceOverride?: string;
-  readonly nodeSelector?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly podAnnotations?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly podLabels?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly podSecurityContext?: {
-    readonly runAsNonRoot?: boolean;
-    readonly seccompProfile?: { readonly type?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-  } & { readonly [x: string]: Schema.Json };
-  readonly priorityClassName?: string;
-  readonly rbac?: { readonly cnpgGroup?: string; readonly create?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly replicaCount?: number;
-  readonly resources?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-  readonly service?: {
-    readonly ipFamilies?: globalThis.ReadonlyArray<"IPv4" | "IPv6">;
-    readonly ipFamilyPolicy?: string;
-    readonly name?: string;
-    readonly port?: number;
-  } & { readonly [x: string]: Schema.Json };
-  readonly serviceAccount?: {
-    readonly create?: boolean;
-    readonly name?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly sidecarImage?: {
-    readonly registry?: string;
-    readonly repository?: string;
-    readonly tag?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly tolerations?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-  readonly topologySpreadConstraints?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-  readonly updateStrategy?:
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>;
-} & { readonly [x: string]: Schema.Json };
+export const BarmanPluginV070ValuesSchema = Schema.StructWithRest(
+  Schema.Struct({
+    additionalArgs: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(
+          Schema.Union([
+            Schema.Null,
+            Schema.String,
+            Schema.Finite,
+            Schema.Boolean,
+            Schema.Record(
+              Schema.String,
+              Schema.Json.annotate({ expected: "JSON value" }),
+            ),
+            Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+          ]),
+        ),
+      ]).annotate({
+        description:
+          "Additional arguments to be added to the operator's args list.",
+      }),
+    ),
+    additionalEnv: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(
+          Schema.Union([
+            Schema.Null,
+            Schema.String,
+            Schema.Finite,
+            Schema.Boolean,
+            Schema.Record(
+              Schema.String,
+              Schema.Json.annotate({ expected: "JSON value" }),
+            ),
+            Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+          ]),
+        ),
+      ]).annotate({
+        description:
+          "Array containing extra environment variables which can be templated.",
+      }),
+    ),
+    affinity: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({
+        description: "Affinity for the operator to be installed.",
+      }),
+    ),
+    certificate: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          createClientCertificate: Schema.optionalKey(
+            Schema.Boolean.annotate({
+              description:
+                "Specifies whether the client certificate should be created.",
+              default: true,
+            }),
+          ),
+          createServerCertificate: Schema.optionalKey(
+            Schema.Boolean.annotate({
+              description:
+                "Specifies whether the server certificate should be created.",
+              default: true,
+            }),
+          ),
+          duration: Schema.optionalKey(
+            Schema.String.annotate({
+              description: "The duration of the certificates.",
+              default: "2160h",
+            }),
+          ),
+          issuerName: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "The name of the issuer to use for the certificates.",
+              default: "selfsigned-issuer",
+            }),
+          ),
+          renewBefore: Schema.optionalKey(
+            Schema.String.annotate({
+              description: "The renew before time for the certificates.",
+              default: "360h",
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    commonAnnotations: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({
+        description: "Annotations to be added to all other resources.",
+      }),
+    ),
+    containerSecurityContext: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          allowPrivilegeEscalation: Schema.optionalKey(
+            Schema.Boolean.annotate({ default: false }),
+          ),
+          capabilities: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                drop: Schema.optionalKey(Schema.Array(Schema.String)),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({ expected: "JSON value" }),
+                ),
+              ],
+            ),
+          ),
+          readOnlyRootFilesystem: Schema.optionalKey(
+            Schema.Boolean.annotate({ default: true }),
+          ),
+          runAsGroup: Schema.optionalKey(
+            Schema.Number.annotate({ default: 10001 }).check(
+              Schema.isInt().annotate({ expected: "an integer" }),
+            ),
+          ),
+          runAsUser: Schema.optionalKey(
+            Schema.Number.annotate({ default: 10001 }).check(
+              Schema.isInt().annotate({ expected: "an integer" }),
+            ),
+          ),
+          seccompProfile: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                type: Schema.optionalKey(
+                  Schema.String.annotate({ default: "RuntimeDefault" }),
+                ),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({ expected: "JSON value" }),
+                ),
+              ],
+            ),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ).annotate({ description: "Container Security Context." }),
+    ),
+    crds: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          create: Schema.optionalKey(
+            Schema.Boolean.annotate({
+              description:
+                "Specifies whether the CRDs should be created when installing the chart.",
+              default: true,
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    dnsPolicy: Schema.optionalKey(Schema.String.annotate({ default: "" })),
+    fullnameOverride: Schema.optionalKey(
+      Schema.String.annotate({ default: "" }),
+    ),
+    global: Schema.optionalKey(
+      Schema.Record(
+        Schema.String,
+        Schema.Json.annotate({ expected: "JSON value" }),
+      ).annotate({
+        description:
+          "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
+      }),
+    ),
+    hostNetwork: Schema.optionalKey(
+      Schema.Boolean.annotate({ default: false }),
+    ),
+    image: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          pullPolicy: Schema.optionalKey(
+            Schema.String.annotate({ default: "IfNotPresent" }),
+          ),
+          registry: Schema.optionalKey(
+            Schema.String.annotate({ default: "ghcr.io" }),
+          ),
+          repository: Schema.optionalKey(
+            Schema.String.annotate({
+              default: "cloudnative-pg/plugin-barman-cloud",
+            }),
+          ),
+          tag: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "Overrides the image tag whose default is the chart appVersion.",
+              default: "",
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    imagePullSecrets: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(
+          Schema.Union([
+            Schema.Null,
+            Schema.String,
+            Schema.Finite,
+            Schema.Boolean,
+            Schema.Record(
+              Schema.String,
+              Schema.Json.annotate({ expected: "JSON value" }),
+            ),
+            Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+          ]),
+        ),
+      ]),
+    ),
+    nameOverride: Schema.optionalKey(Schema.String.annotate({ default: "" })),
+    namespaceOverride: Schema.optionalKey(
+      Schema.String.annotate({ default: "" }),
+    ),
+    nodeSelector: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({
+        description: "Nodeselector for the operator to be installed.",
+      }),
+    ),
+    podAnnotations: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({ description: "Annotations to be added to the pod." }),
+    ),
+    podLabels: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({ description: "Labels to be added to the pod." }),
+    ),
+    podSecurityContext: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          runAsNonRoot: Schema.optionalKey(
+            Schema.Boolean.annotate({ default: true }),
+          ),
+          seccompProfile: Schema.optionalKey(
+            Schema.StructWithRest(
+              Schema.Struct({
+                type: Schema.optionalKey(
+                  Schema.String.annotate({ default: "RuntimeDefault" }),
+                ),
+              }),
+              [
+                Schema.Record(
+                  Schema.String,
+                  Schema.Json.annotate({ expected: "JSON value" }),
+                ),
+              ],
+            ),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ).annotate({ description: "Security Context for the whole pod." }),
+    ),
+    priorityClassName: Schema.optionalKey(
+      Schema.String.annotate({
+        description:
+          "Priority indicates the importance of a Pod relative to other Pods.",
+        default: "",
+      }),
+    ),
+    rbac: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          create: Schema.optionalKey(
+            Schema.Boolean.annotate({
+              description:
+                "Specifies whether Role and RoleBinding should be created.",
+              default: true,
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    replicaCount: Schema.optionalKey(
+      Schema.Number.annotate({ default: 1 }).check(
+        Schema.isInt().annotate({ expected: "an integer" }),
+      ),
+    ),
+    resources: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]),
+    ),
+    service: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          ipFamilies: Schema.optionalKey(
+            Schema.Array(Schema.Literals(["IPv4", "IPv6"])).annotate({
+              description:
+                "Sets the families that should be supported and the order in which they should be applied to ClusterIP as well. Can be IPv4 and/or IPv6.",
+            }),
+          ),
+          ipFamilyPolicy: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "Set the ip family policy to configure dual-stack see [Configure dual-stack](https://kubernetes.io/docs/concepts/services-networking/dual-stack/#services)",
+              default: "",
+            }),
+          ),
+          name: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "DO NOT CHANGE THE SERVICE NAME as it is currently used to generate the certificate\nand can not be configured",
+              default: "barman-cloud",
+            }),
+          ),
+          port: Schema.optionalKey(
+            Schema.Number.annotate({ default: 9090 }).check(
+              Schema.isInt().annotate({ expected: "an integer" }),
+            ),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    serviceAccount: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          create: Schema.optionalKey(
+            Schema.Boolean.annotate({
+              description:
+                "Specifies whether the service account should be created.",
+              default: true,
+            }),
+          ),
+          name: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "The name of the service account to use.\nIf not set and create is true, a name is generated using the fullname template.",
+              default: "",
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    sidecarImage: Schema.optionalKey(
+      Schema.StructWithRest(
+        Schema.Struct({
+          registry: Schema.optionalKey(
+            Schema.String.annotate({ default: "ghcr.io" }),
+          ),
+          repository: Schema.optionalKey(
+            Schema.String.annotate({
+              default: "cloudnative-pg/plugin-barman-cloud-sidecar",
+            }),
+          ),
+          tag: Schema.optionalKey(
+            Schema.String.annotate({
+              description:
+                "Overrides the image tag whose default is the chart appVersion.",
+              default: "",
+            }),
+          ),
+        }),
+        [
+          Schema.Record(
+            Schema.String,
+            Schema.Json.annotate({ expected: "JSON value" }),
+          ),
+        ],
+      ),
+    ),
+    tolerations: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(
+          Schema.Union([
+            Schema.Null,
+            Schema.String,
+            Schema.Finite,
+            Schema.Boolean,
+            Schema.Record(
+              Schema.String,
+              Schema.Json.annotate({ expected: "JSON value" }),
+            ),
+            Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+          ]),
+        ),
+      ]).annotate({
+        description: "Tolerations for the operator to be installed.",
+      }),
+    ),
+    topologySpreadConstraints: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(
+          Schema.Union([
+            Schema.Null,
+            Schema.String,
+            Schema.Finite,
+            Schema.Boolean,
+            Schema.Record(
+              Schema.String,
+              Schema.Json.annotate({ expected: "JSON value" }),
+            ),
+            Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+          ]),
+        ),
+      ]).annotate({
+        description:
+          "Topology Spread Constraints for the operator to be installed.",
+      }),
+    ),
+    updateStrategy: Schema.optionalKey(
+      Schema.Union([
+        Schema.Null,
+        Schema.String,
+        Schema.Finite,
+        Schema.Boolean,
+        Schema.Record(
+          Schema.String,
+          Schema.Json.annotate({ expected: "JSON value" }),
+        ),
+        Schema.Array(Schema.Json.annotate({ expected: "JSON value" })),
+      ]).annotate({
+        description:
+          "Update strategy for the operator.\nref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy",
+      }),
+    ),
+  }),
+  [
+    Schema.Record(
+      Schema.String,
+      Schema.Json.annotate({ expected: "JSON value" }),
+    ),
+  ],
+).annotate({ identifier: "BarmanPluginV070ValuesSchema" });
 
 export const BarmanPluginValuesSchema = Schema.StructWithRest(
   Schema.Struct({
@@ -21381,16 +18534,6 @@ export const BarmanPluginValuesSchema = Schema.StructWithRest(
   ],
 ).annotate({ identifier: "BarmanPluginValuesSchema" });
 
-export type ObjectStoreStatusSchema = {
-  readonly serverRecoveryWindow?: {
-    readonly [x: string]: {
-      readonly firstRecoverabilityPoint?: string;
-      readonly lastFailedBackupTime?: string;
-      readonly lastSuccessfulBackupTime?: string;
-    };
-  };
-};
-
 export const ObjectStoreStatusSchema = Schema.Struct({
   serverRecoveryWindow: Schema.optionalKey(
     Schema.Record(
@@ -21429,109 +18572,6 @@ export const ObjectStoreStatusSchema = Schema.Struct({
     "Most recently observed status of the ObjectStore. This data may not be up to\ndate. Populated by the system. Read-only.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "ObjectStoreStatusSchema",
 });
-
-export type ObjectStoreSpecSchema = {
-  readonly configuration: {
-    readonly azureCredentials?: {
-      readonly connectionString?: {
-        readonly key: string;
-        readonly name: string;
-      };
-      readonly inheritFromAzureAD?: boolean;
-      readonly storageAccount?: { readonly key: string; readonly name: string };
-      readonly storageKey?: { readonly key: string; readonly name: string };
-      readonly storageSasToken?: {
-        readonly key: string;
-        readonly name: string;
-      };
-      readonly useDefaultAzureCredentials?: boolean;
-    };
-    readonly data?: {
-      readonly additionalCommandArgs?: globalThis.ReadonlyArray<string>;
-      readonly compression?: "bzip2" | "gzip" | "lz4" | "snappy";
-      readonly encryption?: "AES256" | "aws:kms";
-      readonly immediateCheckpoint?: boolean;
-      readonly jobs?: number;
-      readonly restoreAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-    };
-    readonly destinationPath: string;
-    readonly endpointCA?: { readonly key: string; readonly name: string };
-    readonly endpointURL?: string;
-    readonly googleCredentials?: {
-      readonly applicationCredentials?: {
-        readonly key: string;
-        readonly name: string;
-      };
-      readonly gkeEnvironment?: boolean;
-    };
-    readonly historyTags?: { readonly [x: string]: string };
-    readonly s3Credentials?: {
-      readonly accessKeyId?: { readonly key: string; readonly name: string };
-      readonly inheritFromIAMRole?: boolean;
-      readonly region?: { readonly key: string; readonly name: string };
-      readonly secretAccessKey?: {
-        readonly key: string;
-        readonly name: string;
-      };
-      readonly sessionToken?: { readonly key: string; readonly name: string };
-    };
-    readonly serverName?: string;
-    readonly tags?: { readonly [x: string]: string };
-    readonly wal?: {
-      readonly archiveAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-      readonly compression?:
-        "bzip2" | "gzip" | "lz4" | "snappy" | "xz" | "zstd";
-      readonly encryption?: "AES256" | "aws:kms";
-      readonly maxParallel?: number;
-      readonly restoreAdditionalCommandArgs?: globalThis.ReadonlyArray<string>;
-    };
-  };
-  readonly instanceSidecarConfiguration?: {
-    readonly additionalContainerArgs?: globalThis.ReadonlyArray<string>;
-    readonly env?: globalThis.ReadonlyArray<{
-      readonly name: string;
-      readonly value?: string;
-      readonly valueFrom?: {
-        readonly configMapKeyRef?: {
-          readonly key: string;
-          readonly name?: string;
-          readonly optional?: boolean;
-        };
-        readonly fieldRef?: {
-          readonly apiVersion?: string;
-          readonly fieldPath: string;
-        };
-        readonly fileKeyRef?: {
-          readonly key: string;
-          readonly optional?: boolean;
-          readonly path: string;
-          readonly volumeName: string;
-        };
-        readonly resourceFieldRef?: {
-          readonly containerName?: string;
-          readonly divisor?: number | string;
-          readonly resource: string;
-        };
-        readonly secretKeyRef?: {
-          readonly key: string;
-          readonly name?: string;
-          readonly optional?: boolean;
-        };
-      };
-    }>;
-    readonly logLevel?: "error" | "warning" | "info" | "debug" | "trace";
-    readonly resources?: {
-      readonly claims?: globalThis.ReadonlyArray<{
-        readonly name: string;
-        readonly request?: string;
-      }>;
-      readonly limits?: { readonly [x: string]: number | string };
-      readonly requests?: { readonly [x: string]: number | string };
-    };
-    readonly retentionPolicyIntervalSeconds?: number;
-  };
-  readonly retentionPolicy?: string;
-};
 
 export const ObjectStoreSpecSchema = Schema.Struct({
   configuration: Schema.Struct({
@@ -22094,516 +19134,6 @@ export const ObjectStoreSpecSchema = Schema.Struct({
     "Specification of the desired behavior of the ObjectStore.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status",
   identifier: "ObjectStoreSpecSchema",
 });
-
-export type ClusterChartValuesSchema = {
-  readonly backups?: {
-    readonly azure?: {
-      readonly connectionString?: string;
-      readonly containerName?: string;
-      readonly inheritFromAzureAD?: boolean;
-      readonly path?: string;
-      readonly serviceName?: string;
-      readonly storageAccount?: string;
-      readonly storageKey?: string;
-      readonly storageSasToken?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly data?: {
-      readonly compression?: string;
-      readonly encryption?: string;
-      readonly jobs?: number;
-    } & { readonly [x: string]: Schema.Json };
-    readonly destinationPath?: string;
-    readonly enabled?: boolean;
-    readonly endpointCA?: {
-      readonly create?: boolean;
-      readonly key?: string;
-      readonly name?: string;
-      readonly value?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly endpointURL?: string;
-    readonly google?: {
-      readonly applicationCredentials?: string;
-      readonly bucket?: string;
-      readonly gkeEnvironment?: boolean;
-      readonly path?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly instanceSidecarConfiguration?: {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly method?: string;
-    readonly objectStore?: {
-      readonly annotations?: { readonly [x: string]: Schema.Json };
-      readonly create?: boolean;
-      readonly helmHook?: boolean;
-    } & { readonly [x: string]: Schema.Json };
-    readonly pluginConfiguration?: { readonly [x: string]: Schema.Json };
-    readonly provider?: string;
-    readonly retentionPolicy?: string;
-    readonly s3?: {
-      readonly accessKey?: string;
-      readonly bucket?: string;
-      readonly inheritFromIAMRole?: boolean;
-      readonly path?: string;
-      readonly region?: string;
-      readonly secretKey?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly scheduledBackups?: globalThis.ReadonlyArray<
-      {
-        readonly backupOwnerReference?: string;
-        readonly method?: string;
-        readonly name?: string;
-        readonly pluginConfiguration?: { readonly [x: string]: Schema.Json };
-        readonly schedule?: string;
-      } & { readonly [x: string]: Schema.Json }
-    >;
-    readonly secret?: { readonly create?: boolean; readonly name?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly target?: "prefer-standby" | "primary";
-    readonly wal?: {
-      readonly compression?: string;
-      readonly encryption?: string;
-      readonly maxParallel?: number;
-    } & { readonly [x: string]: Schema.Json };
-  } & { readonly [x: string]: Schema.Json };
-  readonly cluster?: {
-    readonly additionalLabels?: { readonly [x: string]: Schema.Json };
-    readonly affinity?: { readonly topologyKey?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly annotations?: { readonly [x: string]: Schema.Json };
-    readonly certificates?: { readonly [x: string]: Schema.Json };
-    readonly console?: { readonly enabled?: boolean } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly enablePDB?: boolean;
-    readonly enableSuperuserAccess?: boolean;
-    readonly env?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly envFrom?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly ephemeralVolumeSource?: { readonly [x: string]: Schema.Json };
-    readonly imageCatalogRef?: { readonly [x: string]: Schema.Json };
-    readonly imageName?: string;
-    readonly imagePullPolicy?: string;
-    readonly imagePullSecrets?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly initdb?: { readonly [x: string]: Schema.Json };
-    readonly instances?: number;
-    readonly logLevel?: string;
-    readonly monitoring?: {
-      readonly customQueries?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly customQueriesSecret?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly disableDefaultQueries?: boolean;
-      readonly enabled?: boolean;
-      readonly instrumentation?: {
-        readonly logicalReplication?: boolean;
-        readonly pgStatStatements?: boolean;
-      } & { readonly [x: string]: Schema.Json };
-      readonly podMonitor?: {
-        readonly enabled?: boolean;
-        readonly labels?: { readonly [x: string]: Schema.Json };
-        readonly metricRelabelings?: globalThis.ReadonlyArray<
-          | null
-          | string
-          | number
-          | boolean
-          | { readonly [x: string]: Schema.Json }
-          | globalThis.ReadonlyArray<Schema.Json>
-        >;
-        readonly relabelings?: globalThis.ReadonlyArray<
-          | null
-          | string
-          | number
-          | boolean
-          | { readonly [x: string]: Schema.Json }
-          | globalThis.ReadonlyArray<Schema.Json>
-        >;
-      } & { readonly [x: string]: Schema.Json };
-      readonly prometheusRule?: {
-        readonly additionalLabels?: { readonly [x: string]: Schema.Json };
-        readonly enabled?: boolean;
-        readonly excludeRules?: globalThis.ReadonlyArray<
-          | null
-          | string
-          | number
-          | boolean
-          | { readonly [x: string]: Schema.Json }
-          | globalThis.ReadonlyArray<Schema.Json>
-        >;
-      } & { readonly [x: string]: Schema.Json };
-      readonly tls?: { readonly enabled?: boolean } & {
-        readonly [x: string]: Schema.Json;
-      };
-    } & { readonly [x: string]: Schema.Json };
-    readonly plugins?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly podSecurityContext?: { readonly [x: string]: Schema.Json };
-    readonly postgresGID?: number;
-    readonly postgresUID?: number;
-    readonly postgresql?: {
-      readonly ldap?: { readonly [x: string]: Schema.Json };
-      readonly parameters?: { readonly [x: string]: Schema.Json };
-      readonly pg_hba?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly pg_ident?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly shared_preload_libraries?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly synchronous?: { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-    readonly primaryUpdateMethod?: string;
-    readonly primaryUpdateStrategy?: string;
-    readonly priorityClassName?: string;
-    readonly projectedVolumeTemplate?: { readonly [x: string]: Schema.Json };
-    readonly replicationSlots?: { readonly [x: string]: Schema.Json };
-    readonly resources?: { readonly [x: string]: Schema.Json };
-    readonly roles?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-    readonly securityContext?: { readonly [x: string]: Schema.Json };
-    readonly serviceAccountTemplate?: { readonly [x: string]: Schema.Json };
-    readonly services?: { readonly [x: string]: Schema.Json };
-    readonly stopDelay?: number;
-    readonly storage?: {
-      readonly size?: string;
-      readonly storageClass?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly superuserSecret?: string;
-    readonly walStorage?: {
-      readonly enabled?: boolean;
-      readonly size?: string;
-      readonly storageClass?: string;
-    } & { readonly [x: string]: Schema.Json };
-  } & { readonly [x: string]: Schema.Json };
-  readonly databases?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly fullnameOverride?: string;
-  readonly global?: { readonly [x: string]: Schema.Json };
-  readonly imageCatalog?: {
-    readonly create?: boolean;
-    readonly images?: globalThis.ReadonlyArray<
-      | null
-      | string
-      | number
-      | boolean
-      | { readonly [x: string]: Schema.Json }
-      | globalThis.ReadonlyArray<Schema.Json>
-    >;
-  } & { readonly [x: string]: Schema.Json };
-  readonly mode?: string;
-  readonly nameOverride?: string;
-  readonly namespaceOverride?: string;
-  readonly poolers?: globalThis.ReadonlyArray<
-    | null
-    | string
-    | number
-    | boolean
-    | { readonly [x: string]: Schema.Json }
-    | globalThis.ReadonlyArray<Schema.Json>
-  >;
-  readonly recovery?: {
-    readonly azure?: {
-      readonly connectionString?: string;
-      readonly containerName?: string;
-      readonly inheritFromAzureAD?: boolean;
-      readonly path?: string;
-      readonly serviceName?: string;
-      readonly storageAccount?: string;
-      readonly storageKey?: string;
-      readonly storageSasToken?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly backupName?: string;
-    readonly clusterName?: string;
-    readonly database?: string;
-    readonly destinationPath?: string;
-    readonly endpointCA?: {
-      readonly create?: boolean;
-      readonly key?: string;
-      readonly name?: string;
-      readonly value?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly endpointURL?: string;
-    readonly google?: {
-      readonly applicationCredentials?: string;
-      readonly bucket?: string;
-      readonly gkeEnvironment?: boolean;
-      readonly path?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly import?: {
-      readonly databases?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly pgDumpExtraOptions?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly pgRestoreExtraOptions?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly postImportApplicationSQL?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly roles?: globalThis.ReadonlyArray<
-        | null
-        | string
-        | number
-        | boolean
-        | { readonly [x: string]: Schema.Json }
-        | globalThis.ReadonlyArray<Schema.Json>
-      >;
-      readonly schemaOnly?: boolean;
-      readonly source?: {
-        readonly database?: string;
-        readonly host?: string;
-        readonly passwordSecret?: {
-          readonly create?: boolean;
-          readonly key?: string;
-          readonly name?: string;
-          readonly value?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly port?: number;
-        readonly sslCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslKeySecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslMode?: string;
-        readonly sslRootCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly username?: string;
-      } & { readonly [x: string]: Schema.Json };
-      readonly type?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly instanceSidecarConfiguration?: {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly method?: string;
-    readonly objectStore?: { readonly create?: boolean } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly owner?: string;
-    readonly pgBaseBackup?: {
-      readonly database?: string;
-      readonly owner?: string;
-      readonly secretName?: string;
-      readonly source?: {
-        readonly database?: string;
-        readonly host?: string;
-        readonly passwordSecret?: {
-          readonly create?: boolean;
-          readonly key?: string;
-          readonly name?: string;
-          readonly value?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly port?: number;
-        readonly sslCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslKeySecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslMode?: string;
-        readonly sslRootCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly username?: string;
-      } & { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-    readonly pitrTarget?: { readonly time?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly pluginConfiguration?: { readonly [x: string]: Schema.Json };
-    readonly provider?: string;
-    readonly s3?: {
-      readonly accessKey?: string;
-      readonly bucket?: string;
-      readonly inheritFromIAMRole?: boolean;
-      readonly path?: string;
-      readonly region?: string;
-      readonly secretKey?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly secret?: { readonly create?: boolean; readonly name?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-  } & { readonly [x: string]: Schema.Json };
-  readonly replica?: {
-    readonly bootstrap?: {
-      readonly database?: string;
-      readonly owner?: string;
-      readonly secret?: string;
-      readonly source?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly minApplyDelay?: string;
-    readonly origin?: {
-      readonly objectStore?: {
-        readonly azure?: {
-          readonly connectionString?: string;
-          readonly containerName?: string;
-          readonly inheritFromAzureAD?: boolean;
-          readonly path?: string;
-          readonly serviceName?: string;
-          readonly storageAccount?: string;
-          readonly storageKey?: string;
-          readonly storageSasToken?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly clusterName?: string;
-        readonly destinationPath?: string;
-        readonly endpointCA?: {
-          readonly create?: boolean;
-          readonly key?: string;
-          readonly name?: string;
-          readonly value?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly google?: {
-          readonly applicationCredentials?: string;
-          readonly bucket?: string;
-          readonly gkeEnvironment?: boolean;
-          readonly path?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly provider?: string;
-        readonly s3?: {
-          readonly accessKey?: string;
-          readonly bucket?: string;
-          readonly inheritFromIAMRole?: boolean;
-          readonly path?: string;
-          readonly region?: string;
-          readonly secretKey?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly secret?: {
-          readonly create?: boolean;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-      } & { readonly [x: string]: Schema.Json };
-      readonly pg_basebackup?: {
-        readonly database?: string;
-        readonly host?: string;
-        readonly passwordSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly port?: number;
-        readonly sslCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslKeySecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly sslMode?: string;
-        readonly sslRootCertSecret?: {
-          readonly key?: string;
-          readonly name?: string;
-        } & { readonly [x: string]: Schema.Json };
-        readonly username?: string;
-      } & { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-    readonly primary?: string;
-    readonly promotionToken?: string;
-    readonly self?: string;
-  } & { readonly [x: string]: Schema.Json };
-  readonly type?: string;
-  readonly version?: {
-    readonly postgis?: string;
-    readonly postgresql?: string;
-    readonly timescaledb?: string;
-  } & { readonly [x: string]: Schema.Json };
-} & { readonly [x: string]: Schema.Json };
 
 export const ClusterChartValuesSchema = Schema.StructWithRest(
   Schema.Struct({
@@ -24866,68 +21396,6 @@ export const ClusterChartValuesSchema = Schema.StructWithRest(
   ],
 ).annotate({ identifier: "ClusterChartValuesSchema" });
 
-export type SandboxValuesSchema = {
-  readonly "cloudnative-pg"?: { readonly enabled?: boolean } & {
-    readonly [x: string]: Schema.Json;
-  };
-  readonly defaultAlerts?: boolean;
-  readonly defaultDashboard?: boolean;
-  readonly "kube-prometheus-stack"?: {
-    readonly alertmanager?: { readonly enabled?: boolean } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly defaultRules?: {
-      readonly create?: boolean;
-      readonly rules?: {
-        readonly alertmanager?: boolean;
-        readonly configReloaders?: boolean;
-        readonly etcd?: boolean;
-        readonly general?: boolean;
-        readonly k8s?: boolean;
-        readonly kubeApiserver?: boolean;
-        readonly kubeApiserverAvailability?: boolean;
-        readonly kubeApiserverSlos?: boolean;
-        readonly kubePrometheusGeneral?: boolean;
-        readonly kubePrometheusNodeRecording?: boolean;
-        readonly kubeProxy?: boolean;
-        readonly kubeScheduler?: boolean;
-        readonly kubeStateMetrics?: boolean;
-        readonly kubelet?: boolean;
-        readonly kubernetesApps?: boolean;
-        readonly kubernetesResources?: boolean;
-        readonly kubernetesStorage?: boolean;
-        readonly kubernetesSystem?: boolean;
-        readonly network?: boolean;
-        readonly node?: boolean;
-        readonly nodeExporterAlerting?: boolean;
-        readonly nodeExporterRecording?: boolean;
-        readonly prometheus?: boolean;
-        readonly prometheusOperator?: boolean;
-      } & { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-    readonly enabled?: boolean;
-    readonly grafana?: {
-      readonly adminPassword?: string;
-      readonly defaultDashboardsEnabled?: boolean;
-      readonly enabled?: boolean;
-    } & { readonly [x: string]: Schema.Json };
-    readonly kubeControllerManager?: { readonly enabled?: boolean } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly nodeExporter?: { readonly enabled?: boolean } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly prometheus?: {
-      readonly prometheusSpec?: {
-        readonly podMonitorSelectorNilUsesHelmValues?: boolean;
-        readonly probeSelectorNilUsesHelmValues?: boolean;
-        readonly ruleSelectorNilUsesHelmValues?: boolean;
-        readonly serviceMonitorSelectorNilUsesHelmValues?: boolean;
-      } & { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-  } & { readonly [x: string]: Schema.Json };
-} & { readonly [x: string]: Schema.Json };
-
 export const SandboxValuesSchema = Schema.StructWithRest(
   Schema.Struct({
     "cloudnative-pg": Schema.optionalKey(
@@ -25100,62 +21568,6 @@ export const SandboxValuesSchema = Schema.StructWithRest(
     ),
   ],
 ).annotate({ identifier: "SandboxValuesSchema" });
-
-export type PgbenchValuesSchema = {
-  readonly cnpg?: {
-    readonly existingCluster?: boolean;
-    readonly existingCredentials?: string;
-    readonly existingDatabase?: string;
-    readonly existingHost?: string;
-    readonly existingPort?: string;
-    readonly image?: string;
-    readonly instances?: number;
-    readonly monitoring?: {
-      readonly customQueriesConfigMap?: globalThis.ReadonlyArray<Schema.Json>;
-      readonly customQueriesSecret?: globalThis.ReadonlyArray<Schema.Json>;
-    } & { readonly [x: string]: Schema.Json };
-    readonly nodeSelector?: { readonly workload?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly pooler?: {
-      readonly instances?: number;
-      readonly nodeSelector?: { readonly workload?: string } & {
-        readonly [x: string]: Schema.Json;
-      };
-      readonly pgbouncer?: {
-        readonly parameters?: { readonly [x: string]: Schema.Json };
-        readonly poolMode?: string;
-      } & { readonly [x: string]: Schema.Json };
-    } & { readonly [x: string]: Schema.Json };
-    readonly postgreSQLParameters?: {
-      readonly log_autovacuum_min_duration?: string;
-      readonly log_checkpoints?: string;
-      readonly log_lock_waits?: string;
-      readonly log_min_duration_statement?: string;
-      readonly log_statement?: string;
-      readonly log_temp_files?: string;
-      readonly maintenance_work_mem?: string;
-      readonly shared_buffers?: string;
-    } & { readonly [x: string]: Schema.Json };
-    readonly storage?: {
-      readonly size?: string;
-      readonly storageClass?: string;
-    } & { readonly [x: string]: Schema.Json };
-  } & { readonly [x: string]: Schema.Json };
-  readonly pgbench?: {
-    readonly clients?: number;
-    readonly initialize?: boolean;
-    readonly jobs?: number;
-    readonly nodeSelector?: { readonly workload?: string } & {
-      readonly [x: string]: Schema.Json;
-    };
-    readonly reportLatencies?: boolean;
-    readonly scaleFactor?: number;
-    readonly skipVacuum?: boolean;
-    readonly time?: number;
-    readonly warmTime?: number;
-  } & { readonly [x: string]: Schema.Json };
-} & { readonly [x: string]: Schema.Json };
 
 export const PgbenchValuesSchema = Schema.StructWithRest(
   Schema.Struct({

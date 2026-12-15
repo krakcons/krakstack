@@ -2,19 +2,41 @@
 
 import * as Kubernetes from "@alchemy.run/kubernetes";
 import type { InputProps } from "alchemy";
+import type * as Effect from "effect/Effect";
+import * as Output from "alchemy/Output";
 import type * as Types from "./types.generated";
 
-type ChartProps<Values> = InputProps<
+type ChartProps<Values, Static extends "values" = never> = InputProps<
   Omit<Kubernetes.HelmChartProps, "chart" | "repo" | "version" | "values"> & {
+    /** Overrides for the pinned chart's default values. */
     values?: Values;
-  }
->;
+  },
+  Static
+> & {
+  /** An Alchemy output to wait for before rendering the chart. */
+  after?: Output.Output<unknown>;
+};
 
 export const KeelVersion = "v1.2.2";
-export const Keel = (id: string, props: ChartProps<Types.KeelValues>) =>
+/** Render and apply the keel Helm chart, pinned to v1.2.2. */
+
+export const Keel: {
+  /** Render and apply the keel Helm chart, pinned to v1.2.2. */
+
+  (
+    id: string,
+    props: ChartProps<Types.KeelValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the keel Helm chart, pinned to v1.2.2. */
+
+  (
+    id: string,
+    props: ChartProps<Types.KeelValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.KeelValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "keel",
+    chart: after === undefined ? "keel" : Output.map(after, () => "keel"),
     repo: "https://keel-hq.github.io/keel",
     version: KeelVersion,
   });

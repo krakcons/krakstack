@@ -2,19 +2,6 @@
 
 import * as Schema from "effect/Schema";
 
-export type LonghornValuesSchema = {
-  readonly persistence?: {
-    readonly defaultClass?: boolean;
-    readonly defaultClassReplicaCount?: number;
-    readonly reclaimPolicy?: "Retain" | "Delete";
-  } & { readonly [x: string]: Schema.Json };
-  readonly defaultBackupStore?: {
-    readonly backupTarget?: string | null;
-    readonly backupTargetCredentialSecret?: string | null;
-    readonly pollInterval?: number | null;
-  } & { readonly [x: string]: Schema.Json };
-} & { readonly [x: string]: Schema.Json };
-
 export const LonghornValuesSchema = Schema.StructWithRest(
   Schema.Struct({
     persistence: Schema.optionalKey(
@@ -71,27 +58,6 @@ export const LonghornValuesSchema = Schema.StructWithRest(
   ],
 ).annotate({ identifier: "LonghornValuesSchema" });
 
-export type BackingImageStatusSchema = {
-  readonly checksum?: string;
-  readonly diskFileStatusMap?: {
-    readonly [x: string]: {
-      readonly dataEngine?: "v1" | "v2";
-      readonly lastStateTransitionTime?: string;
-      readonly message?: string;
-      readonly progress?: number;
-      readonly state?: string;
-    };
-  } | null;
-  readonly diskLastRefAtMap?: { readonly [x: string]: string } | null;
-  readonly ownerID?: string;
-  readonly realSize?: number;
-  readonly size?: number;
-  readonly uuid?: string;
-  readonly v2FirstCopyDisk?: string;
-  readonly v2FirstCopyStatus?: string;
-  readonly virtualSize?: number;
-};
-
 export const BackingImageStatusSchema = Schema.Struct({
   checksum: Schema.optionalKey(Schema.String),
   diskFileStatusMap: Schema.optionalKey(
@@ -145,26 +111,6 @@ export const BackingImageStatusSchema = Schema.Struct({
   identifier: "BackingImageStatusSchema",
 });
 
-export type BackingImageSpecSchema = {
-  readonly checksum?: string;
-  readonly dataEngine?: "v1" | "v2";
-  readonly diskFileSpecMap?: {
-    readonly [x: string]: {
-      readonly dataEngine?: "v1" | "v2";
-      readonly evictionRequested?: boolean;
-    };
-  };
-  readonly diskSelector?: globalThis.ReadonlyArray<string>;
-  readonly disks?: { readonly [x: string]: string };
-  readonly minNumberOfCopies?: number;
-  readonly nodeSelector?: globalThis.ReadonlyArray<string>;
-  readonly secret?: string;
-  readonly secretNamespace?: string;
-  readonly sourceParameters?: { readonly [x: string]: string };
-  readonly sourceType?:
-    "download" | "upload" | "export-from-volume" | "restore" | "clone";
-};
-
 export const BackingImageSpecSchema = Schema.Struct({
   checksum: Schema.optionalKey(Schema.String),
   dataEngine: Schema.optionalKey(
@@ -208,18 +154,6 @@ export const BackingImageSpecSchema = Schema.Struct({
   identifier: "BackingImageSpecSchema",
 });
 
-export type BackingImageDataSourceStatusSchema = {
-  readonly checksum?: string;
-  readonly currentState?: string;
-  readonly ip?: string;
-  readonly message?: string;
-  readonly ownerID?: string;
-  readonly progress?: number;
-  readonly runningParameters?: { readonly [x: string]: string } | null;
-  readonly size?: number;
-  readonly storageIP?: string;
-};
-
 export const BackingImageDataSourceStatusSchema = Schema.Struct({
   checksum: Schema.optionalKey(Schema.String),
   currentState: Schema.optionalKey(Schema.String),
@@ -241,18 +175,6 @@ export const BackingImageDataSourceStatusSchema = Schema.Struct({
     "BackingImageDataSourceStatus defines the observed state of the Longhorn backing image data source",
   identifier: "BackingImageDataSourceStatusSchema",
 });
-
-export type BackingImageDataSourceSpecSchema = {
-  readonly checksum?: string;
-  readonly diskPath?: string;
-  readonly diskUUID?: string;
-  readonly fileTransferred?: boolean;
-  readonly nodeID?: string;
-  readonly parameters?: { readonly [x: string]: string };
-  readonly sourceType?:
-    "download" | "upload" | "export-from-volume" | "restore" | "clone";
-  readonly uuid?: string;
-};
 
 export const BackingImageDataSourceSpecSchema = Schema.Struct({
   checksum: Schema.optionalKey(Schema.String),
@@ -276,30 +198,6 @@ export const BackingImageDataSourceSpecSchema = Schema.Struct({
     "BackingImageDataSourceSpec defines the desired state of the Longhorn backing image data source",
   identifier: "BackingImageDataSourceSpecSchema",
 });
-
-export type BackingImageManagerStatusSchema = {
-  readonly apiMinVersion?: number;
-  readonly apiVersion?: number;
-  readonly backingImageFileMap?: {
-    readonly [x: string]: {
-      readonly currentChecksum?: string;
-      readonly message?: string;
-      readonly name?: string;
-      readonly progress?: number;
-      readonly realSize?: number;
-      readonly senderManagerAddress?: string;
-      readonly sendingReference?: number;
-      readonly size?: number;
-      readonly state?: string;
-      readonly uuid?: string;
-      readonly virtualSize?: number;
-    };
-  } | null;
-  readonly currentState?: string;
-  readonly ip?: string;
-  readonly ownerID?: string;
-  readonly storageIP?: string;
-};
 
 export const BackingImageManagerStatusSchema = Schema.Struct({
   apiMinVersion: Schema.optionalKey(Schema.Int),
@@ -347,14 +245,6 @@ export const BackingImageManagerStatusSchema = Schema.Struct({
   identifier: "BackingImageManagerStatusSchema",
 });
 
-export type BackingImageManagerSpecSchema = {
-  readonly backingImages?: { readonly [x: string]: string };
-  readonly diskPath?: string;
-  readonly diskUUID?: string;
-  readonly image?: string;
-  readonly nodeID?: string;
-};
-
 export const BackingImageManagerSpecSchema = Schema.Struct({
   backingImages: Schema.optionalKey(
     Schema.Record(Schema.String, Schema.String),
@@ -368,30 +258,6 @@ export const BackingImageManagerSpecSchema = Schema.Struct({
     "BackingImageManagerSpec defines the desired state of the Longhorn backing image manager",
   identifier: "BackingImageManagerSpecSchema",
 });
-
-export type BackupStatusSchema = {
-  readonly backupCreatedAt?: string;
-  readonly backupTargetName?: string;
-  readonly compressionMethod?: string;
-  readonly error?: string;
-  readonly labels?: { readonly [x: string]: string } | null;
-  readonly lastSyncedAt?: string | null;
-  readonly messages?: { readonly [x: string]: string } | null;
-  readonly newlyUploadDataSize?: string;
-  readonly ownerID?: string;
-  readonly progress?: number;
-  readonly reUploadedDataSize?: string;
-  readonly replicaAddress?: string;
-  readonly size?: string;
-  readonly snapshotCreatedAt?: string;
-  readonly snapshotName?: string;
-  readonly state?: string;
-  readonly url?: string;
-  readonly volumeBackingImageName?: string;
-  readonly volumeCreated?: string;
-  readonly volumeName?: string;
-  readonly volumeSize?: string;
-};
 
 export const BackupStatusSchema = Schema.Struct({
   backupCreatedAt: Schema.optionalKey(
@@ -491,14 +357,6 @@ export const BackupStatusSchema = Schema.Struct({
   identifier: "BackupStatusSchema",
 });
 
-export type BackupSpecSchema = {
-  readonly backupBlockSize?: "-1" | "2097152" | "16777216";
-  readonly backupMode?: "full" | "incremental";
-  readonly labels?: { readonly [x: string]: string };
-  readonly snapshotName?: string;
-  readonly syncRequestedAt?: string | null;
-};
-
 export const BackupSpecSchema = Schema.Struct({
   backupBlockSize: Schema.optionalKey(
     Schema.Literals(["-1", "2097152", "16777216"]).annotate({
@@ -531,25 +389,6 @@ export const BackupSpecSchema = Schema.Struct({
   description: "BackupSpec defines the desired state of the Longhorn backup",
   identifier: "BackupSpecSchema",
 });
-
-export type BackupBackingImageStatusSchema = {
-  readonly backingImage?: string;
-  readonly backupCreatedAt?: string;
-  readonly checksum?: string;
-  readonly compressionMethod?: string;
-  readonly error?: string;
-  readonly labels?: { readonly [x: string]: string } | null;
-  readonly lastSyncedAt?: string | null;
-  readonly managerAddress?: string;
-  readonly messages?: { readonly [x: string]: string } | null;
-  readonly ownerID?: string;
-  readonly progress?: number;
-  readonly secret?: string;
-  readonly secretNamespace?: string;
-  readonly size?: number;
-  readonly state?: string;
-  readonly url?: string;
-};
 
 export const BackupBackingImageStatusSchema = Schema.Struct({
   backingImage: Schema.optionalKey(
@@ -645,14 +484,6 @@ export const BackupBackingImageStatusSchema = Schema.Struct({
   identifier: "BackupBackingImageStatusSchema",
 });
 
-export type BackupBackingImageSpecSchema = {
-  readonly backingImage: string;
-  readonly backupTargetName?: string | null;
-  readonly labels?: { readonly [x: string]: string };
-  readonly syncRequestedAt?: string | null;
-  readonly userCreated: boolean;
-};
-
 export const BackupBackingImageSpecSchema = Schema.Struct({
   backingImage: Schema.String.annotate({
     description: "The backing image name.",
@@ -682,20 +513,6 @@ export const BackupBackingImageSpecSchema = Schema.Struct({
     "BackupBackingImageSpec defines the desired state of the Longhorn backing image backup",
   identifier: "BackupBackingImageSpecSchema",
 });
-
-export type BackupTargetStatusSchema = {
-  readonly available?: boolean;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly lastSyncedAt?: string | null;
-  readonly ownerID?: string;
-};
 
 export const BackupTargetStatusSchema = Schema.Struct({
   available: Schema.optionalKey(
@@ -769,13 +586,6 @@ export const BackupTargetStatusSchema = Schema.Struct({
   identifier: "BackupTargetStatusSchema",
 });
 
-export type BackupTargetSpecSchema = {
-  readonly backupTargetURL?: string;
-  readonly credentialSecret?: string;
-  readonly pollInterval?: string;
-  readonly syncRequestedAt?: string | null;
-};
-
 export const BackupTargetSpecSchema = Schema.Struct({
   backupTargetURL: Schema.optionalKey(
     Schema.String.annotate({ description: "The backup target URL." }),
@@ -802,22 +612,6 @@ export const BackupTargetSpecSchema = Schema.Struct({
     "BackupTargetSpec defines the desired state of the Longhorn backup target",
   identifier: "BackupTargetSpecSchema",
 });
-
-export type BackupVolumeStatusSchema = {
-  readonly backingImageChecksum?: string;
-  readonly backingImageName?: string;
-  readonly createdAt?: string;
-  readonly dataStored?: string;
-  readonly labels?: { readonly [x: string]: string } | null;
-  readonly lastBackupAt?: string;
-  readonly lastBackupName?: string;
-  readonly lastModificationTime?: string | null;
-  readonly lastSyncedAt?: string | null;
-  readonly messages?: { readonly [x: string]: string } | null;
-  readonly ownerID?: string;
-  readonly size?: string;
-  readonly storageClassName?: string;
-};
 
 export const BackupVolumeStatusSchema = Schema.Struct({
   backingImageChecksum: Schema.optionalKey(
@@ -886,12 +680,6 @@ export const BackupVolumeStatusSchema = Schema.Struct({
   identifier: "BackupVolumeStatusSchema",
 });
 
-export type BackupVolumeSpecSchema = {
-  readonly backupTargetName?: string | null;
-  readonly syncRequestedAt?: string | null;
-  readonly volumeName?: string;
-};
-
 export const BackupVolumeSpecSchema = Schema.Struct({
   backupTargetName: Schema.optionalKey(
     Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -914,107 +702,6 @@ export const BackupVolumeSpecSchema = Schema.Struct({
     "BackupVolumeSpec defines the desired state of the Longhorn backup volume",
   identifier: "BackupVolumeSpecSchema",
 });
-
-export type EngineStatusSchema = {
-  readonly backupStatus?: {
-    readonly [x: string]: {
-      readonly backupURL?: string;
-      readonly error?: string;
-      readonly progress?: number;
-      readonly replicaAddress?: string;
-      readonly snapshotName?: string;
-      readonly state?: string;
-    };
-  } | null;
-  readonly cloneStatus?: {
-    readonly [x: string]: {
-      readonly error?: string;
-      readonly fromReplicaAddress?: string;
-      readonly isCloning?: boolean;
-      readonly progress?: number;
-      readonly snapshotName?: string;
-      readonly state?: string;
-    };
-  } | null;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly currentImage?: string;
-  readonly currentReplicaAddressMap?: { readonly [x: string]: string } | null;
-  readonly currentSize?: string;
-  readonly currentState?: string;
-  readonly endpoint?: string;
-  readonly instanceManagerName?: string;
-  readonly ip?: string;
-  readonly isExpanding?: boolean;
-  readonly lastExpansionError?: string;
-  readonly lastExpansionFailedAt?: string;
-  readonly lastRestoredBackup?: string;
-  readonly logFetched?: boolean;
-  readonly ownerID?: string;
-  readonly port?: number;
-  readonly purgeStatus?: {
-    readonly [x: string]: {
-      readonly error?: string;
-      readonly isPurging?: boolean;
-      readonly progress?: number;
-      readonly state?: string;
-    };
-  } | null;
-  readonly rebuildConcurrentSyncLimit?: number;
-  readonly rebuildStatus?: {
-    readonly [x: string]: {
-      readonly appliedRebuildingMBps?: number;
-      readonly error?: string;
-      readonly fromReplicaAddress?: string;
-      readonly fromReplicaAddressList?: globalThis.ReadonlyArray<string>;
-      readonly isRebuilding?: boolean;
-      readonly progress?: number;
-      readonly state?: string;
-    };
-  } | null;
-  readonly replicaModeMap?: { readonly [x: string]: string } | null;
-  readonly replicaTransitionTimeMap?: { readonly [x: string]: string };
-  readonly restoreStatus?: {
-    readonly [x: string]: {
-      readonly backupURL?: string;
-      readonly currentRestoringBackup?: string;
-      readonly error?: string;
-      readonly filename?: string;
-      readonly isRestoring?: boolean;
-      readonly lastRestored?: string;
-      readonly progress?: number;
-      readonly state?: string;
-    };
-  } | null;
-  readonly salvageExecuted?: boolean;
-  readonly snapshotMaxCount?: number;
-  readonly snapshotMaxSize?: string;
-  readonly snapshots?: {
-    readonly [x: string]: {
-      readonly children?: { readonly [x: string]: boolean } | null;
-      readonly created?: string;
-      readonly labels?: { readonly [x: string]: string } | null;
-      readonly name?: string;
-      readonly parent?: string;
-      readonly removed?: boolean;
-      readonly size?: string;
-      readonly usercreated?: boolean;
-    };
-  } | null;
-  readonly snapshotsError?: string;
-  readonly started?: boolean;
-  readonly starting?: boolean;
-  readonly storageIP?: string;
-  readonly ublkID?: number;
-  readonly unmapMarkSnapChainRemovedEnabled?: boolean;
-  readonly uuid?: string;
-};
 
 export const EngineStatusSchema = Schema.Struct({
   backupStatus: Schema.optionalKey(
@@ -1238,32 +925,6 @@ export const EngineStatusSchema = Schema.Struct({
   identifier: "EngineStatusSchema",
 });
 
-export type EngineSpecSchema = {
-  readonly active?: boolean;
-  readonly backupVolume?: string;
-  readonly dataEngine?: "v1" | "v2";
-  readonly desireState?: string;
-  readonly disableFrontend?: boolean;
-  readonly frontend?: "blockdev" | "iscsi" | "nvmf" | "ublk" | "";
-  readonly image?: string;
-  readonly logRequested?: boolean;
-  readonly nodeID?: string;
-  readonly rebuildConcurrentSyncLimit?: number;
-  readonly replicaAddressMap?: { readonly [x: string]: string };
-  readonly requestedBackupRestore?: string;
-  readonly requestedDataSource?: string;
-  readonly revisionCounterDisabled?: boolean;
-  readonly salvageRequested?: boolean;
-  readonly snapshotMaxCount?: number;
-  readonly snapshotMaxSize?: string;
-  readonly ublkNumberOfQueue?: number;
-  readonly ublkQueueDepth?: number;
-  readonly unmapMarkSnapChainRemovedEnabled?: boolean;
-  readonly upgradedReplicaAddressMap?: { readonly [x: string]: string };
-  readonly volumeName?: string;
-  readonly volumeSize?: string;
-};
-
 export const EngineSpecSchema = Schema.Struct({
   active: Schema.optionalKey(Schema.Boolean),
   backupVolume: Schema.optionalKey(Schema.String),
@@ -1326,45 +987,6 @@ export const EngineSpecSchema = Schema.Struct({
   description: "EngineSpec defines the desired state of the Longhorn engine",
   identifier: "EngineSpecSchema",
 });
-
-export type EngineFrontendStatusSchema = {
-  readonly activePath?: string;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly currentImage?: string;
-  readonly currentSize?: string;
-  readonly currentState?: string;
-  readonly endpoint?: string;
-  readonly instanceManagerName?: string;
-  readonly ip?: string;
-  readonly logFetched?: boolean;
-  readonly ownerID?: string;
-  readonly paths?: globalThis.ReadonlyArray<{
-    readonly anaState?: string;
-    readonly engineName?: string;
-    readonly nguid?: string;
-    readonly nqn?: string;
-    readonly targetIP?: string;
-    readonly targetPort?: number;
-  }>;
-  readonly port?: number;
-  readonly preferredPath?: string;
-  readonly salvageExecuted?: boolean;
-  readonly started?: boolean;
-  readonly starting?: boolean;
-  readonly storageIP?: string;
-  readonly switchoverPhase?: string;
-  readonly targetIP?: string;
-  readonly targetPort?: number;
-  readonly ublkID?: number;
-  readonly uuid?: string;
-};
 
 export const EngineFrontendStatusSchema = Schema.Struct({
   activePath: Schema.optionalKey(
@@ -1489,26 +1111,6 @@ export const EngineFrontendStatusSchema = Schema.Struct({
   identifier: "EngineFrontendStatusSchema",
 });
 
-export type EngineFrontendSpecSchema = {
-  readonly active?: boolean;
-  readonly dataEngine?: "v1" | "v2";
-  readonly desireState?: string;
-  readonly disableFrontend?: boolean;
-  readonly engineName?: string;
-  readonly frontend?: "blockdev" | "iscsi" | "nvmf" | "ublk" | "";
-  readonly image?: string;
-  readonly logRequested?: boolean;
-  readonly nodeID?: string;
-  readonly salvageRequested?: boolean;
-  readonly size?: string;
-  readonly targetIP?: string;
-  readonly targetPort?: number;
-  readonly ublkNumberOfQueue?: number;
-  readonly ublkQueueDepth?: number;
-  readonly volumeName?: string;
-  readonly volumeSize?: string;
-};
-
 export const EngineFrontendSpecSchema = Schema.Struct({
   active: Schema.optionalKey(Schema.Boolean),
   dataEngine: Schema.optionalKey(Schema.Literals(["v1", "v2"])),
@@ -1563,32 +1165,6 @@ export const EngineFrontendSpecSchema = Schema.Struct({
     "EngineFrontendSpec defines the desired state of the Longhorn engine frontend (v2 initiator)",
   identifier: "EngineFrontendSpecSchema",
 });
-
-export type EngineImageStatusSchema = {
-  readonly buildDate?: string;
-  readonly cliAPIMinVersion?: number;
-  readonly cliAPIVersion?: number;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly controllerAPIMinVersion?: number;
-  readonly controllerAPIVersion?: number;
-  readonly dataFormatMinVersion?: number;
-  readonly dataFormatVersion?: number;
-  readonly gitCommit?: string;
-  readonly incompatible?: boolean;
-  readonly noRefSince?: string;
-  readonly nodeDeploymentMap?: { readonly [x: string]: boolean } | null;
-  readonly ownerID?: string;
-  readonly refCount?: number;
-  readonly state?: string;
-  readonly version?: string;
-};
 
 export const EngineImageStatusSchema = Schema.Struct({
   buildDate: Schema.optionalKey(Schema.String),
@@ -1657,8 +1233,6 @@ export const EngineImageStatusSchema = Schema.Struct({
   identifier: "EngineImageStatusSchema",
 });
 
-export type EngineImageSpecSchema = { readonly image: string };
-
 export const EngineImageSpecSchema = Schema.Struct({
   image: Schema.String.check(
     Schema.isMinLength(1).annotate({
@@ -1670,135 +1244,6 @@ export const EngineImageSpecSchema = Schema.Struct({
     "EngineImageSpec defines the desired state of the Longhorn engine image",
   identifier: "EngineImageSpecSchema",
 });
-
-export type InstanceManagerStatusSchema = {
-  readonly apiMinVersion?: number;
-  readonly apiVersion?: number;
-  readonly backingImages?: {
-    readonly [x: string]: {
-      readonly currentChecksum?: string;
-      readonly diskUUID?: string;
-      readonly message?: string;
-      readonly name?: string;
-      readonly progress?: number;
-      readonly size?: number;
-      readonly state?: string;
-      readonly uuid?: string;
-    };
-  } | null;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly currentState?: string;
-  readonly dataEngineStatus?: {
-    readonly v2?: {
-      readonly cpuMask?: string;
-      readonly interruptModeEnabled?: "" | "true" | "false";
-    };
-  };
-  readonly instanceEngineFrontends?: {
-    readonly [x: string]: {
-      readonly spec?: { readonly dataEngine?: string; readonly name?: string };
-      readonly status?: {
-        readonly activePath?: string;
-        readonly conditions?: { readonly [x: string]: boolean } | null;
-        readonly endpoint?: string;
-        readonly errorMsg?: string;
-        readonly frontend?: string;
-        readonly listen?: string;
-        readonly paths?: globalThis.ReadonlyArray<{
-          readonly anaState?: string;
-          readonly engineName?: string;
-          readonly nguid?: string;
-          readonly nqn?: string;
-          readonly targetIP?: string;
-          readonly targetPort?: number;
-        }>;
-        readonly portEnd?: number;
-        readonly portStart?: number;
-        readonly preferredPath?: string;
-        readonly resourceVersion?: number;
-        readonly state?: string;
-        readonly targetPortEnd?: number;
-        readonly targetPortStart?: number;
-        readonly type?: string;
-        readonly ublkID?: number;
-        readonly uuid?: string;
-      };
-    };
-  } | null;
-  readonly instanceEngines?: {
-    readonly [x: string]: {
-      readonly spec?: { readonly dataEngine?: string; readonly name?: string };
-      readonly status?: {
-        readonly activePath?: string;
-        readonly conditions?: { readonly [x: string]: boolean } | null;
-        readonly endpoint?: string;
-        readonly errorMsg?: string;
-        readonly frontend?: string;
-        readonly listen?: string;
-        readonly paths?: globalThis.ReadonlyArray<{
-          readonly anaState?: string;
-          readonly engineName?: string;
-          readonly nguid?: string;
-          readonly nqn?: string;
-          readonly targetIP?: string;
-          readonly targetPort?: number;
-        }>;
-        readonly portEnd?: number;
-        readonly portStart?: number;
-        readonly preferredPath?: string;
-        readonly resourceVersion?: number;
-        readonly state?: string;
-        readonly targetPortEnd?: number;
-        readonly targetPortStart?: number;
-        readonly type?: string;
-        readonly ublkID?: number;
-        readonly uuid?: string;
-      };
-    };
-  } | null;
-  readonly instanceReplicas?: {
-    readonly [x: string]: {
-      readonly spec?: { readonly dataEngine?: string; readonly name?: string };
-      readonly status?: {
-        readonly activePath?: string;
-        readonly conditions?: { readonly [x: string]: boolean } | null;
-        readonly endpoint?: string;
-        readonly errorMsg?: string;
-        readonly frontend?: string;
-        readonly listen?: string;
-        readonly paths?: globalThis.ReadonlyArray<{
-          readonly anaState?: string;
-          readonly engineName?: string;
-          readonly nguid?: string;
-          readonly nqn?: string;
-          readonly targetIP?: string;
-          readonly targetPort?: number;
-        }>;
-        readonly portEnd?: number;
-        readonly portStart?: number;
-        readonly preferredPath?: string;
-        readonly resourceVersion?: number;
-        readonly state?: string;
-        readonly targetPortEnd?: number;
-        readonly targetPortStart?: number;
-        readonly type?: string;
-        readonly ublkID?: number;
-        readonly uuid?: string;
-      };
-    };
-  } | null;
-  readonly ip?: string;
-  readonly ownerID?: string;
-  readonly proxyApiMinVersion?: number;
-  readonly proxyApiVersion?: number;
-};
 
 export const InstanceManagerStatusSchema = Schema.Struct({
   apiMinVersion: Schema.optionalKey(Schema.Int),
@@ -2125,14 +1570,6 @@ export const InstanceManagerStatusSchema = Schema.Struct({
   identifier: "InstanceManagerStatusSchema",
 });
 
-export type InstanceManagerSpecSchema = {
-  readonly dataEngine?: string;
-  readonly dataEngineSpec?: { readonly v2?: { readonly cpuMask?: string } };
-  readonly image?: string;
-  readonly nodeID?: string;
-  readonly type?: "aio" | "engine" | "replica";
-};
-
 export const InstanceManagerSpecSchema = Schema.Struct({
   dataEngine: Schema.optionalKey(Schema.String),
   dataEngineSpec: Schema.optionalKey(
@@ -2150,69 +1587,6 @@ export const InstanceManagerSpecSchema = Schema.Struct({
     "InstanceManagerSpec defines the desired state of the Longhorn instance manager",
   identifier: "InstanceManagerSpecSchema",
 });
-
-export type NodeStatusSchema = {
-  readonly autoEvicting?: boolean;
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly diskStatus?: {
-    readonly [x: string]: {
-      readonly conditions?: globalThis.ReadonlyArray<{
-        readonly lastProbeTime?: string;
-        readonly lastTransitionTime?: string;
-        readonly message?: string;
-        readonly reason?: string;
-        readonly status?: string;
-        readonly type?: string;
-      }> | null;
-      readonly diskDriver?: string;
-      readonly diskName?: string;
-      readonly diskPath?: string;
-      readonly diskType?: string;
-      readonly diskUUID?: string;
-      readonly filesystemType?: string;
-      readonly healthData?: {
-        readonly [x: string]: {
-          readonly attributes?: globalThis.ReadonlyArray<{
-            readonly id?: number;
-            readonly name?: string;
-            readonly rawString?: string;
-            readonly rawValue?: number;
-            readonly threshold?: number;
-            readonly value?: number;
-            readonly whenFailed?: string;
-            readonly worst?: number;
-          }>;
-          readonly capacity?: number;
-          readonly diskName?: string;
-          readonly diskType?: string;
-          readonly firmwareVersion?: string;
-          readonly healthStatus?: "FAILED" | "PASSED" | "UNKNOWN" | "WARNING";
-          readonly modelName?: string;
-          readonly serialNumber?: string;
-          readonly source?: "SMART" | "SPDK";
-          readonly temperature?: number;
-        };
-      };
-      readonly healthDataLastCollectedAt?: string;
-      readonly instanceManagerName?: string;
-      readonly scheduledBackingImage?: { readonly [x: string]: number } | null;
-      readonly scheduledReplica?: { readonly [x: string]: number } | null;
-      readonly storageAvailable?: number;
-      readonly storageMaximum?: number;
-      readonly storageScheduled?: number;
-    };
-  } | null;
-  readonly region?: string;
-  readonly snapshotCheckStatus?: { readonly lastPeriodicCheckedAt?: string };
-  readonly zone?: string;
-};
 
 export const NodeStatusSchema = Schema.Struct({
   autoEvicting: Schema.optionalKey(Schema.Boolean),
@@ -2413,25 +1787,6 @@ export const NodeStatusSchema = Schema.Struct({
   identifier: "NodeStatusSchema",
 });
 
-export type NodeSpecSchema = {
-  readonly allowScheduling?: boolean;
-  readonly disks?: {
-    readonly [x: string]: {
-      readonly allowScheduling?: boolean;
-      readonly diskDriver?: "" | "auto" | "aio" | "nvme";
-      readonly diskType?: "filesystem" | "block";
-      readonly evictionRequested?: boolean;
-      readonly path?: string;
-      readonly storageReserved?: number;
-      readonly tags?: globalThis.ReadonlyArray<string>;
-    };
-  };
-  readonly evictionRequested?: boolean;
-  readonly instanceManagerCPURequest?: number;
-  readonly name?: string;
-  readonly tags?: globalThis.ReadonlyArray<string>;
-};
-
 export const NodeSpecSchema = Schema.Struct({
   allowScheduling: Schema.optionalKey(Schema.Boolean),
   disks: Schema.optionalKey(
@@ -2462,18 +1817,6 @@ export const NodeSpecSchema = Schema.Struct({
   description: "NodeSpec defines the desired state of the Longhorn node",
   identifier: "NodeSpecSchema",
 });
-
-export type OrphanStatusSchema = {
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly ownerID?: string;
-};
 
 export const OrphanStatusSchema = Schema.Struct({
   conditions: Schema.optionalKey(
@@ -2526,13 +1869,6 @@ export const OrphanStatusSchema = Schema.Struct({
   identifier: "OrphanStatusSchema",
 });
 
-export type OrphanSpecSchema = {
-  readonly dataEngine?: "v1" | "v2";
-  readonly nodeID?: string;
-  readonly orphanType?: string;
-  readonly parameters?: { readonly [x: string]: string };
-};
-
 export const OrphanSpecSchema = Schema.Struct({
   dataEngine: Schema.optionalKey(
     Schema.Literals(["v1", "v2"]).annotate({
@@ -2562,11 +1898,6 @@ export const OrphanSpecSchema = Schema.Struct({
   identifier: "OrphanSpecSchema",
 });
 
-export type RecurringJobStatusSchema = {
-  readonly executionCount?: number;
-  readonly ownerID?: string;
-};
-
 export const RecurringJobStatusSchema = Schema.Struct({
   executionCount: Schema.optionalKey(
     Schema.Number.annotate({
@@ -2584,25 +1915,6 @@ export const RecurringJobStatusSchema = Schema.Struct({
     "RecurringJobStatus defines the observed state of the Longhorn recurring job",
   identifier: "RecurringJobStatusSchema",
 });
-
-export type RecurringJobSpecSchema = {
-  readonly concurrency?: number;
-  readonly cron?: string;
-  readonly groups?: globalThis.ReadonlyArray<string>;
-  readonly labels?: { readonly [x: string]: string };
-  readonly name?: string;
-  readonly parameters?: { readonly [x: string]: string };
-  readonly retain?: number;
-  readonly task?:
-    | "snapshot"
-    | "snapshot-force-create"
-    | "snapshot-cleanup"
-    | "snapshot-delete"
-    | "backup"
-    | "backup-force-create"
-    | "filesystem-trim"
-    | "system-backup";
-};
 
 export const RecurringJobSpecSchema = Schema.Struct({
   concurrency: Schema.optionalKey(
@@ -2657,30 +1969,6 @@ export const RecurringJobSpecSchema = Schema.Struct({
     "RecurringJobSpec defines the desired state of the Longhorn recurring job",
   identifier: "RecurringJobSpecSchema",
 });
-
-export type ReplicaStatusSchema = {
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly currentImage?: string;
-  readonly currentState?: string;
-  readonly instanceManagerName?: string;
-  readonly ip?: string;
-  readonly logFetched?: boolean;
-  readonly ownerID?: string;
-  readonly port?: number;
-  readonly salvageExecuted?: boolean;
-  readonly started?: boolean;
-  readonly starting?: boolean;
-  readonly storageIP?: string;
-  readonly ublkID?: number;
-  readonly uuid?: string;
-};
 
 export const ReplicaStatusSchema = Schema.Struct({
   conditions: Schema.optionalKey(
@@ -2749,35 +2037,6 @@ export const ReplicaStatusSchema = Schema.Struct({
   identifier: "ReplicaStatusSchema",
 });
 
-export type ReplicaSpecSchema = {
-  readonly active?: boolean;
-  readonly backingImage?: string;
-  readonly dataDirectoryName?: string;
-  readonly dataEngine?: "v1" | "v2";
-  readonly desireState?: string;
-  readonly diskID?: string;
-  readonly diskPath?: string;
-  readonly engineName?: string;
-  readonly evictionRequested?: boolean;
-  readonly failedAt?: string;
-  readonly hardNodeAffinity?: string;
-  readonly healthyAt?: string;
-  readonly image?: string;
-  readonly lastFailedAt?: string;
-  readonly lastHealthyAt?: string;
-  readonly logRequested?: boolean;
-  readonly migrationEngineName?: string;
-  readonly nodeID?: string;
-  readonly rebuildRetryCount?: number;
-  readonly revisionCounterDisabled?: boolean;
-  readonly salvageRequested?: boolean;
-  readonly snapshotMaxCount?: number;
-  readonly snapshotMaxSize?: string;
-  readonly unmapMarkDiskChainRemovedEnabled?: boolean;
-  readonly volumeName?: string;
-  readonly volumeSize?: string;
-};
-
 export const ReplicaSpecSchema = Schema.Struct({
   active: Schema.optionalKey(Schema.Boolean),
   backingImage: Schema.optionalKey(Schema.String),
@@ -2837,8 +2096,6 @@ export const ReplicaSpecSchema = Schema.Struct({
   identifier: "ReplicaSpecSchema",
 });
 
-export type SettingStatusSchema = { readonly applied: boolean };
-
 export const SettingStatusSchema = Schema.Struct({
   applied: Schema.Boolean.annotate({ description: "The setting is applied." }),
 }).annotate({
@@ -2846,21 +2103,12 @@ export const SettingStatusSchema = Schema.Struct({
   identifier: "SettingStatusSchema",
 });
 
-export type SettingFieldsSchema = { readonly value: string };
-
 export const SettingFieldsSchema = Schema.Struct({
   value: Schema.String.annotate({
     description:
       "The value of the setting.\n- It can be a non-JSON formatted string that is applied to all the applicable data engines listed in the setting definition.\n- It can be a JSON formatted string that contains values for applicable data engines listed in the setting definition's Default.",
   }),
 }).annotate({ identifier: "SettingFieldsSchema" });
-
-export type ShareManagerStatusSchema = {
-  readonly currentImage?: string;
-  readonly endpoint?: string;
-  readonly ownerID?: string;
-  readonly state?: string;
-};
 
 export const ShareManagerStatusSchema = Schema.Struct({
   currentImage: Schema.optionalKey(
@@ -2891,8 +2139,6 @@ export const ShareManagerStatusSchema = Schema.Struct({
   identifier: "ShareManagerStatusSchema",
 });
 
-export type ShareManagerSpecSchema = { readonly image?: string };
-
 export const ShareManagerSpecSchema = Schema.Struct({
   image: Schema.optionalKey(
     Schema.String.annotate({
@@ -2904,23 +2150,6 @@ export const ShareManagerSpecSchema = Schema.Struct({
     "ShareManagerSpec defines the desired state of the Longhorn share manager",
   identifier: "ShareManagerSpecSchema",
 });
-
-export type SnapshotStatusSchema = {
-  readonly checksum?: string;
-  readonly checksumCalculatedAt?: string;
-  readonly children?: { readonly [x: string]: boolean } | null;
-  readonly creationTime?: string;
-  readonly error?: string;
-  readonly labels?: { readonly [x: string]: string } | null;
-  readonly markRemoved?: boolean;
-  readonly ownerID?: string;
-  readonly parent?: string;
-  readonly readyToUse?: boolean;
-  readonly requestedTime?: string;
-  readonly restoreSize?: number;
-  readonly size?: number;
-  readonly userCreated?: boolean;
-};
 
 export const SnapshotStatusSchema = Schema.Struct({
   checksum: Schema.optionalKey(Schema.String),
@@ -2959,12 +2188,6 @@ export const SnapshotStatusSchema = Schema.Struct({
   identifier: "SnapshotStatusSchema",
 });
 
-export type SnapshotSpecSchema = {
-  readonly createSnapshot?: boolean;
-  readonly labels?: { readonly [x: string]: string } | null;
-  readonly volume: string;
-};
-
 export const SnapshotSpecSchema = Schema.Struct({
   createSnapshot: Schema.optionalKey(
     Schema.Boolean.annotate({ description: "require creating a new snapshot" }),
@@ -2983,24 +2206,6 @@ export const SnapshotSpecSchema = Schema.Struct({
   description: "SnapshotSpec defines the desired state of Longhorn Snapshot",
   identifier: "SnapshotSpecSchema",
 });
-
-export type SupportBundleStatusSchema = {
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }>;
-  readonly filename?: string;
-  readonly filesize?: number;
-  readonly image?: string;
-  readonly managerIP?: string;
-  readonly ownerID?: string;
-  readonly progress?: number;
-  readonly state?: string;
-};
 
 export const SupportBundleStatusSchema = Schema.Struct({
   conditions: Schema.optionalKey(
@@ -3068,12 +2273,6 @@ export const SupportBundleStatusSchema = Schema.Struct({
   identifier: "SupportBundleStatusSchema",
 });
 
-export type SupportBundleSpecSchema = {
-  readonly description: string;
-  readonly issueURL?: string | null;
-  readonly nodeID?: string;
-};
-
 export const SupportBundleSpecSchema = Schema.Struct({
   description: Schema.String.annotate({
     description: "A brief description of the issue",
@@ -3093,24 +2292,6 @@ export const SupportBundleSpecSchema = Schema.Struct({
     "SupportBundleSpec defines the desired state of the Longhorn SupportBundle",
   identifier: "SupportBundleSpecSchema",
 });
-
-export type SystemBackupStatusSchema = {
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly createdAt?: string;
-  readonly gitCommit?: string | null;
-  readonly lastSyncedAt?: string | null;
-  readonly managerImage?: string;
-  readonly ownerID?: string;
-  readonly state?: string;
-  readonly version?: string | null;
-};
 
 export const SystemBackupStatusSchema = Schema.Struct({
   conditions: Schema.optionalKey(
@@ -3197,10 +2378,6 @@ export const SystemBackupStatusSchema = Schema.Struct({
   identifier: "SystemBackupStatusSchema",
 });
 
-export type SystemBackupSpecSchema = {
-  readonly volumeBackupPolicy?: string | null;
-};
-
 export const SystemBackupSpecSchema = Schema.Struct({
   volumeBackupPolicy: Schema.optionalKey(
     Schema.Union([Schema.String, Schema.Null]).annotate({
@@ -3213,20 +2390,6 @@ export const SystemBackupSpecSchema = Schema.Struct({
     "SystemBackupSpec defines the desired state of the Longhorn SystemBackup",
   identifier: "SystemBackupSpecSchema",
 });
-
-export type SystemRestoreStatusSchema = {
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly ownerID?: string;
-  readonly sourceURL?: string;
-  readonly state?: string;
-};
 
 export const SystemRestoreStatusSchema = Schema.Struct({
   conditions: Schema.optionalKey(
@@ -3290,8 +2453,6 @@ export const SystemRestoreStatusSchema = Schema.Struct({
   identifier: "SystemRestoreStatusSchema",
 });
 
-export type SystemRestoreSpecSchema = { readonly systemBackup: string };
-
 export const SystemRestoreSpecSchema = Schema.Struct({
   systemBackup: Schema.String.annotate({
     description: "The system backup name in the object store.",
@@ -3301,60 +2462,6 @@ export const SystemRestoreSpecSchema = Schema.Struct({
     "SystemRestoreSpec defines the desired state of the Longhorn SystemRestore",
   identifier: "SystemRestoreSpecSchema",
 });
-
-export type VolumeStatusSchema = {
-  readonly actualSize?: number;
-  readonly cloneStatus?: {
-    readonly attemptCount?: number;
-    readonly nextAllowedAttemptAt?: string;
-    readonly snapshot?: string;
-    readonly sourceVolume?: string;
-    readonly state?: string;
-  };
-  readonly conditions?: globalThis.ReadonlyArray<{
-    readonly lastProbeTime?: string;
-    readonly lastTransitionTime?: string;
-    readonly message?: string;
-    readonly reason?: string;
-    readonly status?: string;
-    readonly type?: string;
-  }> | null;
-  readonly currentEngineNodeID?: string;
-  readonly currentImage?: string;
-  readonly currentMigrationNodeID?: string;
-  readonly currentNodeID?: string;
-  readonly expansionRequired?: boolean;
-  readonly frontendDisabled?: boolean;
-  readonly isStandby?: boolean;
-  readonly kubernetesStatus?: {
-    readonly lastPVCRefAt?: string;
-    readonly lastPodRefAt?: string;
-    readonly namespace?: string;
-    readonly pvName?: string;
-    readonly pvStatus?: string;
-    readonly pvcName?: string;
-    readonly workloadsStatus?: globalThis.ReadonlyArray<{
-      readonly podName?: string;
-      readonly podStatus?: string;
-      readonly workloadName?: string;
-      readonly workloadType?: string;
-    }> | null;
-  };
-  readonly lastAutoSalvagedAt?: string;
-  readonly lastBackup?: string;
-  readonly lastBackupAt?: string;
-  readonly lastDegradedAt?: string;
-  readonly lastOnDemandSnapshotHashingCompleteAt?: string;
-  readonly ownerID?: string;
-  readonly remountRequestedAt?: string;
-  readonly restoreInitiated?: boolean;
-  readonly restoreRequired?: boolean;
-  readonly robustness?: string;
-  readonly shareEndpoint?: string;
-  readonly shareState?: string;
-  readonly state?: string;
-  readonly switchoverState?: string;
-};
 
 export const VolumeStatusSchema = Schema.Struct({
   actualSize: Schema.optionalKey(
@@ -3486,53 +2593,6 @@ export const VolumeStatusSchema = Schema.Struct({
   description: "VolumeStatus defines the observed state of the Longhorn volume",
   identifier: "VolumeStatusSchema",
 });
-
-export type VolumeSpecSchema = {
-  readonly Standby?: boolean;
-  readonly accessMode?: "rwo" | "rwop" | "rwx";
-  readonly backingImage?: string;
-  readonly backupBlockSize?: "2097152" | "16777216";
-  readonly backupCompressionMethod?: "none" | "lz4" | "gzip";
-  readonly backupTargetName?: string;
-  readonly cloneMode?: "" | "full-copy" | "linked-clone";
-  readonly dataEngine?: "v1" | "v2";
-  readonly dataLocality?: "disabled" | "best-effort" | "strict-local";
-  readonly dataSource?: string;
-  readonly disableFrontend?: boolean;
-  readonly diskSelector?: globalThis.ReadonlyArray<string>;
-  readonly encrypted?: boolean;
-  readonly engineNodeID?: string;
-  readonly freezeFilesystemForSnapshot?: "ignored" | "enabled" | "disabled";
-  readonly fromBackup?: string;
-  readonly frontend?: "blockdev" | "iscsi" | "nvmf" | "ublk" | "";
-  readonly image?: string;
-  readonly lastAttachedBy?: string;
-  readonly migratable?: boolean;
-  readonly migrationNodeID?: string;
-  readonly nodeID?: string;
-  readonly nodeSelector?: globalThis.ReadonlyArray<string>;
-  readonly numberOfReplicas?: number;
-  readonly offlineRebuilding?: "ignored" | "disabled" | "enabled";
-  readonly rebuildConcurrentSyncLimit?: number;
-  readonly replicaAutoBalance?:
-    "ignored" | "disabled" | "least-effort" | "best-effort";
-  readonly replicaDiskSoftAntiAffinity?: "ignored" | "enabled" | "disabled";
-  readonly replicaRebuildingBandwidthLimit?: number;
-  readonly replicaSoftAntiAffinity?: "ignored" | "enabled" | "disabled";
-  readonly replicaZoneSoftAntiAffinity?: "ignored" | "enabled" | "disabled";
-  readonly restoreVolumeRecurringJob?: "ignored" | "enabled" | "disabled";
-  readonly revisionCounterDisabled?: boolean;
-  readonly size?: string;
-  readonly snapshotDataIntegrity?:
-    "ignored" | "disabled" | "enabled" | "fast-check";
-  readonly snapshotHashingRequestedAt?: string;
-  readonly snapshotMaxCount?: number;
-  readonly snapshotMaxSize?: string;
-  readonly staleReplicaTimeout?: number;
-  readonly ublkNumberOfQueue?: number;
-  readonly ublkQueueDepth?: number;
-  readonly unmapMarkSnapChainRemoved?: "ignored" | "disabled" | "enabled";
-};
 
 export const VolumeSpecSchema = Schema.Struct({
   Standby: Schema.optionalKey(Schema.Boolean),
@@ -3689,24 +2749,6 @@ export const VolumeSpecSchema = Schema.Struct({
   identifier: "VolumeSpecSchema",
 });
 
-export type VolumeAttachmentStatusSchema = {
-  readonly attachmentTicketStatuses?: {
-    readonly [x: string]: {
-      readonly conditions: globalThis.ReadonlyArray<{
-        readonly lastProbeTime?: string;
-        readonly lastTransitionTime?: string;
-        readonly message?: string;
-        readonly reason?: string;
-        readonly status?: string;
-        readonly type?: string;
-      }> | null;
-      readonly generation?: number;
-      readonly id?: string;
-      readonly satisfied: boolean;
-    };
-  };
-};
-
 export const VolumeAttachmentStatusSchema = Schema.Struct({
   attachmentTicketStatuses: Schema.optionalKey(
     Schema.Record(
@@ -3781,19 +2823,6 @@ export const VolumeAttachmentStatusSchema = Schema.Struct({
     "VolumeAttachmentStatus defines the observed state of Longhorn VolumeAttachment",
   identifier: "VolumeAttachmentStatusSchema",
 });
-
-export type VolumeAttachmentSpecSchema = {
-  readonly attachmentTickets?: {
-    readonly [x: string]: {
-      readonly generation?: number;
-      readonly id?: string;
-      readonly nodeID?: string;
-      readonly parameters?: { readonly [x: string]: string };
-      readonly type?: string;
-    };
-  };
-  readonly volume: string;
-};
 
 export const VolumeAttachmentSpecSchema = Schema.Struct({
   attachmentTickets: Schema.optionalKey(

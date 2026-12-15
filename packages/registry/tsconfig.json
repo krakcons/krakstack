@@ -62,6 +62,7 @@
     "../../src/services/opentelemetry/index.ts"
   ],
   "include": [
+    "../../src/lib/providers/*/index.ts",
     "../../src/components/*/react/index.tsx",
     "../../src/components/*/react/index.ts",
     "../../src/components/*/html/index.ts",

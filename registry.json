@@ -5793,7 +5793,7 @@
       "description": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-15",
         "title": {
           "en": "CloudNativePG",
           "fr": "CloudNativePG"
@@ -5852,7 +5852,7 @@
       "description": "Install the Keel Kubernetes image update controller with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-15",
         "title": {
           "en": "Keel",
           "fr": "Keel"
@@ -5911,7 +5911,7 @@
       "description": "Install Longhorn and manage Kubernetes storage and recurring backup jobs with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-15",
         "title": {
           "en": "Longhorn",
           "fr": "Longhorn"

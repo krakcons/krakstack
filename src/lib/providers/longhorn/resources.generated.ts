@@ -2,31 +2,76 @@
 
 import * as Kubernetes from "@alchemy.run/kubernetes";
 import type { InputProps } from "alchemy";
+import type * as Effect from "effect/Effect";
+import * as Output from "alchemy/Output";
 import type * as Types from "./types.generated";
 
-type ChartProps<Values> = InputProps<
+type ChartProps<Values, Static extends "values" = never> = InputProps<
   Omit<Kubernetes.HelmChartProps, "chart" | "repo" | "version" | "values"> & {
+    /** Overrides for the pinned chart's default values. */
     values?: Values;
-  }
->;
+  },
+  Static
+> & {
+  /** An Alchemy output to wait for before rendering the chart. */
+  after?: Output.Output<unknown>;
+};
+
 type ManifestMetadata = NonNullable<Kubernetes.KubernetesManifest["metadata"]>;
-type ResourceProps<Spec, Metadata> = InputProps<{
-  cluster: Kubernetes.ManifestProps["cluster"];
-  metadata: Metadata;
-  spec: Spec;
-}>;
+type ResourceProps<Spec, Metadata, Static extends "spec" = never> = InputProps<
+  {
+    /** The Kubernetes cluster on which to apply the resource. */
+    cluster: Kubernetes.ManifestProps["cluster"];
+    /** The resource name, namespace, and other Kubernetes metadata. */
+    metadata: Metadata;
+    /** The desired configuration for this custom resource. */
+    spec: Spec;
+  },
+  Static
+>;
 type NamedMetadata = ManifestMetadata & { name: string };
 
 export const LonghornVersion = "1.12.0";
-export const Longhorn = (id: string, props: ChartProps<Types.LonghornValues>) =>
+/** Render and apply the longhorn Helm chart, pinned to 1.12.0. */
+
+export const Longhorn: {
+  /** Render and apply the longhorn Helm chart, pinned to 1.12.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.LonghornValues, "values">,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+  /** Render and apply the longhorn Helm chart, pinned to 1.12.0. */
+
+  (
+    id: string,
+    props: ChartProps<Types.LonghornValues>,
+  ): Effect.Effect<Kubernetes.HelmChart, never, Kubernetes.Providers>;
+} = (id: string, { after, ...props }: ChartProps<Types.LonghornValues>) =>
   Kubernetes.HelmChart(id, {
     ...props,
-    chart: "longhorn",
+    chart:
+      after === undefined ? "longhorn" : Output.map(after, () => "longhorn"),
     repo: "https://charts.longhorn.io",
     version: LonghornVersion,
   });
 
-export const BackingImage = (
+/** Apply a BackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackingImage: {
+  /** Apply a BackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackingImageSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackingImageSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -43,8 +88,39 @@ export const BackingImage = (
       spec,
     },
   });
+export const BackingImageFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackingImage";
+      metadata: NamedMetadata;
+      spec: Types.BackingImageSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const BackingImageDataSource = (
+/** Apply a BackingImageDataSource (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackingImageDataSource: {
+  /** Apply a BackingImageDataSource (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<
+      Types.BackingImageDataSourceSpec,
+      NamedMetadata,
+      "spec"
+    >,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackingImageDataSource (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackingImageDataSourceSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -61,8 +137,35 @@ export const BackingImageDataSource = (
       spec,
     },
   });
+export const BackingImageDataSourceFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackingImageDataSource";
+      metadata: NamedMetadata;
+      spec: Types.BackingImageDataSourceSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const BackingImageManager = (
+/** Apply a BackingImageManager (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackingImageManager: {
+  /** Apply a BackingImageManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackingImageManagerSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackingImageManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackingImageManagerSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -79,8 +182,35 @@ export const BackingImageManager = (
       spec,
     },
   });
+export const BackingImageManagerFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackingImageManager";
+      metadata: NamedMetadata;
+      spec: Types.BackingImageManagerSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Backup = (
+/** Apply a Backup (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Backup: {
+  /** Apply a Backup (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Backup (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.BackupSpec, NamedMetadata>,
 ) =>
@@ -93,8 +223,35 @@ export const Backup = (
       spec,
     },
   });
+export const BackupFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Backup";
+      metadata: NamedMetadata;
+      spec: Types.BackupSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const BackupBackingImage = (
+/** Apply a BackupBackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackupBackingImage: {
+  /** Apply a BackupBackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupBackingImageSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackupBackingImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupBackingImageSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -111,8 +268,35 @@ export const BackupBackingImage = (
       spec,
     },
   });
+export const BackupBackingImageFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackupBackingImage";
+      metadata: NamedMetadata;
+      spec: Types.BackupBackingImageSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const BackupTarget = (
+/** Apply a BackupTarget (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackupTarget: {
+  /** Apply a BackupTarget (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupTargetSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackupTarget (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupTargetSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -129,8 +313,35 @@ export const BackupTarget = (
       spec,
     },
   });
+export const BackupTargetFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackupTarget";
+      metadata: NamedMetadata;
+      spec: Types.BackupTargetSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const BackupVolume = (
+/** Apply a BackupVolume (longhorn.io/v1beta2) to Kubernetes. */
+
+export const BackupVolume: {
+  /** Apply a BackupVolume (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupVolumeSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a BackupVolume (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.BackupVolumeSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -147,8 +358,35 @@ export const BackupVolume = (
       spec,
     },
   });
+export const BackupVolumeFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "BackupVolume";
+      metadata: NamedMetadata;
+      spec: Types.BackupVolumeSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Engine = (
+/** Apply a Engine (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Engine: {
+  /** Apply a Engine (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Engine (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.EngineSpec, NamedMetadata>,
 ) =>
@@ -161,8 +399,35 @@ export const Engine = (
       spec,
     },
   });
+export const EngineFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Engine";
+      metadata: NamedMetadata;
+      spec: Types.EngineSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const EngineFrontend = (
+/** Apply a EngineFrontend (longhorn.io/v1beta2) to Kubernetes. */
+
+export const EngineFrontend: {
+  /** Apply a EngineFrontend (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineFrontendSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a EngineFrontend (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineFrontendSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -179,8 +444,35 @@ export const EngineFrontend = (
       spec,
     },
   });
+export const EngineFrontendFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "EngineFrontend";
+      metadata: NamedMetadata;
+      spec: Types.EngineFrontendSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const EngineImage = (
+/** Apply a EngineImage (longhorn.io/v1beta2) to Kubernetes. */
+
+export const EngineImage: {
+  /** Apply a EngineImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineImageSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a EngineImage (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.EngineImageSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -197,8 +489,35 @@ export const EngineImage = (
       spec,
     },
   });
+export const EngineImageFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "EngineImage";
+      metadata: NamedMetadata;
+      spec: Types.EngineImageSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const InstanceManager = (
+/** Apply a InstanceManager (longhorn.io/v1beta2) to Kubernetes. */
+
+export const InstanceManager: {
+  /** Apply a InstanceManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.InstanceManagerSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a InstanceManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.InstanceManagerSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -215,8 +534,35 @@ export const InstanceManager = (
       spec,
     },
   });
+export const InstanceManagerFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "InstanceManager";
+      metadata: NamedMetadata;
+      spec: Types.InstanceManagerSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Node = (
+/** Apply a Node (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Node: {
+  /** Apply a Node (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.NodeSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Node (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.NodeSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.NodeSpec, NamedMetadata>,
 ) =>
@@ -229,8 +575,35 @@ export const Node = (
       spec,
     },
   });
+export const NodeFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Node";
+      metadata: NamedMetadata;
+      spec: Types.NodeSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Orphan = (
+/** Apply a Orphan (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Orphan: {
+  /** Apply a Orphan (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.OrphanSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Orphan (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.OrphanSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.OrphanSpec, NamedMetadata>,
 ) =>
@@ -243,8 +616,35 @@ export const Orphan = (
       spec,
     },
   });
+export const OrphanFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Orphan";
+      metadata: NamedMetadata;
+      spec: Types.OrphanSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const RecurringJob = (
+/** Apply a RecurringJob (longhorn.io/v1beta2) to Kubernetes. */
+
+export const RecurringJob: {
+  /** Apply a RecurringJob (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.RecurringJobSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a RecurringJob (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.RecurringJobSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -261,8 +661,35 @@ export const RecurringJob = (
       spec,
     },
   });
+export const RecurringJobFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "RecurringJob";
+      metadata: NamedMetadata;
+      spec: Types.RecurringJobSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Replica = (
+/** Apply a Replica (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Replica: {
+  /** Apply a Replica (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ReplicaSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Replica (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ReplicaSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.ReplicaSpec, NamedMetadata>,
 ) =>
@@ -275,8 +702,51 @@ export const Replica = (
       spec,
     },
   });
+export const ReplicaFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Replica";
+      metadata: NamedMetadata;
+      spec: Types.ReplicaSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Setting = (
+/** Apply a Setting (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Setting: {
+  /** Apply a Setting (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: InputProps<
+      {
+        cluster: Kubernetes.ManifestProps["cluster"];
+        metadata: NamedMetadata;
+
+        fields: Types.SettingFields;
+      },
+      "fields"
+    >,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Setting (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: InputProps<
+      {
+        cluster: Kubernetes.ManifestProps["cluster"];
+        metadata: NamedMetadata;
+
+        fields: InputProps<Types.SettingFields>;
+      },
+      "fields"
+    >,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -302,7 +772,22 @@ export const Setting = (
     },
   });
 
-export const ShareManager = (
+/** Apply a ShareManager (longhorn.io/v1beta2) to Kubernetes. */
+
+export const ShareManager: {
+  /** Apply a ShareManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ShareManagerSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a ShareManager (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.ShareManagerSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -319,8 +804,35 @@ export const ShareManager = (
       spec,
     },
   });
+export const ShareManagerFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "ShareManager";
+      metadata: NamedMetadata;
+      spec: Types.ShareManagerSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Snapshot = (
+/** Apply a Snapshot (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Snapshot: {
+  /** Apply a Snapshot (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SnapshotSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Snapshot (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SnapshotSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.SnapshotSpec, NamedMetadata>,
 ) =>
@@ -333,8 +845,35 @@ export const Snapshot = (
       spec,
     },
   });
+export const SnapshotFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Snapshot";
+      metadata: NamedMetadata;
+      spec: Types.SnapshotSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const SupportBundle = (
+/** Apply a SupportBundle (longhorn.io/v1beta2) to Kubernetes. */
+
+export const SupportBundle: {
+  /** Apply a SupportBundle (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SupportBundleSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a SupportBundle (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SupportBundleSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -351,8 +890,35 @@ export const SupportBundle = (
       spec,
     },
   });
+export const SupportBundleFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "SupportBundle";
+      metadata: NamedMetadata;
+      spec: Types.SupportBundleSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const SystemBackup = (
+/** Apply a SystemBackup (longhorn.io/v1beta2) to Kubernetes. */
+
+export const SystemBackup: {
+  /** Apply a SystemBackup (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SystemBackupSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a SystemBackup (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SystemBackupSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -369,8 +935,35 @@ export const SystemBackup = (
       spec,
     },
   });
+export const SystemBackupFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "SystemBackup";
+      metadata: NamedMetadata;
+      spec: Types.SystemBackupSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const SystemRestore = (
+/** Apply a SystemRestore (longhorn.io/v1beta2) to Kubernetes. */
+
+export const SystemRestore: {
+  /** Apply a SystemRestore (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SystemRestoreSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a SystemRestore (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.SystemRestoreSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -387,8 +980,35 @@ export const SystemRestore = (
       spec,
     },
   });
+export const SystemRestoreFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "SystemRestore";
+      metadata: NamedMetadata;
+      spec: Types.SystemRestoreSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const Volume = (
+/** Apply a Volume (longhorn.io/v1beta2) to Kubernetes. */
+
+export const Volume: {
+  /** Apply a Volume (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.VolumeSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a Volume (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.VolumeSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   { cluster, metadata, spec }: ResourceProps<Types.VolumeSpec, NamedMetadata>,
 ) =>
@@ -401,8 +1021,35 @@ export const Volume = (
       spec,
     },
   });
+export const VolumeFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "Volume";
+      metadata: NamedMetadata;
+      spec: Types.VolumeSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
 
-export const VolumeAttachment = (
+/** Apply a VolumeAttachment (longhorn.io/v1beta2) to Kubernetes. */
+
+export const VolumeAttachment: {
+  /** Apply a VolumeAttachment (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.VolumeAttachmentSpec, NamedMetadata, "spec">,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+  /** Apply a VolumeAttachment (longhorn.io/v1beta2) to Kubernetes. */
+
+  (
+    id: string,
+    props: ResourceProps<Types.VolumeAttachmentSpec, NamedMetadata>,
+  ): Effect.Effect<Kubernetes.Manifest, never, Kubernetes.Providers>;
+} = (
   id: string,
   {
     cluster,
@@ -419,3 +1066,15 @@ export const VolumeAttachment = (
       spec,
     },
   });
+export const VolumeAttachmentFromManifest = (
+  id: string,
+  props: InputProps<{
+    cluster: Kubernetes.ManifestProps["cluster"];
+    manifest: {
+      apiVersion: "longhorn.io/v1beta2";
+      kind: "VolumeAttachment";
+      metadata: NamedMetadata;
+      spec: Types.VolumeAttachmentSpec;
+    };
+  }>,
+) => Kubernetes.Manifest(id, props);
