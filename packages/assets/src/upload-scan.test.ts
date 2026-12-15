@@ -1,5 +1,3 @@
-import { Credentials } from "@distilled.cloud/s3/Credentials";
-import { Endpoint } from "@distilled.cloud/s3/Endpoint";
 import { PgClient } from "@effect/sql-pg";
 import { describe, expect, it } from "@effect/vitest";
 import { ClamAV, ClamAVError } from "@krak-stack/registry/clamav";
@@ -17,8 +15,7 @@ import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import { SqlClient } from "effect/sql";
 import { WorkflowEngine } from "effect/workflow";
-import { afterEach, beforeEach, vi } from "vitest";
-import { Assets } from "./index.js";
+import { Assets, S3Credentials, S3Endpoint } from "./index.js";
 import { FinalizeAssetUploadV1 } from "./workflow.js";
 import { assetUploadScanWorkflowLayer } from "./workflows.js";
 
@@ -34,11 +31,6 @@ const database = PgClient.layerConfig({
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
-  beforeEach(() => {
-    vi.stubEnv("S3_BUCKET", "assets");
-  });
-  afterEach(() => vi.unstubAllEnvs());
-
   it.effect(
     "publishes the scanned snapshot once and preserves it after failed replacements",
     () => {
@@ -116,7 +108,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
       // Match R2.layerS3(): credentials and endpoint, without a Region layer.
       const s3Layer = Layer.mergeAll(
         Layer.succeed(
-          Credentials,
+          S3Credentials,
           Effect.succeed({
             accessKeyId: Redacted.make("test-access-key"),
             secretAccessKey: Redacted.make("test-secret-key"),
@@ -124,11 +116,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Assets malware gate", () => {
             region: "auto",
           }),
         ),
-        Layer.succeed(Endpoint, Effect.succeed("https://storage.example.test")),
+        Layer.succeed(S3Endpoint, Effect.succeed("https://storage.example.test")),
         FetchHttpClient.layer,
       );
       const dependencies = Layer.mergeAll(database, scanner, s3Layer);
-      const assetsLayer = Assets.layerWithMalwareScanning.pipe(
+      const assetsLayer = Assets.layerWithOptionsAndMalwareScanning({
+        bucket: "assets",
+      }).pipe(
         Layer.flatMap((layer) =>
           Layer.effectContext(
             Effect.gen(function* () {

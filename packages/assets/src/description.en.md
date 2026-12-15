@@ -108,7 +108,7 @@ The package exports compiled ESM and TypeScript declarations. Install it as a de
 
 This example connects a scan-enabled Assets API to a React asset library. The comments show which file each part belongs in. Your application supplies the PostgreSQL layer, durable workflow engine, and authentication.
 
-Assets calls Distilled Cloud S3 directly and does not require Bun. Set `S3_BUCKET` and provide your project's S3 credentials and Effect HTTP client, plus an endpoint for non-AWS storage. The [Assets README](https://github.com/krakcons/krakstack/tree/main/packages/assets#service-wiring) shows how to build `s3Layer` with AWS `fromEnv()` or Cloudflare `R2.layerS3()`. If you're upgrading from the Bun wrapper, keep `S3_BUCKET` and replace `S3Service.layer` with that layer.
+Set `S3_BUCKET` or pass `bucket` in the Assets layer options. Provide `S3Credentials` and an Effect `HttpClient`, plus `S3Endpoint` for S3-compatible storage like Cloudflare R2. Import both S3 service tags from Assets; no separate Distilled Cloud install is required. See the [Assets README](https://github.com/krakcons/krakstack/tree/main/packages/assets#service-wiring) for an example.
 
 
 

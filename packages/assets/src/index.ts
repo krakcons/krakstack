@@ -68,7 +68,11 @@ import { makeAssetsApiLayer, makeAssetsHandlers } from "./api.builder.js";
 import { makeAssetCatalog } from "./catalog.js";
 import { isAssetUploadAllowed } from "./services/assets/schema.js";
 
+export { Credentials as S3Credentials, Endpoint as S3Endpoint };
+
 export type AssetsOptions = Partial<AssetProcessingOptions> & {
+  /** S3 bucket override; defaults to S3_BUCKET. */
+  readonly bucket?: string;
   /** Optional FileInput-style restriction on the built-in upload types. */
   readonly uploadAccept?: string;
 };
@@ -133,7 +137,11 @@ const make = (
     );
     yield* Schema.decodeEffect(AssetProcessingLimitsSchema)(options);
     const sql = yield* SqlClient.SqlClient;
-    const bucket = yield* Config.NonEmptyString("S3_BUCKET");
+    const bucket = yield* (
+      options.bucket === undefined
+        ? Config.NonEmptyString("S3_BUCKET")
+        : Schema.decodeUnknownEffect(Schema.NonEmptyString)(options.bucket)
+    );
     const s3Context = yield* Effect.context<
       Credentials | HttpClient.HttpClient
     >();

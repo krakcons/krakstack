@@ -84,8 +84,8 @@ formats before rollout.
 - The application owns route registration, authentication, trusted scope,
   permission policies, UI, database configuration,
   workflow-engine configuration, and references from its own domain entities.
-- Dependencies are declared here: Effect, Effect Postgres, Distilled Cloud S3, and Xberg.
-  Xberg is called directly; there is no extraction-service wrapper.
+- Assets installs Distilled Cloud S3 and Xberg as dependencies. Apps can import
+  the S3 service tags from Assets without installing Distilled Cloud directly.
 - Retrieval uses one chunk table with English/French PostgreSQL full-text indexes.
   No vector database, embedding provider, or separate job system is required.
 
@@ -93,8 +93,8 @@ formats before rollout.
 
 `Assets.layer` runs pending asset migrations before providing the asset service.
 It does not register HTTP routes or depend on an authentication implementation.
-Provide `SqlClient`, Distilled Cloud S3 credentials, and an Effect `HttpClient`
-to build the service. Listing, downloading,
+Provide `SqlClient`, `S3Credentials`, and an Effect `HttpClient` to build the
+service. Listing, downloading,
 and deleting files do not need a workflow engine. Operations that schedule
 document processing or submit or poll an upload scan use the host's Effect
 `WorkflowEngine`. Assets registers workflows on that engine; it does not create
@@ -102,36 +102,35 @@ its own.
 The SQL client must transform camel-case query names to snake case, snake-case
 result names to camel case, and leave JSON keys unchanged (`transformJson: false`).
 
-Assets calls Distilled Cloud S3 directly and does not require Bun. It reads
-`S3_BUCKET`; the host chooses how to configure credentials and the endpoint.
-Custom endpoints use path-style URLs. Unless the host provides a `Region`
-override, Assets uses the signing region from the credentials, including for
-presigned URLs.
-
-When upgrading from the Bun wrapper, keep `S3_BUCKET` and replace
-`Layer.provide(S3Service.layer)` with your application's `s3Layer`.
-
 ### AWS or an S3-compatible endpoint
 
-This example uses `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_REGION`
-(or `AWS_DEFAULT_REGION`), plus optional `AWS_SESSION_TOKEN` and
-`AWS_ENDPOINT_URL`. Projects that use their own `S3_*` variables can instead
-provide Distilled Cloud's `Credentials` and `Endpoint` services directly.
-Use an Effect 4.2-compatible build of `@distilled.cloud/aws`, such as the
-[companion preview](https://pkg.distilled.cloud/@distilled.cloud/aws/6376881f698f3bb65ac12698f9dc37c8fd468407).
+Set `S3_BUCKET`, or use `Assets.layerWith({ bucket: "uploads" })`. The app
+owns credential loading. `S3Credentials` and `S3Endpoint` are re-exports of
+Distilled's original service tags, so existing Distilled layers still work.
+The following example reads Infrastructure's `S3_*` variables for static keys:
 
 ```ts
-import * as Credentials from "@distilled.cloud/aws/Credentials";
-import * as Endpoint from "@distilled.cloud/aws/Endpoint";
-import { Assets } from "@krak-stack/assets";
+import { Assets, S3Credentials, S3Endpoint } from "@krak-stack/assets";
 import { assetProcessingWorkflowLayer } from "@krak-stack/assets/workflows";
-import { Layer } from "effect";
+import { Config, Effect, Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
 
 const s3Layer = Layer.mergeAll(
-  Credentials.fromEnv(),
-  Endpoint.fromEnv(),
+  Layer.effect(
+    S3Credentials,
+    Config.all({
+      accessKeyId: Config.Redacted("S3_ACCESS_KEY_ID"),
+      secretAccessKey: Config.Redacted("S3_SECRET_ACCESS_KEY"),
+      region: Config.NonEmptyString("S3_REGION"),
+      sessionToken: Config.succeed(undefined),
+    }).pipe(Effect.map(Effect.succeed)),
+  ),
   FetchHttpClient.layer,
+  // Omit this for AWS's default endpoint.
+  Layer.effect(
+    S3Endpoint,
+    Config.NonEmptyString("S3_ENDPOINT").pipe(Effect.map(Effect.succeed)),
+  ),
 );
 const assetsLayer = Assets.layer.pipe(
   Layer.provide(s3Layer),
@@ -146,25 +145,12 @@ const runtimeLayer = assetProcessingWorkflowLayer.pipe(
 
 ### Cloudflare R2
 
-With existing R2 S3 access keys, use the same S3 client and set the endpoint
-to `https://<account-id>.r2.cloudflarestorage.com` and the signing region to
-`auto`. Alternatively, `R2.layerS3()` derives S3 credentials and the endpoint
-from an R2-capable `CLOUDFLARE_API_TOKEN`. Set `CLOUDFLARE_ACCOUNT_ID` if the token
-can access more than one account. No `AWS_*` variables are needed for this
-layer. Use an Effect 4.2-compatible build of `@distilled.cloud/cloudflare`, such
-as the [companion preview](https://pkg.distilled.cloud/@distilled.cloud/cloudflare/6376881f698f3bb65ac12698f9dc37c8fd468407).
-
-```ts
-import * as Cloudflare from "@distilled.cloud/cloudflare/Credentials";
-import * as R2 from "@distilled.cloud/cloudflare/r2";
-import { Layer } from "effect";
-import { FetchHttpClient } from "effect/http";
-
-const s3Layer = R2.layerS3().pipe(
-  Layer.provide(Cloudflare.fromEnv()),
-  Layer.provideMerge(FetchHttpClient.layer),
-);
-```
+Use the same example with your R2 S3 access keys. Set
+`S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com` and
+`S3_REGION=auto`. Custom endpoints use path-style URLs. For temporary
+credentials, supply a redacted `sessionToken` in your credential layer.
+For automatic refresh, use your own provider, such as AWS `fromChain()` or
+Cloudflare `R2.layerS3()` from the optional Distilled companion packages.
 
 `databaseLayer` and `workflowEngineLayer` are application-owned layers. Reference
 assets from your domain tables with foreign keys using `ON DELETE RESTRICT`.
