@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/dom";
 import { Effect, Exit, Scope } from "effect";
 import { BrowserHost } from "effect/ui/html";
 import { vi } from "vitest";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 describe("HTML UnsavedChangesGuard", () => {
   it("protects a dirty draft, keeps it on cancellation, and unprotects it after save", async () => {

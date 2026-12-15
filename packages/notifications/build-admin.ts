@@ -46,7 +46,13 @@ const sourceAlias: Bun.BunPlugin = {
   setup(build) {
     build.onResolve({ filter: /^@\// }, ({ path }) => {
       const base = resolve(sourceRoot, path.slice(2));
-      const source = [base, `${base}.ts`, `${base}.tsx`].find(
+      const source = [
+        base,
+        `${base}.ts`,
+        `${base}.tsx`,
+        resolve(base, "index.ts"),
+        resolve(base, "index.tsx"),
+      ].find(
         (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
       );
       return source ? { path: source } : undefined;
@@ -54,7 +60,7 @@ const sourceAlias: Bun.BunPlugin = {
   },
 };
 const components = [
-  ...new Bun.Glob("components/*/react.{ts,tsx}").scanSync({
+  ...new Bun.Glob("components/*/react/index.{ts,tsx}").scanSync({
     cwd: resolve(root, "src"),
     onlyFiles: true,
   }),

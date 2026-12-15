@@ -4,29 +4,26 @@ import { Schema } from "effect";
 import type { Component } from "effect/ui";
 import type { Html } from "effect/ui/html";
 import {
-  Suspense,
   use,
   useCallback,
   useLayoutEffect,
   useRef,
   type ComponentType,
 } from "react";
-import { useRegistryTabPreference } from "@/hooks/use-registry-tab-preference";
-import { ComponentExample } from "./component-example";
-import { getHtmlInstallItem } from "@/lib/registry-installation";
-import { getRegistryRendererPath, type RegistryItem } from "@/lib/registry";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { HtmlPreview, type RenderedHtmlPreview } from "./html-preview";
+import type { DocsItemExamples } from "@/services/docs/schema";
+import {
+  PlatformPreview,
+  type RenderedHtmlPreview,
+} from "@/services/docs/components/react/platform-preview";
 import { ReactPreviewDevTools } from "./react-preview-devtools";
 import { tablePreviewQuery } from "@/components/data-table/query.preview";
 import { DataTableQuerySchema } from "@/components/data-table/schema";
 
 type PreviewModule = {
-  ReactPreview: ComponentType;
-  reactUsage: string;
+  react?: { preload: () => Promise<ComponentType>; Preview: ComponentType };
   html?: {
-    usage: string;
     load: () => Promise<HtmlPreviewModule>;
     tableQuery: boolean;
   };
@@ -48,11 +45,11 @@ const reactPreviews = new Map(
   Object.entries(
     import.meta.glob<ComponentType>(
       [
-        "/src/components/*/react.preview.tsx",
-        "/src/lib/*/*/react.preview.tsx",
-        "/src/services/docs/components/react.preview.tsx",
-        "/src/services/*/client/components/*/react.preview.tsx",
-        "/packages/*/src/components/*/react.preview.tsx",
+        "/src/components/*/react/preview.tsx",
+        "/src/lib/*/*/react/preview.tsx",
+        "/src/services/docs/components/react/preview.tsx",
+        "/src/services/*/client/components/*/react/preview.tsx",
+        "/packages/*/src/components/*/react/preview.tsx",
       ],
       { import: "Preview" },
     ),
@@ -76,102 +73,38 @@ const reactPreviews = new Map(
 );
 const htmlPreviews: Partial<Record<string, () => Promise<HtmlPreviewModule>>> =
   import.meta.glob<HtmlPreviewModule>([
-    "/src/components/*/html.preview.ts",
-    "/src/lib/*/*/html.preview.ts",
-    "/src/services/docs/components/html.preview.ts",
-    "/src/services/*/client/components/*/html.preview.ts",
-    "/packages/*/src/components/*/html.preview.ts",
+    "/src/components/*/html/preview.ts",
+    "/src/lib/*/*/html/preview.ts",
+    "/src/services/docs/components/html/preview.ts",
+    "/src/services/*/client/components/*/html/preview.ts",
+    "/packages/*/src/components/*/html/preview.ts",
   ]);
-const usage = import.meta.glob<string>(
-  [
-    "/src/components/*/react.usage.tsx",
-    "/src/components/*/html.usage.ts",
-    "/src/lib/*/*/react.usage.tsx",
-    "/src/lib/*/*/html.usage.ts",
-    "/src/services/docs/components/*.usage.{ts,tsx}",
-    "/src/services/*/client/components/*/*.usage.{ts,tsx}",
-    "/packages/*/src/components/*/react.usage.tsx",
-    "/packages/*/src/components/*/html.usage.ts",
-  ],
-  {
-    eager: true,
-    import: "default",
-    query: "?raw",
-  },
-);
-
-const packageComponentDirectory = (sourceFile: string) =>
-  sourceFile.startsWith("packages/")
-    ? `/${sourceFile.slice(0, sourceFile.lastIndexOf("/"))}`
-    : undefined;
-
-export const preloadPackagePreview = (sourceFile: string) =>
-  reactPreviews
-    .get(`${packageComponentDirectory(sourceFile)}/react.preview.tsx`)
-    ?.preload();
-
-export const getPackagePreview = (
-  sourceFile: string,
-): PreviewModule | undefined => {
-  const directory = packageComponentDirectory(sourceFile);
-  if (!directory) return;
-  const ReactPreview = reactPreviews.get(
-    `${directory}/react.preview.tsx`,
-  )?.Preview;
-  const reactUsage = usage[`${directory}/react.usage.tsx`];
-  if (ReactPreview && reactUsage) return { ReactPreview, reactUsage };
-};
-
-const getReactPreview = (item: RegistryItem) => {
-  const path = getRegistryRendererPath(item, "react");
-  const directory = path?.slice(0, path.lastIndexOf("/"));
-  return directory
-    ? {
-        module: reactPreviews.get(`/${directory}/react.preview.tsx`),
-        usage: usage[`/${directory}/react.usage.tsx`],
-      }
-    : undefined;
-};
-
-export const preloadReactPreview = (item: RegistryItem) =>
-  getReactPreview(item)?.module?.preload();
 
 export const getPlatformPreview = (
-  item: RegistryItem,
+  examples: typeof DocsItemExamples.Type | undefined,
 ): PreviewModule | undefined => {
-  const react = getReactPreview(item);
-  if (!react) return;
-  const ReactPreview = react.module?.Preview;
-  const reactUsage = react.usage;
-  if (!ReactPreview || !reactUsage) return;
-
-  const path = getRegistryRendererPath(
-    getHtmlInstallItem(item.name) ?? item,
-    "html",
-  );
-  const html = path?.slice(0, path.lastIndexOf("/"));
-  const load = html && htmlPreviews[`/${html}/html.preview.ts`];
-  const htmlUsage = html && usage[`/${html}/html.usage.ts`];
+  const previewPath = (platform: string) =>
+    examples?.platforms.find(({ value }) => value === platform)?.previewFile;
+  const reactPath = previewPath("react");
+  const htmlPath = previewPath("html");
+  const react = reactPath ? reactPreviews.get(`/${reactPath}`) : undefined;
+  const load = htmlPath ? htmlPreviews[`/${htmlPath}`] : undefined;
+  if (!react && !load) return;
   return {
-    ReactPreview,
-    reactUsage,
-    html:
-      load && htmlUsage
-        ? {
-            load,
-            usage: htmlUsage,
-            tableQuery: html === "src/components/data-table",
-          }
-        : undefined,
+    ...(react && { react }),
+    ...(load && {
+      html: {
+        load,
+        tableQuery: htmlPath === "src/components/data-table/html/preview.ts",
+      },
+    }),
   };
 };
 
 const loadHost = createClientOnlyFn(() => import("./html-preview.client"));
 
 export const getRenderedHtmlPreview = createIsomorphicFn()
-  .server(async (item: RegistryItem) => {
-    const load = getPlatformPreview(item)?.html?.load;
-    if (!load) return;
+  .server(async ({ load }: NonNullable<PreviewModule["html"]>) => {
     const [{ renderHtmlPreview }, { Preview }] = await Promise.all([
       import("./html-preview.server"),
       load(),
@@ -253,7 +186,8 @@ const HtmlPlatformPreview = ({
     [load, navigate, tableQuery],
   );
   return (
-    <HtmlPreview
+    <PlatformPreview
+      platform="html"
       key={locale}
       mount={mount}
       rendered={rendered}
@@ -265,55 +199,24 @@ const HtmlPlatformPreview = ({
   );
 };
 
-export const RegistryPlatformPreview = ({
-  preview: { ReactPreview, reactUsage, html },
-  renderedHtml,
-}: {
-  preview: PreviewModule;
-  renderedHtml?: RenderedHtmlPreview | undefined;
-}) => {
-  const { preference, select } = useRegistryTabPreference("platform");
-  return (
-    <ComponentExample
-      platform={preference}
-      onPlatformChange={select}
-      labels={{
-        platform: m.registry_docs_platform(),
-        preview: m.registry_docs_preview(),
-        usage: m.registry_docs_usage(),
-      }}
-      platforms={[
-        {
-          id: "react",
-          label: m.registry_docs_platform_react(),
-          preview: (
-            <Suspense
-              fallback={<div className="min-h-24" aria-hidden="true" />}
-            >
-              <ReactPreview />
-            </Suspense>
-          ),
-          usage: reactUsage,
-          language: "tsx",
-        },
-        ...(html
-          ? [
-              {
-                id: "html",
-                label: m.registry_docs_platform_html(),
-                preview: (
-                  <HtmlPlatformPreview
-                    load={html.load}
-                    tableQuery={html.tableQuery}
-                    rendered={renderedHtml}
-                  />
-                ),
-                usage: html.usage,
-                language: "ts",
-              } as const,
-            ]
-          : []),
-      ]}
-    />
-  );
+export const renderRegistryPreview = (
+  { react, html }: PreviewModule,
+  platform: string,
+  renderedHtml?: RenderedHtmlPreview,
+) => {
+  const htmlPreview = platform === "html" ? html : undefined;
+  const ReactPreview = platform === "react" ? react?.Preview : undefined;
+  if (htmlPreview)
+    return (
+      <HtmlPlatformPreview
+        load={htmlPreview.load}
+        tableQuery={htmlPreview.tableQuery}
+        rendered={renderedHtml}
+      />
+    );
+  return ReactPreview ? (
+    <PlatformPreview platform="react">
+      <ReactPreview />
+    </PlatformPreview>
+  ) : null;
 };

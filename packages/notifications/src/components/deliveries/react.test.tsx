@@ -20,8 +20,8 @@ import {
   NotificationAttemptHistory,
   type NotificationDeliveriesProps,
   type NotificationDeliveryMessages,
-} from "./react.js";
-import { NotificationPresentationProvider } from "../presentation/react.js";
+} from "./react/index.js";
+import { NotificationPresentationProvider } from "../presentation/react/index.js";
 
 afterEach(() => {
   cleanup();

@@ -13,7 +13,7 @@
       "target": "components/ui/loading.tsx"
     },
     {
-      "path": "src/components/loading/react.tsx",
+      "path": "src/components/loading/react/index.tsx",
       "content": "import { Loader2 } from \"lucide-react\";\n\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport { resolveLoadingClasses } from \"./classes\";\nimport { loadingLabel } from \"./index\";\nimport type { LoadingProps } from \"./schema\";\n\nexport type { LoadingMessages, LoadingMessageTranslations } from \"./index\";\nexport type { LoadingProps } from \"./schema\";\n\nexport function Loading({\n  className,\n  classes,\n  label,\n  locale: localeOverride,\n  messages,\n  variant = \"inline\",\n}: LoadingProps) {\n  const locale = useKrakstackLocale(localeOverride);\n  const slots = resolveLoadingClasses({ classes, variant, className });\n  return (\n    <div role=\"status\" className={slots.root}>\n      <Loader2 aria-hidden=\"true\" className={slots.icon} />\n      {label ?? loadingLabel(locale, messages)}\n    </div>\n  );\n}\n",
       "type": "registry:component",
       "target": "components/loading/react.tsx"
@@ -38,7 +38,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\n`Loading` renders a small spinner next to localized loading text. Use it inside pending pages, empty table states, cards, and inline loading regions. It defaults to the inline variant. Pass `variant=\"centered\"` for route-level pending states and `label` to override the built-in English and French default.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Loading } from \"@/components/ui/loading\";\n\n<Loading />\n<Loading variant=\"centered\" />\n<Loading label=\"Refreshing records...\" />\n```",
   "type": "registry:component"

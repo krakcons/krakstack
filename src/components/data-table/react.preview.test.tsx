@@ -20,7 +20,7 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, vi } from "vitest";
 
-import { AdvancedPreview } from "./react.preview";
+import { AdvancedPreview } from "./react/preview";
 import { DEFAULT_PAGE_SIZE, QueryStandard } from "@/lib/query";
 
 afterEach(() => {

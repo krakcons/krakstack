@@ -392,7 +392,9 @@ function Home() {
             {groupedItems.map((section) => (
               <div key={section.title} className="mb-12 last:mb-0">
                 <h3 className="mb-5 font-mono text-xs font-semibold tracking-[0.18em] uppercase">
-                  {section.title}
+                  {section.title === "Providers"
+                    ? m.docs_section_providers()
+                    : section.title}
                 </h3>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {section.items.map((item) => (

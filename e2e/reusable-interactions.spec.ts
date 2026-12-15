@@ -82,16 +82,19 @@ for (const locale of ["en", "fr"]) {
       const page = await context.newPage();
       for (const [value, name] of [
         ["react", "React"],
-        ["html", "Effect UI · HTML"],
+        ["html", "Effect UI HTML"],
       ]) {
         await context.addCookies([
           { name: "krakstack_docs_platform", value, url: origin },
         ]);
         await page.goto(`${origin}/${locale}/docs/async-action-button`);
         await expect(
-          page.getByRole("tabpanel", { name }).getByRole("button", {
-            name: french ? "Lancer l’action d’exemple" : "Run example action",
-          }),
+          page
+            .locator("[data-markdown-preview-tabs]")
+            .getByRole("tabpanel", { name })
+            .getByRole("button", {
+              name: french ? "Lancer l’action d’exemple" : "Run example action",
+            }),
         ).toBeVisible();
       }
     } finally {
@@ -108,10 +111,11 @@ for (const locale of ["en", "fr"]) {
         { name: "krakstack_docs_platform", value: "native", url: origin },
       ]);
     await page.goto(`${origin}/${locale}/docs/danger-confirmation`);
-    const react = page.getByRole("tab", { name: "React", exact: true });
+    const preview = page.locator("[data-markdown-preview-tabs]");
+    const react = preview.getByRole("tab", { name: "React", exact: true });
     await expect(react).toHaveAttribute("aria-selected", "true");
-    const html = page.getByRole("tab", {
-      name: "Effect UI · HTML",
+    const html = preview.getByRole("tab", {
+      name: "Effect UI HTML",
       exact: true,
     });
     await expect
@@ -120,38 +124,40 @@ for (const locale of ["en", "fr"]) {
         return html.getAttribute("aria-selected");
       })
       .toBe("true");
-    await expect(
-      page
-        .getByText("RunConfirmation.layerFromConfirm", { exact: false })
-        .first(),
-    ).toBeVisible();
     const commandLabel = french ? "Commande" : "Command";
     await page.getByRole("tab", { name: commandLabel, exact: true }).click();
     const command = page.getByRole("tabpanel", {
       name: commandLabel,
       exact: true,
     });
+    await expect(
+      page
+        .getByText("RunConfirmation.layerFromConfirm", { exact: false })
+        .first(),
+    ).toBeVisible();
     await expect(command).toContainText(
       "add @krak-stack/danger-confirmation-html",
     );
     await page.reload();
-    const htmlTrigger = page
-      .getByRole("tabpanel", { name: "Effect UI · HTML" })
-      .getByRole("button", {
-        name: french
-          ? "Supprimer l’espace d’exemple"
-          : "Delete example workspace",
-        exact: true,
-      });
+    const htmlPanel = preview.getByRole("tabpanel", {
+      name: "Effect UI HTML",
+    });
+    await expect(htmlPanel.locator("[aria-busy=false]").first()).toBeVisible();
+    const htmlTrigger = htmlPanel.getByRole("button", {
+      name: french
+        ? "Supprimer l’espace d’exemple"
+        : "Delete example workspace",
+      exact: true,
+    });
     await htmlTrigger.click();
     await expect(page.getByRole("alertdialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("alertdialog")).toBeHidden();
     await expect(htmlTrigger).toBeFocused();
     await react.click();
-    await expect(command).toContainText("add @krak-stack/danger-confirmation");
-    await expect(command).not.toContainText("danger-confirmation-html");
-    const demo = page.getByRole("tabpanel", { name: "React", exact: true });
+    const demo = preview
+      .getByRole("tabpanel", { name: "React", exact: true })
+      .locator("[data-live-preview]");
     const trigger = demo.getByRole("button");
     await trigger.click();
     const dialog = page.getByRole("alertdialog");

@@ -6,7 +6,7 @@
   "dependencies": ["react", "effect@^4.2.0"],
   "files": [
     {
-      "path": "src/components/identicon/react.tsx",
+      "path": "src/components/identicon/react/index.tsx",
       "content": "import { identiconMotionClasses } from \"./classes\";\nimport { identiconArtwork } from \"./index\";\nimport type { IdenticonProps } from \"./schema\";\n\nexport type { IdenticonProps, IdenticonVariant } from \"./schema\";\n\nexport const Identicon = ({\n  seed,\n  variant,\n  animated,\n  size = 32,\n  label,\n  className,\n}: IdenticonProps) => {\n  const { background, paths } = identiconArtwork(seed, variant);\n\n  return (\n    <svg\n      role={label ? \"img\" : undefined}\n      aria-label={label}\n      aria-hidden={label ? undefined : true}\n      className={\n        animated\n          ? [identiconMotionClasses.root, className].filter(Boolean).join(\" \")\n          : className\n      }\n      width={size}\n      height={size}\n      viewBox=\"0 0 32 32\"\n    >\n      <rect width=\"32\" height=\"32\" rx=\"7\" fill={background} />\n      <g className={animated ? identiconMotionClasses.artwork : undefined}>\n        {paths.map(({ d, fill, part }) => (\n          <path\n            key={d}\n            d={d}\n            fill={fill}\n            className={\n              animated && part === \"eyes\"\n                ? identiconMotionClasses.eyes\n                : undefined\n            }\n          />\n        ))}\n      </g>\n    </svg>\n  );\n};\n",
       "type": "registry:component",
       "target": "@components/identicon/react.tsx"
@@ -32,7 +32,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-12",
-    "updatedAt": "2026-12-12"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

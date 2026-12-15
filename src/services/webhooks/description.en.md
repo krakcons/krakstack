@@ -1,23 +1,23 @@
 ---
-title: Webhooks
 slug: webhooks
 locale: en
-install:
-  packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
-description: Publish signed outbound webhooks with service-owned SQL migrations and durable Effect workflows.
+title: "Webhooks"
+description: "Publish signed outbound webhooks with service-owned SQL migrations and durable Effect workflows."
+section: "services"
 order: 21
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-12-14
+updatedAt: "2026-12-14"
+createdAt: "2026-10-31"
 ---
+
 # Webhooks
 
-`@krak-stack/registry/webhooks` owns endpoint persistence, signing, filtering, and durable delivery. It contains no learner, course, authentication, or notification-specific logic.
+## Installation
 
-<!-- service-setup -->
+```sh
+bun add @krak-stack/registry@^0.11.24 effect@^4.2.0
+```
 
-## Provide one layer
+## Usage
 
 ```ts
 import { Layer } from "effect";
@@ -30,6 +30,16 @@ const webhooks = Webhooks.layer.pipe(
   Layer.provide(sharedDatabaseLayer),
 );
 ```
+
+## Description
+
+`@krak-stack/registry/webhooks` owns endpoint persistence, signing, filtering, and durable delivery. It contains no learner, course, authentication, or notification-specific logic.
+
+
+
+## Provide one layer
+
+
 
 Supply your application's existing SQL-backed workflow engine and PostgreSQL pool. `Webhooks.layer` runs its migrations, registers its workflow, and recovers pending deliveries automatically. There is no separate runtime service, worker layer, or startup flag.
 

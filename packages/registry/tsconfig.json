@@ -12,10 +12,11 @@
   },
   "files": [
     "../../src/services/docs/index.ts",
+    "../../src/services/docs/registry.ts",
     "../../src/services/docs/api.group.ts",
     "../../src/services/docs/client.ts",
-    "../../src/services/docs/components/react.tsx",
-    "../../src/services/docs/components/html.ts",
+    "../../src/services/docs/components/react/index.tsx",
+    "../../src/services/docs/components/html/index.ts",
     "../../src/components/support-dialog.tsx",
     "../../src/lib/effect-ui-adapter/react.ts",
     "../../src/lib/lucide-effect.ts",
@@ -39,8 +40,8 @@
     "../../src/lib/httpapi-toolkit.ts",
     "../../src/lib/httpapi-cli.ts",
     "../../src/lib/httpapi-adapter.ts",
+    "../../src/lib/provider-cnpg/index.ts",
     "../../src/components/registry-previews/component-example.tsx",
-    "../../src/components/registry-previews/html-preview.tsx",
     "../../src/lib/webfetch-toolkit.ts",
     "../../src/lib/query.ts",
     "../../src/lib/seo.ts",
@@ -52,8 +53,8 @@
     "../../src/services/clamav/index.ts",
     "../../src/services/s3/index.ts",
     "../../src/lib/access/index.ts",
-    "../../src/lib/access/table/react.tsx",
-    "../../src/lib/access/table/html.ts",
+    "../../src/lib/access/table/react/index.tsx",
+    "../../src/lib/access/table/html/index.ts",
     "../../src/services/health/index.ts",
     "../../src/services/opentelemetry/api.ts",
     "../../src/services/opentelemetry/browser.ts",
@@ -61,12 +62,12 @@
     "../../src/services/opentelemetry/index.ts"
   ],
   "include": [
-    "../../src/components/*/react.tsx",
-    "../../src/components/*/react.ts",
-    "../../src/components/*/html.ts",
-    "../../src/services/events/client/components/*/react.tsx",
-    "../../src/services/events/client/components/*/html.ts",
-    "../assets/src/components/*/react.tsx",
-    "../assets/src/components/*/html.ts"
+    "../../src/components/*/react/index.tsx",
+    "../../src/components/*/react/index.ts",
+    "../../src/components/*/html/index.ts",
+    "../../src/services/events/client/components/*/react/index.tsx",
+    "../../src/services/events/client/components/*/html/index.ts",
+    "../assets/src/components/*/react/index.tsx",
+    "../assets/src/components/*/html/index.ts"
   ]
 }

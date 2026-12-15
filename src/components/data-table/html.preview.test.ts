@@ -4,7 +4,7 @@ import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { BrowserHost } from "effect/ui/html";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 import { DataTable } from "./html";
 import { tablePreviewQuery } from "./query.preview";
 

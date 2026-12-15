@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "markdown-html",
+  "title": "Markdown (Effect UI HTML)",
+  "type": "registry:block",
+  "description": "Render trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14",
+    "runtimeDependencies": ["bun"]
+  },
+  "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
+  "registryDependencies": ["@krak-stack/code-block-html"],
+  "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
+  "files": [
+    {
+      "path": "src/components/markdown/html/index.ts",
+      "type": "registry:component",
+      "target": "components/markdown/html.ts"
+    },
+    {
+      "path": "src/components/markdown/classes.ts",
+      "type": "registry:lib",
+      "target": "components/markdown/classes.ts"
+    },
+    {
+      "path": "src/components/markdown/index.ts",
+      "type": "registry:lib",
+      "target": "components/markdown/index.ts"
+    },
+    {
+      "path": "src/components/markdown/schema.ts",
+      "type": "registry:lib",
+      "target": "components/markdown/schema.ts"
+    },
+    {
+      "path": "src/lib/markdown/server.ts",
+      "type": "registry:lib",
+      "target": "lib/markdown/server.ts"
+    }
+  ]
+}

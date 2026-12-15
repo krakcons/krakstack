@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:component",
+  "title": "Switch",
+  "description": "A rectangular or rounded form switch with optional localized on/off text.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "dependencies": ["@base-ui/react", "cn", "react"],
+  "files": [
+    {
+      "path": "src/components/switch/react/index.tsx",
+      "type": "registry:component",
+      "target": "@components/switch/react.tsx"
+    }
+  ]
+}

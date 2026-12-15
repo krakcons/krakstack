@@ -7,7 +7,7 @@
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "files": [
     {
-      "path": "src/components/animated-number/html.ts",
+      "path": "src/components/animated-number/html/index.ts",
       "content": "import { Html } from \"effect/ui/html\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { animatedNumberBehaviours, animatedNumberOptions } from \"./index\";\n\nexport type { AnimatedNumberProps } from \"./schema\";\n\nexport const AnimatedNumber = Html.component({\n  ...animatedNumberOptions,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...animatedNumberBehaviours,\n  view: (h, model) => {\n    const { value, locale, format, className } = h.props;\n    const formatter = new Intl.NumberFormat(\n      locale ?? h.reads.localeConfig?.locale ?? \"en\",\n      format,\n    );\n    return h.span\n      .attr(\"data-slot\", \"animated-number\")\n      .class(className)\n      .children(\n        h.span.class(\"sr-only\").children(formatter.format(value)),\n        h.span\n          .attr(\"aria-hidden\", \"true\")\n          .children(formatter.format(model.displayed)),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "components/animated-number/html.ts"
@@ -27,7 +27,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
   "type": "registry:component"

@@ -3,7 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { Effect, Exit, Scope } from "effect";
 import { BrowserHost } from "effect/ui/html";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 describe("HTML ToastProvider", () => {
   it("routes an action to its scoped manager and replaces a progress toast", async () => {

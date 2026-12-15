@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-input-html",
+  "type": "registry:component",
+  "title": "Icon Input (Effect UI HTML)",
+  "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
+  "files": [
+    {
+      "path": "src/components/icon-input/html/index.ts",
+      "type": "registry:component",
+      "target": "components/icon-input/html.ts"
+    },
+    {
+      "path": "src/components/icon-input/index.ts",
+      "type": "registry:lib",
+      "target": "components/icon-input/index.ts"
+    },
+    {
+      "path": "src/components/icon-input/schema.ts",
+      "type": "registry:lib",
+      "target": "components/icon-input/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/virtualized-combobox-html"
+  ]
+}

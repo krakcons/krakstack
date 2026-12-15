@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "data-table-html",
+  "type": "registry:block",
+  "title": "Data Table (Effect UI HTML)",
+  "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/pagination-html",
+    "@krak-stack/query-helpers"
+  ],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/data-table/html/index.ts",
+      "type": "registry:component",
+      "target": "components/data-table/html.ts"
+    },
+    {
+      "path": "src/components/data-table/index.ts",
+      "type": "registry:lib",
+      "target": "components/data-table/index.ts"
+    },
+    {
+      "path": "src/components/data-table/classes.ts",
+      "type": "registry:lib",
+      "target": "components/data-table/classes.ts"
+    },
+    {
+      "path": "src/components/data-table/schema.ts",
+      "type": "registry:lib",
+      "target": "components/data-table/schema.ts"
+    }
+  ]
+}

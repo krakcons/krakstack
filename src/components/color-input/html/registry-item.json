@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-input-html",
+  "type": "registry:component",
+  "title": "Color Input (Effect UI HTML)",
+  "description": "Editable HEX color with a live swatch and browser-native color selection.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/color-input/classes.ts",
+      "type": "registry:lib",
+      "target": "components/color-input/classes.ts"
+    },
+    {
+      "path": "src/components/color-input/html/index.ts",
+      "type": "registry:component",
+      "target": "components/color-input/html.ts"
+    },
+    {
+      "path": "src/components/color-input/index.ts",
+      "type": "registry:lib",
+      "target": "components/color-input/index.ts"
+    },
+    {
+      "path": "src/components/color-input/schema.ts",
+      "type": "registry:lib",
+      "target": "components/color-input/schema.ts"
+    }
+  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0"]
+}

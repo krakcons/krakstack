@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "email-document",
+  "type": "registry:lib",
+  "title": "Email document",
+  "description": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor. New integrations should use Email Composer.",
+  "meta": {
+    "createdAt": "2026-11-16",
+    "updatedAt": "2026-12-14",
+    "deprecated": true,
+    "replacedBy": "email-composer"
+  },
+  "files": [
+    {
+      "path": "src/lib/email-document/schema.ts",
+      "type": "registry:lib",
+      "target": "lib/email-document/schema.ts"
+    },
+    {
+      "path": "src/lib/email-document/model.ts",
+      "type": "registry:lib",
+      "target": "lib/email-document/model.ts"
+    },
+    {
+      "path": "src/lib/email-document/render.tsx",
+      "type": "registry:lib",
+      "target": "lib/email-document/render.tsx"
+    },
+    {
+      "path": "src/lib/email-document/legacy-rich-text/schema.ts",
+      "type": "registry:lib",
+      "target": "lib/email-document/legacy-rich-text/schema.ts"
+    },
+    {
+      "path": "src/lib/email-document/legacy-rich-text/model.ts",
+      "type": "registry:lib",
+      "target": "lib/email-document/legacy-rich-text/model.ts"
+    }
+  ],
+  "dependencies": ["react", "react-dom", "effect"]
+}

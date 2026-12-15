@@ -87,7 +87,9 @@ it.each(htmlSourceItems)(
 
 const reactSourceItems = registryItems.flatMap((item) =>
   (item.files ?? []).flatMap(({ path }) => {
-    const component = /^src\/components\/([^/]+)\/react\.tsx?$/.exec(path)?.[1];
+    const component = /^src\/components\/([^/]+)\/react\/index\.tsx?$/.exec(
+      path,
+    )?.[1];
     return component ? [{ item, component, name: item.name }] : [];
   }),
 );

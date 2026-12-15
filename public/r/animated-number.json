@@ -13,7 +13,7 @@
       "target": "components/ui/animated-number.tsx"
     },
     {
-      "path": "src/components/animated-number/react.tsx",
+      "path": "src/components/animated-number/react/index.tsx",
       "content": "import { Component, View } from \"effect/ui\";\nimport { useMemo } from \"react\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport { React } from \"@/lib/effect-ui-adapter/react.ts\";\nimport { animatedNumberBehaviours, animatedNumberOptions } from \"./index\";\nimport type { AnimatedNumberProps } from \"./schema\";\n\nexport type { AnimatedNumberProps } from \"./schema\";\n\nconst Model = Component.define(animatedNumberOptions).make({\n  ...animatedNumberBehaviours,\n  view: () => View.text(\"\"),\n});\n\n/** Assistive technology receives the target, not a stream of intermediate values. */\nexport const AnimatedNumber = ({\n  value,\n  duration = 350,\n  format,\n  locale: override,\n  className,\n}: AnimatedNumberProps) => {\n  const locale = useKrakstackLocale(override);\n  const formatter = useMemo(\n    () => new Intl.NumberFormat(locale, format),\n    [locale, format],\n  );\n  const {\n    model: { displayed },\n  } = React.useView(Model, { value, duration });\n  return (\n    <span data-slot=\"animated-number\" className={className}>\n      <span className=\"sr-only\">{formatter.format(value)}</span>\n      <span aria-hidden=\"true\">{formatter.format(displayed)}</span>\n    </span>\n  );\n};\n",
       "type": "registry:component",
       "target": "components/animated-number/react.tsx"
@@ -45,7 +45,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
   "type": "registry:component"

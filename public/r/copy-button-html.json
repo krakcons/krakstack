@@ -7,7 +7,7 @@
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "files": [
     {
-      "path": "src/components/copy-button/html.ts",
+      "path": "src/components/copy-button/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Component } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport { Button } from \"@/components/effectcn/button\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { Check, Copy, TriangleAlert } from \"@/lib/lucide-effect\";\nimport {\n  CopyButtonMessage,\n  WriteClipboard,\n  copyButtonBehaviours,\n  copyButtonLabel,\n  copyButtonMessages,\n  copyButtonOptions,\n  copyButtonStatus,\n} from \"./index\";\nimport { copyButtonSharedProps, copyButtonVariants } from \"./schema\";\n\nexport { WriteClipboard } from \"./index\";\n\nconst Props = Schema.Struct({\n  ...copyButtonSharedProps.fields,\n  accessibleLabel: Schema.optionalKey(Schema.String),\n  variant: Schema.optionalKey(\n    Schema.Literals([...copyButtonVariants, \"brand\"]),\n  ),\n  className: Schema.optionalKey(Schema.String),\n}).annotate({ identifier: \"CopyButtonHtmlProps\" });\n\nexport type CopyButtonProps = typeof Props.Type;\n\nexport const CopyButton = Html.component({\n  ...copyButtonOptions,\n  props: Props,\n  reads: { localeConfig: krakstackLocaleRead },\n})\n  .make({\n    ...copyButtonBehaviours,\n    view: (h, { status }) => {\n      const props = h.props;\n      const labels = copyButtonMessages(\n        props.locale ?? h.reads.localeConfig?.locale,\n        props.messages,\n      );\n      const large = props.copyVariant === \"large\";\n      return Button(h, {\n        class: props.className,\n        variant: props.variant ?? \"ghost\",\n        size: large ? \"sm\" : props.copyVariant === \"sm\" ? \"icon-sm\" : \"icon\",\n        props: { type: \"button\", disabled: props.disabled },\n        onPress: CopyButtonMessage.Pressed(),\n      })\n        .attr(\n          \"aria-label\",\n          props.accessibleLabel ??\n            copyButtonLabel(labels.copy, props.valueDescription),\n        )\n        .children(\n          h.span\n            .class(\"sr-only\")\n            .attrs({ role: \"status\", \"aria-live\": \"polite\" })\n            .children(copyButtonStatus(status, labels, props.valueDescription)),\n          status === \"copied\"\n            ? Check(h)\n            : status === \"failed\"\n              ? TriangleAlert(h)\n              : Copy(h),\n          large && h.span.children(labels.copy),\n        );\n    },\n  })\n  .pipe(Component.provide(WriteClipboard.browser));\n",
       "type": "registry:component",
       "target": "@components/copy-button/html.ts"
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-06",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": ["@effectcn/button"]
   },
   "type": "registry:component"

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "editing-locale-switcher-html",
+  "type": "registry:component",
+  "title": "Editing Locale Switcher (Effect UI HTML)",
+  "description": "A controlled editing-language selector for Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "files": [
+    {
+      "path": "src/components/editing-locale-switcher/classes.ts",
+      "type": "registry:lib",
+      "target": "components/editing-locale-switcher/classes.ts"
+    },
+    {
+      "path": "src/components/editing-locale-switcher/html/index.ts",
+      "type": "registry:component",
+      "target": "components/editing-locale-switcher/html.ts"
+    },
+    {
+      "path": "src/components/editing-locale-switcher/index.ts",
+      "type": "registry:lib",
+      "target": "components/editing-locale-switcher/index.ts"
+    },
+    {
+      "path": "src/components/editing-locale-switcher/schema.ts",
+      "type": "registry:lib",
+      "target": "components/editing-locale-switcher/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

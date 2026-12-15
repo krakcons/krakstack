@@ -13,7 +13,7 @@
       "target": "components/ui/auto-height.tsx"
     },
     {
-      "path": "src/components/auto-height/react.tsx",
+      "path": "src/components/auto-height/react/index.tsx",
       "content": "import { useEffect, useRef, type ReactNode } from \"react\";\nimport { observeHeight } from \"./index\";\nimport type { AutoHeightProps as SharedProps } from \"./schema\";\n\nexport type AutoHeightProps = SharedProps & { children: ReactNode };\n\n/** Measures content, not the animated container. SSR and observer-less browsers stay auto-sized. */\nexport const AutoHeight = ({\n  children,\n  duration = 200,\n  className,\n  contentClassName,\n}: AutoHeightProps) => {\n  const content = useRef<HTMLDivElement>(null);\n  const container = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    const element = content.current;\n    const wrapper = container.current;\n    if (element && wrapper)\n      return observeHeight(wrapper, element, () => duration);\n  }, [duration]);\n  return (\n    <div\n      ref={container}\n      data-slot=\"auto-height\"\n      className={className}\n      style={{ overflow: \"clip\", boxSizing: \"content-box\" }}\n    >\n      <div\n        ref={content}\n        className={contentClassName}\n        style={{ display: \"flow-root\" }}\n      >\n        {children}\n      </div>\n    </div>\n  );\n};\n",
       "type": "registry:component",
       "target": "components/auto-height/react.tsx"
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
   "type": "registry:component"

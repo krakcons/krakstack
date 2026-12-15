@@ -15,28 +15,7 @@ updatedAt: "2026-12-03"
 
 Supplementary text starts visually hidden beside a lightbulb. Hover the associated field or bulb, focus either with the keyboard, or tap the bulb to reveal it. Text keeps its space when hidden, so showing it does not shift the form. On small screens, guidance sits below the field.
 
-## Installation
-
-```sh
-bunx shadcn@latest add @krak-stack/hint
-```
-
-Package export: `@krak-stack/registry/hint`.
-
-## Usage
-
-```tsx
-import { Hint } from "@/components/ui/hint";
-
-<Hint content={m.summary_help()} triggerLabel={m.summary_help_label()}>
-  {({ descriptionId }) => (
-    <div>
-      <label htmlFor="summary">{m.summary()}</label>
-      <textarea id="summary" aria-describedby={descriptionId} />
-    </div>
-  )}
-</Hint>;
-```
+If you install with shadcn, import `Hint` from `@/components/ui/hint` instead of the package.
 
 Omit children for an icon-only hint. The children render callback associates controls with the persistent description. Append `descriptionId` to existing `aria-describedby` IDs rather than replacing validation or other help.
 

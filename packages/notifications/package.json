@@ -24,8 +24,8 @@
   ],
   "exports": {
     "./admin/*/react": {
-      "types": "./dist/components/*/react.d.ts",
-      "import": "./dist/components/*/react.js"
+      "types": "./dist/components/*/react/index.d.ts",
+      "import": "./dist/components/*/react/index.js"
     },
     "./admin/atoms": {
       "types": "./dist/admin/client/atoms.d.ts",

@@ -7,7 +7,7 @@
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "files": [
     {
-      "path": "src/components/loading/html.ts",
+      "path": "src/components/loading/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { LoaderCircle } from \"@/lib/lucide-effect\";\nimport { resolveLoadingClasses } from \"./classes\";\nimport { loadingLabel } from \"./index\";\nimport { LoadingPropsSchema } from \"./schema\";\n\nexport type { LoadingProps } from \"./schema\";\n\nexport const Loading = Html.component({\n  name: \"Loading\",\n  props: LoadingPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  reads: { localeConfig: krakstackLocaleRead },\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { label, locale, messages } = h.props;\n    const slots = resolveLoadingClasses(h.props);\n    return h.div\n      .class(slots.root)\n      .attr(\"role\", \"status\")\n      .children(\n        LoaderCircle(h, { size: 16, className: slots.icon }),\n        label ??\n          loadingLabel(\n            locale ?? h.reads.localeConfig?.locale ?? \"en\",\n            messages,\n          ),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "components/loading/html.ts"
@@ -39,7 +39,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

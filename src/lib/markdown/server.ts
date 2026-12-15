@@ -1,7 +1,12 @@
-export type MarkdownCodeBlock = {
-  readonly code: string;
-  readonly language: string;
-};
+import { Array, Option, Result, Schema } from "effect";
+import { Yaml } from "effect/encoding";
+import {
+  MarkdownTabsSource,
+  type MarkdownCodeBlock as CodeBlockSchema,
+} from "../../components/markdown/schema";
+
+export type MarkdownCodeBlock = typeof CodeBlockSchema.Type;
+const decodeTabs = Schema.decodeUnknownOption(MarkdownTabsSource);
 
 const escapeHtml = (value: string) =>
   value
@@ -64,7 +69,7 @@ export const markdownPlainText = (source: string, includeCode = false) =>
     .replace(/\s+/g, " ")
     .trim();
 
-export const compileMarkdown = (source: string) => {
+const compile = (source: string, allowTabs: boolean) => {
   const codeBlocks: MarkdownCodeBlock[] = [];
   const html = Bun.markdown.render(
     source,
@@ -74,7 +79,24 @@ export const compileMarkdown = (source: string) => {
         const index = codeBlocks.length;
         const code = decodeMarkdownCode(children.replace(/\n$/, ""));
         const language = meta?.language ?? "text";
-        codeBlocks.push({ code, language });
+        const yaml =
+          allowTabs && language === "tabs" ? Yaml.parse(code) : undefined;
+        const tabs =
+          yaml && Result.isSuccess(yaml)
+            ? decodeTabs(yaml.success)
+            : Option.none();
+        codeBlocks.push(
+          Option.isSome(tabs)
+            ? {
+                code: "",
+                language,
+                tabs: Array.map(tabs.value, ({ markdown, ...tab }) => {
+                  const { html, codeBlocks } = compile(markdown, false);
+                  return { ...tab, html, codeBlocks };
+                }),
+              }
+            : { code, language },
+        );
         return `<markdown-code-block data-index="${index}"></markdown-code-block>`;
       },
       codespan: (children) => `<code data-inline-code>${children}</code>`,
@@ -109,11 +131,21 @@ export const compileMarkdown = (source: string) => {
           ? `<ol${start && start !== 1 ? ` start="${start}"` : ""}>${children}</ol>`
           : `<ul>${children}</ul>`,
       listItem: (children, { checked }) => {
-        const checkbox =
+        // Bun only recognizes task markers followed by a space.
+        const compact =
           checked === undefined
-            ? ""
-            : `<input type="checkbox" disabled${checked ? " checked" : ""}>`;
-        return `<li>${checkbox}${children}</li>`;
+            ? /^(<p>)?\[([xX ])\](?=\S)/.exec(children)
+            : null;
+        if (checked === undefined && !compact) return `<li>${children}</li>`;
+        const done = checked ?? compact?.[2] !== " ";
+        const content = compact
+          ? `${compact[1] ?? ""}${children.slice(compact[0].length)}`
+          : children;
+        const checkbox = `<input type="checkbox" disabled${done ? " checked" : ""}> `;
+        const body = content.startsWith("<p>")
+          ? `<p>${checkbox}${content.slice(3)}`
+          : `${checkbox}${content}`;
+        return `<li data-markdown-task>${body}</li>`;
       },
       paragraph: (children) => `<p>${children}</p>`,
       strikethrough: (children) => `<del>${children}</del>`,
@@ -134,3 +166,5 @@ export const compileMarkdown = (source: string) => {
 
   return { codeBlocks, html, source };
 };
+
+export const compileMarkdown = (source: string) => compile(source, true);

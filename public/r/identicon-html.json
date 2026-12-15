@@ -6,7 +6,7 @@
   "dependencies": ["effect@^4.2.0"],
   "files": [
     {
-      "path": "src/components/identicon/html.ts",
+      "path": "src/components/identicon/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { identiconMotionClasses } from \"./classes\";\nimport { identiconArtwork } from \"./index\";\nimport { IdenticonPropsSchema } from \"./schema\";\n\nexport type { IdenticonProps, IdenticonVariant } from \"./schema\";\n\nexport const Identicon = Html.component({\n  name: \"Identicon\",\n  props: IdenticonPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { seed, variant, animated, size = 32, label, className } = h.props;\n    const { background, paths } = identiconArtwork(seed, variant);\n\n    return h.svg\n      .class(\n        animated\n          ? [identiconMotionClasses.root, className].filter(Boolean).join(\" \")\n          : (className ?? \"\"),\n      )\n      .attrs({\n        ...(label\n          ? { role: \"img\", \"aria-label\": label }\n          : { \"aria-hidden\": \"true\" }),\n        width: String(size),\n        height: String(size),\n        viewBox: \"0 0 32 32\",\n      })\n      .children(\n        h.rect.attrs({ width: \"32\", height: \"32\", rx: \"7\", fill: background }),\n        h.g\n          .class(animated ? identiconMotionClasses.artwork : \"\")\n          .children(\n            ...paths.map(({ d, fill, part }) =>\n              h.path\n                .class(\n                  animated && part === \"eyes\"\n                    ? identiconMotionClasses.eyes\n                    : \"\",\n                )\n                .attrs({ d, fill }),\n            ),\n          ),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "@components/identicon/html.ts"
@@ -32,7 +32,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-12",
-    "updatedAt": "2026-12-12"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

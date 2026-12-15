@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "audit-log-table",
+  "type": "registry:component",
+  "title": "Audit Log Table",
+  "description": "Display recorded actions, actors, targets and authentication methods.",
+  "meta": {
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": [
+    "@krak-stack/service-events",
+    "@krak-stack/data-table",
+    "@krak-stack/krakstack-provider"
+  ],
+  "dependencies": ["effect@^4.2.0", "react"],
+  "files": [
+    {
+      "path": "src/components/audit-log-table/react/index.tsx",
+      "type": "registry:component",
+      "target": "@components/audit-log-table/react.tsx"
+    },
+    {
+      "path": "src/components/audit-log-table/index.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/index.ts"
+    },
+    {
+      "path": "src/components/audit-log-table/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/schema.ts"
+    },
+    {
+      "path": "src/components/audit-log-table/classes.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/classes.ts"
+    }
+  ]
+}

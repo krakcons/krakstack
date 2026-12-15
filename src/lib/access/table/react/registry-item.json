@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "access-table",
+  "type": "registry:component",
+  "title": "Access Table",
+  "description": "Display project or resource role grants and API-key permissions in React.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/access"],
+  "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
+  "files": [
+    {
+      "path": "src/lib/access/table/index.ts",
+      "type": "registry:lib",
+      "target": "lib/access/table/index.ts"
+    },
+    {
+      "path": "src/lib/access/table/schema.ts",
+      "type": "registry:lib",
+      "target": "lib/access/table/schema.ts"
+    },
+    {
+      "path": "src/lib/access/table/classes.ts",
+      "type": "registry:lib",
+      "target": "lib/access/table/classes.ts"
+    },
+    {
+      "path": "src/lib/access/table/react/index.tsx",
+      "type": "registry:component",
+      "target": "lib/access/table/react.tsx"
+    }
+  ]
+}

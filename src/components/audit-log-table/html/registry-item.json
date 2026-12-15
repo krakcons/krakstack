@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "audit-log-table-html",
+  "type": "registry:component",
+  "title": "Audit Log Table (Effect UI HTML)",
+  "description": "Display recorded actions, actors, targets and authentication methods in Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": [
+    "@krak-stack/service-events",
+    "@krak-stack/data-table-html",
+    "@krak-stack/krakstack-provider-html"
+  ],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/audit-log-table/html/index.ts",
+      "type": "registry:component",
+      "target": "@components/audit-log-table/html.ts"
+    },
+    {
+      "path": "src/components/audit-log-table/index.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/index.ts"
+    },
+    {
+      "path": "src/components/audit-log-table/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/schema.ts"
+    },
+    {
+      "path": "src/components/audit-log-table/classes.ts",
+      "type": "registry:lib",
+      "target": "@components/audit-log-table/classes.ts"
+    }
+  ]
+}

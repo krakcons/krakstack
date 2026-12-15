@@ -5,6 +5,7 @@ locale: en
 install:
   packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
   registryItem: service-events
+  imports: { "@/services/events": "@krak-stack/registry/events", "@/services/opentelemetry": "@krak-stack/registry/opentelemetry" }
 description: Set up cookieless analytics, server audit events, and durable subscribers with Effect.
 order: 20
 section: services

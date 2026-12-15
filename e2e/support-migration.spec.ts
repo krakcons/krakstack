@@ -256,6 +256,12 @@ for (const { method, html } of [
         join(root, "src/lib/utils.ts"),
         'export { cn } from "cn";\n',
       );
+      if (html) {
+        await writeFile(
+          join(root, "src/lib/cn.ts"),
+          'export { cn } from "./utils";\n',
+        );
+      }
       const consumerModules = await Promise.all(
         primitives.map(async (file) => {
           const source = await readFile(

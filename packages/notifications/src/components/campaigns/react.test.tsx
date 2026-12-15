@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 import type { Campaign } from "@krak-stack/notifications/admin/schema";
-import { SendCampaignAdmin } from "./react.js";
+import { SendCampaignAdmin } from "./react/index.js";
 import { sendCampaignMessages } from "@/agent-examples/send/campaign.messages";
 
 afterEach(cleanup);

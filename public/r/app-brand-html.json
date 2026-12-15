@@ -6,7 +6,7 @@
   "dependencies": ["effect@^4.2.0"],
   "files": [
     {
-      "path": "src/components/app-brand/html.ts",
+      "path": "src/components/app-brand/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { appBrandClasses } from \"./classes\";\nimport { AppBrandPropsSchema } from \"./schema\";\n\nexport type {\n  AppBrandSharedProps as AppBrandProps,\n  AppBrandClassNames,\n} from \"./schema\";\n\nexport const AppBrand = Html.component({\n  name: \"AppBrand\",\n  props: AppBrandPropsSchema,\n  slots: [\"icon\"],\n  model: Schema.Null,\n  message: Schema.Never,\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { imageSrc, label, subtitle } = h.props;\n    const classes = appBrandClasses(h.props, Boolean(imageSrc));\n    return h.div\n      .attr(\"data-slot\", \"app-brand\")\n      .class(classes.root)\n      .children(\n        h.div\n          .attr(\"data-slot\", \"app-brand-visual\")\n          .class(classes.visual)\n          .children(\n            imageSrc\n              ? h.img\n                  .attrs({\n                    \"data-slot\": \"app-brand-image\",\n                    src: imageSrc,\n                    alt: label,\n                  })\n                  .class(classes.image)\n              : h.span\n                  .attrs({\n                    \"data-slot\": \"app-brand-icon\",\n                    \"aria-hidden\": \"true\",\n                  })\n                  .class(classes.icon)\n                  .style({ color: classes.iconColor })\n                  .children(h.slots.icon),\n          ),\n        h.div\n          .attr(\"data-slot\", \"app-brand-content\")\n          .class(classes.content)\n          .children(\n            h.span\n              .attr(\"data-slot\", \"app-brand-label\")\n              .class(classes.label)\n              .children(label),\n            subtitle &&\n              h.span\n                .attr(\"data-slot\", \"app-brand-subtitle\")\n                .class(classes.subtitle)\n                .children(subtitle),\n          ),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "components/app-brand/html.ts"
@@ -26,7 +26,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:block"
 }

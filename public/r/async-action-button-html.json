@@ -13,7 +13,7 @@
       "target": "@components/async-action-button/classes.ts"
     },
     {
-      "path": "src/components/async-action-button/html.ts",
+      "path": "src/components/async-action-button/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { Button } from \"@/components/effectcn/button\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { Check, LoaderCircle, RotateCcw } from \"@/lib/lucide-effect\";\nimport { cn } from \"@/lib/utils\";\nimport { resolveAsyncActionButtonClasses } from \"./classes\";\nimport {\n  AsyncActionButtonMessage,\n  asyncActionButtonBehaviours,\n  asyncActionButtonOptions,\n  getAsyncActionButtonFeedback,\n  getAsyncActionButtonMessages,\n} from \"./index\";\nimport { AsyncActionButtonPropsSchema } from \"./schema\";\n\nexport { RunAsyncAction } from \"./index\";\nexport type { AsyncActionButtonMessages } from \"./index\";\n\nconst props = Schema.Struct({\n  ...AsyncActionButtonPropsSchema.fields,\n  label: Schema.String,\n}).annotate({ identifier: \"AsyncActionButtonHtmlProps\" });\n\nexport type AsyncActionButtonProps = typeof props.Type;\n\nexport const AsyncActionButton = Html.component({\n  ...asyncActionButtonOptions,\n  props,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...asyncActionButtonBehaviours,\n  view: (h, { status }) => {\n    const asyncActionButtonClasses = resolveAsyncActionButtonClasses(\n      h.props.classes,\n    );\n    const copy = getAsyncActionButtonMessages(\n      h.props.locale ?? h.reads.localeConfig?.locale,\n      h.props.messages,\n    );\n    const { label, announcement } = getAsyncActionButtonFeedback(status, copy);\n    const pending = status === \"pending\";\n    return h.span\n      .class(cn(asyncActionButtonClasses.root, h.props.containerClassName))\n      .attrs({ \"data-slot\": \"async-action-button\", \"data-state\": status })\n      .children(\n        Button(h, {\n          class: h.props.className,\n          props: { type: \"button\", disabled: pending || h.props.disabled },\n          onPress: AsyncActionButtonMessage.Activated(),\n        })\n          .attr(\"aria-busy\", pending ? \"true\" : \"false\")\n          .children(\n            status === \"pending\"\n              ? LoaderCircle(h, {\n                  className: asyncActionButtonClasses.pendingIcon,\n                })\n              : status === \"success\"\n                ? Check(h)\n                : status === \"error\"\n                  ? RotateCcw(h)\n                  : false,\n            label ?? h.props.label,\n          ),\n        h.span\n          .attrs({ \"data-slot\": \"async-action-feedback\", role: \"status\" })\n          .class(\n            status === \"error\" ? asyncActionButtonClasses.error : \"sr-only\",\n          )\n          .children(announcement),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "@components/async-action-button/html.ts"
@@ -39,7 +39,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": ["@effectcn/button"]
   },
   "docs": "Provide the host action with RunAsyncAction.layerFromEffect or RunAsyncAction.layerFromAction. See /docs/async-action-button and select Effect UI · HTML.",

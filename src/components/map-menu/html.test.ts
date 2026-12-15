@@ -14,7 +14,7 @@ import {
   type MapViewportHost,
 } from "./html";
 import { initialPlace, findPreviewPlaces } from "./index.preview";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 const mount = async <A>(
   use: (host: HTMLElement, scope: Scope.Closeable) => Promise<A>,

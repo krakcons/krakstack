@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.24",
+  "version": "0.11.26",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -29,29 +29,33 @@
       "types": "./dist/services/docs/client.d.ts",
       "import": "./dist/services/docs/client.js"
     },
+    "./docs/registry": {
+      "types": "./dist/services/docs/registry.d.ts",
+      "import": "./dist/services/docs/registry.js"
+    },
     "./docs/react": {
-      "types": "./dist/services/docs/components/react.d.ts",
-      "import": "./dist/services/docs/components/react.js"
+      "types": "./dist/services/docs/components/react/index.d.ts",
+      "import": "./dist/services/docs/components/react/index.js"
     },
     "./docs/html": {
-      "types": "./dist/services/docs/components/html.d.ts",
-      "import": "./dist/services/docs/components/html.js"
+      "types": "./dist/services/docs/components/html/index.d.ts",
+      "import": "./dist/services/docs/components/html/index.js"
     },
     "./access": {
       "types": "./dist/lib/access/index.d.ts",
       "import": "./dist/lib/access/index.js"
     },
     "./access/table/react": {
-      "types": "./dist/lib/access/table/react.d.ts",
-      "import": "./dist/lib/access/table/react.js"
+      "types": "./dist/lib/access/table/react/index.d.ts",
+      "import": "./dist/lib/access/table/react/index.js"
     },
     "./access/table/html": {
-      "types": "./dist/lib/access/table/html.d.ts",
-      "import": "./dist/lib/access/table/html.js"
+      "types": "./dist/lib/access/table/html/index.d.ts",
+      "import": "./dist/lib/access/table/html/index.js"
     },
     "./hint": {
-      "types": "./dist/components/hint/react.d.ts",
-      "import": "./dist/components/hint/react.js"
+      "types": "./dist/components/hint/react/index.d.ts",
+      "import": "./dist/components/hint/react/index.js"
     },
     "./effect-ui-adapter/react": {
       "types": "./dist/lib/effect-ui-adapter/react.d.ts",
@@ -62,56 +66,56 @@
       "import": "./dist/lib/lucide-effect.js"
     },
     "./*/react": {
-      "types": "./dist/components/*/react.d.ts",
-      "import": "./dist/components/*/react.js"
+      "types": "./dist/components/*/react/index.d.ts",
+      "import": "./dist/components/*/react/index.js"
     },
     "./*/html": {
-      "types": "./dist/components/*/html.d.ts",
-      "import": "./dist/components/*/html.js"
+      "types": "./dist/components/*/html/index.d.ts",
+      "import": "./dist/components/*/html/index.js"
     },
     "./support": {
-      "types": "./dist/components/support/react.d.ts",
-      "import": "./dist/components/support/react.js"
+      "types": "./dist/components/support/react/index.d.ts",
+      "import": "./dist/components/support/react/index.js"
     },
     "./support-dialog": {
-      "types": "./dist/components/support/react.d.ts",
-      "import": "./dist/components/support/react.js"
+      "types": "./dist/components/support/react/index.d.ts",
+      "import": "./dist/components/support/react/index.js"
     },
     "./danger-confirmation": {
-      "types": "./dist/components/danger-confirmation/react.d.ts",
-      "import": "./dist/components/danger-confirmation/react.js"
+      "types": "./dist/components/danger-confirmation/react/index.d.ts",
+      "import": "./dist/components/danger-confirmation/react/index.js"
     },
     "./webhooks/client": {
-      "types": "./dist/components/webhook-delivery-table/react.d.ts",
-      "import": "./dist/components/webhook-delivery-table/react.js"
+      "types": "./dist/components/webhook-delivery-table/react/index.d.ts",
+      "import": "./dist/components/webhook-delivery-table/react/index.js"
     },
     "./webhooks/react": {
-      "types": "./dist/components/webhook-delivery-table/react.d.ts",
-      "import": "./dist/components/webhook-delivery-table/react.js"
+      "types": "./dist/components/webhook-delivery-table/react/index.d.ts",
+      "import": "./dist/components/webhook-delivery-table/react/index.js"
     },
     "./webhooks/html": {
-      "types": "./dist/components/webhook-delivery-table/html.d.ts",
-      "import": "./dist/components/webhook-delivery-table/html.js"
+      "types": "./dist/components/webhook-delivery-table/html/index.d.ts",
+      "import": "./dist/components/webhook-delivery-table/html/index.js"
     },
     "./events/client": {
-      "types": "./dist/components/audit-log-table/react.d.ts",
-      "import": "./dist/components/audit-log-table/react.js"
+      "types": "./dist/components/audit-log-table/react/index.d.ts",
+      "import": "./dist/components/audit-log-table/react/index.js"
     },
     "./audit-log-table/html": {
-      "types": "./dist/components/audit-log-table/html.d.ts",
-      "import": "./dist/components/audit-log-table/html.js"
+      "types": "./dist/components/audit-log-table/html/index.d.ts",
+      "import": "./dist/components/audit-log-table/html/index.js"
     },
     "./tracking-notice/html": {
-      "types": "./dist/components/tracking-notice/html.d.ts",
-      "import": "./dist/components/tracking-notice/html.js"
+      "types": "./dist/components/tracking-notice/html/index.d.ts",
+      "import": "./dist/components/tracking-notice/html/index.js"
     },
     "./events/tracking-notice": {
-      "types": "./dist/components/tracking-notice/react.d.ts",
-      "import": "./dist/components/tracking-notice/react.js"
+      "types": "./dist/components/tracking-notice/react/index.d.ts",
+      "import": "./dist/components/tracking-notice/react/index.js"
     },
     "./rich-text-editor": {
-      "types": "./dist/components/rich-text-editor/react.d.ts",
-      "import": "./dist/components/rich-text-editor/react.js"
+      "types": "./dist/components/rich-text-editor/react/index.d.ts",
+      "import": "./dist/components/rich-text-editor/react/index.js"
     },
     "./rich-text/schema": {
       "types": "./dist/lib/rich-text/schema.d.ts",
@@ -122,12 +126,12 @@
       "import": "./dist/lib/rich-text/model.js"
     },
     "./email-editor": {
-      "types": "./dist/components/email-editor/react.d.ts",
-      "import": "./dist/components/email-editor/react.js"
+      "types": "./dist/components/email-editor/react/index.d.ts",
+      "import": "./dist/components/email-editor/react/index.js"
     },
     "./email-composer": {
-      "types": "./dist/components/email-composer/react.d.ts",
-      "import": "./dist/components/email-composer/react.js"
+      "types": "./dist/components/email-composer/react/index.d.ts",
+      "import": "./dist/components/email-composer/react/index.js"
     },
     "./email-composer/core": {
       "types": "./dist/lib/email-composer/index.d.ts",
@@ -150,84 +154,84 @@
       "import": "./dist/lib/email-document/render.js"
     },
     "./time-input": {
-      "types": "./dist/components/time-input/react.d.ts",
-      "import": "./dist/components/time-input/react.js"
+      "types": "./dist/components/time-input/react/index.d.ts",
+      "import": "./dist/components/time-input/react/index.js"
     },
     "./date-input": {
-      "types": "./dist/components/date-input/react.d.ts",
-      "import": "./dist/components/date-input/react.js"
+      "types": "./dist/components/date-input/react/index.d.ts",
+      "import": "./dist/components/date-input/react/index.js"
     },
     "./select-with-custom-input": {
-      "types": "./dist/components/select-with-custom-input/react.d.ts",
-      "import": "./dist/components/select-with-custom-input/react.js"
+      "types": "./dist/components/select-with-custom-input/react/index.d.ts",
+      "import": "./dist/components/select-with-custom-input/react/index.js"
     },
     "./toast": {
-      "types": "./dist/components/toast/react.d.ts",
-      "import": "./dist/components/toast/react.js"
+      "types": "./dist/components/toast/react/index.d.ts",
+      "import": "./dist/components/toast/react/index.js"
     },
     "./cron-input": {
-      "types": "./dist/components/cron-input/react.d.ts",
-      "import": "./dist/components/cron-input/react.js"
+      "types": "./dist/components/cron-input/react/index.d.ts",
+      "import": "./dist/components/cron-input/react/index.js"
     },
     "./phone-number-input": {
-      "types": "./dist/components/phone-number-input/react.d.ts",
-      "import": "./dist/components/phone-number-input/react.js"
+      "types": "./dist/components/phone-number-input/react/index.d.ts",
+      "import": "./dist/components/phone-number-input/react/index.js"
     },
     "./image-crop-editor": {
-      "types": "./dist/components/image-crop-editor/react.d.ts",
-      "import": "./dist/components/image-crop-editor/react.js"
+      "types": "./dist/components/image-crop-editor/react/index.d.ts",
+      "import": "./dist/components/image-crop-editor/react/index.js"
     },
     "./timezone-input": {
-      "types": "./dist/components/timezone-input/react.d.ts",
-      "import": "./dist/components/timezone-input/react.js"
+      "types": "./dist/components/timezone-input/react/index.d.ts",
+      "import": "./dist/components/timezone-input/react/index.js"
     },
     "./async-action-button": {
-      "types": "./dist/components/async-action-button/react.d.ts",
-      "import": "./dist/components/async-action-button/react.js"
+      "types": "./dist/components/async-action-button/react/index.d.ts",
+      "import": "./dist/components/async-action-button/react/index.js"
     },
     "./unsaved-changes-guard": {
-      "types": "./dist/components/unsaved-changes-guard/react.d.ts",
-      "import": "./dist/components/unsaved-changes-guard/react.js"
+      "types": "./dist/components/unsaved-changes-guard/react/index.d.ts",
+      "import": "./dist/components/unsaved-changes-guard/react/index.js"
     },
     "./editable-text": {
-      "types": "./dist/components/editable-text/react.d.ts",
-      "import": "./dist/components/editable-text/react.js"
+      "types": "./dist/components/editable-text/react/index.d.ts",
+      "import": "./dist/components/editable-text/react/index.js"
     },
     "./presence-transition": {
-      "types": "./dist/components/presence-transition/react.d.ts",
-      "import": "./dist/components/presence-transition/react.js"
+      "types": "./dist/components/presence-transition/react/index.d.ts",
+      "import": "./dist/components/presence-transition/react/index.js"
     },
     "./auto-height": {
-      "types": "./dist/components/auto-height/react.d.ts",
-      "import": "./dist/components/auto-height/react.js"
+      "types": "./dist/components/auto-height/react/index.d.ts",
+      "import": "./dist/components/auto-height/react/index.js"
     },
     "./animated-list": {
-      "types": "./dist/components/animated-list/react.d.ts",
-      "import": "./dist/components/animated-list/react.js"
+      "types": "./dist/components/animated-list/react/index.d.ts",
+      "import": "./dist/components/animated-list/react/index.js"
     },
     "./animated-number": {
-      "types": "./dist/components/animated-number/react.d.ts",
-      "import": "./dist/components/animated-number/react.js"
+      "types": "./dist/components/animated-number/react/index.d.ts",
+      "import": "./dist/components/animated-number/react/index.js"
     },
     "./app-switcher": {
-      "types": "./dist/components/app-switcher/react.d.ts",
-      "import": "./dist/components/app-switcher/react.js"
+      "types": "./dist/components/app-switcher/react/index.d.ts",
+      "import": "./dist/components/app-switcher/react/index.js"
     },
     "./copy-value": {
-      "types": "./dist/components/copy-value/react.d.ts",
-      "import": "./dist/components/copy-value/react.js"
+      "types": "./dist/components/copy-value/react/index.d.ts",
+      "import": "./dist/components/copy-value/react/index.js"
     },
     "./bulk-list-input": {
-      "types": "./dist/components/bulk-list-input/react.d.ts",
-      "import": "./dist/components/bulk-list-input/react.js"
+      "types": "./dist/components/bulk-list-input/react/index.d.ts",
+      "import": "./dist/components/bulk-list-input/react/index.js"
     },
     "./choice-cards": {
-      "types": "./dist/components/choice-cards/react.d.ts",
-      "import": "./dist/components/choice-cards/react.js"
+      "types": "./dist/components/choice-cards/react/index.d.ts",
+      "import": "./dist/components/choice-cards/react/index.js"
     },
     "./upload-attachment": {
-      "types": "./dist/components/upload-attachment/react.d.ts",
-      "import": "./dist/components/upload-attachment/react.js"
+      "types": "./dist/components/upload-attachment/react/index.d.ts",
+      "import": "./dist/components/upload-attachment/react/index.js"
     },
     "./webhooks/http-client": {
       "types": "./dist/services/webhooks/http-client.d.ts",
@@ -294,12 +298,12 @@
       "import": "./dist/services/events/client/index.js"
     },
     "./events/audit-log/html": {
-      "types": "./dist/services/events/client/components/audit-log/html.d.ts",
-      "import": "./dist/services/events/client/components/audit-log/html.js"
+      "types": "./dist/services/events/client/components/audit-log/html/index.d.ts",
+      "import": "./dist/services/events/client/components/audit-log/html/index.js"
     },
     "./events/audit-log/react": {
-      "types": "./dist/services/events/client/components/audit-log/react.d.ts",
-      "import": "./dist/services/events/client/components/audit-log/react.js"
+      "types": "./dist/services/events/client/components/audit-log/react/index.d.ts",
+      "import": "./dist/services/events/client/components/audit-log/react/index.js"
     },
     "./events/reporting": {
       "types": "./dist/services/events/reporting.d.ts",
@@ -310,28 +314,28 @@
       "import": "./dist/services/events/reporting.schema.js"
     },
     "./events/events-table/react": {
-      "types": "./dist/services/events/client/components/events-table/react.d.ts",
-      "import": "./dist/services/events/client/components/events-table/react.js"
+      "types": "./dist/services/events/client/components/events-table/react/index.d.ts",
+      "import": "./dist/services/events/client/components/events-table/react/index.js"
     },
     "./events/events-table/html": {
-      "types": "./dist/services/events/client/components/events-table/html.d.ts",
-      "import": "./dist/services/events/client/components/events-table/html.js"
+      "types": "./dist/services/events/client/components/events-table/html/index.d.ts",
+      "import": "./dist/services/events/client/components/events-table/html/index.js"
     },
     "./events/sessions-table/react": {
-      "types": "./dist/services/events/client/components/sessions-table/react.d.ts",
-      "import": "./dist/services/events/client/components/sessions-table/react.js"
+      "types": "./dist/services/events/client/components/sessions-table/react/index.d.ts",
+      "import": "./dist/services/events/client/components/sessions-table/react/index.js"
     },
     "./events/sessions-table/html": {
-      "types": "./dist/services/events/client/components/sessions-table/html.d.ts",
-      "import": "./dist/services/events/client/components/sessions-table/html.js"
+      "types": "./dist/services/events/client/components/sessions-table/html/index.d.ts",
+      "import": "./dist/services/events/client/components/sessions-table/html/index.js"
     },
     "./events/session-details/react": {
-      "types": "./dist/services/events/client/components/session-details/react.d.ts",
-      "import": "./dist/services/events/client/components/session-details/react.js"
+      "types": "./dist/services/events/client/components/session-details/react/index.d.ts",
+      "import": "./dist/services/events/client/components/session-details/react/index.js"
     },
     "./events/session-details/html": {
-      "types": "./dist/services/events/client/components/session-details/html.d.ts",
-      "import": "./dist/services/events/client/components/session-details/html.js"
+      "types": "./dist/services/events/client/components/session-details/html/index.d.ts",
+      "import": "./dist/services/events/client/components/session-details/html/index.js"
     },
     "./agent": {
       "types": "./dist/services/agent/index.d.ts",
@@ -389,96 +393,96 @@
       "import": "./dist/oxlint/anti-slop/index.js"
     },
     "./app-brand": {
-      "types": "./dist/components/app-brand/react.d.ts",
-      "import": "./dist/components/app-brand/react.js"
+      "types": "./dist/components/app-brand/react/index.d.ts",
+      "import": "./dist/components/app-brand/react/index.js"
     },
     "./code-block": {
-      "types": "./dist/components/code-block/react.d.ts",
-      "import": "./dist/components/code-block/react.js"
+      "types": "./dist/components/code-block/react/index.d.ts",
+      "import": "./dist/components/code-block/react/index.js"
     },
     "./copy-button": {
-      "types": "./dist/components/copy-button/react.d.ts",
-      "import": "./dist/components/copy-button/react.js"
+      "types": "./dist/components/copy-button/react/index.d.ts",
+      "import": "./dist/components/copy-button/react/index.js"
     },
     "./stepper": {
-      "types": "./dist/components/stepper/react.d.ts",
-      "import": "./dist/components/stepper/react.js"
+      "types": "./dist/components/stepper/react/index.d.ts",
+      "import": "./dist/components/stepper/react/index.js"
     },
     "./color-input": {
-      "types": "./dist/components/color-input/react.d.ts",
-      "import": "./dist/components/color-input/react.js"
+      "types": "./dist/components/color-input/react/index.d.ts",
+      "import": "./dist/components/color-input/react/index.js"
     },
     "./data-table": {
-      "types": "./dist/components/data-table/react.d.ts",
-      "import": "./dist/components/data-table/react.js"
+      "types": "./dist/components/data-table/react/index.d.ts",
+      "import": "./dist/components/data-table/react/index.js"
     },
     "./editing-locale-switcher": {
-      "types": "./dist/components/editing-locale-switcher/react.d.ts",
-      "import": "./dist/components/editing-locale-switcher/react.js"
+      "types": "./dist/components/editing-locale-switcher/react/index.d.ts",
+      "import": "./dist/components/editing-locale-switcher/react/index.js"
     },
     "./effect-form": {
-      "types": "./dist/components/effect-form/react.d.ts",
-      "import": "./dist/components/effect-form/react.js"
+      "types": "./dist/components/effect-form/react/index.d.ts",
+      "import": "./dist/components/effect-form/react/index.js"
     },
     "./error-component": {
-      "types": "./dist/components/error-component/react.d.ts",
-      "import": "./dist/components/error-component/react.js"
+      "types": "./dist/components/error-component/react/index.d.ts",
+      "import": "./dist/components/error-component/react/index.js"
     },
     "./file-input": {
-      "types": "./dist/components/file-input/react.d.ts",
-      "import": "./dist/components/file-input/react.js"
+      "types": "./dist/components/file-input/react/index.d.ts",
+      "import": "./dist/components/file-input/react/index.js"
     },
     "./form": {
-      "types": "./dist/components/form/react.d.ts",
-      "import": "./dist/components/form/react.js"
+      "types": "./dist/components/form/react/index.d.ts",
+      "import": "./dist/components/form/react/index.js"
     },
     "./map-menu": {
-      "types": "./dist/components/map-menu/react.d.ts",
-      "import": "./dist/components/map-menu/react.js"
+      "types": "./dist/components/map-menu/react/index.d.ts",
+      "import": "./dist/components/map-menu/react/index.js"
     },
     "./icon-input": {
-      "types": "./dist/components/icon-input/react.d.ts",
-      "import": "./dist/components/icon-input/react.js"
+      "types": "./dist/components/icon-input/react/index.d.ts",
+      "import": "./dist/components/icon-input/react/index.js"
     },
     "./icon-input/html": {
-      "types": "./dist/components/icon-input/html.d.ts",
-      "import": "./dist/components/icon-input/html.js"
+      "types": "./dist/components/icon-input/html/index.d.ts",
+      "import": "./dist/components/icon-input/html/index.js"
     },
     "./krakstack-provider": {
-      "types": "./dist/components/krakstack-provider/react.d.ts",
-      "import": "./dist/components/krakstack-provider/react.js"
+      "types": "./dist/components/krakstack-provider/react/index.d.ts",
+      "import": "./dist/components/krakstack-provider/react/index.js"
     },
     "./loading": {
-      "types": "./dist/components/loading/react.d.ts",
-      "import": "./dist/components/loading/react.js"
+      "types": "./dist/components/loading/react/index.d.ts",
+      "import": "./dist/components/loading/react/index.js"
     },
     "./locale-switcher": {
-      "types": "./dist/components/locale-switcher/react.d.ts",
-      "import": "./dist/components/locale-switcher/react.js"
+      "types": "./dist/components/locale-switcher/react/index.d.ts",
+      "import": "./dist/components/locale-switcher/react/index.js"
     },
     "./pagination": {
-      "types": "./dist/components/pagination/react.d.ts",
-      "import": "./dist/components/pagination/react.js"
+      "types": "./dist/components/pagination/react/index.d.ts",
+      "import": "./dist/components/pagination/react/index.js"
     },
     "./search-menu": {
-      "types": "./dist/components/search-menu/react.d.ts",
-      "import": "./dist/components/search-menu/react.js"
+      "types": "./dist/components/search-menu/react/index.d.ts",
+      "import": "./dist/components/search-menu/react/index.js"
     },
     "./sidebar-layout": {
-      "types": "./dist/components/sidebar-layout/react.d.ts",
-      "import": "./dist/components/sidebar-layout/react.js"
+      "types": "./dist/components/sidebar-layout/react/index.d.ts",
+      "import": "./dist/components/sidebar-layout/react/index.js"
     },
     "./stats-card": {
-      "types": "./dist/components/stats-card/react.d.ts",
-      "import": "./dist/components/stats-card/react.js"
+      "types": "./dist/components/stats-card/react/index.d.ts",
+      "import": "./dist/components/stats-card/react/index.js"
     },
     "./theme-switcher": {
-      "types": "./dist/components/theme-switcher/react.d.ts",
-      "import": "./dist/components/theme-switcher/react.js"
+      "types": "./dist/components/theme-switcher/react/index.d.ts",
+      "import": "./dist/components/theme-switcher/react/index.js"
     },
     "./virtualized-combobox": {
-      "types": "./dist/components/virtualized-combobox/react.d.ts",
-      "import": "./dist/components/virtualized-combobox/react.js"
+      "types": "./dist/components/virtualized-combobox/react/index.d.ts",
+      "import": "./dist/components/virtualized-combobox/react/index.js"
     },
     "./service-notification": {
       "types": "./dist/services/notification/index.d.ts",
@@ -532,6 +536,10 @@
       "types": "./dist/services/health/index.d.ts",
       "import": "./dist/services/health/index.js"
     },
+    "./provider-cnpg": {
+      "types": "./dist/lib/provider-cnpg/index.d.ts",
+      "import": "./dist/lib/provider-cnpg/index.js"
+    },
     "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"
   },
@@ -540,7 +548,7 @@
   },
   "scripts": {
     "build": "NODE_ENV=production bun run build.ts",
-    "check:release": "bun run build && bun -e 'await import(\"@lucas-barake/effect-form-react\"); await import(\"./dist/components/effect-form/react.js\")'",
+    "check:release": "bun run build && bun -e 'await import(\"@lucas-barake/effect-form-react\"); await import(\"./dist/components/effect-form/react/index.js\")'",
     "prepack": "bun run check:release"
   },
   "dependencies": {
@@ -556,6 +564,7 @@
     "web-vitals": "^5.1.0"
   },
   "peerDependencies": {
+    "@alchemy.run/kubernetes": "2.0.0-beta.88",
     "@aws-sdk/client-sesv2": "^3.1068.0",
     "@base-ui/react": "^1.5.0",
     "@effect/atom-react": "^4.1.0",
@@ -574,6 +583,7 @@
     "@tiptap/react": "^3.35.1",
     "@tiptap/static-renderer": "^3.35.1",
     "@xberg-io/xberg": "1.0.14",
+    "alchemy": "2.0.0-beta.88",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.3.0",
@@ -585,6 +595,12 @@
     "react-dom": "^19.2.0"
   },
   "peerDependenciesMeta": {
+    "@alchemy.run/kubernetes": {
+      "optional": true
+    },
+    "alchemy": {
+      "optional": true
+    },
     "@base-ui/react": {
       "optional": true
     },

@@ -696,6 +696,7 @@
   "docs_section_getting_started": "Getting started",
   "docs_section_components": "Components",
   "docs_section_libraries": "Libraries",
+  "docs_section_providers": "Providers",
   "docs_section_services": "Services",
   "docs_section_assets": "@krak-stack/assets",
   "docs_section_notifications": "@krak-stack/notifications",

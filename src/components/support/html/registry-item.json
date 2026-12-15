@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "support-dialog-html",
+  "type": "registry:component",
+  "title": "Support Dialog (Effect UI HTML)",
+  "description": "Localized support forms and dialogs for Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "Compose SupportDialog, SupportForm, or SupportPage in an Effect UI HTML view. Provide delivery with SendSupport.layerFromSubmit. See /docs/support-dialog and select Effect UI · HTML.",
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "files": [
+    {
+      "path": "src/components/support/html/index.ts",
+      "type": "registry:component",
+      "target": "components/support/html.ts"
+    },
+    {
+      "path": "src/components/support/index.ts",
+      "type": "registry:lib",
+      "target": "components/support/index.ts"
+    },
+    {
+      "path": "src/components/support/schema.ts",
+      "type": "registry:lib",
+      "target": "components/support/schema.ts"
+    },
+    {
+      "path": "src/components/support/form.ts",
+      "type": "registry:lib",
+      "target": "components/support/form.ts"
+    },
+    {
+      "path": "src/components/support/classes.ts",
+      "type": "registry:lib",
+      "target": "components/support/classes.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+}

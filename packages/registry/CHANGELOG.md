@@ -1,5 +1,28 @@
 # @krak-stack/registry
 
+## 0.11.26
+
+### Patch Changes
+
+- Use `name` for the SQL name of CloudNativePG databases and roles. Use `resourceName` to preserve an existing Kubernetes object name; otherwise the wrapper generates a stable name scoped to the Alchemy stack and stage.
+
+  Register `Kubernetes.providers()` directly instead of `CNPG.providers()`. Pass the Kubernetes connection as `cluster` and the CNPG target as `target: { name, namespace }` to database, role, and scheduled backup declarations.
+
+## 0.11.25
+
+### Patch Changes
+
+- Add `@krak-stack/registry/provider-cnpg` and the `@krak-stack/provider-cnpg` shadcn item with typed Alchemy resources for CloudNativePG and Barman Cloud. Pass a cluster directly to databases, roles, and scheduled backups. Alchemy and its Kubernetes provider are optional peers of the npm package.
+
+  Configure a shared Postgres target once with `CNPG.providers({ cluster, name, namespace })` instead of repeating it on every resource.
+- Preserve badges on nested Docs sidebar links and expose optional page creation dates in Docs navigation.
+- Render fenced Markdown tabs in React and Effect UI HTML. Generate installation, usage, and dependency information directly in registry item Markdown. React Docs can also resolve a tab's preview key to a live component registered by the host.
+- Add `@krak-stack/registry/docs/registry`, a shared build-time loader for feature descriptions, configurable platform preview and usage files, and npm or shadcn installation metadata. Publish the generated pages for the existing Docs service.
+
+  Export `PlatformPreview` from `@krak-stack/registry/docs/react` so apps can share live preview rendering, including Effect UI HTML mount, hydration, and cleanup.
+
+  Reject generated routes that collide with redirects declared in handwritten docs before replacing the generated pages.
+
 ## 0.11.24
 
 ### Patch Changes

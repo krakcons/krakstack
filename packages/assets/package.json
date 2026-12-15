@@ -47,20 +47,20 @@
       "import": "./dist/commands.js"
     },
     "./asset-input/react": {
-      "types": "./dist/components/asset-input/react.d.ts",
-      "import": "./dist/components/asset-input/react.js"
+      "types": "./dist/components/asset-input/react/index.d.ts",
+      "import": "./dist/components/asset-input/react/index.js"
     },
     "./asset-input/html": {
-      "types": "./dist/components/asset-input/html.d.ts",
-      "import": "./dist/components/asset-input/html.js"
+      "types": "./dist/components/asset-input/html/index.d.ts",
+      "import": "./dist/components/asset-input/html/index.js"
     },
     "./asset-table/react": {
-      "types": "./dist/components/asset-table/react.d.ts",
-      "import": "./dist/components/asset-table/react.js"
+      "types": "./dist/components/asset-table/react/index.d.ts",
+      "import": "./dist/components/asset-table/react/index.js"
     },
     "./asset-table/html": {
-      "types": "./dist/components/asset-table/html.d.ts",
-      "import": "./dist/components/asset-table/html.js"
+      "types": "./dist/components/asset-table/html/index.d.ts",
+      "import": "./dist/components/asset-table/html/index.js"
     },
     "./processing": {
       "types": "./dist/processing.d.ts",

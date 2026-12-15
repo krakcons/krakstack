@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hint",
+  "type": "registry:component",
+  "title": "Hint",
+  "description": "Inline lightbulb guidance revealed by hovering or focusing a field or the icon, with tap support and overwrite-safe styling hooks.",
+  "meta": {
+    "createdAt": "2026-12-03",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/ui/hint.tsx",
+      "type": "registry:component",
+      "target": "components/ui/hint.tsx"
+    },
+    {
+      "path": "src/components/hint/react/index.tsx",
+      "type": "registry:component",
+      "target": "@components/hint/react.tsx"
+    }
+  ],
+  "dependencies": ["react"]
+}

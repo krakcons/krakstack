@@ -15,7 +15,7 @@
   ],
   "files": [
     {
-      "path": "src/components/email-composer/react.tsx",
+      "path": "src/components/email-composer/react/index.tsx",
       "content": "import { Effect } from \"effect\";\nimport { useEffect, useEffectEvent, useState } from \"react\";\nimport type { Editor } from \"@tiptap/core\";\nimport {\n  RichTextEditor,\n  type RichTextEditorProps,\n} from \"@/components/ui/rich-text-editor\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport {\n  createEmailComposerExtensions,\n  exportEmail,\n} from \"@/lib/email-composer\";\nimport { React } from \"@/lib/effect-ui-adapter/react.ts\";\nimport {\n  EmailComposerMessage,\n  EmailComposerModel,\n  emailComposerMessages,\n  resolveVariableSample,\n} from \"./index\";\nimport type { EmailComposerSharedProps } from \"./schema\";\n\nexport type EmailComposerProps = EmailComposerSharedProps &\n  Pick<RichTextEditorProps, \"onChange\" | \"contentStyle\">;\n\n/** A writing surface with a live React Email preview using variable samples. */\nexport const EmailComposer = ({\n  previewMessages,\n  ...props\n}: EmailComposerProps) => {\n  const locale = useKrakstackLocale(props.locale);\n  const copy = emailComposerMessages(locale, previewMessages);\n  const [editor, setEditor] = useState<Editor | null>(null);\n  const {\n    model: { email, previewError },\n    send,\n  } = React.useView(EmailComposerModel, props);\n  const resolveVariable = useEffectEvent((key: string) =>\n    resolveVariableSample(props.variables ?? [], key),\n  );\n  const [extensions] = useState(() =>\n    createEmailComposerExtensions((key) => resolveVariable(key)),\n  );\n\n  useEffect(() => {\n    if (!editor || editor.isDestroyed) return;\n    let current = true;\n    void Effect.runPromise(\n      exportEmail({ editor }).pipe(\n        Effect.match({\n          onFailure: () => {\n            if (current) send(EmailComposerMessage.Failed());\n          },\n          onSuccess: (result) => {\n            if (current) send(EmailComposerMessage.Exported({ email: result }));\n          },\n        }),\n      ),\n    );\n    return () => {\n      current = false;\n    };\n  }, [editor, props.value, props.variables, send]);\n\n  return (\n    <div data-slot=\"email-composer\" className=\"min-w-0 space-y-3\">\n      <RichTextEditor {...props} extensions={extensions} onReady={setEditor} />\n      {previewError ? (\n        <p role=\"alert\" className=\"text-destructive text-sm\">\n          {copy.error}\n        </p>\n      ) : null}\n      <iframe\n        title={copy.preview}\n        sandbox=\"\"\n        srcDoc={email?.html ?? \"\"}\n        className=\"h-64 w-full rounded-lg border bg-white\"\n      />\n      <label className=\"grid gap-2 text-sm\">\n        {copy.text}\n        <textarea\n          readOnly\n          value={email?.text ?? \"\"}\n          className=\"min-h-24 w-full rounded-lg border p-3\"\n        />\n      </label>\n    </div>\n  );\n};\n",
       "type": "registry:component",
       "target": "components/email-composer/react.tsx"
@@ -71,7 +71,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-01",
-    "updatedAt": "2026-12-06",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": [
       "button",
       "dropdown-menu",

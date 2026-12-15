@@ -1,4 +1,19 @@
-import type { MarkdownContentProps } from "./schema";
+import { Schema } from "effect";
+import { MarkdownTabsPropsSchema, type MarkdownContentProps } from "./schema";
+
+export const markdownDefaultTab = "0";
+export const markdownTabsOptions = {
+  name: "MarkdownTabs",
+  props: MarkdownTabsPropsSchema,
+  model: Schema.String,
+  message: Schema.String,
+  restore: false,
+} as const;
+
+export const markdownTabsBehaviours = {
+  init: () => markdownDefaultTab,
+  update: (_: unknown, value: string) => value,
+};
 
 export const markdownSegments = ({
   html,

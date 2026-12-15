@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agents",
+  "type": "registry:lib",
+  "title": "AGENTS.md",
+  "description": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
+  "meta": {
+    "updatedAt": "2026-12-13"
+  },
+  "docs": "## Overview\n\n`agents` installs shared guidance in `AGENTS.md` and frontend guidance in `AGENTS.react.md` and `AGENTS.effect-ui.md`. The shared guide covers i18n, architecture, Effect service patterns, schema and API rules, and validation commands. The frontend guides cover renderer-specific patterns and testing: Playwright for React and Play/Scene for Effect UI HTML.\n\n## Usage\n\nInstall the guides at the project root so agent tooling can read `AGENTS.md` automatically:\n\n```bash\nnpx shadcn@latest add https://krakstack.net/r/agents.json\n```\n\nAfter installation, open `AGENTS.md` and adjust the folder structure, patterns, and check commands to match your project.",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "type": "registry:file",
+      "target": "~/AGENTS.md"
+    },
+    {
+      "path": "AGENTS.react.md",
+      "type": "registry:file",
+      "target": "~/AGENTS.react.md"
+    },
+    {
+      "path": "AGENTS.effect-ui.md",
+      "type": "registry:file",
+      "target": "~/AGENTS.effect-ui.md"
+    }
+  ],
+  "dependencies": []
+}

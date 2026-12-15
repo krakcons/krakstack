@@ -9,22 +9,18 @@ import {
 } from "./consumer-primitives";
 
 const RegistryFields = Schema.Record(Schema.String, Schema.Unknown);
-const OrderedItem = Schema.Struct({
-  order: Schema.Int,
-  item: RegistryFields,
-}).annotate({ identifier: "OrderedRegistryItem" });
 const Catalog = Schema.Struct({
   header: RegistryFields,
-  entries: Schema.Array(OrderedItem),
+  items: Schema.Array(Schema.NonEmptyString),
 }).annotate({ identifier: "RegistryCatalog" });
-const ItemName = Schema.Struct({ name: Schema.NonEmptyString }).annotate({
-  identifier: "RegistryItemName",
-});
-const ItemOwnership = Schema.Struct({
+const RegistryItem = Schema.Struct({
+  $schema: Schema.Literal("https://ui.shadcn.com/schema/registry-item.json"),
+  name: Schema.NonEmptyString,
+  type: Schema.String.check(Schema.isPattern(/^registry:/)),
   files: Schema.optional(Schema.Array(Schema.Struct({ path: Schema.String }))),
   registryDependencies: Schema.optional(Schema.Array(Schema.String)),
   meta: Schema.optional(RegistryFields),
-}).annotate({ identifier: "RegistryItemOwnership" });
+}).annotate({ identifier: "RegistryItem" });
 
 const root = new URL("../", import.meta.url);
 const cwd = fileURLToPath(root);
@@ -35,36 +31,17 @@ const catalog = await read(
   "registry.catalog.json",
   Schema.decodeSync(Schema.fromJsonString(Catalog)),
 );
-const decodeEntries = Schema.decodeSync(
-  Schema.fromJsonString(Schema.Array(OrderedItem)),
-);
-const featurePaths = [
-  ...new Bun.Glob("src/components/*/registry.json").scanSync({
-    cwd,
-    onlyFiles: true,
-  }),
-  "src/services/docs/components/registry.json",
-  ...new Bun.Glob("src/services/*/client/components/*/registry.json").scanSync({
-    cwd,
-    onlyFiles: true,
-  }),
-];
-const features = await Promise.all(
-  featurePaths.map((path) => read(path, decodeEntries)),
-);
-const entries = [...catalog.entries, ...features.flat()].sort(
-  (a, b) => a.order - b.order,
+const decodeFields = Schema.decodeSync(Schema.fromJsonString(RegistryFields));
+const decodeItem = Schema.decodeUnknownSync(RegistryItem);
+const manifests = await Promise.all(
+  catalog.items.map((path) => read(path, decodeFields)),
 );
 const names = new Set<string>();
-const orders = new Set<number>();
-const decodeName = Schema.decodeUnknownSync(ItemName);
-const items = entries.map(({ order, item }) => {
-  const { name } = decodeName(item);
+const items = manifests.map((manifest) => {
+  const { name, files, registryDependencies, meta } = decodeItem(manifest);
+  // The document schema belongs to standalone files, not entries in the index.
+  const { $schema: _schema, ...item } = manifest;
   if (names.has(name)) throw new Error(`Duplicate registry item: ${name}`);
-  if (orders.has(order))
-    throw new Error(`Duplicate registry order ${order}: ${name}`);
-  const { files, registryDependencies, meta } =
-    Schema.decodeUnknownSync(ItemOwnership)(item);
   for (const file of files ?? []) {
     if (isConsumerPrimitive(file.path.replace(/^src\//, ""))) {
       throw new Error(`${name} must use the consumer's ${file.path}`);
@@ -79,7 +56,6 @@ const items = entries.map(({ order, item }) => {
     }
   }
   names.add(name);
-  orders.add(order);
   return { name, item, files, meta, registryDependencies };
 });
 
@@ -164,6 +140,7 @@ const packagePrimitives = async (
         `${stem}.ts`,
         `${stem}.tsx`,
         `${local}/index.ts`,
+        `${local}/index.tsx`,
       ]) {
         if (await Bun.file(new URL(candidate, root)).exists())
           return packagePrimitives(candidate, componentRoot, seen);
@@ -184,13 +161,23 @@ const packageEntries = await Promise.all(
     .sort()
     .map(async (description) => {
       const directory = posix.dirname(description);
-      const path = `${directory}/react.tsx`;
-      const primitives = (await Bun.file(new URL(path, root)).exists())
-        ? uniqueSorted(
-            await packagePrimitives(path, posix.dirname(directory), new Set()),
-          )
-        : [];
-      return [directory, primitives] as const;
+      for (const path of [
+        `${directory}/react/index.tsx`,
+        `${directory}/react/index.ts`,
+      ]) {
+        if (await Bun.file(new URL(path, root)).exists())
+          return [
+            directory,
+            uniqueSorted(
+              await packagePrimitives(
+                path,
+                posix.dirname(directory),
+                new Set(),
+              ),
+            ),
+          ] as const;
+      }
+      return [directory, []] as const;
     }),
 );
 

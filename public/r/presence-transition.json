@@ -13,7 +13,7 @@
       "target": "components/ui/presence-transition.tsx"
     },
     {
-      "path": "src/components/presence-transition/react.tsx",
+      "path": "src/components/presence-transition/react/index.tsx",
       "content": "import { Component, View } from \"effect/ui\";\nimport { useLayoutEffect, useRef, type ReactNode } from \"react\";\nimport { React } from \"@/lib/effect-ui-adapter/react.ts\";\nimport {\n  PresenceMessage,\n  presenceMotion,\n  presenceTransitionBehaviours,\n  presenceTransitionOptions,\n} from \"./index\";\nimport type { PresenceTransitionProps as SharedProps } from \"./schema\";\n\nexport type PresenceTransitionProps = SharedProps & { children: ReactNode };\n\nconst Model = Component.define(presenceTransitionOptions).make({\n  ...presenceTransitionBehaviours,\n  view: () => View.text(\"\"),\n});\n\n/** Exit content becomes inert immediately, then unmounts after its animation. */\nexport const PresenceTransition = ({\n  open,\n  children,\n  duration = 180,\n  className,\n}: PresenceTransitionProps) => {\n  const { model, send } = React.useView(Model, { open, duration });\n  const ref = useRef<HTMLDivElement>(null);\n  const controller = useRef<ReturnType<typeof presenceMotion> | undefined>(\n    undefined,\n  );\n  const seen = useRef(false);\n  const mounted = open || model.retained;\n  useLayoutEffect(() => {\n    if (!ref.current) {\n      seen.current = true;\n      return;\n    }\n    controller.current = presenceMotion(ref.current, () =>\n      send(PresenceMessage.Exited()),\n    );\n    return () => {\n      controller.current?.dispose();\n      controller.current = undefined;\n    };\n  }, [mounted, send]);\n  useLayoutEffect(() => {\n    controller.current?.update(open, duration, open && seen.current);\n    seen.current = !open;\n  }, [open, duration]);\n  return mounted ? (\n    <div\n      ref={ref}\n      data-slot=\"presence-transition\"\n      className={className}\n      inert={!open}\n      aria-hidden={!open ? true : undefined}\n    >\n      {children}\n    </div>\n  ) : null;\n};\n",
       "type": "registry:component",
       "target": "components/presence-transition/react.tsx"
@@ -45,7 +45,7 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
   "type": "registry:component"

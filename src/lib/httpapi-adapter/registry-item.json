@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "httpapi-adapter",
+  "title": "HttpApi Adapter",
+  "description": "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters.",
+  "meta": {
+    "createdAt": "2026-10-09",
+    "updatedAt": "2026-12-14"
+  },
+  "type": "registry:lib",
+  "dependencies": ["effect@latest"],
+  "files": [
+    {
+      "path": "src/lib/httpapi-adapter.ts",
+      "type": "registry:file",
+      "target": "lib/httpapi-adapter.ts"
+    }
+  ]
+}

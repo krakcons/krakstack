@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "seo",
+  "title": "SEO Metadata",
+  "meta": {
+    "createdAt": "2026-08-11",
+    "updatedAt": "2026-12-14"
+  },
+  "description": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
+  "type": "registry:lib",
+  "files": [
+    {
+      "path": "src/lib/seo.ts",
+      "type": "registry:file",
+      "target": "lib/seo.ts"
+    }
+  ],
+  "dependencies": []
+}

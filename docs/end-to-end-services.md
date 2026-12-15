@@ -14,21 +14,33 @@ features, such as durable subscribers. Neither field affects what the registry
 CLI installs. Keep package installs in `dependencies` and registry installs in
 `registryDependencies`.
 
-## Document a service
+## Document a service or library
 
 Keep `description.en.md`, `description.fr.md`, and a shared `usage.ts` beside
 the service implementation. In each description, set `slug`, `locale`, and
 `install.packages` in the frontmatter. Add `install.registryItem` if the
-service is also available as a source install. Put `<!-- service-setup -->`
-after the introduction. `bun run docs:build` attaches the install commands and
-example to the page for the shared Installation and Usage panels. When both
-install methods are available, the selected method determines which import
-paths the example shows. Existing
-service guides without a `usage.ts` use their first TypeScript example. Keep
-detailed workflows and configuration in the description; service guides do not
-mount live previews. See
+service is also available as a source install. `bun run docs:build` uses the
+[shared registry docs loader](/docs/docs/registry-items) to generate Installation
+and Usage. When both install methods are available, the selected method
+determines which import paths the example shows. For a custom guide, write
+those sections directly in Markdown instead of providing `install` and
+`usage.ts`. Keep detailed workflows and configuration in the description;
+service guides do not mount live previews. See
 [Events](../src/services/events/description.en.md) and
 [Speech](../src/services/speech/description.en.md).
+
+Libraries use the same files under `src/lib/<feature>/`. Keep the shadcn item
+in that folder's `registry-item.json` and list its path in `registry.catalog.json`.
+For source-only libraries, set `install.registryItem` and omit `install.packages`.
+If both install methods are available, use source imports in `usage.ts` and
+map them to package subpaths in `install.imports`. Keep install targets explicit
+so moving registry metadata doesn't change consumer import paths. See
+[CloudNativePG](../src/lib/provider-cnpg/description.en.md).
+
+### Build item docs in another project
+
+See [Docs → Registry Items](../public/content/en/docs/registry-items.md) for the
+shared build script and file conventions.
 
 ## Organize by boundary
 
@@ -139,8 +151,8 @@ workflow payloads rather than depending on a live request context.
   into `<Docs>`; Effect UI HTML provides `Docs.documentQueryLayer` during SSR
   and hydrates with `docsBrowserDocumentLayer`. The browser uses the typed
   client for search and for article reads that weren't already hydrated.
-  See the [React](../src/services/docs/components/react.usage.tsx) and
-  [HTML](../src/services/docs/components/html.usage.ts) integrations.
+  See the [React](../src/services/docs/components/react/usage.tsx) and
+  [HTML](../src/services/docs/components/html/usage.ts) integrations.
 - **Assets:** The browser uses `AssetsClient` and the shared asset library
   queries and commands. An upload reserves an asset, sends bytes to the
   signed upload URL, then asks the API to finalize it. The server checks
@@ -194,9 +206,9 @@ SSR, supply request-scoped query layers and never share snapshots across users.
 
 All views include English and French defaults. Pass optional, locale-keyed
 `messages` to override only the strings you need. See the
-[Events Table](../src/services/events/client/components/events-table/html.usage.ts),
-[Sessions Table](../src/services/events/client/components/sessions-table/html.usage.ts),
-and [Session Details](../src/services/events/client/components/session-details/html.usage.ts)
+[Events Table](../src/services/events/client/components/events-table/html/usage.ts),
+[Sessions Table](../src/services/events/client/components/sessions-table/html/usage.ts),
+and [Session Details](../src/services/events/client/components/session-details/html/usage.ts)
 examples.
 
 ### Audit log without analytics reporting

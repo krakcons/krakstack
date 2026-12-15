@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "timezone-input-html",
+  "type": "registry:component",
+  "title": "Timezone Input (Effect UI HTML)",
+  "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "See /docs/timezone-input and select Effect UI · HTML for examples and installation.",
+  "files": [
+    {
+      "path": "src/components/timezone-input/classes.ts",
+      "type": "registry:lib",
+      "target": "components/timezone-input/classes.ts"
+    },
+    {
+      "path": "src/components/timezone-input/html/index.ts",
+      "type": "registry:component",
+      "target": "components/timezone-input/html.ts"
+    },
+    {
+      "path": "src/components/timezone-input/index.ts",
+      "type": "registry:lib",
+      "target": "components/timezone-input/index.ts"
+    },
+    {
+      "path": "src/components/timezone-input/schema.ts",
+      "type": "registry:lib",
+      "target": "components/timezone-input/schema.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0"],
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/virtualized-combobox-html"
+  ]
+}

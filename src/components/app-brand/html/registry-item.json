@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-brand-html",
+  "type": "registry:block",
+  "title": "App Brand (Effect UI HTML)",
+  "description": "A compact, static brand mark for Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/app-brand/html/index.ts",
+      "type": "registry:component",
+      "target": "components/app-brand/html.ts"
+    },
+    {
+      "path": "src/components/app-brand/classes.ts",
+      "type": "registry:lib",
+      "target": "components/app-brand/classes.ts"
+    },
+    {
+      "path": "src/components/app-brand/schema.ts",
+      "type": "registry:lib",
+      "target": "components/app-brand/schema.ts"
+    }
+  ]
+}

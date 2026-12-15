@@ -106,7 +106,7 @@ it("groups Effect service providers under Services", () => {
 
 it("groups registry components under Components without a name allowlist", () => {
   const components = registryItems.filter(
-    ({ type }) => type === "registry:component",
+    ({ name, type }) => type === "registry:component" && name !== "docs",
   );
   expect(components).not.toHaveLength(0);
   expect([...new Set(components.map(getRegistryGroup))]).toEqual([

@@ -7,7 +7,7 @@ const registry = resolve(import.meta.dir, "../registry/dist");
 const output = resolve(import.meta.dir, "dist");
 for (const name of ["asset-input", "asset-table"]) {
   const path = `components/${name}`;
-  if (!existsSync(resolve(registry, path, "html.js"))) {
+  if (!existsSync(resolve(registry, path, "html/index.js"))) {
     throw new Error(
       "Build @krak-stack/registry before building the Assets components.",
     );
@@ -25,14 +25,15 @@ cpSync(
 // Declarations copied into Assets must use public registry subpaths rather
 // than relative links to the registry's internal component directories.
 const declarationImports = {
-  "../ui/data-table.js": "@krak-stack/registry/data-table/react",
-  "../copy-button/index.js": "@krak-stack/registry/copy-button/html",
+  "ui/data-table.js": "@krak-stack/registry/data-table/react",
+  "copy-button/index.js": "@krak-stack/registry/copy-button/html",
 };
-for (const path of new Bun.Glob("components/*/*.d.ts").scanSync(output)) {
+for (const path of new Bun.Glob("components/**/*.d.ts").scanSync(output)) {
   const file = Bun.file(resolve(output, path));
   let source = await file.text();
   for (const [from, to] of Object.entries(declarationImports)) {
-    source = source.replaceAll(`"${from}"`, `"${to}"`);
+    for (const prefix of ["../", "../../"])
+      source = source.replaceAll(`"${prefix}${from}"`, `"${to}"`);
   }
   await Bun.write(file, source);
 }

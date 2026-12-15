@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auto-height",
+  "type": "registry:component",
+  "title": "Auto Height",
+  "description": "Content-driven height transitions using ResizeObserver with SSR and reduced-motion fallbacks.",
+  "meta": {
+    "createdAt": "2026-11-10",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
+  "files": [
+    {
+      "path": "src/components/ui/auto-height.tsx",
+      "type": "registry:component",
+      "target": "components/ui/auto-height.tsx"
+    },
+    {
+      "path": "src/components/auto-height/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/auto-height/react.tsx"
+    },
+    {
+      "path": "src/components/auto-height/index.ts",
+      "type": "registry:lib",
+      "target": "components/auto-height/index.ts"
+    },
+    {
+      "path": "src/components/auto-height/schema.ts",
+      "type": "registry:lib",
+      "target": "components/auto-height/schema.ts"
+    }
+  ],
+  "registryDependencies": [],
+  "dependencies": ["react", "effect@^4.2.0"]
+}

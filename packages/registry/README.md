@@ -24,6 +24,44 @@ Les composants animés nécessitent la dépendance paire facultative `motion` ; 
 champ de numéro de téléphone nécessite `libphonenumber-js`. Installez ces paquets
 uniquement pour les composants concernés. Le menu de notifications n'en a pas besoin.
 
+## CloudNativePG on Alchemy
+
+See the [CloudNativePG provider guide](https://krakstack.net/docs/provider-cnpg)
+in the KrakStack docs.
+
+`@krak-stack/registry/provider-cnpg` is a server-side entry point for Alchemy
+stacks. Install its optional peers only if you use it:
+
+```sh
+bun add alchemy@2.0.0-beta.88 @alchemy.run/kubernetes@2.0.0-beta.88
+```
+
+Register `Kubernetes.providers()` in your stack and keep your existing state
+backend. The entry point exports `Operator` and `BarmanPlugin` (Helm charts with
+explicit version pins), plus `Cluster`, `DatabaseRole`, `Database`, `ObjectStore`,
+and `ScheduledBackup` (typed Kubernetes manifests).
+
+Pass the Kubernetes connection as `cluster` and the CNPG target as
+`target: { name, namespace }`. When the same stack declares the Postgres
+cluster, pass `cluster: postgres.connection` and `target: postgres`.
+A database can take `owner: role.roleName` to reference a role declared in the
+same stack.
+
+To migrate an existing declaration, keep the stack, logical ID, Kubernetes
+identity, values, and removal policy unchanged. The wrappers use the same
+underlying `Kubernetes.Manifest` and `Kubernetes.HelmChart` resource types.
+Review `alchemy plan` before applying. For production clusters, consider
+`Alchemy.RemovalPolicy.protect()` to block deletion or replacement. The typed
+specs cover common fields; use a raw Kubernetes manifest for other CRD options.
+
+En français : ce point d’entrée côté serveur fournit des ressources
+CloudNativePG et Barman Cloud pour Alchemy. Installez les deux dépendances
+facultatives uniquement si vous utilisez ce module. Enregistrez
+`Kubernetes.providers()` et attendez que l’opérateur et ses CRD soient prêts
+avant d’appliquer les ressources. Lors d’une migration, conservez les
+identifiants et les politiques de suppression, puis vérifiez `alchemy plan`
+avant le déploiement.
+
 ## App-owned UI primitives
 
 KrakStack does not bundle or install shadcn or effectcn primitives. Supply the

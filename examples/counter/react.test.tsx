@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "@effect/vitest";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { resolveCounterMessages } from "./index";
 import { Counter } from "./react";
-import { Preview } from "./react.preview";
+import { Preview } from "./react/preview";
 
 afterEach(cleanup);
 

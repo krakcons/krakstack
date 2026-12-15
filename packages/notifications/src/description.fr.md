@@ -1,15 +1,59 @@
 ---
-title: Notifications
 slug: notifications
 locale: fr
-install:
-  packages: ["@krak-stack/notifications@0.3.0", "@effect/sql-pg@4.1.0", "effect@4.1.0"]
-description: Configurez les livraisons durables, les notifications push APNs/FCM et les courriels d'authentification avec le package de notifications KrakStack.
+title: "Notifications"
+description: "Configurez les livraisons durables, les notifications push APNs/FCM et les courriels d'authentification avec le package de notifications KrakStack."
+section: "notifications"
 order: 17
-section: notifications
-type: how-to
 ---
+
 # Notifications
+
+## Installation
+
+```sh
+bun add @krak-stack/notifications@0.3.0 @effect/sql-pg@4.1.0 effect@4.1.0
+```
+
+## Utilisation
+
+```ts
+import { PgClient } from "@effect/sql-pg";
+import { Config, Effect, Layer } from "effect";
+import { NotificationService } from "@krak-stack/notifications";
+import {
+  NotificationRuntime,
+  ReminderHandlerRegistry,
+  notificationWorkersLayer,
+} from "@krak-stack/notifications/runtime";
+import { sesEmailTransportRegistryLayer } from "@krak-stack/notifications/transport/email-ses";
+
+const pgClientLayer = Layer.unwrap(
+  Effect.gen(function* () {
+    const url = yield* Config.Redacted("DATABASE_URL");
+    return PgClient.layer({ url });
+  }),
+);
+
+// Cette couche d'adaptateur fournit NotificationTransportRegistry pour "email".
+const transportRegistryLayer = sesEmailTransportRegistryLayer;
+
+const runtimeLayer = NotificationRuntime.makeLayer({
+  schedulerIntervalMillis: 10_000,
+}).pipe(
+  Layer.provide(transportRegistryLayer),
+  Layer.provide(ReminderHandlerRegistry.emptyLayer),
+);
+
+export const notificationsLayer = notificationWorkersLayer.pipe(
+  Layer.provideMerge(runtimeLayer),
+  // Acquérir le service migré avant le démarrage de toute boucle de worker.
+  Layer.provideMerge(NotificationService.layer),
+  Layer.provide(pgClientLayer),
+);
+```
+
+## Description
 
 `@krak-stack/notifications` est désormais le backend par défaut des nouveaux systèmes de notifications durables. Il réunit des migrations PostgreSQL et des opérations CRUD gérées par le package, une file `PersistedQueue` d'Effect, les workers de livraison et de rappels, un planificateur du travail échu ainsi que des transports SES et SMTP facultatifs.
 
@@ -17,7 +61,7 @@ Le backend reste limité à Effect, sans dépendance à React, TanStack ou au re
 Les vues React facultatives, les API administratives protégées et les helpers
 Effect Atom sont présentés dans [Administration](/docs/notifications-administration).
 
-<!-- service-setup -->
+
 
 ## Matrice des responsabilités
 
@@ -57,7 +101,7 @@ identifiants ni les politiques des envois déjà acceptés. Le
 présente les exemples, les contrats transactionnels et de rejeu, ainsi que le retrait
 prévu lors d’une prochaine version incompatible.
 
-## Installation
+## Notes d’installation
 
 Ajoutez uniquement le fournisseur de courriel utilisé par l'application :
 
@@ -77,41 +121,7 @@ Fournissez la même couche `PgClient`, donc le même pool, à `NotificationServi
 
 La composition SES ci-dessous exécute les migrations du package, fournit le registre des transports et démarre le worker de livraison, le worker de rappels et le planificateur intégré :
 
-```ts
-import { PgClient } from "@effect/sql-pg";
-import { Config, Effect, Layer } from "effect";
-import { NotificationService } from "@krak-stack/notifications";
-import {
-  NotificationRuntime,
-  ReminderHandlerRegistry,
-  notificationWorkersLayer,
-} from "@krak-stack/notifications/runtime";
-import { sesEmailTransportRegistryLayer } from "@krak-stack/notifications/transport/email-ses";
 
-const pgClientLayer = Layer.unwrap(
-  Effect.gen(function* () {
-    const url = yield* Config.Redacted("DATABASE_URL");
-    return PgClient.layer({ url });
-  }),
-);
-
-// Cette couche d'adaptateur fournit NotificationTransportRegistry pour "email".
-const transportRegistryLayer = sesEmailTransportRegistryLayer;
-
-const runtimeLayer = NotificationRuntime.makeLayer({
-  schedulerIntervalMillis: 10_000,
-}).pipe(
-  Layer.provide(transportRegistryLayer),
-  Layer.provide(ReminderHandlerRegistry.emptyLayer),
-);
-
-export const notificationsLayer = notificationWorkersLayer.pipe(
-  Layer.provideMerge(runtimeLayer),
-  // Acquérir le service migré avant le démarrage de toute boucle de worker.
-  Layer.provideMerge(NotificationService.layer),
-  Layer.provide(pgClientLayer),
-);
-```
 
 Conservez `notificationsLayer` active dans un runtime serveur ou worker avec une portée durable. `Layer.provideMerge(NotificationService.layer)` termine les migrations du package avant d'acquérir la couche des workers. `notificationWorkersLayer` lance ensuite les trois boucles intégrées : livraison, rappels et planification. Si vous utilisez les rappels ponctuels, remplacez `emptyLayer` par `ReminderHandlerRegistry.layer([...])` pour enregistrer les handlers de l'application.
 

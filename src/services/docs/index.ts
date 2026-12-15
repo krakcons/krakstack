@@ -27,6 +27,7 @@ const toLink = ({
   section,
   icon,
   order,
+  createdAt,
 }: Page): DocsLink => ({
   slug,
   path,
@@ -35,6 +36,7 @@ const toLink = ({
   section,
   order,
   ...(icon === undefined ? {} : { icon }),
+  ...(createdAt === undefined ? {} : { createdAt }),
 });
 const toPage = ({ searchText: _search, ...page }: Page): DocsPage => page;
 

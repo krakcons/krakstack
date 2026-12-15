@@ -12,7 +12,7 @@
       "target": "components/ui/krakstack-provider.tsx"
     },
     {
-      "path": "src/components/krakstack-provider/react.tsx",
+      "path": "src/components/krakstack-provider/react/index.tsx",
       "content": "\"use client\";\n\nimport { createContext, type ReactNode, useContext } from \"react\";\nimport { defaultKrakstackLocale, resolveKrakstackLocaleConfig } from \"./index\";\nimport type { KrakstackLocaleConfig } from \"./schema\";\n\ntype KrakstackContextValue = {\n  locale: string;\n  locales: readonly string[];\n};\n\nconst KrakstackContext = createContext<KrakstackContextValue>({\n  ...resolveKrakstackLocaleConfig({ locale: defaultKrakstackLocale }),\n});\n\nexport type KrakstackProviderProps = KrakstackLocaleConfig & {\n  children: ReactNode;\n};\n\nexport const KrakstackProvider = ({\n  children,\n  locale,\n  locales,\n}: KrakstackProviderProps) => (\n  <KrakstackContext.Provider\n    value={resolveKrakstackLocaleConfig({ locale, locales })}\n  >\n    {children}\n  </KrakstackContext.Provider>\n);\n\nexport const useKrakstackLocale = (locale?: string) => {\n  const context = useContext(KrakstackContext);\n  return locale ?? context.locale;\n};\n\nexport const useKrakstackLocales = (locales?: readonly string[]) => {\n  const context = useContext(KrakstackContext);\n  return locales ?? context.locales;\n};\n",
       "type": "registry:component",
       "target": "@components/krakstack-provider/react.tsx"
@@ -32,7 +32,7 @@
   ],
   "meta": {
     "createdAt": "2026-09-28",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
   "type": "registry:component"

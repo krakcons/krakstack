@@ -1,5 +1,22 @@
 import { expect, it } from "@effect/vitest";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { getRegistryGroup, getRegistryItem } from "@/lib/registry";
+import { compilePage } from "@/services/docs/markdown.server";
+import { writeDocsItems } from "@/services/docs/registry";
 import { loadRegistryDocsPages } from "./collect-docs";
+
+it("publishes registry docs only for discovered descriptions", async () => {
+  const pages = await loadRegistryDocsPages();
+  expect(pages.filter(({ sourceFile }) => !sourceFile)).toEqual([]);
+  expect(getRegistryItem("service-notification")).toBeDefined();
+  expect(pages.some(({ slug }) => slug === "service-notification")).toBe(false);
+  expect(
+    pages.find(({ slug, locale }) => slug === "agents" && locale === "en"),
+  ).toMatchObject({
+    sourceFile: "registry/items/agents/description.en.md",
+    source: expect.stringContaining("## AGENTS.md"),
+  });
+});
 
 it("generates matching usage for each supported service install method", async () => {
   const pages = await loadRegistryDocsPages();
@@ -17,5 +34,123 @@ it("generates matching usage for each supported service install method", async (
       "workflowEngineLayer.pipe",
     );
     expect(setup("workflow-layer")?.packageCommand).toBeUndefined();
+    expect(setup("docs")?.sourceCommands).toEqual([
+      "bunx shadcn@latest add @krak-stack/docs",
+      "bunx shadcn@latest add @krak-stack/docs-html",
+    ]);
+  }
+});
+
+it("writes platform setup and dependencies into the site Markdown body", async () => {
+  const pages = (await loadRegistryDocsPages()).filter(
+    ({ slug, locale }) => slug === "markdown" && locale === "en",
+  );
+  await mkdir("tmp", { recursive: true });
+  const output = await mkdtemp("tmp/site-docs-");
+  try {
+    await writeDocsItems(output, pages);
+    const path = `${output}/_registry/en/markdown.md`;
+    const page = compilePage(path, await Bun.file(path).text());
+    expect(
+      page.itemExamples?.platforms.map(({ previewFile }) => previewFile),
+    ).toEqual([
+      "src/components/markdown/react/preview.tsx",
+      "src/components/markdown/html/preview.ts",
+    ]);
+    const tabs = page.codeBlocks.flatMap(({ tabs }) => tabs ?? []);
+    expect(
+      tabs.find(({ label, preview }) => label === "Effect UI HTML" && preview)
+        ?.preview,
+    ).toBe("html");
+    expect(
+      tabs.find(
+        ({ label, platform }) => label === "Command" && platform === "html",
+      )?.codeBlocks,
+    ).toContainEqual({
+      code: "bunx shadcn@latest add @krak-stack/markdown-html",
+      language: "sh",
+    });
+    expect(
+      tabs.find(
+        ({ label, platform }) => label === "Package" && platform === "html",
+      )?.codeBlocks,
+    ).toContainEqual({
+      code: "@krak-stack/registry/markdown/html",
+      language: "text",
+    });
+    expect(page.html).toContain('href="https://www.npmjs.com/package/parse5"');
+    expect(
+      page.html.match(/href="https:\/\/www\.npmjs\.com\/package\/effect"/g),
+    ).toHaveLength(1);
+    expect(page.html).toContain("parse5@^8.0.1</code></a> — Effect UI HTML");
+    expect(page.html).toContain('href="/en/docs/code-block-html"');
+    expect(page.html).toContain(
+      'href="https://ui.shadcn.com/docs/components/tabs"',
+    );
+    expect(page.html).toContain('href="https://bun.com/"');
+    expect(page.html).toContain("<strong>Runtime</strong>");
+    expect(
+      page.headings
+        .slice(page.headings.findIndex(({ id }) => id === "dependencies"))
+        .map(({ id }) => id),
+    ).toEqual(["dependencies"]);
+    expect(
+      page.headings
+        .map(({ id }) => id)
+        .filter((id) =>
+          [
+            "preview",
+            "installation",
+            "usage",
+            "description",
+            "dependencies",
+          ].includes(id),
+        ),
+    ).toEqual([
+      "preview",
+      "installation",
+      "usage",
+      "description",
+      "dependencies",
+    ]);
+  } finally {
+    await rm(output, { recursive: true, force: true });
+  }
+});
+
+it("groups provider docs and generates setup for both install methods", async () => {
+  const item = getRegistryItem("provider-cnpg");
+  expect(item && getRegistryGroup(item)).toBe("Providers");
+  expect(item?.files?.map(({ target }) => target)).toEqual([
+    "lib/provider-cnpg/index.ts",
+  ]);
+
+  const pages = await loadRegistryDocsPages();
+  for (const locale of ["en", "fr"]) {
+    expect(
+      pages.find(
+        ({ slug, locale: lang }) => slug === "provider-cnpg" && lang === locale,
+      )?.section,
+    ).toBe("providers");
+    const setup = (slug: string) =>
+      pages.find((page) => page.slug === slug && page.locale === locale)
+        ?.serviceSetup;
+    const cnpg = setup("provider-cnpg");
+    expect(cnpg?.packageCommand).toContain("@alchemy.run/kubernetes@");
+    expect(cnpg?.sourceCommands).toEqual([
+      "bunx shadcn@latest add @krak-stack/provider-cnpg",
+    ]);
+    expect(cnpg?.usage).toContain('"@krak-stack/registry/provider-cnpg"');
+    expect(cnpg?.sourceUsage).toContain('"@/lib/provider-cnpg"');
+
+    expect(setup("query-helpers")?.usage).toContain(
+      '"@krak-stack/registry/query"',
+    );
+    expect(setup("query-helpers")?.sourceUsage).toContain('"@/lib/query"');
+    expect(setup("localization")?.packageCommand).toBeUndefined();
+    expect(setup("localization")?.usage).toContain('"@/lib/localization"');
+    expect(setup("localization")?.sourceCommands).toEqual([
+      "bunx shadcn@latest add @krak-stack/localization",
+    ]);
   }
 });

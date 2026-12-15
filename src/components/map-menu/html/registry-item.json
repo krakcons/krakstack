@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "map-menu-html",
+  "type": "registry:component",
+  "title": "Map Menu (Effect UI HTML)",
+  "description": "Controlled inline and dialog Google Maps location picker with keyboard search, scoped map resources, and host-owned saving.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "files": [
+    {
+      "path": "src/components/map-menu/classes.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/classes.ts"
+    },
+    {
+      "path": "src/components/map-menu/html/index.ts",
+      "type": "registry:component",
+      "target": "components/map-menu/html.ts"
+    },
+    {
+      "path": "src/components/map-menu/shared.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/shared.ts"
+    },
+    {
+      "path": "src/components/map-menu/index.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/index.ts"
+    },
+    {
+      "path": "src/components/map-menu/schema.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/schema.ts"
+    },
+    {
+      "path": "src/components/map-menu/google-maps.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/google-maps.ts"
+    },
+    {
+      "path": "src/components/map-menu/google-viewport.ts",
+      "type": "registry:lib",
+      "target": "components/map-menu/google-viewport.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

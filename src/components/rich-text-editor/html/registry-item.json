@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rich-text-editor-html",
+  "type": "registry:component",
+  "title": "Rich Text Editor (Effect UI HTML)",
+  "description": "Native Tiptap editing with formatting, safe links, variables and undo/redo for Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/rich-text-editor/classes.ts",
+      "type": "registry:lib",
+      "target": "components/rich-text-editor/classes.ts"
+    },
+    {
+      "path": "src/components/rich-text-editor/html/index.ts",
+      "type": "registry:component",
+      "target": "components/rich-text-editor/html.ts"
+    },
+    {
+      "path": "src/components/rich-text-editor/index.ts",
+      "type": "registry:lib",
+      "target": "components/rich-text-editor/index.ts"
+    },
+    {
+      "path": "src/components/rich-text-editor/schema.ts",
+      "type": "registry:lib",
+      "target": "components/rich-text-editor/schema.ts"
+    },
+    {
+      "path": "src/components/rich-text-editor/labels.ts",
+      "type": "registry:lib",
+      "target": "components/rich-text-editor/labels.ts"
+    },
+    {
+      "path": "src/components/rich-text-editor/engine.ts",
+      "type": "registry:lib",
+      "target": "components/rich-text-editor/engine.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/rich-text"
+  ],
+  "dependencies": [
+    "effect@^4.2.0",
+    "lucide@^1.83.0",
+    "@tiptap/core@^3.35.1",
+    "@tiptap/pm@^3.35.1"
+  ]
+}

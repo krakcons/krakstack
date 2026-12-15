@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "unsaved-changes-guard-html",
+  "type": "registry:component",
+  "title": "Unsaved Changes Guard (Effect UI HTML)",
+  "description": "Confirmation for a suspended host navigation, with optional native unload protection.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/unsaved-changes-guard/html/index.ts",
+      "type": "registry:component",
+      "target": "@components/unsaved-changes-guard/html.ts"
+    },
+    {
+      "path": "src/components/unsaved-changes-guard/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/unsaved-changes-guard/schema.ts"
+    },
+    {
+      "path": "src/components/unsaved-changes-guard/index.ts",
+      "type": "registry:lib",
+      "target": "@components/unsaved-changes-guard/index.ts"
+    }
+  ]
+}

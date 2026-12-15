@@ -12,7 +12,7 @@ import {
 import { afterEach, beforeEach, vi } from "vitest";
 
 import * as m from "@/paraglide/messages";
-import { Preview as AgentPreview } from "./react.preview";
+import { Preview as AgentPreview } from "./react/preview";
 
 beforeEach(() => {
   vi.useFakeTimers();

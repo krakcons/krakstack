@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stats-card-html",
+  "title": "Stats Card (Effect UI HTML)",
+  "type": "registry:block",
+  "description": "Display a metric, title, and description with optional icon and content slots.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
+  "registryDependencies": [],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/stats-card/html/index.ts",
+      "type": "registry:component",
+      "target": "components/stats-card/html.ts"
+    },
+    {
+      "path": "src/components/stats-card/classes.ts",
+      "type": "registry:lib",
+      "target": "components/stats-card/classes.ts"
+    },
+    {
+      "path": "src/components/stats-card/schema.ts",
+      "type": "registry:lib",
+      "target": "components/stats-card/schema.ts"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ KrakStack Site is the public registry and documentation site for KrakStack. It p
 
 - A TanStack Start site for browsing KrakStack registry items.
 - Public registry JSON under `public/r/` for shadcn-compatible installation.
-- Registry metadata beside each feature in `src/components/*/registry.json`, with non-component entries in `registry.catalog.json`. Run `bun run registry:build` to regenerate the root manifest and public install files.
+- Standard shadcn `registry-item.json` manifests live beside each feature. Renderer-specific items use `react/registry-item.json` or `html/registry-item.json`. `registry.catalog.json` lists the manifests in display order. Run `bun run registry:build` to regenerate the root manifest and public install files.
 - Documentation pages for UI blocks, services, notifications, agents, lint/format config, and the KrakStack template.
 
 ## Packages

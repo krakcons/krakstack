@@ -6,7 +6,7 @@
   "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"],
   "files": [
     {
-      "path": "src/components/qr-code/react.tsx",
+      "path": "src/components/qr-code/react/index.tsx",
       "content": "import { qrCodeGeometry } from \"./index\";\nimport type { QRCodeProps } from \"./schema\";\n\nexport type { QRCodeProps } from \"./schema\";\n\nexport const QRCode = ({\n  value,\n  label,\n  size = 176,\n  className,\n}: QRCodeProps) => {\n  const qr = qrCodeGeometry(value);\n  if (!qr) return null;\n  return (\n    <svg\n      role=\"img\"\n      aria-label={label}\n      className={className}\n      width={size}\n      height={size}\n      viewBox={`0 0 ${qr.width} ${qr.width}`}\n      // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Standard SVG attribute.\n      shapeRendering=\"crispEdges\"\n    >\n      <rect width={qr.width} height={qr.width} fill=\"white\" />\n      <path d={qr.path} fill=\"black\" />\n    </svg>\n  );\n};\n",
       "type": "registry:component",
       "target": "@components/qr-code/react.tsx"
@@ -26,7 +26,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-06",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

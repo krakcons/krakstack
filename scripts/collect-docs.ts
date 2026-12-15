@@ -1,217 +1,35 @@
 import { Schema } from "effect";
+import en from "@/messages/en.json";
+import fr from "@/messages/fr.json";
+import { formatPlatformDependencies } from "@/services/docs/dependency-markdown";
 
 import { splitMarkdown } from "@/services/docs/markdown.server";
-import { DocsLocale, DocsMetadata, DocsSlug } from "@/services/docs/schema";
+import { DocsMetadata } from "@/services/docs/schema";
+import {
+  loadDocsItems,
+  type DocsItemPage as DocsPage,
+} from "@/services/docs/registry";
 
-const Guide = Schema.Struct({
-  ...DocsMetadata.fields,
-  slug: DocsSlug,
-  locale: DocsLocale,
-});
-type DocsPage = typeof Guide.Type & { source: string; sourceFile?: string };
-const readGuide = async (path: string): Promise<DocsPage> => {
-  const { metadata, body } = splitMarkdown(path, await Bun.file(path).text());
-  return {
-    ...Schema.decodeUnknownSync(Guide)(metadata),
-    source: body,
-    sourceFile: path,
-  };
-};
-const loadGuides = async (root: string) => {
-  const files = await Array.fromAsync(
-    new Bun.Glob("*/registry/*.mdx").scan({ cwd: root }),
-  );
-  return Promise.all(files.map((file) => readGuide(`${root}/${file}`)));
-};
 import {
   getHtmlInstallItem,
+  getRegistryInstallation,
   hasInstallationTabs,
 } from "@/lib/registry-installation";
 import {
   getRegistryGroup,
+  getConditionalLayerDependencies,
+  getExternalRegistryDependencies,
+  getLayerDependencies,
+  getPackageDependencies,
   getRegistryItem,
   getRegistryItemMeta,
+  getRegistryDocsSlug,
   registryItems,
+  type RegistryItem,
+  type LayerDependency,
 } from "@/lib/registry";
 
-const locales = ["en", "fr"] as const;
 const firstRegistryPageOrder = 4;
-
-const sourceCommands = (item: string) =>
-  [item, ...(getHtmlInstallItem(item) ? [`${item}-html`] : [])].map(
-    (name) => `bunx shadcn@latest add @krak-stack/${name}`,
-  );
-
-const serviceModules = new Map<string, Readonly<Record<string, string>>>([
-  [
-    "service-events",
-    {
-      "@/services/events": "@krak-stack/registry/events",
-      "@/services/opentelemetry": "@krak-stack/registry/opentelemetry",
-    },
-  ],
-  ["docs", { "@/services/docs": "@krak-stack/registry/docs" }],
-  ["clamav", { "@/services/clamav": "@krak-stack/registry/clamav" }],
-  ["service-s3", { "@/services/s3": "@krak-stack/registry/service-s3" }],
-  [
-    "service-health",
-    { "@/services/health": "@krak-stack/registry/service-health" },
-  ],
-  [
-    "service-file-extraction",
-    {
-      "@/services/file-extraction":
-        "@krak-stack/registry/service-file-extraction",
-      "@/services/s3": "@krak-stack/registry/service-s3",
-    },
-  ],
-  [
-    "service-opentelemetry",
-    {
-      "@/services/opentelemetry": "@krak-stack/registry/opentelemetry",
-      "@/services/opentelemetry/api": "@krak-stack/registry/opentelemetry/api",
-    },
-  ],
-]);
-
-const serviceUsage = (code: string, item?: string) => {
-  const modules = item && serviceModules.get(item);
-  if (!modules) return { usage: code };
-  const sourceModules = new Map(
-    Object.entries(modules).map(([source, pkg]) => [pkg, source]),
-  );
-  const rewrite = (resolve: (specifier: string) => string | undefined) =>
-    code.replace(
-      /(\bfrom\s+)(["'])([^"']+)\2/g,
-      (match: string, prefix: string, quote: string, specifier: string) => {
-        const path = resolve(specifier);
-        return path ? `${prefix}${quote}${path}${quote}` : match;
-      },
-    );
-  return {
-    usage: rewrite((specifier) => modules[specifier]),
-    sourceUsage: rewrite((specifier) => sourceModules.get(specifier)),
-  };
-};
-
-const registryUsageFiles = new Map([
-  ["docs", "src/services/docs/usage.ts"],
-  ["service-health", "src/services/health/usage.ts"],
-  ["service-file-extraction", "src/services/file-extraction/usage.ts"],
-  ["workflow-layer", "src/services/workflow.usage.ts"],
-]);
-
-const existingServiceSetup = (
-  body: string,
-  options: { item?: string; packageCommand?: string },
-) => {
-  const example = /^```(tsx?)\r?\n([\s\S]+?)\r?\n```[ \t]*$/m.exec(body);
-  if (!example)
-    throw new Error(
-      `Missing TypeScript usage for ${options.item ?? options.packageCommand}`,
-    );
-  const packageCommand =
-    options.packageCommand ??
-    (options.item && packageServices.has(options.item)
-      ? "bun add @krak-stack/registry effect@^4.2.0"
-      : undefined);
-  return {
-    serviceSetup: {
-      ...(packageCommand && { packageCommand }),
-      sourceCommands: options.item ? sourceCommands(options.item) : [],
-      ...serviceUsage(example[2].trim(), options.item),
-      language: example[1] === "tsx" ? ("tsx" as const) : ("ts" as const),
-    },
-    // The original heading/prose may still describe more examples or requirements.
-    source: body
-      .replace(example[0], "")
-      .replace(
-        /^## (Install|Installation|Usage|Utilisation)[ \t]*$/gm,
-        (_, heading: string) => `## ${serviceDetailHeadings[heading]}`,
-      ),
-  };
-};
-
-const serviceDetailHeadings: Readonly<Record<string, string>> = {
-  Install: "Installation notes",
-  Installation: "Notes d’installation",
-  Usage: "Examples",
-  Utilisation: "Exemples",
-};
-
-const packageServices = new Set([
-  "clamav",
-  "docs",
-  "service-file-extraction",
-  "service-health",
-  "service-opentelemetry",
-  "service-s3",
-]);
-
-const ServiceGuide = Schema.Struct({
-  ...Guide.fields,
-  install: Schema.Struct({
-    packages: Schema.NonEmptyArray(Schema.NonEmptyString),
-    registryItem: Schema.optional(Schema.NonEmptyString),
-  }),
-}).annotate({ identifier: "ServiceGuide" });
-
-const loadServiceDescriptions = async (): Promise<DocsPage[]> =>
-  Promise.all(
-    [
-      ...new Bun.Glob("src/services/*/description.{en,fr}.md").scanSync({
-        onlyFiles: true,
-      }),
-      ...new Bun.Glob("packages/*/src/description.{en,fr}.md").scanSync({
-        onlyFiles: true,
-      }),
-    ].map(async (path) => {
-      const { metadata, body } = splitMarkdown(
-        path,
-        await Bun.file(path).text(),
-      );
-      const { install, ...page } =
-        Schema.decodeUnknownSync(ServiceGuide)(metadata);
-      if (!path.endsWith(`/description.${page.locale}.md`))
-        throw new Error(`${path} does not match locale ${page.locale}`);
-      if (install.registryItem && !getRegistryItem(install.registryItem))
-        throw new Error(
-          `Unknown registry item ${install.registryItem} in ${path}`,
-        );
-      const marker = "<!-- service-setup -->";
-      if (body.split(marker).length !== 2)
-        throw new Error(`${path} must contain exactly one ${marker}`);
-      const usage = Bun.file(
-        path.replace(/description\.[^.]+\.md$/, "usage.ts"),
-      );
-      const packageCommand = `bun add ${install.packages.join(" ")}`;
-      const details = body.replace(marker, "");
-      const setup = (await usage.exists())
-        ? {
-            serviceSetup: {
-              packageCommand,
-              sourceCommands: install.registryItem
-                ? sourceCommands(install.registryItem)
-                : [],
-              ...serviceUsage(
-                (await usage.text()).trim(),
-                install.registryItem,
-              ),
-              language: "ts" as const,
-            },
-            source: details,
-          }
-        : existingServiceSetup(details, {
-            item: install.registryItem,
-            packageCommand,
-          });
-      return {
-        ...page,
-        ...setup,
-        sourceFile: path,
-      };
-    }),
-  );
 
 const loadConfigurationExamples = async () => {
   const [agents, bunfig, oxlint] = await Promise.all(
@@ -231,33 +49,23 @@ const loadConfigurationExamples = async () => {
   ]);
 };
 
-const loadComponentDescriptions = async (root: string, pattern: string) => {
-  const pages: DocsPage[] = [];
-  for (const locale of locales) {
-    const glob = new Bun.Glob(`${pattern}/description.${locale}.md`);
-    for await (const file of glob.scan({ cwd: root, onlyFiles: true })) {
-      const path = `${root}/${file}`;
-      const page = await readGuide(path);
-      if (page.locale !== locale)
-        throw new Error(`${path} does not match locale ${locale}`);
-      pages.push(page);
-    }
-  }
-  return pages;
-};
-
-// These items remain installable; their canonical guides are hand-written.
-const supersededRegistryPages = new Set([
-  "service-events",
-  "service-notification",
-  "notification-channel-email-ses",
-]);
+const loadDescriptions = () =>
+  loadDocsItems({
+    itemsDir: ".",
+    pattern: "{src,packages,registry}/**",
+    platforms: [
+      { name: "React", value: "react", registrySuffix: "" },
+      { name: "Effect UI HTML", value: "html" },
+    ],
+    registry: { path: "registry.json", namespace: "@krak-stack" },
+  });
 
 const sectionByGroup = {
   Components: "components",
   Configuration: "configuration",
   Libraries: "libraries",
   Notifications: "notifications",
+  Providers: "providers",
   Registry: "registry",
   Services: "services",
 } satisfies Record<string, string>;
@@ -273,117 +81,208 @@ const withInstallSection = (source: string, name: string) => {
     : `${source.slice(0, nextHeading)}${section}${source.slice(nextHeading)}`;
 };
 
-const registryPages = async (
-  reservedOrders: Set<number>,
-  registryGuides: ReadonlyArray<DocsPage>,
-  configurationExamples: ReadonlyMap<string, string>,
-): Promise<DocsPage[]> => {
-  let nextOrder = firstRegistryPageOrder;
-  const orderedItems = registryItems
-    .filter((item) => !supersededRegistryPages.has(item.name))
-    .map((item) => {
-      while (reservedOrders.has(nextOrder)) nextOrder++;
-      return { item, order: nextOrder++ };
-    });
-  return Promise.all(
-    locales.flatMap((locale) =>
-      orderedItems.map(async ({ item, order }): Promise<DocsPage> => {
-        const meta = getRegistryItemMeta(item);
-        const title = item.title ?? item.name;
-        const guide = registryGuides.find(
-          (page) => page.slug === item.name && page.locale === locale,
-        );
-        const htmlItem = getHtmlInstallItem(item.name);
-        const body =
-          guide?.source ?? item.docs ?? `## Overview\n\n${item.description}`;
-        const group = getRegistryGroup(item);
-        const usageFile = registryUsageFiles.get(item.name);
-        const setup = guide?.serviceSetup
-          ? { serviceSetup: guide.serviceSetup, source: body }
-          : group === "Services"
-            ? usageFile
-              ? {
-                  serviceSetup: {
-                    ...(packageServices.has(item.name) && {
-                      packageCommand:
-                        item.name === "docs"
-                          ? "bun add @krak-stack/registry effect@^4.2.0 @effect/platform-node@^4.2.0"
-                          : "bun add @krak-stack/registry effect@^4.2.0",
-                    }),
-                    sourceCommands: sourceCommands(item.name),
-                    ...serviceUsage(
-                      (await Bun.file(usageFile).text()).trim(),
-                      item.name,
-                    ),
-                    language: "ts" as const,
-                  },
-                  source: body,
-                }
-              : existingServiceSetup(body, { item: item.name })
-            : { source: withInstallSection(body, item.name) };
-        const example = configurationExamples.get(item.name);
-        const createdAt = meta?.createdAt?.toISOString();
-        const updatedAt = guide?.updatedAt ?? meta?.updatedAt?.toISOString();
-        const dates = {
-          ...(createdAt && { createdAt }),
-          ...(updatedAt && { updatedAt }),
-        };
-        return {
-          slug: item.name,
-          legacySlugs: htmlItem
-            ? [...(guide?.legacySlugs ?? []), htmlItem.name]
-            : (guide?.legacySlugs ?? []),
-          title: guide?.title ?? title,
-          description: guide?.description ?? item.description,
-          ...(guide?.icon !== undefined && { icon: guide.icon }),
-          order,
-          locale,
-          section:
-            item.name === "notification-menu"
-              ? "notifications"
-              : guide?.section === "assets"
-                ? "assets"
-                : sectionByGroup[group],
-          ...dates,
-          ...(guide?.sourceFile && { sourceFile: guide.sourceFile }),
-          ...setup,
-          source: example ? `${setup.source}\n\n${example}` : setup.source,
-        };
-      }),
+const dependencyAppendix = (page: DocsPage, item?: RegistryItem) => {
+  // Docs are generated before Vite compiles Paraglide. These messages are
+  // static build-time copy, so read the translation catalogs directly.
+  const copy = page.locale === "fr" ? fr : en;
+  const html =
+    item && !page.serviceSetup ? getHtmlInstallItem(item.name) : undefined;
+  const meta = item && getRegistryItemMeta(item);
+  const conditions = {
+    "custom-s3": copy.registry_docs_s3_endpoint_condition,
+    "asset-workflows": copy.registry_docs_asset_workflows_condition,
+    "asset-scanning": copy.registry_docs_asset_scanning_condition,
+    "event-storage": copy.registry_docs_event_storage_condition,
+    "event-subscribers": copy.registry_docs_event_subscribers_condition,
+    "notification-delivery": copy.registry_docs_notification_delivery_condition,
+    "notification-reminders":
+      copy.registry_docs_notification_reminders_condition,
+  };
+  const entries = (title: string, values?: readonly string[]) =>
+    values?.length
+      ? [
+          `**${title}**\n\n${[...new Set(values)].map((value) => `- ${value}`).join("\n")}`,
+        ]
+      : [];
+  const link = (label: string, href: string) => `[\`${label}\`](${href})`;
+  const docsHref = (slug: string) =>
+    `/${page.locale}/docs/${encodeURIComponent(slug)}`;
+  const packageLink = (dependency: string) => {
+    const versionAt = dependency.indexOf("@", 1);
+    const name = versionAt === -1 ? dependency : dependency.slice(0, versionAt);
+    return link(
+      dependency,
+      `https://www.npmjs.com/package/${encodeURIComponent(name)}`,
+    );
+  };
+  const primitiveLink = (dependency: string) =>
+    link(
+      dependency,
+      dependency.startsWith("@effectcn/")
+        ? "https://www.effectcn.com/"
+        : `https://ui.shadcn.com/docs/components/${encodeURIComponent(dependency)}`,
+    );
+  const registryLink = (dependency: string) =>
+    dependency.startsWith("@krak-stack/")
+      ? link(
+          dependency,
+          docsHref(
+            getRegistryDocsSlug(dependency.slice("@krak-stack/".length)),
+          ),
+        )
+      : /^https?:\/\//.test(dependency)
+        ? link(dependency, encodeURI(dependency))
+        : primitiveLink(dependency);
+  const effectSource =
+    "https://github.com/Effect-TS/effect/blob/main/packages/effect/src";
+  const s3Source =
+    "https://github.com/alchemy-run/distilled/tree/main/packages/s3#use-it-with-your-own-keys";
+  const layerLinks = {
+    "cluster-sharding": `${effectSource}/cluster/Sharding.ts`,
+    "cluster-message-storage": `${effectSource}/cluster/MessageStorage.ts`,
+    "sql-client": `${effectSource}/sql/SqlClient.ts`,
+    "s3-credentials": s3Source,
+    "s3-endpoint": s3Source,
+    "http-client": `${effectSource}/http/HttpClient.ts`,
+    "file-system": `${effectSource}/FileSystem.ts`,
+    "workflow-engine": docsHref("workflow-layer"),
+    otlp: docsHref("service-opentelemetry"),
+    dns: `${effectSource}/net/Dns.ts`,
+    "notification-transports": docsHref("notifications"),
+    "reminder-handlers": docsHref("notifications"),
+    clamav: docsHref("clamav"),
+  } satisfies Record<LayerDependency, string>;
+  const layerLink = (dependency: LayerDependency) =>
+    link(dependency, layerLinks[dependency]);
+  const perPlatform = (
+    read: (variant?: RegistryItem) => readonly string[] | undefined,
+    format: (dependency: string) => string,
+  ) =>
+    formatPlatformDependencies(
+      [
+        { name: "React", dependencies: read(item) },
+        ...(html ? [{ name: "Effect UI HTML", dependencies: read(html) }] : []),
+      ],
+      format,
+    );
+  const groups = [
+    ...entries(
+      copy.registry_docs_runtime,
+      meta?.runtimeDependencies?.map((runtime) =>
+        link(runtime, "https://bun.com/"),
+      ),
     ),
-  );
+    ...entries(
+      copy.registry_docs_service_dependencies,
+      getLayerDependencies(page.slug, item)?.map(layerLink),
+    ),
+    ...entries(
+      copy.registry_docs_conditional_service_dependencies,
+      getConditionalLayerDependencies(page.slug, item)?.map(
+        ({ dependency, when }) =>
+          `${layerLink(dependency)} — ${conditions[when]}`,
+      ),
+    ),
+    ...entries(
+      copy.registry_docs_packages,
+      perPlatform(
+        (variant) => getPackageDependencies(page.slug, variant),
+        packageLink,
+      ),
+    ),
+    ...entries(
+      copy.registry_docs_dev_dependencies,
+      perPlatform((variant) => variant?.devDependencies, packageLink),
+    ),
+    ...entries(
+      copy.registry_docs_registry_dependencies,
+      perPlatform((variant) => variant?.registryDependencies, registryLink),
+    ),
+    ...entries(
+      copy.registry_docs_external_primitives,
+      perPlatform(
+        (variant) => getExternalRegistryDependencies(variant, page.sourceFile),
+        primitiveLink,
+      ),
+    ),
+  ];
+  return groups.length
+    ? `## ${copy.registry_docs_dependencies}\n\n${groups.join("\n\n")}`
+    : undefined;
+};
+
+const registryPage = (
+  { itemExamples, ...guide }: DocsPage,
+  item: RegistryItem,
+  order: number,
+  example?: string,
+): DocsPage => {
+  const meta = getRegistryItemMeta(item);
+  const htmlItem = getHtmlInstallItem(item.name);
+  const source = guide.serviceSetup
+    ? guide.source
+    : withInstallSection(guide.source, item.name);
+  const platforms = (itemExamples?.platforms ?? []).flatMap((platform) => {
+    const { value } = platform;
+    if (value !== "react" && value !== "html") return [];
+    const { packagePath, packageName } = getRegistryInstallation(item, value);
+    return packagePath
+      ? [{ ...platform, packagePath, packageCommand: `bun add ${packageName}` }]
+      : [];
+  });
+  const createdAt = meta?.createdAt?.toISOString() ?? guide.createdAt;
+  const updatedAt = guide.updatedAt ?? meta?.updatedAt?.toISOString();
+  return {
+    ...guide,
+    legacySlugs: [
+      ...new Set([
+        ...(guide.legacySlugs ?? []),
+        ...(htmlItem ? [htmlItem.name] : []),
+      ]),
+    ],
+    order,
+    section:
+      item.name === "notification-menu"
+        ? "notifications"
+        : guide.section === "assets"
+          ? "assets"
+          : sectionByGroup[getRegistryGroup(item)],
+    ...(createdAt && { createdAt }),
+    ...(updatedAt && { updatedAt }),
+    ...(platforms.length > 0 && { itemExamples: { platforms } }),
+    source: example ? `${source}\n\n${example}` : source,
+  };
+};
+
+const packagePage = (page: DocsPage): DocsPage => {
+  const feature = /^packages\/notifications\/src\/components\/([^/]+)\//.exec(
+    page.sourceFile ?? "",
+  )?.[1];
+  if (!feature || !page.itemExamples) return page;
+  return {
+    ...page,
+    itemExamples: {
+      packageCommand: "bun add @krak-stack/notifications @krak-stack/registry",
+      packageStylesheet: "@krak-stack/notifications/tailwind.css",
+      platforms: page.itemExamples.platforms.map((platform) => ({
+        ...platform,
+        packagePath: `@krak-stack/notifications/admin/${feature}/${platform.value}`,
+      })),
+    },
+  };
 };
 
 export const loadRegistryDocsPages = async () => {
-  const [
-    contentPages,
-    componentDescriptions,
-    packageComponents,
-    serviceDescriptions,
-    configurationExamples,
-  ] = await Promise.all([
-    loadGuides("src/content/docs"),
-    Promise.all([
-      loadComponentDescriptions("src/components", "*"),
-      loadComponentDescriptions("src/services", "docs/components"),
-      loadComponentDescriptions("src/services", "events/client/components/*"),
-    ]).then((pages) => pages.flat()),
-    loadComponentDescriptions("packages", "*/src/components/*"),
-    loadServiceDescriptions(),
+  const [guides, configurationExamples] = await Promise.all([
+    loadDescriptions(),
     loadConfigurationExamples(),
   ]);
-  const registryGuides = [
-    ...componentDescriptions,
-    ...packageComponents.filter((page) =>
-      registryItems.some(({ name }) => name === page.slug),
-    ),
-    ...contentPages,
-    ...serviceDescriptions,
-  ];
-  const standalonePages = [...packageComponents, ...serviceDescriptions].filter(
-    (page) => !registryItems.some(({ name }) => name === page.slug),
+  const catalogNames = new Set(registryItems.map(({ name }) => name));
+  const reservedOrders = new Set(
+    guides
+      .filter(({ slug }) => !catalogNames.has(slug))
+      .map(({ order }) => order),
   );
-  const reservedOrders = new Set(standalonePages.map((page) => page.order));
   for await (const file of new Bun.Glob("{en,fr}/**/*.md").scan({
     cwd: "public/content",
   })) {
@@ -391,12 +290,26 @@ export const loadRegistryDocsPages = async () => {
     const { metadata } = splitMarkdown(path, await Bun.file(path).text());
     reservedOrders.add(Schema.decodeUnknownSync(DocsMetadata)(metadata).order);
   }
-  return [
-    ...standalonePages,
-    ...(await registryPages(
-      reservedOrders,
-      registryGuides,
-      configurationExamples,
-    )),
-  ];
+  const documented = new Set(guides.map(({ slug }) => slug));
+  const catalogOrders = new Map<string, number>();
+  let nextOrder = firstRegistryPageOrder;
+  for (const { name } of registryItems) {
+    if (!documented.has(name)) continue;
+    while (reservedOrders.has(nextOrder)) nextOrder++;
+    catalogOrders.set(name, nextOrder++);
+  }
+  return guides.map((guide) => {
+    const item = getRegistryItem(guide.slug);
+    const order = catalogOrders.get(guide.slug);
+    const page =
+      item && order !== undefined
+        ? registryPage(
+            guide,
+            item,
+            order,
+            configurationExamples.get(guide.slug),
+          )
+        : packagePage(guide);
+    return { ...page, appendix: dependencyAppendix(page, item) };
+  });
 };

@@ -15,7 +15,7 @@ import {
   NotificationSuppressions,
   NotificationSuppressionAudit,
   type SendOperationsProps,
-} from "./react.js";
+} from "./react/index.js";
 import { sendOperationsMessages } from "@/agent-examples/send/operations.messages";
 afterEach(cleanup);
 const m = sendOperationsMessages("en");

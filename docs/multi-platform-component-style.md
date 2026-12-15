@@ -17,21 +17,22 @@ component pages use the same list. These are informational requirements, not
 
 Keep each component in one directory under `src/components/`. Add only the files it needs:
 
-| File                             | What belongs there                                                                                             |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `index.ts`                       | Shared model options and behaviours, and localized defaults and override resolution                            |
-| `schema.ts`                      | Shared Effect schemas for component props, inputs, form state, and request payloads, plus their inferred types |
-| `react.tsx` or `react.ts`        | React view and event wiring; use `.ts` when there is no JSX                                                    |
-| `html.ts`                        | Effect UI HTML markup and event wiring, using Kit parts where they fit                                         |
-| `classes.ts`                     | Optional feature layout classes that both web views use internally                                             |
-| `index.test.ts`                  | Shared model tests without renderer imports                                                                    |
-| `react.test.tsx`, `html.test.ts` | Renderer-specific tests, when needed                                                                           |
+| File                                  | What belongs there                                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `index.ts`                            | Shared model options and behaviours, and localized defaults and override resolution                            |
+| `schema.ts`                           | Shared Effect schemas for component props, inputs, form state, and request payloads, plus their inferred types |
+| `react/index.tsx` or `react/index.ts` | React view and event wiring; use `.ts` when there is no JSX                                                    |
+| `html/index.ts`                       | Effect UI HTML markup and event wiring, using Kit parts where they fit                                         |
+| `react/`, `html/`                     | Platform-specific preview, usage snippet, and shadcn item manifest                                             |
+| `classes.ts`                          | Optional feature layout classes that both web views use internally                                             |
+| `index.test.ts`                       | Shared model tests without renderer imports                                                                    |
+| `react.test.tsx`, `html.test.ts`      | Renderer-specific tests, when needed                                                                           |
 
-Start a React-only feature with `react.tsx` (or `react.ts`), `react.preview.tsx`, and `react.usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
+Start a React-only feature with `react/index.tsx` (or `react/index.ts`), `react/preview.tsx`, and `react/usage.tsx`. Keep its existing state and behaviour. Add a shared `index.ts` model and HTML files only when a second renderer needs them. The docs keep the Platform tab list visible, with React as the only tab.
 
 Use the same layout under `packages/<package>/src/components/` for package-owned
-features. Keep previews, usage snippets, and localized descriptions beside the
-view. Package-only features have no shadcn item; document their npm import and
+features. Put previews and usage snippets in the platform directories, and keep
+localized descriptions at the feature root. Package-only features have no shadcn item; document their npm import and
 install command instead. For example, Notifications exposes
 `@krak-stack/notifications/admin/contacts/react`.
 
@@ -51,7 +52,7 @@ Use this pattern from the start for every new or ported multi-platform component
 Both renderers use the same options, behaviours, and service layers. React renders JSX; Effect UI HTML supplies a `view` callback. For example, a members table can declare its `members` query and refresh behaviour once:
 
 ```tsx
-// react.tsx
+// react/index.tsx
 import { React } from "@krak-stack/registry/effect-ui-adapter/react";
 
 const MembersTableModel = React.component(membersTableOptions)
@@ -65,7 +66,7 @@ export const MembersTable = (props: MembersTableProps) => {
 ```
 
 ```ts
-// html.ts
+// html/index.ts
 import { Html } from "effect/ui/html";
 
 export const MembersTable = Html.component(membersTableOptions)
@@ -133,7 +134,7 @@ import { SupportDialog as ReactSupportDialog } from "@/components/support/react"
 import { SupportDialog as HtmlSupportDialog } from "@/components/support/html";
 ```
 
-Use upstream Button, Dialog, and Field rather than KrakStack wrappers. The npm build discovers `src/components/<name>/react.tsx` (or `react.ts`) and `html.ts` automatically and exposes them as `@krak-stack/registry/<name>/react` and `/html`. Source installs use separate registry items so each renderer can declare its own dependencies. The registry does not expose a separate theme or Native Button.
+Use upstream Button, Dialog, and Field rather than KrakStack wrappers. The npm build discovers `src/components/<name>/react/index.tsx` (or `react/index.ts`) and `html/index.ts` automatically and exposes them as `@krak-stack/registry/<name>/react` and `/html`. Source installs use separate registry items so each renderer can declare its own dependencies. The registry does not expose a separate theme or Native Button.
 
 ## Web styles
 
@@ -149,15 +150,15 @@ Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidd
 
 ## Registry docs
 
-Keep each feature's registry entries in its `registry.json`, including the `-html` item when present. Each entry has a unique numeric `order` (preserving catalog order) and an `item` with explicit install files, targets, and dependencies. Do not edit the generated root manifest or infer install files from the directory. Run `bun run registry:build` after changes, or `bun run registry:generate --check` to verify the root manifest is current.
+Keep a standard [shadcn item manifest](https://ui.shadcn.com/schema/registry-item.json) for each installable item. Put React and HTML manifests alongside their renderer in `react/registry-item.json` and `html/registry-item.json`; shared items use `registry-item.json` in the feature directory. List each manifest path in `registry.catalog.json` in display order. Declare install files, targets, and dependencies explicitly; source paths are relative to the repository root and need not match install targets. Existing flat renderer targets still install as `react.tsx` or `html.ts`. Do not edit the generated root manifest. Run `bun run registry:build` after changes, or `bun run registry:generate --check` to verify the root manifest is current.
 
-- The docs discover `react.preview.tsx` and `html.preview.ts` beside the registry item's component files. Each exports a runnable `Preview`. The shared docs host mounts the HTML preview, which must be self-contained.
-- Write the snippets in `react.usage.tsx` and `html.usage.ts`. The docs display these files as raw source in Usage, separately from the live demos.
-- Keep component prose beside the renderers in `description.en.md` and `description.fr.md`. Use the standard docs frontmatter with the canonical registry item name as `slug`. Older guides can stay in `src/content/docs/{en,fr}/registry/` until migrated. Leave descriptions, previews, and usage files out of npm exports and source installs.
-- Use one platform selector to switch both the live **Preview** and the matching **Usage** example.
+- Put live demos in `react/preview.tsx` and `html/preview.ts`. Each exports a runnable `Preview`. The docs build records the discovered preview paths, and the shared docs host loads the demos from those paths. HTML previews must be self-contained.
+- Write the snippets in `react/usage.tsx` and `html/usage.ts`. The docs display these files as raw source in Usage, separately from the live demos. The shared build-time loader still accepts flat example filenames from existing consumers.
+- Keep component prose beside the renderers in `description.en.md` and `description.fr.md`. Use the standard docs frontmatter with the canonical registry item name as `slug`. Leave descriptions, previews, and usage files out of npm exports and source installs.
+- Use `writeDocsItems` for the **Preview → Installation → Usage → Description → Dependencies** sequence. Each live preview is referenced by a key in its platform tab; the host supplies the registered module. Installation has separate Package and Command tabs.
 - Show how to compose the component in the selected platform: JSX in React and `ComponentName(h, { props })` inside an Effect UI HTML view. Include any required command layer, but leave `BrowserHost` setup to app-level guides.
-- Keep **Installation** separate, with **Package** and **Command** tabs. The selected platform determines the install target: the base registry item for React and its `-html` companion for Effect UI HTML. The docs derive the npm subpath from the renderer file’s directory and the shadcn command from the registry item name.
-- Include **Preview**, **Usage**, and **Installation** in the table of contents wherever they appear. Put **Dependencies** at the bottom, before the footer, and list it last in the table of contents.
+- The platform’s Markdown panel includes its npm subpath, usage snippet, and shadcn command. Services and libraries can use package and source tabs instead.
+- Let Markdown headings supply the table of contents. Keep the shared **Dependencies** section at the end.
 
 ### Preview parity
 

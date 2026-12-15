@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "danger-confirmation-html",
+  "type": "registry:component",
+  "title": "Danger Confirmation (Effect UI HTML)",
+  "description": "Confirm a host-owned destructive action in Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "Compose DangerConfirmation in an Effect UI HTML view and provide the host action with RunConfirmation.layerFromConfirm. See /docs/danger-confirmation and select Effect UI · HTML.",
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "files": [
+    {
+      "path": "src/components/danger-confirmation/classes.ts",
+      "type": "registry:lib",
+      "target": "@components/danger-confirmation/classes.ts"
+    },
+    {
+      "path": "src/components/danger-confirmation/html/index.ts",
+      "type": "registry:component",
+      "target": "@components/danger-confirmation/html.ts"
+    },
+    {
+      "path": "src/components/danger-confirmation/index.ts",
+      "type": "registry:lib",
+      "target": "@components/danger-confirmation/index.ts"
+    },
+    {
+      "path": "src/components/danger-confirmation/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/danger-confirmation/schema.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0"]
+}

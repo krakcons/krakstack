@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "httpapi-toolkit",
+  "title": "HttpApi Toolkit",
+  "description": "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client.",
+  "type": "registry:lib",
+  "registryDependencies": ["@krak-stack/httpapi-adapter"],
+  "dependencies": ["effect@latest"],
+  "files": [
+    {
+      "path": "src/lib/httpapi-toolkit.ts",
+      "type": "registry:file",
+      "target": "lib/httpapi-toolkit.ts"
+    }
+  ],
+  "meta": {
+    "updatedAt": "2026-12-14"
+  }
+}

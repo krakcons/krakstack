@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "query-helpers",
+  "title": "Query Helpers",
+  "description": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
+  "type": "registry:lib",
+  "meta": {
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": ["effect@latest"],
+  "files": [
+    {
+      "path": "src/lib/query.ts",
+      "type": "registry:file",
+      "target": "lib/query.ts"
+    }
+  ]
+}

@@ -8,8 +8,8 @@ This source-only example shows how React and Effect UI HTML share a props schema
 
 | Platform       | Preview                                  | Usage                                |
 | -------------- | ---------------------------------------- | ------------------------------------ |
-| React          | [`react.preview.tsx`](react.preview.tsx) | [`react.usage.tsx`](react.usage.tsx) |
-| Effect UI HTML | [`html.preview.ts`](html.preview.ts)     | [`html.usage.ts`](html.usage.ts)     |
+| React          | [`react/preview.tsx`](react/preview.tsx) | [`react/usage.tsx`](react/usage.tsx) |
+| Effect UI HTML | [`html/preview.ts`](html/preview.ts)     | [`html/usage.ts`](html/usage.ts)     |
 
 Both previews use the same [examples](index.preview.ts), starting at `0` and `5`. Import the counter from the renderer file for your platform. There is no package export or shadcn install command for this example.
 

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block-html",
+  "title": "Code Block (Effect UI HTML)",
+  "type": "registry:block",
+  "description": "Render syntax-highlighted code with localized clipboard feedback and escaped source.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
+  "registryDependencies": [
+    "@krak-stack/krakstack-provider-html",
+    "@krak-stack/copy-button-html"
+  ],
+  "dependencies": ["effect@^4.2.0", "@tanstack/highlight"],
+  "files": [
+    {
+      "path": "src/components/code-block/classes.ts",
+      "type": "registry:lib",
+      "target": "components/code-block/classes.ts"
+    },
+    {
+      "path": "src/components/code-block/html/index.ts",
+      "type": "registry:component",
+      "target": "components/code-block/html.ts"
+    },
+    {
+      "path": "src/components/code-block/index.ts",
+      "type": "registry:lib",
+      "target": "components/code-block/index.ts"
+    },
+    {
+      "path": "src/components/code-block/schema.ts",
+      "type": "registry:lib",
+      "target": "components/code-block/schema.ts"
+    }
+  ]
+}

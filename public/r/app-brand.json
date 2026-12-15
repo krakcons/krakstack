@@ -6,7 +6,7 @@
   "dependencies": ["lucide-react", "effect@^4.2.0"],
   "files": [
     {
-      "path": "src/components/app-brand/react.tsx",
+      "path": "src/components/app-brand/react/index.tsx",
       "content": "import type { ComponentProps } from \"react\";\nimport type { LucideIcon } from \"lucide-react\";\nimport { appBrandClasses } from \"./classes\";\nimport type { AppBrandSharedProps } from \"./schema\";\n\nexport type { AppBrandClassNames } from \"./schema\";\n\ntype AppBrandVisualProps =\n  { icon: LucideIcon } | { imageSrc: string; icon?: LucideIcon };\n\nexport type AppBrandProps = AppBrandSharedProps &\n  AppBrandVisualProps &\n  Omit<ComponentProps<\"div\">, keyof AppBrandSharedProps | \"children\">;\n\nexport function AppBrand({\n  label,\n  subtitle,\n  icon: Icon,\n  imageSrc,\n  className,\n  classNames,\n  classes: classOverrides,\n  variant,\n  ...props\n}: AppBrandProps) {\n  const classes = appBrandClasses(\n    {\n      label,\n      subtitle,\n      className,\n      classNames,\n      classes: classOverrides,\n      variant,\n    },\n    Boolean(imageSrc),\n  );\n  return (\n    <div data-slot=\"app-brand\" className={classes.root} {...props}>\n      <div data-slot=\"app-brand-visual\" className={classes.visual}>\n        {imageSrc ? (\n          <img\n            data-slot=\"app-brand-image\"\n            src={imageSrc}\n            alt={label}\n            className={classes.image}\n          />\n        ) : Icon ? (\n          <Icon\n            data-slot=\"app-brand-icon\"\n            className={classes.icon}\n            color={classes.iconColor}\n          />\n        ) : null}\n      </div>\n      <div data-slot=\"app-brand-content\" className={classes.content}>\n        <span data-slot=\"app-brand-label\" className={classes.label}>\n          {label}\n        </span>\n        {subtitle ? (\n          <span data-slot=\"app-brand-subtitle\" className={classes.subtitle}>\n            {subtitle}\n          </span>\n        ) : null}\n      </div>\n    </div>\n  );\n}\n",
       "type": "registry:component",
       "target": "components/app-brand/react.tsx"
@@ -31,7 +31,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
   "type": "registry:block"

@@ -25,7 +25,7 @@
       "target": "lib/access/table/classes.ts"
     },
     {
-      "path": "src/lib/access/table/html.ts",
+      "path": "src/lib/access/table/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { Html } from \"effect/ui/html\";\nimport { Check, Minus } from \"@/lib/lucide-effect\";\nimport { accessTableClasses as styles } from \"./classes\";\nimport { accessTable } from \"./index\";\nimport { AccessTablePropsSchema } from \"./schema\";\n\nexport type { AccessTableProps } from \"./schema\";\n\nexport const AccessTable = Html.component({\n  name: \"AccessTable\",\n  props: AccessTablePropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { text, tables } = accessTable(h.props);\n    return h.div.class(styles.root).children(\n      tables.map(({ title, columns, rows }) =>\n        h.div.class(styles.scroll).children(\n          h.table.class(styles.table).children(\n            h.caption.class(styles.caption).children(title),\n            h.thead.class(styles.header).children(\n              h.tr.children(\n                h.th\n                  .class(styles.cell)\n                  .attr(\"scope\", \"col\")\n                  .children(text.resource),\n                h.th\n                  .class(styles.cell)\n                  .attr(\"scope\", \"col\")\n                  .children(text.action),\n                columns.map(({ label }) =>\n                  h.th.class(styles.grant).attr(\"scope\", \"col\").children(label),\n                ),\n              ),\n            ),\n            h.tbody.children(\n              rows.map(\n                ({ resource, action, resourceLabel, actionLabel, cells }) =>\n                  h.tr.class(styles.row).children(\n                    h.td\n                      .class(styles.cell)\n                      .children(\n                        resourceLabel,\n                        h.code.class(styles.code).children(resource),\n                      ),\n                    h.th\n                      .class(styles.cell)\n                      .attr(\"scope\", \"row\")\n                      .children(\n                        actionLabel,\n                        h.code.class(styles.code).children(action),\n                      ),\n                    cells.map(({ allowed }) =>\n                      h.td\n                        .class(styles.grant)\n                        .children(\n                          h.span\n                            .class(\"sr-only\")\n                            .children(allowed ? text.allowed : text.denied),\n                          (allowed ? Check : Minus)(h, {\n                            size: 16,\n                            className: allowed ? styles.allowed : styles.denied,\n                          }),\n                        ),\n                    ),\n                  ),\n              ),\n            ),\n          ),\n        ),\n      ),\n    );\n  },\n});\n",
       "type": "registry:component",
       "target": "lib/access/table/html.ts"
@@ -39,7 +39,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-07"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

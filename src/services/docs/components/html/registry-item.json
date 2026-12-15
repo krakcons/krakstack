@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "docs-html",
+  "title": "Documentation (Effect UI HTML)",
+  "description": "Localized Markdown documentation with navigation and search.",
+  "type": "registry:component",
+  "meta": {
+    "updatedAt": "2026-12-14",
+    "createdAt": "2026-12-03",
+    "runtimeDependencies": ["bun"],
+    "layerDependencies": ["file-system"]
+  },
+  "registryDependencies": [
+    "@krak-stack/app-brand-html",
+    "@krak-stack/search-menu-html",
+    "@krak-stack/sidebar-layout-html",
+    "@krak-stack/markdown-html",
+    "@krak-stack/loading-html"
+  ],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/services/docs/components/html/index.ts",
+      "type": "registry:component",
+      "target": "services/docs/components/html.ts"
+    },
+    {
+      "path": "src/services/docs/components/schema.ts",
+      "type": "registry:lib",
+      "target": "services/docs/components/schema.ts"
+    },
+    {
+      "path": "src/services/docs/components/index.ts",
+      "type": "registry:lib",
+      "target": "services/docs/components/index.ts"
+    },
+    {
+      "path": "src/services/docs/components/classes.ts",
+      "type": "registry:lib",
+      "target": "services/docs/components/classes.ts"
+    },
+    {
+      "path": "src/services/docs/schema.ts",
+      "type": "registry:lib",
+      "target": "services/docs/schema.ts"
+    },
+    {
+      "path": "src/services/docs/client.ts",
+      "type": "registry:lib",
+      "target": "services/docs/client.ts"
+    },
+    {
+      "path": "src/services/docs/api.group.ts",
+      "type": "registry:lib",
+      "target": "services/docs/api.group.ts"
+    },
+    {
+      "path": "src/services/docs/index.ts",
+      "type": "registry:lib",
+      "target": "services/docs/index.ts"
+    },
+    {
+      "path": "src/services/docs/markdown.server.ts",
+      "type": "registry:lib",
+      "target": "services/docs/markdown.server.ts"
+    },
+    {
+      "path": "src/lib/markdown/server.ts",
+      "type": "registry:lib",
+      "target": "lib/markdown/server.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

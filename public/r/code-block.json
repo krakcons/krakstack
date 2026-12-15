@@ -16,7 +16,7 @@
       "target": "components/code-block/classes.ts"
     },
     {
-      "path": "src/components/code-block/react.tsx",
+      "path": "src/components/code-block/react/index.tsx",
       "content": "import { CopyButton } from \"@/components/ui/copy-button\";\nimport { highlight } from \"@tanstack/highlight\";\nimport { useKrakstackLocale } from \"@/components/ui/krakstack-provider\";\nimport { resolveCodeBlockClasses } from \"./classes\";\nimport { codeBlockMessages, codeLanguage, codeThemeCss } from \"./index\";\nimport type { CodeBlockProps } from \"./schema\";\n\nexport { codeBlockMessages } from \"./index\";\nexport type {\n  CodeBlockMessages,\n  CodeBlockMessageTranslations,\n  CodeBlockProps,\n} from \"./schema\";\n\nexport function CodeBlock({\n  classes: classOverrides,\n  code,\n  language = \"text\",\n  locale: localeOverride,\n  messages,\n}: CodeBlockProps) {\n  const codeBlockClasses = resolveCodeBlockClasses(classOverrides);\n  const locale = useKrakstackLocale(localeOverride);\n  const normalizedLanguage = codeLanguage(language);\n  const highlighted = highlight(code, { lang: normalizedLanguage });\n\n  const labels = codeBlockMessages(locale, messages);\n\n  return (\n    <div className={codeBlockClasses.root} data-code-theme>\n      <style>{codeThemeCss}</style>\n      <div className={codeBlockClasses.header}>\n        <span className={codeBlockClasses.language}>{highlighted.lang}</span>\n        <CopyButton\n          value={code}\n          valueDescription={labels.codeDescription(highlighted.lang)}\n          variant=\"ghost\"\n          locale={locale}\n          messages={{ [locale]: labels }}\n        />\n      </div>\n      <div\n        className={codeBlockClasses.viewport}\n        dangerouslySetInnerHTML={{ __html: highlighted.html }}\n      />\n    </div>\n  );\n}\n",
       "type": "registry:component",
       "target": "components/code-block/react.tsx"
@@ -41,7 +41,7 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": ["button"]
   },
   "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",

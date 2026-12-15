@@ -191,10 +191,7 @@ const entries = Object.values(packageJson.exports)
       relativeOutput === "oxlint/anti-slop/index.js"
         ? resolve(packageRoot, "../../tools/oxlint/anti-slop/index")
         : resolve(sourceRoot, relativeOutput.replace(/\.js$/, ""));
-    const source = [
-      `${sourceWithoutExtension}.tsx`,
-      `${sourceWithoutExtension}.ts`,
-    ].find(existsSync);
+    const source = sourcePath(sourceWithoutExtension);
 
     if (!source) throw new Error(`Source not found for ${output}`);
     return [{ output: resolve(outputRoot, relativeOutput), source }];
@@ -218,6 +215,8 @@ for (const entry of new Map(
     target: entry.output.endsWith(".server.js")
       ? "bun"
       : entry.output.includes("/oxlint/") ||
+          entry.output.endsWith("/services/docs/registry.js") ||
+          entry.output.endsWith("/lib/provider-cnpg/index.js") ||
           entry.output.endsWith("/services/clamav/index.js")
         ? "node"
         : "browser",

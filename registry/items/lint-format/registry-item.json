@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lint-format",
+  "type": "registry:lib",
+  "title": "Lint & Format Config",
+  "description": "Production-ready Bun formatter and Oxlint configuration for KrakStack projects, including vendored anti-slop rules, Tailwind class sorting, and React/TypeScript correctness checks.",
+  "meta": {
+    "updatedAt": "2026-11-02"
+  },
+  "docs": "## Overview\n\n`lint-format` installs root-level Bun formatter and Oxlint configuration for KrakStack projects. It includes editable source for KrakStack's Oxlint plugin, initially based on anti-slop's opinionated rules for rejecting low-evidence TypeScript and JavaScript patterns. The plugin is vendored so each project can inspect, customize, and extend its rules.\n\n## Included Files\n\n- `bunfig.toml` — Bun formatter config with 80-column formatting, package key sorting, and Tailwind CSS class sorting\n- `.oxlintrc.json` — Oxlint config for React, TypeScript, browser, Node, and the vendored plugin\n- `tools/oxlint/anti-slop/` — editable Oxlint plugin source and shared rule utilities\n\n## Choices\n\n- Vendors plugin source instead of coupling projects to a fixed lint package release\n- Enables all anti-slop rules as errors\n- Ignores installed agent tooling and the plugin source itself\n- Uses Bun's built-in formatter with settings in the `[fmt]` section of `bunfig.toml`; no formatter dependency or package script is needed\n- Enables `sortTailwindcss` for shadcn/Tailwind projects\n- Disables `eslint/require-yield` because Effect uses generator functions as a DSL\n- Enables Vitest globals only in test files\n\n## Usage\n\nUse Bun 1.4.4 or later. Install the registry item:\n\n```bash\nbunx shadcn@latest add @krak-stack/lint-format\n```\n\nIf you already have a `bunfig.toml`, merge its existing sections with the supplied `[fmt]` section rather than replacing unrelated settings.\n\nFormat directly with Bun:\n\n```bash\nbun fmt\n```\n\nRun checks locally or in CI:\n\n```bash\nbun fmt --check\nbunx oxlint\n```",
+  "files": [
+    {
+      "path": "bunfig.toml",
+      "type": "registry:file",
+      "target": "~/bunfig.toml"
+    },
+    {
+      "path": ".oxlintrc.json",
+      "type": "registry:file",
+      "target": "~/.oxlintrc.json"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/index.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/index.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-chained-type-assertions.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-conditional-empty-object-spread.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-known-value-widening.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-known-value-widening.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-module-mocking.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-module-mocking.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-object-parameters.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-object-parameters.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-reflect-apply.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-reflect-apply.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-reflect-get.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-reflect-get.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-runtime-typeof.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-runtime-typeof.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-unknown-parameters.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-unknown-parameters.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-unknown-returns.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-unknown-returns.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-unknown-type-aliases.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-unsafe-dictionary-type.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/no-widen-then-assert.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/no-widen-then-assert.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/shared/dictionary-types.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/shared/dictionary-types.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/shared/lexical-type-parameters.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/shared/lexical-type-parameters.ts"
+    },
+    {
+      "path": "tools/oxlint/anti-slop/shared/reflect-method.ts",
+      "type": "registry:file",
+      "target": "~/tools/oxlint/anti-slop/shared/reflect-method.ts"
+    }
+  ],
+  "devDependencies": ["@oxlint/plugins", "oxlint"],
+  "dependencies": []
+}

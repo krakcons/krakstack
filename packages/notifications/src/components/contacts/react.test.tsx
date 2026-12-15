@@ -12,7 +12,7 @@ import {
 import { afterEach, vi } from "vitest";
 import type { Contact } from "@krak-stack/notifications/admin/schema";
 
-import { SendContacts, type SendContactsMessages } from "./react.js";
+import { SendContacts, type SendContactsMessages } from "./react/index.js";
 
 afterEach(cleanup);
 

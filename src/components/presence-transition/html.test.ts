@@ -4,7 +4,7 @@ import { fireEvent, waitFor } from "@testing-library/dom";
 import { Effect } from "effect";
 import { BrowserHost } from "effect/ui/html";
 import { vi } from "vitest";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 it.effect(
   "exits inertly, cancels an interrupted exit, and unmounts after a completed exit",

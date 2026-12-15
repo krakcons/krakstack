@@ -1,23 +1,23 @@
 ---
-title: Webhooks
 slug: webhooks
 locale: fr
-install:
-  packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
-description: Publiez des webhooks signés avec des migrations SQL et des workflows Effect durables gérés par le service.
+title: "Webhooks"
+description: "Publiez des webhooks signés avec des migrations SQL et des workflows Effect durables gérés par le service."
+section: "services"
 order: 21
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-12-14
+updatedAt: "2026-12-14"
+createdAt: "2026-10-31"
 ---
+
 # Webhooks
 
-`@krak-stack/registry/webhooks` gère les endpoints, les signatures, les filtres et la livraison durable. Il ne contient aucune logique propre aux apprenants, aux cours, à l'authentification ou aux notifications.
+## Installation
 
-<!-- service-setup -->
+```sh
+bun add @krak-stack/registry@^0.11.24 effect@^4.2.0
+```
 
-## Fournir une seule couche
+## Utilisation
 
 ```ts
 import { Layer } from "effect";
@@ -30,6 +30,16 @@ const webhooks = Webhooks.layer.pipe(
   Layer.provide(sharedDatabaseLayer),
 );
 ```
+
+## Description
+
+`@krak-stack/registry/webhooks` gère les endpoints, les signatures, les filtres et la livraison durable. Il ne contient aucune logique propre aux apprenants, aux cours, à l'authentification ou aux notifications.
+
+
+
+## Fournir une seule couche
+
+
 
 Fournissez le moteur de workflows SQL et le pool PostgreSQL existants de votre application. `Webhooks.layer` exécute ses migrations, enregistre son workflow et récupère automatiquement les livraisons en attente. Aucun service d'exécution, couche de workers ou indicateur de démarrage supplémentaire n'est nécessaire.
 

@@ -10,7 +10,7 @@
       "description": "Inline lightbulb guidance revealed by hovering or focusing a field or the icon, with tap support and overwrite-safe styling hooks.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
@@ -19,7 +19,7 @@
           "target": "components/ui/hint.tsx"
         },
         {
-          "path": "src/components/hint/react.tsx",
+          "path": "src/components/hint/react/index.tsx",
           "type": "registry:component",
           "target": "@components/hint/react.tsx"
         }
@@ -33,7 +33,7 @@
       "description": "Native Tiptap JSON validation, standard extensions and plain-text helpers. No custom document format or version envelope.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-01"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
@@ -67,7 +67,7 @@
       "description": "A Tiptap editor using native Tiptap JSON, standard headings and lists, safe links, mention variables and undo/redo. No KrakStack document format.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "button",
           "dropdown-menu",
@@ -82,7 +82,7 @@
           "target": "components/rich-text-editor/classes.ts"
         },
         {
-          "path": "src/components/rich-text-editor/react.tsx",
+          "path": "src/components/rich-text-editor/react/index.tsx",
           "type": "registry:component",
           "target": "components/rich-text-editor/react.tsx"
         },
@@ -145,7 +145,7 @@
       "description": "Native Tiptap editing with formatting, safe links, variables and undo/redo for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/input",
@@ -160,7 +160,7 @@
           "target": "components/rich-text-editor/classes.ts"
         },
         {
-          "path": "src/components/rich-text-editor/html.ts",
+          "path": "src/components/rich-text-editor/html/index.ts",
           "type": "registry:component",
           "target": "components/rich-text-editor/html.ts"
         },
@@ -208,7 +208,7 @@
       "description": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor. New integrations should use Email Composer.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-01",
+        "updatedAt": "2026-12-14",
         "deprecated": true,
         "replacedBy": "email-composer"
       },
@@ -248,7 +248,7 @@
       "description": "Deprecated drag-and-drop email canvas. Use Email Composer, powered by React Email's document-style rich-text editor, for new integrations.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "deprecated": true,
         "replacedBy": "email-composer",
         "externalRegistryDependencies": [
@@ -267,7 +267,7 @@
           "target": "components/email-editor/classes.ts"
         },
         {
-          "path": "src/components/email-editor/react.tsx",
+          "path": "src/components/email-editor/react/index.tsx",
           "type": "registry:component",
           "target": "components/email-editor/react.tsx"
         },
@@ -325,7 +325,7 @@
       "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the design and preview tabs.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "deprecated": true,
         "replacedBy": "email-composer",
         "externalRegistryDependencies": [
@@ -342,7 +342,7 @@
           "target": "components/email-editor/classes.ts"
         },
         {
-          "path": "src/components/email-editor/html.ts",
+          "path": "src/components/email-editor/html/index.ts",
           "type": "registry:component",
           "target": "components/email-editor/html.ts"
         },
@@ -436,7 +436,7 @@
       "description": "Document-style email writing with React Email's Tiptap extensions, native Tiptap JSON and continuous HTML/plain-text previews with variable samples. No drag-and-drop canvas.",
       "meta": {
         "createdAt": "2026-12-01",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "button",
           "dropdown-menu",
@@ -446,7 +446,7 @@
       },
       "files": [
         {
-          "path": "src/components/email-composer/react.tsx",
+          "path": "src/components/email-composer/react/index.tsx",
           "type": "registry:component",
           "target": "components/email-composer/react.tsx"
         },
@@ -509,7 +509,7 @@
       "description": "A localized time-only input with optional second and millisecond precision, scrolling columns, AM/PM and 24-hour display, bounds and configurable minute steps.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input-group", "popover"]
       },
       "files": [
@@ -524,7 +524,7 @@
           "target": "components/time-input/index.ts"
         },
         {
-          "path": "src/components/time-input/react.tsx",
+          "path": "src/components/time-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/time-input/react.tsx"
         },
@@ -554,7 +554,7 @@
       "description": "Localized wall-clock time editing with bounds and minute, second, or millisecond precision.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/input",
@@ -568,7 +568,7 @@
           "target": "components/time-input/classes.ts"
         },
         {
-          "path": "src/components/time-input/html.ts",
+          "path": "src/components/time-input/html/index.ts",
           "type": "registry:component",
           "target": "components/time-input/html.ts"
         },
@@ -598,7 +598,7 @@
       "description": "A localized calendar and typed date-only input with range constraints, clearing and accessible validation.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["calendar", "input-group", "popover"]
       },
       "files": [
@@ -613,7 +613,7 @@
           "target": "components/date-input/index.ts"
         },
         {
-          "path": "src/components/date-input/react.tsx",
+          "path": "src/components/date-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/date-input/react.tsx"
         },
@@ -648,7 +648,7 @@
       "description": "A date-only text field with a keyboard-accessible bounded calendar.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/calendar",
@@ -663,7 +663,7 @@
           "target": "components/date-input/classes.ts"
         },
         {
-          "path": "src/components/date-input/html.ts",
+          "path": "src/components/date-input/html/index.ts",
           "type": "registry:component",
           "target": "components/date-input/html.ts"
         },
@@ -693,7 +693,7 @@
       "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["input", "select"]
       },
       "files": [
@@ -703,7 +703,7 @@
           "target": "components/select-with-custom-input/classes.ts"
         },
         {
-          "path": "src/components/select-with-custom-input/react.tsx",
+          "path": "src/components/select-with-custom-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/select-with-custom-input/react.tsx"
         },
@@ -733,7 +733,7 @@
       "description": "A styled select that reveals a labeled text field for designated options, keeping option identifiers separate from custom answers.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/input", "@effectcn/select"]
       },
       "docs": "See /docs/select-with-custom-input and select Effect UI · HTML for examples and installation.",
@@ -744,7 +744,7 @@
           "target": "components/select-with-custom-input/classes.ts"
         },
         {
-          "path": "src/components/select-with-custom-input/html.ts",
+          "path": "src/components/select-with-custom-input/html/index.ts",
           "type": "registry:component",
           "target": "components/select-with-custom-input/html.ts"
         },
@@ -769,7 +769,7 @@
       "description": "Accessible transient notifications with actions, promise updates, scoped managers and configurable placement.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
@@ -783,7 +783,7 @@
           "target": "components/ui/toast.tsx"
         },
         {
-          "path": "src/components/toast/react.tsx",
+          "path": "src/components/toast/react/index.tsx",
           "type": "registry:component",
           "target": "components/toast/react.tsx"
         },
@@ -813,7 +813,7 @@
       "description": "Accessible timeout, dismiss, placement, and actions on Effect Kit Toast.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/toast"]
       },
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
@@ -824,7 +824,7 @@
           "target": "components/toast/classes.ts"
         },
         {
-          "path": "src/components/toast/html.ts",
+          "path": "src/components/toast/html/index.ts",
           "type": "registry:component",
           "target": "components/toast/html.ts"
         },
@@ -852,7 +852,7 @@
       "description": "Type five-field cron expressions with restricted syntax, automatic spacing, field validation and timezone-aware next runs.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["input"]
       },
       "files": [
@@ -867,7 +867,7 @@
           "target": "components/cron-input/index.ts"
         },
         {
-          "path": "src/components/cron-input/react.tsx",
+          "path": "src/components/cron-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/cron-input/react.tsx"
         },
@@ -892,7 +892,7 @@
       "description": "Controlled five-field cron editing with timezone-aware previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/input"]
       },
       "files": [
@@ -902,7 +902,7 @@
           "target": "components/cron-input/classes.ts"
         },
         {
-          "path": "src/components/cron-input/html.ts",
+          "path": "src/components/cron-input/html/index.ts",
           "type": "registry:component",
           "target": "components/cron-input/html.ts"
         },
@@ -927,7 +927,7 @@
       "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input", "input-group"]
       },
       "files": [
@@ -937,7 +937,7 @@
           "target": "components/phone-number-input/classes.ts"
         },
         {
-          "path": "src/components/phone-number-input/react.tsx",
+          "path": "src/components/phone-number-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/phone-number-input/react.tsx"
         },
@@ -980,7 +980,7 @@
       "description": "Searchable country selection, protected calling codes and phone validation with E.164 and separate extension output.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -995,7 +995,7 @@
           "target": "components/phone-number-input/classes.ts"
         },
         {
-          "path": "src/components/phone-number-input/html.ts",
+          "path": "src/components/phone-number-input/html/index.ts",
           "type": "registry:component",
           "target": "components/phone-number-input/html.ts"
         },
@@ -1023,7 +1023,7 @@
       "description": "Crop, zoom, position and rotate images with accessible controls and bounded PNG export.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button"]
       },
       "docs": "See /docs/image-crop-editor for controlled cropping, cross-origin image requirements and PNG export.",
@@ -1044,7 +1044,7 @@
           "target": "components/image-crop-editor/schema.ts"
         },
         {
-          "path": "src/components/image-crop-editor/react.tsx",
+          "path": "src/components/image-crop-editor/react/index.tsx",
           "type": "registry:component",
           "target": "components/image-crop-editor/react.tsx"
         },
@@ -1067,7 +1067,7 @@
       "description": "Crop, zoom, position and rotate images with keyboard-accessible controls and PNG export.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button"]
       },
       "files": [
@@ -1077,7 +1077,7 @@
           "target": "components/image-crop-editor/classes.ts"
         },
         {
-          "path": "src/components/image-crop-editor/html.ts",
+          "path": "src/components/image-crop-editor/html/index.ts",
           "type": "registry:component",
           "target": "components/image-crop-editor/html.ts"
         },
@@ -1110,7 +1110,7 @@
       "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input-group"]
       },
       "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",
@@ -1121,7 +1121,7 @@
           "target": "components/timezone-input/classes.ts"
         },
         {
-          "path": "src/components/timezone-input/react.tsx",
+          "path": "src/components/timezone-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/timezone-input/react.tsx"
         },
@@ -1159,7 +1159,7 @@
       "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox"
@@ -1173,7 +1173,7 @@
           "target": "components/timezone-input/classes.ts"
         },
         {
-          "path": "src/components/timezone-input/html.ts",
+          "path": "src/components/timezone-input/html/index.ts",
           "type": "registry:component",
           "target": "components/timezone-input/html.ts"
         },
@@ -1201,7 +1201,7 @@
       "description": "An explicit async action with pending, success, safe failure feedback and duplicate-click protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
@@ -1217,7 +1217,7 @@
           "target": "components/ui/async-action-button.tsx"
         },
         {
-          "path": "src/components/async-action-button/react.tsx",
+          "path": "src/components/async-action-button/react/index.tsx",
           "type": "registry:component",
           "target": "@components/async-action-button/react.tsx"
         },
@@ -1252,7 +1252,7 @@
       "description": "Run a host-owned async action with accessible feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button"]
       },
       "docs": "Provide the host action with RunAsyncAction.layerFromEffect or RunAsyncAction.layerFromAction. See /docs/async-action-button and select Effect UI · HTML.",
@@ -1264,7 +1264,7 @@
           "target": "@components/async-action-button/classes.ts"
         },
         {
-          "path": "src/components/async-action-button/html.ts",
+          "path": "src/components/async-action-button/html/index.ts",
           "type": "registry:component",
           "target": "@components/async-action-button/html.ts"
         },
@@ -1293,7 +1293,7 @@
       "description": "TanStack Router navigation confirmation with optional native browser-close protection for dirty forms.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["alert-dialog"]
       },
       "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
@@ -1304,7 +1304,7 @@
           "target": "components/ui/unsaved-changes-guard.tsx"
         },
         {
-          "path": "src/components/unsaved-changes-guard/react.tsx",
+          "path": "src/components/unsaved-changes-guard/react/index.tsx",
           "type": "registry:component",
           "target": "@components/unsaved-changes-guard/react.tsx"
         },
@@ -1333,7 +1333,7 @@
       "description": "Confirmation for a suspended host navigation, with optional native unload protection.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/alert-dialog",
           "@effectcn/button"
@@ -1343,7 +1343,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/unsaved-changes-guard/html.ts",
+          "path": "src/components/unsaved-changes-guard/html/index.ts",
           "type": "registry:component",
           "target": "@components/unsaved-changes-guard/html.ts"
         },
@@ -1366,7 +1366,7 @@
       "description": "A destructive-action dialog with optional exact-text confirmation, async feedback and pending dismissal protection.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "alert-dialog",
           "button",
@@ -1397,7 +1397,7 @@
           "target": "components/ui/danger-confirmation.tsx"
         },
         {
-          "path": "src/components/danger-confirmation/react.tsx",
+          "path": "src/components/danger-confirmation/react/index.tsx",
           "type": "registry:component",
           "target": "@components/danger-confirmation/react.tsx"
         },
@@ -1422,7 +1422,7 @@
       "description": "Confirm a host-owned destructive action in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/alert-dialog",
           "@effectcn/button",
@@ -1438,7 +1438,7 @@
           "target": "@components/danger-confirmation/classes.ts"
         },
         {
-          "path": "src/components/danger-confirmation/html.ts",
+          "path": "src/components/danger-confirmation/html/index.ts",
           "type": "registry:component",
           "target": "@components/danger-confirmation/html.ts"
         },
@@ -1462,7 +1462,7 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input", "label"]
       },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
@@ -1478,7 +1478,7 @@
           "target": "components/ui/editable-text.tsx"
         },
         {
-          "path": "src/components/editable-text/react.tsx",
+          "path": "src/components/editable-text/react/index.tsx",
           "type": "registry:component",
           "target": "@components/editable-text/react.tsx"
         },
@@ -1513,7 +1513,7 @@
       "description": "Inline text editing with explicit save/cancel, keyboard support, focus restoration and preserved failed drafts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/input"]
       },
       "docs": "See /docs/editable-text and select Effect UI · HTML for examples and installation.",
@@ -1524,7 +1524,7 @@
           "target": "@components/editable-text/classes.ts"
         },
         {
-          "path": "src/components/editable-text/html.ts",
+          "path": "src/components/editable-text/html/index.ts",
           "type": "registry:component",
           "target": "@components/editable-text/html.ts"
         },
@@ -1554,7 +1554,7 @@
       "description": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-11-16"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
@@ -1572,7 +1572,7 @@
       "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
       "files": [
@@ -1582,7 +1582,7 @@
           "target": "components/ui/presence-transition.tsx"
         },
         {
-          "path": "src/components/presence-transition/react.tsx",
+          "path": "src/components/presence-transition/react/index.tsx",
           "type": "registry:component",
           "target": "components/presence-transition/react.tsx"
         },
@@ -1617,14 +1617,14 @@
       "description": "Animate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately. See /docs/presence-transition.",
       "registryDependencies": [],
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/presence-transition/html.ts",
+          "path": "src/components/presence-transition/html/index.ts",
           "type": "registry:component",
           "target": "components/presence-transition/html.ts"
         },
@@ -1647,7 +1647,7 @@
       "description": "Content-driven height transitions using ResizeObserver with SSR and reduced-motion fallbacks.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
       "files": [
@@ -1657,7 +1657,7 @@
           "target": "components/ui/auto-height.tsx"
         },
         {
-          "path": "src/components/auto-height/react.tsx",
+          "path": "src/components/auto-height/react/index.tsx",
           "type": "registry:component",
           "target": "components/auto-height/react.tsx"
         },
@@ -1682,14 +1682,14 @@
       "description": "Animate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized. See /docs/auto-height.",
       "registryDependencies": [],
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/auto-height/html.ts",
+          "path": "src/components/auto-height/html/index.ts",
           "type": "registry:component",
           "target": "components/auto-height/html.ts"
         },
@@ -1712,7 +1712,7 @@
       "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
       "files": [
@@ -1727,7 +1727,7 @@
           "target": "components/ui/animated-list.tsx"
         },
         {
-          "path": "src/components/animated-list/react.tsx",
+          "path": "src/components/animated-list/react/index.tsx",
           "type": "registry:component",
           "target": "components/animated-list/react.tsx"
         },
@@ -1765,7 +1765,7 @@
       "description": "Animate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate keyed rows with controlled pointer and keyboard reordering. Pass stable keys and render each row by descriptor; onReorder returns a host message. See /docs/animated-list.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -1777,7 +1777,7 @@
           "target": "components/animated-list/classes.ts"
         },
         {
-          "path": "src/components/animated-list/html.ts",
+          "path": "src/components/animated-list/html/index.ts",
           "type": "registry:component",
           "target": "components/animated-list/html.ts"
         },
@@ -1805,7 +1805,7 @@
       "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
       "files": [
@@ -1815,7 +1815,7 @@
           "target": "components/ui/animated-number.tsx"
         },
         {
-          "path": "src/components/animated-number/react.tsx",
+          "path": "src/components/animated-number/react/index.tsx",
           "type": "registry:component",
           "target": "components/animated-number/react.tsx"
         },
@@ -1850,14 +1850,14 @@
       "description": "Animate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nAnimate formatted numeric targets, honoring reduced motion while exposing a stable target to assistive technology. See /docs/animated-number.",
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/animated-number/html.ts",
+          "path": "src/components/animated-number/html/index.ts",
           "type": "registry:component",
           "target": "components/animated-number/html.ts"
         },
@@ -1880,7 +1880,7 @@
       "description": "A keyboard-accessible menu for navigating between applications with icons, descriptions, badges and current-app indication.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",
@@ -1901,7 +1901,7 @@
           "target": "components/app-switcher/schema.ts"
         },
         {
-          "path": "src/components/app-switcher/react.tsx",
+          "path": "src/components/app-switcher/react/index.tsx",
           "type": "registry:component",
           "target": "components/app-switcher/react.tsx"
         },
@@ -1921,7 +1921,7 @@
       "description": "Localized application navigation for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/menu"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -1933,7 +1933,7 @@
           "target": "components/app-switcher/classes.ts"
         },
         {
-          "path": "src/components/app-switcher/html.ts",
+          "path": "src/components/app-switcher/html/index.ts",
           "type": "registry:component",
           "target": "components/app-switcher/html.ts"
         },
@@ -1961,7 +1961,7 @@
       "description": "A read-only value with accessible clipboard actions, optional secret masking and auto-hide.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input-group", "label"]
       },
       "docs": "## Overview\n\nA read-only copyable input modeled on Kokobi’s CopyableInput. Set showLabel to display an input label, and pass a Lucide icon to icon to display it before the value. Set secret to enable reveal/hide and optional auto-hide. Masking is presentation, not security: only supply values the current viewer is authorized to receive. See /docs/copy-value for installation, examples, API reference and accessibility guidance.",
@@ -1972,7 +1972,7 @@
           "target": "components/ui/copy-value.tsx"
         },
         {
-          "path": "src/components/copy-value/react.tsx",
+          "path": "src/components/copy-value/react/index.tsx",
           "type": "registry:component",
           "target": "@components/copy-value/react.tsx"
         },
@@ -2000,13 +2000,13 @@
       "description": "Display and copy a read-only value, with optional masking, in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/input"]
       },
       "registryDependencies": ["@krak-stack/copy-button-html"],
       "files": [
         {
-          "path": "src/components/copy-value/html.ts",
+          "path": "src/components/copy-value/html/index.ts",
           "type": "registry:component",
           "target": "@components/copy-value/html.ts"
         },
@@ -2030,7 +2030,7 @@
       "description": "A localized form for bug reports and support requests with host-owned delivery.",
       "meta": {
         "createdAt": "2026-11-23",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "button",
           "dialog",
@@ -2072,7 +2072,7 @@
           "target": "components/support/form.ts"
         },
         {
-          "path": "src/components/support/react.tsx",
+          "path": "src/components/support/react/index.tsx",
           "type": "registry:component",
           "target": "components/support/react.tsx"
         },
@@ -2102,7 +2102,7 @@
       "description": "Localized support forms and dialogs for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/dialog",
@@ -2114,7 +2114,7 @@
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
         {
-          "path": "src/components/support/html.ts",
+          "path": "src/components/support/html/index.ts",
           "type": "registry:component",
           "target": "components/support/html.ts"
         },
@@ -2153,7 +2153,7 @@
       "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "textarea"]
       },
       "docs": "## Overview\n\nPaste or type a list without losing unfinished entries. Optional file selection delegates parsing to the host. parseBulkList splits comma/newline text and deduplicates using optional normalization; it is not a CSV parser or domain validator. Extracted from Kokobi. See /docs/bulk-list-input for examples and API reference.",
@@ -2164,7 +2164,7 @@
           "target": "components/bulk-list-input/classes.ts"
         },
         {
-          "path": "src/components/bulk-list-input/react.tsx",
+          "path": "src/components/bulk-list-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/bulk-list-input/react.tsx"
         },
@@ -2193,7 +2193,7 @@
       "description": "A controlled multiline list input that preserves unfinished text, with optional file selection and explicit tokenization helpers.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/input"]
       },
       "docs": "See /docs/bulk-list-input and select Effect UI · HTML for examples and installation.",
@@ -2204,7 +2204,7 @@
           "target": "components/bulk-list-input/classes.ts"
         },
         {
-          "path": "src/components/bulk-list-input/html.ts",
+          "path": "src/components/bulk-list-input/html/index.ts",
           "type": "registry:component",
           "target": "components/bulk-list-input/html.ts"
         },
@@ -2233,7 +2233,7 @@
       "description": "Match source columns to import fields by position, with sample values and a first-row header toggle.",
       "meta": {
         "createdAt": "2026-12-10",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["checkbox", "select"]
       },
       "docs": "The host supplies parsed column headers and samples, owns the mapping, and validates the import. Bring your own shadcn Select and Checkbox. See /docs/csv-column-mapper.",
@@ -2241,7 +2241,7 @@
       "dependencies": ["react"],
       "files": [
         {
-          "path": "src/components/csv-column-mapper/react.tsx",
+          "path": "src/components/csv-column-mapper/react/index.tsx",
           "type": "registry:component",
           "target": "components/csv-column-mapper/react.tsx"
         }
@@ -2254,7 +2254,7 @@
       "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nPresent radio or checkbox choices as cards while retaining native keyboard and form semantics. Supply labels and descriptions in the application locale. Extracted from VolunteerConnector. See /docs/choice-cards for installation, examples, API reference and accessibility guidance.",
       "files": [
@@ -2264,7 +2264,7 @@
           "target": "components/choice-cards/classes.ts"
         },
         {
-          "path": "src/components/choice-cards/react.tsx",
+          "path": "src/components/choice-cards/react/index.tsx",
           "type": "registry:component",
           "target": "components/choice-cards/react.tsx"
         },
@@ -2293,7 +2293,7 @@
       "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "See /docs/choice-cards and select Effect UI · HTML for examples and installation.",
       "files": [
@@ -2303,7 +2303,7 @@
           "target": "components/choice-cards/classes.ts"
         },
         {
-          "path": "src/components/choice-cards/html.ts",
+          "path": "src/components/choice-cards/html/index.ts",
           "type": "registry:component",
           "target": "components/choice-cards/html.ts"
         },
@@ -2332,7 +2332,7 @@
       "description": "A controlled attachment showing upload progress, processing, failure, cancellation and state-appropriate retry actions.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["attachment", "button"]
       },
       "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
@@ -2353,7 +2353,7 @@
           "target": "components/upload-attachment/schema.ts"
         },
         {
-          "path": "src/components/upload-attachment/react.tsx",
+          "path": "src/components/upload-attachment/react/index.tsx",
           "type": "registry:component",
           "target": "components/upload-attachment/react.tsx"
         },
@@ -2373,7 +2373,7 @@
       "description": "Controlled upload status, progress, cancellation, and retry.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button"]
       },
       "files": [
@@ -2383,7 +2383,7 @@
           "target": "components/upload-attachment/classes.ts"
         },
         {
-          "path": "src/components/upload-attachment/html.ts",
+          "path": "src/components/upload-attachment/html/index.ts",
           "type": "registry:component",
           "target": "components/upload-attachment/html.ts"
         },
@@ -2413,7 +2413,7 @@
       "description": "Controlled, domain-neutral step navigation with underline, labelled or segmented progress and optional gentle content transitions.",
       "meta": {
         "createdAt": "2026-11-07",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Stepper\n\nInstall with `bunx shadcn@latest add @krak-stack/stepper`. Import `Stepper` and optional `StepperContent` from `@/components/ui/stepper` or the package export `@krak-stack/registry/stepper`.\n\nPass `steps`, `currentStep` and optionally `onStepSelect`. Selection only requests navigation: the host owns routing, saving, validation, completion and available steps. Previous navigation should not submit the form. Completion is explicit, never inferred from position.\n\nUse variant=\"underline\" for compact centered labels and an active underline without circles or numbers. Labelled and segmented progress remain available with horizontal, vertical or responsive orientation. Without a selection callback, progress is read-only. English/French defaults follow KrakstackProvider; locale and message overrides support other languages.\n\nStepperContent accepts the committed step ID, an explicit forward/backward direction, optional animate and optional focusTarget selector. Keep it mounted across step changes. Forward navigation slides the old panel left and the new panel in from the right; backward navigation reverses both. The paired slide takes 500ms with balanced easing inside a stationary clipped viewport, with no fade. The outgoing panel is an inert DOM copy, not a live React form; canvas content is not captured. Put outlines inside StepperContent so both move with their content. Animation is opt-in, skips initial render, respects reduced motion and never blocks navigation. Host code owns drafts and Back/Continue buttons. See /docs/stepper for integration examples and the live preview.",
       "files": [
@@ -2433,7 +2433,7 @@
           "target": "components/stepper/schema.ts"
         },
         {
-          "path": "src/components/stepper/react.tsx",
+          "path": "src/components/stepper/react/index.tsx",
           "type": "registry:component",
           "target": "components/stepper/react.tsx"
         },
@@ -2453,7 +2453,7 @@
       "description": "Controlled progress navigation and optional animated step content.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
@@ -2464,7 +2464,7 @@
           "target": "components/stepper/classes.ts"
         },
         {
-          "path": "src/components/stepper/html.ts",
+          "path": "src/components/stepper/html/index.ts",
           "type": "registry:component",
           "target": "components/stepper/html.ts"
         },
@@ -2492,7 +2492,7 @@
       "description": "Editable HEX color with a live swatch and browser-native color selection.",
       "meta": {
         "createdAt": "2026-11-05",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["input-group"]
       },
       "docs": "## Overview\n\n`ColorInput` combines a HEX input with a swatch that opens the browser’s native color chooser. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorInput } from \"@/components/color-input/react\";\n\n<ColorInput value={color} onValueChange={setColor} />\n<ColorInput defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-input`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group and `contentClassName` styles the swatch. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
@@ -2513,7 +2513,7 @@
           "target": "components/color-input/schema.ts"
         },
         {
-          "path": "src/components/color-input/react.tsx",
+          "path": "src/components/color-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/color-input/react.tsx"
         }
@@ -2528,7 +2528,7 @@
       "description": "Editable HEX color with a live swatch and browser-native color selection.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/input"]
       },
       "files": [
@@ -2538,7 +2538,7 @@
           "target": "components/color-input/classes.ts"
         },
         {
-          "path": "src/components/color-input/html.ts",
+          "path": "src/components/color-input/html/index.ts",
           "type": "registry:component",
           "target": "components/color-input/html.ts"
         },
@@ -2563,7 +2563,7 @@
       "description": "A shared TanStack Router error page with localized messages, hard refresh, home navigation, and copyable error details.",
       "meta": {
         "createdAt": "2026-09-21",
-        "updatedAt": "2026-12-11",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "empty", "textarea"]
       },
       "docs": "## Overview\n\n`ErrorComponent` is a domain-neutral TanStack Router error page for standard and Effect errors. Domain code owns error classification and localized messages. English and French defaults are selected from the explicit `locale` prop. The optional `messages` map adds or overrides labels by locale, including additional languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Setup\n\n```tsx\nimport { ErrorComponent } from \"@/components/ui/error-component\";\n\nconst router = createRouter({ routeTree, defaultErrorComponent: ErrorComponent });\nexport const Route = createRootRoute({ errorComponent: ErrorComponent });\n```\n\nRetry calls `window.location.reload()` for a full document refresh. Home navigation uses TanStack Router's `/` link, including locale rewrites. Set `retryable={false}` to hide retry. Blank messages use the localized fallback description.\n\n## Copy Error Details\n\nThe copy action includes the error name, displayed message, page pathname, capture timestamp, and locale. Clipboard failures reveal selectable text. Raw causes, request headers, URL query strings, fragments, and stack traces are not appended. Error messages are application-owned text and should be suitable for sharing.\n\nFor Effect HTTP errors, `Reference` is automatically extracted from the failed request's existing trace headers using `HttpTraceContext.fromHeaders`. W3C `traceparent`, compact `b3`, and multi-header B3 are supported. Wrapped errors are followed through their standard `cause` chain, with cycle protection. Missing or invalid trace IDs are omitted. The component never generates a new ID.\n\nOptional `diagnostics` fields add app name and release version. An explicit `reference` overrides automatic trace extraction:\n\n```tsx\n<ErrorComponent {...props} diagnostics={{ app: \"Kokobi\", version: releaseVersion }} />\n```\n\nUsers can paste the report into their support channel and the reference can be searched in tracing tools.\n\n## Effect Boundaries\n\nMap transport failures to meaningful localized domain errors while preserving the original error in `cause`. This retains the HTTP request and its automatically propagated trace ID. At promise-based router boundaries, use `Effect.runPromiseExit` and throw `Cause.squash(exit.cause)` on failure. No custom display-error class is required. Errors that discard the original HTTP error cannot supply its trace ID automatically.\n\nThe package exports `ErrorComponent`, `ErrorComponentProps`, and `ErrorComponentMessages` from `@krak-stack/registry/error-component`.",
@@ -2579,7 +2579,7 @@
           "target": "components/ui/error-component.tsx"
         },
         {
-          "path": "src/components/error-component/react.tsx",
+          "path": "src/components/error-component/react/index.tsx",
           "type": "registry:component",
           "target": "components/error-component/react.tsx"
         },
@@ -2611,7 +2611,7 @@
       "description": "Localized error view with router-owned retry and copyable diagnostics.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-11",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/input"]
       },
       "registryDependencies": [
@@ -2626,7 +2626,7 @@
           "target": "components/error-component/classes.ts"
         },
         {
-          "path": "src/components/error-component/html.ts",
+          "path": "src/components/error-component/html/index.ts",
           "type": "registry:component",
           "target": "components/error-component/html.ts"
         },
@@ -2680,7 +2680,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         },
         {
-          "path": "src/components/search-menu/react.tsx",
+          "path": "src/components/search-menu/react/index.tsx",
           "type": "registry:component",
           "target": "components/search-menu/react.tsx"
         },
@@ -2696,7 +2696,7 @@
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-08",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "command"]
       }
     },
@@ -2707,7 +2707,7 @@
       "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-08",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -2726,7 +2726,7 @@
           "target": "components/search-menu/classes.ts"
         },
         {
-          "path": "src/components/search-menu/html.ts",
+          "path": "src/components/search-menu/html/index.ts",
           "type": "registry:component",
           "target": "components/search-menu/html.ts"
         },
@@ -2753,12 +2753,12 @@
       "title": "App Brand",
       "description": "A compact, static brand mark with an icon or image, app name, and subtitle.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
       "files": [
         {
-          "path": "src/components/app-brand/react.tsx",
+          "path": "src/components/app-brand/react/index.tsx",
           "type": "registry:component",
           "target": "components/app-brand/react.tsx"
         },
@@ -2787,12 +2787,12 @@
       "description": "A compact, static brand mark for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/app-brand/html.ts",
+          "path": "src/components/app-brand/html/index.ts",
           "type": "registry:component",
           "target": "components/app-brand/html.ts"
         },
@@ -2815,7 +2815,7 @@
       "description": "Provides shared KrakStack component configuration, including the active locale.",
       "meta": {
         "createdAt": "2026-09-28",
-        "updatedAt": "2026-12-02"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
       "files": [
@@ -2825,7 +2825,7 @@
           "target": "components/ui/krakstack-provider.tsx"
         },
         {
-          "path": "src/components/krakstack-provider/react.tsx",
+          "path": "src/components/krakstack-provider/react/index.tsx",
           "type": "registry:component",
           "target": "@components/krakstack-provider/react.tsx"
         },
@@ -2849,11 +2849,11 @@
       "description": "Shares locale configuration with descendant Effect UI HTML components.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
-          "path": "src/components/krakstack-provider/html.ts",
+          "path": "src/components/krakstack-provider/html/index.ts",
           "type": "registry:component",
           "target": "@components/krakstack-provider/html.ts"
         },
@@ -2876,7 +2876,7 @@
       "title": "Copy Button",
       "description": "An accessible clipboard copy button with success and failure announcements for screen readers.",
       "meta": {
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\n`CopyButton` copies a string to the clipboard and announces copy results with an `aria-live` status region. It keeps the accessible name stable while the icon changes after a successful copy. Pass `valueDescription` for concise context, such as `install command` or `tsx code`; avoid passing the full copied value when it may be long or sensitive.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Variants\n\n- Omit `copyVariant` for the default icon-only size.\n- `copyVariant=\"sm\"` renders a smaller compact icon-only button.\n- `copyVariant=\"large\"` renders the copy label next to the icon.\n\n## Usage\n\n```tsx\nimport { CopyButton } from \"@/components/ui/copy-button\";\n\n<CopyButton\n  value=\"bun run dev\"\n  valueDescription=\"install command\"\n  copyVariant=\"large\"\n  variant=\"secondary\"\n  locale={locale}\n  messages={{ [locale]: { copy: \"Copy\", copied: \"Copied\" } }}\n/>\n```",
@@ -2887,7 +2887,7 @@
           "target": "components/ui/copy-button.tsx"
         },
         {
-          "path": "src/components/copy-button/react.tsx",
+          "path": "src/components/copy-button/react/index.tsx",
           "type": "registry:component",
           "target": "@components/copy-button/react.tsx"
         },
@@ -2922,13 +2922,13 @@
       "description": "Copy text with accessible clipboard feedback in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
         {
-          "path": "src/components/copy-button/html.ts",
+          "path": "src/components/copy-button/html/index.ts",
           "type": "registry:component",
           "target": "@components/copy-button/html.ts"
         },
@@ -2956,7 +2956,7 @@
       "title": "Loading",
       "description": "A compact loading indicator with a spinner and accessible label text.",
       "meta": {
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\n`Loading` renders a small spinner next to localized loading text. Use it inside pending pages, empty table states, cards, and inline loading regions. It defaults to the inline variant. Pass `variant=\"centered\"` for route-level pending states and `label` to override the built-in English and French default.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Loading } from \"@/components/ui/loading\";\n\n<Loading />\n<Loading variant=\"centered\" />\n<Loading label=\"Refreshing records...\" />\n```",
       "files": [
@@ -2966,7 +2966,7 @@
           "target": "components/ui/loading.tsx"
         },
         {
-          "path": "src/components/loading/react.tsx",
+          "path": "src/components/loading/react/index.tsx",
           "type": "registry:component",
           "target": "components/loading/react.tsx"
         },
@@ -2996,12 +2996,12 @@
       "description": "A loading spinner with localized status text for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "files": [
         {
-          "path": "src/components/loading/html.ts",
+          "path": "src/components/loading/html/index.ts",
           "type": "registry:component",
           "target": "components/loading/html.ts"
         },
@@ -3035,7 +3035,7 @@
       "description": "A controlled inline or dialog location picker with enum-based point or radius selection, red pins, floating suggestions and explicit confirmation.",
       "meta": {
         "createdAt": "2026-11-09",
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "dialog", "input", "select"]
       },
       "docs": "## Overview\n\n`MapMenu` is a controlled Google Maps location picker with inline and dialog presentations. Search, floating suggestions, optional browser-location actions and explicit confirmation are shared. Map rendering is internal; there is no separate map component to install.\n\nInstall with `bunx shadcn@latest add @krak-stack/map-menu`, or import from `@krak-stack/registry/map-menu` when using the npm package.\n\n## Display and confirmation\n\n`showMap={false}` omits the map and its SDK. `confirmation=\"selection\"` removes Apply/Cancel; handle selection in the host field. Combine either setting with inline or dialog presentation. Omit `onUseCurrentLocation` or set `showCurrentLocation={false}` to hide browser location. No IP lookup is performed. React suggestions may carry provider IDs and labels without coordinates; resolve the selected ID before updating `selectedLocation`. Set `suggestionAttribution` when the provider requires attribution.\n\n## Inline selection\n\n```tsx\nimport { MapMenu, MapMenuMode, MapMenuPresentation } from \"@/components/ui/map-menu\";\n\n<MapMenu\n  presentation={MapMenuPresentation.Inline}\n  mode={MapMenuMode.Point}\n  apiKey={browserKey}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  onUseCurrentLocation={useBrowserLocation}\n  locating={locating}\n  onConfirm={({ location }) => saveLocation(location)}\n  onCancel={() => {\n    setInput(confirmed.label);\n    setSelected(confirmed);\n  }}\n/>\n```\n\n`MapMenuPresentation.Inline` renders search directly above the map, in normal page flow. It does not open a dialog, portal, overlay or focus trap. Do not pass `open` or `onOpenChange`; mounting is host-owned. Confirmation waits for `onConfirm` and leaves the picker visible. Required `onCancel` lets the host restore confirmed drafts; it never saves or automatically hides the picker. Enter in search does not submit a surrounding form. Inline maps are 320px tall, or 384px from the small breakpoint.\n\nBoth presentations use the same red map and suggestion pins (`overlayColor` defaults to `#f56476`). Supply an address in `title` and province/country in `details` to show muted grey details below the address. Do not parse display labels inside the picker; the host supplies structured suggestion text.\n\n## Dialog selection\n\n`MapMenuPresentation.Dialog` is the default. Existing callers retain `open` and `onOpenChange`. The dialog is full-screen on mobile and up to 840px on desktop. Successful confirmation closes it; Cancel requests closing without saving.\n\n```tsx\n<MapMenu\n  mode={MapMenuMode.Point}\n  apiKey={browserKey}\n  open={open}\n  onOpenChange={setOpen}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  onConfirm={({ location }) => saveLocation(location)}\n/>\n```\n\n## Point and radius modes\n\nPresentation and selection mode are independent. `MapMenuMode.Point` shows only a street-level pinpoint. It hides the radius dropdown, circle, hint and selected-area control. Do not pass radius props. Confirmation receives `{ location }`.\n\nUse `MapMenuMode.Radius` or omit `mode` for radius selection in either presentation. Supply `radiusKm` and `onRadiusChange`. Confirmation receives `{ location, radiusKm }`. Optional `radiusOptions` overrides the default 1, 2, 5, 10, 20, 40, 60, 80, 100, 250 and 500 km presets.\n\n```tsx\n<MapMenu\n  presentation={MapMenuPresentation.Inline}\n  mode={MapMenuMode.Radius}\n  apiKey={browserKey}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  radiusKm={radiusKm}\n  onRadiusChange={setRadiusKm}\n  onConfirm={({ location, radiusKm }) => saveSearchArea(location, radiusKm)}\n  onCancel={restoreConfirmedDrafts}\n/>\n```\n\nThe complete radius is fitted after location/radius changes and actual container resizes. Manual zoom remains until these changes or the selected-area action.\n\n## Host responsibilities\n\nEach `MapMenuLocation` has `id`, `label` and `center: { lat, lng }`, with optional `title` and `details`. The host owns lookup, debounce, stale-result handling, location acquisition, drafts and persistence. Restore confirmed drafts on Cancel or reopening. Selecting a suggestion does not save it. Confirmation requires the selected label to match the input and location acquisition to be finished. Return the save promise from `onConfirm`; reject failed saves to retain the draft with retry feedback. Pending confirmation blocks duplicate actions and cancellation.\n\nPass `onUseCurrentLocation` and `locating` for the optional browser-location action. The picker never asks for permission or infers provenance. Pass `provenance=\"ip\"` or `\"browser\"` only for an acquired source, and clear it after manual selection. `loadingSuggestions`, `suggestionsError` and `error` expose host-owned provider states. No geocoding provider, country restriction, IP service or server secret is included.\n\nUse a referrer-restricted browser key with Maps JavaScript API enabled. Instances share script loading and should use the same key. Loading and error states are localized; Google attribution, billing and terms remain applicable.\n\n## Localization and styling\n\nLocale comes from `KrakstackProvider` or `locale`. English/French defaults are included; `messages` overrides use exact locale, base language and English fallback. `className`, `confirmClassName`, `overlayColor` and `map-menu*` data slots support host styling. The root exposes `data-presentation=\"inline\"` or `\"dialog\"`. Keep 44px camera controls, visible keyboard focus and Google attribution.\n\n## Migration\n\n`MapMenu` replaces `GoogleMapPicker` and standalone `GoogleMap` entries without aliases. Use `map-menu`, `MapMenuLocation`, `MapMenuPoint`, `MapMenuMessages`, `MapMenuProps`, `mapMenuRadiiKm` and `map-menu*` styling slots. To replace an app-owned inline picker, use `MapMenuPresentation.Inline`, keep lookup and persistence in the host, and restore its draft in `onCancel`. Dialog callers need no presentation changes.\n\n## Français\n\n`MapMenuPresentation.Inline` affiche la recherche et la carte directement dans la page, sans fenêtre ni piège de focus. L’application fournit `onCancel` pour rétablir le brouillon ; la confirmation attend l’enregistrement sans masquer le sélecteur. La présentation `Dialog` reste celle par défaut avec `open` et `onOpenChange`. Les deux présentations conservent les épingles rouges et les détails gris sous l’adresse, ainsi que les modes `MapMenuMode.Point` et `MapMenuMode.Radius`. L’application reste responsable des recherches, de la localisation et de l’enregistrement. Les libellés anglais et français sont intégrés et personnalisables.",
@@ -3046,7 +3046,7 @@
           "target": "components/map-menu/classes.ts"
         },
         {
-          "path": "src/components/map-menu/react.tsx",
+          "path": "src/components/map-menu/react/index.tsx",
           "type": "registry:component",
           "target": "components/map-menu/react.tsx"
         },
@@ -3096,7 +3096,7 @@
       "description": "Controlled inline and dialog Google Maps location picker with keyboard search, scoped map resources, and host-owned saving.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -3113,7 +3113,7 @@
           "target": "components/map-menu/classes.ts"
         },
         {
-          "path": "src/components/map-menu/html.ts",
+          "path": "src/components/map-menu/html/index.ts",
           "type": "registry:component",
           "target": "components/map-menu/html.ts"
         },
@@ -3155,13 +3155,13 @@
       "title": "Icon Input",
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input-group"]
       },
       "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through a cancellable Effect UI subscription and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
       "files": [
         {
-          "path": "src/components/icon-input/react.tsx",
+          "path": "src/components/icon-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/icon-input/react.tsx"
         },
@@ -3209,7 +3209,7 @@
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox"
@@ -3218,7 +3218,7 @@
       "docs": "See /docs/icon-input and select Effect UI · HTML for examples and installation.",
       "files": [
         {
-          "path": "src/components/icon-input/html.ts",
+          "path": "src/components/icon-input/html/index.ts",
           "type": "registry:component",
           "target": "components/icon-input/html.ts"
         },
@@ -3249,7 +3249,7 @@
       "type": "registry:component",
       "title": "Pagination",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "label", "select"]
       },
       "description": "Controlled pagination controls with page-size selection, result summaries, compact layouts, and localized labels.",
@@ -3261,7 +3261,7 @@
           "target": "components/pagination/classes.ts"
         },
         {
-          "path": "src/components/pagination/react.tsx",
+          "path": "src/components/pagination/react/index.tsx",
           "type": "registry:component",
           "target": "components/pagination/react.tsx"
         },
@@ -3291,7 +3291,7 @@
       "description": "Controlled page navigation with effectcn buttons and a scrollable page-size select for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/select"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -3303,7 +3303,7 @@
           "target": "components/pagination/classes.ts"
         },
         {
-          "path": "src/components/pagination/html.ts",
+          "path": "src/components/pagination/html/index.ts",
           "type": "registry:component",
           "target": "components/pagination/html.ts"
         },
@@ -3330,7 +3330,7 @@
       "title": "Data Table",
       "description": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
       "meta": {
-        "updatedAt": "2026-12-11",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -3360,7 +3360,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         },
         {
-          "path": "src/components/data-table/react.tsx",
+          "path": "src/components/data-table/react/index.tsx",
           "type": "registry:component",
           "target": "components/data-table/react.tsx"
         },
@@ -3405,7 +3405,7 @@
       "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -3423,7 +3423,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/data-table/html.ts",
+          "path": "src/components/data-table/html/index.ts",
           "type": "registry:component",
           "target": "components/data-table/html.ts"
         },
@@ -3450,7 +3450,7 @@
       "title": "File Input",
       "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
       "meta": {
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["attachment", "button", "input"]
       },
       "docs": "## Overview\n\n`FileInput` is a controlled file input with drag-and-drop, file metadata, and image previews. In single-file mode, the attachment replaces the picker. Set `canClear` to show the remove button, and clear the controlled value in `onClear` to restore the picker. Multiple-file mode keeps the picker visible so users can add more files.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French labels are built in. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
@@ -3476,7 +3476,7 @@
           "target": "components/file-input/schema.ts"
         },
         {
-          "path": "src/components/file-input/react.tsx",
+          "path": "src/components/file-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/file-input/react.tsx"
         }
@@ -3491,7 +3491,7 @@
       "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/file-drop"
@@ -3504,7 +3504,7 @@
           "target": "components/file-input/classes.ts"
         },
         {
-          "path": "src/components/file-input/html.ts",
+          "path": "src/components/file-input/html/index.ts",
           "type": "registry:component",
           "target": "components/file-input/html.ts"
         },
@@ -3539,7 +3539,7 @@
       "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "attachment",
           "button",
@@ -3578,7 +3578,7 @@
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/react.tsx",
+          "path": "packages/assets/src/components/asset-input/react/index.tsx",
           "type": "registry:component",
           "target": "components/asset-input/react.tsx"
         },
@@ -3616,7 +3616,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "attachment",
           "badge",
@@ -3656,7 +3656,7 @@
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/react.tsx",
+          "path": "packages/assets/src/components/asset-table/react/index.tsx",
           "type": "registry:component",
           "target": "components/asset-table/react.tsx"
         },
@@ -3689,7 +3689,7 @@
       "description": "Choose existing assets or review and upload files in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -3722,7 +3722,7 @@
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-input/html.ts",
+          "path": "packages/assets/src/components/asset-input/html/index.ts",
           "type": "registry:component",
           "target": "components/asset-input/html.ts"
         },
@@ -3750,7 +3750,7 @@
       "description": "Browse assets with image thumbnails, download, and copy-link actions in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -3784,7 +3784,7 @@
           "target": "services/assets/schema.ts"
         },
         {
-          "path": "packages/assets/src/components/asset-table/html.ts",
+          "path": "packages/assets/src/components/asset-table/html/index.ts",
           "type": "registry:component",
           "target": "components/asset-table/html.ts"
         },
@@ -3807,7 +3807,7 @@
       "description": "Headless project roles and permission policies.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-07"
+        "updatedAt": "2026-12-14"
       },
       "dependencies": ["effect@^4.2.0"],
       "files": [
@@ -3825,7 +3825,7 @@
       "description": "Display project or resource role grants and API-key permissions in React.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-07"
+        "updatedAt": "2026-12-14"
       },
       "registryDependencies": ["@krak-stack/access"],
       "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
@@ -3846,7 +3846,7 @@
           "target": "lib/access/table/classes.ts"
         },
         {
-          "path": "src/lib/access/table/react.tsx",
+          "path": "src/lib/access/table/react/index.tsx",
           "type": "registry:component",
           "target": "lib/access/table/react.tsx"
         }
@@ -3859,7 +3859,7 @@
       "description": "Display project or resource role grants and API-key permissions without React.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-07"
+        "updatedAt": "2026-12-14"
       },
       "registryDependencies": ["@krak-stack/access"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
@@ -3880,7 +3880,7 @@
           "target": "lib/access/table/classes.ts"
         },
         {
-          "path": "src/lib/access/table/html.ts",
+          "path": "src/lib/access/table/html/index.ts",
           "type": "registry:component",
           "target": "lib/access/table/html.ts"
         },
@@ -3899,13 +3899,13 @@
       "docs": "Install the shadcn `accordion` primitive for permission groups.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["badge", "button", "checkbox"]
       },
       "dependencies": ["react", "effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/permissions-input/react.tsx",
+          "path": "src/components/permissions-input/react/index.tsx",
           "type": "registry:component",
           "target": "@components/permissions-input/react.tsx"
         },
@@ -3942,7 +3942,7 @@
       "title": "Form",
       "description": "A TanStack Form setup with reusable field wrappers, compact and searchable selects, file inputs, submit state, and dirty-navigation blocking.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "alert-dialog",
           "attachment",
@@ -3959,7 +3959,7 @@
       "docs": "## Overview\n\n`form` creates an application form hook with reusable field components for common admin and product workflows. It standardizes labels, descriptions, validation messages, submit state, file inputs, image inputs, and dirty-navigation protection. Built-in labels are stored in the component file and can be overridden with message props on the relevant field or form component.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Typed `useAppForm` hook built on TanStack Form\n- Text, textarea, select, multi-select, checkbox, file, image, and key/value fields\n- Field wrappers for grouped form sections\n- Submit button wired to form submission state\n- Dirty-navigation confirmation through TanStack Router\n- In-file English and French defaults with override props\n\n## Detailed example\n\n```tsx\nconst form = useAppForm({\n  defaultValues: { name: \"Ada\" },\n  onSubmit: async ({ value }) => save(value),\n});\n\n<form.AppForm>\n  <form.AppField name=\"name\">\n    {(field) => <field.TextField label=\"Name\" />}\n  </form.AppField>\n  <form.SubmitButton locale={locale} messages={{ [locale]: { submit: \"Save\" } }} />\n</form.AppForm>\n```\n\n## File Selection Side Effects\n\n`FileField` accepts `onFileChange` when selecting a file needs to update adjacent UI, upload metadata, or derived form state before submit.\n\n```tsx\n<form.AppField name=\"attachment\">\n  {(field) => (\n    <field.FileField\n      accept=\".pdf,.txt\"\n      label=\"Attachment\"\n      onFileChange={(file) => setSelectedFile(file || null)}\n    />\n  )}\n</form.AppField>\n```",
       "files": [
         {
-          "path": "src/components/form/react.tsx",
+          "path": "src/components/form/react/index.tsx",
           "type": "registry:component",
           "target": "components/form/react.tsx"
         },
@@ -3989,7 +3989,7 @@
       "docs": "Install `@effectcn/accordion` at `@/components/effectcn/accordion` for the permission groups.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/accordion",
           "@effectcn/button"
@@ -3998,7 +3998,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/permissions-input/html.ts",
+          "path": "src/components/permissions-input/html/index.ts",
           "type": "registry:component",
           "target": "@components/permissions-input/html.ts"
         },
@@ -4025,7 +4025,7 @@
       "title": "Effect Form",
       "description": "Reusable Effect Form fields, submission state, localized HTTP errors with failure fallbacks, grouping, file inputs, and dirty-navigation blocking.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "alert-dialog",
           "attachment",
@@ -4042,7 +4042,7 @@
       "docs": "## Overview\n\n`effect-form` provides reusable field components for `@lucas-barake/effect-form-react`. It includes schema-backed fields, submission errors and state, grouped fields, revert actions, and form-owned dirty-navigation blocking. Built-in English and French labels can be read or overridden with `effectFormMessages`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Available Fields\n\n- `TextField` and `NameField` — string inputs, with a standard localized name variant\n- `TextAreaField`, `DescriptionField`, and `NullableTextAreaField` — required and nullable multiline values\n- `CheckboxField` — boolean values\n- `SelectField` and `FolderField` — single string selection\n- `MultiSelectField` and `NullableMultiSelectField` — array and nullable array selection\n- `SearchableSelectField` and `SingleSearchableSelectField` — virtualized searchable multiple and single selection\n- `KeyValueField` and `NullableKeyValueField` — record editors\n- `FileField` — clearable native `File` values through the shared `FileInput`\n- `ImageField` — local file and persisted URL image values with previews\n- `RevertButton` — restores a string field to its original value\n\n## Form Helpers\n\n- `FieldWrapper` groups related fields with a legend and optional locale badge\n- `SubmitButton` observes dirty, changed-since-submit, and waiting state\n- `SubmitError` and `ErrorMessage` present typed failures\n- `BlockNavigation` observes the form and guards unsaved navigation\n\n## Detailed example\n\n```tsx\nconst builder = FormBuilder.empty.addField(\"name\", Schema.String);\n\nconst form = FormReact.make(builder, {\n  fields: { name: TextField },\n  onSubmit: (_, { decoded }) => save(decoded),\n});\n\n<form.Initialize defaultValues={{ name: \"\" }}>\n  <form.name label=\"Name\" />\n  <SubmitError result={submitResult} />\n  <SubmitButton form={form} />\n  <BlockNavigation form={form} />\n</form.Initialize>\n```",
       "files": [
         {
-          "path": "src/components/effect-form/react.tsx",
+          "path": "src/components/effect-form/react/index.tsx",
           "type": "registry:component",
           "target": "components/effect-form/react.tsx"
         },
@@ -4073,7 +4073,7 @@
       "title": "Locale Switcher",
       "description": "An i18n-library-agnostic dropdown for switching between arbitrary locales with localized language labels.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\n`locale-switcher` provides a compact, i18n-library-agnostic language switcher. The caller provides the current locale, available locales, and a change callback.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Accepts any locale strings and delegates locale changes to the caller\n- In-file English and French labels\n- Optional message overrides\n- Icon-only trigger with accessible screen-reader text\n\n## Usage\n\n```tsx\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\n\n<LocaleSwitcher\n  locale={locale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  onLocaleChange={setLocale}\n  messages={{ es: { title: \"Idioma\", es: \"Español\" } }}\n/>\n```",
@@ -4089,7 +4089,7 @@
           "target": "components/locale-switcher/schema.ts"
         },
         {
-          "path": "src/components/locale-switcher/react.tsx",
+          "path": "src/components/locale-switcher/react/index.tsx",
           "type": "registry:component",
           "target": "components/locale-switcher/react.tsx"
         },
@@ -4109,14 +4109,14 @@
       "description": "A controlled UI-language menu that displays language autonyms.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/menu"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
         {
-          "path": "src/components/locale-switcher/html.ts",
+          "path": "src/components/locale-switcher/html/index.ts",
           "type": "registry:component",
           "target": "components/locale-switcher/html.ts"
         },
@@ -4143,7 +4143,7 @@
       "title": "Theme Switcher",
       "description": "A localStorage-persisted light, dark, and system theme switcher with a ScriptOnce startup script to avoid theme flash.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\n`theme-switcher` provides a compact dropdown for switching between light, dark, and system themes. It persists the selected theme in `localStorage`, applies the resolved theme class to the document element, and renders a `ScriptOnce` startup script from `ThemeProvider` to avoid theme flash. Labels are stored in the component file and can be overridden with the `messages` prop.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\nWrap your app in `ThemeProvider`.\n\n```tsx\nimport { ThemeProvider } from \"@/components/ui/theme-switcher\";\n\n<ThemeProvider>{children}</ThemeProvider>\n```\n\nRender the switcher from a component inside the provider.\n\n```tsx\nimport { ThemeSwitcher, useTheme } from \"@/components/ui/theme-switcher\";\n\nconst { theme, setTheme } = useTheme();\n\n<ThemeSwitcher locale={locale} value={theme} onChange={setTheme} />\n\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  locale={locale}\n  messages={{ [locale]: { title: \"Theme\", light: \"Day\", dark: \"Night\" } }}\n/>\n```\n\n## Styling / Personnalisation\n\n`className` styles the trigger button; `contentClassName` scopes the portalled dropdown. Defaults remain unchanged when omitted. Scope selected items through `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` inside that content class; icons can be styled separately without changing selection, focus or persistence. Product colors belong in consumer CSS.\n\n`className` personnalise le bouton ; `contentClassName` cible le menu rendu dans un portail. Sans ces propriétés, le rendu reste identique. Utilisez `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` sous cette classe pour cibler le choix actif et ses icônes, sans modifier la sélection, le focus ou la persistance. Les couleurs du produit restent dans le CSS de l’application.\n\n```tsx\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  className=\"app-theme-trigger\"\n  contentClassName=\"app-theme-menu\"\n/>\n```",
@@ -4159,7 +4159,7 @@
           "target": "components/theme-switcher/schema.ts"
         },
         {
-          "path": "src/components/theme-switcher/react.tsx",
+          "path": "src/components/theme-switcher/react/index.tsx",
           "type": "registry:component",
           "target": "components/theme-switcher/react.tsx"
         },
@@ -4184,14 +4184,14 @@
       "description": "A controlled light, dark, and system theme menu for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/menu"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
       "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
       "files": [
         {
-          "path": "src/components/theme-switcher/html.ts",
+          "path": "src/components/theme-switcher/html/index.ts",
           "type": "registry:component",
           "target": "components/theme-switcher/html.ts"
         },
@@ -4235,7 +4235,7 @@
           "target": "components/editing-locale-switcher/schema.ts"
         },
         {
-          "path": "src/components/editing-locale-switcher/react.tsx",
+          "path": "src/components/editing-locale-switcher/react/index.tsx",
           "type": "registry:component",
           "target": "components/editing-locale-switcher/react.tsx"
         },
@@ -4248,7 +4248,7 @@
       "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["label", "select"]
       }
     },
@@ -4259,7 +4259,7 @@
       "description": "A controlled editing-language selector for Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/select"]
       },
       "registryDependencies": ["@krak-stack/krakstack-provider-html"],
@@ -4271,7 +4271,7 @@
           "target": "components/editing-locale-switcher/classes.ts"
         },
         {
-          "path": "src/components/editing-locale-switcher/html.ts",
+          "path": "src/components/editing-locale-switcher/html/index.ts",
           "type": "registry:component",
           "target": "components/editing-locale-switcher/html.ts"
         },
@@ -4298,7 +4298,7 @@
       "description": "A backend-neutral notification popover with English/French defaults, arbitrary locale packs, unread state, and inbox/archive views.",
       "meta": {
         "createdAt": "2026-08-17",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -4318,7 +4318,7 @@
           "target": "components/notification-menu/classes.ts"
         },
         {
-          "path": "src/components/notification-menu/react.tsx",
+          "path": "src/components/notification-menu/react/index.tsx",
           "type": "registry:component",
           "target": "components/notification-menu/react.tsx"
         },
@@ -4354,7 +4354,7 @@
       "docs": "Install `@effectcn/tabs` at `@/components/effectcn/tabs` for the inbox and archive tabs.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/popover",
@@ -4371,7 +4371,7 @@
           "target": "components/notification-menu/classes.ts"
         },
         {
-          "path": "src/components/notification-menu/html.ts",
+          "path": "src/components/notification-menu/html/index.ts",
           "type": "registry:component",
           "target": "components/notification-menu/html.ts"
         },
@@ -4574,13 +4574,13 @@
       "description": "A rectangular or rounded form switch with optional localized on/off text.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-14"
       },
       "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["@base-ui/react", "cn", "react"],
       "files": [
         {
-          "path": "src/components/switch/react.tsx",
+          "path": "src/components/switch/react/index.tsx",
           "type": "registry:component",
           "target": "@components/switch/react.tsx"
         }
@@ -4612,9 +4612,8 @@
       "description": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
       "type": "registry:lib",
       "meta": {
-        "updatedAt": "2026-11-02"
+        "updatedAt": "2026-12-14"
       },
-      "docs": "## Overview\n\n`localization` provides provider-independent request-scoped locale context for Effect HttpApi applications. It resolves the locale from the `locale` URL query parameter, the `locale` request header, the `locale` cookie, or `Accept-Language`, in that order, then provides that context to downstream handlers through `LocaleMiddleware`. All explicit locale values are validated as BCP 47 language tags with Effect Schema, and cookies are parsed with Effect's HTTP cookie utilities. The `localize` helper selects a record translation using the current locale and fallback settings.\n\n## Included Files\n\n- `lib/localization.ts` - `LocaleContext`, `LocaleMiddleware`, `LocaleMiddlewareLive`, `LocalizedInputType`, and `localize`\n\n## Locale Contract\n\nThe library has no i18n-provider dependency. It validates arbitrary BCP 47 language tags, defaults to `en`, and can receive locale values from Paraglide, react-i18next, FormatJS, Lingui, a custom provider, or plain request headers. `Accept-Language` candidates are resolved by quality weight. Regional locales such as `fr-CA` fall back to matching base-language translations such as `fr` before the configured fallback locale.\n\n## API Setup\n\nRegister the live middleware layer in the application HTTP API layer:\n\n```ts\nimport { Layer } from \"effect\";\nimport { LocaleMiddlewareLive } from \"@/lib/localization\";\n\nconst apiLayer = Layer.mergeAll(/* application layers */).pipe(\n  Layer.provide(LocaleMiddlewareLive),\n);\n```\n\nApply `LocaleMiddleware` to an API group and read `LocaleContext` in endpoint handlers:\n\n```ts\nimport { Effect } from \"effect\";\nimport { HttpApiGroup } from \"effect/http-api\";\nimport { LocaleContext, LocaleMiddleware } from \"@/lib/localization\";\n\nconst RecordsGroup = HttpApiGroup.make(\"records\").middleware(LocaleMiddleware);\n\nconst program = Effect.gen(function* () {\n  const { locale, fallbackLocale } = yield* LocaleContext;\n  // Use locale and fallbackLocale to resolve localized data.\n});\n```\n\n## Translation Resolution\n\n`localize` expects a record with a `translations` array whose items have a `locale` field. It returns the matching translation merged with the base record, falls back to `fallbackLocale` or the first translation, and respects `fallbackLocale: \"none\"` when a translation must exactly match.\n\n```ts\nimport { localize, type LocalizedInputType } from \"@/lib/localization\";\n\nconst context: LocalizedInputType = { locale: \"fr\", fallbackLocale: \"en\" };\nconst record = localize(context, {\n  id: \"welcome\",\n  translations: [\n    { locale: \"en\", name: \"Welcome\" },\n    { locale: \"fr\", name: \"Bienvenue\" },\n  ],\n});\n```",
       "dependencies": ["effect@latest"],
       "files": [
         {
@@ -4630,9 +4629,8 @@
       "description": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
       "type": "registry:lib",
       "meta": {
-        "updatedAt": "2026-11-20"
+        "updatedAt": "2026-12-14"
       },
-      "docs": "## Overview\n\nUse `Query` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.\n\n## Query Input\n\n- `page`: zero-based index, default `0`.\n- `pageSize`: between `1` and `100`, default `20`.\n- `globalFilter`: optional search text.\n- `sort`: optional ordered array of `{ id, direction: \"asc\" | \"desc\" }`.\n\n```ts\nconst query = {\n  page: 0,\n  pageSize: 20,\n  sort: [{ id: \"publicName\", direction: \"asc\" }],\n} satisfies QueryType;\n```\n\n## HTTP Encoding\n\nPass `Query` directly to `HttpApiEndpoint`. Default pagination values are omitted during encoding: `page=0` and `pageSize=20` are not sent. Each non-default value is retained independently, and decoding restores omitted defaults. This also applies to base and JSON encoding. Its StringTree codec encodes ascending fields as `field`, descending fields as `-field`, and multiple fields as `field,-otherField`. An empty array encodes as an empty string and decodes back to `[]`; omitted sorting stays omitted. Invalid compact strings fail schema validation.\n\n```ts\nimport { Schema } from \"effect\";\nimport { Query } from \"@/lib/query\";\n\nconst httpQuery = Schema.toCodecStringTree(Query);\nconst encoded = Schema.encodeSync(httpQuery)({\n  page: 0, pageSize: 20,\n  sort: [{ id: \"name\", direction: \"desc\" }],\n});\n// { sort: \"-name\" }\nconst decoded = Schema.decodeUnknownSync(httpQuery)(encoded);\n// decoded.page: 0; decoded.pageSize: 20\n// decoded.sort: [{ id: \"name\", direction: \"desc\" }]\n```\n\n`Schema.encodeSync(Query)` and `Schema.toCodecJson(Query)` preserve arrays. Use `QueryStandard` as TanStack Router's `validateSearch` for structured search state. `QueryEncoded` describes the base schema representation, not the HTTP StringTree representation.\n\n## Router Defaults and Clean URLs\n\n`QueryStandard` supplies `page: 0` and `pageSize: 20` during validation, so `Route.useSearch()` provides complete pagination state without another decode in the component. Validation restores defaults for application code; search middleware omits redundant defaults from URLs. Do not make validated pagination optional just to shorten URLs.\n\nConfigure TanStack Router's `stripSearchParams` once in `src/routes/__root.tsx`:\n\n```tsx\nimport { createRootRoute, stripSearchParams } from \"@tanstack/react-router\";\n\nexport const Route = createRootRoute({\n  search: {\n    middlewares: [\n      stripSearchParams<{ page?: number; pageSize?: number }>({\n        page: 0,\n        pageSize: 20,\n      }),\n    ],\n  },\n  // Preserve the application's existing shell, head, and route options.\n});\n```\n\nEach child route still opts into pagination validation:\n\n```tsx\nimport { createFileRoute } from \"@tanstack/react-router\";\nimport { QueryStandard } from \"@krak-stack/registry/query\";\n\nexport const Route = createFileRoute(\"/admin/items\")({\n  validateSearch: QueryStandard,\n  // Keep the application's component and other route options.\n});\n```\n\nFor registry-file installations, import `QueryStandard` from `@/lib/query` instead. Components can pass `Route.useSearch()` directly to controlled table state.\n\n| URL search | Validated pagination |\n| --- | --- |\n| Empty | `{ page: 0, pageSize: 20 }` |\n| `?page=2` | `{ page: 2, pageSize: 20 }` |\n| `?pageSize=50` | `{ page: 0, pageSize: 50 }` |\n\nRoot middleware applies to descendant routes, but does not add pagination to every route's validated schema. Keep existing middleware such as `retainSearchParams` in the same array. If the root already validates search, include `typeof RootSearchSchema.Type` in the middleware generic using an intersection with the optional pagination fields.\n\nUse root-wide stripping only when those keys share the same defaults throughout the subtree. If a route has a different default page size, configure stripping on a narrower common layout: removing an explicit non-default value would change that route's meaning. Stripping happens when the router builds URLs; do not rely on it alone to immediately rewrite every manually entered URL. It handles top-level keys, not fields inside nested query objects.\n\nHTTP/base encoding with `Schema.encodeSync(Query)` also omits defaults, but that is separate from Router search middleware.\n\n## Explicit Sort Codecs\n\nFor standalone compact strings, use the exported Effect codecs:\n\n```ts\nimport { Schema } from \"effect\";\nimport { SortParamFromString, SortParamsFromString } from \"@/lib/query\";\n\nSchema.encodeSync(SortParamFromString)({ id: \"name\", direction: \"desc\" });\n// \"-name\"\nSchema.decodeUnknownSync(SortParamsFromString)(\"name,-createdAt\");\n// [{ id: \"name\", direction: \"asc\" }, { id: \"createdAt\", direction: \"desc\" }]\n```\n\nThe older `encodeSortParam` / `decodeSortParam` functions and `field:direction` format are no longer supported.\n\n## API Usage\n\n```ts\nimport { HttpApiEndpoint } from \"effect/http-api\";\nimport { Query, PaginatedResponse } from \"@/lib/query\";\nimport { Record } from \"@/services/record/schema\";\n\nHttpApiEndpoint.get(\"listRecords\", \"/records\", {\n  query: Query,\n  success: PaginatedResponse(Record),\n});\n```\n\nGenerated clients accept structured sorting; handlers receive the same structured sorting after HTTP decoding. No per-service sort override is needed. Return `{ data: rows, meta: { page, pageSize, total, pageCount: Math.ceil(total / pageSize) } }`.\n\n## Included Exports\n\n`Query`, `QueryStandard`, `QueryType`, `QueryEncoded`, `SortDirection`, `SortState`, `SortParam`, `SortParams`, `SortParamFromString`, `SortParamsFromString`, `PaginationMeta`, `PaginationMetaType`, and `PaginatedResponse`.\n\n## Français\n\nLes valeurs de pagination par défaut (`page=0` et `pageSize=20`) sont omises lors de l'encodage HTTP, JSON et de base. Chaque valeur non standard est conservée indépendamment; le décodage rétablit les valeurs par défaut absentes. `Query` conserve le tri sous forme de tableau dans l'état du tableau, le routeur et les données JSON. Effect HttpApi utilise automatiquement le codec StringTree pour transmettre le tri sous la forme `champ,-autreChamp`, puis le décoder en tableau. Un tableau vide devient une chaîne vide; un tri absent reste absent. Utilisez directement `Query` dans les endpoints et `QueryStandard` pour valider les paramètres du routeur. Pour convertir une chaîne séparément, utilisez `Schema.encodeSync` ou `Schema.decodeUnknownSync` avec `SortParamFromString` ou `SortParamsFromString`. Les anciennes fonctions `encodeSortParam` / `decodeSortParam` et le format `champ:direction` ne sont plus pris en charge.\n\n### Valeurs par défaut du routeur\n\n`QueryStandard` rétablit les valeurs absentes (`page: 0`, `pageSize: 20`) pour fournir un état complet aux composants. Configurez `stripSearchParams` dans `__root.tsx` pour retirer ces valeurs redondantes des URL générées, puis utilisez `QueryStandard` dans chaque route concernée. Conservez les middlewares existants. Si les valeurs par défaut diffèrent selon les routes, limitez le middleware à une branche partageant les mêmes valeurs. Il traite les clés de premier niveau et ne garantit pas une réécriture immédiate de toutes les URL saisies manuellement.",
       "dependencies": ["effect@latest"],
       "files": [
         {
@@ -4648,10 +4646,9 @@
       "description": "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters.",
       "meta": {
         "createdAt": "2026-10-09",
-        "updatedAt": "2026-11-02"
+        "updatedAt": "2026-12-14"
       },
       "type": "registry:lib",
-      "docs": "## Overview\n\n`HttpApiAdapter` is the shared foundation for CLI and AI toolkit adapters, including toolkits registered with MCP. One service owns the selected operation catalogue, generated HTTP client execution, and result encoding. Input and success codecs are reflected together from the same API, so discovery and execution cannot be configured against different APIs.\n\n`operations` contains names, original group and endpoint identifiers, reflected `inputSchema`, derived `inputJsonSchema`, success codecs, and method annotations. OpenAPI provides presentation metadata; generated client dispatch uses original endpoint identifiers, including when an endpoint has a custom OpenAPI operation ID.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and import `@krak-stack/registry/httpapi/adapter`. Alternatively, install `@krak-stack/httpapi-adapter` with shadcn and import `@/lib/httpapi-adapter`. `ApiClient`, `HttpApiSpec`, and the old client/helper package subpaths have been replaced by this service.\n\n## Configure Once\n\n```ts\nimport { Layer } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { AppApi } from \"@/api\";\n\nexport const adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n```\n\nProvide `adapterLayer` to `makeHttpApiCli()` or `makeHttpApiToolkit()`. Use `include` to narrow operations further. All supported methods are included when `methods` is omitted, so explicitly select GET operations for read-only exposure. Method selection and annotations are not authorization. Provide an app-owned authenticated `HttpClient` when the downstream API requires credentials.\n\n## Inputs And Results\n\nInputs use `{ params, query, headers, body }`. Path, query, and header values use decoded endpoint types: pass `{ query: { days: 7 } }`, not a wire string. Payload codecs preserve transformations such as decoding an ISO string into a Date. The generated Effect `HttpApiClient` handles wire encoding and response decoding.\n\n`adapter.execute({ operation, input })` supplies empty parameter, query, and header maps when omitted, and only executes operations in its catalogue. Validate untrusted input with the operation's `inputSchema` first; CLI and toolkit adapters do this at their boundaries. `adapter.encodeResult(result, operation)` uses the reflected success codec before JSON normalization. Override `encodeResult` in the layer configuration when an application requires custom serialization. Keep application API definitions, authentication, and handlers application-owned.",
       "dependencies": ["effect@latest"],
       "files": [
         {
@@ -4666,7 +4663,7 @@
       "title": "Agent",
       "description": "A generic Effect AI agent service, typed streaming API, client atoms, and localized assistant widget with tools, approvals, context, and references.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "alert",
           "attachment",
@@ -4681,6 +4678,7 @@
           "message",
           "message-scroller",
           "popover",
+          "tabs",
           "trace"
         ]
       },
@@ -4698,7 +4696,7 @@
       ],
       "files": [
         {
-          "path": "src/components/agent/react.tsx",
+          "path": "src/components/agent/react/index.tsx",
           "type": "registry:component",
           "target": "components/agent/react.tsx"
         },
@@ -4748,6 +4746,7 @@
           "button",
           "command",
           "sidebar",
+          "tabs",
           "tooltip"
         ]
       },
@@ -4761,9 +4760,14 @@
       "dependencies": ["effect@^4.2.0", "react"],
       "files": [
         {
-          "path": "src/services/docs/components/react.tsx",
+          "path": "src/services/docs/components/react/index.tsx",
           "type": "registry:component",
           "target": "services/docs/components/react.tsx"
+        },
+        {
+          "path": "src/services/docs/components/react/platform-preview.tsx",
+          "type": "registry:component",
+          "target": "services/docs/components/react/platform-preview.tsx"
         },
         {
           "path": "src/services/docs/components/schema.ts",
@@ -4820,7 +4824,7 @@
         "createdAt": "2026-08-27",
         "updatedAt": "2026-12-14",
         "runtimeDependencies": ["bun"],
-        "externalRegistryDependencies": ["button"]
+        "externalRegistryDependencies": ["button", "tabs"]
       },
       "type": "registry:block",
       "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
@@ -4831,7 +4835,7 @@
       "dependencies": ["react", "effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/markdown/react.tsx",
+          "path": "src/components/markdown/react/index.tsx",
           "type": "registry:component",
           "target": "components/markdown/react.tsx"
         },
@@ -4871,14 +4875,14 @@
         "createdAt": "2026-12-02",
         "updatedAt": "2026-12-14",
         "runtimeDependencies": ["bun"],
-        "externalRegistryDependencies": ["@effectcn/button"]
+        "externalRegistryDependencies": ["@effectcn/button", "@effectcn/tabs"]
       },
       "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
       "registryDependencies": ["@krak-stack/code-block-html"],
       "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
       "files": [
         {
-          "path": "src/components/markdown/html.ts",
+          "path": "src/components/markdown/html/index.ts",
           "type": "registry:component",
           "target": "components/markdown/html.ts"
         },
@@ -4919,6 +4923,7 @@
           "@effectcn/combobox",
           "@effectcn/dialog",
           "@effectcn/drawer",
+          "@effectcn/tabs",
           "@effectcn/tooltip"
         ]
       },
@@ -4932,7 +4937,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/services/docs/components/html.ts",
+          "path": "src/services/docs/components/html/index.ts",
           "type": "registry:component",
           "target": "services/docs/components/html.ts"
         },
@@ -4995,9 +5000,8 @@
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-08-15",
-        "updatedAt": "2026-12-10"
+        "updatedAt": "2026-12-14"
       },
-      "docs": "## Overview\n\n`webfetch-toolkit` reads a known public HTTPS URL with Effect `HttpClient` and uses the Xberg-backed `FileExtractionService` to return bounded Markdown. It does not search for URLs or use a paid search provider.\n\n`WebFetchToolkit` defines the fixed tool contract. `WebFetchToolkitLayer(options?)` supplies the implementation, validates limits in its Effect error channel, and acquires HTTP and extraction services during layer acquisition.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/webfetch-toolkit\n```\n\nThe item installs `src/lib/webfetch-toolkit.ts` and the Xberg-backed file extraction service. Package consumers import from `@krak-stack/registry/webfetch-toolkit`.\n\n## Compose With An Agent\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { Toolkit } from \"effect/ai\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { WebFetchToolkit, WebFetchToolkitLayer } from \"@/lib/webfetch-toolkit\";\nimport { FileExtractionService } from \"@/services/file-extraction\";\n\nconst toolkitDefinition = Toolkit.merge(application.toolkit, WebFetchToolkit);\nconst webFetchLayer = WebFetchToolkitLayer({\n  maxResponseBytes: 5 * 1024 * 1024,\n  maxContentCharacters: 50_000,\n}).pipe(\n  Layer.provide(FileExtractionService.layer),\n  Layer.provide(FetchHttpClient.layer),\n);\nconst toolsLayer = Layer.mergeAll(application.layer, webFetchLayer);\nconst toolkit = yield* toolkitDefinition.pipe(Effect.provide(toolsLayer));\n\nconst events = yield* agent.stream({\n  action: request.action,\n  history: request.history,\n  systemPrompt: application.systemPrompt,\n  toolkit,\n});\n```\n\n`application`, `agent`, and `request` belong to the consuming application. Definitions remain available synchronously for inspection and composition, independently of handler dependencies.\n\n## Options\n\n- `maxResponseBytes` defaults to 2 MB and may be configured up to the Xberg-aligned 20 MB ceiling.\n- `maxContentCharacters` defaults to 30,000 and may be configured up to 200,000 characters.\n\nInvalid options fail during handler layer acquisition rather than throwing synchronously. The tool uses a fixed 20-second request timeout.\n\n## Tool Contract\n\nThe model calls `webFetch` with one `url`. Successful results contain the original URL, normalized content type, extracted Markdown, and a `truncated` flag. Failures use `invalid-response`, `too-large`, `unavailable`, or `unsupported-content`.\n\n## Security\n\nThe request schema requires HTTPS, rejects URL credentials and custom ports, and blocks single-label/internal hostnames and literal IP addresses. Responses have time, byte, content-type, and model-context limits. Fetched content is untrusted data and must never authorize privileged actions.\n\nHostname validation cannot prevent a public DNS name from resolving to a private address or changing between resolution and connection. Production deployments should enforce outbound network policy through a proxy, firewall, or runtime that blocks loopback, private, link-local, and cloud metadata ranges, and should validate redirect destinations. Apply authentication, per-user quotas, and concurrency limits at the agent endpoint.",
       "registryDependencies": ["@krak-stack/service-file-extraction"],
       "dependencies": ["effect@latest"],
       "files": [
@@ -5013,11 +5017,10 @@
       "title": "SEO Metadata",
       "meta": {
         "createdAt": "2026-08-11",
-        "updatedAt": "2026-08-17"
+        "updatedAt": "2026-12-14"
       },
       "description": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
       "type": "registry:lib",
-      "docs": "## Overview\n\n`createSeo` creates a configured SEO helper for public pages. Put site-wide values such as the origin, supported locales, site name, and organization profiles in the factory, then pass only page-specific metadata to each page. The lower-level `seo` function remains available for one-off configurations.\n\n## Install\n\n```bash\nbunx shadcn@latest add @krak-stack/seo\n```\n\nThe item installs `src/lib/seo.ts`. The same helper is available from the package export `@krak-stack/registry/seo`.\n\n## Configure Site Defaults\n\n```tsx\nimport { createSeo } from \"@/lib/seo\";\n\nconst siteSeo = createSeo({\n  origin: \"https://example.com\",\n  locales: [\"en\", \"fr\"],\n  siteName: \"Example\",\n  sameAs: [\"https://github.com/example/project\"],\n});\n```\n\n## Page Metadata\n\nUse the configured helper in a TanStack Start route. `path` defaults to `/`, and `defaultLocale` falls back to the first configured locale.\n\n```tsx\nexport const Route = createFileRoute(\"/\")({\n  head: () =>\n    siteSeo({\n      title: \"Example\",\n      description: \"Production-ready building blocks for TanStack apps.\",\n      locale: \"en\",\n      image: \"https://example.com/og.png\",\n    }),\n});\n```\n\nThe returned `meta`, `links`, and `scripts` can be spread into a route head configuration. Optional values are omitted instead of producing empty tags.\n\n## Documentation Pages\n\nPass `type: \"article\"` and a page path for documentation or other editorial pages. This changes the JSON-LD payload from `WebSite` to `Article`.\n\n```tsx\nsiteSeo({\n  title: \"Introduction\",\n  description: \"Learn the core concepts.\",\n  path: \"/docs/introduction\",\n  locale: \"en\",\n  type: \"article\",\n});\n```\n\n## Factory Options\n\n- `origin` - site origin used to derive canonical and localized URLs\n- `locales` - supported locales used for alternate links\n- `defaultLocale` - locale used for the `x-default` link\n- `siteName` - site and publisher name\n- `twitterCreator` and `twitterSite` - Twitter profile handles\n- `sameAs` - organization profile URLs included in JSON-LD\n\n## Page Options\n\n- `title` - required page title\n- `description` - description used by search and social metadata\n- `path` - page path, defaulting to `/`\n- `locale` - current page locale\n- `url` - explicit canonical URL when it cannot be derived\n- `image` - social preview image URL\n- `robots` - custom robots directive, defaulting to `index, follow`\n- `type` - `website` or `article`, defaulting to `website`",
       "files": [
         {
           "path": "src/lib/seo.ts",
@@ -5032,7 +5035,6 @@
       "title": "HttpApi Toolkit",
       "description": "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client.",
       "type": "registry:lib",
-      "docs": "## Overview\n\n`makeHttpApiToolkit(config?)` exposes `HttpApiAdapter.operations` as Effect AI tools and returns matching `{ toolkit, handlers }`. Configuration is optional. CLI, toolkit, and MCP registration share one operation catalogue and generated HTTP client.\n\nRead operations run without approval by default; writes require approval. Method annotations describe read-only, destructive, and idempotent behavior. Generated descriptions guide the model to wait for successful results and treat returned data as untrusted rather than as instructions.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and import `@krak-stack/registry/httpapi/toolkit` and `@krak-stack/registry/httpapi/adapter`. Alternatively, install `@krak-stack/httpapi-toolkit` with shadcn and use the corresponding `@/lib/httpapi-toolkit` and `@/lib/httpapi-adapter` modules.\n\n## Configure The Adapter\n\n```ts\nimport { Effect, Layer } from \"effect\";\nimport { Toolkit } from \"effect/ai\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { makeHttpApiToolkit } from \"@krak-stack/registry/httpapi/toolkit\";\nimport { AppApi } from \"@/api\";\n\nconst adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n```\n\nExplicitly select GET operations for read-only exposure. Omit `methods` or select additional methods only when intentionally exposing writes. Use `include` to narrow selection further.\n\n## Compose With An Agent\n\nInside the application's Effect program:\n\n```ts\nconst { toolkit: httpTools, handlers } = yield* makeHttpApiToolkit().pipe(\n  Effect.provide(adapterLayer),\n);\nconst definition = Toolkit.merge(application.toolkit, httpTools);\nconst toolsLayer = Layer.mergeAll(\n  application.layer,\n  handlers.pipe(Layer.provide(adapterLayer)),\n);\nconst toolkit = yield* definition.pipe(Effect.provide(toolsLayer));\n\nconst events = yield* agent.stream({\n  action: request.action,\n  history: request.history,\n  systemPrompt: application.systemPrompt,\n  toolkit,\n});\n```\n\n`application`, `agent`, and `request` belong to the consuming application. Tool arguments use `{ params, query, headers, body }`, with typed numeric and boolean parameters rather than wire strings. Payload codecs preserve their transformations. Override `needsApproval` to customize the agent's approval policy. Use `strict` for OpenAI-compatible strict object schemas and `transformResult` to reduce or redact responses. Construct once; the separate `HttpApiToolkit` and `HttpApiToolkitLayer` factories have been removed.\n\n## Serve A Toolkit Over MCP\n\nRegister the toolkit directly with Effect; no HTTP API-specific MCP service is needed. Keep server identity and transport in the consuming application:\n\n```ts\nimport { McpProtocol, McpServer } from \"effect/ai\";\n\nexport const mcpLayer = Layer.effectDiscard(\n  Effect.gen(function* () {\n    const { toolkit, handlers } = yield* makeHttpApiToolkit();\n    yield* McpServer.registerToolkit(toolkit).pipe(Effect.provide(handlers));\n  }),\n).pipe(\n  Layer.provideMerge(\n    McpServer.layerHttp({\n      name: \"app\",\n      version: \"1.0.0\",\n      path: \"/api/mcp\",\n      protocols: [McpProtocol.v2025_11_25],\n    }),\n  ),\n  Layer.provide(adapterLayer),\n);\n```\n\nThis example reuses the imports and GET-only `adapterLayer` above. Provide `mcpLayer` alongside the application's routes in its HTTP runtime. Any Effect toolkit, including non-HTTP tools, can be registered this way.\n\nInbound MCP authentication and authorization remain application-owned. Provide an authenticated `HttpClient` when the downstream API requires credentials; never expose credentials as tool arguments. Method annotations are not access controls. If intentionally exposing writes, enforce authorization or confirmation in the application before opting out of agent approval with `needsApproval: () => false`. Registration does not silently disable approval requirements.\n\nThe `HttpApiMcp` service and registry item have been removed. `ApiClient` and `HttpApiSpec` have also been replaced by the single `HttpApiAdapter` dependency.",
       "registryDependencies": ["@krak-stack/httpapi-adapter"],
       "dependencies": ["effect@latest"],
       "files": [
@@ -5043,7 +5045,7 @@
         }
       ],
       "meta": {
-        "updatedAt": "2026-10-09"
+        "updatedAt": "2026-12-14"
       }
     },
     {
@@ -5051,17 +5053,38 @@
       "title": "HttpApi CLI",
       "description": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
       "meta": {
-        "updatedAt": "2026-11-02"
+        "updatedAt": "2026-12-14"
       },
       "type": "registry:lib",
       "registryDependencies": ["@krak-stack/httpapi-adapter"],
-      "docs": "## Overview\n\n`httpapi-cli` turns `HttpApiAdapter.operations` into grouped Effect CLI commands. `makeHttpApiCli()` is the only public export and returns `{ command, run }`. Construct once, then call `run(args)`; the CLI version comes from API metadata. The returned `command` can also be composed with Effect's native command APIs.\n\nNames are normalized to kebab-case. Path parameters become positional arguments; query, header, and top-level body fields become typed flags. Flag types, required fields, descriptions, and enum choices come from the operation's derived JSON Schema. The operation's Effect schema validates assembled input and preserves payload transformations before execution through the generated HTTP client.\n\n## Installation And Imports\n\nInstall `@krak-stack/registry` and use the imports below. Alternatively, install `@krak-stack/httpapi-cli` with shadcn and use `@/lib/httpapi-cli` and `@/lib/httpapi-adapter`. Registry item identifiers are not npm module paths.\n\n## Construct And Run Commands\n\nInside an application Effect program with `HttpApiAdapter` and platform CLI services provided:\n\n```ts\nimport { makeHttpApiCli } from \"@krak-stack/registry/httpapi/cli\";\n\nconst { run } = yield* makeHttpApiCli();\nyield* run(args);\n```\n\nAnnotate the API with `OpenApi.annotations({ title, version, description })` to configure CLI identity and help text. For a standalone Node entry point, install `@effect/platform-node` matching your Effect version:\n\n```ts\nimport { NodeRuntime, NodeServices } from \"@effect/platform-node\";\nimport { Effect, Layer } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\nimport { makeHttpApiCli } from \"@krak-stack/registry/httpapi/cli\";\nimport { HttpApiAdapter } from \"@krak-stack/registry/httpapi/adapter\";\nimport { AppApi } from \"@/api\";\n\nconst adapterLayer = HttpApiAdapter.layer({\n  api: AppApi,\n  baseUrl: \"https://example.com\",\n  methods: [\"get\", \"post\", \"put\", \"patch\", \"delete\"],\n}).pipe(Layer.provide(FetchHttpClient.layer));\n\nEffect.gen(function* () {\n  const { run } = yield* makeHttpApiCli();\n  yield* run(process.argv.slice(2));\n}).pipe(\n  Effect.provide(adapterLayer),\n  Effect.provide(NodeServices.layer),\n  NodeRuntime.runMain,\n);\n```\n\nUse the corresponding Effect platform services and runtime for Bun. Process arguments, platform services, error reporting, and exit handling remain application-owned. There is no CLI service layer or custom process runner. `HttpApiAdapter` replaces the separate `ApiClient` and `HttpApiSpec` layers.\n\nFor API keys or session forwarding, replace `FetchHttpClient.layer` with an app-owned authenticated HTTP client layer. Use `methods` and `include` to select commands; selection does not replace server authorization or add an approval prompt.\n\n## Readable Arguments And Flags\n\nFor an `examples.createExample` endpoint with a path ID, boolean query, and body fields:\n\n```bash\napp-api examples create-example example-123 \\\n  --include-archived \\\n  --display-name \"CLI example\" \\\n  --count 3 \\\n  --metadata '{\"owner\":\"docs-team\"}'\n```\n\n`example-123` is positional, `--include-archived` is boolean, and `--count 3` supplies a number. Only structured object and array values need JSON. Use `--no-include-archived` to supply false.\n\nThe CLI assembles `{ params, query, headers, body }` internally. The generated client converts validated values into wire representations. Use generated `--help` and shell completions to discover names, required values, and enum choices.\n\n## Output And Errors\n\nNormal results are encoded as JSON. Stream responses are printed incrementally as NDJSON. `run(args)` returns an Effect and propagates failures to its caller; use the application runtime to report errors and set the process exit status.",
       "dependencies": ["effect@latest"],
       "files": [
         {
           "path": "src/lib/httpapi-cli.ts",
           "type": "registry:file",
           "target": "lib/httpapi-cli.ts"
+        }
+      ]
+    },
+    {
+      "name": "provider-cnpg",
+      "type": "registry:lib",
+      "title": "CloudNativePG",
+      "description": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
+      "meta": {
+        "createdAt": "2026-12-14",
+        "updatedAt": "2026-12-14"
+      },
+      "dependencies": [
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ],
+      "files": [
+        {
+          "path": "src/lib/provider-cnpg/index.ts",
+          "type": "registry:lib",
+          "target": "lib/provider-cnpg/index.ts"
         }
       ]
     },
@@ -5163,7 +5186,7 @@
       "description": "Inspect delivery status, retries and JSON payloads.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5189,7 +5212,7 @@
       "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
       "files": [
         {
-          "path": "src/components/webhook-delivery-table/react.tsx",
+          "path": "src/components/webhook-delivery-table/react/index.tsx",
           "type": "registry:component",
           "target": "@components/webhook-delivery-table/react.tsx"
         },
@@ -5222,7 +5245,7 @@
       "description": "Inspect delivery status, retries and JSON payloads in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5237,7 +5260,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/webhook-delivery-table/html.ts",
+          "path": "src/components/webhook-delivery-table/html/index.ts",
           "type": "registry:component",
           "target": "@components/webhook-delivery-table/html.ts"
         },
@@ -5260,7 +5283,7 @@
       "description": "Display recorded actions, actors, targets and authentication methods.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5285,7 +5308,7 @@
       "dependencies": ["effect@^4.2.0", "react"],
       "files": [
         {
-          "path": "src/components/audit-log-table/react.tsx",
+          "path": "src/components/audit-log-table/react/index.tsx",
           "type": "registry:component",
           "target": "@components/audit-log-table/react.tsx"
         },
@@ -5313,7 +5336,7 @@
       "description": "Explain optional analytics and let visitors change their preference.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-06",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "dialog"]
       },
       "registryDependencies": [
@@ -5323,7 +5346,7 @@
       "dependencies": ["effect@^4.2.0", "lucide-react", "react", "react-dom"],
       "files": [
         {
-          "path": "src/components/tracking-notice/react.tsx",
+          "path": "src/components/tracking-notice/react/index.tsx",
           "type": "registry:component",
           "target": "@components/tracking-notice/react.tsx"
         },
@@ -5361,7 +5384,7 @@
       "description": "Display recorded actions, actors, targets and authentication methods in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5379,7 +5402,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/audit-log-table/html.ts",
+          "path": "src/components/audit-log-table/html/index.ts",
           "type": "registry:component",
           "target": "@components/audit-log-table/html.ts"
         },
@@ -5407,7 +5430,7 @@
       "description": "Explain optional analytics and let visitors change their preference in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/dialog"]
       },
       "registryDependencies": [
@@ -5417,7 +5440,7 @@
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/tracking-notice/html.ts",
+          "path": "src/components/tracking-notice/html/index.ts",
           "type": "registry:component",
           "target": "@components/tracking-notice/html.ts"
         },
@@ -5445,7 +5468,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5468,7 +5491,7 @@
       ],
       "files": [
         {
-          "path": "src/services/events/client/components/events-table/react.tsx",
+          "path": "src/services/events/client/components/events-table/react/index.tsx",
           "target": "services/events/client/components/events-table/react.tsx",
           "type": "registry:component"
         },
@@ -5501,7 +5524,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5517,7 +5540,7 @@
       ],
       "files": [
         {
-          "path": "src/services/events/client/components/events-table/html.ts",
+          "path": "src/services/events/client/components/events-table/html/index.ts",
           "target": "services/events/client/components/events-table/html.ts",
           "type": "registry:component"
         },
@@ -5550,7 +5573,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5574,7 +5597,7 @@
       ],
       "files": [
         {
-          "path": "src/services/events/client/components/sessions-table/react.tsx",
+          "path": "src/services/events/client/components/sessions-table/react/index.tsx",
           "target": "services/events/client/components/sessions-table/react.tsx",
           "type": "registry:component"
         },
@@ -5665,7 +5688,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5682,7 +5705,7 @@
       ],
       "files": [
         {
-          "path": "src/services/events/client/components/sessions-table/html.ts",
+          "path": "src/services/events/client/components/sessions-table/html/index.ts",
           "target": "services/events/client/components/sessions-table/html.ts",
           "type": "registry:component"
         },
@@ -5715,7 +5738,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5740,7 +5763,7 @@
       "dependencies": ["lucide-react@^1.18.0"],
       "files": [
         {
-          "path": "src/services/events/client/components/session-details/react.tsx",
+          "path": "src/services/events/client/components/session-details/react/index.tsx",
           "target": "services/events/client/components/session-details/react.tsx",
           "type": "registry:component"
         },
@@ -5768,7 +5791,7 @@
       "type": "registry:component",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5786,7 +5809,7 @@
       "dependencies": ["lucide@^1.83.0"],
       "files": [
         {
-          "path": "src/services/events/client/components/session-details/html.ts",
+          "path": "src/services/events/client/components/session-details/html/index.ts",
           "target": "services/events/client/components/session-details/html.ts",
           "type": "registry:component"
         },
@@ -5983,7 +6006,7 @@
       "title": "Sidebar Layout",
       "description": "A sidebar-based layout with configurable navigation groups, a brand header, header action slot, and page header component.",
       "meta": {
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["badge", "sidebar", "tooltip"]
       },
       "docs": "## Overview\n\n`sidebar-layout` provides a sidebar-based layout for applications using TanStack Router. It includes a configurable sidebar with an optional header slot and navigation groups, a page header component with optional badge, description, and actions, and an optional top-bar action slot. Apps own product-specific controls such as organization switchers, locale switchers, and user buttons by passing them to `headerActions`.\n\n## Features\n\n- Configurable sidebar with `sidebarHeader` slot and grouped navigation\n- Active link detection via TanStack Router\n- Collapsible icon sidebar with `SidebarProvider`\n- `SidebarPageHeader` with optional badge, description, and actions\n- Optional `headerActions` slot for app-owned top-bar controls\n- Uses `Outlet` or `children` for content rendering\n\n## Usage\n\n```tsx\nimport { SidebarLayout, SidebarPageHeader, type NavGroup } from \"@/components/ui/sidebar-layout\";\nimport { AppBrand } from \"@/components/ui/app-brand\";\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { LayoutDashboard, Users, Blocks } from \"lucide-react\";\n\nconst groups: NavGroup[] = [\n  {\n    label: () => \"Navigation\",\n    items: [\n      { label: () => \"Dashboard\", href: \"/admin\", exact: true, icon: LayoutDashboard },\n      { label: () => \"Users\", href: \"/admin/users\", icon: Users },\n    ],\n  },\n];\n\nconst brand = (\n  <a href=\"/admin\">\n    <AppBrand label=\"My App\" subtitle=\"Admin Panel\" icon={Blocks} variant=\"sidebar\" />\n  </a>\n);\n\n<SidebarLayout\n  sidebarHeader={brand}\n  headerActions={\n    <>\n      <YourSearch />\n      <LocaleSwitcher />\n    </>\n  }\n  groups={groups}\n/>\n```\n\n## Active Navigation\n\nSection links highlight their nested routes by default. Set `exact: true` on overview or index links such as `/admin` so they do not remain highlighted throughout the application. Matching uses TanStack Router's `Link` with `activeOptions`; search parameters do not affect highlighting and external links never become active. Multiple ancestor links can be active unless their overview entries use exact matching.\n\nLink to the section index, for example `/admin/customizations/pages`, and let its index route redirect to the default child. This keeps the link destination and matching path aligned without an `activeHref` override or local package patch.\n\nLes liens de section restent actifs sur leurs routes imbriquées. Utilisez `exact: true` pour les pages de vue d'ensemble afin qu'elles ne restent pas actives sur toutes les sous-pages. Les paramètres de recherche ne modifient pas la sélection et les liens externes ne deviennent jamais actifs.\n\nFor pages with custom content:\n\n```tsx\n<SidebarLayout sidebarHeader={brand} groups={groups}>\n  <SidebarPageHeader title=\"Users\" description=\"Manage users\" />\n</SidebarLayout>\n```",
@@ -6014,7 +6037,7 @@
           "target": "lib/effect-ui-adapter/model-runtime.ts"
         },
         {
-          "path": "src/components/sidebar-layout/react.tsx",
+          "path": "src/components/sidebar-layout/react/index.tsx",
           "type": "registry:component",
           "target": "components/sidebar-layout/react.tsx"
         },
@@ -6039,7 +6062,7 @@
       "docs": "Install `@effectcn/tooltip` for the collapsed icon rail and `@effectcn/drawer` for the swipe-to-close mobile sidebar. Both primitives are imported from `@/components/effectcn`.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-10",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/drawer",
@@ -6054,7 +6077,7 @@
           "target": "components/sidebar-layout/classes.ts"
         },
         {
-          "path": "src/components/sidebar-layout/html.ts",
+          "path": "src/components/sidebar-layout/html/index.ts",
           "type": "registry:component",
           "target": "components/sidebar-layout/html.ts"
         },
@@ -6081,7 +6104,7 @@
       "title": "Code Block",
       "description": "A syntax-highlighted code block with TanStack Highlight, semantic light and dark colors, a language label, and a copy action.",
       "meta": {
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",
@@ -6092,7 +6115,7 @@
           "target": "components/code-block/classes.ts"
         },
         {
-          "path": "src/components/code-block/react.tsx",
+          "path": "src/components/code-block/react/index.tsx",
           "type": "registry:component",
           "target": "components/code-block/react.tsx"
         },
@@ -6125,7 +6148,7 @@
       "description": "Render syntax-highlighted code with localized clipboard feedback and escaped source.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-03",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["@effectcn/button"]
       },
       "docs": "## Overview\n\nRender syntax-highlighted code with localized clipboard feedback and escaped source. See /docs/code-block.",
@@ -6141,7 +6164,7 @@
           "target": "components/code-block/classes.ts"
         },
         {
-          "path": "src/components/code-block/html.ts",
+          "path": "src/components/code-block/html/index.ts",
           "type": "registry:component",
           "target": "components/code-block/html.ts"
         },
@@ -6160,7 +6183,7 @@
     {
       "name": "stats-card",
       "meta": {
-        "updatedAt": "2026-12-12",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["card"]
       },
       "type": "registry:block",
@@ -6169,7 +6192,7 @@
       "docs": "## Overview\n\n`StatsCard` displays a key metric with a title, icon, value, and short description. It accepts optional children for inline charts or supporting content and works inside card-link groups through its hover classes.\n\n## Usage\n\n```tsx\nimport { StatsCard } from \"@/components/ui/stats-card\";\nimport { Users } from \"lucide-react\";\n\n<StatsCard\n  title=\"Users\"\n  value={128}\n  description=\"Active users this month\"\n  icon={<Users />}\n/>\n```\n\n## Linked Card\n\nWrap the card in a link with `group/card-link` to enable its hover affordances.\n\n```tsx\nimport { StatsCard } from \"@/components/ui/stats-card\";\nimport { Link } from \"@tanstack/react-router\";\nimport { Database } from \"lucide-react\";\n\n<Link to=\"/admin/courses\" className=\"group/card-link min-w-0\">\n  <StatsCard\n    title=\"Storage\"\n    value={formatBytes(stats.storageUsedBytes)}\n    description=\"Storage used by this organization.\"\n    icon={<Database />}\n  />\n</Link>\n```",
       "files": [
         {
-          "path": "src/components/stats-card/react.tsx",
+          "path": "src/components/stats-card/react/index.tsx",
           "type": "registry:component",
           "target": "components/stats-card/react.tsx"
         },
@@ -6198,14 +6221,14 @@
       "description": "Display a metric, title, and description with optional icon and content slots.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-12"
+        "updatedAt": "2026-12-14"
       },
       "docs": "## Overview\n\nDisplay a metric, title, and description with optional icon and content slots. See /docs/stats-card.",
       "registryDependencies": [],
       "dependencies": ["effect@^4.2.0"],
       "files": [
         {
-          "path": "src/components/stats-card/html.ts",
+          "path": "src/components/stats-card/html/index.ts",
           "type": "registry:component",
           "target": "components/stats-card/html.ts"
         },
@@ -6234,7 +6257,7 @@
           "target": "components/virtualized-combobox/classes.ts"
         },
         {
-          "path": "src/components/virtualized-combobox/react.tsx",
+          "path": "src/components/virtualized-combobox/react/index.tsx",
           "type": "registry:component",
           "target": "components/virtualized-combobox/react.tsx"
         },
@@ -6263,7 +6286,7 @@
         "react"
       ],
       "meta": {
-        "updatedAt": "2026-12-05",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": ["button", "input-group"]
       }
     },
@@ -6274,7 +6297,7 @@
       "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-13",
+        "updatedAt": "2026-12-14",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox"
@@ -6289,7 +6312,7 @@
           "target": "components/virtualized-combobox/classes.ts"
         },
         {
-          "path": "src/components/virtualized-combobox/html.ts",
+          "path": "src/components/virtualized-combobox/html/index.ts",
           "type": "registry:component",
           "target": "components/virtualized-combobox/html.ts"
         },
@@ -6312,11 +6335,11 @@
       "description": "Render an accessible QR code locally as SVG.",
       "meta": {
         "createdAt": "2026-12-06",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
-          "path": "src/components/qr-code/react.tsx",
+          "path": "src/components/qr-code/react/index.tsx",
           "type": "registry:component",
           "target": "@components/qr-code/react.tsx"
         },
@@ -6340,11 +6363,11 @@
       "description": "Render an accessible QR code in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-06",
-        "updatedAt": "2026-12-06"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
-          "path": "src/components/qr-code/html.ts",
+          "path": "src/components/qr-code/html/index.ts",
           "type": "registry:component",
           "target": "@components/qr-code/html.ts"
         },
@@ -6368,11 +6391,11 @@
       "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons from a stable seed, with optional hover motion.",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
-          "path": "src/components/identicon/react.tsx",
+          "path": "src/components/identicon/react/index.tsx",
           "type": "registry:component",
           "target": "@components/identicon/react.tsx"
         },
@@ -6401,11 +6424,11 @@
       "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons in Effect UI HTML, with optional hover motion.",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-12"
+        "updatedAt": "2026-12-14"
       },
       "files": [
         {
-          "path": "src/components/identicon/html.ts",
+          "path": "src/components/identicon/html/index.ts",
           "type": "registry:component",
           "target": "@components/identicon/html.ts"
         },

@@ -3,7 +3,7 @@ import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { BrowserHost } from "effect/ui/html";
 import { vi } from "vitest";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 it.effect(
   "animates measured height changes and ignores a hidden ancestor",

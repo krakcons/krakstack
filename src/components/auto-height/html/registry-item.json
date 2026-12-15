@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auto-height-html",
+  "title": "Auto Height (Effect UI HTML)",
+  "type": "registry:component",
+  "description": "Animate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "## Overview\n\nAnimate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized. See /docs/auto-height.",
+  "registryDependencies": [],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/auto-height/html/index.ts",
+      "type": "registry:component",
+      "target": "components/auto-height/html.ts"
+    },
+    {
+      "path": "src/components/auto-height/index.ts",
+      "type": "registry:lib",
+      "target": "components/auto-height/index.ts"
+    },
+    {
+      "path": "src/components/auto-height/schema.ts",
+      "type": "registry:lib",
+      "target": "components/auto-height/schema.ts"
+    }
+  ]
+}

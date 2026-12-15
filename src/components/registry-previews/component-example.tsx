@@ -81,8 +81,8 @@ export const ComponentExample = ({
     id: ComponentPlatform;
     label: string;
     preview: ReactNode;
-    usage: string;
-    language: "ts" | "tsx";
+    usage?: string;
+    language?: "ts" | "tsx";
   }>;
   platform: ComponentPlatform;
   onPlatformChange: (platform: ComponentPlatform) => void;
@@ -141,7 +141,7 @@ export const ComponentExample = ({
           ))}
         </Tabs>
       </section>
-      {selected && (
+      {selected?.usage && selected.language && (
         <ComponentUsage
           title={labels.usage}
           code={selected.usage}

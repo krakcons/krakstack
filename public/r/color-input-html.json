@@ -13,7 +13,7 @@
       "target": "components/color-input/classes.ts"
     },
     {
-      "path": "src/components/color-input/html.ts",
+      "path": "src/components/color-input/html/index.ts",
       "content": "import { Html } from \"effect/ui/html\";\nimport { Input, InputGroup } from \"@/components/effectcn/input\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { cn } from \"@/lib/utils\";\nimport { resolveColorInputClasses } from \"./classes\";\nimport {\n  ColorPickerMessage,\n  colorPickerBehaviours,\n  colorPickerOptions,\n  getColorPickerMessages,\n  getColorPickerState,\n  normalizeHex,\n} from \"./index\";\n\nexport type {\n  ColorPickerSharedProps as ColorInputProps,\n  ColorPickerMessages,\n  ColorPickerMessageTranslations,\n} from \"./schema\";\n\nexport const ColorInput = Html.component({\n  ...colorPickerOptions,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...colorPickerBehaviours,\n  view: (h, model) => {\n    const colorInputClasses = resolveColorInputClasses(h.props.classes);\n    const p = h.props;\n    const copy = getColorPickerMessages(\n      p.locale ?? h.reads.localeConfig?.locale,\n      p.messages,\n    );\n    const { color, draft } = getColorPickerState(p.value, model);\n    const invalid =\n      p[\"aria-invalid\"] ??\n      (draft !== null && !normalizeHex(draft) ? true : undefined);\n    return InputGroup(h, { class: p.className })\n      .attr(\"role\", \"group\")\n      .attr(\"data-component\", \"color-picker\")\n      .children(\n        Input(h, {\n          class: \"font-mono\",\n          props: { value: draft ?? color, disabled: p.disabled },\n          onUpdate: ({ value }) => ColorPickerMessage.Edited({ text: value }),\n        })\n          .attrs({\n            id: p.id,\n            name: p.name,\n            required: p.required ? \"\" : undefined,\n            readonly: p.readOnly ? \"\" : undefined,\n            autocomplete: \"off\",\n            spellcheck: \"false\",\n            \"aria-label\": p[\"aria-label\"] ?? copy.input,\n            \"aria-describedby\": p[\"aria-describedby\"],\n            \"aria-invalid\":\n              invalid === true ? \"true\" : invalid === false ? \"false\" : invalid,\n          })\n          .on(\"blur\", ColorPickerMessage.ResetDraft())\n          .on(\"keydown\", ({ key, composing }) =>\n            !composing && (key === \"Enter\" || key === \"Escape\")\n              ? ColorPickerMessage.ResetDraft()\n              : undefined,\n          ),\n        // The browser owns the color dialog; effectcn has no color panel primitive.\n        h.span.class(colorInputClasses.swatchContainer).children(\n          h.input\n            .class(cn(colorInputClasses.swatch, p.contentClassName))\n            .attrs({ type: \"color\", \"aria-label\": copy.open })\n            .disabled(Boolean(p.disabled || p.readOnly))\n            .value(color.toLowerCase())\n            .on(\"input\", ({ value }) =>\n              ColorPickerMessage.Picked({ text: value }),\n            ),\n        ),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "components/color-input/html.ts"
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": ["@effectcn/input"]
   },
   "type": "registry:component"

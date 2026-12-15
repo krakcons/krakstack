@@ -7,7 +7,7 @@
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "files": [
     {
-      "path": "src/components/locale-switcher/html.ts",
+      "path": "src/components/locale-switcher/html/index.ts",
       "content": "import { Html } from \"effect/ui/html\";\nimport { Menu } from \"effect/ui/kit\";\nimport {\n  MenuGroup,\n  MenuLabel,\n  MenuPopup,\n  MenuPositioner,\n  MenuRadioItem,\n  MenuRadioGroup,\n  MenuTrigger,\n} from \"@/components/effectcn/menu\";\nimport { krakstackLocaleRead } from \"@/components/krakstack-provider/html\";\nimport { Languages as LanguagesIcon } from \"@/lib/lucide-effect\";\nimport {\n  LocaleSwitcherMessage as Message,\n  localeMessages,\n  localeSwitcherBehaviours,\n  localeSwitcherOptions,\n} from \"./index\";\n\nexport { locales } from \"./index\";\nexport type {\n  LocaleSwitcherProps,\n  LocaleSwitcherMessages,\n  LocaleSwitcherMessageTranslations,\n} from \"./schema\";\n\nexport const LocaleSwitcher = Html.component({\n  ...localeSwitcherOptions,\n  reads: { localeConfig: krakstackLocaleRead },\n}).make({\n  ...localeSwitcherBehaviours,\n  view: (h, open) => {\n    const locale = h.props.locale ?? h.reads.localeConfig?.locale ?? \"en\";\n    const labels = localeMessages(locale, h.props.messages);\n    const items = (\n      h.props.locales ??\n      h.reads.localeConfig?.locales ?? [\"en\"]\n    ).map((value) => ({\n      value,\n      label: labels.localeName(value),\n      checked: value === locale,\n    }));\n    return Menu(h, {\n      props: { open, items },\n      onEmit: {\n        RequestedOpen: () => Message.Opened(),\n        RequestedClose: () => Message.Closed(),\n        Picked: ({ value }) =>\n          value !== locale && items.some((item) => item.value === value)\n            ? Message.Picked({ locale: value })\n            : undefined,\n        Highlighted: () => undefined,\n        RequestedQuery: () => undefined,\n        Settled: () => undefined,\n      },\n      view: (menu) =>\n        h.div.children(\n          MenuTrigger(h, menu, { size: \"icon\" })\n            .attr(\"aria-label\", labels.title)\n            .children(LanguagesIcon(h, { size: 16 })),\n          MenuPositioner(h, menu, { class: \"z-50\" }).children(\n            MenuPopup(h, menu, {\n              class: \"w-32 min-w-0 motion-reduce:transition-none\",\n            }).children(\n              MenuGroup(h, menu, { group: \"locales\" }).children(\n                MenuLabel(h, menu, { group: \"locales\" }).children(labels.title),\n                MenuRadioGroup(h, menu, { label: labels.title }).children(\n                  ...items.map(({ value, label }) =>\n                    MenuRadioItem(h, menu, {\n                      value,\n                      closeOnClick: true,\n                    }).children(label),\n                  ),\n                ),\n              ),\n            ),\n          ),\n        ),\n    });\n  },\n});\n",
       "type": "registry:component",
       "target": "components/locale-switcher/html.ts"
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-03",
+    "updatedAt": "2026-12-14",
     "externalRegistryDependencies": ["@effectcn/menu"]
   },
   "type": "registry:component"

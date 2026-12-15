@@ -38,7 +38,12 @@ export const docsGroups = (
 
 /** Move related links into the sidebar only; search and page neighbors stay flat. */
 export const docsSidebarGroups = <
-  Item extends { href: string; label: string; external?: boolean | undefined },
+  Item extends {
+    href: string;
+    label: string;
+    badge?: string | undefined;
+    external?: boolean | undefined;
+  },
 >(
   groups: readonly { label: string; items: readonly Item[] }[],
   parents: Readonly<Record<string, string>> = {},
@@ -56,14 +61,21 @@ export const docsSidebarGroups = <
   const roots = new Set(
     pages.map(({ href }) => href).filter((path) => !parentPaths.has(path)),
   );
-  const children = new Map<string, { href: string; label: string }[]>();
+  const children = new Map<
+    string,
+    { href: string; label: string; badge?: string }[]
+  >();
   const nested = new Set<string>();
   for (const page of pages) {
     const parent = parentPaths.get(page.href);
     // Only nest under a visible root; otherwise keep the link at the top level.
     if (!parent || !roots.has(parent)) continue;
     const siblings = children.get(parent) ?? [];
-    siblings.push({ href: page.href, label: page.label });
+    siblings.push({
+      href: page.href,
+      label: page.label,
+      ...(page.badge === undefined ? {} : { badge: page.badge }),
+    });
     children.set(parent, siblings);
     nested.add(page.href);
   }

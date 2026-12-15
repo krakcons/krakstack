@@ -2,7 +2,7 @@ import { it } from "@effect/vitest";
 import { Effect } from "effect";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { Locator, TestHost } from "effect/ui/testing";
-import { Example } from "./html.usage";
+import { Example } from "./html/usage";
 import { resolveCounterMessages } from "./index";
 
 it.effect(

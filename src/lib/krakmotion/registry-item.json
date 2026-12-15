@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "krakmotion",
+  "type": "registry:lib",
+  "title": "KrakMotion internals",
+  "description": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
+  "meta": {
+    "createdAt": "2026-11-16",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/lib/krakmotion.ts",
+      "type": "registry:lib",
+      "target": "lib/krakmotion.ts"
+    }
+  ],
+  "dependencies": ["react"]
+}

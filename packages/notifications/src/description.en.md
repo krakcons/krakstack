@@ -1,79 +1,21 @@
 ---
-title: Notifications
 slug: notifications
 locale: en
-install:
-  packages: ["@krak-stack/notifications@0.3.0", "@effect/sql-pg@4.1.0", "effect@4.1.0"]
-description: Configure durable notification delivery, APNs/FCM push, and direct authentication email with the KrakStack notifications package.
+title: "Notifications"
+description: "Configure durable notification delivery, APNs/FCM push, and direct authentication email with the KrakStack notifications package."
+section: "notifications"
 order: 17
-section: notifications
-type: how-to
 ---
+
 # Notifications
-
-`@krak-stack/notifications` is the default backend for new durable notification systems. It combines package-owned PostgreSQL migrations and CRUD operations with an Effect `PersistedQueue`, delivery and reminder workers, a due-work scheduler, and optional SES or SMTP transports.
-
-The backend stays Effect-only: it does not depend on React, TanStack or registry.
-For optional React screens, protected administrative APIs and Effect Atom helpers,
-see [Administration](/docs/notifications-administration).
-
-<!-- service-setup -->
-
-## Responsibility matrix
-
-| Concern              | `@krak-stack/notifications` owns                                                                                                 | The application owns                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Storage              | Package migrations; inbox CRUD; preference and suppression CRUD; delivery, attempt, reference, publication, and reminder records | Database provisioning, backups, retention policy, and one shared `PgClient` layer                    |
-| Delivery runtime     | Effect `PersistedQueue` jobs, retries, reconciliation, scheduler, delivery workers, and reminder workers                         | Process topology, transport credentials, monitoring, and operational alerts                          |
-| Security and scope   | Scope-aware service inputs and Effect schemas                                                                                    | Authentication, authorization, trusted recipient/organization/workspace scope, and tenant isolation  |
-| Product policy       | Transactional-versus-notification preference behavior and one-shot reminder execution                                            | Recipient selection, event policy, recurrence, digest membership and cadence, and legal requirements |
-| Content              | Persisted rendered snapshots and provider-neutral email payload validation                                                       | Templates, rendering, localization, links, and branding                                              |
-| Application boundary | Server-side Effect services                                                                                                      | HTTP APIs, handlers, atoms, routes, UI state, and cache invalidation                                 |
-| Providers            | Transport contract plus SESv2, SMTP, APNs, and FCM adapters                                                                      | Provider choice, accounts, credentials, sender identities, and deliverability policy                 |
-
-> Never accept a recipient, organization, or workspace identifier from the browser as trusted scope. Derive scope from the authenticated server context before calling the package.
-
-## One publication model
-
-Use `NotificationService.publish()` for external addresses, contact-associated
-recipients and account-linked recipients. A delivery's `recipient` snapshot and
-explicit `policy` are independent of its account/organization/workspace scope.
-Contacts require no login account; creating or linking one never grants consent.
-
-Transactional receipts, account security notices and consent-based newsletters use
-the same ledger and runtime. Marketing requires explicit scoped, address-bound
-consent; optional notifications respect applicable consent, account opt-out and
-preferences. Suppression wins over permission. The host owns message classification,
-trusted recipient resolution and authorization—not caller-supplied scope.
-
-The optional `/integration` adapter has separate publish, inspect, cancel and retry
-permissions plus mandatory host authorization. `/consent` records audited evidence;
-publication never creates it. Existing `queueEmail` calls remain deprecated
-compatibility translation, with stable queued IDs and policies. See the
-[canonical publication guide](https://github.com/krakcons/krakstack/blob/main/packages/notifications/PUBLICATION.md)
-for examples, transaction/replay contracts and the breaking-release retirement path.
 
 ## Installation
 
-Install the backend with the Effect PostgreSQL driver:
-
-Install only the optional email provider used by the application:
-
-```bash
-# Amazon SESv2
-bun add @aws-sdk/client-sesv2
-
-# Or SMTP through Nodemailer
-bun add nodemailer
+```sh
+bun add @krak-stack/notifications@0.3.0 @effect/sql-pg@4.1.0 effect@4.1.0
 ```
 
-The package exports its service from `@krak-stack/notifications`, runtime from `/runtime`, transport contract from `/transport`, provider-free email schema from `/transport/email`, and provider adapters from `/transport/email-ses` and `/transport/email-smtp`.
-
-## Compose one shared PostgreSQL client
-
-Use the same `PgClient` layer and pool for `NotificationService`, `NotificationRuntime`, and the queue. Immediate publication allocates the ledger row, attempt row, and queue job in one contextual SQL transaction; a second client layer would break that atomic boundary.
-
-This complete SES composition runs package migrations, supplies the transport registry, and starts the delivery worker, reminder worker, and built-in scheduler:
+## Usage
 
 ```ts
 import { PgClient } from "@effect/sql-pg";
@@ -110,6 +52,74 @@ export const notificationsLayer = notificationWorkersLayer.pipe(
   Layer.provide(pgClientLayer),
 );
 ```
+
+## Description
+
+`@krak-stack/notifications` is the default backend for new durable notification systems. It combines package-owned PostgreSQL migrations and CRUD operations with an Effect `PersistedQueue`, delivery and reminder workers, a due-work scheduler, and optional SES or SMTP transports.
+
+The backend stays Effect-only: it does not depend on React, TanStack or registry.
+For optional React screens, protected administrative APIs and Effect Atom helpers,
+see [Administration](/docs/notifications-administration).
+
+
+
+## Responsibility matrix
+
+| Concern              | `@krak-stack/notifications` owns                                                                                                 | The application owns                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Storage              | Package migrations; inbox CRUD; preference and suppression CRUD; delivery, attempt, reference, publication, and reminder records | Database provisioning, backups, retention policy, and one shared `PgClient` layer                    |
+| Delivery runtime     | Effect `PersistedQueue` jobs, retries, reconciliation, scheduler, delivery workers, and reminder workers                         | Process topology, transport credentials, monitoring, and operational alerts                          |
+| Security and scope   | Scope-aware service inputs and Effect schemas                                                                                    | Authentication, authorization, trusted recipient/organization/workspace scope, and tenant isolation  |
+| Product policy       | Transactional-versus-notification preference behavior and one-shot reminder execution                                            | Recipient selection, event policy, recurrence, digest membership and cadence, and legal requirements |
+| Content              | Persisted rendered snapshots and provider-neutral email payload validation                                                       | Templates, rendering, localization, links, and branding                                              |
+| Application boundary | Server-side Effect services                                                                                                      | HTTP APIs, handlers, atoms, routes, UI state, and cache invalidation                                 |
+| Providers            | Transport contract plus SESv2, SMTP, APNs, and FCM adapters                                                                      | Provider choice, accounts, credentials, sender identities, and deliverability policy                 |
+
+> Never accept a recipient, organization, or workspace identifier from the browser as trusted scope. Derive scope from the authenticated server context before calling the package.
+
+## One publication model
+
+Use `NotificationService.publish()` for external addresses, contact-associated
+recipients and account-linked recipients. A delivery's `recipient` snapshot and
+explicit `policy` are independent of its account/organization/workspace scope.
+Contacts require no login account; creating or linking one never grants consent.
+
+Transactional receipts, account security notices and consent-based newsletters use
+the same ledger and runtime. Marketing requires explicit scoped, address-bound
+consent; optional notifications respect applicable consent, account opt-out and
+preferences. Suppression wins over permission. The host owns message classification,
+trusted recipient resolution and authorization—not caller-supplied scope.
+
+The optional `/integration` adapter has separate publish, inspect, cancel and retry
+permissions plus mandatory host authorization. `/consent` records audited evidence;
+publication never creates it. Existing `queueEmail` calls remain deprecated
+compatibility translation, with stable queued IDs and policies. See the
+[canonical publication guide](https://github.com/krakcons/krakstack/blob/main/packages/notifications/PUBLICATION.md)
+for examples, transaction/replay contracts and the breaking-release retirement path.
+
+## Notes d’installation
+
+Install the backend with the Effect PostgreSQL driver:
+
+Install only the optional email provider used by the application:
+
+```bash
+# Amazon SESv2
+bun add @aws-sdk/client-sesv2
+
+# Or SMTP through Nodemailer
+bun add nodemailer
+```
+
+The package exports its service from `@krak-stack/notifications`, runtime from `/runtime`, transport contract from `/transport`, provider-free email schema from `/transport/email`, and provider adapters from `/transport/email-ses` and `/transport/email-smtp`.
+
+## Compose one shared PostgreSQL client
+
+Use the same `PgClient` layer and pool for `NotificationService`, `NotificationRuntime`, and the queue. Immediate publication allocates the ledger row, attempt row, and queue job in one contextual SQL transaction; a second client layer would break that atomic boundary.
+
+This complete SES composition runs package migrations, supplies the transport registry, and starts the delivery worker, reminder worker, and built-in scheduler:
+
+
 
 Keep `notificationsLayer` alive in a scoped server or worker runtime. `Layer.provideMerge(NotificationService.layer)` completes package migrations before acquiring the worker layer. `notificationWorkersLayer` then forks all three built-in loops: delivery, reminders, and scheduling. Register application reminder handlers with `ReminderHandlerRegistry.layer([...])` instead of `emptyLayer` when one-shot reminders are used.
 

@@ -25,7 +25,7 @@
       "target": "lib/access/table/classes.ts"
     },
     {
-      "path": "src/lib/access/table/react.tsx",
+      "path": "src/lib/access/table/react/index.tsx",
       "content": "import { Check, Minus } from \"lucide-react\";\nimport { accessTableClasses as styles } from \"./classes\";\nimport { accessTable } from \"./index\";\nimport type { AccessTableProps } from \"./schema\";\n\nexport type { AccessTableMessages, AccessTableProps } from \"./schema\";\n\nexport const AccessTable = (props: AccessTableProps) => {\n  const { text, tables } = accessTable(props);\n  return (\n    <div className={styles.root}>\n      {tables.map(({ title, columns, rows }) => (\n        <div key={title} className={styles.scroll}>\n          <table className={styles.table}>\n            <caption className={styles.caption}>{title}</caption>\n            <thead className={styles.header}>\n              <tr>\n                <th className={styles.cell} scope=\"col\">\n                  {text.resource}\n                </th>\n                <th className={styles.cell} scope=\"col\">\n                  {text.action}\n                </th>\n                {columns.map(({ id, label }) => (\n                  <th className={styles.grant} scope=\"col\" key={id}>\n                    {label}\n                  </th>\n                ))}\n              </tr>\n            </thead>\n            <tbody>\n              {rows.map(\n                ({\n                  permission,\n                  resource,\n                  action,\n                  resourceLabel,\n                  actionLabel,\n                  cells,\n                }) => (\n                  <tr className={styles.row} key={permission}>\n                    <td className={styles.cell}>\n                      {resourceLabel}\n                      <code className={styles.code}>{resource}</code>\n                    </td>\n                    <th className={styles.cell} scope=\"row\">\n                      {actionLabel}\n                      <code className={styles.code}>{action}</code>\n                    </th>\n                    {cells.map(({ id, allowed }) => (\n                      <td className={styles.grant} key={id}>\n                        <span className=\"sr-only\">\n                          {allowed ? text.allowed : text.denied}\n                        </span>\n                        {allowed ? (\n                          <Check aria-hidden className={styles.allowed} />\n                        ) : (\n                          <Minus aria-hidden className={styles.denied} />\n                        )}\n                      </td>\n                    ))}\n                  </tr>\n                ),\n              )}\n            </tbody>\n          </table>\n        </div>\n      ))}\n    </div>\n  );\n};\n",
       "type": "registry:component",
       "target": "lib/access/table/react.tsx"
@@ -33,7 +33,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-07"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

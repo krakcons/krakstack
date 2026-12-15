@@ -3,7 +3,7 @@ import { expect, it } from "@effect/vitest";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { Effect } from "effect";
 import { BrowserHost } from "effect/ui/html";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 it.effect("keeps form data when returning to an earlier step", () =>
   Effect.scoped(

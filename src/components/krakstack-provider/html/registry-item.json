@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "krakstack-provider-html",
+  "type": "registry:component",
+  "title": "KrakStack Provider (Effect UI HTML)",
+  "description": "Shares locale configuration with descendant Effect UI HTML components.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/krakstack-provider/html/index.ts",
+      "type": "registry:component",
+      "target": "@components/krakstack-provider/html.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/index.ts",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/index.ts"
+    },
+    {
+      "path": "src/components/krakstack-provider/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/krakstack-provider/schema.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0"]
+}

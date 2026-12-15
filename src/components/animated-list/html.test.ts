@@ -3,7 +3,7 @@ import { expect, it } from "@effect/vitest";
 import { fireEvent, waitFor } from "@testing-library/dom";
 import { Effect } from "effect";
 import { BrowserHost } from "effect/ui/html";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 
 it.effect(
   "keeps controlled order, keyboard announcements, and retained exits in the HTML view",

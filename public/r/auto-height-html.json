@@ -7,7 +7,7 @@
   "registryDependencies": [],
   "files": [
     {
-      "path": "src/components/auto-height/html.ts",
+      "path": "src/components/auto-height/html/index.ts",
       "content": "import { Effect, Schema, Stream } from \"effect\";\nimport { Component, Mount } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport { observeHeight } from \"./index\";\nimport { AutoHeightPropsSchema } from \"./schema\";\n\nexport type { AutoHeightProps } from \"./schema\";\n\nconst ObserveHeight = Mount.make(\n  \"AutoHeight/ObserveHeight\",\n  {\n    args: { duration: Schema.Number },\n  },\n  (wrapper: HTMLDivElement, initial, changes) =>\n    Effect.gen(function* () {\n      const content = wrapper.firstElementChild;\n      if (!(content instanceof HTMLDivElement)) return Component.noop;\n      let duration = initial.duration;\n      yield* Effect.acquireRelease(\n        Effect.sync(() => observeHeight(wrapper, content, () => duration)),\n        (dispose) => Effect.sync(dispose),\n      );\n      return yield* Stream.runForEach(changes, (args) =>\n        Effect.sync(() => {\n          duration = args.duration;\n        }),\n      ).pipe(Effect.as(Component.noop));\n    }).pipe(Effect.scoped),\n);\n\nexport const AutoHeight = Html.component({\n  name: \"AutoHeight\",\n  props: AutoHeightPropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  slots: [\"content\"],\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) =>\n    h.div\n      .attr(\"data-slot\", \"auto-height\")\n      .class(h.props.className)\n      .style({ overflow: \"clip\", boxSizing: \"content-box\" })\n      .onMount(ObserveHeight({ duration: h.props.duration ?? 200 }))\n      .children(\n        h.div\n          .class(h.props.contentClassName)\n          .style({ display: \"flow-root\" })\n          .children(h.slots.content),\n      ),\n});\n",
       "type": "registry:component",
       "target": "components/auto-height/html.ts"
@@ -27,7 +27,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nAnimate measured content height. Provide markup in the content slot; browsers without ResizeObserver stay auto-sized. See /docs/auto-height.",
   "type": "registry:component"

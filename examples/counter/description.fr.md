@@ -8,8 +8,8 @@ Cet exemple fourni sous forme de code source montre comment React et Effect UI H
 
 | Plateforme     | Aperçu                                   | Utilisation                          |
 | -------------- | ---------------------------------------- | ------------------------------------ |
-| React          | [`react.preview.tsx`](react.preview.tsx) | [`react.usage.tsx`](react.usage.tsx) |
-| Effect UI HTML | [`html.preview.ts`](html.preview.ts)     | [`html.usage.ts`](html.usage.ts)     |
+| React          | [`react/preview.tsx`](react/preview.tsx) | [`react/usage.tsx`](react/usage.tsx) |
+| Effect UI HTML | [`html/preview.ts`](html/preview.ts)     | [`html/usage.ts`](html/usage.ts)     |
 
 Les deux aperçus utilisent les mêmes [exemples](index.preview.ts), qui commencent à `0` et à `5`. Importez le compteur à partir du fichier correspondant à votre plateforme. Cet exemple n’est ni exporté par un paquet ni installable avec shadcn.
 

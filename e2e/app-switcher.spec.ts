@@ -15,6 +15,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       waitUntil: "networkidle",
     });
     const trigger = page
+      .locator("[data-markdown-preview-tabs]")
       .getByRole("tabpanel", { name: /HTML/ })
       .getByRole("button", { name: "Switch application" });
     const popup = page.getByRole("menu", { name: "Switch application" });

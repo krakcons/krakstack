@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "qr-code",
+  "type": "registry:component",
+  "title": "QR Code",
+  "description": "Render an accessible QR code locally as SVG.",
+  "meta": {
+    "createdAt": "2026-12-06",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/qr-code/react/index.tsx",
+      "type": "registry:component",
+      "target": "@components/qr-code/react.tsx"
+    },
+    {
+      "path": "src/components/qr-code/index.ts",
+      "type": "registry:lib",
+      "target": "@components/qr-code/index.ts"
+    },
+    {
+      "path": "src/components/qr-code/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/qr-code/schema.ts"
+    }
+  ],
+  "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"]
+}

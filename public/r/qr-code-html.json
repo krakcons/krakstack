@@ -6,7 +6,7 @@
   "dependencies": ["effect@^4.2.0", "qrcode-generator@^2.0.4"],
   "files": [
     {
-      "path": "src/components/qr-code/html.ts",
+      "path": "src/components/qr-code/html/index.ts",
       "content": "import { Schema } from \"effect\";\nimport { View } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport { qrCodeGeometry } from \"./index\";\nimport { QRCodePropsSchema } from \"./schema\";\n\nexport type { QRCodeProps } from \"./schema\";\n\nexport const QRCode = Html.component({\n  name: \"QRCode\",\n  props: QRCodePropsSchema,\n  model: Schema.Null,\n  message: Schema.Never,\n  restore: false,\n}).make({\n  init: () => null,\n  update: () => null,\n  view: (h) => {\n    const { value, label, size = 176, className } = h.props;\n    const qr = qrCodeGeometry(value);\n    if (!qr) return View.text(\"\");\n    return h.svg\n      .class(className ?? \"\")\n      .attrs({\n        role: \"img\",\n        \"aria-label\": label,\n        width: String(size),\n        height: String(size),\n        viewBox: `0 0 ${qr.width} ${qr.width}`,\n        \"shape-rendering\": \"crispEdges\",\n      })\n      .children(\n        h.rect.attrs({\n          width: String(qr.width),\n          height: String(qr.width),\n          fill: \"white\",\n        }),\n        h.path.attrs({ d: qr.path, fill: \"black\" }),\n      );\n  },\n});\n",
       "type": "registry:component",
       "target": "@components/qr-code/html.ts"
@@ -26,7 +26,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-06",
-    "updatedAt": "2026-12-06"
+    "updatedAt": "2026-12-14"
   },
   "type": "registry:component"
 }

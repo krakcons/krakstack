@@ -3,9 +3,9 @@ import { expect, it } from "@effect/vitest";
 import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import { Effect } from "effect";
 import { BrowserHost } from "effect/ui/html";
-import { Preview as HtmlPreview } from "./html.preview";
+import { Preview as HtmlPreview } from "./html/preview";
 import { qrCodeGeometry } from "./index";
-import { Preview as ReactPreview } from "./react.preview";
+import { Preview as ReactPreview } from "./react/preview";
 
 const checkUrlEditing = async (target: HTMLElement) => {
   const view = within(target);

@@ -7,7 +7,7 @@
   "registryDependencies": [],
   "files": [
     {
-      "path": "src/components/presence-transition/html.ts",
+      "path": "src/components/presence-transition/html/index.ts",
       "content": "import { Effect, Queue, Schema, Stream } from \"effect\";\nimport { Mount, View } from \"effect/ui\";\nimport { Html } from \"effect/ui/html\";\nimport {\n  PresenceMessage,\n  presenceMotion,\n  presenceTransitionBehaviours,\n  presenceTransitionOptions,\n} from \"./index\";\n\nexport type { PresenceTransitionProps } from \"./schema\";\n\nconst Animate = Mount.makeStream(\n  \"PresenceTransition/Animate\",\n  {\n    args: {\n      open: Schema.Boolean,\n      duration: Schema.Number,\n      enter: Schema.Boolean,\n    },\n  },\n  (element: HTMLDivElement, initial, changes) =>\n    Stream.callback<typeof PresenceMessage.Type>((queue) =>\n      Effect.gen(function* () {\n        const controller = yield* Effect.acquireRelease(\n          Effect.sync(() =>\n            presenceMotion(element, () => {\n              Queue.offerUnsafe(queue, PresenceMessage.Exited());\n            }),\n          ),\n          (motion) => Effect.sync(() => motion.dispose()),\n        );\n        controller.update(initial.open, initial.duration, initial.enter);\n        yield* Stream.runForEach(changes, ({ open, duration }) =>\n          Effect.sync(() => controller.update(open, duration)),\n        );\n      }),\n    ),\n);\n\nexport const PresenceTransition = Html.component({\n  ...presenceTransitionOptions,\n  slots: [\"content\"],\n}).make({\n  ...presenceTransitionBehaviours,\n  view: (h, model) => {\n    const { open, duration = 180, className } = h.props;\n    if (!open && !model.retained) return View.text(\"\");\n    return h.div\n      .attrs({\n        inert: open ? undefined : \"\",\n        \"data-slot\": \"presence-transition\",\n        \"aria-hidden\": open ? undefined : \"true\",\n      })\n      .class(className)\n      .onMount(Animate({ open, duration, enter: open && !model.retained }))\n      .children(h.slots.content);\n  },\n});\n",
       "type": "registry:component",
       "target": "components/presence-transition/html.ts"
@@ -27,7 +27,7 @@
   ],
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-02"
+    "updatedAt": "2026-12-14"
   },
   "docs": "## Overview\n\nAnimate a controlled content slot as it enters and leaves. Exiting content becomes inert immediately. See /docs/presence-transition.",
   "type": "registry:component"

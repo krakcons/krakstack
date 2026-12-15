@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-switcher-html",
+  "type": "registry:component",
+  "title": "App Switcher (Effect UI HTML)",
+  "description": "Localized application navigation for Effect UI HTML.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "files": [
+    {
+      "path": "src/components/app-switcher/classes.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/classes.ts"
+    },
+    {
+      "path": "src/components/app-switcher/html/index.ts",
+      "type": "registry:component",
+      "target": "components/app-switcher/html.ts"
+    },
+    {
+      "path": "src/components/app-switcher/index.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/index.ts"
+    },
+    {
+      "path": "src/components/app-switcher/schema.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

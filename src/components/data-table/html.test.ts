@@ -5,7 +5,7 @@ import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
 import { DataTable, DataTableEdit, DataTableEvents } from "./html";
 import { DataTableMessage } from "./index";
-import { Preview } from "./html.preview";
+import { Preview } from "./html/preview";
 import type { DataTableProps } from "./schema";
 
 const props: DataTableProps = {

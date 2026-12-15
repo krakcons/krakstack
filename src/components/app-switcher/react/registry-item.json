@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-switcher",
+  "type": "registry:component",
+  "title": "App Switcher",
+  "description": "A keyboard-accessible menu for navigating between applications with icons, descriptions, badges and current-app indication.",
+  "meta": {
+    "createdAt": "2026-11-10",
+    "updatedAt": "2026-12-14"
+  },
+  "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",
+  "files": [
+    {
+      "path": "src/components/app-switcher/classes.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/classes.ts"
+    },
+    {
+      "path": "src/components/app-switcher/index.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/index.ts"
+    },
+    {
+      "path": "src/components/app-switcher/schema.ts",
+      "type": "registry:lib",
+      "target": "components/app-switcher/schema.ts"
+    },
+    {
+      "path": "src/components/app-switcher/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/app-switcher/react.tsx"
+    },
+    {
+      "path": "src/components/ui/app-switcher.tsx",
+      "type": "registry:component",
+      "target": "components/ui/app-switcher.tsx"
+    }
+  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "dependencies": ["react", "lucide-react", "effect@^4.2.0"]
+}

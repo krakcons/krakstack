@@ -15,28 +15,7 @@ updatedAt: "2026-12-03"
 
 Le texte complémentaire est initialement masqué à côté d’une ampoule. Survolez le champ ou l’ampoule, sélectionnez-les au clavier ou touchez l’ampoule pour l’afficher. L’espace du texte reste réservé : son apparition ne déplace pas le formulaire. Sur petit écran, l’aide se place sous le champ.
 
-## Installation
-
-```sh
-bunx shadcn@latest add @krak-stack/hint
-```
-
-Export : `@krak-stack/registry/hint`.
-
-## Utilisation
-
-```tsx
-import { Hint } from "@/components/ui/hint";
-
-<Hint content={m.summary_help()} triggerLabel={m.summary_help_label()}>
-  {({ descriptionId }) => (
-    <div>
-      <label htmlFor="summary">{m.summary()}</label>
-      <textarea id="summary" aria-describedby={descriptionId} />
-    </div>
-  )}
-</Hint>;
-```
+Si vous installez le composant avec shadcn, importez `Hint` depuis `@/components/ui/hint` plutôt que depuis le paquet.
 
 Omettez les enfants pour une indication avec icône seulement. La fonction de rendu des enfants associe les contrôles à la description permanente. Ajoutez `descriptionId` aux identifiants `aria-describedby` existants sans remplacer les erreurs ou les autres aides.
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "clamav",
+  "type": "registry:lib",
+  "title": "ClamAV",
+  "description": "Effect client for a private ClamAV daemon.",
+  "dependencies": ["effect"],
+  "files": [
+    {
+      "path": "src/services/clamav/index.ts",
+      "type": "registry:file",
+      "target": "services/clamav/index.ts"
+    }
+  ],
+  "meta": {
+    "createdAt": "2026-11-26",
+    "updatedAt": "2026-11-26"
+  }
+}

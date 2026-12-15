@@ -1,30 +1,22 @@
 ---
-title: Assets
 slug: assets
 locale: en
-install:
-  packages: ["@krak-stack/assets", "@effect/sql-pg@^4.2.0", "effect@^4.2.0"]
-description: Store organization-scoped files, process documents durably, and retrieve relevant passages with the KrakStack assets package.
+title: "Assets"
+description: "Store organization-scoped files, process documents durably, and retrieve relevant passages with the KrakStack assets package."
+section: "assets"
 order: 18
-section: assets
-type: how-to
-updatedAt: 2026-12-14
+updatedAt: "2026-12-14"
 ---
+
 # Assets
 
-`@krak-stack/assets` provides organization-scoped uploads, downloads, deletion, durable document extraction, and searchable passages through one Effect `Assets` service. Originals live in S3; metadata, extracted text, and searchable chunks live in PostgreSQL.
+## Installation
 
-Retrieval is built into `Assets`, not a separate service. Agents search relevant chunks and read selected passages instead of loading an entire document into their context.
-
-<!-- service-setup -->
-
-The package exports compiled ESM and TypeScript declarations. Install it as a dependency; it is not a shadcn registry item.
+```sh
+bun add @krak-stack/assets @effect/sql-pg@^4.2.0 effect@^4.2.0
+```
 
 ## Usage
-
-This example connects a scan-enabled Assets API to a React asset library. The comments show which file each part belongs in. Your application supplies the PostgreSQL layer, durable workflow engine, and authentication.
-
-Assets calls Distilled Cloud S3 directly and does not require Bun. Set `S3_BUCKET` and provide your project's S3 credentials and Effect HTTP client, plus an endpoint for non-AWS storage. The [Assets README](https://github.com/krakcons/krakstack/tree/main/packages/assets#service-wiring) shows how to build `s3Layer` with AWS `fromEnv()` or Cloudflare `R2.layerS3()`. If you're upgrading from the Bun wrapper, keep `S3_BUCKET` and replace `S3Service.layer` with that layer.
 
 ```tsx
 // assets.server.ts — configure storage, scanning, and workflows.
@@ -109,6 +101,24 @@ export const AssetLibrary = ({ access }: { access: AssetLibraryAccess }) => {
   );
 };
 ```
+
+## Description
+
+`@krak-stack/assets` provides organization-scoped uploads, downloads, deletion, durable document extraction, and searchable passages through one Effect `Assets` service. Originals live in S3; metadata, extracted text, and searchable chunks live in PostgreSQL.
+
+Retrieval is built into `Assets`, not a separate service. Agents search relevant chunks and read selected passages instead of loading an entire document into their context.
+
+
+
+The package exports compiled ESM and TypeScript declarations. Install it as a dependency; it is not a shadcn registry item.
+
+## Examples
+
+This example connects a scan-enabled Assets API to a React asset library. The comments show which file each part belongs in. Your application supplies the PostgreSQL layer, durable workflow engine, and authentication.
+
+Assets calls Distilled Cloud S3 directly and does not require Bun. Set `S3_BUCKET` and provide your project's S3 credentials and Effect HTTP client, plus an endpoint for non-AWS storage. The [Assets README](https://github.com/krakcons/krakstack/tree/main/packages/assets#service-wiring) shows how to build `s3Layer` with AWS `fromEnv()` or Cloudflare `R2.layerS3()`. If you're upgrading from the Bun wrapper, keep `S3_BUCKET` and replace `S3Service.layer` with that layer.
+
+
 
 The browser’s `access` only controls what the UI shows. The API checks the verified actor and organization on every request. Give each actor and organization a distinct cache scope, and call `runtime.dispose()` when retiring the browser runtime.
 

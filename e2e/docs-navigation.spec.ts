@@ -31,24 +31,54 @@ test("webhook DataTable hydrates and the HTML status filter works", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${origin}/en/docs/webhook-delivery-table?pageSize=100`);
-  const react = page.getByRole("tabpanel", { name: "React", exact: true });
+  const preview = page.locator("[data-markdown-preview-tabs]");
+  const react = preview.getByRole("tabpanel", { name: "React", exact: true });
   await expect(react.getByRole("menuitem", { name: "Filters" })).toBeVisible();
-  await page.getByRole("tab", { name: /Effect UI.*HTML/ }).click();
+  await preview.getByRole("tab", { name: /Effect UI.*HTML/ }).click();
 
-  const html = page.getByRole("tabpanel", { name: /Effect UI.*HTML/ });
+  const html = preview.getByRole("tabpanel", { name: /Effect UI.*HTML/ });
   await html
     .getByRole("menuitem", { name: "Filters", exact: true })
     .press("Enter");
   await html
     .getByRole("menuitem", { name: "Status", exact: true })
     .press("ArrowRight");
-  await html.getByRole("checkbox", { name: "Failed" }).check();
-  await html.getByRole("button", { name: "Apply filter" }).click();
+  await html.getByRole("menuitemcheckbox", { name: "Failed" }).click();
   await expect(html.getByRole("button", { name: /View JSON/ })).toHaveCount(1);
   await expect(
     html.getByRole("button", { name: "View JSON: delivery-2" }),
   ).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("installation method updates the usage snippet and persists on reload", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/en/docs/service-s3`);
+  const article = page.getByRole("article");
+  const installation = article.getByRole("tablist").nth(0);
+  const usage = article.getByRole("tablist").nth(1);
+  await expect(usage.getByRole("tab", { name: "Package" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await installation.getByRole("tab", { name: "Command" }).click();
+  await expect(usage.getByRole("tab", { name: "Command" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    article.getByRole("tabpanel", { name: "Command" }).nth(1),
+  ).toContainText("@/services/s3");
+
+  await page.reload();
+  await expect(
+    installation.getByRole("tab", { name: "Command" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(usage.getByRole("tab", { name: "Command" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("HTML DataTable keeps its filters after a docs query update", async ({
@@ -63,7 +93,9 @@ test("HTML DataTable keeps its filters after a docs query update", async ({
   expect(await response?.text()).toContain(
     'aria-label="Actions: Localization review"',
   );
-  const preview = page.getByRole("tabpanel", { name: /Effect UI.*HTML/ });
+  const preview = page
+    .locator("[data-markdown-preview-tabs]")
+    .getByRole("tabpanel", { name: /Effect UI.*HTML/ });
   const search = preview.getByRole("searchbox").last();
   const filters = preview
     .getByRole("menuitem", { name: "Filters", exact: true })

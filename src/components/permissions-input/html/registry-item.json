@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "permissions-input-html",
+  "type": "registry:component",
+  "title": "Permissions Input (Effect UI HTML)",
+  "description": "A controlled picker for grouped permissions without React.",
+  "docs": "Install `@effectcn/accordion` at `@/components/effectcn/accordion` for the permission groups.",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/permissions-input/html/index.ts",
+      "type": "registry:component",
+      "target": "@components/permissions-input/html.ts"
+    },
+    {
+      "path": "src/components/permissions-input/index.ts",
+      "type": "registry:lib",
+      "target": "@components/permissions-input/index.ts"
+    },
+    {
+      "path": "src/components/permissions-input/schema.ts",
+      "type": "registry:lib",
+      "target": "@components/permissions-input/schema.ts"
+    },
+    {
+      "path": "src/components/permissions-input/classes.ts",
+      "type": "registry:lib",
+      "target": "@components/permissions-input/classes.ts"
+    }
+  ]
+}

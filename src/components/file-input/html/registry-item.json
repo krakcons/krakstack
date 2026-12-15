@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-input-html",
+  "type": "registry:component",
+  "title": "File Input (Effect UI HTML)",
+  "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/file-input/classes.ts",
+      "type": "registry:lib",
+      "target": "components/file-input/classes.ts"
+    },
+    {
+      "path": "src/components/file-input/html/index.ts",
+      "type": "registry:component",
+      "target": "components/file-input/html.ts"
+    },
+    {
+      "path": "src/components/file-input/file-type.ts",
+      "type": "registry:lib",
+      "target": "components/file-input/file-type.ts"
+    },
+    {
+      "path": "src/components/file-input/index.ts",
+      "type": "registry:lib",
+      "target": "components/file-input/index.ts"
+    },
+    {
+      "path": "src/components/file-input/schema.ts",
+      "type": "registry:lib",
+      "target": "components/file-input/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+}

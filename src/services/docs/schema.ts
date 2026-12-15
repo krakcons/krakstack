@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { MarkdownCodeBlock } from "@/components/markdown/schema";
 
 export const DocsLocale = Schema.Literals(["en", "fr"]).annotate({
   description: "Language of the documentation to read.",
@@ -24,7 +25,43 @@ export const DocsLink = Schema.Struct({
   section: Schema.String,
   icon: Schema.optionalKey(Schema.String),
   order: Schema.Number,
+  createdAt: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "DocsLink" });
+
+export const DocsItemPlatform = Schema.Struct({
+  name: Schema.NonEmptyString,
+  value: Schema.String.check(Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),
+  registrySuffix: Schema.optionalKey(
+    Schema.String.check(Schema.isPattern(/^(?:-[a-z0-9]+)*$/)),
+  ),
+}).annotate({ identifier: "DocsItemPlatform" });
+
+export const DocsItemPlatforms = Schema.Array(DocsItemPlatform)
+  .check(
+    Schema.makeFilter((platforms) =>
+      new Set(platforms.map(({ value }) => value)).size === platforms.length
+        ? undefined
+        : "Platform values must be unique",
+    ),
+  )
+  .annotate({ identifier: "DocsItemPlatforms" });
+
+const DocsItemExample = Schema.Struct({
+  name: DocsItemPlatform.fields.name,
+  value: DocsItemPlatform.fields.value,
+  previewFile: Schema.optionalKey(Schema.String),
+  usageFile: Schema.optionalKey(Schema.String),
+  sourceCommand: Schema.optionalKey(Schema.String),
+  packageCommand: Schema.optionalKey(Schema.String),
+  packagePath: Schema.optionalKey(Schema.String),
+  dependencies: Schema.optionalKey(Schema.Array(Schema.String)),
+}).annotate({ identifier: "DocsItemExample" });
+
+export const DocsItemExamples = Schema.Struct({
+  platforms: Schema.Array(DocsItemExample),
+  packageCommand: Schema.optionalKey(Schema.String),
+  packageStylesheet: Schema.optionalKey(Schema.String),
+}).annotate({ identifier: "DocsItemExamples" });
 
 export const DocsMetadata = Schema.Struct({
   title: Schema.NonEmptyString,
@@ -36,6 +73,7 @@ export const DocsMetadata = Schema.Struct({
   createdAt: Schema.optionalKey(Schema.String),
   legacySlugs: Schema.optionalKey(Schema.Array(DocsSlug)),
   editSource: Schema.optionalKey(Schema.String),
+  itemExamples: Schema.optionalKey(DocsItemExamples),
   serviceSetup: Schema.optionalKey(
     Schema.Struct({
       packageCommand: Schema.optionalKey(Schema.String),
@@ -46,6 +84,48 @@ export const DocsMetadata = Schema.Struct({
     }).annotate({ identifier: "DocsServiceSetup" }),
   ),
 }).annotate({ identifier: "DocsMetadata" });
+
+export const DocsGuide = Schema.Struct({
+  ...DocsMetadata.fields,
+  slug: DocsSlug,
+  locale: DocsLocale,
+}).annotate({ identifier: "DocsGuide" });
+
+export const DocsItemInstall = Schema.Struct({
+  packages: Schema.optionalKey(Schema.NonEmptyArray(Schema.NonEmptyString)),
+  registryItem: Schema.optionalKey(Schema.NonEmptyString),
+  imports: Schema.optionalKey(
+    Schema.Record(Schema.String, Schema.NonEmptyString),
+  ),
+})
+  .pipe(
+    Schema.check(
+      Schema.makeFilter(({ packages, registryItem }) =>
+        packages || registryItem
+          ? undefined
+          : "Expected packages or a registry item",
+      ),
+    ),
+  )
+  .annotate({ identifier: "DocsItemInstall" });
+
+export const DocsItemFrontmatter = DocsGuide.mapFields((fields) => ({
+  ...fields,
+  install: Schema.optionalKey(DocsItemInstall),
+})).annotate({ identifier: "DocsItemFrontmatter" });
+
+export const DocsRegistryManifest = Schema.Struct({
+  items: Schema.Array(
+    Schema.Struct({
+      name: Schema.NonEmptyString,
+      dependencies: Schema.optionalKey(Schema.Array(Schema.String)),
+      devDependencies: Schema.optionalKey(Schema.Array(Schema.String)),
+      registryDependencies: Schema.optionalKey(Schema.Array(Schema.String)),
+    }).annotate({
+      identifier: "DocsRegistryItem",
+    }),
+  ),
+}).annotate({ identifier: "DocsRegistryManifest" });
 
 export type DocsLink = typeof DocsLink.Type;
 
@@ -62,9 +142,7 @@ export const DocsPageSchema = Schema.Struct({
       depth: Schema.Literals([2, 3]),
     }),
   ),
-  codeBlocks: Schema.Array(
-    Schema.Struct({ code: Schema.String, language: Schema.String }),
-  ),
+  codeBlocks: Schema.Array(MarkdownCodeBlock),
 }).annotate({ identifier: "DocsPage" });
 
 export const DocsDocumentSchema = Schema.Struct({

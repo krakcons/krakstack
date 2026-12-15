@@ -104,10 +104,13 @@ const packageConditionalLayers = new Map<string, readonly ConditionalLayer[]>([
       { dependency: "clamav", when: "asset-scanning" },
     ],
   ],
-  ["notifications", [
-    { dependency: "notification-transports", when: "notification-delivery" },
-    { dependency: "reminder-handlers", when: "notification-reminders" },
-  ]],
+  [
+    "notifications",
+    [
+      { dependency: "notification-transports", when: "notification-delivery" },
+      { dependency: "reminder-handlers", when: "notification-reminders" },
+    ],
+  ],
 ]);
 
 export const getRegistryDocsSlug = (name: string) =>
@@ -137,7 +140,10 @@ const guidePackages = new Map<string, readonly string[]>([
   ["webhooks", ["@krak-stack/registry", "effect"]],
   ["speech", ["@krak-stack/registry", "effect"]],
   ["notifications", ["@krak-stack/notifications", "@effect/sql-pg", "effect"]],
-  ["notifications-administration", ["@krak-stack/notifications", "@krak-stack/registry"]],
+  [
+    "notifications-administration",
+    ["@krak-stack/notifications", "@krak-stack/registry"],
+  ],
 ]);
 
 export const getPackageDependencies = (slug: string, item?: RegistryItem) =>
@@ -165,10 +171,10 @@ export const getRegistryRendererPath = (
 ) => {
   for (const { path } of item?.files ?? []) {
     const [, renderer] =
-      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+|services\/docs\/components|services\/[^/]+\/client\/components\/[^/]+)\/(react\.tsx?|html\.ts)$/.exec(
+      /^(?:packages\/[^/]+\/)?src\/(?:components\/[^/]+|lib\/[^/]+\/[^/]+|services\/docs\/components|services\/[^/]+\/client\/components\/[^/]+)\/(react|html)\/index\.tsx?$/.exec(
         path,
       ) ?? [];
-    if (renderer?.startsWith(`${platform}.`)) return path;
+    if (renderer === platform) return path;
   }
 };
 
@@ -180,24 +186,15 @@ export const getRegistryRendererDirectory = (
     ?.replace(/^src\/services\/docs\/components\//, "docs/")
     .replace(/^src\/services\/([^/]+)\/client\/components\//, "$1/")
     .replace(/^(?:packages\/[^/]+\/)?src\/(?:components|lib)\//, "")
-    .replace(/\/(?:react\.tsx?|html\.ts)$/, "");
+    .replace(/\/(?:react|html)\/index\.tsx?$/, "");
 
 export function getRegistryGroup(item: RegistryItem) {
   if (item.name === "docs" || item.name === "docs-html") return "Services";
+  if (item.type === "registry:lib" && item.name.startsWith("provider-"))
+    return "Providers";
   if (
-    [
-      "query-helpers",
-      "access",
-      "httpapi-toolkit",
-      "httpapi-cli",
-      "httpapi-adapter",
-      "localization",
-      "seo",
-      "webfetch-toolkit",
-      "rich-text",
-      "krakmotion",
-      "email-document",
-    ].includes(item.name)
+    item.type === "registry:lib" &&
+    item.files?.some(({ path }) => path.startsWith("src/lib/"))
   ) {
     return "Libraries";
   }

@@ -6,6 +6,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { compileMarkdown } from "./src/lib/markdown/server";
 
 const config = defineConfig({
   resolve: {
@@ -33,6 +34,23 @@ const config = defineConfig({
     port: Number(process.env.PORT) || 3000,
   },
   plugins: [
+    {
+      name: "markdown-preview",
+      async load(id) {
+        if (
+          !/\/src\/components\/markdown\/preview\.(?:en|fr)\.md\?compiled-markdown$/.test(
+            id,
+          )
+        )
+          return;
+        const file = id.slice(0, -"?compiled-markdown".length);
+        this.addWatchFile(file);
+        const { html, codeBlocks } = compileMarkdown(
+          await Bun.file(file).text(),
+        );
+        return `export default ${JSON.stringify({ html, codeBlocks })};`;
+      },
+    },
     paraglideVitePlugin({
       project: "./project.inlang",
       outdir: "./src/paraglide",

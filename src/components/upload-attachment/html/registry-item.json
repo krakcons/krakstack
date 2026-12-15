@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "upload-attachment-html",
+  "type": "registry:component",
+  "title": "Upload Attachment (Effect UI HTML)",
+  "description": "Controlled upload status, progress, cancellation, and retry.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/components/upload-attachment/classes.ts",
+      "type": "registry:lib",
+      "target": "components/upload-attachment/classes.ts"
+    },
+    {
+      "path": "src/components/upload-attachment/html/index.ts",
+      "type": "registry:component",
+      "target": "components/upload-attachment/html.ts"
+    },
+    {
+      "path": "src/components/upload-attachment/index.ts",
+      "type": "registry:lib",
+      "target": "components/upload-attachment/index.ts"
+    },
+    {
+      "path": "src/components/upload-attachment/schema.ts",
+      "type": "registry:lib",
+      "target": "components/upload-attachment/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"]
+}

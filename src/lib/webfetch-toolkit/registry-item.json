@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "webfetch-toolkit",
+  "title": "Web Fetch Toolkit",
+  "description": "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg.",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-08-15",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/service-file-extraction"],
+  "dependencies": ["effect@latest"],
+  "files": [
+    {
+      "path": "src/lib/webfetch-toolkit.ts",
+      "type": "registry:file",
+      "target": "lib/webfetch-toolkit.ts"
+    }
+  ]
+}

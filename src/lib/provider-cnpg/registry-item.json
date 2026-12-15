@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-cnpg",
+  "type": "registry:lib",
+  "title": "CloudNativePG",
+  "description": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": [
+    "alchemy@2.0.0-beta.88",
+    "@alchemy.run/kubernetes@2.0.0-beta.88",
+    "effect@^4.2.0"
+  ],
+  "files": [
+    {
+      "path": "src/lib/provider-cnpg/index.ts",
+      "type": "registry:lib",
+      "target": "lib/provider-cnpg/index.ts"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
-    "src/**/*.preview.tsx",
-    "src/**/*.usage.tsx"
+    "src/components/*/react/preview.tsx",
+    "src/components/*/react/usage.tsx"
   ]
 }

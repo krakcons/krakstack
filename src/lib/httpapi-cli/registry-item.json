@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "httpapi-cli",
+  "title": "HttpApi CLI",
+  "description": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
+  "meta": {
+    "updatedAt": "2026-12-14"
+  },
+  "type": "registry:lib",
+  "registryDependencies": ["@krak-stack/httpapi-adapter"],
+  "dependencies": ["effect@latest"],
+  "files": [
+    {
+      "path": "src/lib/httpapi-cli.ts",
+      "type": "registry:file",
+      "target": "lib/httpapi-cli.ts"
+    }
+  ]
+}

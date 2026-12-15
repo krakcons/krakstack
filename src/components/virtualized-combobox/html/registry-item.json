@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "virtualized-combobox-html",
+  "type": "registry:component",
+  "title": "Virtualized Combobox (Effect UI HTML)",
+  "description": "Searchable single and multiple selection with a virtual list and host-owned values.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0"],
+  "files": [
+    {
+      "path": "src/components/virtualized-combobox/classes.ts",
+      "type": "registry:lib",
+      "target": "components/virtualized-combobox/classes.ts"
+    },
+    {
+      "path": "src/components/virtualized-combobox/html/index.ts",
+      "type": "registry:component",
+      "target": "components/virtualized-combobox/html.ts"
+    },
+    {
+      "path": "src/components/virtualized-combobox/index.ts",
+      "type": "registry:lib",
+      "target": "components/virtualized-combobox/index.ts"
+    },
+    {
+      "path": "src/components/virtualized-combobox/schema.ts",
+      "type": "registry:lib",
+      "target": "components/virtualized-combobox/schema.ts"
+    }
+  ]
+}

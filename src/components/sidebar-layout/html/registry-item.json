@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sidebar-layout-html",
+  "type": "registry:component",
+  "title": "Sidebar Layout (Effect UI HTML)",
+  "description": "A responsive application sidebar with a mobile drawer and page header.",
+  "docs": "Install `@effectcn/tooltip` for the collapsed icon rail and `@effectcn/drawer` for the swipe-to-close mobile sidebar. Both primitives are imported from `@/components/effectcn`.",
+  "meta": {
+    "createdAt": "2026-12-02",
+    "updatedAt": "2026-12-14"
+  },
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "files": [
+    {
+      "path": "src/components/sidebar-layout/classes.ts",
+      "type": "registry:lib",
+      "target": "components/sidebar-layout/classes.ts"
+    },
+    {
+      "path": "src/components/sidebar-layout/html/index.ts",
+      "type": "registry:component",
+      "target": "components/sidebar-layout/html.ts"
+    },
+    {
+      "path": "src/components/sidebar-layout/index.ts",
+      "type": "registry:lib",
+      "target": "components/sidebar-layout/index.ts"
+    },
+    {
+      "path": "src/components/sidebar-layout/schema.ts",
+      "type": "registry:lib",
+      "target": "components/sidebar-layout/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

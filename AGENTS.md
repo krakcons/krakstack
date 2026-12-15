@@ -60,8 +60,8 @@ Keep shared code and platform views in one component directory. Add only the fil
 src/components/<name>/
 ├── index.ts    # Shared model, behavior, and localized defaults
 ├── schema.ts  # Shared Effect prop schemas and inferred types
-├── react.tsx  # React view
-├── html.ts    # Effect UI HTML view
+├── react/index.tsx # React view
+├── html/index.ts   # Effect UI HTML view
 └── classes.ts # Shared Tailwind classes, when needed
 ```
 

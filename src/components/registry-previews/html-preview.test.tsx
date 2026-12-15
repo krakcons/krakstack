@@ -5,7 +5,7 @@ import { afterEach, vi } from "vitest";
 import { Effect, Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html, HtmlServer } from "effect/ui/html";
-import { HtmlPreview } from "./html-preview";
+import { PlatformPreview } from "@/services/docs/components/react/platform-preview";
 
 afterEach(cleanup);
 
@@ -32,7 +32,8 @@ describe("HtmlPreview", () => {
     });
     const labels = { loading: "Loading", failed: "Preview failed" };
     const { rerender } = render(
-      <HtmlPreview
+      <PlatformPreview
+        platform="html"
         mount={mount}
         labels={labels}
         rendered={{ html: "<p>Server preview</p>", state }}
@@ -40,7 +41,7 @@ describe("HtmlPreview", () => {
     );
     await screen.findByText("Filtered preview");
 
-    rerender(<HtmlPreview mount={mount} rendered={undefined} labels={labels} />);
+    rerender(<PlatformPreview platform="html" mount={mount} labels={labels} />);
 
     expect(screen.getByText("Filtered preview")).toBeTruthy();
     expect(mount).toHaveBeenCalledTimes(1);

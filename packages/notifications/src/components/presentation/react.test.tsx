@@ -6,11 +6,11 @@ import { DataTable } from "@krak-stack/registry/data-table/react";
 import {
   NotificationPresentationProvider,
   NotificationReference,
-} from "./react.js";
+} from "./react/index.js";
 import {
   NotificationOperations,
   type NotificationOperationsProps,
-} from "../operations/react.js";
+} from "../operations/react/index.js";
 import { sendOperationsMessages } from "@/agent-examples/send/operations.messages";
 
 afterEach(cleanup);

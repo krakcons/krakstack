@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rich-text",
+  "type": "registry:lib",
+  "title": "Tiptap rich text",
+  "description": "Native Tiptap JSON validation, standard extensions and plain-text helpers. No custom document format or version envelope.",
+  "meta": {
+    "createdAt": "2026-11-16",
+    "updatedAt": "2026-12-14"
+  },
+  "files": [
+    {
+      "path": "src/lib/rich-text/schema.ts",
+      "type": "registry:lib",
+      "target": "lib/rich-text/schema.ts"
+    },
+    {
+      "path": "src/lib/rich-text/model.ts",
+      "type": "registry:lib",
+      "target": "lib/rich-text/model.ts"
+    },
+    {
+      "path": "src/lib/rich-text/tiptap.ts",
+      "type": "registry:lib",
+      "target": "lib/rich-text/tiptap.ts"
+    }
+  ],
+  "dependencies": [
+    "effect",
+    "@tiptap/core@^3.35.1",
+    "@tiptap/pm@^3.35.1",
+    "@tiptap/starter-kit@^3.35.1",
+    "@tiptap/extension-mention@^3.35.1"
+  ]
+}
