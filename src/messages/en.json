@@ -259,7 +259,6 @@
   "registry_docs_install_configure": "Configure the KrakStack registry before running this command.",
   "registry_docs_install_workspace": "This item requires a workspace that provides its private adapter dependency.",
   "registry_docs_dependencies": "Dependencies",
-  "registry_docs_runtime": "Runtime",
   "registry_docs_service_dependencies": "Services to provide",
   "registry_docs_conditional_service_dependencies": "Services for specific features",
   "registry_docs_external_primitives": "App-provided registry primitives",

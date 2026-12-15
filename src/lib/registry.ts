@@ -44,7 +44,6 @@ export type ConditionalLayer = typeof ConditionalLayerSchema.Type;
 const RegistryItemMetaSchema = Schema.Struct({
   createdAt: Schema.optional(RegistryItemDateSchema),
   updatedAt: Schema.optional(RegistryItemDateSchema),
-  runtimeDependencies: Schema.optional(Schema.Array(Schema.Literal("bun"))),
   layerDependencies: Schema.optional(Schema.Array(LayerDependencySchema)),
   conditionalLayerDependencies: Schema.optional(
     Schema.Array(ConditionalLayerSchema),

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Docs } from "@/services/docs";
-import { docsRuntime } from "@/services/docs/runtime.server";
+import { runDocs } from "@/lib/site-runtime.server";
 import { Effect } from "effect";
 
 const origin = "https://krakstack.net";
@@ -15,7 +15,7 @@ const escapeXml = (value: string) =>
     .replaceAll('"', "&quot;");
 
 const sitemap = async () => {
-  const navigation = await docsRuntime.runPromise(
+  const navigation = await runDocs(
     Docs.use((docs) =>
       Effect.all({
         en: docs.navigation("en"),

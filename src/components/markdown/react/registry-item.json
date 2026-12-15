@@ -2,24 +2,23 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "markdown",
   "title": "Markdown",
-  "description": "A Bun Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
+  "description": "An Effect Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
   "meta": {
     "createdAt": "2026-08-27",
-    "updatedAt": "2026-12-14",
-    "runtimeDependencies": ["bun"],
+    "updatedAt": "2026-12-15",
     "title": {
       "en": "Markdown",
       "fr": "Markdown"
     },
     "description": {
-      "en": "Compile Markdown on a Bun server and render it with React or Effect UI HTML.",
-      "fr": "Compilez le Markdown sur un serveur Bun et affichez le résultat avec React."
+      "en": "Compile Markdown on the server and render it with React or Effect UI HTML.",
+      "fr": "Compilez le Markdown côté serveur et affichez le résultat avec React ou Effect UI HTML."
     },
     "section": "libraries",
     "order": 4
   },
   "type": "registry:block",
-  "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+  "docs": "## Overview\n\n`markdown` provides an Effect-based server-side compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nimport { compileMarkdown } from \"@/components/markdown/server\";\n\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
     "@krak-stack/code-block"
@@ -32,14 +31,9 @@
       "target": "components/markdown/react.tsx"
     },
     {
-      "path": "src/lib/markdown/server.ts",
-      "type": "registry:file",
-      "target": "lib/markdown/server.ts"
-    },
-    {
-      "path": "src/lib/markdown/content.tsx",
-      "type": "registry:component",
-      "target": "lib/markdown/content.tsx"
+      "path": "src/components/markdown/server.ts",
+      "type": "registry:lib",
+      "target": "components/markdown/server.ts"
     },
     {
       "path": "src/components/markdown/classes.ts",

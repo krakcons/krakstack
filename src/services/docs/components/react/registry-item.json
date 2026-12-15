@@ -5,8 +5,7 @@
   "description": "Localized Markdown documentation with navigation and search.",
   "type": "registry:component",
   "meta": {
-    "updatedAt": "2026-12-14",
-    "runtimeDependencies": ["bun"],
+    "updatedAt": "2026-12-15",
     "layerDependencies": ["file-system"],
     "title": {
       "en": "Docs",
@@ -88,11 +87,6 @@
       "path": "src/services/docs/markdown.server.ts",
       "type": "registry:lib",
       "target": "services/docs/markdown.server.ts"
-    },
-    {
-      "path": "src/lib/markdown/server.ts",
-      "type": "registry:lib",
-      "target": "lib/markdown/server.ts"
     }
   ]
 }

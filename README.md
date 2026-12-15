@@ -40,6 +40,26 @@ bun --bun run dev
 
 The dev server runs on port `3003` by default.
 
+### Run the production build
+
+Build once with Bun, then choose a host:
+
+```bash
+bun run build
+bun run start       # Bun 1.4.4
+npm run start:node  # Node 24
+```
+
+Both hosts serve `dist/client` and `dist/server` and default to port `3000`.
+Run `bun run test:production` to smoke-test the same build on both runtimes.
+For the release checks, including a prerendered Docs page and a clean registry consumer, run:
+
+```bash
+bun run registry:build
+TEST_PRERENDER=1 bun run build
+TEST_PRERENDER=1 TEST_REGISTRY_RUNTIME=1 bun run test:production
+```
+
 ## Common Commands
 
 ```bash

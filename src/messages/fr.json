@@ -259,7 +259,6 @@
   "registry_docs_install_configure": "Configurez le registre KrakStack avant d’exécuter cette commande.",
   "registry_docs_install_workspace": "Cet élément nécessite un espace de travail qui fournit sa dépendance privée à l’adaptateur.",
   "registry_docs_dependencies": "Dépendances",
-  "registry_docs_runtime": "Environnement d’exécution",
   "registry_docs_service_dependencies": "Services à fournir",
   "registry_docs_conditional_service_dependencies": "Services pour certaines fonctionnalités",
   "registry_docs_external_primitives": "Primitives de registre fournies par l’application",

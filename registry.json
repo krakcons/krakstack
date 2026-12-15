@@ -5272,7 +5272,7 @@
       "title": "Agent",
       "description": "A generic Effect AI agent service, typed streaming API, client atoms, and localized assistant widget with tools, approvals, context, and references.",
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-15",
         "title": {
           "en": "Agent",
           "fr": "Agent"
@@ -5357,8 +5357,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-14",
-        "runtimeDependencies": ["bun"],
+        "updatedAt": "2026-12-15",
         "layerDependencies": ["file-system"],
         "title": {
           "en": "Docs",
@@ -5448,36 +5447,30 @@
           "path": "src/services/docs/markdown.server.ts",
           "type": "registry:lib",
           "target": "services/docs/markdown.server.ts"
-        },
-        {
-          "path": "src/lib/markdown/server.ts",
-          "type": "registry:lib",
-          "target": "lib/markdown/server.ts"
         }
       ]
     },
     {
       "name": "markdown",
       "title": "Markdown",
-      "description": "A Bun Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
+      "description": "An Effect Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
       "meta": {
         "createdAt": "2026-08-27",
-        "updatedAt": "2026-12-14",
-        "runtimeDependencies": ["bun"],
+        "updatedAt": "2026-12-15",
         "title": {
           "en": "Markdown",
           "fr": "Markdown"
         },
         "description": {
-          "en": "Compile Markdown on a Bun server and render it with React or Effect UI HTML.",
-          "fr": "Compilez le Markdown sur un serveur Bun et affichez le résultat avec React."
+          "en": "Compile Markdown on the server and render it with React or Effect UI HTML.",
+          "fr": "Compilez le Markdown côté serveur et affichez le résultat avec React ou Effect UI HTML."
         },
         "section": "libraries",
         "order": 4,
         "externalRegistryDependencies": ["button", "tabs"]
       },
       "type": "registry:block",
-      "docs": "## Overview\n\n`markdown` provides a server-side `Bun.markdown` compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
+      "docs": "## Overview\n\n`markdown` provides an Effect-based server-side compiler and matching React and Effect UI HTML renderers. The compiler escapes raw HTML, restricts link and image URLs, and extracts fenced code for rendering through the shared `CodeBlock`.\n\n## Usage\n\n```tsx\nimport { compileMarkdown } from \"@/components/markdown/server\";\n\nconst compiled = compileMarkdown(source);\n\n<MarkdownContent\n  html={compiled.html}\n  codeBlocks={compiled.codeBlocks}\n/>\n```",
       "registryDependencies": [
         "@krak-stack/krakstack-provider",
         "@krak-stack/code-block"
@@ -5490,14 +5483,9 @@
           "target": "components/markdown/react.tsx"
         },
         {
-          "path": "src/lib/markdown/server.ts",
-          "type": "registry:file",
-          "target": "lib/markdown/server.ts"
-        },
-        {
-          "path": "src/lib/markdown/content.tsx",
-          "type": "registry:component",
-          "target": "lib/markdown/content.tsx"
+          "path": "src/components/markdown/server.ts",
+          "type": "registry:lib",
+          "target": "components/markdown/server.ts"
         },
         {
           "path": "src/components/markdown/classes.ts",
@@ -5523,8 +5511,7 @@
       "description": "Render trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-14",
-        "runtimeDependencies": ["bun"],
+        "updatedAt": "2026-12-15",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/tabs"]
       },
       "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
@@ -5552,9 +5539,9 @@
           "target": "components/markdown/schema.ts"
         },
         {
-          "path": "src/lib/markdown/server.ts",
+          "path": "src/components/markdown/server.ts",
           "type": "registry:lib",
-          "target": "lib/markdown/server.ts"
+          "target": "components/markdown/server.ts"
         }
       ]
     },
@@ -5564,9 +5551,8 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-15",
         "createdAt": "2026-12-03",
-        "runtimeDependencies": ["bun"],
         "layerDependencies": ["file-system"],
         "externalRegistryDependencies": [
           "@effectcn/button",
@@ -5630,11 +5616,6 @@
           "path": "src/services/docs/markdown.server.ts",
           "type": "registry:lib",
           "target": "services/docs/markdown.server.ts"
-        },
-        {
-          "path": "src/lib/markdown/server.ts",
-          "type": "registry:lib",
-          "target": "lib/markdown/server.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

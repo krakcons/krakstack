@@ -12,7 +12,7 @@ import {
   WrenchIcon,
   XIcon,
 } from "lucide-react";
-import { MarkdownContent } from "@/lib/markdown/content";
+import { MarkdownContent } from "../../markdown/react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Attachment,

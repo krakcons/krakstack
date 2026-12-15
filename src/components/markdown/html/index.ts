@@ -3,7 +3,7 @@ import type { View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Tabs } from "effect/ui/kit";
 import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
-import { CodeBlock } from "@/components/code-block/html";
+import { CodeBlock } from "../../code-block/html";
 import {
   TabsIndicator,
   TabsList,

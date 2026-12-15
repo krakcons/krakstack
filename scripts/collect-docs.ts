@@ -91,7 +91,6 @@ const dependencyAppendix = (page: DocsPage, item?: RegistryItem) => {
   const copy = page.locale === "fr" ? fr : en;
   const html =
     item && !page.serviceSetup ? getHtmlInstallItem(item.name) : undefined;
-  const meta = item && getRegistryItemMeta(item);
   const conditions = {
     "custom-s3": copy.registry_docs_s3_endpoint_condition,
     "asset-workflows": copy.registry_docs_asset_workflows_condition,
@@ -170,12 +169,6 @@ const dependencyAppendix = (page: DocsPage, item?: RegistryItem) => {
       format,
     );
   const groups = [
-    ...entries(
-      copy.registry_docs_runtime,
-      meta?.runtimeDependencies?.map((runtime) =>
-        link(runtime, "https://bun.com/"),
-      ),
-    ),
     ...entries(
       copy.registry_docs_service_dependencies,
       getLayerDependencies(page.slug, item)?.map(layerLink),

@@ -40,7 +40,35 @@ const agentStream = Effect.gen(function* () {
   });
 }).pipe(Effect.provide(AgentService.layer));
 
-describe("agent stream heartbeats", () => {
+describe("agent stream", () => {
+  it.effect("renders a Markdown snapshot from an unfinished code fence", () =>
+    Effect.gen(function* () {
+      const model = modelLayer(
+        Stream.make(
+          { type: "text-start", id: "reply" },
+          {
+            type: "text-delta",
+            id: "reply",
+            delta: "```ts\nconst answer = 42;",
+          },
+          { type: "text-end", id: "reply" },
+          finish,
+        ),
+      );
+      const events = yield* agentStream.pipe(
+        Effect.flatMap(Stream.runCollect),
+        Effect.provide(model),
+      );
+      const snapshot = events.find(
+        (event) => event.type === "markdown-snapshot",
+      );
+      expect(snapshot?.html).toContain('<markdown-code-block data-index="0">');
+      expect(snapshot?.codeBlocks).toEqual([
+        { language: "ts", code: "const answer = 42;" },
+      ]);
+    }),
+  );
+
   it.effect(
     "emits heartbeats during silence and terminates with the response",
     () =>
@@ -129,7 +157,7 @@ describe("agent stream heartbeats", () => {
       }),
   );
 
-  it.live(
+  it.live.skipIf(typeof Bun === "undefined")(
     "keeps Bun's default HTTP connection alive across 15 seconds of model silence",
     () =>
       Effect.gen(function* () {

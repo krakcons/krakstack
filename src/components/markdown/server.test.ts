@@ -1,8 +1,45 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { compileMarkdown } from "./server";
+import { compileMarkdown, markdownPlainText } from "./server";
 
 describe("Markdown compiler", () => {
+  it("keeps published English and French anchors and searchable inline code", () => {
+    const source = `## Déjà vu & café
+
+## Use \`Foo.bar()\` here
+
+## Déjà vu & café
+
+See **bold** and \`x\`.
+
+\`\`\`ts
+hidden
+\`\`\``;
+    const { html } = compileMarkdown(source);
+    for (const id of ["dj-vu-caf", "use-foobar-here", "dj-vu-caf-1"]) {
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`href="#${id}"`);
+    }
+    expect(markdownPlainText(source)).toBe(
+      "Déjà vu & café Use Foo.bar() here Déjà vu & café See bold and x .",
+    );
+  });
+
+  it("preserves link and image policy for destinations the parser accepts", () => {
+    const { html } = compileMarkdown(
+      '[External](https://example.com "Example") [Relative](./chapter) ![Diagram](/diagram.png "A & B") ![Fallback](./diagram.png)',
+    );
+    expect(html).toContain(
+      '<a href="https://example.com" title="Example" target="_blank" rel="noreferrer">External</a>',
+    );
+    expect(html).toContain('<a href="#">Relative</a>');
+    expect(html).toContain(
+      '<img src="/diagram.png" alt="Diagram" title="A &amp; B">',
+    );
+    expect(html).not.toContain("./diagram.png");
+    expect(html).toContain("Fallback");
+  });
+
   it("escapes inline code exactly once", () => {
     const result = compileMarkdown(
       '`SingleRunner.layer({ runnerStorage: "memory" })` `<script> &quot; &`',
@@ -54,7 +91,8 @@ describe("Markdown compiler", () => {
     expect(block.tabs?.[1].html).toContain(
       "<li><code data-inline-code>effect</code></li>",
     );
-    expect(block.tabs?.[1].html).not.toContain("javascript:");
+    expect(block.tabs?.[1].html).toContain("[Unsafe](javascript:alert(1))");
+    expect(block.tabs?.[1].html).not.toContain("href=");
     expect(
       compileMarkdown("```tabs\n- label: invalid\n```").codeBlocks[0].tabs,
     ).toBeUndefined();
@@ -75,11 +113,14 @@ describe("Markdown compiler", () => {
 
   it("escapes raw HTML and blocks unsafe URLs", () => {
     const result = compileMarkdown(
-      "<script>alert(1)</script> [unsafe](javascript:alert(1))",
+      "<script>alert(1)</script>\n\n[unsafe](javascript:alert(1))\n\n::Widget",
     );
 
     expect(result.html).not.toContain("<script>");
     expect(result.html).toContain("&lt;script&gt;");
-    expect(result.html).toContain('href="#"');
+    // The parser recovers rejected destinations and unknown islands as text.
+    expect(result.html).toContain("[unsafe](javascript:alert(1))");
+    expect(result.html).toContain("::Widget");
+    expect(result.html).not.toContain("href=");
   });
 });

@@ -7,7 +7,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { compileMarkdown } from "./src/lib/markdown/server";
+import { compileMarkdown } from "./src/components/markdown/server";
 
 const config = defineConfig({
   resolve: {
@@ -80,7 +80,19 @@ const config = defineConfig({
       ],
     }),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart(
+      process.env.TEST_PRERENDER === "1"
+        ? {
+            pages: [{ path: "/fr/docs" }],
+            prerender: {
+              enabled: true,
+              autoStaticPathsDiscovery: false,
+              crawlLinks: false,
+              failOnError: true,
+            },
+          }
+        : undefined,
+    ),
     viteReact(),
   ],
 });

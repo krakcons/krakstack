@@ -222,12 +222,12 @@ const buildRegistry = Effect.gen(function* () {
           ),
           sourceAliasPlugin,
         ],
-        target: entry.output.endsWith(".server.js")
-          ? "bun"
-          : entry.output.includes("/oxlint/") ||
-              entry.output.endsWith("/services/docs/registry.js") ||
-              entry.output.includes("/lib/providers/") ||
-              entry.output.endsWith("/services/clamav/index.js")
+        target:
+          entry.output.endsWith(".server.js") ||
+          entry.output.includes("/oxlint/") ||
+          entry.output.endsWith("/services/docs/registry.js") ||
+          entry.output.includes("/lib/providers/") ||
+          entry.output.endsWith("/services/clamav/index.js")
             ? "node"
             : "browser",
       }),

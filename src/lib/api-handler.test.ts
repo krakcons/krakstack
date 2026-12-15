@@ -1,8 +1,15 @@
 import { describe, expect, it } from "@effect/vitest";
-import { ConfigProvider, Effect, Layer } from "effect";
+import { NodeFileSystem } from "@effect/platform-node";
+import { ConfigProvider, Effect, Layer, Path } from "effect";
 import { FetchHttpClient, HttpRouter } from "effect/http";
+import { Docs } from "@/services/docs";
 
 import { appLayer } from "./api-handler";
+
+const testAppLayer = appLayer.pipe(
+  Layer.provide(Docs.layer({ contentDir: "public/content" })),
+  Layer.provide(Layer.merge(NodeFileSystem.layer, Path.layer)),
+);
 
 describe("site telemetry integration", () => {
   it.effect(
@@ -10,7 +17,7 @@ describe("site telemetry integration", () => {
     () =>
       Effect.gen(function* () {
         const web = HttpRouter.toWebHandler(
-          appLayer.pipe(
+          testAppLayer.pipe(
             Layer.provide(
               ConfigProvider.layer(
                 ConfigProvider.fromUnknown({
@@ -41,7 +48,7 @@ describe("site telemetry integration", () => {
   it.effect("serves the API without a configured collector", () =>
     Effect.gen(function* () {
       const web = HttpRouter.toWebHandler(
-        appLayer.pipe(
+        testAppLayer.pipe(
           Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({}))),
         ),
         { disableLogger: true },
@@ -98,7 +105,7 @@ describe("site telemetry integration", () => {
           return new Response("{}", { status: 202 });
         };
         const web = HttpRouter.toWebHandler(
-          appLayer.pipe(
+          testAppLayer.pipe(
             Layer.provide(
               ConfigProvider.layer(
                 ConfigProvider.fromUnknown({

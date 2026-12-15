@@ -1,5 +1,22 @@
 # @krak-stack/registry
 
+## 0.11.28
+
+### Patch Changes
+
+- 6112701: Add named Alchemy providers for cert-manager, ClickHouse, Gateway API, Grafana, KubeAI, Metrics Server, OpenTelemetry, Percona, and Traefik. Generated bindings preserve existing resource IDs and accept Alchemy outputs for chart ordering and custom manifests.
+
+  Include upstream descriptions as JSDoc on generated Helm values and Kubernetes custom-resource types, including nested fields.
+
+  Use the documented type names (for example, `OperatorValues`) in type positions. The `*Schema` names now export validators only.
+
+  Add a `CertManagerV1212` chart binding for consumers pinned to cert-manager `v1.21.2` without changing the existing `v1.21.0` binding.
+
+  Show constructor descriptions and preserve property hover docs for plain Helm values and Kubernetes specs passed inline. Alchemy Outputs remain supported.
+- Use Effect's Markdown parser in Docs and Agent so their shared compiler no longer depends on `Bun.markdown`. Source installs no longer ship the legacy `@/lib/markdown` modules. Import the compiler from `@/components/markdown/server` and the React renderer from `@/components/markdown/react`.
+
+  Remove the Bun runtime requirement from the Markdown and Docs registry items.
+
 ## 0.11.27
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { compileMarkdown } from "@/lib/markdown/server";
+import { compileMarkdown } from "./server";
 
 import { MarkdownContent } from "./react";
 

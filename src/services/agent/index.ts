@@ -18,7 +18,7 @@ import {
   Toolkit,
 } from "effect/ai";
 
-import { compileMarkdown } from "@/lib/markdown/server";
+import { compileMarkdown } from "@/components/markdown/server";
 
 import type { AgentAction, AgentEvent } from "./schema";
 

@@ -1,10 +1,6 @@
 import { Result, Schema } from "effect";
 import { Yaml } from "effect/encoding";
-import {
-  compileMarkdown,
-  markdownOptions,
-  markdownPlainText,
-} from "@/lib/markdown/server";
+import { compileMarkdownDocument } from "@/components/markdown/server";
 import { DocsMetadata } from "./schema";
 
 export const splitMarkdown = (file: string, text: string) => {
@@ -28,32 +24,24 @@ export const compilePage = (file: string, text: string) => {
   const fields = Schema.decodeUnknownSync(DocsMetadata)(metadata);
   const headings: Array<{ id: string; title: string; depth: 2 | 3 }> = [];
   const ids = new Set<string>();
-  Bun.markdown.render(
-    body,
-    {
-      heading: (title, { id, level }) => {
-        if (id && (level === 2 || level === 3)) {
-          if (ids.has(id))
-            throw new Error(`Duplicate heading ${id} in ${file}`);
-          ids.add(id);
-          headings.push({
-            id,
-            title: markdownPlainText(title, true),
-            depth: level,
-          });
-        }
-        return "";
-      },
-    },
-    markdownOptions,
-  );
-  const { html, codeBlocks } = compileMarkdown(body);
+  const {
+    html,
+    codeBlocks,
+    headings: compiledHeadings,
+    searchText,
+  } = compileMarkdownDocument(body);
+  for (const { id, title, depth } of compiledHeadings) {
+    if (!id || (depth !== 2 && depth !== 3)) continue;
+    if (ids.has(id)) throw new Error(`Duplicate heading ${id} in ${file}`);
+    ids.add(id);
+    headings.push({ id, title, depth });
+  }
   return {
     ...fields,
     html,
     codeBlocks,
     headings,
-    searchText: markdownPlainText(body),
+    searchText,
   };
 };
 

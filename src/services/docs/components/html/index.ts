@@ -2,13 +2,13 @@ import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { AppBrand } from "@/components/app-brand/html";
-import { Loading } from "@/components/loading/html";
-import { SearchMenu } from "@/components/search-menu/html";
+import { AppBrand } from "../../../../components/app-brand/html";
+import { Loading } from "../../../../components/loading/html";
+import { SearchMenu } from "../../../../components/search-menu/html";
 import {
   SidebarHtmlNavItem,
   SidebarLayout,
-} from "@/components/sidebar-layout/html";
+} from "../../../../components/sidebar-layout/html";
 import {
   Blocks,
   ChevronDown,
@@ -42,9 +42,9 @@ import {
   DocsPropsSchema,
 } from "../schema";
 import { DocsDocument, docsSearchLayer } from "../../client";
-import { MarkdownContent } from "@/components/markdown/html";
-import { markdownTitleClass } from "@/components/markdown/classes";
-import { MarkdownContentPropsSchema } from "@/components/markdown/schema";
+import { MarkdownContent } from "../../../../components/markdown/html";
+import { markdownTitleClass } from "../../../../components/markdown/classes";
+import { MarkdownContentPropsSchema } from "../../../../components/markdown/schema";
 export { matchesDocsSearch, normalizeDocsSearch } from "../index";
 
 const PageLink = DocsPageLink.mapFields((fields) => ({

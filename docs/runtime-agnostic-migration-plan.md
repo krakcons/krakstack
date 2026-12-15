@@ -2,11 +2,11 @@
 
 Let registry consumers and site hosts choose their runtime. Verify Node and Bun first. Shared code should use the installed Effect runtime-neutral APIs where available, with explicit platform layers at entry points. Running build tools with Bun is fine as long as the output does not require Bun.
 
-## Registry items that still require Bun
+## Registry items affected by the Bun compiler
 
-This inventory checks shipped sources, runtime metadata, and local registry dependencies. A Bun install command or an example that explicitly chooses a Bun adapter is not a runtime requirement.
+The shared compiler no longer calls Bun, and the stale Bun declarations have been removed. A Bun install command or an example that explicitly chooses a Bun adapter is not a runtime requirement.
 
-| Registry item | Why it still requires Bun | Todo |
+| Registry item | Previous Bun dependency | Remaining verification |
 | --- | --- | --- |
 | [`markdown`](../src/components/markdown/react/registry-item.json) | Ships the shared compiler, which calls `Bun.markdown`. | Replace the parser and verify the React renderer and registry install on both runtimes. |
 | [`markdown-html`](../src/components/markdown/html/registry-item.json) | Ships the same Bun-based compiler. | Verify Effect UI HTML and its code tabs against the replacement compiler on both runtimes. |
@@ -16,20 +16,25 @@ This inventory checks shipped sources, runtime metadata, and local registry depe
 
 ## Markdown
 
-- [ ] Capture current behavior with the [compiler tests](../src/lib/markdown/server.test.ts) and representative English and French docs. Cover heading IDs (including accents and inline code), search text, code-block indexes, installation tabs, links, and images.
-- [ ] Use Effect 4.2.0’s `MarkdownParser` from `effect/ui/html` in the [shared compiler](../src/lib/markdown/server.ts). Parse each document once and derive HTML, headings, search text, and code blocks from its tree. Preserve the `{ html, codeBlocks, source }` contract, placeholders, and YAML/Schema handling for `tabs` fences.
-- [ ] Make the [Docs compiler](../src/services/docs/markdown.server.ts) share heading IDs with the rendered HTML and retain duplicate-heading checks and YAML frontmatter decoding. Replace the site’s remaining `Bun.escapeHTML` call with a runtime-neutral helper.
-- [ ] Check lenient-parser diagnostics for all handwritten and generated docs. Decide how to handle unsupported syntax such as reference links and footnotes before switching. Preserve URL filtering and HTML escaping; register no Markdown islands unless explicitly needed.
-- [ ] Rebuild Docs and the registry. Run compiler and Docs tests plus production browser checks for anchors and interactive tabs in both renderers. Remove `meta.runtimeDependencies: ["bun"]` from the four manifests that declare it only after the published sources and package exports pass on both runtimes.
+- [x] Capture current behavior with the [compiler tests](../src/components/markdown/server.test.ts) and representative English and French docs. Compared heading IDs and titles against Bun for 212 localized pages with no differences.
+- [x] Use Effect 4.2.0’s `MarkdownParser` from `effect/ui/html` in the [shared compiler](../src/components/markdown/server.ts). Parse each document once and derive HTML, headings, search text, and code blocks from its tree. Preserve the `{ html, codeBlocks, source }` contract, placeholders, and YAML/Schema handling for `tabs` fences.
+- [x] Make the [Docs compiler](../src/services/docs/markdown.server.ts) share heading IDs with the rendered HTML and retain duplicate-heading checks and YAML frontmatter decoding. Replace the site’s remaining `Bun.escapeHTML` call.
+- [x] Audit lenient-parser diagnostics: the 397 checked Markdown files under `src` and `public/content` reported raw HTML only, with no reference-link or footnote diagnostics. Unsupported syntax is rendered as escaped text, including destinations the parser rejects. No Markdown islands are registered; links and images the parser accepts still pass through the existing URL filter.
+- [x] Remove the stale Bun runtime declarations from `markdown`, `markdown-html`, `docs`, and `docs-html`, along with the unused Runtime section in generated docs.
+- [x] Check heading anchors and interactive code tabs in both production Markdown previews. The production Docs navigation suite also covers English and French SSR and client navigation.
+- [x] Install all five registry items into fresh React and HTML projects. An SSR bundle of the installed compiler and Docs server ran on Node 24.20 and Bun 1.4.4; the same check loaded the installed Agent service.
+- [x] Verify the packed Docs, Agent, and Markdown exports on both runtimes in a clean consumer. The fixture installs the renderer primitives and uses Vite to resolve the consumer's `@/` aliases. Plain Node imports do not resolve those aliases on their own.
 
 ## Site deployment
 
-- [ ] Separate shared request handling and static asset logic from [`server.ts`](../server.ts)’s Bun entry point. Keep the existing Bun path; add an explicit Node entry point that supplies the Node HTTP, filesystem, and path layers. Keep adapter selection visible rather than detecting the runtime in shared code.
-- [ ] Move [Docs filesystem wiring](../src/services/docs/runtime.server.ts) to the host composition boundary so each deployment provides its own `FileSystem` layer.
-- [ ] Test the same production artifact on both runtimes: startup and shutdown, prerendered routes, SSR fallback, Docs/API requests, and preloaded and streamed assets. Verify any native dependency on both runtimes before advertising support.
+- [x] Share [request handling and static assets](../server.shared.ts) between the explicit [Bun](../server.ts) and [Node](../server.node.ts) hosts.
+- [x] Supply filesystem and path services to [Docs](../src/lib/site-runtime.server.ts) at the host boundary. Vite's default server entry supplies its own filesystem and path layers for dev and prerendering.
+- [x] Smoke-test the same production build on Node 24.20 and Bun 1.4.4: startup, SSR fallback, the Docs API, preloaded assets and ETags, and streamed assets. Both hosts stopped on SIGTERM, and all eight production Docs browser tests passed on each host. The [production smoke workflow](../.github/workflows/production-smoke.yml) builds once and runs both hosts.
+- [x] Verify that both hosts serve the generated `/fr/docs/index.html` at `/fr/docs` in a prerender-enabled build.
+- Optional native dependencies are outside this runtime support claim. Verify them separately before advertising support.
 
 ## Build and release
 
-- [ ] Check that [registry](../packages/registry/build.ts) and [notifications](../packages/notifications/build-admin.ts) bundles do not pull Bun globals or adapters into shared exports. Review server bundle targets after the Markdown cutover. Keep Bun bundling and [source import scanning](../scripts/consumer-primitives.ts) on the build side unless building on Node becomes a separate requirement.
-- [ ] Add CI smoke tests that install the affected registry sources and import published package exports on Node and Bun. Check declared runtime requirements and their dependency chains; report explicit platform examples separately from hard dependencies.
-- [ ] Document the tested runtime matrix, required host layers, and any remaining runtime-specific entry points. Update registry metadata and Changesets when the corresponding migrations ship.
+- [x] Audit the built registry and notifications bundles for Bun globals and adapters. The [registry builder](../packages/registry/build.ts) uses a Node target for server-only bundles; Bun bundling and [source import scanning](../scripts/consumer-primitives.ts) remain build tools.
+- [x] Run the [clean-consumer smoke test](../e2e/registry-runtime-smoke.ts) in CI against both Node and Bun, using a local registry and an npm tarball.
+- [x] Document the tested runtime matrix and host entry points. The [registry changelog](../packages/registry/CHANGELOG.md) records the source import changes and removal of the Bun requirement.

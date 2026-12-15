@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { NavItemSchema } from "@/components/sidebar-layout/schema";
+import { NavItemSchema } from "../../../components/sidebar-layout/schema";
 import { DocsLocale } from "../schema";
 
 const text = Schema.optional(Schema.String);

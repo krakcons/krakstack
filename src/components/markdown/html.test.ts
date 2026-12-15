@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { HtmlServer } from "effect/ui/html";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
-import { compileMarkdown } from "@/lib/markdown/server";
+import { compileMarkdown } from "./server";
 import { MarkdownContent } from "./html";
 
 it.effect(

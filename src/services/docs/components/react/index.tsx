@@ -18,14 +18,14 @@ import {
   MarkdownContent,
   type MarkdownInstallationTabs,
   type MarkdownPreviewTabs,
-} from "@/components/markdown/react";
+} from "../../../../components/markdown/react";
 export {
   makeHtmlPreviewMount,
   PlatformPreview,
   type MountPreview,
   type RenderedHtmlPreview,
 } from "./platform-preview";
-import { markdownTitleClass } from "@/components/markdown/classes";
+import { markdownTitleClass } from "../../../../components/markdown/classes";
 import {
   DocsDocument,
   docsBrowserDocumentLayer,

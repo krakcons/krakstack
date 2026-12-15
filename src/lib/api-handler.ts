@@ -9,6 +9,8 @@ import { HealthService } from "@krak-stack/registry/service-health";
 
 import { Api } from "@/api";
 import { apiLayer } from "@/lib/api-builder";
+import { runDocs } from "@/lib/site-runtime.server";
+import { Docs } from "@/services/docs";
 
 const docsLayer = HttpApiScalar.layer(Api, { path: "/api/docs" });
 const telemetryLayer = Layer.unwrap(
@@ -42,7 +44,16 @@ export const appLayer = Layer.merge(apiLayer, docsLayer).pipe(
   Layer.provideMerge(telemetryLayer),
 );
 
-const webHandler = HttpRouter.toWebHandler(appLayer);
+const webHandler = HttpRouter.toWebHandler(
+  appLayer.pipe(
+    Layer.provide(
+      Layer.effect(
+        Docs,
+        Effect.promise(() => runDocs(Docs)),
+      ),
+    ),
+  ),
+);
 
 export const handler = webHandler.handler;
 export const dispose = webHandler.dispose;

@@ -81,6 +81,35 @@ test("installation method updates the usage snippet and persists on reload", asy
   );
 });
 
+test("both Markdown previews preserve heading anchors and switch code tabs", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/en/docs/markdown`);
+  const preview = page.locator("[data-markdown-preview-tabs]");
+  for (const platform of ["React", "Effect UI HTML"]) {
+    await preview.getByRole("tab", { name: platform, exact: true }).click();
+    const panel = preview.getByRole("tabpanel", {
+      name: platform,
+      exact: true,
+    });
+    const heading = panel.getByRole("heading", {
+      name: "Tabs and dependencies",
+    });
+    await expect(heading).toHaveAttribute("id", "tabs-and-dependencies");
+    await expect(heading.locator("a")).toHaveAttribute(
+      "href",
+      "#tabs-and-dependencies",
+    );
+    await expect(
+      panel.getByRole("tabpanel", { name: "Package" }),
+    ).toContainText("bun add @krak-stack/registry");
+    await panel.getByRole("tab", { name: "Source", exact: true }).click();
+    await expect(panel.getByRole("tabpanel", { name: "Source" })).toContainText(
+      "bunx shadcn@latest add @krak-stack/markdown-html",
+    );
+  }
+});
+
 test("HTML DataTable keeps its filters after a docs query update", async ({
   page,
   context,

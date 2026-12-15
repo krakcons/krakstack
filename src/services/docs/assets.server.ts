@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AssetsAccess } from "@krak-stack/assets/access";
 import { AccessTable } from "@/lib/access/table/react";
+import { escapeHtml } from "@/components/markdown/server";
 import type { DocsPage } from "./index";
 
 export const renderAssetsDocs = (page: DocsPage): DocsPage => {
@@ -53,7 +54,7 @@ export const renderAssetsDocs = (page: DocsPage): DocsPage => {
       .replace(
         "<p>{{assets-api-reference}}</p>",
         () =>
-          `<iframe src="/api/assets/docs" title="${Bun.escapeHTML(page.title)}" loading="lazy" class="my-5 h-[min(72vh,52rem)] min-h-96 w-full rounded-lg border"></iframe>`,
+          `<iframe src="/api/assets/docs" title="${escapeHtml(page.title)}" loading="lazy" class="my-5 h-[min(72vh,52rem)] min-h-96 w-full rounded-lg border"></iframe>`,
       ),
   };
 };
