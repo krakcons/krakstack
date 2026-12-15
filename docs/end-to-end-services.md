@@ -35,7 +35,7 @@ For source-only libraries, set `install.registryItem` and omit `install.packages
 If both install methods are available, use source imports in `usage.ts` and
 map them to package subpaths in `install.imports`. Keep install targets explicit
 so moving registry metadata doesn't change consumer import paths. See
-[CloudNativePG](../src/lib/provider-cnpg/description.en.md).
+[CloudNativePG](../src/lib/providers/cnpg/description.en.md).
 
 ### Build item docs in another project
 

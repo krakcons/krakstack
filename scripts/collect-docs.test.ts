@@ -122,7 +122,10 @@ it("groups provider docs and generates setup for both install methods", async ()
   const item = getRegistryItem("provider-cnpg");
   expect(item && getRegistryGroup(item)).toBe("Providers");
   expect(item?.files?.map(({ target }) => target)).toEqual([
-    "lib/provider-cnpg/index.ts",
+    "lib/providers/cnpg/index.ts",
+    "lib/providers/cnpg/types.generated.ts",
+    "lib/providers/cnpg/resources.generated.ts",
+    "lib/providers/cnpg/schemas.generated.ts",
   ]);
 
   const pages = await loadRegistryDocsPages();
@@ -140,8 +143,8 @@ it("groups provider docs and generates setup for both install methods", async ()
     expect(cnpg?.sourceCommands).toEqual([
       "bunx shadcn@latest add @krak-stack/provider-cnpg",
     ]);
-    expect(cnpg?.usage).toContain('"@krak-stack/registry/provider-cnpg"');
-    expect(cnpg?.sourceUsage).toContain('"@/lib/provider-cnpg"');
+    expect(cnpg?.usage).toContain('"@krak-stack/registry/providers/cnpg"');
+    expect(cnpg?.sourceUsage).toContain('"@/lib/providers/cnpg"');
 
     expect(setup("query-helpers")?.usage).toContain(
       '"@krak-stack/registry/query"',

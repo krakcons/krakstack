@@ -40,7 +40,7 @@
     "../../src/lib/httpapi-toolkit.ts",
     "../../src/lib/httpapi-cli.ts",
     "../../src/lib/httpapi-adapter.ts",
-    "../../src/lib/provider-cnpg/index.ts",
+    "../../src/lib/providers/cnpg/index.ts",
     "../../src/components/registry-previews/component-example.tsx",
     "../../src/lib/webfetch-toolkit.ts",
     "../../src/lib/query.ts",

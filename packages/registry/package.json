@@ -536,9 +536,9 @@
       "types": "./dist/services/health/index.d.ts",
       "import": "./dist/services/health/index.js"
     },
-    "./provider-cnpg": {
-      "types": "./dist/lib/provider-cnpg/index.d.ts",
-      "import": "./dist/lib/provider-cnpg/index.js"
+    "./providers/cnpg": {
+      "types": "./dist/lib/providers/cnpg/index.d.ts",
+      "import": "./dist/lib/providers/cnpg/index.js"
     },
     "./tailwind.css": "./tailwind.css",
     "./package.json": "./package.json"

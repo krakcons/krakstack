@@ -216,7 +216,7 @@ for (const entry of new Map(
       ? "bun"
       : entry.output.includes("/oxlint/") ||
           entry.output.endsWith("/services/docs/registry.js") ||
-          entry.output.endsWith("/lib/provider-cnpg/index.js") ||
+          entry.output.includes("/lib/providers/") ||
           entry.output.endsWith("/services/clamav/index.js")
         ? "node"
         : "browser",
