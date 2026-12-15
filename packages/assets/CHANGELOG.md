@@ -1,5 +1,13 @@
 # @krak-stack/assets
 
+## 0.1.12
+
+### Patch Changes
+
+- Use a published npm version range for KrakStack Registry instead of a workspace specifier, so consumers no longer need a Registry override.
+
+  Use the npm release of Distilled S3 (`1.0.0-rc.24`) instead of a snapshot URL. Applications that provide credentials through `@distilled.cloud/aws` should use the matching `1.0.0-rc.24` release.
+
 ## 0.1.11
 
 ### Patch Changes
