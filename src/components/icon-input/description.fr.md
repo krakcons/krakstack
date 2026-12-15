@@ -1,15 +1,3 @@
----
-slug: icon-input
-path: /docs/icon-input
-title: Sélecteur d’icône
-description: Recherchez dans une collection Iconify et choisissez une icône par son nom.
-order: 4
-locale: fr
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Sélecteur d’icône
 
 `IconInput` est un sélecteur contrôlé pour une collection [Iconify](https://icon-sets.iconify.design/). Il utilise `lucide` par défaut ; passez `collection` pour choisir une autre collection. `value` et `onValueChange` utilisent le nom de l’icône sans le préfixe de la collection, par exemple `circle-help`.

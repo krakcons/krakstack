@@ -6,7 +6,28 @@
   "type": "registry:lib",
   "meta": {
     "createdAt": "2026-08-15",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Web Fetch Toolkit",
+      "fr": "Boîte à outils de lecture Web"
+    },
+    "description": {
+      "en": "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg.",
+      "fr": "Lisez une URL HTTPS publique connue et extrayez une quantité limitée de Markdown avec Xberg."
+    },
+    "section": "libraries",
+    "order": 700,
+    "install": {
+      "registryItem": "webfetch-toolkit",
+      "packages": [
+        "@krak-stack/registry",
+        "effect@^4.2.0",
+        "@xberg-io/xberg@1.0.14"
+      ],
+      "imports": {
+        "@/lib/webfetch-toolkit": "@krak-stack/registry/webfetch-toolkit"
+      }
+    }
   },
   "dependencies": ["effect@latest", "@xberg-io/xberg@1.0.14"],
   "files": [

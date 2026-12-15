@@ -1,18 +1,3 @@
----
-slug: clamav
-locale: fr
-title: "ClamAV"
-description: "Analysez les fichiers non fiables côté serveur avec le client Effect autonome pour ClamAV."
-order: 66
-section: "services"
-createdAt: "2026-11-26T00:00:00.000Z"
-updatedAt: "2026-11-25"
-install:
-  registryItem: clamav
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: {"@/services/clamav": "@krak-stack/registry/clamav"}
----
-
 # ClamAV
 
 Utilisez `@krak-stack/registry/clamav` pour analyser des fichiers depuis un serveur ou un worker. Le client fonctionne sans Assets, PostgreSQL ni moteur de workflows. Il envoie les octets à un [socket privé de `clamd`](https://docs.clamav.net/manual/Usage/ClamdProtocol.html#instream), et non à une API HTTP. Le démon n'a pas besoin d'accéder au stockage objet.

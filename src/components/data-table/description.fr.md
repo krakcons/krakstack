@@ -1,14 +1,3 @@
----
-slug: data-table
-path: /docs/data-table
-title: "Tableau de données"
-description: "Affichez des données tabulaires, avec tri, recherche et pagination en option."
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Tableau de données
 
 ## Effect UI HTML

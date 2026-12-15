@@ -1,16 +1,3 @@
----
-slug: select-with-custom-input
-path: /docs/select-with-custom-input
-title: Sélecteur avec saisie personnalisée
-description: Afficher un champ pour les options comme Autre en séparant identifiants et réponses libres.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Sélecteur avec saisie personnalisée
 
 Une liste déroulante stylisée qui révèle un champ texte pour certaines options. Réutilise les primitives Select et Input existantes. L’application fournit toutes les options ; aucune liste de genres n’est intégrée. Le genre sert uniquement d’exemple facultatif et local sur cette page. Ne collectez des informations personnelles sensibles que si nécessaire et proposez une option permettant de ne pas répondre.

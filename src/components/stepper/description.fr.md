@@ -1,16 +1,3 @@
----
-slug: stepper
-path: /docs/stepper
-title: Étapes
-description: Navigation modulaire pour les formulaires, la configuration et le suivi de progression.
-order: 5
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-07"
-updatedAt: "2026-12-02"
----
-
 # Étapes
 
 Un stepper affiche la progression entre des étapes nommées. Ce n’est pas un slider : un curseur sert à choisir une valeur en déplaçant une poignée. L’exemple interactif ci-dessous présente des libellés compacts soulignés, ainsi que les transitions Précédent et Continuer.

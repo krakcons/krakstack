@@ -1,16 +1,3 @@
----
-slug: hint
-path: /docs/hint
-title: Indication contextuelle
-description: Aide intégrée déclenchée par un champ, une ampoule, le clavier ou le toucher.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-12-03"
-updatedAt: "2026-12-03"
----
-
 # Indication contextuelle
 
 Le texte complémentaire est initialement masqué à côté d’une ampoule. Survolez le champ ou l’ampoule, sélectionnez-les au clavier ou touchez l’ampoule pour l’afficher. L’espace du texte reste réservé : son apparition ne déplace pas le formulaire. Sur petit écran, l’aide se place sous le champ.

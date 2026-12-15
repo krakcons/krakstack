@@ -6,7 +6,17 @@
   "description": "A localized form for bug reports and support requests with host-owned delivery.",
   "meta": {
     "createdAt": "2026-11-23",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Support",
+      "fr": "Soutien"
+    },
+    "description": {
+      "en": "Collect bug reports and support requests without coupling the UI to a delivery service.",
+      "fr": "Recueillir des signalements de bogues et des demandes de soutien sans imposer de service d’envoi."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "Use SupportPage for a standalone support page, SupportForm for a custom layout, or SupportDialog for a popup. Supply an onSubmit callback to deliver feedback. Pass errorDetails to let users include or exclude diagnostics with a checkbox. See /docs/support-dialog for examples.",
   "files": [

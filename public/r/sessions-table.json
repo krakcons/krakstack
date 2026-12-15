@@ -43,6 +43,16 @@
   "meta": {
     "createdAt": "2026-12-12",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Sessions Table",
+      "fr": "Tableau des sessions"
+    },
+    "description": {
+      "en": "Browse analytics sessions and their activity.",
+      "fr": "Parcourez les sessions analytiques et leur activité."
+    },
+    "section": "components",
+    "order": 759,
     "externalRegistryDependencies": [
       "badge",
       "button",

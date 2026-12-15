@@ -1,16 +1,3 @@
----
-slug: time-input
-path: /docs/time-input
-title: Champ d’heure
-description: Saisir une heure ou choisir les heures et les minutes, sans date ni fuseau horaire.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Champ d’heure
 
 Un champ contrôlé avec saisie clavier native, un menu de sélection, l’effacement et des bornes inclusives. Le menu utilise par défaut le format 12 heures avec une colonne AM/PM. Utilisez `hourCycle={24}` pour un menu au format 24 heures sans AM/PM. Le navigateur détermine le format d’affichage du champ natif. Les valeurs stockées et les bornes utilisent toujours le format 24 heures : `HH:mm` par défaut, avec les secondes ou les millisecondes en option. Il s’agit d’une heure locale abstraite, pas d’un instant, d’une date ou d’un fuseau horaire.

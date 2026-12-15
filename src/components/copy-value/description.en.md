@@ -1,16 +1,3 @@
----
-slug: copy-value
-path: /docs/copy-value
-title: Copy Value
-description: Copy a read-only value with optional secret masking and reveal actions.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Copy Value
 
 In Effect UI HTML, pass the value as `Redacted.make(text)`. The `secret` prop masks the input, and `autoHideDelay` hides it again after the specified milliseconds. Copying does not reveal it. Masking does not keep the value out of the DOM or server-rendered markup; only render values the viewer is authorized to receive.

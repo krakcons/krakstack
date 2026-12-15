@@ -1,16 +1,3 @@
----
-slug: asset-input
-path: /docs/asset-input
-title: Sélecteur de fichiers
-description: Créer un fichier ou en sélectionner un dans la bibliothèque.
-order: 23
-locale: fr
-section: assets
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Sélecteur de fichiers
 
 `AssetInput` permet de créer un fichier ou d’en sélectionner un qui existe déjà. Pour utiliser l’API authentifiée, passez `runtime` et `access` en React, ou fournissez `assetLibraryLayer` et passez `access` en Effect UI HTML. Consultez la [documentation Assets](/fr/docs/assets) pour la configuration. L’application reste responsable de `value` et traite `onChange` ou les événements `Changed` et `Published`.

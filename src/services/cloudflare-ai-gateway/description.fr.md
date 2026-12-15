@@ -1,14 +1,3 @@
----
-slug: service-cloudflare-ai-gateway
-locale: fr
-title: "Cloudflare AI Gateway"
-description: "An Effect service that configures the OpenAI client for Cloudflare AI Gateway with optional per-request metadata."
-order: 68
-section: "services"
-createdAt: "2026-08-21T00:00:00.000Z"
-updatedAt: "2026-10-08T00:00:00.000Z"
----
-
 # Cloudflare AI Gateway
 
 ## Installation

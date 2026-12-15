@@ -1,16 +1,3 @@
----
-slug: email-composer
-path: /docs/email-composer
-title: Email Composer
-description: A document-style email editor powered by Tiptap and React Email, without a drag-and-drop canvas.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-12-01"
-updatedAt: "2026-12-02"
----
-
 # Email Composer
 
 Write your email as a document, not as a collection of movable parts. Email Composer reuses KrakStack's [Rich Text Editor](/en/docs/rich-text-editor) toolbar and writing surface with **`@react-email/editor`** extensions and its official `composeReactEmail` exporter.

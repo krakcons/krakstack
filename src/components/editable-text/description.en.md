@@ -1,16 +1,3 @@
----
-slug: editable-text
-path: /docs/editable-text
-title: Editable Text
-description: Edit a string inline with keyboard shortcuts and recoverable save failures.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Editable Text
 
 A single-line editor that keeps drafts separate from authoritative values. Enter saves, Escape cancels, and blur never silently commits.

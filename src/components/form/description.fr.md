@@ -1,14 +1,3 @@
----
-slug: form
-path: /docs/form
-title: "Formulaire"
-description: "Composez des formulaires React avec TanStack Form et les champs KrakStack."
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Formulaire
 
 ## HTML Effect UI

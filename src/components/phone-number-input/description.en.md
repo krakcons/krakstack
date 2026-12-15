@@ -1,16 +1,3 @@
----
-slug: phone-number-input
-path: /docs/phone-number-input
-title: Phone Number Input
-description: Validate international numbers and keep extensions separate from E.164.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Phone Number Input
 
 A country-aware controlled telephone field with a compact, searchable country picker. The calling code (such as **+1**) lives outside the editable number and cannot be deleted. Uses the full `libphonenumber-js/max` metadata for validation, with no autocomplete service, network request or verification workflow.

@@ -14,6 +14,23 @@
   ],
   "meta": {
     "createdAt": "2026-11-26",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "ClamAV",
+      "fr": "ClamAV"
+    },
+    "description": {
+      "en": "Scan untrusted files from a backend using the standalone Effect ClamAV client.",
+      "fr": "Analysez les fichiers non fiables côté serveur avec le client Effect autonome pour ClamAV."
+    },
+    "order": 66,
+    "section": "services",
+    "install": {
+      "registryItem": "clamav",
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/services/clamav": "@krak-stack/registry/clamav"
+      }
+    }
   }
 }

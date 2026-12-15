@@ -1,20 +1,3 @@
----
-slug: webfetch-toolkit
-locale: en
-title: "Web Fetch Toolkit"
-description: "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg."
-section: libraries
-order: 700
-type: reference
-install:
-  registryItem: webfetch-toolkit
-  packages: ["@krak-stack/registry", "effect@^4.2.0", "@xberg-io/xberg@1.0.14"]
-  imports:
-    {
-      "@/lib/webfetch-toolkit": "@krak-stack/registry/webfetch-toolkit",
-    }
----
-
 # Web Fetch Toolkit
 
 `webfetch-toolkit` reads a known public HTTPS URL with Effect `HttpClient` and calls Xberg directly to return bounded Markdown. It does not search for URLs or use a paid search provider.

@@ -7,7 +7,17 @@
   "docs": "Install the shadcn `accordion` primitive for permission groups.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Permissions Input",
+      "fr": "Sélecteur d’autorisations"
+    },
+    "description": {
+      "en": "Select permissions from groups supplied by your app.",
+      "fr": "Sélectionner des autorisations dans les groupes fournis par votre application."
+    },
+    "section": "registry",
+    "order": 461
   },
   "dependencies": ["react", "effect@^4.2.0"],
   "files": [

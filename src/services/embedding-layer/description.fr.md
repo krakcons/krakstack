@@ -1,13 +1,3 @@
----
-slug: embedding-layer
-locale: fr
-title: "Embeddings"
-description: "An Effect layer that configures an OpenAI-compatible embeddings model from EMBEDDINGS_URL, EMBEDDINGS_MODEL, and EMBEDDINGS_DIMENSIONS."
-order: 90
-section: "services"
-updatedAt: "2026-10-08T00:00:00.000Z"
----
-
 # Embeddings
 
 ## Installation

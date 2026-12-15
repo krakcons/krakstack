@@ -6,7 +6,17 @@
   "description": "Display recorded actions, actors, targets and authentication methods.",
   "meta": {
     "createdAt": "2026-12-03",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Audit Log Table",
+      "fr": "Tableau du journal d’audit"
+    },
+    "description": {
+      "en": "Browse recorded actions, targets, actors and authentication methods.",
+      "fr": "Parcourez les actions enregistrées, leurs cibles, leurs auteurs et leurs méthodes d’authentification."
+    },
+    "section": "components",
+    "order": 753
   },
   "registryDependencies": [
     "@krak-stack/service-events",

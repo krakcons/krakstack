@@ -1,16 +1,3 @@
----
-slug: color-input
-path: /docs/color-input
-title: Color Input
-description: A HEX input with a live swatch and a visual color-selection popover.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-05"
-updatedAt: "2026-12-03"
----
-
 # Color Input
 
 ## Overview

@@ -1,17 +1,3 @@
----
-slug: httpapi-adapter
-locale: en
-title: "HttpApi Adapter"
-description: "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters."
-section: libraries
-order: 640
-type: reference
-install:
-  registryItem: httpapi-adapter
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/httpapi-adapter": "@krak-stack/registry/httpapi/adapter" }
----
-
 # HttpApi Adapter
 
 `HttpApiAdapter` is the shared foundation for CLI and AI toolkit adapters, including toolkits registered with MCP. One service owns the selected operation catalogue, generated HTTP client execution, and result encoding. Input and success codecs are reflected together from the same API, so discovery and execution cannot be configured against different APIs.

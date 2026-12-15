@@ -39,6 +39,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Bulk List Input",
+      "fr": "Saisie de liste"
+    },
+    "description": {
+      "en": "Enter many values without losing unfinished text.",
+      "fr": "Saisissez plusieurs valeurs sans perdre le texte inachevé."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["button", "textarea"]
   },
   "docs": "## Overview\n\nPaste or type a list without losing unfinished entries. Optional file selection delegates parsing to the host. parseBulkList splits comma/newline text and deduplicates using optional normalization; it is not a CSV parser or domain validator. Extracted from Kokobi. See /docs/bulk-list-input for examples and API reference.",

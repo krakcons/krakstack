@@ -1,16 +1,3 @@
----
-slug: upload-attachment
-path: /docs/upload-attachment
-title: Upload Attachment
-description: Present upload progress, processing and recoverable failures without owning transport.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Upload Attachment
 
 A controlled upload-status item adapted from Kokobi’s presigned upload presentation. It composes the existing attachment primitive without modifying it. Rendering never starts a request.

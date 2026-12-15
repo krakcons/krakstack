@@ -1,14 +1,3 @@
----
-slug: map-menu
-path: /docs/map-menu
-title: Map Menu
-description: Pick a location or search radius in a Google Maps dialog or inline.
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Map Menu
 
 `MapMenu` is a controlled Google Maps picker. Use a referrer-restricted browser key with Maps JavaScript API enabled. The app owns suggestion lookup, browser geolocation, drafts, and persistence. The demo uses example suggestions and accepts a browser key to show the actual map.

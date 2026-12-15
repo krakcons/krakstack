@@ -1,15 +1,3 @@
----
-slug: agent
-path: /docs/agent
-title: Agent
-description: Reliez un assistant React à un client et à un service Effect qui diffuse les réponses.
-order: 4
-locale: fr
-section: services
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Agent
 
 L’installation du code source `agent` fournit les schémas Effect des demandes et des événements, un service de diffusion, les atomes clients et un assistant React contrôlé par votre application. L’assistant affiche le Markdown à mesure qu’il arrive et l’activité des outils. Il permet de répondre aux demandes d’approbation et de mentionner des ressources avec `@`.

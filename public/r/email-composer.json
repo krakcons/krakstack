@@ -72,6 +72,16 @@
   "meta": {
     "createdAt": "2026-12-01",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Email Composer",
+      "fr": "Email Composer"
+    },
+    "description": {
+      "en": "A document-style email editor powered by Tiptap and React Email, without a drag-and-drop canvas.",
+      "fr": "Un éditeur de courriels de type document avec Tiptap et React Email, sans zone de composition à déplacer."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "button",
       "dropdown-menu",

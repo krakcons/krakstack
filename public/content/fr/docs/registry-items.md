@@ -41,9 +41,29 @@ Exécutez le script depuis la racine du projet avant la compilation. Configurez 
 
 Le script inscrit les commandes d’installation, les exemples d’utilisation et les dépendances déclarées dans le registre directement dans le Markdown généré. Docs les affiche sans panneau propre à la route. Passez `{ includeSetup: false }` en troisième argument uniquement si votre site affiche déjà ses propres panneaux d’installation.
 
+## Définir les métadonnées localisées
+
+Placez les métadonnées communes dans `registry-item.json` et gardez `description.en.md` et `description.fr.md` en Markdown sans en-tête YAML. Le champ `name` sert d’identifiant à la page. Placez les deux traductions directement dans `meta.title` et `meta.description` :
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "signin",
+  "type": "registry:component",
+  "meta": {
+    "title": { "en": "Sign in", "fr": "Connexion" },
+    "description": { "en": "Render a sign-in form.", "fr": "Affichez un formulaire de connexion." },
+    "section": "components",
+    "order": 1
+  }
+}
+```
+
+Pour une page nommée `invite.description.fr.md`, utilisez `invite.registry-item.json`. Définissez `meta.slug` uniquement si l’identifiant de la page diffère du nom de l’élément. Si vous définissez aussi les champs `title` ou `description` à la racine pour shadcn, gardez-les sous forme de chaînes.
+
 ## Ajouter les commandes shadcn
 
-Passez `registry: { path: "registry.json", namespace: "@example" }` à `loadDocsItems`. Pour chaque plateforme, le chargeur cherche `<élément>-<value>` dans le manifeste shadcn. Définissez `registrySuffix: ""` pour une plateforme qui utilise l’élément sans suffixe. Si le nom de base de l’élément diffère de l’identifiant de la page, indiquez-le dans `install.registryItem`.
+Pour activer ces commandes, passez `registry: { path: "registry.json", namespace: "@example" }` à `loadDocsItems`. Pour chaque plateforme, le chargeur cherche `<élément>-<value>` dans cet index. Définissez `registrySuffix: ""` pour une plateforme qui utilise l’élément sans suffixe. Si le nom de base de l’élément diffère de l’identifiant de la page, indiquez-le dans `meta.install.registryItem`. Pour une installation uniquement via npm, omettez l’option `registry` et ne publiez pas l’élément dans un registre shadcn.
 
 ## Ajouter des exemples et des aperçus
 
@@ -55,4 +75,4 @@ La page utilise des [onglets Markdown](/fr/docs/markdown#onglets) quand plusieur
 
 Utilisez le `previewFile` de la plateforme dans `page.itemExamples` pour retrouver son module dans la table d’imports différés de l’application. `PlatformPreview`, fourni par `@krak-stack/registry/docs/react`, affiche un élément React ou appelle la fonction de montage Effect UI HTML. Docs gère les onglets ; l’application gère les imports et les données de démonstration.
 
-Pour les bibliothèques et les services, utilisez plutôt un fichier commun `usage.ts` et les métadonnées `install`. Utilisez `install.imports` pour associer les chemins d’importation des fichiers sources à leurs équivalents npm. Lorsque les deux méthodes sont disponibles, le script génère deux onglets : paquet et code source.
+Pour les bibliothèques et les services, utilisez plutôt un fichier commun `usage.ts` et placez les éventuelles variantes d’installation dans `meta.install`. Utilisez `meta.install.imports` pour associer les chemins d’importation des fichiers sources à leurs équivalents npm. Lorsque les deux méthodes sont disponibles, le script génère deux onglets : paquet et code source.

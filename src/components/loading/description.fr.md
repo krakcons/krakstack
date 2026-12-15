@@ -1,15 +1,3 @@
----
-slug: loading
-path: /docs/loading
-title: Chargement
-description: Affichez un indicateur compact et un libellé visible et traduit pendant le chargement.
-order: 4
-locale: fr
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Chargement
 
 Utilisez `Loading` dans une route en attente, une carte, un tableau ou une zone intégrée. La variante `inline` par défaut n’impose aucune hauteur minimale. Réservez `variant="centered"` à l’attente au niveau d’une route.

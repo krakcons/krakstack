@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notifications-admin-deliveries",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Deliveries",
+      "fr": "Envois"
+    },
+    "description": {
+      "en": "Review delivery metrics, activity, details and attempt history.",
+      "fr": "Consultez les statistiques, l’activité, les détails et l’historique des tentatives d’envoi."
+    },
+    "section": "notifications",
+    "order": 103
+  }
+}

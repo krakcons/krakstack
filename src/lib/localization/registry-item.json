@@ -5,7 +5,20 @@
   "description": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
   "type": "registry:lib",
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Localization",
+      "fr": "Localisation"
+    },
+    "description": {
+      "en": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
+      "fr": "Résolvez la langue d’une requête HTTP et choisissez une traduction sans dépendre d’un fournisseur i18n."
+    },
+    "section": "libraries",
+    "order": 620,
+    "install": {
+      "registryItem": "localization"
+    }
   },
   "dependencies": ["effect@latest"],
   "files": [

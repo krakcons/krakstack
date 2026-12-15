@@ -1,14 +1,3 @@
----
-slug: map-menu
-path: /docs/map-menu
-title: Sélecteur sur carte
-description: Choisissez un lieu ou un rayon de recherche sur une carte Google.
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Sélecteur sur carte
 
 `MapMenu` est un sélecteur Google Maps contrôlé par l’application. Utilisez une clé publique limitée aux sites autorisés, avec l’API Maps JavaScript activée. L’application gère les suggestions, la géolocalisation, le brouillon et l’enregistrement. La démonstration propose des suggestions fictives et accepte une clé pour afficher la carte.

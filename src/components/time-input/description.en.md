@@ -1,16 +1,3 @@
----
-slug: time-input
-path: /docs/time-input
-title: Time Input
-description: Type a time or choose hours and minutes without introducing a date or time zone.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Time Input
 
 A controlled time field with native keyboard editing, a clock menu, clearing, and inclusive bounds. The clock menu defaults to 12-hour time with an AM/PM column. Set `hourCycle={24}` for a 24-hour menu without AM/PM. The browser controls how the native field displays time. Stored values and bounds always use 24-hour time: `HH:mm` by default, with optional seconds or milliseconds. This is a wall-clock time, not an instant, date or time-zone selector.

@@ -44,6 +44,16 @@
   "meta": {
     "createdAt": "2026-12-03",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Webhook Delivery Table",
+      "fr": "Tableau des livraisons de webhooks"
+    },
+    "description": {
+      "en": "Inspect webhook delivery statuses, retry details and JSON payloads.",
+      "fr": "Consultez l’état des livraisons, les nouvelles tentatives et les charges utiles JSON."
+    },
+    "section": "components",
+    "order": 751,
     "externalRegistryDependencies": [
       "badge",
       "button",

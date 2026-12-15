@@ -1,16 +1,3 @@
----
-slug: cron-input
-path: /docs/cron-input
-title: Champ cron
-description: Modifier des règles récurrentes et prévisualiser les exécutions selon le fuseau.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Champ cron
 
 Un champ cron contrôlé et compact avec espacement automatique, syntaxe restreinte et validation par champ. Saisissez directement l’expression, sans menus déroulants. L’application conserve la planification, les autorisations, la persistance et l’exécution des tâches.

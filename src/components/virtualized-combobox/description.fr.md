@@ -1,14 +1,3 @@
----
-slug: virtualized-combobox
-path: /docs/virtualized-combobox
-title: "Liste déroulante virtualisée"
-description: "Recherchez et sélectionnez des options dans une liste virtualisée."
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Liste déroulante virtualisée
 
 ## Vue d’ensemble

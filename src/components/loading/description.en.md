@@ -1,15 +1,3 @@
----
-slug: loading
-path: /docs/loading
-title: Loading
-description: Show a compact spinner with a visible, localized label while content loads.
-order: 4
-locale: en
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Loading
 
 Use `Loading` for a pending route, card, table or inline region. The default `inline` variant takes no minimum height. Use `variant="centered"` for route-level pending content.

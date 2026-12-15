@@ -1,16 +1,3 @@
----
-slug: toast
-path: /docs/toast
-title: Toast
-description: Notifications temporaires accessibles avec actions, progression et position configurable.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Toast
 
 Un retour bref pour les enregistrements, erreurs et tâches en arrière-plan. Utilise les primitives Toast de Base UI déjà installées, sans Sonner, nouveau fournisseur de thème ni gestionnaire de délais personnalisé. Ce retour temporaire ne remplace pas Notification Menu et ses notifications persistantes, ni les autorisations.

@@ -1,16 +1,3 @@
----
-slug: support-dialog
-path: /docs/support-dialog
-title: Soutien
-description: Recueillir des signalements de bogues et des demandes de soutien sans imposer de service d’envoi.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-23"
-updatedAt: "2026-11-26"
----
-
 # Soutien
 
 Affichez `SupportPage` sur votre route de soutien pour inclure un titre, une description et le formulaire. Utilisez `SupportForm` seul si vous souhaitez une mise en page personnalisée. Les utilisateurs peuvent sélectionner ou coller jusqu’à trois captures d’écran PNG, JPEG ou WebP de 5 Mio chacune. Votre application choisit le mode d’envoi.

@@ -36,7 +36,29 @@
   ],
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Longhorn",
+      "fr": "Longhorn"
+    },
+    "description": {
+      "en": "Install Longhorn and manage recurring storage backups with Alchemy.",
+      "fr": "Installez Longhorn et gérez les sauvegardes récurrentes du stockage avec Alchemy."
+    },
+    "section": "providers",
+    "order": 182,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ],
+      "registryItem": "provider-longhorn",
+      "imports": {
+        "@/lib/providers/longhorn": "@krak-stack/registry/providers/longhorn"
+      }
+    }
   },
   "type": "registry:lib"
 }

@@ -1,16 +1,3 @@
----
-slug: asset-table
-path: /docs/asset-table
-title: Asset Table
-description: Browse and manage file metadata.
-order: 24
-locale: en
-section: assets
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Asset Table
 
 `AssetTable` displays names, MIME types, sizes, and timestamps. To use the authenticated API, pass `runtime` and `access` in React, or provide `assetLibraryLayer` and pass `access` in Effect UI HTML. See [Assets](/docs/assets) for setup.

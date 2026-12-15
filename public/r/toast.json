@@ -44,7 +44,17 @@
   ],
   "meta": {
     "createdAt": "2026-11-11",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Toast",
+      "fr": "Toast"
+    },
+    "description": {
+      "en": "Accessible transient notifications with actions, progress updates and configurable placement.",
+      "fr": "Notifications temporaires accessibles avec actions, progression et position configurable."
+    },
+    "section": "components",
+    "order": 4
   },
   "type": "registry:component"
 }

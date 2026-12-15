@@ -6,7 +6,17 @@
   "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Choice Cards",
+      "fr": "Cartes de choix"
+    },
+    "description": {
+      "en": "Select one or more options using accessible native inputs presented as cards.",
+      "fr": "Sélectionnez une ou plusieurs options avec des contrôles natifs présentés en cartes."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nPresent radio or checkbox choices as cards while retaining native keyboard and form semantics. Supply labels and descriptions in the application locale. Extracted from VolunteerConnector. See /docs/choice-cards for installation, examples, API reference and accessibility guidance.",
   "files": [

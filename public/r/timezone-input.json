@@ -49,6 +49,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Timezone Input",
+      "fr": "Champ de fuseau horaire"
+    },
+    "description": {
+      "en": "Search time zones and compare their local times and UTC offsets with your own.",
+      "fr": "Rechercher des fuseaux et comparer leurs heures locales et décalages UTC avec les vôtres."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["button", "input-group"]
   },
   "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",

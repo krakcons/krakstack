@@ -1,16 +1,3 @@
----
-slug: workflow-layer
-locale: en
-title: "Workflow Engine"
-description: "Durable workflow examples with simple single runners or recommended HTTP runners."
-order: 71
-section: "services"
-createdAt: "2026-08-12T00:00:00.000Z"
-updatedAt: "2026-12-03"
-install:
-  registryItem: workflow-layer
----
-
 # Workflow Engine
 
 Installs the shared engine in `src/services/workflow.ts`. Compose it with a

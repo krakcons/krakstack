@@ -1,14 +1,3 @@
----
-slug: notifications-admin-deliveries
-path: /docs/notifications-admin-deliveries
-title: Envois
-description: Consultez les statistiques, l’activité, les détails et l’historique des tentatives d’envoi.
-order: 103
-locale: fr
-section: notifications
-type: reference
----
-
 # Envois
 
 `NotificationDeliveries` combine une vue d’ensemble et un tableau d’activité. L’application hôte contrôle la source, la vue active, l’état du tableau et l’envoi sélectionné. Pour une vue personnalisée, composez directement `NotificationDeliveryOverview`, `NotificationDeliveryActivity`, `NotificationDeliveryDetails` et `NotificationAttemptHistory`.

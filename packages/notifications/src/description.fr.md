@@ -1,12 +1,3 @@
----
-slug: notifications
-locale: fr
-title: "Notifications"
-description: "Configurez les livraisons durables, les notifications push APNs/FCM et les courriels d'authentification avec le package de notifications KrakStack."
-section: "notifications"
-order: 17
----
-
 # Notifications
 
 ## Installation

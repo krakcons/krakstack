@@ -1,23 +1,3 @@
----
-title: Keel
-description: Installez le contrôleur de mise à jour des images Kubernetes Keel avec Alchemy.
-section: providers
-order: 181
-type: how-to
-slug: provider-keel
-locale: fr
-install:
-  packages:
-    [
-      "@krak-stack/registry",
-      "alchemy@2.0.0-beta.88",
-      "@alchemy.run/kubernetes@2.0.0-beta.88",
-      "effect@^4.2.0",
-    ]
-  registryItem: provider-keel
-  imports: { "@/lib/providers/keel": "@krak-stack/registry/providers/keel" }
----
-
 # Keel
 
 Utilisez `Keel` pour installer le contrôleur de mise à jour des images

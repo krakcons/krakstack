@@ -36,7 +36,29 @@
   ],
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Keel",
+      "fr": "Keel"
+    },
+    "description": {
+      "en": "Install the Keel Kubernetes image update controller with Alchemy.",
+      "fr": "Installez le contrôleur de mise à jour des images Kubernetes Keel avec Alchemy."
+    },
+    "section": "providers",
+    "order": 181,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ],
+      "registryItem": "provider-keel",
+      "imports": {
+        "@/lib/providers/keel": "@krak-stack/registry/providers/keel"
+      }
+    }
   },
   "type": "registry:lib"
 }

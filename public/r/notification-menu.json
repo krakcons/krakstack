@@ -46,6 +46,16 @@
   "meta": {
     "createdAt": "2026-08-17",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Notification Menu",
+      "fr": "Menu de notifications"
+    },
+    "description": {
+      "en": "Show unread notifications, inbox items, and archived items in a popover.",
+      "fr": "Affichez les notifications non lues, reçues et archivées dans un menu contextuel."
+    },
+    "section": "notifications",
+    "order": 4,
     "externalRegistryDependencies": [
       "badge",
       "button",

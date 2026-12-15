@@ -15,7 +15,17 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Switch",
+      "fr": "Interrupteur"
+    },
+    "description": {
+      "en": "Toggle a setting with optional on/off text and two thumb shapes.",
+      "fr": "Activer ou désactiver un réglage avec deux formes et un texte facultatif."
+    },
+    "section": "components",
+    "order": 4
   },
   "type": "registry:component"
 }

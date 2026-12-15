@@ -1,16 +1,3 @@
----
-slug: date-input
-path: /docs/date-input
-title: Date Input
-description: Pick or type a calendar date without introducing a time or time zone.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Date Input
 
 A controlled date field with a styled calendar popover, keyboard entry, clearing and inclusive date bounds. Uses the installed shadcn Calendar and React Day Picker. This is a single calendar date, not a timestamp, date range or time picker.

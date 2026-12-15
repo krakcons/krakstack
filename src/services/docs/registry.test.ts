@@ -6,6 +6,7 @@ import {
   writeDocsItems as writeItems,
 } from "./registry";
 import { compilePage } from "./markdown.server";
+import type { DocsSourceRegistryItem } from "./schema";
 
 const withFixture = Effect.fnUntraced(
   function* (
@@ -71,6 +72,69 @@ ${install}---
 Some content.
 `;
 
+const item = (
+  name: string,
+  meta: Partial<typeof DocsSourceRegistryItem.Type.meta> = {},
+) =>
+  JSON.stringify({
+    name,
+    type: "registry:component",
+    meta: {
+      title: { en: "Example", fr: "Exemple" },
+      description: { en: "An example item.", fr: "Un exemple." },
+      section: "components",
+      order: 1,
+      ...meta,
+    },
+  });
+
+it.effect("reads localized metadata without enabling shadcn installs", () =>
+  withFixture(async (dir, { join, write, loadDocsItems }) => {
+    const itemsDir = join(dir, "items");
+    const base = join(itemsDir, "provider/required.");
+    await write(
+      `${base}registry-item.json`,
+      JSON.stringify({
+        name: "auth-required",
+        type: "registry:component",
+        meta: {
+          title: { en: "Auth Required", fr: "Authentification requise" },
+          description: { en: "Wait for auth.", fr: "Attendez l’auth." },
+          section: "components",
+          order: 1,
+        },
+      }),
+    );
+    await write(`${base}description.en.md`, "# Example\n\nEnglish body.");
+    await write(`${base}description.fr.md`, "# Exemple\n\nTexte français.");
+    await write(`${base}react.usage.tsx`, "<AuthRequired />");
+
+    const pages = await loadDocsItems({
+      itemsDir,
+      packageName: "@example/sdk",
+      platforms: [{ name: "React", value: "react", registrySuffix: "" }],
+    });
+    expect(pages).toMatchObject([
+      {
+        slug: "auth-required",
+        locale: "en",
+        title: "Auth Required",
+        description: "Wait for auth.",
+        source: "English body.",
+        itemExamples: { packageCommand: "bun add @example/sdk" },
+      },
+      {
+        slug: "auth-required",
+        locale: "fr",
+        title: "Authentification requise",
+        description: "Attendez l’auth.",
+        source: "Texte français.",
+      },
+    ]);
+    expect(pages[0]?.itemExamples?.platforms[0]?.sourceCommand).toBeUndefined();
+  }),
+);
+
 it.effect(
   "publishes prefixed npm-only examples for the existing Docs compiler",
   () =>
@@ -82,7 +146,8 @@ it.effect(
         const itemsDir = join(dir, "items");
         const contentDir = join(dir, "content");
         const base = join(itemsDir, "forms/invite.");
-        await write(`${base}description.en.md`, guide("invite"));
+        await write(`${base}description.en.md`, "Some content.");
+        await write(`${base}registry-item.json`, item("invite"));
         await write(
           `${base}react.preview.tsx`,
           "throw new Error('Do not execute');",
@@ -171,7 +236,8 @@ it.effect("prefers nested platform examples to flat files", () =>
     const feature = join(dir, "example");
     const previewFile = join(feature, "react/preview.tsx");
     const usageFile = join(feature, "react/usage.tsx");
-    await write(join(feature, "description.en.md"), guide("example"));
+    await write(join(feature, "description.en.md"), "Some content.");
+    await write(join(feature, "react/registry-item.json"), item("example"));
     await write(
       join(feature, "react.preview.tsx"),
       "export const Preview = 0;",
@@ -187,6 +253,15 @@ it.effect("prefers nested platform examples to flat files", () =>
     expect(page?.itemExamples?.platforms).toEqual([
       { name: "React", value: "react", previewFile, usageFile },
     ]);
+  }),
+);
+
+it.effect("rejects frontmatter in feature descriptions", () =>
+  withFixture(async (dir, { join, write, loadDocsItems }) => {
+    await write(join(dir, "description.en.md"), guide("example"));
+    await expect(loadDocsItems({ itemsDir: dir })).rejects.toThrow(
+      "Move frontmatter",
+    );
   }),
 );
 
@@ -229,12 +304,17 @@ it.effect(
           items: [{ name: "example" }, { name: "example-html" }],
         }),
       );
+      await write(join(itemsDir, "example/description.en.md"), "Some content.");
       await write(
-        join(itemsDir, "example/description.en.md"),
-        guide(
-          "guide",
-          'install:\n  packages: ["@example/sdk"]\n  registryItem: example\n  imports: {"@/lib/example": "@example/sdk/example"}\n',
-        ),
+        join(itemsDir, "example/registry-item.json"),
+        item("example", {
+          slug: "guide",
+          install: {
+            registryItem: "example",
+            packages: ["@example/sdk"],
+            imports: { "@/lib/example": "@example/sdk/example" },
+          },
+        }),
       );
       await write(
         join(itemsDir, "example/usage.ts"),
@@ -249,6 +329,7 @@ it.effect(
         registry: { path, namespace: "@example" },
       };
       const [page] = await loadDocsItems(options);
+      expect(page?.slug).toBe("guide");
       expect(page?.serviceSetup).toMatchObject({
         packageCommand: "bun add @example/sdk",
         sourceCommands: [

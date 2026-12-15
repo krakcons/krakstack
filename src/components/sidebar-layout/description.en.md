@@ -1,14 +1,3 @@
----
-slug: sidebar-layout
-path: /docs/sidebar-layout
-title: Sidebar Layout
-description: Compose a TanStack Router application shell with grouped navigation.
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Sidebar Layout
 
 Use `SidebarLayout` as the shell of a TanStack Router route. Supply navigation `groups`, then compose app-owned controls through `sidebarHeader`, `sidebarFooter`, and `headerActions`. The content is rendered from `children` or, if omitted, the router outlet.

@@ -1,16 +1,3 @@
----
-slug: stepper
-path: /docs/stepper
-title: Stepper
-description: Modular progress navigation for forms, setup flows and read-only processes.
-order: 5
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-07"
-updatedAt: "2026-12-02"
----
-
 # Stepper
 
 A stepper shows progress through named steps. It is not a slider: sliders choose values by dragging a handle. The live example below uses compact underlined labels, with Previous and Continue transitions.

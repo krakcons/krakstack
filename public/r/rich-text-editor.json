@@ -77,6 +77,16 @@
   "meta": {
     "createdAt": "2026-11-16",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Rich Text Editor",
+      "fr": "Éditeur de texte enrichi"
+    },
+    "description": {
+      "en": "Tiptap-powered inline formatting, safe links and variable chips.",
+      "fr": "Mise en forme, liens sûrs et variables avec Tiptap."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "button",
       "dropdown-menu",

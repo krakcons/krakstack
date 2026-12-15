@@ -1,18 +1,3 @@
----
-slug: access
-title: Access
-description: Define project permissions and display them with Access Table.
-order: 25
-locale: en
-section: libraries
-type: reference
-updatedAt: 2026-12-14
-install:
-  registryItem: access
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/access": "@krak-stack/registry/access" }
----
-
 # Access
 
 Access is a server-side role and permission library. It answers **what a caller is allowed to do**, not **who the caller is**. Your authentication provider verifies the session or API key and the caller’s organization. Access uses the effective grants supplied by that provider to check operations.

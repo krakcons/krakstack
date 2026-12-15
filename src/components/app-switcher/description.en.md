@@ -1,16 +1,3 @@
----
-slug: app-switcher
-path: /docs/app-switcher
-title: App Switcher
-description: Navigate between applications with a keyboard-accessible menu.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # App Switcher
 
 An application menu with icons, descriptions, badges and a current-app indicator. Adapted from Kokobi’s shared product switcher, without product-specific destinations or authentication dependencies.

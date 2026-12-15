@@ -1,14 +1,3 @@
----
-slug: stats-card
-path: /docs/stats-card
-title: Carte statistique
-description: Affichez un indicateur clé et des informations complémentaires.
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Carte statistique
 
 Fournissez `title`, `value` et `icon` à `StatsCard`. Ajoutez une `description` ou du contenu enfant pour afficher un graphique ou un complément d’information. Formatez les nombres dans l’application pour afficher des unités ou respecter les conventions locales.

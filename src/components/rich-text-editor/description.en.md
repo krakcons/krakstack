@@ -1,16 +1,3 @@
----
-slug: rich-text-editor
-path: /docs/rich-text-editor
-title: Rich Text Editor
-description: Tiptap-powered inline formatting, safe links and variable chips.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-16"
-updatedAt: "2026-12-02"
----
-
 # Rich Text Editor
 
 Write directly in the document. Select words to format them, add links, or insert variables. Paragraphs, headings, native lists and nested lists share the same Tiptap editing surface.

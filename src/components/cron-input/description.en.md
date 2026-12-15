@@ -1,16 +1,3 @@
----
-slug: cron-input
-path: /docs/cron-input
-title: Cron Input
-description: Edit recurring job rules with timezone-aware next-run previews.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Cron Input
 
 A compact, controlled five-field cron input with automatic spacing, syntax restrictions and per-field validation. Type expressions directly rather than using dropdowns. Scheduling, authorization, persistence and job execution remain application-owned.

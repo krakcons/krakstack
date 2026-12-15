@@ -1,14 +1,3 @@
----
-slug: notifications-admin-contacts
-path: /docs/notifications-admin-contacts
-title: Contacts
-description: List contacts, create new records and withdraw email consent from an admin screen.
-order: 101
-locale: en
-section: notifications
-type: reference
----
-
 # Contacts
 
 `NotificationContacts` renders a contact list and creation form. Pass a page, localized messages, a default contact locale and your create and withdrawal callbacks. Creating a contact does not subscribe them.

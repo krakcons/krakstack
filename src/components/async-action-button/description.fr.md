@@ -1,16 +1,3 @@
----
-slug: async-action-button
-path: /docs/async-action-button
-title: Bouton d’action asynchrone
-description: Lancez une action explicite avec protection contre les doubles clics et retour accessible.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Bouton d’action asynchrone
 
 Un bouton avec états en cours, réussi et échoué. Le rendu ne lance aucun travail. Le modèle partagé ignore les activations répétées tant que l’action est en cours.

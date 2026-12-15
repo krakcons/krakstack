@@ -1,16 +1,3 @@
----
-slug: danger-confirmation
-path: /docs/danger-confirmation
-title: Confirmation destructive
-description: Confirmez les actions destructives avec un texte exact facultatif et un retour asynchrone sûr.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Confirmation destructive
 
 Une boîte d’alerte contrôlée composant la primitive existante et le bouton d’action asynchrone. Elle ne ferme qu’après une réussite et conserve les erreurs visibles.

@@ -14,7 +14,20 @@
   ],
   "meta": {
     "createdAt": "2026-11-16",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "KrakMotion internals",
+      "fr": "KrakMotion"
+    },
+    "description": {
+      "en": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
+      "fr": "Utilisez les fonctions d’animation native de KrakStack pour conserver les éléments pendant leur transition et animer les changements de valeur."
+    },
+    "section": "libraries",
+    "order": 200,
+    "install": {
+      "registryItem": "krakmotion"
+    }
   },
   "type": "registry:lib"
 }

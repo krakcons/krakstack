@@ -1,15 +1,3 @@
----
-slug: identicon
-path: /docs/fr/identicon
-title: Identicon
-description: Transformez un identifiant stable en petite icône SVG sans charger d’image.
-order: 862
-locale: fr
-section: components
-type: reference
-updatedAt: "2026-12-12"
----
-
 # Identicon
 
 Utilisez `Identicon` pour représenter un utilisateur, une équipe ou un projet sans photo de profil. Le composant produit un SVG intégré, sans requête d’image ni bibliothèque de génération d’avatars. Il ne charge pas d’images et ne gère pas les images de remplacement.

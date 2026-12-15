@@ -40,6 +40,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "App Switcher",
+      "fr": "Sélecteur d’application"
+    },
+    "description": {
+      "en": "Navigate between applications with a keyboard-accessible menu.",
+      "fr": "Naviguez entre les applications à l’aide d’un menu accessible au clavier."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["button", "dropdown-menu"]
   },
   "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",

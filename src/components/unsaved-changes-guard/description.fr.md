@@ -1,16 +1,3 @@
----
-slug: unsaved-changes-guard
-path: /docs/unsaved-changes-guard
-title: Protection des modifications
-description: Confirmez la sortie des formulaires modifiés avec TanStack Router.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Protection des modifications
 
 Un blocage TanStack Router avec boîte de confirmation traduite et protection facultative contre la fermeture. L’application fournit l’état modifié ; le composant n’enregistre et n’efface rien.

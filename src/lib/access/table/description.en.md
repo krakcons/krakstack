@@ -1,15 +1,3 @@
----
-slug: access-table
-path: /docs/access-table
-title: Access Table
-description: Display permissions for project roles and API-key types.
-order: 25
-locale: en
-section: libraries
-type: reference
-updatedAt: "2026-12-07"
----
-
 # Access Table
 
 `AccessTable` is a read-only reference from the [Access library](/docs/access). Pass a project or resource access definition directly, or provide its `actions` and `roles`. Each row represents a permission, and each role column shows whether it grants that permission.

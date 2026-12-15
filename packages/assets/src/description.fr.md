@@ -1,13 +1,3 @@
----
-slug: assets
-locale: fr
-title: "Fichiers et documents"
-description: "Stockez des fichiers par organisation, traitez les documents durablement et retrouvez des passages pertinents avec le package assets de KrakStack."
-section: "assets"
-order: 18
-updatedAt: "2026-12-14"
----
-
 # Fichiers et documents
 
 ## Installation

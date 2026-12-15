@@ -1,13 +1,3 @@
----
-slug: assets
-locale: en
-title: "Assets"
-description: "Store organization-scoped files, process documents durably, and retrieve relevant passages with the KrakStack assets package."
-section: "assets"
-order: 18
-updatedAt: "2026-12-14"
----
-
 # Assets
 
 ## Installation

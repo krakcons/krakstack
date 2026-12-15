@@ -40,7 +40,24 @@
     "createdAt": "2026-11-16",
     "updatedAt": "2026-12-14",
     "deprecated": true,
-    "replacedBy": "email-composer"
+    "replacedBy": "email-composer",
+    "title": {
+      "en": "Email document",
+      "fr": "Document de courriel"
+    },
+    "description": {
+      "en": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor.",
+      "fr": "Créez et affichez les documents de l’ancien éditeur de courriels."
+    },
+    "section": "libraries",
+    "order": 30,
+    "install": {
+      "registryItem": "email-document",
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/lib/email-document/model": "@krak-stack/registry/email-document/model"
+      }
+    }
   },
   "type": "registry:lib"
 }

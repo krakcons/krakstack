@@ -1,14 +1,3 @@
----
-slug: webhooks
-locale: en
-title: "Webhooks"
-description: "Publish signed outbound webhooks with service-owned SQL migrations and durable Effect workflows."
-section: "services"
-order: 21
-updatedAt: "2026-12-14"
-createdAt: "2026-10-31"
----
-
 # Webhooks
 
 ## Installation

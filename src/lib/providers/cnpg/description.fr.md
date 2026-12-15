@@ -1,23 +1,3 @@
----
-title: CloudNativePG
-description: Gérez les clusters CloudNativePG, les bases de données applicatives et les sauvegardes Barman Cloud avec Alchemy.
-section: providers
-order: 180
-type: how-to
-slug: provider-cnpg
-locale: fr
-install:
-  packages:
-    [
-      "@krak-stack/registry",
-      "alchemy@2.0.0-beta.88",
-      "@alchemy.run/kubernetes@2.0.0-beta.88",
-      "effect@^4.2.0",
-    ]
-  registryItem: provider-cnpg
-  imports: { "@/lib/providers/cnpg": "@krak-stack/registry/providers/cnpg" }
----
-
 # CloudNativePG
 
 Utilisez `@krak-stack/registry/providers/cnpg` dans une pile Alchemy pour gérer

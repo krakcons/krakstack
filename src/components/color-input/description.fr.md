@@ -1,16 +1,3 @@
----
-slug: color-input
-path: /docs/color-input
-title: Champ de couleur
-description: Un champ HEX avec un échantillon et un panneau de sélection visuelle.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-05"
-updatedAt: "2026-12-03"
----
-
 # Champ de couleur
 
 ## Présentation

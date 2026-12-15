@@ -33,6 +33,16 @@
   ],
   "meta": {
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Effect Form",
+      "fr": "Formulaire Effect"
+    },
+    "description": {
+      "en": "Reusable Effect Form fields, submission state, localized HTTP errors with failure fallbacks, grouping, file inputs, and dirty-navigation blocking.",
+      "fr": "Composez des formulaires validés à partir de schémas Effect."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "alert-dialog",
       "attachment",

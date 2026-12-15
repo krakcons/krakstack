@@ -49,6 +49,16 @@
   "meta": {
     "createdAt": "2026-12-03",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Tracking Notice",
+      "fr": "Avis de mesure d’audience"
+    },
+    "description": {
+      "en": "Explain optional analytics and let visitors revisit their preference.",
+      "fr": "Expliquez la mesure d’audience facultative et permettez de modifier le choix enregistré."
+    },
+    "section": "components",
+    "order": 754,
     "externalRegistryDependencies": ["button", "dialog"]
   },
   "type": "registry:component"

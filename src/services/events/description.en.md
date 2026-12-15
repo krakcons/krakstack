@@ -1,19 +1,3 @@
----
-title: Events
-slug: events
-locale: en
-install:
-  packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
-  registryItem: service-events
-  imports: { "@/services/events": "@krak-stack/registry/events", "@/services/opentelemetry": "@krak-stack/registry/opentelemetry" }
-description: Set up cookieless analytics, server audit events, and durable subscribers with Effect.
-order: 20
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-12-14
-legacySlugs: ["service-events"]
----
 # Events
 
 `@krak-stack/registry/events` combines server audit events, analytics, and named server-event subscribers. Subscribers run through the application's shared Effect `WorkflowEngine`. There is no separate event bus, worker layer, subscription table, or delivery ledger.

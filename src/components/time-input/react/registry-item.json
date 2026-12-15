@@ -6,7 +6,17 @@
   "description": "A localized time-only input with optional second and millisecond precision, scrolling columns, AM/PM and 24-hour display, bounds and configurable minute steps.",
   "meta": {
     "createdAt": "2026-11-11",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Time Input",
+      "fr": "Champ d’heure"
+    },
+    "description": {
+      "en": "Type a time or choose hours and minutes without introducing a date or time zone.",
+      "fr": "Saisir une heure ou choisir les heures et les minutes, sans date ni fuseau horaire."
+    },
+    "section": "components",
+    "order": 4
   },
   "files": [
     {

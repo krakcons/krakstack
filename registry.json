@@ -10,7 +10,17 @@
       "description": "Inline lightbulb guidance revealed by hovering or focusing a field or the icon, with tap support and overwrite-safe styling hooks.",
       "meta": {
         "createdAt": "2026-12-03",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Hint",
+          "fr": "Indication contextuelle"
+        },
+        "description": {
+          "en": "Contextual inline guidance with field, lightbulb, keyboard and touch triggers.",
+          "fr": "Aide intégrée déclenchée par un champ, une ampoule, le clavier ou le toucher."
+        },
+        "section": "components",
+        "order": 4
       },
       "files": [
         {
@@ -33,7 +43,24 @@
       "description": "Native Tiptap JSON validation, standard extensions and plain-text helpers. No custom document format or version envelope.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Tiptap rich text",
+          "fr": "Texte enrichi Tiptap"
+        },
+        "description": {
+          "en": "Native Tiptap JSON validation, standard extensions and plain-text helpers.",
+          "fr": "Validez les documents JSON natifs de Tiptap et convertissez-les en texte brut."
+        },
+        "section": "libraries",
+        "order": 10,
+        "install": {
+          "registryItem": "rich-text",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/rich-text/model": "@krak-stack/registry/rich-text/model"
+          }
+        }
       },
       "files": [
         {
@@ -68,6 +95,16 @@
       "meta": {
         "createdAt": "2026-11-16",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Rich Text Editor",
+          "fr": "Éditeur de texte enrichi"
+        },
+        "description": {
+          "en": "Tiptap-powered inline formatting, safe links and variable chips.",
+          "fr": "Mise en forme, liens sûrs et variables avec Tiptap."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "button",
           "dropdown-menu",
@@ -210,7 +247,24 @@
         "createdAt": "2026-11-16",
         "updatedAt": "2026-12-14",
         "deprecated": true,
-        "replacedBy": "email-composer"
+        "replacedBy": "email-composer",
+        "title": {
+          "en": "Email document",
+          "fr": "Document de courriel"
+        },
+        "description": {
+          "en": "Deprecated legacy canvas documents and rendering, retained only for the old Email Editor.",
+          "fr": "Créez et affichez les documents de l’ancien éditeur de courriels."
+        },
+        "section": "libraries",
+        "order": 30,
+        "install": {
+          "registryItem": "email-document",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/email-document/model": "@krak-stack/registry/email-document/model"
+          }
+        }
       },
       "files": [
         {
@@ -251,6 +305,16 @@
         "updatedAt": "2026-12-14",
         "deprecated": true,
         "replacedBy": "email-composer",
+        "title": {
+          "en": "Email Editor (Deprecated)",
+          "fr": "Éditeur de courriels (obsolète)"
+        },
+        "description": {
+          "en": "Design emails with rich text, typed variables and drag-to-reorder elements. No fixed header, body or footer.",
+          "fr": "Texte enrichi, variables typées et éléments déplaçables, sans en-tête, corps ou pied de page imposé."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "button",
           "dropdown-menu",
@@ -437,6 +501,16 @@
       "meta": {
         "createdAt": "2026-12-01",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Email Composer",
+          "fr": "Email Composer"
+        },
+        "description": {
+          "en": "A document-style email editor powered by Tiptap and React Email, without a drag-and-drop canvas.",
+          "fr": "Un éditeur de courriels de type document avec Tiptap et React Email, sans zone de composition à déplacer."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "button",
           "dropdown-menu",
@@ -510,6 +584,16 @@
       "meta": {
         "createdAt": "2026-11-11",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Time Input",
+          "fr": "Champ d’heure"
+        },
+        "description": {
+          "en": "Type a time or choose hours and minutes without introducing a date or time zone.",
+          "fr": "Saisir une heure ou choisir les heures et les minutes, sans date ni fuseau horaire."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input-group", "popover"]
       },
       "files": [
@@ -599,6 +683,16 @@
       "meta": {
         "createdAt": "2026-11-11",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Date Input",
+          "fr": "Champ de date"
+        },
+        "description": {
+          "en": "Pick or type a calendar date without introducing a time or time zone.",
+          "fr": "Choisir ou saisir une date sans introduire d’heure ni de fuseau horaire."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["calendar", "input-group", "popover"]
       },
       "files": [
@@ -694,6 +788,16 @@
       "meta": {
         "createdAt": "2026-11-11",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Select With Custom Input",
+          "fr": "Sélecteur avec saisie personnalisée"
+        },
+        "description": {
+          "en": "Reveal a labeled text field for options such as Other while keeping identifiers separate from answers.",
+          "fr": "Afficher un champ pour les options comme Autre en séparant identifiants et réponses libres."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["input", "select"]
       },
       "files": [
@@ -769,7 +873,17 @@
       "description": "Accessible transient notifications with actions, promise updates, scoped managers and configurable placement.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Toast",
+          "fr": "Toast"
+        },
+        "description": {
+          "en": "Accessible transient notifications with actions, progress updates and configurable placement.",
+          "fr": "Notifications temporaires accessibles avec actions, progression et position configurable."
+        },
+        "section": "components",
+        "order": 4
       },
       "files": [
         {
@@ -853,6 +967,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Cron Input",
+          "fr": "Champ cron"
+        },
+        "description": {
+          "en": "Edit recurring job rules with timezone-aware next-run previews.",
+          "fr": "Modifier des règles récurrentes et prévisualiser les exécutions selon le fuseau."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["input"]
       },
       "files": [
@@ -928,6 +1052,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Phone Number Input",
+          "fr": "Champ de téléphone"
+        },
+        "description": {
+          "en": "Validate international numbers and keep extensions separate from E.164.",
+          "fr": "Valider les numéros internationaux et séparer le poste du format E.164."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input", "input-group"]
       },
       "files": [
@@ -1024,6 +1158,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Image Crop Editor",
+          "fr": "Éditeur de recadrage"
+        },
+        "description": {
+          "en": "Position, zoom, rotate and export a cropped image without uploading it.",
+          "fr": "Positionner, zoomer, pivoter et exporter une image recadrée sans téléversement."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button"]
       },
       "docs": "See /docs/image-crop-editor for controlled cropping, cross-origin image requirements and PNG export.",
@@ -1111,6 +1255,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Timezone Input",
+          "fr": "Champ de fuseau horaire"
+        },
+        "description": {
+          "en": "Search time zones and compare their local times and UTC offsets with your own.",
+          "fr": "Rechercher des fuseaux et comparer leurs heures locales et décalages UTC avec les vôtres."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input-group"]
       },
       "docs": "See /docs/timezone-input for searchable time zones, daylight-saving-aware offsets and local-time comparisons.",
@@ -1202,6 +1356,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Async Action Button",
+          "fr": "Bouton d’action asynchrone"
+        },
+        "description": {
+          "en": "Run an explicit async action with duplicate-click protection and accessible feedback.",
+          "fr": "Lancez une action explicite avec protection contre les doubles clics et retour accessible."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\nRun a host-owned async action with immediate duplicate-click protection, accessible feedback and explicit retry. See /docs/async-action-button for usage, API and integration guidance.",
@@ -1294,6 +1458,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Unsaved Changes Guard",
+          "fr": "Protection des modifications"
+        },
+        "description": {
+          "en": "Confirm navigation away from dirty forms using TanStack Router.",
+          "fr": "Confirmez la sortie des formulaires modifiés avec TanStack Router."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["alert-dialog"]
       },
       "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
@@ -1367,6 +1541,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Danger Confirmation",
+          "fr": "Confirmation destructive"
+        },
+        "description": {
+          "en": "Confirm destructive actions with an optional exact phrase and safe async feedback.",
+          "fr": "Confirmez les actions destructives avec un texte exact facultatif et un retour asynchrone sûr."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "alert-dialog",
           "button",
@@ -1463,6 +1647,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Editable Text",
+          "fr": "Texte modifiable"
+        },
+        "description": {
+          "en": "Edit a string inline with keyboard shortcuts and recoverable save failures.",
+          "fr": "Modifiez un texte en ligne avec raccourcis clavier et reprise après un échec."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input", "label"]
       },
       "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",
@@ -1554,7 +1748,20 @@
       "description": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
       "meta": {
         "createdAt": "2026-11-16",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "KrakMotion internals",
+          "fr": "KrakMotion"
+        },
+        "description": {
+          "en": "Shared native animation, keyed presence, layout and pointer-drag internals for KrakStack components.",
+          "fr": "Utilisez les fonctions d’animation native de KrakStack pour conserver les éléments pendant leur transition et animer les changements de valeur."
+        },
+        "section": "libraries",
+        "order": 200,
+        "install": {
+          "registryItem": "krakmotion"
+        }
       },
       "files": [
         {
@@ -1572,7 +1779,17 @@
       "description": "SSR-safe enter/exit motion that makes exiting content inert and respects reduced-motion preferences.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Presence Transition",
+          "fr": "Transition de présence"
+        },
+        "description": {
+          "en": "Animate conditional content without hiding the initial server-rendered UI.",
+          "fr": "Animez le contenu conditionnel sans masquer le rendu serveur initial."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
       "files": [
@@ -1647,7 +1864,17 @@
       "description": "Content-driven height transitions using ResizeObserver with SSR and reduced-motion fallbacks.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Auto Height",
+          "fr": "Hauteur animée"
+        },
+        "description": {
+          "en": "Animate measured content height without hardcoded expanded dimensions.",
+          "fr": "Animez la hauteur mesurée sans dimension développée codée en dur."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
       "files": [
@@ -1712,7 +1939,17 @@
       "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Animated List",
+          "fr": "Liste animée"
+        },
+        "description": {
+          "en": "Animate insertion, removal and reordering while preserving keyed child state.",
+          "fr": "Animez l’ajout, le retrait et le réordonnancement tout en préservant l’état des éléments."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
       "files": [
@@ -1805,7 +2042,17 @@
       "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Animated Number",
+          "fr": "Nombre animé"
+        },
+        "description": {
+          "en": "Animate localized numeric targets without streaming intermediate values to assistive technology.",
+          "fr": "Animez des valeurs traduites sans annoncer les valeurs intermédiaires aux technologies d’assistance."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
       "files": [
@@ -1881,6 +2128,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "App Switcher",
+          "fr": "Sélecteur d’application"
+        },
+        "description": {
+          "en": "Navigate between applications with a keyboard-accessible menu.",
+          "fr": "Naviguez entre les applications à l’aide d’un menu accessible au clavier."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\nA configurable application navigation menu extracted from Kokobi. Supply trusted app destinations; the component does not switch organizations or manage authentication. See /docs/app-switcher for installation, examples, API reference and accessibility guidance.",
@@ -1962,6 +2219,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Copy Value",
+          "fr": "Valeur à copier"
+        },
+        "description": {
+          "en": "Copy a read-only value with optional secret masking and reveal actions.",
+          "fr": "Copiez une valeur en lecture seule avec masquage facultatif et révélation explicite."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input-group", "label"]
       },
       "docs": "## Overview\n\nA read-only copyable input modeled on Kokobi’s CopyableInput. Set showLabel to display an input label, and pass a Lucide icon to icon to display it before the value. Set secret to enable reveal/hide and optional auto-hide. Masking is presentation, not security: only supply values the current viewer is authorized to receive. See /docs/copy-value for installation, examples, API reference and accessibility guidance.",
@@ -2031,6 +2298,16 @@
       "meta": {
         "createdAt": "2026-11-23",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Support",
+          "fr": "Soutien"
+        },
+        "description": {
+          "en": "Collect bug reports and support requests without coupling the UI to a delivery service.",
+          "fr": "Recueillir des signalements de bogues et des demandes de soutien sans imposer de service d’envoi."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "button",
           "dialog",
@@ -2154,6 +2431,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Bulk List Input",
+          "fr": "Saisie de liste"
+        },
+        "description": {
+          "en": "Enter many values without losing unfinished text.",
+          "fr": "Saisissez plusieurs valeurs sans perdre le texte inachevé."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "textarea"]
       },
       "docs": "## Overview\n\nPaste or type a list without losing unfinished entries. Optional file selection delegates parsing to the host. parseBulkList splits comma/newline text and deduplicates using optional normalization; it is not a CSV parser or domain validator. Extracted from Kokobi. See /docs/bulk-list-input for examples and API reference.",
@@ -2234,6 +2521,16 @@
       "meta": {
         "createdAt": "2026-12-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "CSV Column Mapper",
+          "fr": "Association des colonnes CSV"
+        },
+        "description": {
+          "en": "Match CSV columns to import fields before previewing an import.",
+          "fr": "Associez les colonnes CSV aux champs avant de prévisualiser un import."
+        },
+        "section": "components",
+        "order": 5,
         "externalRegistryDependencies": ["checkbox", "select"]
       },
       "docs": "The host supplies parsed column headers and samples, owns the mapping, and validates the import. Bring your own shadcn Select and Checkbox. See /docs/csv-column-mapper.",
@@ -2254,7 +2551,17 @@
       "description": "Controlled single- or multiple-selection cards backed by native form inputs, with icons, descriptions and group errors.",
       "meta": {
         "createdAt": "2026-11-10",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Choice Cards",
+          "fr": "Cartes de choix"
+        },
+        "description": {
+          "en": "Select one or more options using accessible native inputs presented as cards.",
+          "fr": "Sélectionnez une ou plusieurs options avec des contrôles natifs présentés en cartes."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\nPresent radio or checkbox choices as cards while retaining native keyboard and form semantics. Supply labels and descriptions in the application locale. Extracted from VolunteerConnector. See /docs/choice-cards for installation, examples, API reference and accessibility guidance.",
       "files": [
@@ -2333,6 +2640,16 @@
       "meta": {
         "createdAt": "2026-11-10",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Upload Attachment",
+          "fr": "Pièce jointe en téléversement"
+        },
+        "description": {
+          "en": "Present upload progress, processing and recoverable failures without owning transport.",
+          "fr": "Affichez la progression, le traitement et les erreurs sans gérer le transport."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["attachment", "button"]
       },
       "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
@@ -2413,7 +2730,17 @@
       "description": "Controlled, domain-neutral step navigation with underline, labelled or segmented progress and optional gentle content transitions.",
       "meta": {
         "createdAt": "2026-11-07",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Stepper",
+          "fr": "Étapes"
+        },
+        "description": {
+          "en": "Modular progress navigation for forms, setup flows and read-only processes.",
+          "fr": "Navigation modulaire pour les formulaires, la configuration et le suivi de progression."
+        },
+        "section": "components",
+        "order": 5
       },
       "docs": "## Stepper\n\nInstall with `bunx shadcn@latest add @krak-stack/stepper`. Import `Stepper` and optional `StepperContent` from `@/components/ui/stepper` or the package export `@krak-stack/registry/stepper`.\n\nPass `steps`, `currentStep` and optionally `onStepSelect`. Selection only requests navigation: the host owns routing, saving, validation, completion and available steps. Previous navigation should not submit the form. Completion is explicit, never inferred from position.\n\nUse variant=\"underline\" for compact centered labels and an active underline without circles or numbers. Labelled and segmented progress remain available with horizontal, vertical or responsive orientation. Without a selection callback, progress is read-only. English/French defaults follow KrakstackProvider; locale and message overrides support other languages.\n\nStepperContent accepts the committed step ID, an explicit forward/backward direction, optional animate and optional focusTarget selector. Keep it mounted across step changes. Forward navigation slides the old panel left and the new panel in from the right; backward navigation reverses both. The paired slide takes 500ms with balanced easing inside a stationary clipped viewport, with no fade. The outgoing panel is an inert DOM copy, not a live React form; canvas content is not captured. Put outlines inside StepperContent so both move with their content. Animation is opt-in, skips initial render, respects reduced motion and never blocks navigation. Host code owns drafts and Back/Continue buttons. See /docs/stepper for integration examples and the live preview.",
       "files": [
@@ -2493,6 +2820,16 @@
       "meta": {
         "createdAt": "2026-11-05",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Color Input",
+          "fr": "Champ de couleur"
+        },
+        "description": {
+          "en": "A HEX input with a live swatch and a visual color-selection popover.",
+          "fr": "Un champ HEX avec un échantillon et un panneau de sélection visuelle."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["input-group"]
       },
       "docs": "## Overview\n\n`ColorInput` combines a HEX input with a swatch that opens the browser’s native color chooser. Solid colors only; no opacity.\n\n## Usage\n\n```tsx\nimport { ColorInput } from \"@/components/color-input/react\";\n\n<ColorInput value={color} onValueChange={setColor} />\n<ColorInput defaultValue=\"#A855F7\" />\n```\n\nThe SDK export is `@krak-stack/registry/color-input`. Accepted input is three or six HEX digits, with an optional `#`. Callbacks emit uppercase `#RRGGBB` values. Incomplete text stays editable; blur, Enter or Escape restores the last valid color. External value changes reset stale drafts.\n\nPass standard input props such as `id`, `name`, `aria-label`, `aria-describedby`, `disabled` and `readOnly`. `className` styles the input group and `contentClassName` styles the swatch. `disabled` and `readOnly` also prevent opening the picker.\n\nEnglish and French defaults follow `KrakstackProvider`. Use `locale` for an explicit override and `messages` for exact-locale or base-language message overrides, with English as the final fallback.",
@@ -2564,6 +2901,16 @@
       "meta": {
         "createdAt": "2026-09-21",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Error Component",
+          "fr": "Composant d’erreur"
+        },
+        "description": {
+          "en": "Display a TanStack Router error with retry, home navigation and copyable diagnostics.",
+          "fr": "Affichez une erreur TanStack Router avec nouvelle tentative, retour à l’accueil et diagnostic copiable."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "empty", "textarea"]
       },
       "docs": "## Overview\n\n`ErrorComponent` is a domain-neutral TanStack Router error page for standard and Effect errors. Domain code owns error classification and localized messages. English and French defaults are selected from the explicit `locale` prop. The optional `messages` map adds or overrides labels by locale, including additional languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Setup\n\n```tsx\nimport { ErrorComponent } from \"@/components/ui/error-component\";\n\nconst router = createRouter({ routeTree, defaultErrorComponent: ErrorComponent });\nexport const Route = createRootRoute({ errorComponent: ErrorComponent });\n```\n\nRetry calls `window.location.reload()` for a full document refresh. Home navigation uses TanStack Router's `/` link, including locale rewrites. Set `retryable={false}` to hide retry. Blank messages use the localized fallback description.\n\n## Copy Error Details\n\nThe copy action includes the error name, displayed message, page pathname, capture timestamp, and locale. Clipboard failures reveal selectable text. Raw causes, request headers, URL query strings, fragments, and stack traces are not appended. Error messages are application-owned text and should be suitable for sharing.\n\nFor Effect HTTP errors, `Reference` is automatically extracted from the failed request's existing trace headers using `HttpTraceContext.fromHeaders`. W3C `traceparent`, compact `b3`, and multi-header B3 are supported. Wrapped errors are followed through their standard `cause` chain, with cycle protection. Missing or invalid trace IDs are omitted. The component never generates a new ID.\n\nOptional `diagnostics` fields add app name and release version. An explicit `reference` overrides automatic trace extraction:\n\n```tsx\n<ErrorComponent {...props} diagnostics={{ app: \"Kokobi\", version: releaseVersion }} />\n```\n\nUsers can paste the report into their support channel and the reference can be searched in tracing tools.\n\n## Effect Boundaries\n\nMap transport failures to meaningful localized domain errors while preserving the original error in `cause`. This retains the HTTP request and its automatically propagated trace ID. At promise-based router boundaries, use `Effect.runPromiseExit` and throw `Cause.squash(exit.cause)` on failure. No custom display-error class is required. Errors that discard the original HTTP error cannot supply its trace ID automatically.\n\nThe package exports `ErrorComponent`, `ErrorComponentProps`, and `ErrorComponentMessages` from `@krak-stack/registry/error-component`.",
@@ -2697,6 +3044,16 @@
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Search Menu",
+          "fr": "Menu de recherche"
+        },
+        "description": {
+          "en": "Search grouped pages and actions in a keyboard-accessible command palette.",
+          "fr": "Recherchez des pages et des actions dans une palette accessible au clavier."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "command"]
       }
     },
@@ -2753,7 +3110,17 @@
       "title": "App Brand",
       "description": "A compact, static brand mark with an icon or image, app name, and subtitle.",
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "App Brand",
+          "fr": "Identité de l’application"
+        },
+        "description": {
+          "en": "Show an application name, subtitle, and icon or logo in app navigation.",
+          "fr": "Affichez le nom, le sous-titre et l’icône ou le logo de l’application."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
       "files": [
@@ -2815,7 +3182,17 @@
       "description": "Provides shared KrakStack component configuration, including the active locale.",
       "meta": {
         "createdAt": "2026-09-28",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "KrakStack Provider",
+          "fr": "Fournisseur KrakStack"
+        },
+        "description": {
+          "en": "Provides shared KrakStack component configuration, including the active locale.",
+          "fr": "Partagez la configuration des composants KrakStack, notamment la langue active."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\n`KrakstackProvider` supplies shared configuration to KrakStack components without requiring repetitive props. Pass the active application locale once near the root. Explicit component props still take precedence over provider values. The provider is SSR-safe and does not create a client-only rendering boundary.",
       "files": [
@@ -2877,6 +3254,16 @@
       "description": "An accessible clipboard copy button with success and failure announcements for screen readers.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Copy Button",
+          "fr": "Bouton de copie"
+        },
+        "description": {
+          "en": "Copy text to the clipboard and announce success or failure without changing the button’s accessible name.",
+          "fr": "Copiez du texte dans le presse-papiers et annoncez le résultat sans modifier le nom accessible du bouton."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\n`CopyButton` copies a string to the clipboard and announces copy results with an `aria-live` status region. It keeps the accessible name stable while the icon changes after a successful copy. Pass `valueDescription` for concise context, such as `install command` or `tsx code`; avoid passing the full copied value when it may be long or sensitive.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Variants\n\n- Omit `copyVariant` for the default icon-only size.\n- `copyVariant=\"sm\"` renders a smaller compact icon-only button.\n- `copyVariant=\"large\"` renders the copy label next to the icon.\n\n## Usage\n\n```tsx\nimport { CopyButton } from \"@/components/ui/copy-button\";\n\n<CopyButton\n  value=\"bun run dev\"\n  valueDescription=\"install command\"\n  copyVariant=\"large\"\n  variant=\"secondary\"\n  locale={locale}\n  messages={{ [locale]: { copy: \"Copy\", copied: \"Copied\" } }}\n/>\n```",
@@ -2956,7 +3343,17 @@
       "title": "Loading",
       "description": "A compact loading indicator with a spinner and accessible label text.",
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Loading",
+          "fr": "Chargement"
+        },
+        "description": {
+          "en": "Show a compact spinner with a visible, localized label while content loads.",
+          "fr": "Affichez un indicateur compact et un libellé visible et traduit pendant le chargement."
+        },
+        "section": "components",
+        "order": 4
       },
       "docs": "## Overview\n\n`Loading` renders a small spinner next to localized loading text. Use it inside pending pages, empty table states, cards, and inline loading regions. It defaults to the inline variant. Pass `variant=\"centered\"` for route-level pending states and `label` to override the built-in English and French default.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { Loading } from \"@/components/ui/loading\";\n\n<Loading />\n<Loading variant=\"centered\" />\n<Loading label=\"Refreshing records...\" />\n```",
       "files": [
@@ -3036,6 +3433,16 @@
       "meta": {
         "createdAt": "2026-11-09",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Map Menu",
+          "fr": "Sélecteur sur carte"
+        },
+        "description": {
+          "en": "Pick a location or search radius in a Google Maps dialog or inline.",
+          "fr": "Choisissez un lieu ou un rayon de recherche sur une carte Google."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "dialog", "input", "select"]
       },
       "docs": "## Overview\n\n`MapMenu` is a controlled Google Maps location picker with inline and dialog presentations. Search, floating suggestions, optional browser-location actions and explicit confirmation are shared. Map rendering is internal; there is no separate map component to install.\n\nInstall with `bunx shadcn@latest add @krak-stack/map-menu`, or import from `@krak-stack/registry/map-menu` when using the npm package.\n\n## Display and confirmation\n\n`showMap={false}` omits the map and its SDK. `confirmation=\"selection\"` removes Apply/Cancel; handle selection in the host field. Combine either setting with inline or dialog presentation. Omit `onUseCurrentLocation` or set `showCurrentLocation={false}` to hide browser location. No IP lookup is performed. React suggestions may carry provider IDs and labels without coordinates; resolve the selected ID before updating `selectedLocation`. Set `suggestionAttribution` when the provider requires attribution.\n\n## Inline selection\n\n```tsx\nimport { MapMenu, MapMenuMode, MapMenuPresentation } from \"@/components/ui/map-menu\";\n\n<MapMenu\n  presentation={MapMenuPresentation.Inline}\n  mode={MapMenuMode.Point}\n  apiKey={browserKey}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  onUseCurrentLocation={useBrowserLocation}\n  locating={locating}\n  onConfirm={({ location }) => saveLocation(location)}\n  onCancel={() => {\n    setInput(confirmed.label);\n    setSelected(confirmed);\n  }}\n/>\n```\n\n`MapMenuPresentation.Inline` renders search directly above the map, in normal page flow. It does not open a dialog, portal, overlay or focus trap. Do not pass `open` or `onOpenChange`; mounting is host-owned. Confirmation waits for `onConfirm` and leaves the picker visible. Required `onCancel` lets the host restore confirmed drafts; it never saves or automatically hides the picker. Enter in search does not submit a surrounding form. Inline maps are 320px tall, or 384px from the small breakpoint.\n\nBoth presentations use the same red map and suggestion pins (`overlayColor` defaults to `#f56476`). Supply an address in `title` and province/country in `details` to show muted grey details below the address. Do not parse display labels inside the picker; the host supplies structured suggestion text.\n\n## Dialog selection\n\n`MapMenuPresentation.Dialog` is the default. Existing callers retain `open` and `onOpenChange`. The dialog is full-screen on mobile and up to 840px on desktop. Successful confirmation closes it; Cancel requests closing without saving.\n\n```tsx\n<MapMenu\n  mode={MapMenuMode.Point}\n  apiKey={browserKey}\n  open={open}\n  onOpenChange={setOpen}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  onConfirm={({ location }) => saveLocation(location)}\n/>\n```\n\n## Point and radius modes\n\nPresentation and selection mode are independent. `MapMenuMode.Point` shows only a street-level pinpoint. It hides the radius dropdown, circle, hint and selected-area control. Do not pass radius props. Confirmation receives `{ location }`.\n\nUse `MapMenuMode.Radius` or omit `mode` for radius selection in either presentation. Supply `radiusKm` and `onRadiusChange`. Confirmation receives `{ location, radiusKm }`. Optional `radiusOptions` overrides the default 1, 2, 5, 10, 20, 40, 60, 80, 100, 250 and 500 km presets.\n\n```tsx\n<MapMenu\n  presentation={MapMenuPresentation.Inline}\n  mode={MapMenuMode.Radius}\n  apiKey={browserKey}\n  input={input}\n  onInputChange={setInput}\n  selectedLocation={selected}\n  suggestions={suggestions}\n  onSelectLocation={setSelected}\n  radiusKm={radiusKm}\n  onRadiusChange={setRadiusKm}\n  onConfirm={({ location, radiusKm }) => saveSearchArea(location, radiusKm)}\n  onCancel={restoreConfirmedDrafts}\n/>\n```\n\nThe complete radius is fitted after location/radius changes and actual container resizes. Manual zoom remains until these changes or the selected-area action.\n\n## Host responsibilities\n\nEach `MapMenuLocation` has `id`, `label` and `center: { lat, lng }`, with optional `title` and `details`. The host owns lookup, debounce, stale-result handling, location acquisition, drafts and persistence. Restore confirmed drafts on Cancel or reopening. Selecting a suggestion does not save it. Confirmation requires the selected label to match the input and location acquisition to be finished. Return the save promise from `onConfirm`; reject failed saves to retain the draft with retry feedback. Pending confirmation blocks duplicate actions and cancellation.\n\nPass `onUseCurrentLocation` and `locating` for the optional browser-location action. The picker never asks for permission or infers provenance. Pass `provenance=\"ip\"` or `\"browser\"` only for an acquired source, and clear it after manual selection. `loadingSuggestions`, `suggestionsError` and `error` expose host-owned provider states. No geocoding provider, country restriction, IP service or server secret is included.\n\nUse a referrer-restricted browser key with Maps JavaScript API enabled. Instances share script loading and should use the same key. Loading and error states are localized; Google attribution, billing and terms remain applicable.\n\n## Localization and styling\n\nLocale comes from `KrakstackProvider` or `locale`. English/French defaults are included; `messages` overrides use exact locale, base language and English fallback. `className`, `confirmClassName`, `overlayColor` and `map-menu*` data slots support host styling. The root exposes `data-presentation=\"inline\"` or `\"dialog\"`. Keep 44px camera controls, visible keyboard focus and Google attribution.\n\n## Migration\n\n`MapMenu` replaces `GoogleMapPicker` and standalone `GoogleMap` entries without aliases. Use `map-menu`, `MapMenuLocation`, `MapMenuPoint`, `MapMenuMessages`, `MapMenuProps`, `mapMenuRadiiKm` and `map-menu*` styling slots. To replace an app-owned inline picker, use `MapMenuPresentation.Inline`, keep lookup and persistence in the host, and restore its draft in `onCancel`. Dialog callers need no presentation changes.\n\n## Français\n\n`MapMenuPresentation.Inline` affiche la recherche et la carte directement dans la page, sans fenêtre ni piège de focus. L’application fournit `onCancel` pour rétablir le brouillon ; la confirmation attend l’enregistrement sans masquer le sélecteur. La présentation `Dialog` reste celle par défaut avec `open` et `onOpenChange`. Les deux présentations conservent les épingles rouges et les détails gris sous l’adresse, ainsi que les modes `MapMenuMode.Point` et `MapMenuMode.Radius`. L’application reste responsable des recherches, de la localisation et de l’enregistrement. Les libellés anglais et français sont intégrés et personnalisables.",
@@ -3156,6 +3563,16 @@
       "description": "An Iconify-backed icon picker with virtualized search, live preview, and localized empty states.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Icon Input",
+          "fr": "Sélecteur d’icône"
+        },
+        "description": {
+          "en": "Search an Iconify collection and select an icon by name.",
+          "fr": "Recherchez dans une collection Iconify et choisissez une icône par son nom."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input-group"]
       },
       "docs": "## Overview\n\n`IconInput` is a controlled icon picker for any [Iconify](https://icon-sets.iconify.design/) collection. It uses `VirtualizedCombobox` to search and render large result sets efficiently, and returns the selected icon name without its collection prefix. Search results are loaded through a cancellable Effect UI subscription and `HttpClient`.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nimport { useState } from \"react\";\nimport { IconInput } from \"@/components/ui/icon-input\";\n\nconst [icon, setIcon] = useState(\"circle-help\");\n\n<IconInput value={icon} onValueChange={setIcon} />\n```\n\nPass `collection` to use another Iconify collection.",
@@ -3250,6 +3667,16 @@
       "title": "Pagination",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Pagination",
+          "fr": "Pagination"
+        },
+        "description": {
+          "en": "Navigate pages, change page size, and show result totals.",
+          "fr": "Changez de page ou de taille de page et affichez le nombre de résultats."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "label", "select"]
       },
       "description": "Controlled pagination controls with page-size selection, result summaries, compact layouts, and localized labels.",
@@ -3331,6 +3758,16 @@
       "description": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Data Table",
+          "fr": "Tableau de données"
+        },
+        "description": {
+          "en": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
+          "fr": "Affichez des données tabulaires, avec tri, recherche et pagination en option."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -3451,6 +3888,16 @@
       "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "File Input",
+          "fr": "Champ de sélection de fichiers"
+        },
+        "description": {
+          "en": "Choose one or more files with a file dialog or by drag and drop.",
+          "fr": "Choisissez un ou plusieurs fichiers dans une boîte de dialogue ou par glisser-déposer."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["attachment", "button", "input"]
       },
       "docs": "## Overview\n\n`FileInput` is a controlled file input with drag-and-drop, file metadata, and image previews. In single-file mode, the attachment replaces the picker. Set `canClear` to show the remove button, and clear the controlled value in `onClear` to restore the picker. Multiple-file mode keeps the picker visible so users can add more files.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French labels are built in. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\n```tsx\nconst [file, setFile] = useState<File>();\n\n<FileInput\n  accept=\"application/pdf\"\n  canClear={Boolean(file)}\n  file={file}\n  id=\"document\"\n  name=\"document\"\n  onChange={setFile}\n  onClear={() => setFile(undefined)}\n  title={file?.name ?? \"Document\"}\n/>\n```\n\nPass `image={{ alt, width, height, src }}` to enable image previews. `src` can represent a persisted image while a newly selected `file` is previewed through a managed object URL.",
@@ -3807,7 +4254,24 @@
       "description": "Headless project roles and permission policies.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Access",
+          "fr": "Gestion des accès"
+        },
+        "description": {
+          "en": "Define project permissions and display them with Access Table.",
+          "fr": "Définissez les rôles d’un projet et vérifiez les autorisations côté serveur."
+        },
+        "order": 25,
+        "section": "libraries",
+        "install": {
+          "registryItem": "access",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/access": "@krak-stack/registry/access"
+          }
+        }
       },
       "dependencies": ["effect@^4.2.0"],
       "files": [
@@ -3825,7 +4289,17 @@
       "description": "Display project or resource role grants and API-key permissions in React.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Access Table",
+          "fr": "Tableau des autorisations"
+        },
+        "description": {
+          "en": "Display permissions for project roles and API-key types.",
+          "fr": "Affichez les autorisations par rôle et par type de clé API."
+        },
+        "order": 25,
+        "section": "libraries"
       },
       "registryDependencies": ["@krak-stack/access"],
       "dependencies": ["effect@^4.2.0", "react", "lucide-react"],
@@ -3900,6 +4374,16 @@
       "meta": {
         "createdAt": "2026-12-05",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Permissions Input",
+          "fr": "Sélecteur d’autorisations"
+        },
+        "description": {
+          "en": "Select permissions from groups supplied by your app.",
+          "fr": "Sélectionner des autorisations dans les groupes fournis par votre application."
+        },
+        "section": "registry",
+        "order": 461,
         "externalRegistryDependencies": ["badge", "button", "checkbox"]
       },
       "dependencies": ["react", "effect@^4.2.0"],
@@ -3943,6 +4427,16 @@
       "description": "A TanStack Form setup with reusable field wrappers, compact and searchable selects, file inputs, submit state, and dirty-navigation blocking.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Form",
+          "fr": "Formulaire"
+        },
+        "description": {
+          "en": "A TanStack Form setup with reusable field wrappers, compact and searchable selects, file inputs, submit state, and dirty-navigation blocking.",
+          "fr": "Composez des formulaires React avec TanStack Form et les champs KrakStack."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "alert-dialog",
           "attachment",
@@ -4026,6 +4520,16 @@
       "description": "Reusable Effect Form fields, submission state, localized HTTP errors with failure fallbacks, grouping, file inputs, and dirty-navigation blocking.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Effect Form",
+          "fr": "Formulaire Effect"
+        },
+        "description": {
+          "en": "Reusable Effect Form fields, submission state, localized HTTP errors with failure fallbacks, grouping, file inputs, and dirty-navigation blocking.",
+          "fr": "Composez des formulaires validés à partir de schémas Effect."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": [
           "alert-dialog",
           "attachment",
@@ -4074,6 +4578,16 @@
       "description": "An i18n-library-agnostic dropdown for switching between arbitrary locales with localized language labels.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Locale Switcher",
+          "fr": "Sélecteur de langue"
+        },
+        "description": {
+          "en": "Let users change the language of the application interface.",
+          "fr": "Permettez aux utilisateurs de changer la langue de l’interface."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\n`locale-switcher` provides a compact, i18n-library-agnostic language switcher. The caller provides the current locale, available locales, and a change callback.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Features\n\n- Accepts any locale strings and delegates locale changes to the caller\n- In-file English and French labels\n- Optional message overrides\n- Icon-only trigger with accessible screen-reader text\n\n## Usage\n\n```tsx\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\n\n<LocaleSwitcher\n  locale={locale}\n  locales={[\"en\", \"fr\", \"es\"]}\n  onLocaleChange={setLocale}\n  messages={{ es: { title: \"Idioma\", es: \"Español\" } }}\n/>\n```",
@@ -4144,6 +4658,16 @@
       "description": "A localStorage-persisted light, dark, and system theme switcher with a ScriptOnce startup script to avoid theme flash.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Theme Switcher",
+          "fr": "Sélecteur de thème"
+        },
+        "description": {
+          "en": "Switch between light, dark, and system themes.",
+          "fr": "Choisissez entre un thème clair, sombre ou réglé par le système."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "dropdown-menu"]
       },
       "docs": "## Overview\n\n`theme-switcher` provides a compact dropdown for switching between light, dark, and system themes. It persists the selected theme in `localStorage`, applies the resolved theme class to the document element, and renders a `ScriptOnce` startup script from `ThemeProvider` to avoid theme flash. Labels are stored in the component file and can be overridden with the `messages` prop.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.\n\n## Usage\n\nWrap your app in `ThemeProvider`.\n\n```tsx\nimport { ThemeProvider } from \"@/components/ui/theme-switcher\";\n\n<ThemeProvider>{children}</ThemeProvider>\n```\n\nRender the switcher from a component inside the provider.\n\n```tsx\nimport { ThemeSwitcher, useTheme } from \"@/components/ui/theme-switcher\";\n\nconst { theme, setTheme } = useTheme();\n\n<ThemeSwitcher locale={locale} value={theme} onChange={setTheme} />\n\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  locale={locale}\n  messages={{ [locale]: { title: \"Theme\", light: \"Day\", dark: \"Night\" } }}\n/>\n```\n\n## Styling / Personnalisation\n\n`className` styles the trigger button; `contentClassName` scopes the portalled dropdown. Defaults remain unchanged when omitted. Scope selected items through `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` inside that content class; icons can be styled separately without changing selection, focus or persistence. Product colors belong in consumer CSS.\n\n`className` personnalise le bouton ; `contentClassName` cible le menu rendu dans un portail. Sans ces propriétés, le rendu reste identique. Utilisez `[data-slot=\"dropdown-menu-radio-item\"][aria-checked=\"true\"]` sous cette classe pour cibler le choix actif et ses icônes, sans modifier la sélection, le focus ou la persistance. Les couleurs du produit restent dans le CSS de l’application.\n\n```tsx\n<ThemeSwitcher\n  value={theme}\n  onChange={setTheme}\n  className=\"app-theme-trigger\"\n  contentClassName=\"app-theme-menu\"\n/>\n```",
@@ -4249,6 +4773,16 @@
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Editing Locale Switcher",
+          "fr": "Sélecteur de langue de modification"
+        },
+        "description": {
+          "en": "Choose which language to edit in a multilingual form.",
+          "fr": "Choisissez la langue du contenu à modifier dans un formulaire multilingue."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["label", "select"]
       }
     },
@@ -4299,6 +4833,16 @@
       "meta": {
         "createdAt": "2026-08-17",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Notification Menu",
+          "fr": "Menu de notifications"
+        },
+        "description": {
+          "en": "Show unread notifications, inbox items, and archived items in a popover.",
+          "fr": "Affichez les notifications non lues, reçues et archivées dans un menu contextuel."
+        },
+        "section": "notifications",
+        "order": 4,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -4453,7 +4997,24 @@
       "description": "A configurable Effect service and HTTP API contract for aggregate, liveness, readiness, and startup checks.",
       "meta": {
         "createdAt": "2026-08-20",
-        "updatedAt": "2026-12-03"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Health Service",
+          "fr": "Health Service"
+        },
+        "description": {
+          "en": "A configurable Effect service and HTTP API contract for aggregate, liveness, readiness, and startup checks.",
+          "fr": "A configurable Effect service and HTTP API contract for aggregate, liveness, readiness, and startup checks."
+        },
+        "order": 65,
+        "section": "services",
+        "install": {
+          "registryItem": "service-health",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/services/health": "@krak-stack/registry/service-health"
+          }
+        }
       },
       "type": "registry:lib",
       "docs": "## Overview\n\n`service-health` provides a configurable `HealthService`, documented Effect schemas, a `HealthApiGroup`, and an exported handler implementation. It exposes `/health`, `/health/live`, `/health/ready`, and `/health/started`. Successful checks return `UP`; any failed check produces `DOWN`, and the HTTP contract maps unhealthy responses to status 503. Package consumers import the complete public API from `@krak-stack/registry/service-health`.\n\n## Included Files\n\n- `services/health/index.ts` - public barrel and health service\n- `services/health/schema.ts` - health response schemas and HTTP status metadata\n- `services/health/api.group.ts` - public health API group\n- `services/health/api.builder.ts` - reusable handler implementation\n\n## Register The API Group\n\nAdd `HealthApiGroup` after applying authentication middleware to application groups so health endpoints remain public. Apply the root prefix after adding the health group so every endpoint receives the same prefix.\n\n```ts\nimport { HealthApiGroup } from \"@/services/health\";\n\nexport const Api = HttpApi.make(\"AppApi\")\n  .add(ApplicationApiGroup)\n  .middleware(AuthMiddleware)\n  .add(HealthApiGroup)\n  .prefix(\"/api\");\n```\n\n## Build And Register The Handler\n\nBind the exported `healthHandler` implementation to the parent API group. Configure checks with `HealthService.layerWith`, then provide the resulting layer to the application's `HttpApiBuilder` layer. The handler automatically uses the paths and prefix already present on `Api`. Check dependencies such as `SqlClient` are captured when the health service layer is built. The PostgreSQL example below uses `@effect/sql-pg` (install it separately) and reads `DATABASE_URL`.\n\n```ts\nimport { PgClient } from \"@effect/sql-pg\";\nimport { Config, Effect, Layer } from \"effect\";\nimport { HttpApiBuilder } from \"effect/http-api\";\nimport { SqlClient } from \"effect/sql\";\n\nimport { Api } from \"@/api\";\nimport { healthHandler, HealthService } from \"@/services/health\";\n\nconst healthLayer = HttpApiBuilder.group(Api, \"health\", healthHandler).pipe(\n  Layer.provide(\n    HealthService.layerWith({\n      checks: {\n        ready: [\n          {\n            name: \"database\",\n            check: Effect.gen(function* () {\n              const sql = yield* SqlClient.SqlClient;\n              yield* sql`SELECT 1`;\n              return HealthService.up();\n            }).pipe(Effect.timeout(\"2 seconds\")),\n          },\n        ],\n      },\n    }),\n  ),\n);\n\nexport const apiLayer = HttpApiBuilder.layer(Api).pipe(\n  Layer.provide(healthLayer),\n  Layer.provide(PgClient.layerConfig({ url: Config.Redacted(\"DATABASE_URL\") })),\n);\n```\n\nFailed effects, defects, and timeouts become `DOWN` results without exposing internal errors. Optional diagnostic data accepts non-sensitive string, number, and boolean values.",
@@ -4496,7 +5057,24 @@
       ],
       "meta": {
         "createdAt": "2026-11-26",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "ClamAV",
+          "fr": "ClamAV"
+        },
+        "description": {
+          "en": "Scan untrusted files from a backend using the standalone Effect ClamAV client.",
+          "fr": "Analysez les fichiers non fiables côté serveur avec le client Effect autonome pour ClamAV."
+        },
+        "order": 66,
+        "section": "services",
+        "install": {
+          "registryItem": "clamav",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/services/clamav": "@krak-stack/registry/clamav"
+          }
+        }
       }
     },
     {
@@ -4506,7 +5084,17 @@
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-08-21",
-        "updatedAt": "2026-10-08"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Cloudflare AI Gateway",
+          "fr": "Cloudflare AI Gateway"
+        },
+        "description": {
+          "en": "An Effect service that configures the OpenAI client for Cloudflare AI Gateway with optional per-request metadata.",
+          "fr": "An Effect service that configures the OpenAI client for Cloudflare AI Gateway with optional per-request metadata."
+        },
+        "order": 68,
+        "section": "services"
       },
       "docs": "## Overview\n\n`service-cloudflare-ai-gateway` is a copy/paste Effect service for Cloudflare's OpenAI-compatible REST API. It reads `AI_GATEWAY_BASE_URL`, `AI_GATEWAY_API_KEY`, and `AI_GATEWAY_ID`, then applies bearer authorization and the required `cf-aig-gateway-id` header.\n\nUse `CloudflareAIGateway.layer` when no custom metadata is needed. Use `CloudflareAIGateway.layerWith(metadata)` to attach up to five string, number, or boolean values through `cf-aig-metadata`. Use the `userId` metadata key for Cloudflare User Insights attribution.\n\n## Complete Layer\n\n```ts\nimport { OpenAiClient } from \"@effect/ai-openai\";\nimport { Config, Context, Effect, Layer } from \"effect\";\nimport {\n  FetchHttpClient,\n  HttpClient,\n  HttpClientRequest,\n} from \"effect/http\";\n\nexport type CloudflareAIGatewayMetadata = Readonly<\n  Record<string, string | number | boolean>\n>;\n\nexport class CloudflareAIGateway extends Context.Service<CloudflareAIGateway>()(\n  \"CloudflareAIGateway\",\n  {\n    make: Effect.gen(function* () {\n      const apiUrl = yield* Config.String(\"AI_GATEWAY_BASE_URL\");\n      const apiKey = yield* Config.Redacted(\"AI_GATEWAY_API_KEY\");\n      const gatewayId = yield* Config.String(\"AI_GATEWAY_ID\");\n      return { apiUrl, apiKey, gatewayId };\n    }),\n  },\n) {\n  static readonly baseLayer = Layer.effect(this, this.make);\n\n  private static readonly clientLayer = (\n    metadata?: CloudflareAIGatewayMetadata,\n  ) =>\n    Layer.unwrap(\n      Effect.map(this, ({ apiKey, apiUrl, gatewayId }) =>\n        OpenAiClient.layer({\n          apiKey,\n          apiUrl,\n          transformClient: (client) =>\n            HttpClient.mapRequest(client, (request) => {\n              const gatewayRequest = HttpClientRequest.setHeader(\n                request,\n                \"cf-aig-gateway-id\",\n                gatewayId,\n              );\n              return metadata\n                ? HttpClientRequest.setHeader(\n                    gatewayRequest,\n                    \"cf-aig-metadata\",\n                    JSON.stringify(metadata),\n                  )\n                : gatewayRequest;\n            }),\n        }),\n      ),\n    ).pipe(\n      Layer.provide(FetchHttpClient.layer),\n      Layer.provide(this.baseLayer),\n    );\n\n  static readonly layer = this.clientLayer();\n  static readonly layerWith = (metadata: CloudflareAIGatewayMetadata) =>\n    this.clientLayer(metadata);\n}\n```\n\n## Usage\n\n```ts\nimport { OpenAiLanguageModel } from \"@effect/ai-openai\";\nimport { Layer } from \"effect\";\nimport { CloudflareAIGateway } from \"@/services/cloudflare-ai-gateway\";\n\nconst model = OpenAiLanguageModel.model(\"openai/gpt-5.6-luna\", {\n  reasoning: { effort: \"low\" },\n}).pipe(\n  Layer.provide(\n    CloudflareAIGateway.layerWith({\n      userId: \"user-id\",\n      organizationId: \"organization-id\",\n    }),\n  ),\n);\n```\n\nThird-party models must use Cloudflare's provider-qualified `provider/model` form, such as `openai/gpt-5.6-luna`. Workers AI models use the `@cf/author/model` form.\n\n## Environment Variables\n\n- `AI_GATEWAY_BASE_URL` - Cloudflare OpenAI-compatible REST API base URL\n- `AI_GATEWAY_API_KEY` - Cloudflare API token with Workers AI Read permission\n- `AI_GATEWAY_ID` - AI Gateway ID sent in `cf-aig-gateway-id`",
       "dependencies": ["@effect/ai-openai@rc", "effect@latest"],
@@ -4525,7 +5113,17 @@
       "description": "A rectangular or rounded form switch with optional localized on/off text.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Switch",
+          "fr": "Interrupteur"
+        },
+        "description": {
+          "en": "Toggle a setting with optional on/off text and two thumb shapes.",
+          "fr": "Activer ou désactiver un réglage avec deux formes et un texte facultatif."
+        },
+        "section": "components",
+        "order": 4
       },
       "registryDependencies": ["@krak-stack/krakstack-provider"],
       "dependencies": ["@base-ui/react", "cn", "react"],
@@ -4545,7 +5143,20 @@
       "meta": {
         "createdAt": "2026-08-12",
         "updatedAt": "2026-12-14",
-        "layerDependencies": ["cluster-sharding", "cluster-message-storage"]
+        "layerDependencies": ["cluster-sharding", "cluster-message-storage"],
+        "title": {
+          "en": "Workflow Engine",
+          "fr": "Moteur de workflows"
+        },
+        "description": {
+          "en": "Durable workflow examples with simple single runners or recommended HTTP runners.",
+          "fr": "Exemples de workflows durables avec runners uniques simples ou runners HTTP recommandés."
+        },
+        "order": 71,
+        "section": "services",
+        "install": {
+          "registryItem": "workflow-layer"
+        }
       },
       "docs": "## Overview\n\n`workflow-layer` installs the shared `ClusterWorkflowEngine` layer in `services/workflow.ts`. Provide the runner and database at your application's composition root. The workflow example below is documentation, not an installed file.\n\n## Configure the Workflow Engine\n\nFor a single application process, use an in-memory runner with PostgreSQL message storage. Set `DATABASE_URL` before starting the application.\n\n```ts\nimport { PgClient } from \"@effect/sql-pg\";\nimport { Config, Layer } from \"effect\";\nimport { SingleRunner } from \"effect/cluster\";\nimport { Digest } from \"effect/crypto\";\n\nimport { workflowEngineLayer } from \"@/services/workflow\";\n\nconst engineLayer = workflowEngineLayer.pipe(\n  Layer.provide(SingleRunner.layer({ runnerStorage: \"memory\" })),\n  Layer.provide(PgClient.layerConfig({ url: Config.Redacted(\"DATABASE_URL\") })),\n  Layer.provide(Digest.layerWebCrypto),\n);\n```\n\n## Durable Workflow Example\n\nDefine workflows beside the service they orchestrate, for example in `src/services/example/workflows.ts`. This versioned workflow uses a stable caller-provided idempotency key and wraps persistence in a durable activity.\n\n```ts\nimport { Effect, Schema } from \"effect\";\nimport { Activity, Workflow } from \"effect/workflow\";\n\nimport { ExampleSchema } from \"./schema\";\nimport { Examples } from \"./service\";\n\nexport const CreateExampleV1 = Workflow.make(\"CreateExampleV1\", {\n  payload: {\n    requestId: Schema.String,\n    userId: Schema.String,\n    name: Schema.NonEmptyString,\n    description: Schema.optional(Schema.String),\n  },\n  success: ExampleSchema,\n  idempotencyKey: ({ requestId }) => requestId,\n});\n\nexport const examplesWorkflowLayer = CreateExampleV1.toLayer(\n  ({ userId, name, description }) =>\n    Effect.gen(function* () {\n      const examples = yield* Examples;\n\n      return yield* Activity.make({\n        name: \"PersistExampleV1\",\n        success: ExampleSchema,\n        execute: examples.create({\n          userId,\n          payload: { name, description },\n        }),\n      });\n    }),\n);\n```\n\n`ExampleSchema` is the serializable result schema and `Examples` is the application-owned domain service. Keep HTTP and authentication concerns outside the workflow and pass validated actor identifiers in its payload.\n\n## Application Setup\n\nProvide each workflow implementation with its domain service, then provide the shared engine at the application composition root.\n\n```ts\nimport { Layer } from \"effect\";\n\nimport { examplesWorkflowLayer } from \"@/services/example/workflows\";\nimport { Examples } from \"@/services/example\";\n\nexport const workflowsLayer = examplesWorkflowLayer.pipe(\n  Layer.provide(Examples.layer),\n  Layer.provide(engineLayer),\n);\n```\n\nStart `CreateExampleV1` through Effect's workflow APIs with a unique `requestId`. Reusing the same request ID preserves idempotency across retries.\n\n## Production Considerations\n\n`SingleRunner.layer({ runnerStorage: \"memory\" })` is intended for a single process. Replace the runner topology when deploying multiple workflow workers. Workflow and activity names are persisted compatibility boundaries, so version names rather than renaming an active workflow in place.",
       "dependencies": ["effect@latest", "@effect/sql-pg@latest"],
@@ -4563,7 +5174,20 @@
       "description": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
       "type": "registry:lib",
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Localization",
+          "fr": "Localisation"
+        },
+        "description": {
+          "en": "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags.",
+          "fr": "Résolvez la langue d’une requête HTTP et choisissez une traduction sans dépendre d’un fournisseur i18n."
+        },
+        "section": "libraries",
+        "order": 620,
+        "install": {
+          "registryItem": "localization"
+        }
       },
       "dependencies": ["effect@latest"],
       "files": [
@@ -4580,7 +5204,24 @@
       "description": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
       "type": "registry:lib",
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Query Helpers",
+          "fr": "Outils de requête"
+        },
+        "description": {
+          "en": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
+          "fr": "Validez les filtres, le tri et la pagination avec les schémas Effect."
+        },
+        "section": "libraries",
+        "order": 630,
+        "install": {
+          "registryItem": "query-helpers",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/query": "@krak-stack/registry/query"
+          }
+        }
       },
       "dependencies": ["effect@latest"],
       "files": [
@@ -4597,7 +5238,24 @@
       "description": "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters.",
       "meta": {
         "createdAt": "2026-10-09",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "HttpApi Adapter",
+          "fr": "Adaptateur HttpApi"
+        },
+        "description": {
+          "en": "A shared Effect service for HTTP API operation discovery, generated client execution, and result encoding for CLI and toolkit adapters.",
+          "fr": "Configurez un client Effect partagé par les adaptateurs CLI et IA."
+        },
+        "section": "libraries",
+        "order": 640,
+        "install": {
+          "registryItem": "httpapi-adapter",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/httpapi-adapter": "@krak-stack/registry/httpapi/adapter"
+          }
+        }
       },
       "type": "registry:lib",
       "dependencies": ["effect@latest"],
@@ -4615,6 +5273,16 @@
       "description": "A generic Effect AI agent service, typed streaming API, client atoms, and localized assistant widget with tools, approvals, context, and references.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Agent",
+          "fr": "Agent"
+        },
+        "description": {
+          "en": "Connect a React assistant widget to a scoped client and a streaming Effect service.",
+          "fr": "Reliez un assistant React à un client et à un service Effect qui diffuse les réponses."
+        },
+        "section": "services",
+        "order": 4,
         "externalRegistryDependencies": [
           "alert",
           "attachment",
@@ -4692,6 +5360,27 @@
         "updatedAt": "2026-12-14",
         "runtimeDependencies": ["bun"],
         "layerDependencies": ["file-system"],
+        "title": {
+          "en": "Docs",
+          "fr": "Docs"
+        },
+        "description": {
+          "en": "Render and search localized public Markdown.",
+          "fr": "Affichez et recherchez du Markdown public localisé."
+        },
+        "order": 76,
+        "section": "services",
+        "install": {
+          "registryItem": "docs",
+          "packages": [
+            "@krak-stack/registry",
+            "effect@^4.2.0",
+            "@effect/platform-node@^4.2.0"
+          ],
+          "imports": {
+            "@/services/docs": "@krak-stack/registry/docs"
+          }
+        },
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -4775,6 +5464,16 @@
         "createdAt": "2026-08-27",
         "updatedAt": "2026-12-14",
         "runtimeDependencies": ["bun"],
+        "title": {
+          "en": "Markdown",
+          "fr": "Markdown"
+        },
+        "description": {
+          "en": "Compile Markdown on a Bun server and render it with React or Effect UI HTML.",
+          "fr": "Compilez le Markdown sur un serveur Bun et affichez le résultat avec React."
+        },
+        "section": "libraries",
+        "order": 4,
         "externalRegistryDependencies": ["button", "tabs"]
       },
       "type": "registry:block",
@@ -4951,7 +5650,28 @@
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-08-15",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Web Fetch Toolkit",
+          "fr": "Boîte à outils de lecture Web"
+        },
+        "description": {
+          "en": "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg.",
+          "fr": "Lisez une URL HTTPS publique connue et extrayez une quantité limitée de Markdown avec Xberg."
+        },
+        "section": "libraries",
+        "order": 700,
+        "install": {
+          "registryItem": "webfetch-toolkit",
+          "packages": [
+            "@krak-stack/registry",
+            "effect@^4.2.0",
+            "@xberg-io/xberg@1.0.14"
+          ],
+          "imports": {
+            "@/lib/webfetch-toolkit": "@krak-stack/registry/webfetch-toolkit"
+          }
+        }
       },
       "dependencies": ["effect@latest", "@xberg-io/xberg@1.0.14"],
       "files": [
@@ -4967,7 +5687,24 @@
       "title": "SEO Metadata",
       "meta": {
         "createdAt": "2026-08-11",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "SEO Metadata",
+          "fr": "Métadonnées SEO"
+        },
+        "description": {
+          "en": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
+          "fr": "Configurez les valeurs communes du site une seule fois, puis produisez les balises canoniques, Open Graph et Twitter ainsi que le JSON-LD pour chaque page."
+        },
+        "section": "libraries",
+        "order": 710,
+        "install": {
+          "registryItem": "seo",
+          "packages": ["@krak-stack/registry"],
+          "imports": {
+            "@/lib/seo": "@krak-stack/registry/seo"
+          }
+        }
       },
       "description": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
       "type": "registry:lib",
@@ -4995,7 +5732,23 @@
         }
       ],
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "HttpApi Toolkit",
+          "fr": "Boîte à outils HttpApi"
+        },
+        "description": {
+          "en": "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client.",
+          "fr": "Exposez des opérations HttpApi choisies en tant qu’outils IA typés."
+        },
+        "section": "libraries",
+        "order": 720,
+        "install": {
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/httpapi-toolkit": "@krak-stack/registry/httpapi/toolkit"
+          }
+        }
       }
     },
     {
@@ -5003,7 +5756,24 @@
       "title": "HttpApi CLI",
       "description": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
       "meta": {
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "HttpApi CLI",
+          "fr": "Interface en ligne de commande HttpApi"
+        },
+        "description": {
+          "en": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
+          "fr": "Exposez les opérations choisies sous forme de commandes Effect."
+        },
+        "section": "libraries",
+        "order": 730,
+        "install": {
+          "registryItem": "httpapi-cli",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/lib/httpapi-cli": "@krak-stack/registry/httpapi/cli"
+          }
+        }
       },
       "type": "registry:lib",
       "registryDependencies": ["@krak-stack/httpapi-adapter"],
@@ -5023,7 +5793,29 @@
       "description": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "CloudNativePG",
+          "fr": "CloudNativePG"
+        },
+        "description": {
+          "en": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
+          "fr": "Gérez les clusters CloudNativePG, les bases de données applicatives et les sauvegardes Barman Cloud avec Alchemy."
+        },
+        "section": "providers",
+        "order": 180,
+        "install": {
+          "packages": [
+            "@krak-stack/registry",
+            "alchemy@2.0.0-beta.88",
+            "@alchemy.run/kubernetes@2.0.0-beta.88",
+            "effect@^4.2.0"
+          ],
+          "registryItem": "provider-cnpg",
+          "imports": {
+            "@/lib/providers/cnpg": "@krak-stack/registry/providers/cnpg"
+          }
+        }
       },
       "dependencies": [
         "alchemy@2.0.0-beta.88",
@@ -5060,7 +5852,29 @@
       "description": "Install the Keel Kubernetes image update controller with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Keel",
+          "fr": "Keel"
+        },
+        "description": {
+          "en": "Install the Keel Kubernetes image update controller with Alchemy.",
+          "fr": "Installez le contrôleur de mise à jour des images Kubernetes Keel avec Alchemy."
+        },
+        "section": "providers",
+        "order": 181,
+        "install": {
+          "packages": [
+            "@krak-stack/registry",
+            "alchemy@2.0.0-beta.88",
+            "@alchemy.run/kubernetes@2.0.0-beta.88",
+            "effect@^4.2.0"
+          ],
+          "registryItem": "provider-keel",
+          "imports": {
+            "@/lib/providers/keel": "@krak-stack/registry/providers/keel"
+          }
+        }
       },
       "dependencies": [
         "alchemy@2.0.0-beta.88",
@@ -5097,7 +5911,29 @@
       "description": "Install Longhorn and manage Kubernetes storage and recurring backup jobs with Alchemy.",
       "meta": {
         "createdAt": "2026-12-14",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Longhorn",
+          "fr": "Longhorn"
+        },
+        "description": {
+          "en": "Install Longhorn and manage recurring storage backups with Alchemy.",
+          "fr": "Installez Longhorn et gérez les sauvegardes récurrentes du stockage avec Alchemy."
+        },
+        "section": "providers",
+        "order": 182,
+        "install": {
+          "packages": [
+            "@krak-stack/registry",
+            "alchemy@2.0.0-beta.88",
+            "@alchemy.run/kubernetes@2.0.0-beta.88",
+            "effect@^4.2.0"
+          ],
+          "registryItem": "provider-longhorn",
+          "imports": {
+            "@/lib/providers/longhorn": "@krak-stack/registry/providers/longhorn"
+          }
+        }
       },
       "dependencies": [
         "alchemy@2.0.0-beta.88",
@@ -5145,7 +5981,27 @@
             "dependency": "workflow-engine",
             "when": "event-subscribers"
           }
-        ]
+        ],
+        "slug": "events",
+        "title": {
+          "en": "Events",
+          "fr": "Événements"
+        },
+        "description": {
+          "en": "Set up cookieless analytics, server audit events, and durable subscribers with Effect.",
+          "fr": "Abonnez des traitements serveur à des workflows Effect durables, sans second bus ni tables d'abonnement."
+        },
+        "install": {
+          "packages": ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"],
+          "registryItem": "service-events",
+          "imports": {
+            "@/services/events": "@krak-stack/registry/events",
+            "@/services/opentelemetry": "@krak-stack/registry/opentelemetry"
+          }
+        },
+        "order": 20,
+        "section": "services",
+        "legacySlugs": ["service-events"]
       },
       "registryDependencies": [
         "@krak-stack/service-opentelemetry",
@@ -5226,6 +6082,16 @@
       "meta": {
         "createdAt": "2026-12-03",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Webhook Delivery Table",
+          "fr": "Tableau des livraisons de webhooks"
+        },
+        "description": {
+          "en": "Inspect webhook delivery statuses, retry details and JSON payloads.",
+          "fr": "Consultez l’état des livraisons, les nouvelles tentatives et les charges utiles JSON."
+        },
+        "section": "components",
+        "order": 751,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5323,6 +6189,16 @@
       "meta": {
         "createdAt": "2026-12-03",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Audit Log Table",
+          "fr": "Tableau du journal d’audit"
+        },
+        "description": {
+          "en": "Browse recorded actions, targets, actors and authentication methods.",
+          "fr": "Parcourez les actions enregistrées, leurs cibles, leurs auteurs et leurs méthodes d’authentification."
+        },
+        "section": "components",
+        "order": 753,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5376,6 +6252,16 @@
       "meta": {
         "createdAt": "2026-12-03",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Tracking Notice",
+          "fr": "Avis de mesure d’audience"
+        },
+        "description": {
+          "en": "Explain optional analytics and let visitors revisit their preference.",
+          "fr": "Expliquez la mesure d’audience facultative et permettez de modifier le choix enregistré."
+        },
+        "section": "components",
+        "order": 754,
         "externalRegistryDependencies": ["button", "dialog"]
       },
       "registryDependencies": [
@@ -5508,6 +6394,16 @@
       "meta": {
         "createdAt": "2026-12-12",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Events Table",
+          "fr": "Tableau des événements"
+        },
+        "description": {
+          "en": "Browse analytics events and open their sessions.",
+          "fr": "Parcourez les événements analytiques et ouvrez leurs sessions."
+        },
+        "section": "components",
+        "order": 757,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5613,6 +6509,16 @@
       "meta": {
         "createdAt": "2026-12-12",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Sessions Table",
+          "fr": "Tableau des sessions"
+        },
+        "description": {
+          "en": "Browse analytics sessions and their activity.",
+          "fr": "Parcourez les sessions analytiques et leur activité."
+        },
+        "section": "components",
+        "order": 759,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5669,7 +6575,25 @@
       "type": "registry:lib",
       "docs": "## Setup\n\nServer/browser telemetry infrastructure for errors, traces, metrics, logs and named events. [Events](./service-events) adds consent UI, page tracking and optional SQL audit history.\n\n```bash\nbunx shadcn@latest add @krak-stack/service-opentelemetry\n```\n\n### Server\n\n```dotenv\nOTEL_SERVICE_NAME=my-app-api\nOTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318\nOTEL_TRACES_EXPORTER=otlp\nOTEL_METRICS_EXPORTER=otlp\nOTEL_LOGS_EXPORTER=otlp\n```\n\n```ts\nimport { Layer } from 'effect';\nimport { Otlp } from '@/services/opentelemetry';\nimport { HttpApiOtlp } from '@/services/opentelemetry/api';\n\nconst server = HttpApiOtlp.layer.pipe(Layer.provideMerge(Otlp.layer));\n```\n\n`Otlp.layer` owns server exporters and works without HTTP in workers/CLIs. `HttpApiOtlp.layer` adds browser ingestion endpoints; it does not construct its own Otlp foundation. Provide `Events.ingestionLayer` for application-event enrichment/persistence as shown in [Events setup](./service-events#setup).\n\n### Browser\n\nMount in your browser runtime, not during SSR:\n\n```ts\nimport { BrowserOtlp } from '@/services/opentelemetry/browser';\n\nconst telemetry = BrowserOtlp.layer({ serviceName: 'my-app-web' });\n```\n\n| Browser option | Default / behavior |\n| --- | --- |\n| `serviceName` | Required |\n| `traces` | `{}`; automatic browser errors included; false disables both |\n| `events` | `{}`; false disables all event export |\n| `logs`, `metrics` | false; enable independently with `{}` |\n| `urls` | Exact per-signal URLs (`logs`, `traces`, `metrics`); events use `logs` |\n| `baseUrl` | Optional OTLP base URL. When set, signals without explicit `urls` append `/v1/<signal>` |\n| `attributes`, `serviceVersion`, `headers` | Optional resource/transport metadata |\n\nBrowserOtlp creates no automatic page tracking or visitor/session identity. Automatic errors use generic messages and sanitized source locations. Do not attach sensitive identity/resource annotations to essential diagnostics.\n\n### Add analytics and consent\n\n```tsx\nimport { Layer } from 'effect';\nimport { BrowserEvents } from '@/services/events/browser';\nimport { TrackingNotice } from '@/components/tracking-notice/react';\nimport { BrowserWebVitals } from '@/services/opentelemetry/web-vitals';\n\nconst browser = Layer.mergeAll(\n  BrowserEvents.layer(),\n  BrowserWebVitals.layer(),\n).pipe(Layer.provideMerge(telemetry));\n\n// Mount once in a persistent footer. English/French defaults are included.\n<TrackingNotice privacyHref=\"/privacy-policy\" />\n```\n\nBrowserEvents and Web Vitals require shared acceptance by default and honor DNT/GPC. Web Vitals requires consent before navigation begins and does not resume within a document after withdrawal. Essential automatic error reporting is independent of that choice. Generic events, custom spans, metrics/logs and third-party scripts are application-owned; do not use them to bypass preferences. See [tracking consent](./service-events#tracking-consent) for the policy and overrides.\n\n## Named events\n\nRun these Effects inside the appropriate runtime:\n\n```ts\nyield* Otlp.event('order.completed', { total: 42 });\nyield* BrowserOtlp.event('diagnostic.ready', { component: 'editor' });\n```\n\nEvents are INFO OTLP logs; they do not create spans or SQL history. Invalid inputs fail schema validation.\n\n| Event option | Meaning |\n| --- | --- |\n| `userId`, `anonymousId`, `sessionId` | Explicit identity attributes; never proof of authentication |\n| `messageId` | Correlation ID, not guaranteed collector deduplication |\n| `context` | Flat attributes |\n| `timestamp` | Effect DateTime.Utc occurrence time |\n\nAttribute precedence: context, properties, explicit identity options, scoped log annotations. Values support strings, finite numbers, booleans and homogeneous arrays. Keep sensitive data out of telemetry.\n\n## Web Vitals\n\nThe optional BrowserWebVitals layer reports document-level LCP, INP, CLS, FCP and TTFB through the shared BrowserOtlp exporter. No SQL is required; these are not SPA navigation timings.\n\nIf using Web Vitals without Events UI, you must still integrate the shared consent preference or explicitly assess a deployment override:\n\n```ts\nconst browser = BrowserWebVitals.layer({\n  requireConsent: false,\n  respectDoNotTrack: true,\n}).pipe(Layer.provideMerge(telemetry));\n```\n\nThis override is not a claim of legal exemption. With `requireConsent: true`, shared consent honors DNT/GPC even if `respectDoNotTrack` is false.\n\nEvents use name `browser.web_vital`, scope `krakstack.events` and these attributes:\n\n| Attribute suffix under `browser.web_vital.*` | Meaning |\n| --- | --- |\n| `name`, `id` | Metric name and instance ID |\n| `value`, `delta` | Cumulative value and change since the previous report |\n| `rating` | good / needs-improvement / poor |\n| `navigation_type` | Library navigation type |\n\nValues are milliseconds except unitless CLS. Use the latest cumulative value or sum deduplicated deltas, not cumulative values. Unsupported metrics may be absent. Closing the layer releases its subscriber; library observers are document-scoped. No URLs, DOM attribution, performance entries or analytics identity are exported automatically.\n\n## Transport\n\n```ts\nconst telemetry = BrowserOtlp.layer({\n  serviceName: 'my-app-web',\n  events: { exportInterval: '5 seconds', maxBatchSize: 20 },\n});\n```\n\nDefault event batching is 30 seconds / 100 records. `shutdownTimeout` is also configurable. Page-hidden/shutdown flushing is best effort and uses browser keepalive. Consent is checked before batch serialization; already-started exports and their retries are not cancelled by withdrawal.\n\n| Concern | Behavior |\n| --- | --- |\n| Default browser endpoints | `/api/diagnostics/events` (logs and events), `/api/diagnostics/spans` (traces), `/api/diagnostics/measurements` (metrics) |\n| Server overrides | `OTEL_EXPORTER_OTLP_{LOGS,METRICS,TRACES}_{ENDPOINT,HEADERS}` |\n| `OTEL_SDK_DISABLED=true` | Disables server export, not browser collection |\n| Storage/credentials | Collector-owned; credentials remain server-side |\n\nTo customize the browser-facing paths, set `BrowserOtlp.layer({ serviceName, urls })` and mount the same paths with `HttpApiOtlp.layerWith(urls)`. Collector URLs are unchanged. Deploy browser and server together when changing paths.\n\nApply edge limits, collector retention and access controls. Package imports: `@krak-stack/registry/opentelemetry`, `/opentelemetry/api`, `/opentelemetry/browser` and `/opentelemetry/web-vitals`.",
       "meta": {
-        "updatedAt": "2026-12-05"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "OpenTelemetry",
+          "fr": "OpenTelemetry"
+        },
+        "description": {
+          "en": "Server and browser OpenTelemetry for errors, traces, metrics, logs, and named events.",
+          "fr": "Server and browser OpenTelemetry for errors, traces, metrics, logs, and named events."
+        },
+        "order": 88,
+        "section": "services",
+        "install": {
+          "registryItem": "service-opentelemetry",
+          "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+          "imports": {
+            "@/services/opentelemetry": "@krak-stack/registry/opentelemetry",
+            "@/services/opentelemetry/api": "@krak-stack/registry/opentelemetry/api"
+          }
+        }
       },
       "dependencies": ["effect@latest", "web-vitals@^5.1.0"],
       "files": [
@@ -5778,6 +6702,16 @@
       "meta": {
         "createdAt": "2026-12-12",
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Session Details",
+          "fr": "Détails de la session"
+        },
+        "description": {
+          "en": "Show a session overview and activity timeline.",
+          "fr": "Affichez un aperçu de la session et la chronologie de son activité."
+        },
+        "section": "components",
+        "order": 762,
         "externalRegistryDependencies": [
           "badge",
           "button",
@@ -5879,7 +6813,17 @@
       "title": "Embeddings",
       "description": "An Effect layer that configures an OpenAI-compatible embeddings model from EMBEDDINGS_URL, EMBEDDINGS_MODEL, and EMBEDDINGS_DIMENSIONS.",
       "meta": {
-        "updatedAt": "2026-10-08"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Embeddings",
+          "fr": "Embeddings"
+        },
+        "description": {
+          "en": "An Effect layer that configures an OpenAI-compatible embeddings model from EMBEDDINGS_URL, EMBEDDINGS_MODEL, and EMBEDDINGS_DIMENSIONS.",
+          "fr": "An Effect layer that configures an OpenAI-compatible embeddings model from EMBEDDINGS_URL, EMBEDDINGS_MODEL, and EMBEDDINGS_DIMENSIONS."
+        },
+        "order": 90,
+        "section": "services"
       },
       "type": "registry:lib",
       "docs": "## Overview\n\n`embedding-layer` provides an OpenAI-compatible embedding model layer configured through Effect `Config`. It reads the embeddings endpoint, model name, and output dimensions from the environment, then wires the OpenAI-compatible client through `FetchHttpClient`.\n\n## Layers\n\n```ts\nimport { OpenAiClient, OpenAiEmbeddingModel } from \"@effect/ai-openai-compat\";\nimport { Config, Effect, Layer, Redacted } from \"effect\";\nimport { FetchHttpClient } from \"effect/http\";\n\nexport const EmbeddingLayer = Layer.unwrap(\n  Effect.gen(function* () {\n    const apiUrl = yield* Config.String(\"EMBEDDINGS_URL\");\n    const embeddingModel = yield* Config.String(\"EMBEDDINGS_MODEL\");\n    const embeddingDimensions = yield* Config.Number(\"EMBEDDINGS_DIMENSIONS\");\n\n    const embeddingClientLayer = OpenAiClient.layer({\n      apiKey: Redacted.make(\"embedding\"),\n      apiUrl,\n    });\n\n    return OpenAiEmbeddingModel.layer({\n      model: embeddingModel,\n      config: {\n        dimensions: embeddingDimensions,\n        encoding_format: \"float\",\n      },\n    }).pipe(\n      Layer.provide(embeddingClientLayer),\n      Layer.provide(FetchHttpClient.layer),\n    );\n  }),\n);\n```\n\n## Environment Variables\n\n- `EMBEDDINGS_URL` - OpenAI-compatible embeddings API URL\n- `EMBEDDINGS_MODEL` - Embeddings model name\n- `EMBEDDINGS_DIMENSIONS` - Embedding vector dimensions",
@@ -5898,7 +6842,17 @@
       "title": "AGENTS.md",
       "description": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
       "meta": {
-        "updatedAt": "2026-12-13"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "AGENTS.md",
+          "fr": "AGENTS.md"
+        },
+        "description": {
+          "en": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
+          "fr": "Configuration et consignes pour les agents IA, notamment la traduction, les services, les schémas Effect, les groupes d’API HTTP, les atomes optimistes et les commandes de validation."
+        },
+        "section": "configuration",
+        "order": 91
       },
       "docs": "## Overview\n\n`agents` installs shared guidance in `AGENTS.md` and frontend guidance in `AGENTS.react.md` and `AGENTS.effect-ui.md`. The shared guide covers i18n, architecture, Effect service patterns, schema and API rules, and validation commands. The frontend guides cover renderer-specific patterns and testing: Playwright for React and Play/Scene for Effect UI HTML.\n\n## Usage\n\nInstall the guides at the project root so agent tooling can read `AGENTS.md` automatically:\n\n```bash\nnpx shadcn@latest add https://krakstack.net/r/agents.json\n```\n\nAfter installation, open `AGENTS.md` and adjust the folder structure, patterns, and check commands to match your project.",
       "files": [
@@ -5926,7 +6880,17 @@
       "title": "Lint & Format Config",
       "description": "Production-ready Bun formatter and Oxlint configuration for KrakStack projects, including vendored anti-slop rules, Tailwind class sorting, and React/TypeScript correctness checks.",
       "meta": {
-        "updatedAt": "2026-11-02"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Lint & Format Config",
+          "fr": "Configuration du lint et du formatage"
+        },
+        "description": {
+          "en": "Production-ready Bun formatter and Oxlint configuration for KrakStack projects, including vendored anti-slop rules, Tailwind class sorting, and React/TypeScript correctness checks.",
+          "fr": "Configuration de Bun et d’Oxlint pour les projets KrakStack, avec les règles anti-slop, le tri des classes Tailwind et les vérifications React et TypeScript."
+        },
+        "section": "configuration",
+        "order": 92
       },
       "docs": "## Overview\n\n`lint-format` installs root-level Bun formatter and Oxlint configuration for KrakStack projects. It includes editable source for KrakStack's Oxlint plugin, initially based on anti-slop's opinionated rules for rejecting low-evidence TypeScript and JavaScript patterns. The plugin is vendored so each project can inspect, customize, and extend its rules.\n\n## Included Files\n\n- `bunfig.toml` — Bun formatter config with 80-column formatting, package key sorting, and Tailwind CSS class sorting\n- `.oxlintrc.json` — Oxlint config for React, TypeScript, browser, Node, and the vendored plugin\n- `tools/oxlint/anti-slop/` — editable Oxlint plugin source and shared rule utilities\n\n## Choices\n\n- Vendors plugin source instead of coupling projects to a fixed lint package release\n- Enables all anti-slop rules as errors\n- Ignores installed agent tooling and the plugin source itself\n- Uses Bun's built-in formatter with settings in the `[fmt]` section of `bunfig.toml`; no formatter dependency or package script is needed\n- Enables `sortTailwindcss` for shadcn/Tailwind projects\n- Disables `eslint/require-yield` because Effect uses generator functions as a DSL\n- Enables Vitest globals only in test files\n\n## Usage\n\nUse Bun 1.4.4 or later. Install the registry item:\n\n```bash\nbunx shadcn@latest add @krak-stack/lint-format\n```\n\nIf you already have a `bunfig.toml`, merge its existing sections with the supplied `[fmt]` section rather than replacing unrelated settings.\n\nFormat directly with Bun:\n\n```bash\nbun fmt\n```\n\nRun checks locally or in CI:\n\n```bash\nbun fmt --check\nbunx oxlint\n```",
       "files": [
@@ -6046,6 +7010,16 @@
       "description": "A sidebar-based layout with configurable navigation groups, a brand header, header action slot, and page header component.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Sidebar Layout",
+          "fr": "Disposition avec barre latérale"
+        },
+        "description": {
+          "en": "Compose a TanStack Router application shell with grouped navigation.",
+          "fr": "Créez une structure d’application TanStack Router avec une navigation groupée."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["badge", "sidebar", "tooltip"]
       },
       "docs": "## Overview\n\n`sidebar-layout` provides a sidebar-based layout for applications using TanStack Router. It includes a configurable sidebar with an optional header slot and navigation groups, a page header component with optional badge, description, and actions, and an optional top-bar action slot. Apps own product-specific controls such as organization switchers, locale switchers, and user buttons by passing them to `headerActions`.\n\n## Features\n\n- Configurable sidebar with `sidebarHeader` slot and grouped navigation\n- Active link detection via TanStack Router\n- Collapsible icon sidebar with `SidebarProvider`\n- `SidebarPageHeader` with optional badge, description, and actions\n- Optional `headerActions` slot for app-owned top-bar controls\n- Uses `Outlet` or `children` for content rendering\n\n## Usage\n\n```tsx\nimport { SidebarLayout, SidebarPageHeader, type NavGroup } from \"@/components/ui/sidebar-layout\";\nimport { AppBrand } from \"@/components/ui/app-brand\";\nimport { LocaleSwitcher } from \"@/components/ui/locale-switcher\";\nimport { LayoutDashboard, Users, Blocks } from \"lucide-react\";\n\nconst groups: NavGroup[] = [\n  {\n    label: () => \"Navigation\",\n    items: [\n      { label: () => \"Dashboard\", href: \"/admin\", exact: true, icon: LayoutDashboard },\n      { label: () => \"Users\", href: \"/admin/users\", icon: Users },\n    ],\n  },\n];\n\nconst brand = (\n  <a href=\"/admin\">\n    <AppBrand label=\"My App\" subtitle=\"Admin Panel\" icon={Blocks} variant=\"sidebar\" />\n  </a>\n);\n\n<SidebarLayout\n  sidebarHeader={brand}\n  headerActions={\n    <>\n      <YourSearch />\n      <LocaleSwitcher />\n    </>\n  }\n  groups={groups}\n/>\n```\n\n## Active Navigation\n\nSection links highlight their nested routes by default. Set `exact: true` on overview or index links such as `/admin` so they do not remain highlighted throughout the application. Matching uses TanStack Router's `Link` with `activeOptions`; search parameters do not affect highlighting and external links never become active. Multiple ancestor links can be active unless their overview entries use exact matching.\n\nLink to the section index, for example `/admin/customizations/pages`, and let its index route redirect to the default child. This keeps the link destination and matching path aligned without an `activeHref` override or local package patch.\n\nLes liens de section restent actifs sur leurs routes imbriquées. Utilisez `exact: true` pour les pages de vue d'ensemble afin qu'elles ne restent pas actives sur toutes les sous-pages. Les paramètres de recherche ne modifient pas la sélection et les liens externes ne deviennent jamais actifs.\n\nFor pages with custom content:\n\n```tsx\n<SidebarLayout sidebarHeader={brand} groups={groups}>\n  <SidebarPageHeader title=\"Users\" description=\"Manage users\" />\n</SidebarLayout>\n```",
@@ -6144,6 +7118,16 @@
       "description": "A syntax-highlighted code block with TanStack Highlight, semantic light and dark colors, a language label, and a copy action.",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Code Block",
+          "fr": "Bloc de code"
+        },
+        "description": {
+          "en": "Render syntax-highlighted code with a language label and a copy action.",
+          "fr": "Affichez du code avec coloration syntaxique, indication du langage et bouton de copie."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button"]
       },
       "docs": "## Overview\n\n`CodeBlock` renders code with synchronous [TanStack Highlight](https://tanstack.com/highlight/latest) syntax highlighting, semantic light and dark token colors, a language label, and a copy action. The bundled all-language registry is compact and falls back to escaped plain text for unknown languages.\n\nSet the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. English and French defaults are built in, and `messages` accepts arbitrary locale keys with exact-locale, base-language, then English fallback.\n\n## Usage\n\n```tsx\nimport { CodeBlock } from \"@/components/ui/code-block\";\n\nfunction Example({ source }: { source: string }) {\n  return (\n    <CodeBlock\n      code={source}\n      language=\"tsx\"\n      messages={{ en: { copy: \"Copy code\", copied: \"Copied\" } }}\n    />\n  );\n}\n```",
@@ -6223,6 +7207,16 @@
       "name": "stats-card",
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Stats Card",
+          "fr": "Carte statistique"
+        },
+        "description": {
+          "en": "Display a key metric with context and optional supporting content.",
+          "fr": "Affichez un indicateur clé et des informations complémentaires."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["card"]
       },
       "type": "registry:block",
@@ -6326,6 +7320,16 @@
       ],
       "meta": {
         "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Virtualized Combobox",
+          "fr": "Liste déroulante virtualisée"
+        },
+        "description": {
+          "en": "A searchable, virtualized Base UI combobox with single and multiple selection, controlled search, custom triggers, and localized labels.",
+          "fr": "Recherchez et sélectionnez des options dans une liste virtualisée."
+        },
+        "section": "components",
+        "order": 4,
         "externalRegistryDependencies": ["button", "input-group"]
       }
     },
@@ -6374,7 +7378,17 @@
       "description": "Render an accessible QR code locally as SVG.",
       "meta": {
         "createdAt": "2026-12-06",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "QR Code",
+          "fr": "Code QR"
+        },
+        "description": {
+          "en": "Render an accessible QR code locally as SVG.",
+          "fr": "Affichez un code QR accessible généré localement au format SVG."
+        },
+        "section": "components",
+        "order": 860
       },
       "files": [
         {
@@ -6430,7 +7444,17 @@
       "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons from a stable seed, with optional hover motion.",
       "meta": {
         "createdAt": "2026-12-12",
-        "updatedAt": "2026-12-14"
+        "updatedAt": "2026-12-14",
+        "title": {
+          "en": "Identicon",
+          "fr": "Identicon"
+        },
+        "description": {
+          "en": "Turn a stable ID into a small SVG icon without an image request.",
+          "fr": "Transformez un identifiant stable en petite icône SVG sans charger d’image."
+        },
+        "section": "components",
+        "order": 862
       },
       "files": [
         {

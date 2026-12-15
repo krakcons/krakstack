@@ -40,6 +40,16 @@
   "meta": {
     "createdAt": "2026-11-11",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Select With Custom Input",
+      "fr": "Sélecteur avec saisie personnalisée"
+    },
+    "description": {
+      "en": "Reveal a labeled text field for options such as Other while keeping identifiers separate from answers.",
+      "fr": "Afficher un champ pour les options comme Autre en séparant identifiants et réponses libres."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["input", "select"]
   },
   "type": "registry:component"

@@ -1,16 +1,3 @@
----
-title: Speech
-slug: speech
-locale: en
-install:
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-description: Transcribe recordings and generate spoken audio with an Effect service backed by Cloudflare AI Gateway.
-order: 19
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-11-26
----
 # Speech
 
 `@krak-stack/registry/speech` provides speech-to-text with `@cf/openai/whisper-large-v3-turbo` and text-to-speech with `elevenlabs/eleven-flash-v2-5`. It has no application, database, authentication, session, or React dependencies.

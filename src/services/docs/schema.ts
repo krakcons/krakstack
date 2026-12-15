@@ -109,10 +109,27 @@ export const DocsItemInstall = Schema.Struct({
   )
   .annotate({ identifier: "DocsItemInstall" });
 
-export const DocsItemFrontmatter = DocsGuide.mapFields((fields) => ({
-  ...fields,
-  install: Schema.optionalKey(DocsItemInstall),
-})).annotate({ identifier: "DocsItemFrontmatter" });
+const DocsLocalizedText = Schema.Struct({
+  en: Schema.NonEmptyString,
+  fr: Schema.NonEmptyString,
+}).annotate({ identifier: "DocsLocalizedText" });
+
+export const DocsSourceRegistryItem = Schema.Struct({
+  name: DocsSlug,
+  meta: Schema.Struct({
+    slug: Schema.optionalKey(DocsSlug),
+    createdAt: DocsMetadata.fields.createdAt,
+    updatedAt: DocsMetadata.fields.updatedAt,
+    title: DocsLocalizedText,
+    description: DocsLocalizedText,
+    section: DocsMetadata.fields.section,
+    order: DocsMetadata.fields.order,
+    icon: DocsMetadata.fields.icon,
+    legacySlugs: DocsMetadata.fields.legacySlugs,
+    editSource: DocsMetadata.fields.editSource,
+    install: Schema.optionalKey(DocsItemInstall),
+  }),
+}).annotate({ identifier: "DocsSourceRegistryItem" });
 
 export const DocsRegistryManifest = Schema.Struct({
   items: Schema.Array(

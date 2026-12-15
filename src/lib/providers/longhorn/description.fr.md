@@ -1,23 +1,3 @@
----
-title: Longhorn
-description: Installez Longhorn et gérez les sauvegardes récurrentes du stockage avec Alchemy.
-section: providers
-order: 182
-type: how-to
-slug: provider-longhorn
-locale: fr
-install:
-  packages:
-    [
-      "@krak-stack/registry",
-      "alchemy@2.0.0-beta.88",
-      "@alchemy.run/kubernetes@2.0.0-beta.88",
-      "effect@^4.2.0",
-    ]
-  registryItem: provider-longhorn
-  imports: { "@/lib/providers/longhorn": "@krak-stack/registry/providers/longhorn" }
----
-
 # Longhorn
 
 Utilisez `Longhorn` pour installer la version `1.12.0` du chart Helm et

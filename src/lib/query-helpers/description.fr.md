@@ -1,17 +1,3 @@
----
-slug: query-helpers
-locale: fr
-title: "Outils de requête"
-description: "Validez les filtres, le tri et la pagination avec les schémas Effect."
-section: libraries
-order: 630
-type: reference
-install:
-  registryItem: query-helpers
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/query": "@krak-stack/registry/query" }
----
-
 # Outils de requête
 
 Validez les filtres, le tri et la pagination avec les schémas Effect. Dans l’application, le tri reste un tableau structuré ; dans les paramètres HTTP, le codec l’encode sous une forme compacte comme `name,-createdAt`. Utilisez `PaginatedResponse(Item)` pour obtenir `{ data, meta }`.

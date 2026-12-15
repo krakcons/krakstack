@@ -1,17 +1,3 @@
----
-slug: service-opentelemetry
-locale: en
-title: "OpenTelemetry"
-description: "Server and browser OpenTelemetry for errors, traces, metrics, logs, and named events."
-order: 88
-section: "services"
-updatedAt: "2026-12-05T00:00:00.000Z"
-install:
-  registryItem: service-opentelemetry
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: {"@/services/opentelemetry": "@krak-stack/registry/opentelemetry", "@/services/opentelemetry/api": "@krak-stack/registry/opentelemetry/api"}
----
-
 # OpenTelemetry
 
 ## Setup

@@ -1,16 +1,3 @@
----
-slug: animated-number
-path: /docs/animated-number
-title: Animated Number
-description: Animate localized numeric targets without streaming intermediate values to assistive technology.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Animated Number
 
 A numeric transition formatted by Intl.NumberFormat. The first server render shows the actual target, not zero; subsequent target changes animate from the displayed value.

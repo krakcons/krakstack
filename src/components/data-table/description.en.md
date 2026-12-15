@@ -1,14 +1,3 @@
----
-slug: data-table
-path: /docs/data-table
-title: "Data Table"
-description: "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering."
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Data Table
 
 ## Overview

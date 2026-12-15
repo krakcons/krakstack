@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notifications-admin-campaigns",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Campaigns",
+      "fr": "Campagnes"
+    },
+    "description": {
+      "en": "Draft bilingual email campaigns and manage scheduling and campaign status.",
+      "fr": "Rédigez des campagnes courriel bilingues et gérez leur planification et leur état."
+    },
+    "section": "notifications",
+    "order": 102
+  }
+}

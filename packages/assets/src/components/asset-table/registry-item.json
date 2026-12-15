@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "asset-table",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Asset Table",
+      "fr": "Tableau de fichiers"
+    },
+    "description": {
+      "en": "Browse and manage file metadata.",
+      "fr": "Parcourir et gérer les métadonnées des fichiers."
+    },
+    "section": "assets",
+    "order": 24
+  }
+}

@@ -1,16 +1,3 @@
----
-slug: asset-table
-path: /docs/asset-table
-title: Tableau de fichiers
-description: Parcourir et gérer les métadonnées des fichiers.
-order: 24
-locale: fr
-section: assets
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Tableau de fichiers
 
 `AssetTable` affiche le nom, le type MIME, la taille et les dates des fichiers. Pour utiliser l’API authentifiée, passez `runtime` et `access` en React, ou fournissez `assetLibraryLayer` et passez `access` en Effect UI HTML. Consultez la [documentation Assets](/fr/docs/assets) pour la configuration.

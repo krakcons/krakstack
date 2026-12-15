@@ -1,14 +1,3 @@
----
-slug: search-menu
-path: /docs/search-menu
-title: Search Menu
-description: Search grouped pages and actions in a keyboard-accessible command palette.
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Search Menu
 
 `SearchMenu` displays groups of searchable items in a command palette. Each item can include an icon, description, keywords, shortcut label, or disabled state. Use an item’s `onSelect` for its action, or the menu’s `onSelect` to handle the selected item centrally.

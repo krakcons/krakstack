@@ -1,16 +1,3 @@
----
-slug: bulk-list-input
-path: /docs/bulk-list-input
-title: Saisie de liste
-description: Saisissez plusieurs valeurs sans perdre le texte inachevé.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Saisie de liste
 
 Un éditeur multiligne contrôlé avec sélection de fichiers facultative. Extrait du parcours d’invitation de Kokobi. Conservez le texte brut pendant la saisie ; découpez-le pour un aperçu ou une soumission validée.

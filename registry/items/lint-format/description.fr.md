@@ -1,12 +1,3 @@
----
-slug: lint-format
-locale: fr
-title: Configuration du lint et du formatage
-description: Configuration de Bun et d’Oxlint pour les projets KrakStack, avec les règles anti-slop, le tri des classes Tailwind et les vérifications React et TypeScript.
-section: configuration
-order: 92
----
-
 ## Vue d’ensemble
 
 `lint-format` installe la configuration du formateur Bun et d’Oxlint à la racine du projet. Le code source modifiable du module d’extension Oxlint de KrakStack est inclus. Ses règles, inspirées d’anti-slop, signalent les constructions TypeScript et JavaScript insuffisamment justifiées. Chaque projet peut consulter, adapter et compléter ces règles.

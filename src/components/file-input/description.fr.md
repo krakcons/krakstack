@@ -1,15 +1,3 @@
----
-slug: file-input
-path: /docs/file-input
-title: Champ de sélection de fichiers
-description: Choisissez un ou plusieurs fichiers dans une boîte de dialogue ou par glisser-déposer.
-order: 4
-locale: fr
-section: components
-type: reference
-updatedAt: "2026-12-03"
----
-
 # Champ de sélection de fichiers
 
 `FileInput` est un champ contrôlé qui fonctionne sans bibliothèque de formulaires. L’utilisateur peut choisir un fichier dans la boîte de dialogue du système ou le déposer sur le sélecteur. Passez le `file` sélectionné au composant pour afficher son nom, son type et sa taille. Activez `canClear` pour afficher une action de suppression en mode fichier unique.

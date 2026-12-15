@@ -41,6 +41,16 @@
     "react"
   ],
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Virtualized Combobox",
+      "fr": "Liste déroulante virtualisée"
+    },
+    "description": {
+      "en": "A searchable, virtualized Base UI combobox with single and multiple selection, controlled search, custom triggers, and localized labels.",
+      "fr": "Recherchez et sélectionnez des options dans une liste virtualisée."
+    },
+    "section": "components",
+    "order": 4
   }
 }

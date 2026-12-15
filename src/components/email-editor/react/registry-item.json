@@ -8,7 +8,17 @@
     "createdAt": "2026-11-16",
     "updatedAt": "2026-12-14",
     "deprecated": true,
-    "replacedBy": "email-composer"
+    "replacedBy": "email-composer",
+    "title": {
+      "en": "Email Editor (Deprecated)",
+      "fr": "Éditeur de courriels (obsolète)"
+    },
+    "description": {
+      "en": "Design emails with rich text, typed variables and drag-to-reorder elements. No fixed header, body or footer.",
+      "fr": "Texte enrichi, variables typées et éléments déplaçables, sans en-tête, corps ou pied de page imposé."
+    },
+    "section": "components",
+    "order": 4
   },
   "files": [
     {

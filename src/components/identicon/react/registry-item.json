@@ -6,7 +6,17 @@
   "description": "Generate geometric, pixel, rings, user, bot, or face SVG icons from a stable seed, with optional hover motion.",
   "meta": {
     "createdAt": "2026-12-12",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Identicon",
+      "fr": "Identicon"
+    },
+    "description": {
+      "en": "Turn a stable ID into a small SVG icon without an image request.",
+      "fr": "Transformez un identifiant stable en petite icône SVG sans charger d’image."
+    },
+    "section": "components",
+    "order": 862
   },
   "files": [
     {

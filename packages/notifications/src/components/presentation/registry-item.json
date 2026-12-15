@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notifications-admin-presentation",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Presentation provider",
+      "fr": "Fournisseur de présentation"
+    },
+    "description": {
+      "en": "Customize admin tables and turn internal identifiers into readable references.",
+      "fr": "Personnalisez les tableaux d’administration et remplacez les identifiants internes par des références lisibles."
+    },
+    "section": "notifications",
+    "order": 105
+  }
+}

@@ -52,6 +52,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Editable Text",
+      "fr": "Texte modifiable"
+    },
+    "description": {
+      "en": "Edit a string inline with keyboard shortcuts and recoverable save failures.",
+      "fr": "Modifiez un texte en ligne avec raccourcis clavier et reprise après un échec."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["button", "input", "label"]
   },
   "docs": "## Overview\n\nEdit a controlled string with host-owned async validation and persistence. Enter saves, Escape cancels, and failed saves retain the draft. See /docs/editable-text for API and integration guidance.",

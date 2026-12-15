@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notifications-admin-operations",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Operations",
+      "fr": "Opérations"
+    },
+    "description": {
+      "en": "Review provider feedback, manage suppressions and browse the suppression audit.",
+      "fr": "Consultez les retours du fournisseur, gérez les exclusions et parcourez leur journal d’audit."
+    },
+    "section": "notifications",
+    "order": 104
+  }
+}

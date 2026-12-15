@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "speech",
+  "type": "registry:item",
+  "title": "Speech",
+  "description": "Transcribe recordings and generate spoken audio with an Effect service backed by Cloudflare AI Gateway.",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Speech",
+      "fr": "Parole"
+    },
+    "description": {
+      "en": "Transcribe recordings and generate spoken audio with an Effect service backed by Cloudflare AI Gateway.",
+      "fr": "Transcrivez des enregistrements et générez de l'audio avec un service Effect utilisant Cloudflare AI Gateway."
+    },
+    "install": {
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"]
+    },
+    "order": 19,
+    "section": "services"
+  }
+}

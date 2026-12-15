@@ -1,18 +1,3 @@
----
-slug: service-health
-locale: en
-title: "Health Service"
-description: "A configurable Effect service and HTTP API contract for aggregate, liveness, readiness, and startup checks."
-order: 65
-section: "services"
-createdAt: "2026-08-20T00:00:00.000Z"
-updatedAt: "2026-12-03T00:00:00.000Z"
-install:
-  registryItem: service-health
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: {"@/services/health": "@krak-stack/registry/service-health"}
----
-
 # Health Service
 
 ## Overview

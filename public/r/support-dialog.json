@@ -70,6 +70,16 @@
   "meta": {
     "createdAt": "2026-11-23",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Support",
+      "fr": "Soutien"
+    },
+    "description": {
+      "en": "Collect bug reports and support requests without coupling the UI to a delivery service.",
+      "fr": "Recueillir des signalements de bogues et des demandes de soutien sans imposer de service d’envoi."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "button",
       "dialog",

@@ -1,5 +1,29 @@
 # @krak-stack/registry
 
+## 0.11.27
+
+### Patch Changes
+
+- 9197dca: Use Effect sockets for ClamAV. Supply `ClamAVTransport` to `ClamAV.layer` or `ClamAV.layerWith` using your server's TCP connector (`BunSocket.makeNet` or `NodeSocket.makeNet`). `ClamAV.layerTest` is unchanged.
+- b2696a7: Generate Effect schemas for CNPG chart values and CRD specs and statuses, derive the public TypeScript types from them, and add a generated upstream reference.
+- b2696a7: Add external CRD ownership for new CloudNativePG and Barman Cloud chart installations, and document the deletion and migration risks of chart-owned CRDs. Existing chart defaults are unchanged.
+- b2696a7: Generate bindings for all five CloudNativePG charts and every served CRD in the pinned operator and Barman charts, including a lookup for the operator-managed FailoverQuorum.
+- b2696a7: Replace the CNPG convenience wrappers with generated constructors. Custom resources now take `cluster`, `metadata`, and `spec`; the Helm constructors pin their generated chart versions and take native Helm options. Preserve existing names and Helm options when migrating.
+
+  Import CNPG from `@krak-stack/registry/providers/cnpg` instead of `@krak-stack/registry/provider-cnpg`. The shadcn item remains `@krak-stack/provider-cnpg`.
+- b2696a7: Generate CloudNativePG and Barman Cloud Helm values and CRD input types from pinned charts. The npm import is unchanged; new shadcn installs place the provider under `lib/providers/cnpg`.
+- b2696a7: Cover all writable Barman Cloud ObjectStore v1 fields from plugin v0.15.0, including session credentials, Azure and GCS credentials, compression, and sidecar configuration.
+- 9197dca: Use Effect's portable path module when loading documentation.
+
+  The `docs/registry` file helpers now return Effects instead of promises. Run them with a layer that provides `FileSystem` and `Path`, such as `NodeServices.layer`.
+- ef82574: Add a Keel Helm binding for Alchemy, pinned to chart `v1.2.2`, with a partial values schema for registry polling and common installation settings. Import it from `@krak-stack/registry/providers/keel` or install `@krak-stack/provider-keel` with shadcn.
+- **Migration required before upgrading:** The feature docs loader no longer accepts frontmatter in `description.en.md` or `description.fr.md`. Move both translations of `title` and `description`, shared page metadata, and any install overrides into `registry-item.json` under `meta`. Keep the descriptions as plain Markdown. Handwritten docs outside the feature loader still use frontmatter.
+
+  Package-only projects can use the same format without enabling shadcn installs. If upgrading from the Promise-based docs API, run `loadDocsItems` and `writeDocsItems` as Effects with a filesystem and path layer; awaiting them directly no longer generates pages.
+- c12d925: Add a Longhorn Helm binding for Alchemy, pinned to chart `1.12.0`, and typed Longhorn resources including `RecurringJob`. Import it from `@krak-stack/registry/providers/longhorn` or install `@krak-stack/provider-longhorn` with shadcn.
+- 9197dca: Remove the Bun-only `service-s3` registry item and its npm exports (`/service-s3` and `/service-s3/schema`). Use your host application's storage client instead. Assets continues to use Distilled Cloud's S3 client.
+- 9197dca: Remove the standalone `service-file-extraction` registry item and npm exports. Web Fetch now calls Xberg directly; remove `Layer.provide(FileExtractionService.layer)` from your toolkit setup and continue providing an Effect HTTP client.
+
 ## 0.11.26
 
 ### Patch Changes

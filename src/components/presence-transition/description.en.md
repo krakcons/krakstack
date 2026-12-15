@@ -1,16 +1,3 @@
----
-slug: presence-transition
-path: /docs/presence-transition
-title: Presence Transition
-description: Animate conditional content without hiding the initial server-rendered UI.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Presence Transition
 
 A native enter/exit transition. Closed content unmounts after its exit; it becomes inert and hidden from assistive technology immediately.

@@ -1,17 +1,3 @@
----
-slug: seo
-locale: en
-title: "SEO Metadata"
-description: "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD."
-section: libraries
-order: 710
-type: reference
-install:
-  registryItem: seo
-  packages: ["@krak-stack/registry"]
-  imports: { "@/lib/seo": "@krak-stack/registry/seo" }
----
-
 # SEO Metadata
 
 `createSeo` creates a configured SEO helper for public pages. Put site-wide values such as the origin, supported locales, site name, and organization profiles in the factory, then pass only page-specific metadata to each page. The lower-level `seo` function remains available for one-off configurations.

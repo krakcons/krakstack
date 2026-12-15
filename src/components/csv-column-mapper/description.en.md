@@ -1,16 +1,3 @@
----
-slug: csv-column-mapper
-path: /docs/csv-column-mapper
-title: CSV Column Mapper
-description: Match CSV columns to import fields before previewing an import.
-order: 5
-locale: en
-section: components
-type: reference
-createdAt: "2026-12-10"
-updatedAt: "2026-12-10"
----
-
 # CSV Column Mapper
 
 Each row shows a numbered source column, its header, and a separately labeled sample when available. Choose a destination under **Import as**, or choose **— Ignore —** to skip the column. If the destination is already in use, the assignment moves to the selected row. When both rows have assignments, they swap.

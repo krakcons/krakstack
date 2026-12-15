@@ -1,16 +1,3 @@
----
-slug: danger-confirmation
-path: /docs/danger-confirmation
-title: Danger Confirmation
-description: Confirm destructive actions with an optional exact phrase and safe async feedback.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Danger Confirmation
 
 A controlled alert dialog built on the existing primitive and Async Action Button. It closes only after successful confirmation and keeps failures visible.

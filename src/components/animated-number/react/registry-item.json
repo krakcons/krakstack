@@ -6,7 +6,17 @@
   "description": "Localized numeric transitions with SSR target values and stable assistive-technology output.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Animated Number",
+      "fr": "Nombre animé"
+    },
+    "description": {
+      "en": "Animate localized numeric targets without streaming intermediate values to assistive technology.",
+      "fr": "Animez des valeurs traduites sans annoncer les valeurs intermédiaires aux technologies d’assistance."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nAnimate numeric targets with Intl.NumberFormat. Assistive technology receives the final number, not intermediate frames. English/French locales follow KrakstackProvider. See /docs/animated-number.",
   "files": [

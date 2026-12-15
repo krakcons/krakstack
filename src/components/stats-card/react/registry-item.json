@@ -2,7 +2,17 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stats-card",
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Stats Card",
+      "fr": "Carte statistique"
+    },
+    "description": {
+      "en": "Display a key metric with context and optional supporting content.",
+      "fr": "Affichez un indicateur clé et des informations complémentaires."
+    },
+    "section": "components",
+    "order": 4
   },
   "type": "registry:block",
   "title": "Stats Card",

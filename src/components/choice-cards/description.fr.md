@@ -1,16 +1,3 @@
----
-slug: choice-cards
-path: /docs/choice-cards
-title: Cartes de choix
-description: Sélectionnez une ou plusieurs options avec des contrôles natifs présentés en cartes.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Cartes de choix
 
 Des cartes radio et cases à cocher contrôlées, adaptées des profils et parcours d’accueil de VolunteerConnector. Les textes et illustrations restent propres à l’application.

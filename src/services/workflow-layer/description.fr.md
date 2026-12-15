@@ -1,16 +1,3 @@
----
-slug: workflow-layer
-locale: fr
-title: "Moteur de workflows"
-description: "Exemples de workflows durables avec runners uniques simples ou runners HTTP recommandés."
-order: 71
-section: "services"
-createdAt: "2026-08-12T00:00:00.000Z"
-updatedAt: "2026-12-03"
-install:
-  registryItem: workflow-layer
----
-
 # Moteur de workflows
 
 Installe le moteur partagé dans `src/services/workflow.ts`. Associez-le à un

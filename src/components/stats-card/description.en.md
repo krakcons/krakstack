@@ -1,14 +1,3 @@
----
-slug: stats-card
-path: /docs/stats-card
-title: Stats Card
-description: Display a key metric with context and optional supporting content.
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Stats Card
 
 Pass `title`, `value`, and `icon` to `StatsCard`. Add a `description` or pass children for a chart or supporting content. Format numeric values in the app when you need units or locale-specific formatting.

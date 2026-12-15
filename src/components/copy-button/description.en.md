@@ -1,15 +1,3 @@
----
-slug: copy-button
-path: /docs/copy-button
-title: Copy Button
-description: Copy text to the clipboard and announce success or failure without changing the button’s accessible name.
-order: 4
-locale: en
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Copy Button
 
 On Effect UI HTML, pass the text as `value: Redacted.make(text)`. The button uses the browser clipboard and announces the result without changing its accessible name. Use `valueDescription` for a short label, not the copied text itself.

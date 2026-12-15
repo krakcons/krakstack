@@ -1,16 +1,3 @@
----
-slug: async-action-button
-path: /docs/async-action-button
-title: Async Action Button
-description: Run an explicit async action with duplicate-click protection and accessible feedback.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Async Action Button
 
 An action button with pending, success and failure states. Rendering never starts work. The shared model ignores repeat activation while the action is pending.

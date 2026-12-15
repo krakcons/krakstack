@@ -1,15 +1,3 @@
----
-slug: file-input
-path: /docs/file-input
-title: File Input
-description: Choose one or more files with a file dialog or by drag and drop.
-order: 4
-locale: en
-section: components
-type: reference
-updatedAt: "2026-12-03"
----
-
 # File Input
 
 `FileInput` is a controlled file input that works without a form library. The user can choose a file from the system dialog or drop it onto the picker. Pass the selected `file` back to the component to show its name, type and size. Set `canClear` to show a removal action for a single file.

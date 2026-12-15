@@ -1,15 +1,3 @@
----
-slug: localization
-locale: en
-title: "Localization"
-description: "Provider-independent locale resolution and Effect HttpApi middleware using BCP 47 language tags."
-section: libraries
-order: 620
-type: reference
-install:
-  registryItem: localization
----
-
 # Localization
 
 `localization` provides provider-independent request-scoped locale context for Effect HttpApi applications. It resolves the locale from the `locale` URL query parameter, the `locale` request header, the `locale` cookie, or `Accept-Language`, in that order, then provides that context to downstream handlers through `LocaleMiddleware`. All explicit locale values are validated as BCP 47 language tags with Effect Schema, and cookies are parsed with Effect's HTTP cookie utilities. The `localize` helper selects a record translation using the current locale and fallback settings.

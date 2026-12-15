@@ -1,16 +1,3 @@
----
-slug: upload-attachment
-path: /docs/upload-attachment
-title: Pièce jointe en téléversement
-description: Affichez la progression, le traitement et les erreurs sans gérer le transport.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Pièce jointe en téléversement
 
 Un état de téléversement contrôlé, adapté de la présentation des envois présignés de Kokobi. Il compose la primitive de pièce jointe existante sans la modifier. Son affichage ne lance aucune requête.

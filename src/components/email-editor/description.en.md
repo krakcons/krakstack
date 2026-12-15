@@ -1,16 +1,3 @@
----
-slug: email-editor
-path: /docs/email-editor
-title: Email Editor (Deprecated)
-description: Design emails with rich text, typed variables and drag-to-reorder elements. No fixed header, body or footer.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-16"
-updatedAt: "2026-12-02"
----
-
 # Email Editor (Deprecated)
 
 > **Deprecated.** Use [Email Composer](/en/docs/email-composer) for new integrations. It uses one Tiptap writing surface, native Tiptap JSON, and React Email's export instead of a drag-and-drop canvas.

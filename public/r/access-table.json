@@ -33,7 +33,17 @@
   ],
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Access Table",
+      "fr": "Tableau des autorisations"
+    },
+    "description": {
+      "en": "Display permissions for project roles and API-key types.",
+      "fr": "Affichez les autorisations par rôle et par type de clé API."
+    },
+    "order": 25,
+    "section": "libraries"
   },
   "type": "registry:component"
 }

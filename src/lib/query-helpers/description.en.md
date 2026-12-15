@@ -1,17 +1,3 @@
----
-slug: query-helpers
-locale: en
-title: "Query Helpers"
-description: "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes."
-section: libraries
-order: 630
-type: reference
-install:
-  registryItem: query-helpers
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/query": "@krak-stack/registry/query" }
----
-
 # Query Helpers
 
 Use `Query` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.

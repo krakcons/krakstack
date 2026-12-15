@@ -1,16 +1,3 @@
----
-slug: toast
-path: /docs/toast
-title: Toast
-description: Accessible transient notifications with actions, progress updates and configurable placement.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Toast
 
 Brief, application-owned feedback for saves, failures and background work. Built on the already-installed Base UI Toast primitives; no Sonner dependency, extra theme provider or custom timer store is required. This is transient feedback, not the persisted Notification Menu or an authorization boundary.

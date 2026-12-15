@@ -1,14 +1,3 @@
----
-slug: effect-form
-path: /docs/effect-form
-title: "Formulaire Effect"
-description: "Composez des formulaires validés à partir de schémas Effect."
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Formulaire Effect
 
 ## HTML Effect UI

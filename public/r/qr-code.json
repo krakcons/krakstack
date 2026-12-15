@@ -26,7 +26,17 @@
   ],
   "meta": {
     "createdAt": "2026-12-06",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "QR Code",
+      "fr": "Code QR"
+    },
+    "description": {
+      "en": "Render an accessible QR code locally as SVG.",
+      "fr": "Affichez un code QR accessible généré localement au format SVG."
+    },
+    "section": "components",
+    "order": 860
   },
   "type": "registry:component"
 }

@@ -25,7 +25,17 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-13"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "AGENTS.md",
+      "fr": "AGENTS.md"
+    },
+    "description": {
+      "en": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
+      "fr": "Configuration et consignes pour les agents IA, notamment la traduction, les services, les schémas Effect, les groupes d’API HTTP, les atomes optimistes et les commandes de validation."
+    },
+    "section": "configuration",
+    "order": 91
   },
   "docs": "## Overview\n\n`agents` installs shared guidance in `AGENTS.md` and frontend guidance in `AGENTS.react.md` and `AGENTS.effect-ui.md`. The shared guide covers i18n, architecture, Effect service patterns, schema and API rules, and validation commands. The frontend guides cover renderer-specific patterns and testing: Playwright for React and Play/Scene for Effect UI HTML.\n\n## Usage\n\nInstall the guides at the project root so agent tooling can read `AGENTS.md` automatically:\n\n```bash\nnpx shadcn@latest add https://krakstack.net/r/agents.json\n```\n\nAfter installation, open `AGENTS.md` and adjust the folder structure, patterns, and check commands to match your project.",
   "type": "registry:lib"

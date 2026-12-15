@@ -1,23 +1,3 @@
----
-title: Longhorn
-description: Install Longhorn and manage recurring storage backups with Alchemy.
-section: providers
-order: 182
-type: how-to
-slug: provider-longhorn
-locale: en
-install:
-  packages:
-    [
-      "@krak-stack/registry",
-      "alchemy@2.0.0-beta.88",
-      "@alchemy.run/kubernetes@2.0.0-beta.88",
-      "effect@^4.2.0",
-    ]
-  registryItem: provider-longhorn
-  imports: { "@/lib/providers/longhorn": "@krak-stack/registry/providers/longhorn" }
----
-
 # Longhorn
 
 Use `Longhorn` to install Helm chart `1.12.0` and `RecurringJob` to define a

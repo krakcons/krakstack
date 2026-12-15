@@ -16,6 +16,16 @@
   "meta": {
     "createdAt": "2026-12-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "CSV Column Mapper",
+      "fr": "Association des colonnes CSV"
+    },
+    "description": {
+      "en": "Match CSV columns to import fields before previewing an import.",
+      "fr": "Associez les colonnes CSV aux champs avant de prévisualiser un import."
+    },
+    "section": "components",
+    "order": 5,
     "externalRegistryDependencies": ["checkbox", "select"]
   },
   "docs": "The host supplies parsed column headers and samples, owns the mapping, and validates the import. Bring your own shadcn Select and Checkbox. See /docs/csv-column-mapper.",

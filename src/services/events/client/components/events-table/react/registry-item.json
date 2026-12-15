@@ -6,7 +6,17 @@
   "type": "registry:component",
   "meta": {
     "createdAt": "2026-12-12",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Events Table",
+      "fr": "Tableau des événements"
+    },
+    "description": {
+      "en": "Browse analytics events and open their sessions.",
+      "fr": "Parcourez les événements analytiques et ouvrez leurs sessions."
+    },
+    "section": "components",
+    "order": 757
   },
   "registryDependencies": [
     "@krak-stack/service-events",

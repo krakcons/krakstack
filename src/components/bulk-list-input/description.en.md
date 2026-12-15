@@ -1,16 +1,3 @@
----
-slug: bulk-list-input
-path: /docs/bulk-list-input
-title: Bulk List Input
-description: Enter many values without losing unfinished text.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Bulk List Input
 
 A controlled multiline editor with optional file selection. Extracted from Kokobi’s invitation workflow. Keep raw text while editing; tokenize only when useful for a preview or validated submission.

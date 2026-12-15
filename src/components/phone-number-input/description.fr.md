@@ -1,16 +1,3 @@
----
-slug: phone-number-input
-path: /docs/phone-number-input
-title: Champ de téléphone
-description: Valider les numéros internationaux et séparer le poste du format E.164.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Champ de téléphone
 
 Un champ contrôlé avec un sélecteur de pays compact et recherchable. L’indicatif (par exemple **+1**) reste en dehors du numéro modifiable et ne peut pas être effacé. Utilise les métadonnées complètes de `libphonenumber-js/max`, sans service distant, requête réseau ni procédure de vérification.

@@ -1,15 +1,3 @@
----
-slug: agent
-path: /docs/agent
-title: Agent
-description: Connect a React assistant widget to a scoped client and a streaming Effect service.
-order: 4
-locale: en
-section: services
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Agent
 
 The `agent` source installer includes Effect request and event schemas, a streaming service, scoped client atoms, and a controlled React widget. The widget displays streamed Markdown and tool activity and lets users respond to approval requests and reference resources with `@`.

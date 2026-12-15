@@ -1,14 +1,3 @@
----
-slug: webhooks
-locale: fr
-title: "Webhooks"
-description: "Publiez des webhooks signés avec des migrations SQL et des workflows Effect durables gérés par le service."
-section: "services"
-order: 21
-updatedAt: "2026-12-14"
-createdAt: "2026-10-31"
----
-
 # Webhooks
 
 ## Installation

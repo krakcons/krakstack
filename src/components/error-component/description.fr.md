@@ -1,16 +1,3 @@
----
-slug: error-component
-path: /docs/error-component
-title: Composant d’erreur
-description: Affichez une erreur TanStack Router avec nouvelle tentative, retour à l’accueil et diagnostic copiable.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-09-21"
-updatedAt: "2026-12-02"
----
-
 # Composant d’erreur
 
 Utilisez `ErrorComponent` comme `defaultErrorComponent` du routeur ou comme `errorComponent` d’une route. Réessayer recharge la page entière ; `retryable={false}` masque cette action. Le lien vers l’accueil passe par TanStack Router. Un message d’erreur vide est remplacé par le texte traduit par défaut.

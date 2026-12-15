@@ -1,15 +1,3 @@
----
-slug: access-table
-path: /docs/access-table
-title: Tableau des autorisations
-description: Affichez les autorisations par rôle et par type de clé API.
-order: 25
-locale: fr
-section: libraries
-type: reference
-updatedAt: "2026-12-07"
----
-
 # Tableau des autorisations
 
 `AccessTable` est un tableau en lecture seule de la [bibliothèque de gestion des accès](/fr/docs/access). Fournissez directement une définition d’accès à un projet ou à une ressource, ou passez uniquement `actions` et `roles`. Chaque ligne correspond à une autorisation et chaque colonne indique si le rôle correspondant l’accorde.

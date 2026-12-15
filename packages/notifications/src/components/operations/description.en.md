@@ -1,14 +1,3 @@
----
-slug: notifications-admin-operations
-path: /docs/notifications-admin-operations
-title: Operations
-description: Review provider feedback, manage suppressions and browse the suppression audit.
-order: 104
-locale: en
-section: notifications
-type: reference
----
-
 # Operations
 
 `NotificationOperations` renders the views enabled by its `views` prop. The host controls the active view, filters and mutations. Use `NotificationFeedbackTable`, `NotificationSuppressions` or `NotificationSuppressionAudit` independently when the host supplies navigation.

@@ -61,6 +61,16 @@
   ],
   "meta": {
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Data Table",
+      "fr": "Tableau de données"
+    },
+    "description": {
+      "en": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
+      "fr": "Affichez des données tabulaires, avec tri, recherche et pagination en option."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "badge",
       "button",

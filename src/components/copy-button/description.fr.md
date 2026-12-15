@@ -1,15 +1,3 @@
----
-slug: copy-button
-path: /docs/copy-button
-title: Bouton de copie
-description: Copiez du texte dans le presse-papiers et annoncez le résultat sans modifier le nom accessible du bouton.
-order: 4
-locale: fr
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Bouton de copie
 
 Dans Effect UI HTML, fournissez le texte avec `value: Redacted.make(texte)`. Le bouton utilise le presse-papiers du navigateur et annonce le résultat sans changer son nom accessible. Utilisez `valueDescription` pour un libellé court, pas pour le texte copié.

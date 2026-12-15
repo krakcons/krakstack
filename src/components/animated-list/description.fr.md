@@ -1,16 +1,3 @@
----
-slug: animated-list
-path: /docs/animated-list
-title: Liste animée
-description: Animez l’ajout, le retrait et le réordonnancement tout en préservant l’état des éléments.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Liste animée
 
 Une liste sémantique non ordonnée animée par KrakMotion : des mécanismes natifs partagés d’animation et de glissement, sans bibliothèque d’animation externe. Activez le réordonnancement vertical contrôlé avec `onReorder`. L’application fournit les éléments et gère les mutations. Ce composant ne gère ni les déplacements entre listes, ni la pagination, ni la virtualisation.

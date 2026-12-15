@@ -1,14 +1,3 @@
----
-slug: search-menu
-path: /docs/search-menu
-title: Menu de recherche
-description: Recherchez des pages et des actions dans une palette accessible au clavier.
-order: 4
-locale: fr
-section: components
-type: reference
----
-
 # Menu de recherche
 
 `SearchMenu` affiche une palette de commandes avec des résultats groupés. Chaque élément peut comporter une icône, une description, des mots-clés ou un libellé de raccourci. Utilisez `onSelect` sur l’élément pour lancer son action, ou sur le menu pour traiter la sélection au même endroit.

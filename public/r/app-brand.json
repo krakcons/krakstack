@@ -31,7 +31,17 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "App Brand",
+      "fr": "Identité de l’application"
+    },
+    "description": {
+      "en": "Show an application name, subtitle, and icon or logo in app navigation.",
+      "fr": "Affichez le nom, le sous-titre et l’icône ou le logo de l’application."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\n`AppBrand` renders an app name, subtitle, and icon or image. It does not render a link. Wrap it in an anchor or a router link when it should navigate.",
   "type": "registry:block"

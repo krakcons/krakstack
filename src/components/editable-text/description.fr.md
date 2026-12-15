@@ -1,16 +1,3 @@
----
-slug: editable-text
-path: /docs/editable-text
-title: Texte modifiable
-description: Modifiez un texte en ligne avec raccourcis clavier et reprise après un échec.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Texte modifiable
 
 Un éditeur sur une ligne séparant le brouillon de la valeur de référence. Entrée enregistre, Échap annule et la perte du focus ne valide jamais silencieusement.

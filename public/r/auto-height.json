@@ -33,7 +33,17 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Auto Height",
+      "fr": "Hauteur animée"
+    },
+    "description": {
+      "en": "Animate measured content height without hardcoded expanded dimensions.",
+      "fr": "Animez la hauteur mesurée sans dimension développée codée en dur."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nAnimate changing content height without hardcoded measurements. Uses ResizeObserver and the Web Animations API; server output and observer-less browsers remain auto-sized. See /docs/auto-height.",
   "type": "registry:component"

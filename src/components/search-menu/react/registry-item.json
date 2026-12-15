@@ -48,6 +48,16 @@
   ],
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Search Menu",
+      "fr": "Menu de recherche"
+    },
+    "description": {
+      "en": "Search grouped pages and actions in a keyboard-accessible command palette.",
+      "fr": "Recherchez des pages et des actions dans une palette accessible au clavier."
+    },
+    "section": "components",
+    "order": 4
   }
 }

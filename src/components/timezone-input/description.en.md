@@ -1,16 +1,3 @@
----
-slug: timezone-input
-path: /docs/timezone-input
-title: Timezone Input
-description: Search time zones and compare their local times and UTC offsets with your own.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-03"
----
-
 # Timezone Input
 
 A time-zone-specific composition of the existing Virtualized Combobox, not another generic picker. Search cities, localized time-zone names or UTC offsets. Each result shows its local time, calendar date and difference from your browser’s time zone.

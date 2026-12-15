@@ -1,16 +1,3 @@
----
-slug: switch
-path: /docs/switch
-title: Switch
-description: Toggle a setting with optional on/off text and two thumb shapes.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Switch
 
 Pass `animated` to slide the thumb and fade the state text and track color. By default the switch changes instantly. Reduced-motion preferences and keyboard interaction keep transitions instant.

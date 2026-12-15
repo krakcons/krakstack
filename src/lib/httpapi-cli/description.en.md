@@ -1,17 +1,3 @@
----
-slug: httpapi-cli
-locale: en
-title: "HttpApi CLI"
-description: "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output."
-section: libraries
-order: 730
-type: reference
-install:
-  registryItem: httpapi-cli
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/httpapi-cli": "@krak-stack/registry/httpapi/cli" }
----
-
 # HttpApi CLI
 
 `httpapi-cli` turns `HttpApiAdapter.operations` into grouped Effect CLI commands. `makeHttpApiCli()` is the only public export and returns `{ command, run }`. Construct once, then call `run(args)`; the CLI version comes from API metadata. The returned `command` can also be composed with Effect's native command APIs.

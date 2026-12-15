@@ -1,16 +1,3 @@
----
-slug: timezone-input
-path: /docs/timezone-input
-title: Champ de fuseau horaire
-description: Rechercher des fuseaux et comparer leurs heures locales et décalages UTC avec les vôtres.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-03"
----
-
 # Champ de fuseau horaire
 
 Une composition spécialisée du Virtualized Combobox existant, pas un nouveau sélecteur générique. Recherchez une ville, un nom de fuseau traduit ou un décalage UTC. Chaque résultat affiche heure locale, date et différence avec le fuseau du navigateur.

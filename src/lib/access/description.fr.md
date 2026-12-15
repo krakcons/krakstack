@@ -1,18 +1,3 @@
----
-slug: access
-title: Gestion des accès
-description: Définissez les rôles d’un projet et vérifiez les autorisations côté serveur.
-order: 25
-locale: fr
-section: libraries
-type: reference
-updatedAt: 2026-12-14
-install:
-  registryItem: access
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/access": "@krak-stack/registry/access" }
----
-
 # Gestion des accès
 
 Access est une bibliothèque de rôles et d’autorisations côté serveur. Elle détermine **ce que l’appelant a le droit de faire**, et non **qui il est**. Votre fournisseur d’authentification vérifie la session ou la clé API ainsi que l’organisation de l’appelant. Access vérifie ensuite les droits effectifs fournis par ce fournisseur.

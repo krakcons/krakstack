@@ -6,7 +6,17 @@
   "description": "Inline lightbulb guidance revealed by hovering or focusing a field or the icon, with tap support and overwrite-safe styling hooks.",
   "meta": {
     "createdAt": "2026-12-03",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Hint",
+      "fr": "Indication contextuelle"
+    },
+    "description": {
+      "en": "Contextual inline guidance with field, lightbulb, keyboard and touch triggers.",
+      "fr": "Aide intégrée déclenchée par un champ, une ampoule, le clavier ou le toucher."
+    },
+    "section": "components",
+    "order": 4
   },
   "files": [
     {

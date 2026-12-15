@@ -1,14 +1,3 @@
----
-slug: virtualized-combobox
-path: /docs/virtualized-combobox
-title: "Virtualized Combobox"
-description: "A searchable, virtualized Base UI combobox with single and multiple selection, controlled search, custom triggers, and localized labels."
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Virtualized Combobox
 
 ## Overview

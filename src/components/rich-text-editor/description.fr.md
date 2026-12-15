@@ -1,16 +1,3 @@
----
-slug: rich-text-editor
-path: /docs/rich-text-editor
-title: Éditeur de texte enrichi
-description: Mise en forme, liens sûrs et variables avec Tiptap.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-16"
-updatedAt: "2026-12-02"
----
-
 # Éditeur de texte enrichi
 
 Écrivez directement dans le document. Sélectionnez des mots pour les mettre en forme, ajouter un lien ou insérer une variable. Paragraphes, titres et listes natives, y compris imbriquées, partagent la même surface Tiptap.

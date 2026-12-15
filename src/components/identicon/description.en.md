@@ -1,15 +1,3 @@
----
-slug: identicon
-path: /docs/identicon
-title: Identicon
-description: Turn a stable ID into a small SVG icon without an image request.
-order: 862
-locale: en
-section: components
-type: reference
-updatedAt: "2026-12-12"
----
-
 # Identicon
 
 Use `Identicon` to give a user, team, or project a recognizable graphic without a profile image. It renders inline SVG with no image request or avatar-generation library. It does not load images or manage fallbacks.

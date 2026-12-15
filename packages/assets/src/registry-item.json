@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "assets",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Assets",
+      "fr": "Fichiers et documents"
+    },
+    "description": {
+      "en": "Store organization-scoped files, process documents durably, and retrieve relevant passages with the KrakStack assets package.",
+      "fr": "Stockez des fichiers par organisation, traitez les documents durablement et retrouvez des passages pertinents avec le package assets de KrakStack."
+    },
+    "section": "assets",
+    "order": 18
+  }
+}

@@ -1,16 +1,3 @@
----
-slug: error-component
-path: /docs/error-component
-title: Error Component
-description: Display a TanStack Router error with retry, home navigation and copyable diagnostics.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-09-21"
-updatedAt: "2026-12-02"
----
-
 # Error Component
 
 Use `ErrorComponent` as the router’s `defaultErrorComponent` or a route’s `errorComponent`. Retry reloads the entire document; `retryable={false}` hides it. The home link resolves through TanStack Router. Empty error messages use the localized fallback.

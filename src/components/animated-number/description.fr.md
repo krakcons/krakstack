@@ -1,16 +1,3 @@
----
-slug: animated-number
-path: /docs/animated-number
-title: Nombre animé
-description: Animez des valeurs traduites sans annoncer les valeurs intermédiaires aux technologies d’assistance.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Nombre animé
 
 Une transition numérique formatée avec Intl.NumberFormat. Le premier rendu serveur affiche la vraie valeur cible, pas zéro ; les changements suivants partent de la valeur affichée.

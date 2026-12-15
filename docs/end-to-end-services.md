@@ -16,10 +16,11 @@ CLI installs. Keep package installs in `dependencies` and registry installs in
 
 ## Document a service or library
 
-Keep `description.en.md`, `description.fr.md`, and a shared `usage.ts` beside
-the service implementation. In each description, set `slug`, `locale`, and
-`install.packages` in the frontmatter. Add `install.registryItem` if the
-service is also available as a source install. `bun run docs:build` uses the
+Keep plain Markdown descriptions (`description.en.md`, `description.fr.md`)
+and a shared `usage.ts` beside the service implementation. Put page metadata
+and any `meta.install.packages` override in `registry-item.json`. If the source
+install has a different name from the docs slug, set `meta.install.registryItem`.
+`bun run docs:build` uses the
 [shared registry docs loader](/docs/docs/registry-items) to generate Installation
 and Usage. When both install methods are available, the selected method
 determines which import paths the example shows. For a custom guide, write
@@ -29,11 +30,12 @@ service guides do not mount live previews. See
 [Events](../src/services/events/description.en.md) and
 [Speech](../src/services/speech/description.en.md).
 
-Libraries use the same files under `src/lib/<feature>/`. Keep the shadcn item
-in that folder's `registry-item.json` and list its path in `registry.catalog.json`.
-For source-only libraries, set `install.registryItem` and omit `install.packages`.
+Libraries use the same files under `src/lib/<feature>/`. List the item in
+`registry.catalog.json` only if it supports shadcn installs. For source-only
+libraries with shared usage, set `meta.install.registryItem` and omit
+`meta.install.packages`.
 If both install methods are available, use source imports in `usage.ts` and
-map them to package subpaths in `install.imports`. Keep install targets explicit
+map them to package subpaths in `meta.install.imports`. Keep install targets explicit
 so moving registry metadata doesn't change consumer import paths. See
 [CloudNativePG](../src/lib/providers/cnpg/description.en.md).
 

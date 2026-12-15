@@ -6,7 +6,17 @@
   "description": "TanStack Router navigation confirmation with optional native browser-close protection for dirty forms.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Unsaved Changes Guard",
+      "fr": "Protection des modifications"
+    },
+    "description": {
+      "en": "Confirm navigation away from dirty forms using TanStack Router.",
+      "fr": "Confirmez la sortie des formulaires modifiés avec TanStack Router."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nMount inside TanStack Router to protect unsaved edits. The host owns dirty state and saving; browsers own beforeunload prompt wording. See /docs/unsaved-changes-guard for usage and limitations.",
   "files": [

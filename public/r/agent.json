@@ -54,6 +54,16 @@
   ],
   "meta": {
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Agent",
+      "fr": "Agent"
+    },
+    "description": {
+      "en": "Connect a React assistant widget to a scoped client and a streaming Effect service.",
+      "fr": "Reliez un assistant React à un client et à un service Effect qui diffuse les réponses."
+    },
+    "section": "services",
+    "order": 4,
     "externalRegistryDependencies": [
       "alert",
       "attachment",

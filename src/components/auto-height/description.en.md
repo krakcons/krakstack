@@ -1,16 +1,3 @@
----
-slug: auto-height
-path: /docs/auto-height
-title: Auto Height
-description: Animate measured content height without hardcoded expanded dimensions.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Auto Height
 
 Animate a container when its content grows or shrinks. ResizeObserver measures an inner flow-root, avoiding an observation loop on the animated outer container.

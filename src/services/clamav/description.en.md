@@ -1,18 +1,3 @@
----
-slug: clamav
-locale: en
-title: "ClamAV"
-description: "Scan untrusted files from a backend using the standalone Effect ClamAV client."
-order: 66
-section: "services"
-createdAt: "2026-11-26T00:00:00.000Z"
-updatedAt: "2026-11-25"
-install:
-  registryItem: clamav
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: {"@/services/clamav": "@krak-stack/registry/clamav"}
----
-
 # ClamAV
 
 Use `@krak-stack/registry/clamav` to scan files from a server or worker. The client works without Assets, PostgreSQL, or a workflow engine. It sends file bytes to a private [`clamd` socket](https://docs.clamav.net/manual/Usage/ClamdProtocol.html#instream), not to an HTTP API. The daemon does not need access to your object storage.

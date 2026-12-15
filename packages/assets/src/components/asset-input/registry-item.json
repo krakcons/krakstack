@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "asset-input",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-05",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Asset Input",
+      "fr": "Sélecteur de fichiers"
+    },
+    "description": {
+      "en": "Create a new asset or select one from the library.",
+      "fr": "Créer un fichier ou en sélectionner un dans la bibliothèque."
+    },
+    "section": "assets",
+    "order": 23
+  }
+}

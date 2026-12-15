@@ -1,14 +1,3 @@
----
-slug: notifications-admin-campaigns
-path: /docs/notifications-admin-campaigns
-title: Campagnes
-description: Rédigez des campagnes courriel bilingues et gérez leur planification et leur état.
-order: 102
-locale: fr
-section: notifications
-type: reference
----
-
 # Campagnes
 
 `NotificationCampaigns` liste les campagnes et permet de modifier les brouillons en anglais et en français. L’application hôte gère la sélection, le rapport et les fonctions de planification et de changement d’état. L’aperçu ne modifie que des données locales et n’envoie aucun courriel.

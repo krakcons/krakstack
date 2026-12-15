@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notifications-admin-contacts",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Contacts",
+      "fr": "Contacts"
+    },
+    "description": {
+      "en": "List contacts, create new records and withdraw email consent from an admin screen.",
+      "fr": "Listez les contacts, créez des fiches et retirez le consentement aux courriels depuis une vue d’administration."
+    },
+    "section": "notifications",
+    "order": 101
+  }
+}

@@ -1,16 +1,3 @@
----
-slug: image-crop-editor
-path: /docs/image-crop-editor
-title: Éditeur de recadrage
-description: Positionner, zoomer, pivoter et exporter une image recadrée sans téléversement.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Éditeur de recadrage
 
 Modifiez le contenu d’une image après sa sélection. Ce composant ne remplace ni File Picker ni Upload Attachment : l’application fournit une URL et reçoit un Blob PNG. Aucun téléversement, téléchargement ou enregistrement automatique.

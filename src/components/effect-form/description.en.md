@@ -1,14 +1,3 @@
----
-slug: effect-form
-path: /docs/effect-form
-title: "Effect Form"
-description: "Reusable Effect Form fields, submission state, localized HTTP errors with failure fallbacks, grouping, file inputs, and dirty-navigation blocking."
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Effect Form
 
 ## Effect UI HTML

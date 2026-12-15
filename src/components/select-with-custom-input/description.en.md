@@ -1,16 +1,3 @@
----
-slug: select-with-custom-input
-path: /docs/select-with-custom-input
-title: Select With Custom Input
-description: Reveal a labeled text field for options such as Other while keeping identifiers separate from answers.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Select With Custom Input
 
 A styled dropdown that reveals a text field when a designated option is selected. Reuses the existing Select and Input primitives. The application supplies every option; there is no built-in gender taxonomy. Gender is only the optional, local example on this page. Collect sensitive personal information only when needed and provide an appropriate non-disclosure option.

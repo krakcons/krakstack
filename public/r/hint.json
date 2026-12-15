@@ -20,7 +20,17 @@
   ],
   "meta": {
     "createdAt": "2026-12-03",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Hint",
+      "fr": "Indication contextuelle"
+    },
+    "description": {
+      "en": "Contextual inline guidance with field, lightbulb, keyboard and touch triggers.",
+      "fr": "Aide intégrée déclenchée par un champ, une ampoule, le clavier ou le toucher."
+    },
+    "section": "components",
+    "order": 4
   },
   "type": "registry:component"
 }

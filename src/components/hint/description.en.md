@@ -1,16 +1,3 @@
----
-slug: hint
-path: /docs/hint
-title: Hint
-description: Contextual inline guidance with field, lightbulb, keyboard and touch triggers.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-12-03"
-updatedAt: "2026-12-03"
----
-
 # Hint
 
 Supplementary text starts visually hidden beside a lightbulb. Hover the associated field or bulb, focus either with the keyboard, or tap the bulb to reveal it. Text keeps its space when hidden, so showing it does not shift the form. On small screens, guidance sits below the field.

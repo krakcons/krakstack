@@ -1,17 +1,3 @@
----
-slug: httpapi-toolkit
-locale: en
-title: "HttpApi Toolkit"
-description: "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client."
-section: libraries
-order: 720
-type: reference
-install:
-  registryItem: httpapi-toolkit
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-  imports: { "@/lib/httpapi-toolkit": "@krak-stack/registry/httpapi/toolkit" }
----
-
 # HttpApi Toolkit
 
 `makeHttpApiToolkit(config?)` exposes `HttpApiAdapter.operations` as Effect AI tools and returns matching `{ toolkit, handlers }`. Configuration is optional. CLI, toolkit, and MCP registration share one operation catalogue and generated HTTP client.

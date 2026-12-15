@@ -7,7 +7,28 @@
   "meta": {
     "updatedAt": "2026-12-14",
     "runtimeDependencies": ["bun"],
-    "layerDependencies": ["file-system"]
+    "layerDependencies": ["file-system"],
+    "title": {
+      "en": "Docs",
+      "fr": "Docs"
+    },
+    "description": {
+      "en": "Render and search localized public Markdown.",
+      "fr": "Affichez et recherchez du Markdown public localisé."
+    },
+    "order": 76,
+    "section": "services",
+    "install": {
+      "registryItem": "docs",
+      "packages": [
+        "@krak-stack/registry",
+        "effect@^4.2.0",
+        "@effect/platform-node@^4.2.0"
+      ],
+      "imports": {
+        "@/services/docs": "@krak-stack/registry/docs"
+      }
+    }
   },
   "registryDependencies": [
     "@krak-stack/app-brand",

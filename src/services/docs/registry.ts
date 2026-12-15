@@ -5,10 +5,11 @@ import { formatPlatformDependencies } from "./dependency-markdown";
 import { splitMarkdown } from "./markdown.server";
 import {
   DocsGuide,
-  DocsItemFrontmatter,
   DocsItemPlatforms,
+  DocsLocale,
   DocsMetadata,
   DocsRegistryManifest,
+  DocsSourceRegistryItem,
 } from "./schema";
 import type { MarkdownInstallationMethod } from "@/components/markdown/schema";
 
@@ -20,13 +21,34 @@ export type DocsItemPage = typeof DocsGuide.Type & {
 
 export const readDocsItem = Effect.fnUntraced(function* (path: string) {
   const fs = yield* FileSystem.FileSystem;
-  const { metadata, body } = splitMarkdown(
-    path,
-    yield* fs.readFileString(path),
-  );
+  const text = yield* fs.readFileString(path);
+  if (/^\uFEFF?---\r?\n/.test(text))
+    throw new Error(`Move frontmatter from ${path} to registry-item.json`);
+  const { basename, dirname, join } = yield* Path.Path;
+  const match = /^(.*)description\.(en|fr)\.md$/.exec(basename(path));
+  if (!match) throw new Error(`Unknown description filename: ${path}`);
+  const prefix = match[1] ?? "";
+  const locale = yield* Schema.decodeUnknownEffect(DocsLocale)(match[2]);
+  const dir = dirname(path);
+  const filename = `${prefix}registry-item.json`;
+  const itemPath = yield* firstExisting([
+    join(dir, filename),
+    join(dir, "react", filename),
+    join(dir, "html", filename),
+    join(dir, "components", "react", filename),
+    join(dir, "components", "html", filename),
+  ]);
+  if (!itemPath) throw new Error(`Missing ${filename} for ${path}`);
+  const { name, meta } = yield* Schema.decodeEffect(
+    Schema.fromJsonString(DocsSourceRegistryItem),
+  )(yield* fs.readFileString(itemPath));
   return {
-    ...Schema.decodeUnknownSync(DocsItemFrontmatter)(metadata),
-    source: body,
+    ...meta,
+    slug: meta.slug ?? name,
+    locale,
+    title: meta.title[locale],
+    description: meta.description[locale],
+    source: text.replace(/^\s*# [^\r\n]+(?:(?:\r?\n)+|$)/, ""),
     sourceFile: path,
   };
 });
@@ -127,7 +149,7 @@ export const loadDocsItems = Effect.fnUntraced(function* ({
       file: string,
     ): Effect.fn.Return<
       DocsItemPage,
-      PlatformError,
+      PlatformError | Schema.SchemaError,
       FileSystem.FileSystem | Path.Path
     > {
       const path = join(itemsDir, file);
@@ -139,7 +161,7 @@ export const loadDocsItems = Effect.fnUntraced(function* ({
       const base = path.slice(0, -suffix.length);
       const prefix = basename(path).slice(0, -suffix.length);
       const name = install?.registryItem ?? page.slug;
-      if (install?.registryItem && !items.has(name))
+      if (registry && install?.registryItem && !items.has(name))
         throw new Error(`Unknown registry item ${name} in ${path}`);
       const sourceInstall = (item: string) =>
         registry && items.has(item)

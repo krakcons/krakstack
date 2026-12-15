@@ -52,6 +52,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Danger Confirmation",
+      "fr": "Confirmation destructive"
+    },
+    "description": {
+      "en": "Confirm destructive actions with an optional exact phrase and safe async feedback.",
+      "fr": "Confirmez les actions destructives avec un texte exact facultatif et un retour asynchrone sûr."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["alert-dialog", "button", "input", "label"]
   },
   "docs": "## Overview\n\nConfirm a host-owned destructive action, optionally requiring an exact phrase. Keeps failures visible and blocks dismissal while pending. Confirmation is not authorization. See /docs/danger-confirmation.",

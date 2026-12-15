@@ -1,16 +1,3 @@
----
-slug: image-crop-editor
-path: /docs/image-crop-editor
-title: Image Crop Editor
-description: Position, zoom, rotate and export a cropped image without uploading it.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Image Crop Editor
 
 Edit image content after file selection. This does not replace File Picker or Upload Attachment: the host supplies a source URL and receives a PNG Blob. No upload, persistence or download happens automatically.

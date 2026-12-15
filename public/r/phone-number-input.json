@@ -54,6 +54,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Phone Number Input",
+      "fr": "Champ de téléphone"
+    },
+    "description": {
+      "en": "Validate international numbers and keep extensions separate from E.164.",
+      "fr": "Valider les numéros internationaux et séparer le poste du format E.164."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["button", "input", "input-group"]
   },
   "type": "registry:component"

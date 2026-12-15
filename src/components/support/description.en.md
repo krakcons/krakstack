@@ -1,16 +1,3 @@
----
-slug: support-dialog
-path: /docs/support-dialog
-title: Support
-description: Collect bug reports and support requests without coupling the UI to a delivery service.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-23"
-updatedAt: "2026-11-26"
----
-
 # Support
 
 Render `SupportPage` in your support route for a page heading, description, and inline form. Use `SupportForm` on its own if you need a custom layout. Users can choose files or paste up to three PNG, JPEG, or WebP screenshots of up to 5 MiB each. Your app decides how to send the request.

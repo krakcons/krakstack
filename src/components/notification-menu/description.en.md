@@ -1,16 +1,3 @@
----
-slug: notification-menu
-path: /docs/notification-menu
-title: Notification Menu
-description: Show unread notifications, inbox items, and archived items in a popover.
-order: 4
-locale: en
-section: notifications
-type: reference
-createdAt: "2026-08-17"
-updatedAt: "2026-12-02"
----
-
 # Notification Menu
 
 `NotificationMenu` displays notifications from `@krak-stack/notifications` or an application-owned store. Pass only records the current user is authorized to see. Your application owns fetching, mutations, and navigation; the menu reports notification IDs to `onMarkRead` and `onArchive`.

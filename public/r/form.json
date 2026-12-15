@@ -30,6 +30,16 @@
   ],
   "meta": {
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Form",
+      "fr": "Formulaire"
+    },
+    "description": {
+      "en": "A TanStack Form setup with reusable field wrappers, compact and searchable selects, file inputs, submit state, and dirty-navigation blocking.",
+      "fr": "Composez des formulaires React avec TanStack Form et les champs KrakStack."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": [
       "alert-dialog",
       "attachment",

@@ -5,7 +5,24 @@
   "description": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
   "type": "registry:lib",
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Query Helpers",
+      "fr": "Outils de requête"
+    },
+    "description": {
+      "en": "Reusable Effect query helper schemas and types for paginated, filtered, and sorted API request and response envelopes.",
+      "fr": "Validez les filtres, le tri et la pagination avec les schémas Effect."
+    },
+    "section": "libraries",
+    "order": 630,
+    "install": {
+      "registryItem": "query-helpers",
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/lib/query": "@krak-stack/registry/query"
+      }
+    }
   },
   "dependencies": ["effect@latest"],
   "files": [

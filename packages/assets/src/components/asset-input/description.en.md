@@ -1,16 +1,3 @@
----
-slug: asset-input
-path: /docs/asset-input
-title: Asset Input
-description: Create a new asset or select one from the library.
-order: 23
-locale: en
-section: assets
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Asset Input
 
 `AssetInput` lets users create a new asset or select an existing one. To use the authenticated API, pass `runtime` and `access` in React, or provide `assetLibraryLayer` and pass `access` in Effect UI HTML. See [Assets](/docs/assets) for setup. The host still owns `value` and handles `onChange` or `Changed` and `Published`.

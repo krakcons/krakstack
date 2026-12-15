@@ -14,7 +14,24 @@
   ],
   "meta": {
     "createdAt": "2026-08-11",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "SEO Metadata",
+      "fr": "Métadonnées SEO"
+    },
+    "description": {
+      "en": "A framework-neutral SEO helper for TanStack Start head metadata, localized canonical links, Open Graph and Twitter tags, and derived JSON-LD.",
+      "fr": "Configurez les valeurs communes du site une seule fois, puis produisez les balises canoniques, Open Graph et Twitter ainsi que le JSON-LD pour chaque page."
+    },
+    "section": "libraries",
+    "order": 710,
+    "install": {
+      "registryItem": "seo",
+      "packages": ["@krak-stack/registry"],
+      "imports": {
+        "@/lib/seo": "@krak-stack/registry/seo"
+      }
+    }
   },
   "type": "registry:lib"
 }

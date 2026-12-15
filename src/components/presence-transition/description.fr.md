@@ -1,16 +1,3 @@
----
-slug: presence-transition
-path: /docs/presence-transition
-title: Transition de présence
-description: Animez le contenu conditionnel sans masquer le rendu serveur initial.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Transition de présence
 
 Une transition native d’apparition et de disparition. À la fermeture, le contenu devient immédiatement inerte et masqué aux technologies d’assistance, puis est démonté après la transition.

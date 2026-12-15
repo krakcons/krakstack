@@ -1,14 +1,3 @@
----
-slug: notifications-admin-contacts
-path: /docs/notifications-admin-contacts
-title: Contacts
-description: Listez les contacts, créez des fiches et retirez le consentement aux courriels depuis une vue d’administration.
-order: 101
-locale: fr
-section: notifications
-type: reference
----
-
 # Contacts
 
 `NotificationContacts` affiche une liste de contacts et un formulaire de création. Fournissez une page de résultats, les messages traduits, la langue par défaut et les fonctions de création et de retrait. La création d’un contact ne l’abonne pas.

@@ -6,7 +6,17 @@
   "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Animated List",
+      "fr": "Liste animée"
+    },
+    "description": {
+      "en": "Animate insertion, removal and reordering while preserving keyed child state.",
+      "fr": "Animez l’ajout, le retrait et le réordonnancement tout en préservant l’état des éléments."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nAnimate a small list using stable entity keys. Supply onReorder to enable vertical drag handles and keyboard reordering. The host owns the order and persistence; removed items become inert during exit. This is not virtualization or cross-list dragging. See /docs/animated-list.",
   "files": [

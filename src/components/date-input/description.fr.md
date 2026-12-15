@@ -1,16 +1,3 @@
----
-slug: date-input
-path: /docs/date-input
-title: Champ de date
-description: Choisir ou saisir une date sans introduire d’heure ni de fuseau horaire.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-11"
-updatedAt: "2026-12-02"
----
-
 # Champ de date
 
 Un champ contrôlé avec calendrier stylisé en popover, saisie clavier, effacement et bornes inclusives. Réutilise le calendrier shadcn installé et React Day Picker. Il représente une date unique, pas un horodatage, une plage ou une heure.

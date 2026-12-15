@@ -14,7 +14,24 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "HttpApi CLI",
+      "fr": "Interface en ligne de commande HttpApi"
+    },
+    "description": {
+      "en": "An Effect CLI generator using shared typed HttpApi operations, readable arguments and flags, and incremental NDJSON stream output.",
+      "fr": "Exposez les opérations choisies sous forme de commandes Effect."
+    },
+    "section": "libraries",
+    "order": 730,
+    "install": {
+      "registryItem": "httpapi-cli",
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/lib/httpapi-cli": "@krak-stack/registry/httpapi/cli"
+      }
+    }
   },
   "type": "registry:lib"
 }

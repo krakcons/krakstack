@@ -1,19 +1,3 @@
----
-title: Événements
-slug: events
-locale: fr
-install:
-  packages: ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"]
-  registryItem: service-events
-  imports: { "@/services/events": "@krak-stack/registry/events", "@/services/opentelemetry": "@krak-stack/registry/opentelemetry" }
-description: Abonnez des traitements serveur à des workflows Effect durables, sans second bus ni tables d'abonnement.
-order: 20
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-12-14
-legacySlugs: ["service-events"]
----
 # Événements
 
 `@krak-stack/registry/events` regroupe les événements d'audit serveur, l'analytique et les abonnements nommés aux événements serveur. Les abonnés utilisent le `WorkflowEngine` Effect partagé de l'application. Aucun second bus, couche de workers, table d'abonnement ou registre de livraison n'est ajouté.

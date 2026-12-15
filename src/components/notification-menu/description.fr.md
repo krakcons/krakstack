@@ -1,16 +1,3 @@
----
-slug: notification-menu
-path: /docs/notification-menu
-title: Menu de notifications
-description: Affichez les notifications non lues, reçues et archivées dans un menu contextuel.
-order: 4
-locale: fr
-section: notifications
-type: reference
-createdAt: "2026-08-17"
-updatedAt: "2026-12-02"
----
-
 # Menu de notifications
 
 `NotificationMenu` affiche les notifications provenant de `@krak-stack/notifications` ou d’un stockage géré par votre application. Transmettez uniquement les notifications que la personne connectée peut consulter. Votre application gère le chargement, les modifications et la navigation ; le menu transmet les identifiants à `onMarkRead` et à `onArchive`.

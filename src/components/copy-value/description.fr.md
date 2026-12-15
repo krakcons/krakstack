@@ -1,16 +1,3 @@
----
-slug: copy-value
-path: /docs/copy-value
-title: Valeur à copier
-description: Copiez une valeur en lecture seule avec masquage facultatif et révélation explicite.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Valeur à copier
 
 Dans Effect UI HTML, fournissez la valeur avec `Redacted.make(texte)`. La propriété `secret` masque le champ et `autoHideDelay` le masque de nouveau après le délai indiqué en millisecondes. La copie ne révèle pas la valeur. Le masquage ne retire pas la valeur du DOM ni du HTML généré côté serveur : affichez uniquement les valeurs que la personne est autorisée à recevoir.

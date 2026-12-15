@@ -1,16 +1,3 @@
----
-slug: auto-height
-path: /docs/auto-height
-title: Hauteur animée
-description: Animez la hauteur mesurée sans dimension développée codée en dur.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Hauteur animée
 
 Animez un conteneur lorsque son contenu grandit ou rétrécit. ResizeObserver mesure un élément interne flow-root, sans observer le conteneur externe animé et provoquer une boucle.

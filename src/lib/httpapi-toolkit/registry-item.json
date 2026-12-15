@@ -14,6 +14,22 @@
     }
   ],
   "meta": {
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "HttpApi Toolkit",
+      "fr": "Boîte à outils HttpApi"
+    },
+    "description": {
+      "en": "An Effect AI toolkit generator that exposes selected HttpApi operations as typed dynamic tools backed by the generated API client.",
+      "fr": "Exposez des opérations HttpApi choisies en tant qu’outils IA typés."
+    },
+    "section": "libraries",
+    "order": 720,
+    "install": {
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/lib/httpapi-toolkit": "@krak-stack/registry/httpapi/toolkit"
+      }
+    }
   }
 }

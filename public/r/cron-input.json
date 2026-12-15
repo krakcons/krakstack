@@ -40,6 +40,16 @@
   "meta": {
     "createdAt": "2026-11-10",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Cron Input",
+      "fr": "Champ cron"
+    },
+    "description": {
+      "en": "Edit recurring job rules with timezone-aware next-run previews.",
+      "fr": "Modifier des règles récurrentes et prévisualiser les exécutions selon le fuseau."
+    },
+    "section": "components",
+    "order": 4,
     "externalRegistryDependencies": ["input"]
   },
   "type": "registry:component"

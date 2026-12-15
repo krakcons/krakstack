@@ -45,7 +45,17 @@
   ],
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Presence Transition",
+      "fr": "Transition de présence"
+    },
+    "description": {
+      "en": "Animate conditional content without hiding the initial server-rendered UI.",
+      "fr": "Animez le contenu conditionnel sans masquer le rendu serveur initial."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nNative conditional-content transitions using the Web Animations API. Initial server content remains visible and exits become inert. No external animation dependency. See /docs/presence-transition.",
   "type": "registry:component"

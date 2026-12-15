@@ -1,16 +1,3 @@
----
-slug: choice-cards
-path: /docs/choice-cards
-title: Choice Cards
-description: Select one or more options using accessible native inputs presented as cards.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Choice Cards
 
 Controlled radio and checkbox cards adapted from VolunteerConnector’s profile and onboarding fields. Product copy and artwork stay application-owned.

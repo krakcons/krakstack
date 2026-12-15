@@ -6,7 +6,24 @@
   "description": "Headless project roles and permission policies.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Access",
+      "fr": "Gestion des accès"
+    },
+    "description": {
+      "en": "Define project permissions and display them with Access Table.",
+      "fr": "Définissez les rôles d’un projet et vérifiez les autorisations côté serveur."
+    },
+    "order": 25,
+    "section": "libraries",
+    "install": {
+      "registryItem": "access",
+      "packages": ["@krak-stack/registry", "effect@^4.2.0"],
+      "imports": {
+        "@/lib/access": "@krak-stack/registry/access"
+      }
+    }
   },
   "dependencies": ["effect@^4.2.0"],
   "files": [

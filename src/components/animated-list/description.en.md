@@ -1,16 +1,3 @@
----
-slug: animated-list
-path: /docs/animated-list
-title: Animated List
-description: Animate insertion, removal and reordering while preserving keyed child state.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Animated List
 
 A semantic unordered list powered by KrakMotion: shared native animation and pointer-drag internals, without an external animation library. Enable controlled vertical drag reordering with `onReorder`. The host supplies the items and owns all mutations. This is not cross-list dragging, pagination or virtualization.

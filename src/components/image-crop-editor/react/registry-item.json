@@ -6,7 +6,17 @@
   "description": "Crop, zoom, position and rotate images with accessible controls and bounded PNG export.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Image Crop Editor",
+      "fr": "Éditeur de recadrage"
+    },
+    "description": {
+      "en": "Position, zoom, rotate and export a cropped image without uploading it.",
+      "fr": "Positionner, zoomer, pivoter et exporter une image recadrée sans téléversement."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "See /docs/image-crop-editor for controlled cropping, cross-origin image requirements and PNG export.",
   "files": [

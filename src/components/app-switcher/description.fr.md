@@ -1,16 +1,3 @@
----
-slug: app-switcher
-path: /docs/app-switcher
-title: Sélecteur d’application
-description: Naviguez entre les applications à l’aide d’un menu accessible au clavier.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Sélecteur d’application
 
 Un menu d’applications avec icônes, descriptions, badges et indication de l’application actuelle. Adapté du sélecteur partagé de Kokobi, sans destinations propres au produit ni dépendance à l’authentification.

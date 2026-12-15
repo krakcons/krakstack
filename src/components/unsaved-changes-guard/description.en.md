@@ -1,16 +1,3 @@
----
-slug: unsaved-changes-guard
-path: /docs/unsaved-changes-guard
-title: Unsaved Changes Guard
-description: Confirm navigation away from dirty forms using TanStack Router.
-order: 4
-locale: en
-section: components
-type: reference
-createdAt: "2026-11-10"
-updatedAt: "2026-12-02"
----
-
 # Unsaved Changes Guard
 
 A TanStack Router blocker with a localized alert dialog and optional native browser-close protection. The host supplies dirty state; this component never saves or discards data itself.

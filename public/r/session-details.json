@@ -38,6 +38,16 @@
   "meta": {
     "createdAt": "2026-12-12",
     "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Session Details",
+      "fr": "Détails de la session"
+    },
+    "description": {
+      "en": "Show a session overview and activity timeline.",
+      "fr": "Affichez un aperçu de la session et la chronologie de son activité."
+    },
+    "section": "components",
+    "order": 762,
     "externalRegistryDependencies": [
       "badge",
       "button",

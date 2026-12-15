@@ -6,7 +6,17 @@
   "description": "A controlled attachment showing upload progress, processing, failure, cancellation and state-appropriate retry actions.",
   "meta": {
     "createdAt": "2026-11-10",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "Upload Attachment",
+      "fr": "Pièce jointe en téléversement"
+    },
+    "description": {
+      "en": "Present upload progress, processing and recoverable failures without owning transport.",
+      "fr": "Affichez la progression, le traitement et les erreurs sans gérer le transport."
+    },
+    "section": "components",
+    "order": 4
   },
   "docs": "## Overview\n\nUpload status presentation extracted from Kokobi. The host owns transport, real progress, cancellation, retry and finalization; rendering does not start a request. A completed upload and completed processing are separate states. See /docs/upload-attachment for examples, API reference and integration guidance.",
   "files": [

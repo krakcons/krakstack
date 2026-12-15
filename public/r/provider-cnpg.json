@@ -36,7 +36,29 @@
   ],
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-14",
+    "title": {
+      "en": "CloudNativePG",
+      "fr": "CloudNativePG"
+    },
+    "description": {
+      "en": "Manage CloudNativePG clusters, application databases, and Barman Cloud backups with Alchemy.",
+      "fr": "Gérez les clusters CloudNativePG, les bases de données applicatives et les sauvegardes Barman Cloud avec Alchemy."
+    },
+    "section": "providers",
+    "order": 180,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ],
+      "registryItem": "provider-cnpg",
+      "imports": {
+        "@/lib/providers/cnpg": "@krak-stack/registry/providers/cnpg"
+      }
+    }
   },
   "type": "registry:lib"
 }

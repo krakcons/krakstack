@@ -1,15 +1,3 @@
----
-slug: icon-input
-path: /docs/icon-input
-title: Icon Input
-description: Search an Iconify collection and select an icon by name.
-order: 4
-locale: en
-section: components
-type: reference
-updatedAt: "2026-12-02"
----
-
 # Icon Input
 
 `IconInput` is a controlled picker for an [Iconify](https://icon-sets.iconify.design/) collection. It defaults to `lucide`; use `collection` to select another collection. Both `value` and `onValueChange` use the icon name without its collection prefix, such as `circle-help`.

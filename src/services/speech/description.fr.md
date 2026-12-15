@@ -1,16 +1,3 @@
----
-title: Parole
-slug: speech
-locale: fr
-install:
-  packages: ["@krak-stack/registry", "effect@^4.2.0"]
-description: Transcrivez des enregistrements et générez de l'audio avec un service Effect utilisant Cloudflare AI Gateway.
-order: 19
-section: services
-type: how-to
-createdAt: 2026-10-31
-updatedAt: 2026-11-26
----
 # Parole
 
 `@krak-stack/registry/speech` fournit la transcription avec `@cf/openai/whisper-large-v3-turbo` et la synthèse vocale avec `elevenlabs/eleven-flash-v2-5`. Il ne dépend ni d'une application, ni d'une base de données, ni de l'authentification, des sessions ou de React.

@@ -1,16 +1,3 @@
----
-slug: email-editor
-path: /docs/email-editor
-title: Éditeur de courriels (obsolète)
-description: Texte enrichi, variables typées et éléments déplaçables, sans en-tête, corps ou pied de page imposé.
-order: 4
-locale: fr
-section: components
-type: reference
-createdAt: "2026-11-16"
-updatedAt: "2026-12-02"
----
-
 # Éditeur de courriels (obsolète)
 
 > **Obsolète.** Utilisez [Email Composer](/fr/docs/email-composer) pour les nouvelles intégrations. Il propose une seule surface Tiptap, le JSON natif de Tiptap et l’exportation React Email, sans zone de composition à déplacer.

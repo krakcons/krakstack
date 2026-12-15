@@ -1,14 +1,3 @@
----
-slug: form
-path: /docs/form
-title: "Form"
-description: "A TanStack Form setup with reusable field wrappers, compact and searchable selects, file inputs, submit state, and dirty-navigation blocking."
-order: 4
-locale: en
-section: components
-type: reference
----
-
 # Form
 
 ## Overview

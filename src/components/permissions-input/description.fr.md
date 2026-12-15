@@ -1,16 +1,3 @@
----
-slug: permissions-input
-path: /docs/permissions-input
-title: Sélecteur d’autorisations
-description: Sélectionner des autorisations dans les groupes fournis par votre application.
-order: 461
-locale: fr
-section: registry
-type: reference
-createdAt: "2026-12-05"
-updatedAt: "2026-12-05"
----
-
 # Sélecteur d’autorisations
 
 Fournissez des groupes (`groups`) dont les identifiants sont stables, ainsi que des identifiants d’option uniques dans tout le sélecteur. Passez les libellés traduits et la sélection actuelle (`selected`). Le sélecteur renvoie `{ ids, checked }` via `onChange` en React ou l’événement `Changed` en HTML. Appliquez cette modification à la sélection, puis renvoyez-la au sélecteur.
