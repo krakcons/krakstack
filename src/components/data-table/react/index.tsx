@@ -14,6 +14,7 @@ import {
   FileJson,
   FileText,
   GripVertical,
+  Inbox,
   LayoutGrid,
   ListFilter,
   MoreHorizontal,
@@ -49,6 +50,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import {
   DropdownMenu,
   DropdownMenuContent as PrimitiveDropdownMenuContent,
@@ -122,6 +124,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableEmptyClasses,
   tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
@@ -168,6 +171,7 @@ import {
   writeTablePreferences,
   tablePreferences,
   tableSearchValue,
+  tableHasEmptyDataset,
 } from "../index";
 import type {
   DataTableCommonFeatures,
@@ -178,6 +182,7 @@ import type {
   DataTableBadgeOption,
   DataTableColumn as ModelColumn,
   DataTableProps as ModelProps,
+  DataTableStatusSchema,
 } from "../schema";
 import { DataTableViewSchema, defaultDataTableListDisplay } from "../schema";
 
@@ -662,10 +667,16 @@ export interface DataTableBaseColDef<TData extends RowData> {
   truncate?: boolean;
 }
 
-export interface DataTableStatus {
-  loading?: boolean;
+export interface DataTableStatus extends Pick<
+  typeof DataTableStatusSchema.Type,
+  "loading" | "emptyDescription"
+> {
   error?: ReactNode;
   empty?: ReactNode;
+  /** Replaces the decorative empty-state icon; use null to hide it. */
+  emptyIcon?: ReactNode;
+  /** Content under the empty-state message, such as an add button. */
+  emptyContent?: ReactNode;
 }
 
 export type DataTableRowAction<TData> = {
@@ -794,6 +805,7 @@ export type DataTableMessages = PaginationMessages & {
   actions: string;
   addItem: string;
   empty: string;
+  emptyDescription: string;
   loading: string;
   filter: string;
   filters: string;
@@ -1578,6 +1590,39 @@ const getActiveGrouping = <TData extends RowData>(
   );
 };
 
+const TableEmptyState = <TData extends RowData>({
+  store,
+}: {
+  store: DataTableStore<TData>;
+}) => {
+  const { status, labels } = store.config;
+  const title = status.empty ?? labels.empty;
+  if (
+    !tableHasEmptyDataset(store.rowData.length, store.state) ||
+    typeof title !== "string"
+  )
+    return title;
+  const description = status.emptyDescription ?? labels.emptyDescription;
+  return (
+    <Empty className={tableEmptyClasses.root}>
+      {status.emptyIcon !== null && (
+        <div className={tableEmptyClasses.icon} aria-hidden="true">
+          {status.emptyIcon ?? <Inbox size={20} />}
+        </div>
+      )}
+      <div role="status">
+        <EmptyTitle className={tableEmptyClasses.title}>{title}</EmptyTitle>
+        {description && (
+          <EmptyDescription className={tableEmptyClasses.description}>
+            {description}
+          </EmptyDescription>
+        )}
+      </div>
+      {status.emptyContent}
+    </Empty>
+  );
+};
+
 const canReorderRows = <TData extends RowData>(
   store: DataTableStore<TData>,
 ) => {
@@ -1833,7 +1878,7 @@ export const DataTableRowActions = <TData,>({
   );
   if (!visible.length) return null;
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         onClick={(event) => event.stopPropagation()}
         render={
@@ -3640,9 +3685,11 @@ const DataTableBody = <TData extends RowData>({
             )}
             colSpan={Math.max(colSpan, 1)}
           >
-            {store.config.status.error ??
-              store.config.status.empty ??
-              store.config.labels.empty}
+            {store.config.status.error ?? (
+              <div className={tableEmptyClasses.viewport}>
+                <TableEmptyState store={store} />
+              </div>
+            )}
           </TableCell>
         </TableRow>
       ) : !showGroups && store.config.status.loading && !rows.length ? (
@@ -3870,11 +3917,11 @@ const DataTableGallery = <TData extends RowData>({
       <div
         data-table-slot="empty"
         className={cn(
-          "text-muted-foreground rounded-lg border border-dashed p-10 text-center",
+          "text-muted-foreground rounded-lg border border-dashed px-2 py-4 text-center",
           styles?.feedback?.empty,
         )}
       >
-        {store.config.status.empty ?? store.config.labels.empty}
+        <TableEmptyState store={store} />
       </div>
     );
   }
@@ -4296,6 +4343,7 @@ const DataTableContent = <TData extends RowData>({
   table: TableView<TData>;
 }) => {
   const [store] = table;
+  const { viewport: viewportClass } = useContext(DataTableSlotClassesContext);
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(
     null,
   );
@@ -4376,7 +4424,9 @@ const DataTableContent = <TData extends RowData>({
           data-table-page-virtualization=""
           className="[overflow-anchor:none]"
         >
-          <ScrollArea className="@container max-w-full min-w-0">
+          <ScrollArea
+            className={cn("@container max-w-full min-w-0", viewportClass)}
+          >
             <Table
               aria-rowcount={rowCount}
               className="table-fixed"
@@ -4404,6 +4454,7 @@ const DataTableContent = <TData extends RowData>({
         className={cn(
           "relative isolate max-w-full min-w-0",
           fillHeight && "flex min-h-0 flex-1 flex-col",
+          viewportClass,
         )}
       >
         <ScrollAreaPrimitive.Viewport
@@ -4442,7 +4493,7 @@ const DataTableContent = <TData extends RowData>({
     );
   }
   return (
-    <ScrollArea className="@container max-w-full min-w-0">
+    <ScrollArea className={cn("@container max-w-full min-w-0", viewportClass)}>
       <Table className="table-fixed" style={{ width: `max(100%, ${width}px)` }}>
         <DataTableHeader table={table} />
         <DataTableBody table={table} />

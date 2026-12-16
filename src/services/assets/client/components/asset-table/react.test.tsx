@@ -262,6 +262,57 @@ describe("AssetTable", () => {
     expect(screen.queryByRole("checkbox", { name: "Select row" })).toBeNull();
   });
 
+  it("stages a batch dropped on the table only with create permission", async () => {
+    const request = vi.fn(() =>
+      Effect.die("Unexpected upload before confirmation"),
+    );
+    const runtime = makeAssetLibraryRuntime(
+      AssetsClient.layer({ baseUrl: "https://app.example.test" }).pipe(
+        Layer.provide(
+          Layer.succeed(HttpClient.HttpClient, HttpClient.make(request)),
+        ),
+      ),
+    );
+    try {
+      const { rerender } = render(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: [] }}
+        />,
+      );
+      const dataTransfer = {
+        types: ["Files"],
+        files: [
+          new File(["one"], "One.pdf", { type: "application/pdf" }),
+          new File(["two"], "Two.pdf", { type: "application/pdf" }),
+        ],
+      };
+      const drop = () =>
+        fireEvent.drop(screen.getByText("No assets found."), { dataTransfer });
+      expect(drop()).toBe(true);
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      rerender(
+        <AssetTable
+          runtime={runtime}
+          access={{ scopeKey: "a", permissions: ["create"] }}
+        />,
+      );
+      expect(screen.getByRole("button", { name: "Upload" })).toBeTruthy();
+      expect(drop()).toBe(false);
+      const dialog = within(
+        await screen.findByRole("dialog", { name: "Upload files" }),
+      );
+      expect(dialog.getByText("One.pdf")).toBeTruthy();
+      expect(dialog.getByText("Two.pdf")).toBeTruthy();
+      expect(dialog.getByRole("button", { name: "Upload" })).toBeTruthy();
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+      await runtime.dispose();
+    }
+  });
+
   it("opens an empty replacement dialog directly from the row action", async () => {
     const id = "6f0dac0c-af27-4830-ba7a-24110ef16a0a";
     const runtime = makeAssetLibraryRuntime(

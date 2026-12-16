@@ -10,6 +10,7 @@ import {
   PreviewRow,
   archivePreviewRows,
   editPreviewRows,
+  emptyPreviewColumns,
   previewActions,
   previewColumns,
   previewLabels,
@@ -456,8 +457,28 @@ export const Preview = Html.component({
 }).make({
   init: () => null,
   update: () => null,
-  view: (h) =>
-    h.div
-      .class("grid gap-6")
-      .children(CommonPreview(h, {}), AdvancedPreview(h, {})),
+  view: (h) => {
+    const locale = getLocale();
+    const copy = previewLabels(locale);
+    const title = m.data_table_preview_empty();
+    return h.div.class("grid gap-6").children(
+      CommonPreview(h, {}),
+      h.section
+        .attr("aria-label", title)
+        .class("grid min-w-0 gap-3")
+        .children(
+          h.h3.class("font-medium").children(title),
+          DataTable(h, {
+            key: "empty",
+            props: {
+              label: title,
+              locale,
+              columnDefs: emptyPreviewColumns(copy),
+              rowData: [],
+            },
+          }),
+        ),
+      AdvancedPreview(h, {}),
+    );
+  },
 });

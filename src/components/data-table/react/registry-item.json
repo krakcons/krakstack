@@ -5,7 +5,7 @@
   "title": "Data Table",
   "description": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
   "meta": {
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-15",
     "title": {
       "en": "Data Table",
       "fr": "Tableau de données"

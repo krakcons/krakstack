@@ -33,6 +33,7 @@ export const AssetTableMessagesSchema = Schema.Record(
     delete: text,
     deleteSelected: text,
     empty: text,
+    emptyDescription: text,
     loadFailed: text,
     deleteFailed: text,
     title: text,

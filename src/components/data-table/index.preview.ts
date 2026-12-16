@@ -74,6 +74,12 @@ const labels = {
 export const previewLabels = (locale: string) =>
   locale === "fr" ? labels.fr : labels.en;
 
+export const emptyPreviewColumns = (copy: ReturnType<typeof previewLabels>) =>
+  [
+    { id: "title", headerName: copy.project, type: "text" },
+    { id: "updated", headerName: copy.updated, type: "date" },
+  ] as const satisfies readonly DataTableColumn[];
+
 export const previewColumns = (
   copy: ReturnType<typeof previewLabels>,
 ): readonly DataTableColumn[] => [

@@ -18,6 +18,7 @@ import {
 } from "@/components/effectcn/dialog";
 import { inputVariants } from "@/components/effectcn/input";
 import { DataTable, type DataTableColumn } from "@/components/data-table/html";
+import { DataTableStatusSchema } from "@/components/data-table/schema";
 import { fileTypeIconRenderer } from "@/components/file-input/html";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import {
@@ -28,6 +29,7 @@ import {
   Trash2,
 } from "@/lib/lucide-effect";
 import { AssetActionSchema, AssetTablePropsSchema } from "../schema";
+import { assetTableClasses } from "../classes";
 import {
   AssetTableMessage as Message,
   AssetTableEvents,
@@ -59,13 +61,7 @@ const props = AssetTablePropsSchema.mapFields((fields) => ({
   ...fields,
   actions: Schema.optionalKey(Schema.Array(AssetActionSchema)),
   bulkDelete: Schema.optionalKey(Schema.Boolean),
-  status: Schema.optionalKey(
-    Schema.Struct({
-      loading: Schema.optionalKey(Schema.Boolean),
-      error: Schema.optionalKey(Schema.String),
-      empty: Schema.optionalKey(Schema.String),
-    }),
-  ),
+  status: Schema.optionalKey(DataTableStatusSchema),
 })).annotate({ identifier: "AssetTableHtmlProps" });
 export type AssetTableProps = typeof props.Type;
 export type { AssetTableItem } from "../schema";
@@ -135,30 +131,26 @@ const ConnectedAssetTable = Html.component({
         },
       });
       return h.div.class("grid gap-4").children(
-        replacement
-          ? h.div.children(
-              AssetInput(h, {
-                key: replacement.id,
-                props: {
-                  label: `${labels.replace}: ${replacement.name}`,
-                  access,
-                  locale,
-                  replaceId: replacement.id,
-                },
-                onEmit: (event) =>
-                  event._tag === "Published"
-                    ? Manage.Replace({ id: null })
-                    : undefined,
-              }),
-              h.button
-                .attr("type", "button")
-                .on("click", Manage.Replace({ id: null }))
-                .children(labels.close),
-            )
-          : can("create") &&
-              AssetInput(h, {
-                props: { label: labels.title, access, locale, multiple: true },
-              }),
+        replacement &&
+          h.div.children(
+            AssetInput(h, {
+              key: replacement.id,
+              props: {
+                label: `${labels.replace}: ${replacement.name}`,
+                access,
+                locale,
+                replaceId: replacement.id,
+              },
+              onEmit: (event) =>
+                event._tag === "Published"
+                  ? Manage.Replace({ id: null })
+                  : undefined,
+            }),
+            h.button
+              .attr("type", "button")
+              .on("click", Manage.Replace({ id: null }))
+              .children(labels.close),
+          ),
         model.failed &&
           h.p
             .attr("role", "alert")
@@ -235,7 +227,21 @@ const ConnectedAssetTable = Html.component({
                 ),
               ),
           }),
-        table,
+        can("create")
+          ? AssetInput(h, {
+              props: {
+                label: labels.title,
+                access,
+                locale,
+                multiple: true,
+                disabled: Boolean(replacement),
+                dropZone: true,
+                uploadTrigger: "button",
+                dialogCloseIcon: h.props.dialogCloseIcon,
+              },
+              slots: { dropContent: table },
+            })
+          : table,
       );
     },
   })
@@ -338,6 +344,7 @@ const AssetTableView = Html.component({
         DataTable(h, {
           props: {
             label: labels.title,
+            classes: assetTableClasses,
             locale,
             columnDefs: columns,
             rowData: assets.map((asset) => {
@@ -371,7 +378,13 @@ const AssetTableView = Html.component({
               };
             }),
             initialState: { columnVisibility: { id: false } },
-            status: { empty: labels.empty, ...status },
+            status: {
+              empty: labels.empty,
+              ...(status?.empty === undefined && {
+                emptyDescription: labels.emptyDescription,
+              }),
+              ...status,
+            },
             search: true,
             features: {
               pagination: { mode: "client" },

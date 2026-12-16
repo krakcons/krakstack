@@ -1,9 +1,9 @@
-import { Effect, Layer, Redacted } from "effect";
+import { Effect, Layer, Redacted, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { AssetLibraryActions } from "../../../library";
 import { Component, Query } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { Dialog, Field } from "effect/ui/kit";
+import { Dialog, Field, FileDrop } from "effect/ui/kit";
 import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   DialogBackdrop,
@@ -21,6 +21,7 @@ import {
   FileTypeIcon,
   fileTypeIconRenderer,
 } from "@/components/file-input/html";
+import { filePickerMessages } from "@/components/file-input/index";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { UploadAttachment } from "@/components/upload-attachment/html";
 import { VirtualizedCombobox } from "@/components/virtualized-combobox/html";
@@ -44,6 +45,7 @@ import {
   assetUploadAccept,
   hasInvalidAssetFiles,
 } from "../index";
+import { assetDropZoneClass } from "../classes";
 import type { AssetInputSharedProps } from "../schema";
 
 export {
@@ -60,9 +62,17 @@ export type {
 } from "../schema";
 export { AssetInputItemSchema } from "../schema";
 
+const props = assetInputOptions.props
+  .mapFields((fields) => ({
+    ...fields,
+    dropZone: Schema.optionalKey(Schema.Boolean),
+  }))
+  .annotate({ identifier: "AssetInputHtmlProps" });
+
 const AssetInputView = Html.component({
   ...assetInputOptions,
-  slots: ["uploadAction"],
+  props,
+  slots: ["uploadAction", "dropContent"],
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...assetInputBehaviours,
@@ -209,7 +219,7 @@ const AssetInputView = Html.component({
         props: { type: "button", disabled: invalid },
         onPress: Message.Upload(),
       }).children(copy.upload);
-    return Field(h, {
+    const field = Field(h, {
       props: { disabled: p.disabled },
       view: (field) =>
         FieldRoot(h, field).children(
@@ -362,6 +372,33 @@ const AssetInputView = Html.component({
             }),
         ),
     });
+    if (!p.dropZone) return field;
+    return h.div.class("grid min-w-0 gap-4").children(
+      !p.disabled && field,
+      upload && !p.disabled
+        ? FileDrop(h, {
+            props: { multiple: p.multiple, disabled: model.open },
+            onEmit: {
+              Picked: ({ files }) =>
+                !model.open
+                  ? Message.Stage({
+                      files: files.map((file) => Redacted.make(file)),
+                    })
+                  : undefined,
+              Rejected: () => undefined,
+            },
+            view: (drop) =>
+              drop
+                .root(h.div.class(assetDropZoneClass))
+                .children(
+                  h.p
+                    .class("text-muted-foreground text-sm")
+                    .children(filePickerMessages(locale).dropFiles),
+                  h.slots.dropContent,
+                ),
+          })
+        : h.slots.dropContent,
+    );
   },
 });
 
@@ -386,10 +423,10 @@ const ConnectedAssetInput = AssetInputView.pipe(
 export const AssetInput = Html.component({
   ...assetInputPickerOptions,
   name: "AssetInputConnection",
-  props: assetInputOptions.props,
+  props,
   message: AssetInputEvents,
   events: AssetInputEvents,
-  slots: ["uploadAction"],
+  slots: ["uploadAction", "dropContent"],
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...assetInputPickerBehaviours,
@@ -424,7 +461,10 @@ export const AssetInput = Html.component({
             }
           : {}),
       },
-      slots: h.slots,
+      slots: {
+        uploadAction: h.slots.uploadAction,
+        ...(h.props.dropZone ? { dropContent: h.slots.dropContent } : {}),
+      },
       onEmit: (event) => event,
     });
   },

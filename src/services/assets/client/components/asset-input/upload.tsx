@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { FileInput, FileThumbnail } from "@/components/file-input/react";
+import { filePickerMessages } from "@/components/file-input/index";
 import { UploadAttachment } from "@/components/upload-attachment/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import {
   type AssetUploadOptions,
 } from "./index";
 import type { AssetInputSharedProps } from "./schema";
+import { assetDropZoneClass } from "./classes";
 
 export type { AssetPublication, AssetUploadOptions } from "./index";
 
@@ -103,6 +105,7 @@ export const UploadSession = <Context,>({
   locale,
   title,
   actions,
+  dropContent,
   selectsAsset,
   showPicker,
   uploadTrigger,
@@ -114,6 +117,7 @@ export const UploadSession = <Context,>({
   allowedTypes?: AssetInputSharedProps["accept"];
   title: string;
   actions?: ReactNode;
+  dropContent?: ReactNode;
   selectsAsset: boolean;
   showPicker: boolean;
   multiple?: boolean;
@@ -128,6 +132,7 @@ export const UploadSession = <Context,>({
     acceptOverride ??
     assetUploadAccept(kind, supportedTypesOnly);
   const id = useId();
+  const [dragOver, setDragOver] = useState(false);
   const [binding] = useState(() => bindTransport({ upload, publish }));
   useLayoutEffect(() => {
     binding.update({ upload, publish });
@@ -325,6 +330,48 @@ export const UploadSession = <Context,>({
           {dialogCloseIcon && <AssetDialogCloseIcon label={labels.close} />}
         </DialogContent>
       </Dialog>
+      {dropContent && (
+        <div
+          className={assetDropZoneClass}
+          data-drag-over={dragOver ? "" : undefined}
+          onDragOver={(event) => {
+            if (
+              open ||
+              !(event.target instanceof Node) ||
+              !event.currentTarget.contains(event.target) ||
+              !event.dataTransfer.types.includes("Files")
+            )
+              return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "copy";
+            setDragOver(true);
+          }}
+          onDragLeave={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            )
+              setDragOver(false);
+          }}
+          onDrop={(event) => {
+            setDragOver(false);
+            const files = Array.from(event.dataTransfer.files);
+            if (
+              !files.length ||
+              !(event.target instanceof Node) ||
+              !event.currentTarget.contains(event.target)
+            )
+              return;
+            event.preventDefault();
+            if (!open) stage(files);
+          }}
+        >
+          <p className="text-muted-foreground text-sm">
+            {filePickerMessages(locale).dropFiles}
+          </p>
+          {dropContent}
+        </div>
+      )}
     </>
   );
 };

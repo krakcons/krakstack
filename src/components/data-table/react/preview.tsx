@@ -42,6 +42,7 @@ import { DataTableEdit as Edit } from "../index";
 import {
   archivePreviewRows,
   editPreviewRows,
+  emptyPreviewColumns,
   previewActions,
   previewColumns,
   previewLabels,
@@ -464,9 +465,23 @@ function CommonPreview() {
 }
 
 export function Preview() {
+  const locale = getLocale();
+  const copy = previewLabels(locale);
+  const title = m.data_table_preview_empty();
   return (
     <div className="grid gap-6">
       <CommonPreview />
+      <section aria-label={title} className="grid min-w-0 gap-3">
+        <h3 className="font-medium">{title}</h3>
+        <DataTable<PreviewRow>
+          locale={locale}
+          columnDefs={emptyPreviewColumns(copy).map(({ id, ...column }) => ({
+            field: id,
+            ...column,
+          }))}
+          rowData={[]}
+        />
+      </section>
       <AdvancedPreview />
     </div>
   );

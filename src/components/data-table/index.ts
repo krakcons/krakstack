@@ -36,7 +36,8 @@ export const defaultMessages = {
     actions: "Actions",
     addItem: "Add item...",
     listDetails: "View all items",
-    empty: "No results.",
+    empty: "No results found",
+    emptyDescription: "New items will appear here.",
     filters: "Filters",
     filtersClear: "Clear all filters",
     filterColumn: "Column",
@@ -84,7 +85,8 @@ export const defaultMessages = {
     actions: "Actions",
     addItem: "Ajouter un élément...",
     listDetails: "Afficher tous les éléments",
-    empty: "Aucun résultat.",
+    empty: "Aucun résultat",
+    emptyDescription: "Les nouveaux éléments s’afficheront ici.",
     filters: "Filtres",
     filtersClear: "Effacer tous les filtres",
     filterColumn: "Colonne",
@@ -762,13 +764,15 @@ const activeSearchDraft = (
     ? draft
     : null;
 
+export const tableHasEmptyDataset = (
+  rowCount: number,
+  query: Pick<DataTablePublicState, "globalFilter" | "filters">,
+) => rowCount === 0 && !query.globalFilter?.trim() && !query.filters?.length;
+
 export const tableSearchValue = (
   draft: TableModel["searchDraft"],
   globalFilter: string | undefined,
-) =>
-  activeSearchDraft(draft, globalFilter ?? "")?.value ??
-  globalFilter ??
-  "";
+) => activeSearchDraft(draft, globalFilter ?? "")?.value ?? globalFilter ?? "";
 
 export const tableFeatures = (props: DataTableProps) => ({
   ...props.features,

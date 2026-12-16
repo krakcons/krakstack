@@ -52,6 +52,11 @@
       "target": "components/asset-input/index.ts"
     },
     {
+      "path": "src/services/assets/client/components/asset-input/classes.ts",
+      "type": "registry:lib",
+      "target": "components/asset-input/classes.ts"
+    },
+    {
       "path": "src/services/assets/client/components/asset-input/schema.ts",
       "type": "registry:lib",
       "target": "components/asset-input/schema.ts"

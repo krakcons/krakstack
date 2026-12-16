@@ -38,6 +38,11 @@
       "target": "components/asset-table/index.ts"
     },
     {
+      "path": "src/services/assets/client/components/asset-table/classes.ts",
+      "type": "registry:lib",
+      "target": "components/asset-table/classes.ts"
+    },
+    {
       "path": "src/services/assets/client/components/asset-table/schema.ts",
       "type": "registry:lib",
       "target": "components/asset-table/schema.ts"

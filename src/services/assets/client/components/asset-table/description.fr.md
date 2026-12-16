@@ -2,6 +2,8 @@
 
 `AssetTable` affiche le nom, le type MIME, la taille et les dates des fichiers. Pour utiliser l’API authentifiée, passez `runtime` et `access` en React, ou fournissez `assetLibraryLayer` et passez `access` en Effect UI HTML. Consultez la [documentation Assets](/fr/docs/assets) pour la configuration.
 
+Avec l’autorisation `create`, déposez des fichiers n’importe où sur le tableau ou utilisez le bouton **Téléverser**. Dans les deux cas, vérifiez les fichiers et confirmez avant de les téléverser.
+
 Pour utiliser le tableau sans HTTP, fournissez `assets` avec `id`, `name`, `mimeType`, `byteSize`, `createdAt` et `updatedAt`. Les dates sont des valeurs `Date`. Dans les deux modes, la recherche, le tri et la pagination s’appliquent aux lignes chargées.
 
 Passez `status` pour signaler le chargement, une erreur ou une liste vide.

@@ -1,41 +1,46 @@
 import { Schema } from "effect";
+import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { AssetTable, AssetTableEvents } from "./.";
-import { assets, previewAction } from "../index.preview";
+import { AssetTable } from "./.";
+import { previewExamples } from "../index.preview";
+
+const examples = previewExamples.map(({ key, access, layer }) => ({
+  key,
+  access,
+  Table: AssetTable.pipe(Component.provide(layer, { local: true })),
+}));
 
 export const Preview = Html.component({
   name: "AssetTablePreview",
-  model: Schema.String,
-  message: AssetTableEvents,
+  model: Schema.Null,
+  message: Schema.Never,
   restore: false,
 }).make({
-  init: () => "",
-  update: {
-    ActionRequested: ($, { action, assetId }) =>
-      action === "replace" || action === "delete"
-        ? previewAction(getLocale(), action, assetId)
-        : $.model,
-    DeleteSelected: ($) => $.model,
-  },
-  view: (h, feedback) =>
-    h.div.class("grid min-w-0 gap-2").children(
+  init: () => null,
+  update: () => null,
+  view: (h) =>
+    h.div.class("grid min-w-0 gap-6").children(
       h.p
         .class("text-muted-foreground text-sm")
         .children(m.asset_table_preview_actions_hint()),
-      AssetTable(h, {
-        props: {
-          assets,
-          locale: getLocale(),
-          timeZone: "UTC",
-          actions: ["replace", "delete"],
-        },
-        onEmit: (event) => event,
+      examples.map(({ key, access, Table }) => {
+        const title =
+          key === "empty"
+            ? m.asset_table_preview_empty()
+            : m.asset_table_preview_populated();
+        return h.section
+          .key(key)
+          .attr("aria-label", title)
+          .class("grid min-w-0 gap-2")
+          .children(
+            h.h3.class("text-sm font-medium").children(title),
+            Table(h, {
+              key,
+              props: { access, locale: getLocale(), timeZone: "UTC" },
+            }),
+          );
       }),
-      h.p
-        .attr("role", "status")
-        .class("text-muted-foreground text-sm empty:hidden")
-        .children(feedback),
     ),
 });

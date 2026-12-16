@@ -48,6 +48,7 @@ import {
   FileJson,
   FileText,
   GripVertical,
+  Inbox,
   LayoutGrid,
   ListFilter,
   RefreshCw,
@@ -89,6 +90,7 @@ import {
   tableFeatures,
   tableQuery,
   tableSearchValue,
+  tableHasEmptyDataset,
   tableDataColumns,
   tableInitials,
   tablePreferences,
@@ -106,6 +108,8 @@ import type {
   DataTableRowAction,
 } from "../schema";
 import {
+  DataTableHtmlStatusSchema,
+  DataTablePropsSchema,
   DataTablePreferencesSchema,
   defaultDataTableListDisplay,
 } from "../schema";
@@ -113,6 +117,7 @@ import {
   booleanCellControl,
   resolveTableClasses,
   tableBadgeTones,
+  tableEmptyClasses,
   tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
@@ -125,7 +130,6 @@ export type {
   DataTableAction,
   DataTableCellValue,
   DataTableColumn,
-  DataTableProps,
   DataTablePublicState,
   DataTableRow,
   DataTableSort,
@@ -246,8 +250,17 @@ const FilterSelect = Html.component({
     }),
 });
 
+const htmlProps = DataTablePropsSchema.mapFields((fields) => ({
+  ...fields,
+  status: Schema.optionalKey(DataTableHtmlStatusSchema),
+})).annotate({ identifier: "DataTableHtmlProps" });
+
+export type DataTableProps = typeof htmlProps.Type;
+
 export const DataTable = Html.component({
   ...dataTableOptions,
+  props: htmlProps,
+  slots: ["emptyContent"],
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...dataTableBehaviours,
@@ -320,6 +333,31 @@ export const DataTable = Html.component({
       .map(({ id }) => id);
     const selectedHere = ids.filter((id) => selected.has(id)).length;
     const status = props.status;
+    const EmptyIcon =
+      status?.emptyIcon === undefined ? Inbox : status.emptyIcon;
+    const emptyDescription = status?.emptyDescription ?? copy.emptyDescription;
+    const empty = () =>
+      tableHasEmptyDataset(props.rowData.length, query)
+        ? h.div.class(tableEmptyClasses.root).children(
+            EmptyIcon &&
+              h.div
+                .class(tableEmptyClasses.icon)
+                .attr("aria-hidden", "true")
+                .children(EmptyIcon(h, { size: 20 })),
+            h.div
+              .attr("role", "status")
+              .children(
+                h.p
+                  .class(tableEmptyClasses.title)
+                  .children(status?.empty ?? copy.empty),
+                emptyDescription &&
+                  h.p
+                    .class(tableEmptyClasses.description)
+                    .children(emptyDescription),
+              ),
+            status?.showEmptyContent && h.slots.emptyContent,
+          )
+        : h.p.attr("role", "status").children(status?.empty ?? copy.empty);
     const blocked =
       status?.error !== undefined ||
       (status?.loading === true && rows.length === 0);
@@ -1946,9 +1984,7 @@ export const DataTable = Html.component({
                       )
                       .children(status?.error ?? copy.loading)
                   : !rows.length && !grouping.length
-                    ? h.p
-                        .attr("role", "status")
-                        .children(status?.empty ?? copy.empty)
+                    ? h.div.class("col-span-full").children(empty())
                     : renderGroups(rows, 0, ""),
               )
           : (() => {
@@ -2247,12 +2283,14 @@ export const DataTable = Html.component({
                                     .attr("role", "alert")
                                     .class("text-destructive")
                                     .children(status.error)
-                                : h.p
-                                    .attr("role", "status")
+                                : h.div
+                                    .class(tableEmptyClasses.viewport)
                                     .children(
                                       status?.loading
-                                        ? copy.loading
-                                        : (status?.empty ?? copy.empty),
+                                        ? h.p
+                                            .attr("role", "status")
+                                            .children(copy.loading)
+                                        : empty(),
                                     ),
                             ),
                         )
@@ -2277,6 +2315,7 @@ export const DataTable = Html.component({
                   cn(
                     "@container overflow-auto",
                     fillHeight && "min-h-0 flex-1",
+                    tableClasses.viewport,
                   ),
                 );
               if (!virtual) return viewport().children(renderTable());
@@ -2291,7 +2330,9 @@ export const DataTable = Html.component({
                 },
                 view: (list) =>
                   virtual.scroll === "page"
-                    ? h.div.children(renderTable(list))
+                    ? h.div
+                        .class(tableClasses.viewport)
+                        .children(renderTable(list))
                     : list
                         .viewport(
                           fillHeight

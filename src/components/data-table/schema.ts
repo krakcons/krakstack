@@ -302,6 +302,7 @@ export const DataTableLabelsSchema = Schema.Struct({
   addItem: Schema.optionalKey(Schema.String),
   listDetails: Schema.optionalKey(Schema.String),
   empty: Schema.optionalKey(Schema.String),
+  emptyDescription: Schema.optionalKey(Schema.String),
   filters: Schema.optionalKey(Schema.String),
   filtersClear: Schema.optionalKey(Schema.String),
   filterColumn: Schema.optionalKey(Schema.String),
@@ -371,19 +372,28 @@ const GroupField = Schema.Struct({
   movable: Schema.optionalKey(Schema.Boolean),
 }).annotate({ identifier: "DataTableGroupField" });
 
+export const DataTableStatusSchema = Schema.Struct({
+  loading: Schema.optionalKey(Schema.Boolean),
+  empty: Schema.optionalKey(Schema.String),
+  emptyDescription: Schema.optionalKey(Schema.String),
+  error: Schema.optionalKey(Schema.String),
+}).annotate({ identifier: "DataTableStatus" });
+
+export const DataTableHtmlStatusSchema = DataTableStatusSchema.mapFields(
+  (fields) => ({
+    ...fields,
+    emptyIcon: Schema.optionalKey(Schema.NullOr(TableIconSchema)),
+    showEmptyContent: Schema.optionalKey(Schema.Boolean),
+  }),
+).annotate({ identifier: "DataTableHtmlStatus" });
+
 export const DataTablePropsSchema = Schema.Struct({
   ...DataTableCommonPropsSchema.fields,
   label: Schema.String,
   rowData: Schema.Array(DataTableRowSchema),
   rowActivation: Schema.optionalKey(Schema.Boolean),
   columnDefs: Schema.Array(DataTableColumnSchema),
-  status: Schema.optionalKey(
-    Schema.Struct({
-      loading: Schema.optionalKey(Schema.Boolean),
-      empty: Schema.optionalKey(Schema.String),
-      error: Schema.optionalKey(Schema.String),
-    }),
-  ),
+  status: Schema.optionalKey(DataTableStatusSchema),
   sort: Schema.optionalKey(Schema.Array(DataTableSortSchema)),
   sortMode: Schema.optionalKey(Schema.Literals(["client", "server"])),
   search: Schema.optionalKey(Schema.Boolean),

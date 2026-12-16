@@ -22,7 +22,9 @@ Filter text and reference columns by text, numbers by range, dates and timestamp
 
 To sort, filter, or export parts of a combined column independently, declare its `fields` and supply their values in `cells` under `columnId.fieldId`. Keep the displayed value under `columnId`. Logical fields do not add visible columns. Enable `rowActivation` and handle `RowActivated` for a row's primary interaction without invoking a separate row action.
 
-Both platforms show the **Manage projects** and advanced demos. In HTML, enable `features.grouping`, `features.gallery`, `features.export`, or `features.reordering` to add those controls. Provide group membership in each row’s `groups` record. Apply `RowsReordered` and `GroupMoveRequested` in the host; the table never mutates the supplied rows. List columns can expose `itemActions`, which emit `ItemActionRequested`.
+Both platforms show the **Manage projects**, **Empty table**, and advanced demos. In HTML, enable `features.grouping`, `features.gallery`, `features.export`, or `features.reordering` to add those controls. Provide group membership in each row’s `groups` record. Apply `RowsReordered` and `GroupMoveRequested` in the host; the table never mutates the supplied rows. List columns can expose `itemActions`, which emit `ItemActionRequested`.
+
+An empty table uses localized text by default. Set `status.emptyDescription` to customize its description or pass `""` to hide it. To replace the decorative icon, pass `status.emptyIcon` as a React node or an Effect UI HTML icon renderer; `null` hides the icon. Place an action below the message with `status.emptyContent` in React, or pass `slots: { emptyContent: ... }` with `props.status.showEmptyContent: true` in HTML. These additions are not shown when a search or filter returns no matches.
 
 CSV and JSON downloads respect filtering, sorting, and column visibility. Set `scope: "currentPage"` to export only the current page, or supply application-owned `actions` and handle `ExportRequested`. Flat HTML tables window large row sets in their scroll container. Resize a column by dragging its handle or using the arrow keys when the handle is focused.
 

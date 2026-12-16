@@ -5,7 +5,6 @@ import { Component } from "effect/ui";
 import { Layer } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { useMemo, type JSX } from "react";
-import { AssetInput } from "../../asset-input/react";
 import { libraryUpload } from "../../asset-input/index";
 import { AssetDialogCloseIcon, UploadSession } from "../../asset-input/upload";
 import type { AssetLibraryRuntime } from "../../../library";
@@ -48,6 +47,7 @@ import {
   assetUrl,
 } from "../index";
 import type { AssetTableItem, AssetTableSharedProps } from "../schema";
+import { assetTableClasses } from "../classes";
 
 export type { AssetTableItem } from "../schema";
 export { useAssetLibrary } from "../../../use-library";
@@ -117,6 +117,39 @@ const ConnectedAssetTable = ({
   const edit = canUpdate ? model.edit : null;
   const saving = edit?.status === "saving";
   const closeEdit = () => send(AssetTableManagementMessage.CloseEdit());
+  const table = (
+    <AssetTableView
+      {...props}
+      assets={rows}
+      status={{
+        loading: canList && AsyncResult.isInitial(result),
+        error:
+          canList && AsyncResult.isFailure(result)
+            ? labels.loadFailed
+            : undefined,
+        ...props.status,
+      }}
+      onEdit={
+        props.onEdit ??
+        (canUpdate
+          ? ({ id, name }) =>
+              send(AssetTableManagementMessage.Edit({ id, name }))
+          : undefined)
+      }
+      onReplace={
+        props.onReplace ?? (canUpdate ? ({ id }) => replace(id) : undefined)
+      }
+      onDelete={
+        props.onDelete ?? (canDelete ? ({ id }) => remove([id]) : undefined)
+      }
+      onDeleteSelected={
+        props.onDeleteSelected ??
+        (hasDeleteAccess
+          ? (items) => remove(items.map(({ id }) => id))
+          : undefined)
+      }
+    />
+  );
   return (
     <div className="grid gap-4">
       {replacement && canUpdate && (
@@ -191,52 +224,26 @@ const ConnectedAssetTable = ({
           </DialogContent>
         )}
       </Dialog>
-      {access.permissions.includes("create") && (
-        <AssetInput
-          label={labels.title}
-          locale={locale}
-          runtime={runtime}
-          access={access}
-          multiple
-          dialogCloseIcon={props.dialogCloseIcon}
-        />
-      )}
       {model.failed && (
         <p role="alert" className="text-destructive text-sm">
           {labels.deleteFailed}
         </p>
       )}
-      <AssetTableView
-        {...props}
-        assets={rows}
-        status={{
-          loading: canList && AsyncResult.isInitial(result),
-          error:
-            canList && AsyncResult.isFailure(result)
-              ? labels.loadFailed
-              : undefined,
-          ...props.status,
-        }}
-        onEdit={
-          props.onEdit ??
-          (canUpdate
-            ? ({ id, name }) =>
-                send(AssetTableManagementMessage.Edit({ id, name }))
-            : undefined)
-        }
-        onReplace={
-          props.onReplace ?? (canUpdate ? ({ id }) => replace(id) : undefined)
-        }
-        onDelete={
-          props.onDelete ?? (canDelete ? ({ id }) => remove([id]) : undefined)
-        }
-        onDeleteSelected={
-          props.onDeleteSelected ??
-          (hasDeleteAccess
-            ? (items) => remove(items.map(({ id }) => id))
-            : undefined)
-        }
-      />
+      {access.permissions.includes("create") ? (
+        <UploadSession
+          {...libraryUpload(runtime.runPromise, locale)}
+          title={labels.title}
+          locale={locale}
+          multiple
+          selectsAsset={false}
+          showPicker
+          uploadTrigger="button"
+          dialogCloseIcon={props.dialogCloseIcon}
+          dropContent={table}
+        />
+      ) : (
+        table
+      )}
     </div>
   );
 };
@@ -393,12 +400,19 @@ const AssetTableView = <T extends AssetTableItem>({
   return (
     <>
       <DataTable
+        classes={assetTableClasses}
         columnDefs={columns}
         rowData={assets}
         getRowId={(asset) => asset.id}
         initialState={{ columnVisibility: { id: false } }}
         locale={locale}
-        status={{ empty: labels.empty, ...status }}
+        status={{
+          empty: labels.empty,
+          ...(status?.empty === undefined && {
+            emptyDescription: labels.emptyDescription,
+          }),
+          ...status,
+        }}
         features={{
           gallery: false,
           search: true,

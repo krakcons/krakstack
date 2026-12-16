@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { TestClock } from "effect/testing";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
@@ -35,6 +37,42 @@ const checkbox = (name: string) => HtmlLocator.role("checkbox", { name });
 const item = (name: string) => HtmlLocator.role("menuitem", { name });
 
 describe("DataTable HTML", () => {
+  it.effect(
+    "routes an empty-state action to the component that supplied it",
+    () =>
+      Effect.gen(function* () {
+        const Message = UiSchema.TaggedEnum({ Add: {} });
+        const Host = Html.component({
+          name: "DataTableEmptyActionTest",
+          model: Schema.Boolean,
+          message: Message,
+        }).make({
+          init: () => false,
+          update: () => true,
+          view: (h, added) =>
+            DataTable(h, {
+              props: {
+                ...props,
+                rowData: added ? props.rowData : [],
+                status: { emptyIcon: null, showEmptyContent: true },
+              },
+              slots: {
+                emptyContent: h.button
+                  .attr("type", "button")
+                  .on("click", Message.Add())
+                  .children("Add project"),
+              },
+            }),
+        });
+        const play = yield* HtmlPlay.make(Host, {});
+        yield* play.click(button("Add project"));
+        yield* play.expect(button("Add project")).toBeAbsent();
+        yield* play
+          .expect(HtmlLocator.role("cell", { name: "Beta" }))
+          .toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
   it.effect(
     "sends bulk actions only for selected rows supplied to the table",
     () =>
@@ -707,39 +745,41 @@ describe("DataTable HTML", () => {
   );
 
   const listDisplays = [undefined, "badge"] as const;
-  it.effect.each(listDisplays)("opens list details with display %s even when every item fits", (display) =>
-    Effect.gen(function* () {
-      const play = yield* HtmlPlay.make(DataTable, {
-        label: "Projects",
-        columnDefs: [
-          {
-            id: "categories",
-            headerName: "Categories",
-            type: "list",
-            ...(display === undefined ? {} : { display }),
-          },
-        ],
-        rowData: [
-          {
-            id: "signup",
-            label: "Signup funnel",
-            cells: {
-              categories: [
-                { value: "growth", label: "Growth" },
-                { value: "product", label: "Product" },
-              ],
+  it.effect.each(listDisplays)(
+    "opens list details with display %s even when every item fits",
+    (display) =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          label: "Projects",
+          columnDefs: [
+            {
+              id: "categories",
+              headerName: "Categories",
+              type: "list",
+              ...(display === undefined ? {} : { display }),
             },
-          },
-        ],
-      });
-      const trigger = button("View all items: Signup funnel");
-      if (display === undefined)
-        yield* play.expect(trigger).toHaveText("Growth, Product");
-      yield* play.expect(item("Growth")).toBeAbsent();
-      yield* play.click(trigger);
-      yield* play.expect(item("Growth")).toExist();
-      yield* play.expect(item("Product")).toExist();
-    }).pipe(Effect.provide(TestHost.layer())),
+          ],
+          rowData: [
+            {
+              id: "signup",
+              label: "Signup funnel",
+              cells: {
+                categories: [
+                  { value: "growth", label: "Growth" },
+                  { value: "product", label: "Product" },
+                ],
+              },
+            },
+          ],
+        });
+        const trigger = button("View all items: Signup funnel");
+        if (display === undefined)
+          yield* play.expect(trigger).toHaveText("Growth, Product");
+        yield* play.expect(item("Growth")).toBeAbsent();
+        yield* play.click(trigger);
+        yield* play.expect(item("Growth")).toExist();
+        yield* play.expect(item("Product")).toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
   );
 
   it.effect(
@@ -748,19 +788,25 @@ describe("DataTable HTML", () => {
       Effect.gen(function* () {
         const play = yield* HtmlPlay.make(DataTable, {
           label: "Categories",
-          columnDefs: [{
-            id: "topics",
-            headerName: "Topics",
-            type: "list",
-            directItemAction: true,
-            actionsLabel: "Topics",
-            itemActions: [{ id: "view", name: "View topic" }],
-          }],
-          rowData: [{
-            id: "housing",
-            label: "Housing",
-            cells: { topics: [{ value: "shelters", label: "Emergency shelters" }] },
-          }],
+          columnDefs: [
+            {
+              id: "topics",
+              headerName: "Topics",
+              type: "list",
+              directItemAction: true,
+              actionsLabel: "Topics",
+              itemActions: [{ id: "view", name: "View topic" }],
+            },
+          ],
+          rowData: [
+            {
+              id: "housing",
+              label: "Housing",
+              cells: {
+                topics: [{ value: "shelters", label: "Emergency shelters" }],
+              },
+            },
+          ],
         });
         yield* play.click(button("Topics: Housing"));
         yield* play.click(item("Emergency shelters"));

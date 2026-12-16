@@ -18,6 +18,13 @@ export const tableSurfaceContext =
   "in-[[role=dialog]]:[--data-table-dialog-surface:var(--popover)]";
 export const tableSearchClearClass =
   "absolute inset-y-0 end-1 my-auto size-7 rounded-md p-0 [&_svg]:size-4";
+export const tableEmptyClasses = {
+  viewport: "sticky start-0 w-[100cqw] max-w-full",
+  root: "flex min-h-48 w-full flex-col items-center justify-center gap-3 px-4 py-6 text-center whitespace-normal",
+  icon: "grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground",
+  title: "text-sm font-medium text-foreground",
+  description: "mt-1 text-sm text-muted-foreground",
+} as const;
 const tableSurface =
   "bg-[color:var(--data-table-surface,var(--data-table-dialog-surface,var(--background)))]";
 
@@ -29,6 +36,7 @@ export const tableBadgeTones = {
 };
 
 export const tableClasses = {
+  viewport: "",
   selectionCell: "w-10 p-0 align-middle",
   selectionCenter: "grid place-items-center",
   count:

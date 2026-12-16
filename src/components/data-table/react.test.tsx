@@ -65,6 +65,29 @@ const data: Row[] = [
   { id: "three", name: "Gamma", score: 20 },
 ];
 
+it("renders an empty-state action only when the dataset is empty", () => {
+  const onAdd = vi.fn();
+  const status = {
+    emptyIcon: null,
+    emptyContent: <button onClick={onAdd}>Add project</button>,
+  };
+  const { rerender } = render(
+    <DataTable columnDefs={columns} rowData={[]} status={status} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Add project" }));
+  expect(onAdd).toHaveBeenCalledOnce();
+
+  rerender(
+    <DataTable
+      columnDefs={columns}
+      rowData={data}
+      initialState={{ globalFilter: "missing project" }}
+      status={status}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "Add project" })).toBeNull();
+});
+
 describe("DataTable selection", () => {
   it("shows the bulk actions menu only while rows are selected", async () => {
     render(
@@ -1356,7 +1379,7 @@ describe.each(["table", "gallery"] as const)(
       await selectView();
       expect(screen.getByText("Empty folder")).toBeTruthy();
       expect(screen.getByText("No courses in this folder")).toBeTruthy();
-      expect(screen.queryByText("No results.")).toBeNull();
+      expect(screen.queryByText("No results found")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Actions" }));
       fireEvent.click(
         await screen.findByRole("menuitem", {
@@ -1383,7 +1406,7 @@ describe.each(["table", "gallery"] as const)(
           />,
         );
         await selectView();
-        expect(screen.getByText("No results.")).toBeTruthy();
+        expect(screen.getByText("No results found")).toBeTruthy();
         expect(screen.queryByText("Empty folder")).toBeNull();
       },
     );
@@ -2826,7 +2849,7 @@ describe("DataTable model", () => {
     first.unmount();
 
     const second = render(table);
-    expect(await screen.findByText("No results.")).toBeTruthy();
+    expect(await screen.findByText("No results found")).toBeTruthy();
     expect(screen.queryByText("Saved folder")).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
     const option = await screen.findByRole("menuitemcheckbox", {

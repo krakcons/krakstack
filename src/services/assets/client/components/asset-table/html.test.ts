@@ -2,10 +2,14 @@ import { expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { Query } from "effect/ui";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
-import { TestHost } from "effect/ui/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { AssetTable, AssetTableEvents } from "./html";
 import { assets } from "./index.preview";
-import { AssetLibraryActions, AssetList } from "../../library";
+import {
+  AssetLibraryActions,
+  AssetList,
+  disabledAssetListLayer,
+} from "../../library";
 
 it.effect("renders filenames and localized file sizes in Effect HTML", () =>
   Effect.gen(function* () {
@@ -59,6 +63,35 @@ it.effect("offers built-in actions only on rows with valid URLs", () =>
   }).pipe(Effect.provide(TestHost.layer())),
 );
 
+it.effect("stages files dropped on the table for review", () =>
+  Effect.gen(function* () {
+    // oxlint-disable-next-line effecttsgo/any-unknown-in-error-context
+    const play = yield* HtmlPlay.make(AssetTable, {
+      access: { scopeKey: "test", permissions: ["create"] },
+    });
+    yield* play.drop(Locator.text("No assets found."), {
+      files: [
+        new File(["one"], "One.pdf", { type: "application/pdf" }),
+        new File(["two"], "Two.pdf", { type: "application/pdf" }),
+      ],
+    });
+    yield* play
+      .expect(HtmlLocator.role("dialog", { name: "Upload files" }))
+      .toExist();
+    yield* play.expect(Locator.text("One.pdf")).toExist();
+    yield* play.expect(Locator.text("Two.pdf")).toExist();
+  }).pipe(
+    Effect.provide(
+      Layer.mergeAll(
+        TestHost.layer(),
+        Query.layer(),
+        disabledAssetListLayer,
+        Layer.mock(AssetLibraryActions, {}),
+      ),
+    ),
+  ),
+);
+
 it.effect(
   "keeps the rename draft after a failed save and refreshes on retry",
   () => {
@@ -68,7 +101,7 @@ it.effect(
     return Effect.gen(function* () {
       // oxlint-disable-next-line effecttsgo/any-unknown-in-error-context
       const play = yield* HtmlPlay.make(AssetTable, {
-        access: { scopeKey: "test", permissions: ["list", "update"] },
+        access: { scopeKey: "test", permissions: ["list", "update", "create"] },
       });
       const field = HtmlLocator.role("textbox", { name: "Name" });
       const dialog = HtmlLocator.role("dialog", { name: "Edit" });

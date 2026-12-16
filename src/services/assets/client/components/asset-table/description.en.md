@@ -2,6 +2,8 @@
 
 `AssetTable` displays names, MIME types, sizes, and timestamps. To use the authenticated API, pass `runtime` and `access` in React, or provide `assetLibraryLayer` and pass `access` in Effect UI HTML. See [Assets](/docs/assets) for setup.
 
+With `create` permission, drop files anywhere on the table or use the **Upload** button. Either way, review the files and confirm before uploading.
+
 For a table without HTTP, pass `assets` with `id`, `name`, `mimeType`, `byteSize`, `createdAt`, and `updatedAt`. Timestamps are `Date` values. Search, sorting, and pagination operate on the loaded rows in either mode.
 
 Pass `status` to show loading, errors, or a custom empty message.

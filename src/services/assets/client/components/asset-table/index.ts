@@ -13,10 +13,7 @@ import {
   type AssetTableItem,
   type AssetTableSharedProps,
 } from "./schema";
-import {
-  AssetLibraryActions,
-  assetLibraryQuery,
-} from "../../library";
+import { AssetLibraryActions, assetLibraryQuery } from "../../library";
 import { AssetNameSchema } from "../../../schema";
 
 const Manage = UiSchema.TaggedEnum({
@@ -213,6 +210,7 @@ const defaultMessages = {
     delete: "Delete",
     deleteSelected: "Delete selected",
     empty: "No assets found.",
+    emptyDescription: "Files will appear here after they’re uploaded.",
     loadFailed: "Could not load assets.",
     deleteFailed: "Some assets could not be deleted.",
     copyLink: "Copy link",
@@ -240,6 +238,7 @@ const defaultMessages = {
     delete: "Supprimer",
     deleteSelected: "Supprimer la sélection",
     empty: "Aucun fichier trouvé.",
+    emptyDescription: "Les fichiers apparaîtront ici après leur téléversement.",
     loadFailed: "Impossible de charger les fichiers.",
     deleteFailed: "Certains fichiers n’ont pas pu être supprimés.",
     copyLink: "Copier le lien",
