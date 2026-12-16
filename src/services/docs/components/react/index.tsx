@@ -29,6 +29,7 @@ import { markdownTitleClass } from "../../../../components/markdown/classes";
 import {
   DocsDocument,
   docsBrowserDocumentLayer,
+  docsSearchIndexLayer,
   docsSearchLayer,
 } from "../../client";
 import { DocsLocale, type DocsDocumentSchema } from "../../schema";
@@ -47,15 +48,17 @@ import {
   docsPageNeighbors,
   docsSidebarGroups,
   isDocsDocumentLoading,
-  isDocsSearchLoading,
-  searchGroups,
+  docsSearchResults,
   type DocsHref,
 } from "../index";
 import type { DocsArticleProps, DocsLayoutProps, DocsProps } from "../schema";
 
 const model = React.component(docsOptions)
   .make(docsBehaviours)
-  .pipe(Component.provide(docsSearchLayer));
+  .pipe(
+    Component.provide(docsSearchIndexLayer),
+    Component.provide(docsSearchLayer),
+  );
 
 const documentModel = React.component({
   name: "DocsDocument",
@@ -265,7 +268,7 @@ export const DocsLayout = ({
   searchHref?: (path: string) => string;
 }) => {
   const {
-    model: query,
+    model: { query },
     send,
     queries,
   } = React.useView(model, {
@@ -342,22 +345,18 @@ export const DocsLayout = ({
               placeholder={`${searchLabel}...`}
               inputPlaceholder={searchLabel}
               emptyMessage={searchEmpty}
-              loading={isDocsSearchLoading(
-                query,
-                queries?.search,
-                props.remoteSearch,
-              )}
               enableShortcut={enableShortcut}
               shouldFilter={false}
-              groups={searchGroups(
+              {...docsSearchResults(
                 groups,
                 query,
-                queries?.search,
+                queries?.searchIndex,
                 props.remoteSearch,
                 searchHref,
+                queries?.fallback,
               )}
               onOpenChange={(open) => {
-                if (!open) send(DocsMessage.Closed());
+                send(open ? DocsMessage.Opened() : DocsMessage.Closed());
               }}
               onQueryChange={(query) =>
                 send(DocsMessage.QueryChanged({ query }))

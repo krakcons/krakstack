@@ -4,20 +4,26 @@ import {
   HttpApiError,
   type HttpApiGroup,
 } from "effect/http-api";
-import type { HttpRouter } from "effect/http";
+import {
+  HttpMiddleware,
+  HttpServer,
+  HttpServerResponse,
+  type HttpRouter,
+} from "effect/http";
 import { compilePage, type CompiledPage } from "./markdown.server";
 import { DocsApiGroup } from "./api.group";
 import { DocsDocument } from "./client";
-import { DocsLocale, DocsSlug, type DocsLink } from "./schema";
+import {
+  DocsLocale,
+  DocsSearchIndexSchema,
+  DocsSlug,
+  type DocsLink,
+} from "./schema";
+import { normalizeDocsSearch, rankDocsSearch } from "./search";
 
 type Locale = typeof DocsLocale.Type;
 type Page = CompiledPage & DocsLink & { locale: Locale; rawPath: string };
 export type DocsPage = Omit<Page, "searchText">;
-const normalize = (text: string) =>
-  text
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 const toLink = ({
   slug,
   path,
@@ -96,8 +102,8 @@ const load = (fs: FileSystem.FileSystem, path: Path.Path, contentDir: string) =>
               links: localized.map(toLink),
               search: localized.map((page) => ({
                 link: toLink(page),
-                title: normalize(page.title),
-                text: normalize(
+                title: normalizeDocsSearch(page.title),
+                text: normalizeDocsSearch(
                   `${page.title} ${page.description} ${page.searchText}`,
                 ),
               })),
@@ -148,24 +154,18 @@ const make = ({
           linksFor(data[locale]?.links ?? [], locale),
         ),
       search: (locale: Locale, query: string) =>
-        Effect.map(index, (data) => {
-          const normalized = normalize(query.trim());
-          if (!normalized) return [];
-          const terms = normalized.split(/\s+/);
-          return (data[locale]?.search ?? [])
-            .filter(({ text }) => terms.every((term) => text.includes(term)))
-            .sort((a, b) => {
-              const rank = (entry: typeof a) =>
-                entry.title.startsWith(normalized)
-                  ? 2
-                  : entry.title.includes(normalized)
-                    ? 1
-                    : 0;
-              return rank(b) - rank(a);
-            })
-            .slice(0, 30)
-            .map(({ link }) => localize(link, locale));
-        }),
+        Effect.map(index, (data) =>
+          rankDocsSearch(data[locale]?.search ?? [], query).map(({ link }) =>
+            localize(link, locale),
+          ),
+        ),
+      searchIndex: ({ locale }: { locale: Locale }) =>
+        Effect.map(index, (data) =>
+          (data[locale]?.search ?? []).map((entry) => ({
+            ...entry,
+            link: localize(entry.link, locale),
+          })),
+        ),
     };
   });
 
@@ -199,6 +199,18 @@ export class Docs extends Context.Service<
         )
         .handle("navigation", ({ query }) =>
           docs.navigation(query.locale).pipe(Effect.mapError(internalError)),
+        )
+        .handle("searchIndex", ({ query }) =>
+          docs.searchIndex(query).pipe(
+            Effect.flatMap((entries) =>
+              HttpServerResponse.schemaJson(DocsSearchIndexSchema)(entries, {
+                headers: { "cache-control": "public, max-age=300" },
+              }),
+            ),
+            Effect.mapError(internalError),
+            HttpMiddleware.compression(),
+            Effect.provide(HttpServer.layerServices),
+          ),
         )
         .handle("search", ({ query }) =>
           docs

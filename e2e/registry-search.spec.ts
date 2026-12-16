@@ -66,9 +66,23 @@ test("editing the registry search returns the results to the top", async ({
   await expect(dialog).toBeHidden();
 });
 
-test("documentation search keeps the first match selected as results change", async ({
+test("docs search responds before its index loads and searches full text locally", async ({
   page,
 }) => {
+  const indexRequests: string[] = [];
+  const searchRequests: string[] = [];
+  const indexReady = Promise.withResolvers<void>();
+  const releaseIndex = Promise.withResolvers<void>();
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/docs/search")
+      searchRequests.push(request.url());
+  });
+  await page.route("**/api/docs/search-index?*", async (route) => {
+    indexRequests.push(route.request().url());
+    indexReady.resolve();
+    await releaseIndex.promise;
+    await route.continue();
+  });
   await page.goto(`${origin}/en/docs/search-menu`);
   const trigger = page
     .getByRole("button", { name: "Search documentation...", exact: true })
@@ -77,19 +91,100 @@ test("documentation search keeps the first match selected as results change", as
   const input = dialog.getByRole("combobox");
   const options = dialog.getByRole("option");
 
+  try {
+    expect(indexRequests).toEqual([]);
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await trigger.click();
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 5000 });
+    await indexReady.promise;
+    await input.press("F");
+    await expect(options.first()).toContainText("File Input");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await input.press("ArrowDown");
+    await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+
+    await input.press("i");
+    await expect(input).toHaveValue("Fi");
+    await expect(options.first()).toContainText("File Input");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  } finally {
+    releaseIndex.resolve();
+  }
+  await input.fill("another filter pass");
+  await expect(options.filter({ hasText: "Search Menu" })).toBeVisible();
+  expect(
+    indexRequests.map((url) => new URL(url).searchParams.get("locale")),
+  ).toEqual(["en"]);
+  expect(searchRequests).toEqual([]);
+});
+
+test("docs search falls back to server search if the index fails", async ({
+  page,
+}) => {
+  await page.route("**/api/docs/search-index?*", (route) =>
+    route.fulfill({ status: 503 }),
+  );
+  await page.goto(`${origin}/en/docs/search-menu`);
+  const trigger = page
+    .getByRole("button", { name: "Search documentation...", exact: true })
+    .filter({ visible: true });
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
   await expect(async () => {
     if (!(await dialog.isVisible())) await trigger.click();
     await expect(dialog).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 5000 });
+  const fallback = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname === "/api/docs/search" &&
+      url.searchParams.get("q") === "another filter pass"
+    );
+  });
+  await dialog.getByRole("combobox").fill("another filter pass");
+  expect((await fallback).ok()).toBe(true);
+  await expect(
+    dialog.getByRole("option").filter({ hasText: "Search Menu" }),
+  ).toBeVisible();
+});
 
-  await input.press("F");
-  await expect(options.first()).toContainText("File Input");
-  await expect(options.first()).toHaveAttribute("aria-selected", "true");
-  await input.press("ArrowDown");
-  await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+test("docs search reuses its index after opening a result", async ({
+  page,
+}) => {
+  // Vite's module requests can fill the default resource timing buffer.
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(2000));
+  const indexPath = "/api/docs/search-index";
+  const indexTransfer = () =>
+    page.evaluate((path) => {
+      const entry = performance
+        .getEntriesByType("resource")
+        .find(
+          (entry): entry is PerformanceResourceTiming =>
+            entry instanceof PerformanceResourceTiming &&
+            new URL(entry.name).pathname === path,
+        );
+      return entry?.transferSize ?? -1;
+    }, indexPath);
+  const dialog = page.getByRole("dialog", { name: "Search documentation" });
+  const trigger = page
+    .getByRole("button", { name: "Search documentation...", exact: true })
+    .filter({ visible: true });
+  const openSearch = () =>
+    expect(async () => {
+      if (!(await dialog.isVisible())) await trigger.click();
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 5000 });
 
-  await input.press("i");
-  await expect(input).toHaveValue("Fi");
-  await expect(options.first()).toContainText("File Input");
-  await expect(options.first()).toHaveAttribute("aria-selected", "true");
+  await page.goto(`${origin}/en/docs/search-menu`);
+  await openSearch();
+  await expect.poll(indexTransfer).toBeGreaterThan(0);
+  await dialog.getByRole("combobox").fill("file input");
+  await dialog
+    .getByRole("option")
+    .filter({ hasText: "File Input" })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/en\/docs\/file-input$/);
+  await openSearch();
+  await expect.poll(indexTransfer).toBe(0);
 });

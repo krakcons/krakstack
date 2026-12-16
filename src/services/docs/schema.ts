@@ -28,6 +28,14 @@ export const DocsLink = Schema.Struct({
   createdAt: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "DocsLink" });
 
+export const DocsSearchIndexSchema = Schema.Array(
+  Schema.Struct({
+    link: DocsLink,
+    title: Schema.String,
+    text: Schema.String,
+  }),
+).annotate({ identifier: "DocsSearchIndex" });
+
 export const DocsItemPlatform = Schema.Struct({
   name: Schema.NonEmptyString,
   value: Schema.String.check(Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)),

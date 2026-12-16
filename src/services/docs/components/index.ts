@@ -1,9 +1,20 @@
 import { Schema } from "effect";
 import { Component, UiSchema } from "effect/ui";
 import { AsyncResult } from "effect/reactivity";
-import { DocsSearch } from "../client";
-import { DocsLocale, type DocsLink } from "../schema";
+import { DocsSearch, DocsSearchIndex } from "../client";
+import {
+  DocsLocale,
+  type DocsLink,
+  type DocsSearchIndexSchema,
+} from "../schema";
+import {
+  matchesDocsSearch,
+  normalizeDocsSearch,
+  rankDocsSearch,
+} from "../search";
 import type { DocsLayoutProps } from "./schema";
+
+export { matchesDocsSearch, normalizeDocsSearch } from "../search";
 
 export type DocsHref = (path: string, locale: typeof DocsLocale.Type) => string;
 export const defaultDocsHref: DocsHref = (path) => path;
@@ -132,17 +143,11 @@ export const docsDefaultMessages = {
   },
 };
 
-export const normalizeDocsSearch = (value: string) =>
-  value
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
-export const matchesDocsSearch = (query: string) => {
-  const terms = normalizeDocsSearch(query.trim().slice(0, 200)).split(/\s+/);
-  return (searchText: string) =>
-    terms.every((term) => searchText.includes(term));
-};
+const itemSearchText = (
+  item: (typeof DocsLayoutProps.Type.groups)[number]["items"][number],
+) =>
+  item.searchText ??
+  normalizeDocsSearch(`${item.label} ${item.description ?? ""}`);
 
 export const docsSearchGroups = (
   groups: typeof DocsLayoutProps.Type.groups,
@@ -152,14 +157,7 @@ export const docsSearchGroups = (
   return groups.map(({ label, items }) => ({
     heading: label,
     items: items
-      .filter(
-        (item) =>
-          !item.external &&
-          matches(
-            item.searchText ??
-              normalizeDocsSearch(`${item.label} ${item.description ?? ""}`),
-          ),
-      )
+      .filter((item) => !item.external && matches(itemSearchText(item)))
       .map(({ href, label, description }) => ({
         id: href,
         label,
@@ -169,6 +167,7 @@ export const docsSearchGroups = (
 };
 
 export const DocsMessage = UiSchema.TaggedEnum({
+  Opened: {},
   QueryChanged: { query: Schema.String },
   Closed: {},
   Selected: { href: Schema.String },
@@ -178,30 +177,63 @@ export const DocsEvents = UiSchema.TaggedEnum({
   Selected: { href: Schema.String },
 }).annotate({ identifier: "DocsEvents" });
 
+const DocsSearchModel = Schema.Struct({
+  query: Schema.String,
+  open: Schema.Boolean,
+}).annotate({ identifier: "DocsSearchModel" });
+type SearchProps = {
+  locale: typeof DocsLocale.Type;
+  remoteSearch?: boolean | undefined;
+};
+type IndexResult = AsyncResult.AsyncResult<
+  typeof DocsSearchIndexSchema.Type,
+  unknown
+>;
+type FallbackResult = AsyncResult.AsyncResult<readonly DocsLink[], unknown>;
+
 export const docsOptions = {
   name: "DocsLayout",
   props: Schema.Struct({
     locale: DocsLocale,
     remoteSearch: Schema.optional(Schema.Boolean),
   }),
-  model: Schema.String,
+  model: DocsSearchModel,
   message: DocsMessage,
   events: DocsEvents,
   restore: false,
   queries: {
-    search: {
-      query: DocsSearch,
-      debounce: "150 millis",
+    searchIndex: {
+      query: DocsSearchIndex,
       dropPrevious: true,
+      restore: false,
       args: ({
         props,
         model,
       }: {
-        props: { locale: "en" | "fr"; remoteSearch?: boolean | undefined };
-        model: string;
+        props: SearchProps;
+        model: typeof DocsSearchModel.Type;
+      }) =>
+        props.remoteSearch && model.open ? { locale: props.locale } : undefined,
+    },
+    fallback: {
+      query: DocsSearch,
+      debounce: "150 millis",
+      dropPrevious: true,
+      restore: false,
+      args: ({
+        props,
+        model,
+        queries,
+      }: {
+        props: SearchProps;
+        model: typeof DocsSearchModel.Type;
+        queries: { searchIndex: IndexResult };
       }) => {
-        const q = model.trim().slice(0, 200);
-        return props.remoteSearch && q
+        const q = model.query.trim().slice(0, 200);
+        return props.remoteSearch &&
+          model.open &&
+          q &&
+          AsyncResult.isFailure(queries.searchIndex)
           ? { locale: props.locale, q }
           : undefined;
       },
@@ -212,47 +244,69 @@ export const docsOptions = {
 const definition = Component.define(docsOptions);
 type DocsUpdate = Parameters<ReturnType<typeof definition.update>>[0];
 export const docsBehaviours: {
-  init: () => string;
+  init: () => typeof DocsSearchModel.Type;
   update: (
     $: DocsUpdate,
     message: typeof DocsMessage.Type,
-  ) => string | ReturnType<DocsUpdate["set"]>;
+  ) => typeof DocsSearchModel.Type | ReturnType<DocsUpdate["set"]>;
 } = {
-  init: () => "",
+  init: () => ({ query: "", open: false }),
   update: definition.update({
-    QueryChanged: (_, { query }) => query,
-    Closed: () => "",
-    Selected: ($, { href }) => $.set("").emit(DocsEvents.Selected({ href })),
+    Opened: ({ model }) => ({ ...model, open: true }),
+    QueryChanged: ({ model }, { query }) => ({ ...model, query }),
+    Closed: () => ({ query: "", open: false }),
+    Selected: ($, { href }) =>
+      $.set({ query: "", open: false }).emit(DocsEvents.Selected({ href })),
   }),
 };
 
-export const isDocsSearchLoading = (
-  query: string,
-  result: AsyncResult.AsyncResult<readonly DocsLink[], unknown> | undefined,
-  remote: boolean | undefined,
-) =>
-  !!remote &&
-  !!query.trim() &&
-  (!result || AsyncResult.isInitial(result) || AsyncResult.isWaiting(result));
-
-export const searchGroups = (
+export const docsSearchResults = (
   groups: typeof DocsLayoutProps.Type.groups,
   query: string,
-  result: AsyncResult.AsyncResult<readonly DocsLink[], unknown> | undefined,
+  result: IndexResult | undefined,
   remote: boolean | undefined,
   href: (path: string) => string = (path) => path,
-) =>
-  !remote || !query.trim()
-    ? docsSearchGroups(groups, query)
-    : result && AsyncResult.isSuccess(result)
-      ? [
-          {
-            heading: "",
-            items: result.value.map((page) => ({
-              id: href(page.path),
-              label: page.title,
-              description: page.description,
-            })),
-          },
-        ]
-      : [];
+  fallback?: FallbackResult,
+) => {
+  if (!remote || !query.trim())
+    return { groups: docsSearchGroups(groups, query), loading: false };
+
+  const linkItem = (link: DocsLink) => ({
+    id: href(link.path),
+    label: link.title,
+    description: link.description,
+  });
+  const items =
+    result && AsyncResult.isSuccess(result)
+      ? rankDocsSearch(result.value, query).map(({ link }) => linkItem(link))
+      : fallback && AsyncResult.isSuccess(fallback)
+        ? fallback.value.map(linkItem)
+        : rankDocsSearch(
+            groups.flatMap(({ items }) =>
+              items
+                .filter((item) => !item.external)
+                .map((item) => ({
+                  item,
+                  title: normalizeDocsSearch(item.label),
+                  text: itemSearchText(item),
+                })),
+            ),
+            query,
+          ).map(({ item }) => ({
+            id: item.href,
+            label: item.label,
+            description: item.description,
+          }));
+  return {
+    groups: [{ heading: "", items }],
+    loading:
+      items.length === 0 &&
+      (result && AsyncResult.isFailure(result)
+        ? !fallback ||
+          AsyncResult.isInitial(fallback) ||
+          AsyncResult.isWaiting(fallback)
+        : !result ||
+          AsyncResult.isInitial(result) ||
+          AsyncResult.isWaiting(result)),
+  };
+};

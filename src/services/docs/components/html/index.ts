@@ -30,9 +30,8 @@ import {
   docsPageNeighbors,
   docsSidebarGroups,
   isDocsDocumentLoading,
-  isDocsSearchLoading,
   docsOptions,
-  searchGroups,
+  docsSearchResults,
   type DocsHref,
 } from "../index";
 import {
@@ -41,7 +40,11 @@ import {
   DocsPageLink,
   DocsPropsSchema,
 } from "../schema";
-import { DocsDocument, docsSearchLayer } from "../../client";
+import {
+  DocsDocument,
+  docsSearchIndexLayer,
+  docsSearchLayer,
+} from "../../client";
 import { MarkdownContent } from "../../../../components/markdown/html";
 import { markdownTitleClass } from "../../../../components/markdown/classes";
 import { MarkdownContentPropsSchema } from "../../../../components/markdown/schema";
@@ -67,7 +70,7 @@ const createDocsLayout = (href: DocsHref) =>
   })
     .make({
       ...docsBehaviours,
-      view: (h, query) => {
+      view: (h, { query }) => {
         const {
           brand,
           locale,
@@ -143,25 +146,21 @@ const createDocsLayout = (href: DocsHref) =>
                     placeholder: searchLabel,
                     inputPlaceholder: searchLabel,
                     emptyMessage: searchEmpty,
-                    loading: isDocsSearchLoading(
-                      query,
-                      h.queries.search,
-                      h.props.remoteSearch,
-                    ),
                     enableShortcut,
                     shouldFilter: false,
-                    groups: searchGroups(
+                    ...docsSearchResults(
                       groups,
                       query,
-                      h.queries.search,
+                      h.queries.searchIndex,
                       h.props.remoteSearch,
                       (path) => href(path, locale),
+                      h.queries.fallback,
                     ),
                   },
                   onEmit: {
                     QueryChanged: Message.QueryChanged,
                     OpenChanged: ({ open }) =>
-                      open ? undefined : Message.Closed(),
+                      open ? Message.Opened() : Message.Closed(),
                     Selected: ({ id }) => Message.Selected({ href: id }),
                   },
                 }),
@@ -176,7 +175,10 @@ const createDocsLayout = (href: DocsHref) =>
         );
       },
     })
-    .pipe(Component.provide(docsSearchLayer));
+    .pipe(
+      Component.provide(docsSearchIndexLayer),
+      Component.provide(docsSearchLayer),
+    );
 
 export const DocsLayout = createDocsLayout(defaultDocsHref);
 

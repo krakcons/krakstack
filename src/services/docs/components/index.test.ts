@@ -10,10 +10,10 @@ import {
   docsBehaviours,
   docsPageNeighbors,
   isDocsDocumentLoading,
-  isDocsSearchLoading,
   docsSearchGroups,
+  docsSearchResults,
 } from "./index";
-import { docsSearchLayer } from "../client";
+import { docsSearchIndexLayer, docsSearchLayer } from "../client";
 
 it("loads a new docs article without hiding the current article on refresh", () => {
   const page = { slug: "introduction", locale: "en" };
@@ -29,23 +29,35 @@ it("loads a new docs article without hiding the current article on refresh", () 
   ).toBe(false);
 });
 
-it("shows loading only while a nonempty remote search is pending", () => {
-  expect(isDocsSearchLoading("guide", undefined, true)).toBe(true);
-  expect(isDocsSearchLoading("guide", AsyncResult.initial(true), true)).toBe(
+it("shows ranked navigation matches before the index loads or if it fails", () => {
+  const groups = [
+    {
+      label: "Guides",
+      items: [
+        { href: "/fr/docs/api", label: "API", description: "Un modèle" },
+        { href: "/fr/docs/template", label: "Modèle" },
+      ],
+    },
+  ];
+  for (const result of [
+    undefined,
+    AsyncResult.initial(true),
+    AsyncResult.fail("unavailable"),
+  ]) {
+    const search = docsSearchResults(groups, "modele", result, true);
+    expect(search.loading).toBe(false);
+    expect(search.groups[0]?.items.map(({ id }) => id)).toEqual([
+      "/fr/docs/template",
+      "/fr/docs/api",
+    ]);
+  }
+  expect(docsSearchResults(groups, "jeton", undefined, true).loading).toBe(
     true,
   );
-  expect(
-    isDocsSearchLoading(
-      "guide",
-      AsyncResult.success([], { waiting: true }),
-      true,
-    ),
-  ).toBe(true);
-  expect(isDocsSearchLoading("guide", AsyncResult.success([]), true)).toBe(
+  expect(docsSearchResults(groups, " ", undefined, true).loading).toBe(false);
+  expect(docsSearchResults(groups, "jeton", undefined, false).loading).toBe(
     false,
   );
-  expect(isDocsSearchLoading(" ", undefined, true)).toBe(false);
-  expect(isDocsSearchLoading("guide", undefined, false)).toBe(false);
 });
 
 it("finds neighboring articles in visible sidebar order across sections", () => {
@@ -81,7 +93,10 @@ it.effect(
           ...docsBehaviours,
           view: () => View.text(""),
         })
-        .pipe(Component.provide(docsSearchLayer));
+        .pipe(
+          Component.provide(docsSearchIndexLayer),
+          Component.provide(docsSearchLayer),
+        );
       const story = yield* Story.make(model, { locale: "fr" });
       const groups = [
         {
@@ -100,18 +115,22 @@ it.effect(
 
       story.send(DocsMessage.QueryChanged({ query: "personnalisé jeton" }));
       expect(
-        docsSearchGroups(groups, story.model)[0]?.items.map(({ id }) => id),
+        docsSearchGroups(groups, story.model.query)[0]?.items.map(
+          ({ id }) => id,
+        ),
       ).toEqual(["/fr/docs/api"]);
       story
         .send(DocsMessage.Selected({ href: "/fr/docs/api" }))
         .emitted(DocsEvents.Selected({ href: "/fr/docs/api" }));
-      expect(story.model).toBe("");
+      expect(story.model).toEqual({ query: "", open: false });
 
       story
         .send(DocsMessage.QueryChanged({ query: "API" }))
         .send(DocsMessage.Closed());
       expect(
-        docsSearchGroups(groups, story.model)[0]?.items.map(({ id }) => id),
+        docsSearchGroups(groups, story.model.query)[0]?.items.map(
+          ({ id }) => id,
+        ),
       ).toEqual(["/fr/docs", "/fr/docs/api"]);
     }),
 );

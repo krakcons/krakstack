@@ -84,6 +84,11 @@
       "target": "services/docs/index.ts"
     },
     {
+      "path": "src/services/docs/search.ts",
+      "type": "registry:lib",
+      "target": "services/docs/search.ts"
+    },
+    {
       "path": "src/services/docs/markdown.server.ts",
       "type": "registry:lib",
       "target": "services/docs/markdown.server.ts"

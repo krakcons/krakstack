@@ -151,8 +151,10 @@ workflow payloads rather than depending on a live request context.
   sends page-level `404` or `301` responses based on `page` and `redirectTo`;
   the document API returns those values as data. React passes `initialData`
   into `<Docs>`; Effect UI HTML provides `Docs.documentQueryLayer` during SSR
-  and hydrates with `docsBrowserDocumentLayer`. The browser uses the typed
-  client for search and for article reads that weren't already hydrated.
+  and hydrates with `docsBrowserDocumentLayer`. Search starts with the navigation
+  links. Opening search loads the compressed, cacheable `/api/docs/search-index`
+  for the active locale. The browser filters it locally and falls back to
+  `/api/docs/search` only if the index request fails.
   See the [React](../src/services/docs/components/react/usage.tsx) and
   [HTML](../src/services/docs/components/html/usage.ts) integrations.
 - **Assets:** The browser uses `AssetsClient` and the shared asset library

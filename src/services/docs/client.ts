@@ -8,6 +8,7 @@ import {
   DocsLink,
   DocsLocale,
   DocsRequest,
+  DocsSearchIndexSchema,
 } from "./schema";
 
 export const makeDocsClient = (
@@ -48,6 +49,28 @@ export const docsSearchLayer = DocsSearch.toLayer(({ locale, q }) =>
   Effect.gen(function* () {
     const client = yield* makeDocsClient({ baseUrl: window.location.origin });
     return yield* client.docs.search({ query: { locale, q } });
+  }).pipe(
+    Effect.provide(FetchHttpClient.layer),
+    Effect.mapError(() => "unavailable" as const),
+  ),
+);
+
+export class DocsSearchIndex extends Query.Service<DocsSearchIndex>()(
+  "Docs/SearchIndex",
+  {
+    args: Schema.Struct({ locale: DocsLocale }),
+    success: DocsSearchIndexSchema,
+    error: Schema.Literal("unavailable"),
+    staleTime: "5 minutes",
+  },
+) {}
+
+export const docsSearchIndexLayer = DocsSearchIndex.toLayer((query) =>
+  Effect.gen(function* () {
+    if (typeof window === "undefined")
+      return yield* Effect.fail("unavailable" as const);
+    const client = yield* makeDocsClient({ baseUrl: window.location.origin });
+    return yield* client.docs.searchIndex({ query });
   }).pipe(
     Effect.provide(FetchHttpClient.layer),
     Effect.mapError(() => "unavailable" as const),

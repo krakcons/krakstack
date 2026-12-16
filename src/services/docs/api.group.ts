@@ -11,6 +11,7 @@ import {
   DocsLink,
   DocsLocale,
   DocsRequest,
+  DocsSearchIndexSchema,
 } from "./schema";
 export {
   DocsLink,
@@ -47,6 +48,17 @@ export const DocsApiGroup = HttpApiGroup.make("docs")
         summary: "List documentation navigation",
         description:
           "Returns the ordered article links for the requested locale, including their section and canonical path, without article bodies.",
+      }),
+    ),
+    HttpApiEndpoint.get("searchIndex", "/docs/search-index", {
+      query: Schema.Struct({ locale: DocsLocale }),
+      success: DocsSearchIndexSchema,
+      error: HttpApiError.InternalServerError,
+    }).annotateMerge(
+      OpenApi.annotations({
+        summary: "Load the documentation search index",
+        description:
+          "Returns localized links and normalized plain text for client-side search.",
       }),
     ),
     HttpApiEndpoint.get("search", "/docs/search", {

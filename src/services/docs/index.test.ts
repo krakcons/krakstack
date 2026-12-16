@@ -13,7 +13,7 @@ it("includes documentation operations in the root OpenAPI reference", () => {
   expect(spec.tags).toContainEqual(
     expect.objectContaining({ name: "Docs", description: expect.any(String) }),
   );
-  for (const endpoint of ["document", "navigation", "search"]) {
+  for (const endpoint of ["document", "navigation", "search", "search-index"]) {
     expect(spec.paths[`/api/docs/${endpoint}`]?.get).toMatchObject({
       tags: ["Docs"],
       summary: expect.any(String),
@@ -114,6 +114,30 @@ Un jeton personnalisé.
       expect(yield* Effect.promise(() => fr.json())).toEqual(result.links);
       const en = yield* search("en");
       expect(yield* Effect.promise(() => en.json())).toEqual([]);
+      for (const locale of ["en", "fr"]) {
+        const response = yield* Effect.promise(() =>
+          web.handler(
+            new Request(
+              `http://localhost/api/docs/search-index?locale=${locale}`,
+            ),
+          ),
+        );
+        expect(response.status).toBe(200);
+        expect(response.headers.get("cache-control")).toBe(
+          "public, max-age=300",
+        );
+        expect(yield* Effect.promise(() => response.json())).toEqual(
+          locale === "en"
+            ? []
+            : [
+                {
+                  link: result.links[0],
+                  title: "modele",
+                  text: expect.stringContaining("jeton personnalise"),
+                },
+              ],
+        );
+      }
     }).pipe(Effect.provide(NodeFileSystem.layer)),
 );
 
