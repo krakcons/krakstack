@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-cert-manager",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "title": { "en": "cert-manager", "fr": "cert-manager" },
+    "description": {
+      "en": "Install cert-manager and declare Kubernetes certificate issuers with Alchemy.",
+      "fr": "Installez cert-manager et déclarez des émetteurs de certificats Kubernetes avec Alchemy."
+    },
+    "section": "providers",
+    "order": 183,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ]
+    }
+  }
+}

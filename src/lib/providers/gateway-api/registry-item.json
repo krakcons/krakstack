@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-gateway-api",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "title": { "en": "Gateway API", "fr": "Gateway API" },
+    "description": {
+      "en": "Declare typed Kubernetes HTTP routes and cross-namespace references with Alchemy.",
+      "fr": "Déclarez des routes HTTP Kubernetes et des références entre espaces de noms avec Alchemy."
+    },
+    "section": "providers",
+    "order": 185,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ]
+    }
+  }
+}

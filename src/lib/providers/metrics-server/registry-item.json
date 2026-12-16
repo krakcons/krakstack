@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-metrics-server",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "title": { "en": "Metrics Server", "fr": "Metrics Server" },
+    "description": {
+      "en": "Install the Kubernetes resource metrics API with Alchemy.",
+      "fr": "Installez l’API Kubernetes de métriques de ressources avec Alchemy."
+    },
+    "section": "providers",
+    "order": 188,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ]
+    }
+  }
+}

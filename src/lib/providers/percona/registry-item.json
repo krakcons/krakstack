@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-percona",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "title": {
+      "en": "Percona Server for MySQL",
+      "fr": "Percona Server for MySQL"
+    },
+    "description": {
+      "en": "Install the Percona Server for MySQL operator with Alchemy.",
+      "fr": "Installez l’opérateur Percona Server for MySQL avec Alchemy."
+    },
+    "section": "providers",
+    "order": 190,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ]
+    }
+  }
+}

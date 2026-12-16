@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provider-kubeai",
+  "type": "registry:lib",
+  "meta": {
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-15",
+    "title": { "en": "KubeAI", "fr": "KubeAI" },
+    "description": {
+      "en": "Install KubeAI and declare inference models on Kubernetes with Alchemy.",
+      "fr": "Installez KubeAI et déclarez des modèles d’inférence sur Kubernetes avec Alchemy."
+    },
+    "section": "providers",
+    "order": 187,
+    "install": {
+      "packages": [
+        "@krak-stack/registry",
+        "alchemy@2.0.0-beta.88",
+        "@alchemy.run/kubernetes@2.0.0-beta.88",
+        "effect@^4.2.0"
+      ]
+    }
+  }
+}
