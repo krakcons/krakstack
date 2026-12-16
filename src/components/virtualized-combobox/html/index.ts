@@ -74,6 +74,7 @@ export const VirtualizedCombobox = Html.component({
         disabled: props.disabled,
         id: props.triggerId,
         placeholder: props.triggerLabel ?? props.placeholder,
+        align: "start",
         sideOffset: 6,
         inputInPopup: true,
         virtualized: true,
