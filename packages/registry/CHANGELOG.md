@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.31
+
+### Patch Changes
+
+- c94a0fe: Add `columnDefs[].cellRenderer` to the Effect UI HTML DataTable, matching where React configures custom cells. Render links or child components without changing the values used for search, sorting, filtering, or export.
+
 ## 0.11.30
 
 ### Patch Changes
