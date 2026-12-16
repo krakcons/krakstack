@@ -1,5 +1,12 @@
 # @krak-stack/registry
 
+## 0.11.33
+
+### Patch Changes
+
+- f3bedbd: Keep DataTable text and list badge icons at the same size, even when list badges are inside a button.
+- Add an Effect UI HTML adapter for TanStack Charts with optional custom rendering and isolated SVG resources, plus shared shadcn themes and opt-in standard, spring, and lightweight motion presets for React and Effect UI HTML.
+
 ## 0.11.32
 
 ### Patch Changes

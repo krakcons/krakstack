@@ -1,6 +1,6 @@
 {
   "name": "@krak-stack/registry",
-  "version": "0.11.32",
+  "version": "0.11.33",
   "description": "Tree-shakable KrakStack components and Effect services.",
   "license": "MIT",
   "repository": {
@@ -142,6 +142,10 @@
     "./*/html": {
       "types": "./dist/components/*/html/index.d.ts",
       "import": "./dist/components/*/html/index.js"
+    },
+    "./charts/motion": {
+      "types": "./dist/components/charts/motion.d.ts",
+      "import": "./dist/components/charts/motion.js"
     },
     "./support": {
       "types": "./dist/components/support/react/index.d.ts",
@@ -674,6 +678,7 @@
     "@lucas-barake/effect-form": "1.1.1",
     "@lucas-barake/effect-form-react": "1.1.0",
     "@react-email/editor": "^1.8.13",
+    "@tanstack/charts": "^1.5.0",
     "@tanstack/highlight": "^0.0.10",
     "@tanstack/form-core": "^1.33.0",
     "@tanstack/react-form": "^1.33.0",
@@ -755,6 +760,9 @@
       "optional": true
     },
     "@tanstack/highlight": {
+      "optional": true
+    },
+    "@tanstack/charts": {
       "optional": true
     },
     "@tanstack/form-core": {

@@ -52,6 +52,7 @@
     "@lucas-barake/effect-form": "1.1.1",
     "@lucas-barake/effect-form-react": "1.1.0",
     "@react-email/editor": "^1.8.13",
+    "@tanstack/charts": "^1.5.0",
     "@shadcn/react": "^0.2.1",
     "@tailwindcss/vite": "^4.3.1",
     "@tanstack/form-core": "^1.33.0",

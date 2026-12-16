@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "charts",
+  "type": "registry:component",
+  "meta": {
+    "createdAt": "2026-12-16",
+    "updatedAt": "2026-12-16",
+    "title": {
+      "en": "Charts",
+      "fr": "Graphiques"
+    },
+    "description": {
+      "en": "Define a chart with TanStack Charts and render it in React or Effect UI HTML.",
+      "fr": "Définissez un graphique avec TanStack Charts et affichez-le dans React ou Effect UI HTML."
+    },
+    "section": "components",
+    "order": 106
+  }
+}

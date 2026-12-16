@@ -250,6 +250,22 @@ const registryPage = (
 };
 
 const packagePage = (page: DocsPage): DocsPage => {
+  if (page.slug === "charts" && page.itemExamples) {
+    return {
+      ...page,
+      itemExamples: {
+        platforms: page.itemExamples.platforms.map((platform) => ({
+          ...platform,
+          packageCommand: "bun add @tanstack/charts @krak-stack/registry",
+          packagePath:
+            platform.value === "react"
+              ? "@tanstack/charts/react"
+              : "@krak-stack/registry/charts/html",
+          dependencies: ["@tanstack/charts", "@krak-stack/registry"],
+        })),
+      },
+    };
+  }
   const feature = /^packages\/notifications\/src\/components\/([^/]+)\//.exec(
     page.sourceFile ?? "",
   )?.[1];
