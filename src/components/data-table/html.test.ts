@@ -37,6 +37,54 @@ const checkbox = (name: string) => HtmlLocator.role("checkbox", { name });
 const item = (name: string) => HtmlLocator.role("menuitem", { name });
 
 describe("DataTable HTML", () => {
+  it.effect("renders URL cells without changing search or activating their row", () =>
+    Effect.gen(function* () {
+      const url = "https://example.com/statements";
+      const UrlCell = Html.component({
+        name: "UrlCell",
+        props: Schema.Struct({ url: Schema.String, account: Schema.String }),
+        model: Schema.Null,
+        message: Schema.Never,
+      }).make({
+        init: () => null,
+        update: {},
+        view: (h) => h.a.attrs({ href: h.props.url, target: "_blank", rel: "noopener noreferrer" })
+          .children(`Open ${h.props.account}`),
+      });
+      const play = yield* HtmlPlay.make(DataTable, {
+        label: "Accounts",
+        rowActivation: true,
+        columnDefs: [
+          { id: "name", headerName: "Name", type: "text" },
+          {
+            id: "url",
+            headerName: "URL",
+            type: "text",
+            cellRenderer: (h, { value, row }) => typeof value === "string"
+              ? UrlCell(h, { key: row.id, props: { url: value, account: row.label } })
+              : undefined,
+          },
+        ],
+        rowData: [
+          { id: "bank", label: "Bank", cells: { name: "Bank", url } },
+          { id: "cash", label: "Cash", cells: { name: "Cash", url: null } },
+        ],
+      });
+      const link = HtmlLocator.role("link", { name: "Open Bank" });
+      yield* play.expect(link).toHaveAttribute("href", url);
+      yield* play.expect(HtmlLocator.role("cell", { name: "—" })).toExist();
+      yield* play.click(link);
+      yield* play.expectIgnored();
+      expect(play.root.emitted).not.toContainEqual(DataTableEvents.RowActivated({ rowId: "bank" }));
+      yield* play.click(HtmlLocator.role("cell", { name: "Bank" }));
+      expect(play.root.emitted).toContainEqual(DataTableEvents.RowActivated({ rowId: "bank" }));
+      yield* play.type(HtmlLocator.role("searchbox", { name: "Search" }), "example.com");
+      yield* TestClock.adjust("250 millis");
+      yield* play.expect(link).toExist();
+      yield* play.expect(HtmlLocator.role("cell", { name: "Cash" })).toBeAbsent();
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+
   it.effect(
     "routes an empty-state action to the component that supplied it",
     () =>

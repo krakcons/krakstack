@@ -4,6 +4,8 @@
 
 Fournissez des colonnes et des lignes avec des identifiants stables. Chaque ligne contient un libellé et un objet `cells` indexé par les identifiants de colonne. Le tableau affiche du texte, des nombres, des références, des booléens et des listes. Activez `editable` pour modifier un booléen. Dans une colonne de liste, fournissez `options` pour ajouter des éléments et `allowRemove` pour les retirer.
 
+Définissez `cellRenderer` sur une colonne de `columnDefs`, comme dans React. Dans Effect UI HTML, la fonction reçoit l’assistant HTML et `{ value, row, column }` et peut renvoyer du balisage ou un composant enfant. Renvoyez `undefined` pour conserver le rendu par défaut. Les cellules personnalisées gèrent leurs propres interactions; la recherche, le tri, le filtrage et l’exportation utilisent toujours la valeur d’origine.
+
 L’application gère les données et la sélection. Reportez `SelectionChanged` dans `selection.selectedRowIds`. La case d’en-tête ne modifie que les lignes sélectionnables de la page filtrée actuelle. `CellEditRequested`, `RowActionRequested` et `BulkActionRequested` transmettent des identifiants stables. Définissez `primaryActionId` sur une action activée pour rendre les cellules non interactives cliquables et afficher un bouton accessible au clavier. L’application confirme et enregistre les changements, puis fournit les lignes mises à jour.
 
 Le menu des actions groupées compte et cible uniquement les lignes sélectionnées fournies dans `rowData`. En mode serveur, seules les lignes de la page chargée sont ciblées. Les sélections des autres pages sont conservées.

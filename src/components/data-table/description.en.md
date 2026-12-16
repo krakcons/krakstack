@@ -10,6 +10,8 @@ HTML takes schema-backed columns and rows: use stable column and row IDs, a read
 
 The host owns rows and selection. Apply `SelectionChanged` to `selection.selectedRowIds`; the header checkbox changes only the selectable rows on the current filtered page. `CellEditRequested` includes the row ID, column ID, and `SetBoolean`, `AddItem`, or `RemoveItem` payload. `RowActionRequested` and `BulkActionRequested` carry action IDs and the targeted row IDs. Set a row’s `primaryActionId` to an enabled action to make its non-interactive cells clickable and expose a keyboard-accessible action button. Handle persistence and confirmation in your app, then pass updated rows.
 
+Set `cellRenderer` on a column in `columnDefs`, as in React. In Effect UI HTML the callback receives the HTML helper and `{ value, row, column }`, and can return markup or a child component. Return `undefined` to use the default renderer. Custom cells handle their own interactions; searching, sorting, filtering, and export still use the original cell value.
+
 The bulk-action menu counts and targets only selected rows supplied in `rowData`. In server mode, this means selected rows on the fetched page; off-page selections are preserved but not included in bulk actions.
 
 Like React, HTML accepts `initialState` for local query defaults, or `state` for a host-controlled query. Handle `StateChanged` to apply a new page, page size, search, sort, or filter. The existing `sort`, `sortMode`, and `SortChanged` remain available for sorting-only integrations.

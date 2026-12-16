@@ -1,4 +1,4 @@
-import { Array as Arr, Schema, Stream } from "effect";
+import { Array as Arr, Predicate, Schema, Stream, Tuple } from "effect";
 import { Mount, UiSchema, type Component, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Checkbox, Menu, Menubar, Select, VirtualList } from "effect/ui/kit";
@@ -104,11 +104,13 @@ import {
 } from "../index";
 import type {
   DataTableAction,
+  DataTableCellValue,
   DataTableColumn,
   DataTableRow,
   DataTableRowAction,
 } from "../schema";
 import {
+  DataTableColumnSchema,
   DataTableHtmlStatusSchema,
   DataTablePropsSchema,
   DataTablePreferencesSchema,
@@ -257,8 +259,31 @@ const FilterSelect = Html.component({
     }),
 });
 
+export interface DataTableCellRendererContext {
+  readonly column: DataTableColumn;
+  readonly row: DataTableRow;
+  readonly value: DataTableCellValue | undefined;
+}
+
+/** Overrides a cell's presentation without changing the value used for table operations. */
+export type DataTableCellRenderer = <Msg>(
+  h: Html.H<Msg>,
+  context: DataTableCellRendererContext,
+) => View.Input<Msg>;
+
+const CellRenderer = Schema.declare<DataTableCellRenderer>(
+  (value): value is DataTableCellRenderer => Predicate.isFunction(value),
+).annotate({ identifier: "DataTableHtmlCellRenderer" });
+
+const HtmlColumn = DataTableColumnSchema.mapMembers(
+  Tuple.map(Schema.fieldsAssign({ cellRenderer: Schema.optionalKey(CellRenderer) })),
+).annotate({ identifier: "DataTableHtmlColumn" });
+
+export type DataTableHtmlColumn = typeof HtmlColumn.Type;
+
 const htmlProps = DataTablePropsSchema.mapFields((fields) => ({
   ...fields,
+  columnDefs: Schema.Array(HtmlColumn),
   status: Schema.optionalKey(DataTableHtmlStatusSchema),
 })).annotate({ identifier: "DataTableHtmlProps" });
 
@@ -1014,6 +1039,8 @@ export const DataTable = Html.component({
       });
       return { children };
     };
+    const renderCustomCell = (column: DataTableHtmlColumn, row: DataTableRow) =>
+      column.cellRenderer?.(h, { column, row, value: row.cells[column.id] });
     const cell = (column: DataTableColumn, row: DataTableRow) => {
       const value = row.cells[column.id];
       const empty = column.emptyLabel ?? "—";
@@ -1498,6 +1525,7 @@ export const DataTable = Html.component({
             .on("keydown", ignoreActivation)
             .children(dragHandle(row)),
         columns.map((column) => {
+          const rendered = renderCustomCell(column, row);
           const td = h.td
             .key(column.id)
             .attr("data-slot", "table-cell")
@@ -1518,8 +1546,9 @@ export const DataTable = Html.component({
               .class(
                 cn(tableClasses.cellContent, column.truncate && "truncate"),
               )
-              .children(cell(column, row));
+              .children(rendered === undefined ? cell(column, row) : rendered);
           if (
+            rendered !== undefined ||
             column.type === "list" ||
             (column.type === "boolean" && isTableBoolean(row.cells[column.id]))
           ) {
@@ -1565,7 +1594,9 @@ export const DataTable = Html.component({
     };
     const galleryValue = (id: string, row: DataTableRow) => {
       const column = props.columnDefs.find((column) => column.id === id);
-      return column ? cell(column, row) : "";
+      if (!column) return "";
+      const rendered = renderCustomCell(column, row);
+      return rendered === undefined ? cell(column, row) : rendered;
     };
     const renderCard = (
       row: DataTableRow,
@@ -1578,7 +1609,11 @@ export const DataTable = Html.component({
       const primary = row.actions?.find(
         ({ id, disabled }) => row.primaryActionId === id && !disabled,
       );
-      const name = galleryValue(gallery.name, row) || row.label;
+      const nameColumn = props.columnDefs.find((column) => column.id === gallery.name);
+      const renderedName = nameColumn && renderCustomCell(nameColumn, row);
+      const name = renderedName === undefined
+        ? (nameColumn && cell(nameColumn, row)) || row.label
+        : renderedName;
       const activate = props.rowActivation
         ? Message.RowActivated({ rowId: row.id })
         : primary &&
@@ -1599,7 +1634,7 @@ export const DataTable = Html.component({
             .attrs({ src: image, alt: "", loading: "lazy" })
             .class("aspect-video w-full rounded object-cover"),
         h.h3.class("font-medium").children(
-          activate
+          activate && renderedName === undefined
             ? Button(h, {
                 variant: "ghost",
                 onPress: activate,
@@ -1617,7 +1652,7 @@ export const DataTable = Html.component({
               (column?.type === "text" || column?.type === "list") &&
               column.display === "badge"
             )
-              return h.div.key(id).children(cell(column, row));
+              return h.div.key(id).children(galleryValue(id, row));
             return h.span
               .key(id)
               .class("bg-muted rounded px-2 py-1 text-xs")
