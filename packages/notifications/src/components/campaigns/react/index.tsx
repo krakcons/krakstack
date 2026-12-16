@@ -242,7 +242,7 @@ export const SendCampaignAdmin = ({
           {m.create}
         </Button>
       </header>
-      {(error || (failure && !creating)) && (
+      {(creating || confirming ? error : error || failure) && (
         <p role="alert">{error || failure}</p>
       )}
       <DataTable
