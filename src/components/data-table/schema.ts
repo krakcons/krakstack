@@ -290,6 +290,7 @@ const DataTableFieldSchema = Schema.Union([
       Schema.Record(Schema.String, TableIconSchema),
     ),
     display: Schema.optionalKey(Schema.Literals(["list", "icon", "badge"])),
+    typeOptions: Schema.optionalKey(DataTableBadgeOptionsSchema),
     visibleCount: Schema.optionalKey(
       Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
     ),

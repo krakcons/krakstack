@@ -494,6 +494,7 @@ export interface DataTableListItemContext<TData> {
 export interface DataTableListOptions {
   emptyLabel: ReactNode;
   display?: "list" | "icon" | "badge" | undefined;
+  badgeOptions?: DataTableBadgeOptions["options"];
   locale?: string | undefined;
   messages?: DataTableMessageTranslations | undefined;
   visibleCount?: number | undefined;
@@ -1669,6 +1670,41 @@ const getSelectedRows = <TData extends RowData>(
     .filter((row) => store.state.rowSelection[row.id])
     .map((row) => row.data);
 
+const DataTableValueBadge = ({
+  variant,
+  label,
+  icon,
+}: {
+  variant: NonNullable<DataTableBadgeOption["variant"]>;
+  label: string;
+  icon?: ReactNode;
+}) => {
+  const tone =
+    variant === "success" || variant === "info" || variant === "muted"
+      ? tableBadgeTones[variant]
+      : undefined;
+  return (
+    <Badge
+      variant={
+        variant === "success" || variant === "info" || variant === "muted"
+          ? "outline"
+          : variant
+      }
+      className={tone}
+    >
+      {icon && (
+        <span
+          aria-hidden="true"
+          className="inline-flex shrink-0 [&_svg]:size-3"
+        >
+          {icon}
+        </span>
+      )}
+      {label}
+    </Badge>
+  );
+};
+
 const renderCell = <TData extends RowData>(
   row: DataTableModelRow<TData>,
   column: DataTableColumn<TData>,
@@ -1690,30 +1726,12 @@ const renderCell = <TData extends RowData>(
     if (colDef.valueFormatter) return colDef.valueFormatter(params);
     const badge = tableBadge(value, colDef.typeOptions);
     if (!badge) return colDef.typeOptions?.emptyLabel ?? "—";
-    const { variant, label, option } = badge;
-    const tone =
-      variant === "success" || variant === "info" || variant === "muted"
-        ? tableBadgeTones[variant]
-        : undefined;
     return (
-      <Badge
-        variant={
-          variant === "success" || variant === "info" || variant === "muted"
-            ? "outline"
-            : variant
-        }
-        className={tone}
-      >
-        {option?.icon && (
-          <span
-            aria-hidden="true"
-            className="inline-flex shrink-0 [&_svg]:size-3"
-          >
-            {option.icon}
-          </span>
-        )}
-        {label}
-      </Badge>
+      <DataTableValueBadge
+        variant={badge.variant}
+        label={badge.label}
+        icon={badge.option?.icon}
+      />
     );
   }
   if (colDef.type === "reference") {
@@ -4717,6 +4735,7 @@ const EditableDataTableListCell = ({
   options,
   items,
   display,
+  badgeOptions,
   visibleCount,
   totalCount,
   actionsLabel,
@@ -4799,6 +4818,7 @@ const EditableDataTableListCell = ({
               emptyLabel={emptyLabel}
               items={selected}
               display={display}
+              badgeOptions={badgeOptions}
               showMenu={false}
               visibleCount={visibleCount}
               totalCount={selectedTotal}
@@ -5039,6 +5059,7 @@ const DataTableListSummaryContent = ({
   messages,
   totalCount = items.length,
   display = defaultDataTableListDisplay,
+  badgeOptions,
   showMenu,
   visibleCount = 3,
 }: DataTableListSummaryProps & { showMenu: boolean }) => {
@@ -5082,14 +5103,20 @@ const DataTableListSummaryContent = ({
   if (display === "badge") {
     return (
       <span className="inline-flex min-w-0 flex-wrap items-center gap-1">
-        {visible.map((item, index) => (
-          <Badge
-            key={item.value ?? `${item.label}-${index}`}
-            variant="secondary"
-          >
-            {item.label}
-          </Badge>
-        ))}
+        {visible.map((item, index) => {
+          const badge = tableBadge(
+            item.value ?? item.label,
+            badgeOptions && { options: badgeOptions },
+          );
+          return (
+            <DataTableValueBadge
+              key={item.value ?? `${item.label}-${index}`}
+              label={badge?.option?.label ?? item.label}
+              variant={badge?.variant ?? "secondary"}
+              icon={badge?.option?.icon}
+            />
+          );
+        })}
         {remaining ? <Badge variant="secondary">+{remaining}</Badge> : null}
         {remaining && showMenu ? (
           <DataTableListMenu

@@ -1175,12 +1175,26 @@ export const DataTable = Html.component({
             h.span
               .class("inline-flex min-w-0 flex-wrap items-center gap-1")
               .children(
-                visible.map(({ value, label }) =>
-                  h.span
+                visible.map(({ value, label }) => {
+                  const badge = tableBadge(value, column.typeOptions);
+                  const icon = badge?.option?.icon;
+                  return h.span
                     .key(value)
-                    .class(cn(badgeClass, badgeVariants.secondary))
-                    .children(label),
-                ),
+                    .class(
+                      cn(
+                        badgeClass,
+                        badgeVariants[badge?.variant ?? "secondary"],
+                      ),
+                    )
+                    .children(
+                      icon &&
+                        h.span
+                          .attr("aria-hidden", "true")
+                          .class("inline-flex shrink-0")
+                          .children(icon(h, { size: 12 })),
+                      badge?.option?.label ?? label,
+                    );
+                }),
                 overflow > 0 &&
                   h.span
                     .class(cn(badgeClass, badgeVariants.secondary))

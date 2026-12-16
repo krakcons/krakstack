@@ -4,7 +4,8 @@ import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { TestClock } from "effect/testing";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
-import { TestHost } from "effect/ui/testing";
+import { Locator, TestHost } from "effect/ui/testing";
+import { Search } from "@/lib/lucide-effect";
 import { DataTable, DataTableEdit, DataTableEvents } from "./html";
 import { DataTableMessage } from "./index";
 import { Preview } from "./html/preview";
@@ -37,6 +38,47 @@ const checkbox = (name: string) => HtmlLocator.role("checkbox", { name });
 const item = (name: string) => HtmlLocator.role("menuitem", { name });
 
 describe("DataTable HTML", () => {
+  it.effect(
+    "renders configured icons in list badges without changing unconfigured labels",
+    () =>
+      Effect.gen(function* () {
+        const play = yield* HtmlPlay.make(DataTable, {
+          label: "Categories",
+          columnDefs: [
+            {
+              id: "categories",
+              headerName: "Categories",
+              type: "list",
+              display: "badge",
+              typeOptions: {
+                options: [{
+                  value: "software",
+                  icon: (h) => Search(h).attr("data-icon", "software"),
+                }],
+              },
+            },
+          ],
+          rowData: [
+            {
+              id: "charge",
+              label: "Charge",
+              cells: {
+                categories: [
+                  { value: "software", label: "Software" },
+                  { value: "subscription", label: "Subscription" },
+                ],
+              },
+            },
+          ],
+        });
+        const summary = HtmlLocator.role("cell");
+        yield* play.expect(summary).toHaveText(/Software.*Subscription/);
+        yield* play
+          .expect(Locator.inside(summary, Locator.attr("data-icon", "software")))
+          .toExist();
+      }).pipe(Effect.provide(TestHost.layer())),
+  );
+
   it.effect("renders URL cells without changing search or activating their row", () =>
     Effect.gen(function* () {
       const url = "https://example.com/statements";

@@ -13,6 +13,7 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, vi } from "vitest";
+import { Tag } from "lucide-react";
 
 import {
   DataTable,
@@ -128,6 +129,19 @@ it("renders an empty-state action only when the dataset is empty", () => {
     />,
   );
   expect(screen.queryByRole("button", { name: "Add project" })).toBeNull();
+});
+
+it("renders configured list badge icons and preserves unconfigured labels", () => {
+  render(
+    <DataTableListSummary
+      display="badge"
+      emptyLabel="None"
+      items={[{ value: "software", label: "Software" }, "Subscription"]}
+      badgeOptions={[{ value: "software", icon: <Tag /> }]}
+    />,
+  );
+  expect(screen.getByText("Software").querySelector("svg")).not.toBeNull();
+  expect(screen.getByText("Subscription").querySelector("svg")).toBeNull();
 });
 
 describe("DataTable selection", () => {

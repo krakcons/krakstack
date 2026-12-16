@@ -1,5 +1,12 @@
 # @krak-stack/registry
 
+## 0.11.32
+
+### Patch Changes
+
+- 69e5a7f: Show the selected row count beside the result count in React and Effect UI HTML data tables without pagination.
+- Support per-value icons, labels, and variants on DataTable list badges in React and Effect UI HTML.
+
 ## 0.11.31
 
 ### Patch Changes
