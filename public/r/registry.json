@@ -5444,6 +5444,11 @@
           "target": "services/docs/index.ts"
         },
         {
+          "path": "src/services/docs/search.ts",
+          "type": "registry:lib",
+          "target": "services/docs/search.ts"
+        },
+        {
           "path": "src/services/docs/markdown.server.ts",
           "type": "registry:lib",
           "target": "services/docs/markdown.server.ts"
@@ -5464,11 +5469,6 @@
         "description": {
           "en": "Compile Markdown on the server and render it with React or Effect UI HTML.",
           "fr": "Compilez le Markdown côté serveur et affichez le résultat avec React ou Effect UI HTML."
-        },
-        {
-          "path": "src/services/docs/search.ts",
-          "type": "registry:lib",
-          "target": "services/docs/search.ts"
         },
         "section": "libraries",
         "order": 4,
@@ -5618,6 +5618,11 @@
           "target": "services/docs/index.ts"
         },
         {
+          "path": "src/services/docs/search.ts",
+          "type": "registry:lib",
+          "target": "services/docs/search.ts"
+        },
+        {
           "path": "src/services/docs/markdown.server.ts",
           "type": "registry:lib",
           "target": "services/docs/markdown.server.ts"
@@ -5640,11 +5645,6 @@
         "title": {
           "en": "Web Fetch Toolkit",
           "fr": "Boîte à outils de lecture Web"
-        {
-          "path": "src/services/docs/search.ts",
-          "type": "registry:lib",
-          "target": "services/docs/search.ts"
-        },
         },
         "description": {
           "en": "An Effect AI toolkit for safely fetching known public web pages and extracting bounded Markdown with Xberg.",
