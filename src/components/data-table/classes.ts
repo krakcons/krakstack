@@ -174,7 +174,7 @@ export const tableClasses = {
 } as const;
 
 export const tableFooterClass = `${tableSurface} sticky bottom-0 z-30 shrink-0 border-t py-2`;
-export const tableResultsFooterClass = `${tableFooterClass} text-muted-foreground px-2 text-sm`;
+export const tableResultsFooterClass = `${tableFooterClass} text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-2 text-sm`;
 
 export const resolveTableClasses = (overrides?: TableClassesOverrides) => ({
   ...tableClasses,

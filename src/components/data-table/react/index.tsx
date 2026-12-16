@@ -4165,16 +4165,20 @@ const DataTableFooter = <TData extends RowData>({
       send(Message.PageRequested({ page }));
     }
   }, [page, pageIndex, pagination, paginationVisible, send]);
-  if (!paginationVisible || !pagination) {
-    return (
-      <div className={tableResultsFooterClass} role="status">
-        {store.config.labels.results(model.totalRows)}
-      </div>
-    );
-  }
   const selected = model.rows.filter(
     (row) => store.state.rowSelection[row.id],
   ).length;
+  if (!paginationVisible || !pagination) {
+    const { labels } = store.config;
+    return (
+      <div className={tableResultsFooterClass} role="status">
+        <span>{labels.results(model.totalRows)}</span>
+        {selected > 0 && (
+          <span>{labels.selectedOf(selected, model.totalRows)}</span>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       data-table-slot="pagination"

@@ -271,6 +271,20 @@ describe("DataTable HTML", () => {
       yield* play.expect(checkbox("Select row: B")).toExist();
     }).pipe(Effect.provide(TestHost.layer())),
   );
+  it.effect("shows selected results without pagination and excludes filtered-out selections", () =>
+    Effect.gen(function* () {
+      const play = yield* HtmlPlay.make(DataTable, {
+        ...props,
+        features: { search: true, pagination: false },
+        selection: { selectedRowIds: ["alpha", "beta"] },
+      });
+      const results = play.expect(HtmlLocator.role("status"));
+      yield* results.toHaveText(/2 results.*2 of 2/);
+      yield* play.type(HtmlLocator.role("searchbox", { name: "Search" }), "Beta");
+      yield* TestClock.adjust("250 millis");
+      yield* results.toHaveText(/1 results.*1 of 1/);
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
   it.effect(
     "sorts a combined column by a namespaced field without rendering an extra column",
     () =>

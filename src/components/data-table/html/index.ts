@@ -2571,10 +2571,18 @@ export const DataTable = Html.component({
                   Message.PageSizeRequested({ pageSize }),
               },
             })
-          : h.div
-              .attr("role", "status")
-              .class(tableResultsFooterClass)
-              .children(paginationMessages(locale).results(totalRows)),
+          : (() => {
+              const labels = paginationMessages(locale);
+              const selectedResults = rows.filter(({ id }) => selected.has(id)).length;
+              return h.div
+                .attr("role", "status")
+                .class(tableResultsFooterClass)
+                .children(
+                  h.span.children(labels.results(totalRows)),
+                  selectedResults > 0 &&
+                    h.span.children(labels.selectedOf(selectedResults, totalRows)),
+                );
+            })(),
       );
   },
 });

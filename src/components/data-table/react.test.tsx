@@ -232,6 +232,7 @@ describe("DataTable virtualization", () => {
       screen.getByRole("checkbox", { name: "Select all rows on this page" }),
     );
     expect(onSelectionChange).toHaveBeenLastCalledWith(rows);
+    expect(screen.getByText("200 of 200")).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText("Filter results..."), {
       target: { value: "Record 19" },
