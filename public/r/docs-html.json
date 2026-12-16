@@ -84,6 +84,7 @@
     "createdAt": "2026-12-03",
     "layerDependencies": ["file-system"],
     "externalRegistryDependencies": [
+      "@effectcn/badge",
       "@effectcn/button",
       "@effectcn/combobox",
       "@effectcn/dialog",

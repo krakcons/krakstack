@@ -2,6 +2,7 @@ import { Effect, Predicate, Schema } from "effect";
 import { Component, Mount } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { Drawer, Tooltip } from "effect/ui/kit";
+import { Badge } from "@/components/effectcn/badge";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   DrawerBackdrop,
@@ -45,13 +46,6 @@ const CenterActiveLink = Mount.make(
 );
 
 export type { SidebarPageHeaderProps, SidebarCollapsible } from "../schema";
-const badges = {
-  default: "bg-primary text-primary-foreground",
-  secondary: "bg-secondary text-secondary-foreground",
-  outline: "border",
-  destructive: "bg-destructive text-white",
-};
-
 export const SidebarPageHeader = Html.component({
   name: "SidebarPageHeader",
   props: SidebarPageHeaderPropsSchema,
@@ -71,13 +65,7 @@ export const SidebarPageHeader = Html.component({
           .class(sidebarLayoutClasses.headerMain)
           .children(
             h.props.badge &&
-              h.span
-                .class(
-                  cn(
-                    "w-fit rounded px-2 py-0.5 text-xs font-medium",
-                    badges[h.props.badge.variant ?? "secondary"],
-                  ),
-                )
+              Badge(h, { variant: h.props.badge.variant ?? "secondary" })
                 .children(h.props.badge.label),
             h.div
               .class(sidebarLayoutClasses.headerText)

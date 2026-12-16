@@ -9,6 +9,8 @@ import {
   parseTableFilterDraft,
   projectDataTableRows,
   tableFilterDraft,
+  tableGroupKey,
+  tableLoadingGroupRows,
   readTablePreferences,
   sortTableRows,
   tableExportValue,
@@ -21,6 +23,49 @@ import {
 import type { DataTableColumn, DataTableRow } from "./schema";
 
 describe("DataTable model", () => {
+  it("defaults to three skeleton rows and accepts an explicit estimate", () => {
+    expect(tableLoadingGroupRows([], {})).toHaveLength(3);
+    expect(tableLoadingGroupRows([], {}, 20)).toHaveLength(20);
+    expect(tableLoadingGroupRows([], {}, 0)).toHaveLength(1);
+  });
+
+  it("spreads an explicit estimate across known groups", () => {
+    const groupIds = ["Backlog", "In Progress", "Review", "Shipped"];
+    expect(tableLoadingGroupRows([{ id: "status", groupIds }], {}, 8)).toEqual(
+      groupIds.flatMap((id) => [
+        { kind: "group", id, depth: 0, collapsed: false },
+        { kind: "row" },
+        { kind: "row" },
+      ]),
+    );
+  });
+
+  it("keeps known collapsed groups closed while building loading rows", () => {
+    const fields = [
+      { id: "status", groupIds: ["Open", "Done", "Archived"] },
+      { id: "owner", groupIds: ["Ada", "Grace"] },
+    ];
+    expect(
+      tableLoadingGroupRows(fields, {
+        [tableGroupKey("", "status", "Open")]: true,
+      }),
+    ).toEqual([
+      { kind: "group", id: "Open", depth: 0, collapsed: true },
+      { kind: "group", id: "Done", depth: 0, collapsed: false },
+      { kind: "group", id: "Ada", depth: 1, collapsed: false },
+      { kind: "row" },
+    ]);
+    expect(tableLoadingGroupRows([{ id: "status" }, fields[1]!], {})).toEqual([
+      { kind: "group", depth: 0, collapsed: false },
+      { kind: "group", depth: 1, collapsed: false },
+      { kind: "row" },
+      { kind: "row" },
+      { kind: "group", depth: 0, collapsed: false },
+      { kind: "group", depth: 1, collapsed: false },
+      { kind: "row" },
+    ]);
+  });
+
   it("uses status labels for discovery and keeps keys for filtering, sorting, and export", () => {
     const column = {
       id: "status",

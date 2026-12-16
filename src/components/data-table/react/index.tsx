@@ -125,8 +125,14 @@ import {
   resolveTableClasses,
   tableBadgeTones,
   tableEmptyClasses,
+  tableActionSlotClass,
   tableFooterClass,
   tableListEntryClasses,
+  tableLoadingClasses,
+  tableLoadingColumnShape,
+  tableLoadingLayout,
+  tableLoadingParts,
+  type TableLoadingShape,
   tableResultsFooterClass,
   tableSearchClearClass,
   tableSurfaceContext,
@@ -158,6 +164,7 @@ import {
   resolveDate,
   tableExportFilename,
   tableGroupKey,
+  tableLoadingGroupRows,
   tableInitials,
   tableColumnLimits,
   tableLayoutWidth,
@@ -182,6 +189,7 @@ import type {
   DataTableBadgeOption,
   DataTableColumn as ModelColumn,
   DataTableProps as ModelProps,
+  DataTableReferenceImageVariant,
   DataTableStatusSchema,
 } from "../schema";
 import { DataTableViewSchema, defaultDataTableListDisplay } from "../schema";
@@ -407,7 +415,7 @@ export interface DataTableReferenceItem {
 export interface DataTableReferenceOptions<TData> {
   getItem: (row: TData) => DataTableReferenceItem | null | undefined;
   emptyLabel?: ReactNode;
-  imageVariant?: "circle" | "square";
+  imageVariant?: DataTableReferenceImageVariant;
 }
 
 export const DataTableReferenceCell = ({
@@ -417,7 +425,7 @@ export const DataTableReferenceCell = ({
 }: {
   item: DataTableReferenceItem | null | undefined;
   emptyLabel?: ReactNode;
-  imageVariant?: "circle" | "square";
+  imageVariant?: DataTableReferenceImageVariant;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
   const [failedImage, setFailedImage] = useState<string>();
@@ -427,31 +435,33 @@ export const DataTableReferenceCell = ({
     item.imageSrc && item.imageSrc !== failedImage ? item.imageSrc : undefined;
   return (
     <div className={tableClasses.reference}>
-      <div
-        className={cn(
-          tableClasses.referenceAvatar,
-          imageVariant === "circle" ? "rounded-full" : "rounded-md",
-          item.iconClassName,
-        )}
-      >
-        {item.icon ? (
-          <span aria-hidden="true" className="[&_svg]:size-4">
-            {item.icon}
-          </span>
-        ) : image ? (
-          <img
-            src={image}
-            alt={item.fallbackIcon ? "" : item.label}
-            loading="lazy"
-            className="size-full object-cover"
-            onError={() => setFailedImage(image)}
-          />
-        ) : (
-          <span aria-hidden="true" className="[&_svg]:size-4">
-            {item.fallbackIcon ?? initials}
-          </span>
-        )}
-      </div>
+      {imageVariant !== "none" && (
+        <div
+          className={cn(
+            tableClasses.referenceAvatar,
+            imageVariant === "circle" ? "rounded-full" : "rounded-md",
+            item.iconClassName,
+          )}
+        >
+          {item.icon ? (
+            <span aria-hidden="true" className="[&_svg]:size-4">
+              {item.icon}
+            </span>
+          ) : image ? (
+            <img
+              src={image}
+              alt={item.fallbackIcon ? "" : item.label}
+              loading="lazy"
+              className="size-full object-cover"
+              onError={() => setFailedImage(image)}
+            />
+          ) : (
+            <span aria-hidden="true" className="[&_svg]:size-4">
+              {item.fallbackIcon ?? initials}
+            </span>
+          )}
+        </div>
+      )}
       <div className={tableClasses.referenceText}>
         <span className={tableClasses.referenceName}>{item.label}</span>
         {item.description ? (
@@ -669,7 +679,7 @@ export interface DataTableBaseColDef<TData extends RowData> {
 
 export interface DataTableStatus extends Pick<
   typeof DataTableStatusSchema.Type,
-  "loading" | "emptyDescription"
+  "loading" | "emptyDescription" | "estimatedRows"
 > {
   error?: ReactNode;
   empty?: ReactNode;
@@ -807,6 +817,7 @@ export type DataTableMessages = PaginationMessages & {
   empty: string;
   emptyDescription: string;
   loading: string;
+  updating?: string;
   filter: string;
   filters: string;
   filtersClear: string;
@@ -3146,11 +3157,17 @@ const GroupHeaderRow = <TData extends RowData>({
             </span>
           </button>
           <span className={tableClasses.count}>{section.rows.length}</span>
-          <GroupActions
-            actions={section.field.actions}
-            groupId={section.groupId}
-            title={section.field.actionsLabel ?? store.config.labels.actions}
-          />
+          {!!section.field.actions?.length && (
+            <div className={tableActionSlotClass}>
+              <GroupActions
+                actions={section.field.actions}
+                groupId={section.groupId}
+                title={
+                  section.field.actionsLabel ?? store.config.labels.actions
+                }
+              />
+            </div>
+          )}
         </div>
       </TableCell>
     </TableRow>
@@ -3446,6 +3463,7 @@ const DataTableHeader = <TData extends RowData>({
               <Checkbox
                 aria-label={store.config.labels.selectAllRows}
                 checked={allSelected}
+                disabled={!selectableRows.length || !!store.config.status.error}
                 indeterminate={someSelected && !allSelected}
                 onCheckedChange={(checked) => {
                   send(
@@ -3650,6 +3668,7 @@ const DataTableBody = <TData extends RowData>({
   viewport?: DataTableVirtualViewport;
 }) => {
   const styles = useContext(DataTableStylesContext);
+  const tableClasses = useContext(DataTableSlotClassesContext);
   const [store] = table;
   const model = deriveModel(store);
   const fields = getActiveGrouping(store);
@@ -3667,6 +3686,31 @@ const DataTableBody = <TData extends RowData>({
     sections.length &&
     (rows.length || !store.config.status.loading) &&
     !store.config.status.error;
+  const skeletonCell = (
+    key: string,
+    shape: TableLoadingShape,
+    centered = false,
+    offset = 0,
+  ) => (
+    <TableCell key={key} className="px-2">
+      <span
+        className={cn(
+          tableLoadingClasses.parts,
+          tableLoadingLayout(shape),
+          centered && "justify-center",
+        )}
+      >
+        {tableLoadingParts(shape, offset).map((part, index) => (
+          <span key={index} className={cn(tableLoadingClasses.shape, part)} />
+        ))}
+      </span>
+    </TableCell>
+  );
+  const skeletonAction = (
+    <span className={tableActionSlotClass} aria-hidden="true">
+      <MoreHorizontal className={tableLoadingClasses.actionIcon} />
+    </span>
+  );
   if (showGroups && !viewport) {
     return <GroupedTable table={table} sections={sections} />;
   }
@@ -3693,18 +3737,103 @@ const DataTableBody = <TData extends RowData>({
           </TableCell>
         </TableRow>
       ) : !showGroups && store.config.status.loading && !rows.length ? (
-        <TableRow>
-          <TableCell
-            data-table-slot="loading"
-            className={cn("h-24 p-0", styles?.feedback?.loading)}
-            colSpan={Math.max(colSpan, 1)}
-          >
-            <Loading
-              className="sticky left-0 w-[100cqw] max-w-full px-2"
-              label={store.config.labels.loading}
-            />
-          </TableCell>
-        </TableRow>
+        tableLoadingGroupRows(
+          fields.map((field) => ({
+            id: field.id,
+            groupIds: field.getGroupIds?.(),
+          })),
+          store.state.collapsedGroups,
+          store.config.status.estimatedRows,
+        ).map((entry, row) =>
+          entry.kind === "group" ? (
+            <TableRow
+              key={row}
+              aria-hidden="true"
+              inert
+              data-table-slot="loading-group"
+              className={cn(tableClasses.group, "pointer-events-none")}
+            >
+              <TableCell className="p-0" colSpan={Math.max(colSpan, 1)}>
+                <div
+                  className={cn(
+                    tableClasses.groupContent,
+                    tableClasses.groupSticky,
+                  )}
+                >
+                  <div
+                    className={cn(tableClasses.groupTrigger, "cursor-default")}
+                    style={{ paddingInlineStart: entry.depth * 20 }}
+                  >
+                    {entry.collapsed ? (
+                      <ChevronRight className="size-4 shrink-0" />
+                    ) : (
+                      <ChevronDown className="size-4 shrink-0" />
+                    )}
+                    {entry.id === undefined ? (
+                      <span
+                        className={cn(
+                          tableLoadingClasses.shape,
+                          tableLoadingClasses.groupPlaceholder,
+                          "motion-safe:animate-pulse",
+                        )}
+                      />
+                    ) : (
+                      <span className={tableLoadingClasses.groupLabel}>
+                        {fields[entry.depth]?.renderGroupLabel?.(
+                          entry.id,
+                          [],
+                        ) ?? entry.id}
+                      </span>
+                    )}
+                  </div>
+                  <span className={tableLoadingClasses.countPlaceholder} />
+                  {!!fields[entry.depth]?.actions?.length && skeletonAction}
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : (
+            <TableRow
+              key={row}
+              aria-hidden="true"
+              data-table-slot="loading"
+              className={cn(
+                tableClasses.row,
+                tableLoadingClasses.row,
+                styles?.feedback?.loading,
+              )}
+            >
+              {store.config.features.selection &&
+                skeletonCell("selection", "boolean", true)}
+              {canDragRows(store) && skeletonCell("drag", "drag", true)}
+              {model.visibleColumns.map(({ id, colDef }, column) =>
+                skeletonCell(
+                  `column:${id}`,
+                  tableLoadingColumnShape(
+                    colDef.type,
+                    colDef.type === "list"
+                      ? colDef.typeOptions.display
+                      : colDef.type === "text"
+                        ? colDef.display
+                        : undefined,
+                    colDef.type === "reference"
+                      ? colDef.typeOptions.imageVariant
+                      : undefined,
+                  ),
+                  false,
+                  row + column,
+                ),
+              )}
+              {hasRowActionMenu(store) && (
+                <TableCell className={tableClasses.actionsCell}>
+                  <div className={tableClasses.actionsAlign}>
+                    {skeletonAction}
+                  </div>
+                </TableCell>
+              )}
+              {colSpan === 0 && skeletonCell("fallback", "text", false, row)}
+            </TableRow>
+          ),
+        )
       ) : viewport ? (
         <VirtualTableRows
           colSpan={colSpan}
@@ -4279,6 +4408,8 @@ const HydratedDataTable = <TData extends RowData>(
   const table: TableView<TData> = [{ ...store, ui: model }, send];
 
   if (!preferencesLoaded) return <TablePlaceholder props={props} />;
+  const busy = config.status.loading && !config.status.error;
+  const updating = busy && store.model.pageRows.length > 0;
   return (
     <div
       className={cn(
@@ -4290,6 +4421,20 @@ const HydratedDataTable = <TData extends RowData>(
       data-table-root=""
     >
       <DataTableToolbar table={table} />
+      {state.view === "table" && (
+        <div
+          role={busy ? "status" : undefined}
+          aria-live="polite"
+          className={updating ? tableLoadingClasses.updating : "sr-only"}
+        >
+          {updating
+            ? (config.labels.updating ??
+              dataTableMessages(config.locale).updating)
+            : busy
+              ? config.labels.loading
+              : null}
+        </div>
+      )}
       <DataTableContent table={table} />
       <DataTableFooter table={table} />
     </div>
@@ -4382,6 +4527,7 @@ const DataTableContent = <TData extends RowData>({
     return <DataTableGallery table={table} />;
   }
   const model = deriveModel(store);
+  const busy = store.config.status.loading && !store.config.status.error;
   const width = getDataTableWidth(
     model.visibleColumns,
     (store.config.features.selection ? 1 : 0) +
@@ -4428,6 +4574,7 @@ const DataTableContent = <TData extends RowData>({
             className={cn("@container max-w-full min-w-0", viewportClass)}
           >
             <Table
+              aria-busy={busy || undefined}
               aria-rowcount={rowCount}
               className="table-fixed"
               style={{ width: `max(100%, ${width}px)` }}
@@ -4471,6 +4618,7 @@ const DataTableContent = <TData extends RowData>({
         >
           <ScrollAreaPrimitive.Content>
             <Table
+              aria-busy={busy || undefined}
               aria-rowcount={rowCount}
               className="table-fixed"
               style={{ width: `max(100%, ${width}px)` }}
@@ -4494,7 +4642,11 @@ const DataTableContent = <TData extends RowData>({
   }
   return (
     <ScrollArea className={cn("@container max-w-full min-w-0", viewportClass)}>
-      <Table className="table-fixed" style={{ width: `max(100%, ${width}px)` }}>
+      <Table
+        aria-busy={busy || undefined}
+        className="table-fixed"
+        style={{ width: `max(100%, ${width}px)` }}
+      >
         <DataTableHeader table={table} />
         <DataTableBody table={table} />
       </Table>

@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it } from "@effect/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { EventLogRecord, EventQuery } from "@/services/events/schema";
@@ -70,17 +76,19 @@ describe("server event-name filter", () => {
     fireEvent.change(screen.getByPlaceholderText("Filter results..."), {
       target: { value: "Ada" },
     });
-    expect(changes.at(-1)).toMatchObject({
-      page: 0,
-      filters: [
-        {
-          id: "eventName",
-          kind: "values",
-          values: ["task.updated", "task.created"],
-        },
-      ],
-      globalFilter: "Ada",
-    });
+    await waitFor(() =>
+      expect(changes.at(-1)).toMatchObject({
+        page: 0,
+        filters: [
+          {
+            id: "eventName",
+            kind: "values",
+            values: ["task.updated", "task.created"],
+          },
+        ],
+        globalFilter: "Ada",
+      }),
+    );
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Clear all filters" }),
     );

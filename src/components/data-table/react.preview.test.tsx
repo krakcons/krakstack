@@ -58,14 +58,28 @@ const renderPreview = async (url: string) => {
 };
 
 describe("DataTable preview", () => {
-  it("shows loading in the table until the project rows arrive", async () => {
-    await renderPreview("/docs/data-table");
+  it("switches between loading, empty, and ready without clearing the active search", async () => {
+    await renderPreview("/docs/data-table?globalFilter=Signup");
 
+    const toggle = screen.getByRole("button", { name: "Simulate loading" });
+    const empty = screen.getByRole("button", { name: "Simulate empty state" });
     const table = screen.getByRole("table");
-    expect(within(table).getByText("Loading...")).toBeTruthy();
+    expect(within(table).getByText("Signup funnel")).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(table.getAttribute("aria-busy")).toBe("true");
     expect(within(table).queryByText("Signup funnel")).toBeNull();
-    expect(await within(table).findByText("Signup funnel")).toBeTruthy();
-    expect(within(table).queryByText("Loading...")).toBeNull();
+
+    fireEvent.click(empty);
+    expect(empty.getAttribute("aria-pressed")).toBe("true");
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    expect(table.hasAttribute("aria-busy")).toBe(false);
+    expect(within(table).getByText("No results found")).toBeTruthy();
+
+    fireEvent.click(empty);
+    expect(within(table).getByText("Signup funnel")).toBeTruthy();
+    expect(screen.getByDisplayValue("Signup")).toBeTruthy();
   });
 
   it("shows the name of the group whose action was selected", async () => {

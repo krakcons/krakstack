@@ -1,4 +1,8 @@
-import type { TableClassesOverrides } from "./schema";
+import type {
+  DataTableColumn,
+  DataTableReferenceImageVariant,
+  TableClassesOverrides,
+} from "./schema";
 
 export const tableListEntryClasses = {
   menuItem: "min-h-0 px-2 py-1.5 text-sm leading-5",
@@ -25,6 +29,98 @@ export const tableEmptyClasses = {
   title: "text-sm font-medium text-foreground",
   description: "mt-1 text-sm text-muted-foreground",
 } as const;
+export const tableLoadingClasses = {
+  row: "pointer-events-none [&:not(:last-child)>td]:border-b",
+  parts: "min-w-0 overflow-hidden motion-safe:animate-pulse",
+  shape: "block bg-muted",
+  groupLabel: "min-w-0 truncate text-sm font-medium",
+  groupPlaceholder: "h-3 w-28 max-w-full rounded-md",
+  countPlaceholder:
+    "block size-5 shrink-0 rounded-full bg-muted motion-safe:animate-pulse",
+  actionIcon: "size-4 text-muted-foreground/60 motion-safe:animate-pulse",
+  updating: "text-muted-foreground shrink-0 text-sm",
+} as const;
+export const tableActionSlotClass = "grid size-8 shrink-0 place-items-center";
+
+const loadingBars = (...widths: string[]) =>
+  widths.map((width) => [`h-3 rounded-md ${width}`]);
+const loadingPills = (...widths: string[]) =>
+  widths.map((width) => `h-5 rounded-full ${width}`);
+const loadingReference = (avatar?: string) =>
+  [
+    ["w-24", "w-16"],
+    ["w-16", "w-12"],
+    ["w-28", "w-20"],
+  ].map(([label, description]) => [
+    ...(avatar ? [`row-span-2 self-center ${avatar}`] : []),
+    `h-3 max-w-full self-end rounded-md ${label}`,
+    `h-2 max-w-full self-start rounded-md ${description}`,
+  ]);
+const loadingAvatar = "size-8 shrink-0 rounded-full";
+const loadingStackedAvatar = `-ms-2.5 ring-1 ring-background ${loadingAvatar}`;
+
+const tableLoadingShapes = {
+  text: loadingBars("w-3/4 max-w-40", "w-1/2 max-w-28", "w-5/6 max-w-48"),
+  number: loadingBars("w-10", "w-7", "w-14"),
+  date: loadingBars("w-20", "w-[4.5rem]", "w-[5.5rem]"),
+  dateTime: loadingBars("w-32", "w-28", "w-36"),
+  boolean: [["size-4 shrink-0 rounded-sm"]],
+  reference: loadingReference(loadingAvatar),
+  squareReference: loadingReference("size-8 shrink-0 rounded-md"),
+  textReference: loadingReference(),
+  badge: loadingPills("w-16", "w-12", "w-20").map((pill) => [pill]),
+  list: loadingBars("w-2/3 max-w-32", "w-1/3 max-w-20", "w-5/6 max-w-40"),
+  listBadge: [
+    loadingPills("w-14", "w-10"),
+    loadingPills("w-12"),
+    loadingPills("w-10", "w-16", "w-8"),
+  ],
+  listIcon: [
+    [loadingAvatar, loadingStackedAvatar],
+    [loadingAvatar],
+    [loadingAvatar, loadingStackedAvatar, loadingStackedAvatar],
+  ],
+  drag: [["h-4 w-2 rounded-sm"]],
+} as const;
+
+export type TableLoadingShape = keyof typeof tableLoadingShapes;
+
+export const tableLoadingLayout = (shape: TableLoadingShape) =>
+  shape === "reference" || shape === "squareReference"
+    ? "grid grid-cols-[auto_minmax(0,1fr)] grid-rows-2 gap-x-2 gap-y-1"
+    : shape === "textReference"
+      ? "grid gap-y-1"
+      : "flex items-center gap-1.5";
+
+export const tableLoadingParts = (shape: TableLoadingShape, offset: number) => {
+  const variants = tableLoadingShapes[shape];
+  return variants[offset % variants.length] ?? [];
+};
+
+export const tableLoadingColumnShape = (
+  type?: DataTableColumn["type"],
+  display?: "list" | "icon" | "badge",
+  imageVariant?: DataTableReferenceImageVariant,
+): TableLoadingShape => {
+  switch (type) {
+    case "text":
+      return display === "badge" ? "badge" : "text";
+    case "reference":
+      return imageVariant === "none"
+        ? "textReference"
+        : imageVariant === "square"
+          ? "squareReference"
+          : "reference";
+    case "list":
+      return display === "badge"
+        ? "listBadge"
+        : display === "icon"
+          ? "listIcon"
+          : "list";
+    default:
+      return type ?? "text";
+  }
+};
 const tableSurface =
   "bg-[color:var(--data-table-surface,var(--data-table-dialog-surface,var(--background)))]";
 

@@ -1,5 +1,24 @@
 # @krak-stack/registry
 
+## 0.11.30
+
+### Patch Changes
+
+- fce2d3d: Drop files directly onto the connected Asset Table in React and Effect UI HTML. Users with create permission can review dropped files before uploading, or use the Upload button.
+
+  DataTable shows a centered empty state with English and French defaults, a customizable icon, and optional content below the message. Asset Table uses it without hiding its controls, and the empty state remains a drop target when uploads are enabled.
+
+  Asset Table highlights only the grid during file drags, with the border outside the visible scrollbars. React row-action menus no longer lock page scrolling.
+- Show skeleton rows that match each column type, with varied placeholder widths and list lengths, when a data table loads without rows. Keep existing rows visible with a localized updating indicator during refreshes.
+
+  Reference columns can set `imageVariant: "none"` to show a title and description without an avatar, including while loading.
+
+  Grouped tables show placeholder group headers on initial load, using real labels when supplied and reserving space for counts and actions until rows arrive.
+
+  Initial loading shows three skeleton rows by default. Set `status.estimatedRows` to override the count.
+- 8951c7d: Make documentation search respond immediately using navigation links, then search article text locally once the localized index has loaded.
+- Use the EffectCN Badge for Effect UI HTML sidebar page headers, consistent with the shadcn Badge in React.
+
 ## 0.11.29
 
 ### Patch Changes

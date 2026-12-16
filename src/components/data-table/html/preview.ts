@@ -1,6 +1,7 @@
 import { Effect, Schema, Stream } from "effect";
 import { Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { Button } from "@/components/effectcn/button";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import { CircleCheck, Clock, Eye, Minus } from "@/lib/lucide-effect";
@@ -8,15 +9,16 @@ import { DataTable, DataTableEdit } from "./.";
 import { tableClasses } from "../classes";
 import {
   PreviewRow,
+  PreviewTableState,
   archivePreviewRows,
   editPreviewRows,
-  emptyPreviewColumns,
   previewActions,
   previewColumns,
   previewLabels,
   previewPageSizes,
   previewRows,
   projectMembers,
+  togglePreviewTableState,
 } from "../index.preview";
 import {
   exampleMembers,
@@ -65,58 +67,66 @@ const CommonPreview = Html.component({
     const locale = getLocale();
     const copy = previewLabels(locale);
     const actions = previewActions(copy);
-    return h.section.class("grid min-w-0 gap-3").children(
-      h.h3.class("font-medium").children(copy.title),
-      h.p.class("text-muted-foreground text-sm").children(copy.description),
-      DataTable(h, {
-        props: {
-          label: copy.title,
-          locale,
-          columnDefs: previewColumns(copy),
-          initialState: { pageSize: previewPageSizes[0] },
-          features: {
-            pagination: { mode: "client", pageSizes: previewPageSizes },
-          },
-          rowData: model.rows.map((row) => ({
-            id: row.id,
-            label: row.title,
-            cells: {
-              title: row.title,
-              enabled: row.enabled,
-              members: projectMembers(row.members),
-              updated: row.updated,
+    const title = copy.title;
+    return h.section
+      .attr("aria-label", title)
+      .class("grid min-w-0 gap-3")
+      .children(
+        h.h3.class("font-medium").children(title),
+        h.p.class("text-muted-foreground text-sm").children(copy.description),
+        DataTable(h, {
+          props: {
+            label: title,
+            locale,
+            columnDefs: previewColumns(copy),
+            initialState: { pageSize: previewPageSizes[0] },
+            features: {
+              pagination: { mode: "client", pageSizes: previewPageSizes },
+              rowActions: true,
             },
-            actions: [actions.row],
-          })),
-          selection: {
-            selectedRowIds: model.selected,
-            bulkActions: [actions.bulk],
+            rowData: model.rows.map((row) => ({
+              id: row.id,
+              label: row.title,
+              cells: {
+                title: row.title,
+                enabled: row.enabled,
+                members: projectMembers(row.members),
+                updated: row.updated,
+              },
+              actions: [actions.row],
+            })),
+            selection: {
+              selectedRowIds: model.selected,
+              bulkActions: [actions.bulk],
+            },
           },
-        },
-        onEmit: {
-          RowActivated: () => undefined,
-          ItemActionRequested: () => undefined,
-          RefreshRequested: () => undefined,
-          ExportRequested: () => undefined,
-          GroupActionRequested: () => undefined,
-          GroupMoveRequested: () => undefined,
-          RowsReordered: () => undefined,
-          StateChanged: () => undefined,
-          SortChanged: () => undefined,
-          SelectionChanged: ({ selectedRowIds }) =>
-            Message.Selected({ ids: selectedRowIds }),
-          CellEditRequested: ({ rowId, edit }) =>
-            Message.Edited({ id: rowId, edit }),
-          RowActionRequested: ({ rowId }) => Message.Archived({ ids: [rowId] }),
-          BulkActionRequested: ({ rowIds }) =>
-            Message.Archived({ ids: rowIds }),
-        },
-      }),
-    );
+          onEmit: {
+            RowActivated: () => undefined,
+            ItemActionRequested: () => undefined,
+            RefreshRequested: () => undefined,
+            ExportRequested: () => undefined,
+            GroupActionRequested: () => undefined,
+            GroupMoveRequested: () => undefined,
+            RowsReordered: () => undefined,
+            StateChanged: () => undefined,
+            SortChanged: () => undefined,
+            SelectionChanged: ({ selectedRowIds }) =>
+              Message.Selected({ ids: selectedRowIds }),
+            CellEditRequested: ({ rowId, edit }) =>
+              Message.Edited({ id: rowId, edit }),
+            RowActionRequested: ({ rowId }) =>
+              Message.Archived({ ids: [rowId] }),
+            BulkActionRequested: ({ rowIds }) =>
+              Message.Archived({ ids: rowIds }),
+          },
+        }),
+      );
   },
 });
 
 const AdvancedMessage = UiSchema.TaggedEnum({
+  LoadingToggled: {},
+  EmptyToggled: {},
   RouteQueryReceived: { state: DataTableQuerySchema },
   RouteQueryRequested: { state: DataTableQuerySchema },
   Selected: { ids: Schema.Array(Schema.String) },
@@ -156,6 +166,7 @@ const RouteQuery = Mount.makeStream(
 const AdvancedPreview = Html.component({
   name: "DataTableAdvancedPreview",
   model: Schema.Struct({
+    mode: PreviewTableState,
     ids: Schema.Array(Schema.String),
     selected: Schema.Array(Schema.String),
     feedback: Schema.String,
@@ -166,6 +177,7 @@ const AdvancedPreview = Html.component({
   message: AdvancedMessage,
 }).make({
   init: () => ({
+    mode: "ready",
     ids: projects.map(({ id }) => id),
     selected: [],
     feedback: "",
@@ -174,6 +186,10 @@ const AdvancedPreview = Html.component({
     request: null,
   }),
   update: {
+    LoadingToggled: ($) =>
+      $.evolve({ mode: togglePreviewTableState($.model.mode, "loading") }),
+    EmptyToggled: ($) =>
+      $.evolve({ mode: togglePreviewTableState($.model.mode, "empty") }),
     RouteQueryReceived: ($, { state }) => $.evolve({ query: state }),
     RouteQueryRequested: ($, { state }) =>
       $.model.query ? $.evolve({ request: state }) : $.model,
@@ -194,6 +210,8 @@ const AdvancedPreview = Html.component({
     },
   },
   view: (h, model) => {
+    const loading = model.mode === "loading";
+    const empty = model.mode === "empty";
     const locale = getLocale();
     const title = m.data_table_preview_kitchen_sink();
     const copy = previewLabels(locale);
@@ -218,7 +236,12 @@ const AdvancedPreview = Html.component({
       },
     ];
     const columns: readonly DataTableColumn[] = [
-      { id: "name", headerName: copy.project, type: "text" },
+      {
+        id: "name",
+        headerName: copy.project,
+        type: "reference",
+        typeOptions: { imageVariant: "none" },
+      },
       { id: "summary", headerName: "Summary", type: "text" },
       {
         id: "ownerProfile",
@@ -286,10 +309,31 @@ const AdvancedPreview = Html.component({
     ];
     const byId = new Map(projects.map((project) => [project.id, project]));
     return h.section
+      .attr("aria-label", title)
       .onMount(RouteQuery({ request: model.request }))
       .class("grid min-w-0 gap-3")
       .children(
-        h.h3.class("font-medium").children(title),
+        h.div
+          .class("flex flex-wrap items-center justify-between gap-2")
+          .children(
+            h.h3.class("font-medium").children(title),
+            h.div.class("flex flex-wrap gap-2").children(
+              Button(h, {
+                size: "sm",
+                variant: loading ? "secondary" : "outline",
+                onPress: AdvancedMessage.LoadingToggled(),
+              })
+                .attr("aria-pressed", loading ? "true" : "false")
+                .children(m.data_table_preview_loading()),
+              Button(h, {
+                size: "sm",
+                variant: empty ? "secondary" : "outline",
+                onPress: AdvancedMessage.EmptyToggled(),
+              })
+                .attr("aria-pressed", empty ? "true" : "false")
+                .children(m.data_table_preview_empty()),
+            ),
+          ),
         h.p
           .class("text-muted-foreground text-sm")
           .children(m.data_table_preview_kitchen_sink_description()),
@@ -297,26 +341,30 @@ const AdvancedPreview = Html.component({
           props: {
             label: title,
             classes: {
-              cell: `${tableClasses.cell} data-[column-id=summary]:text-muted-foreground`,
+              cell: `${tableClasses.cell} data-[column-id=summary]:text-muted-foreground [&[data-column-id=summary]>div]:line-clamp-2 [&[data-column-id=summary]>div]:leading-5`,
             },
             rowActivation: true,
             locale,
             columnDefs: columns,
+            status: { loading, estimatedRows: projects.length },
             ...(model.query ? { state: model.query } : {}),
             features: {
-              grouping: {
-                initial: ["status"],
-                fields: groups.map((field) => ({
-                  ...field,
-                  actions: [
-                    {
-                      id: "show",
-                      name: m.data_table_preview_show_group_name(),
-                    },
-                  ],
-                })),
-              },
+              grouping: empty
+                ? undefined
+                : {
+                    initial: ["status"],
+                    fields: groups.map((field) => ({
+                      ...field,
+                      actions: [
+                        {
+                          id: "show",
+                          name: m.data_table_preview_show_group_name(),
+                        },
+                      ],
+                    })),
+                  },
               reordering: true,
+              rowActions: true,
               export: { baseName: "projects", scope: "filteredRows" },
               gallery: {
                 name: "name",
@@ -338,56 +386,61 @@ const AdvancedPreview = Html.component({
                   ]
                 : [],
             },
-            rowData: model.ids.flatMap((id) => {
-              const project = byId.get(id);
-              if (!project) return [];
-              const { name, summary, status, owner, score, updated } = project;
-              const members = model.members[id];
-              return [
-                {
-                  id,
-                  label: name,
-                  groups: { status: [status], owner: [owner] },
-                  actions: [
-                    { id: "open", name: "Open" },
-                    { id: "edit", name: "Edit" },
-                    ...(status === "Shipped"
-                      ? []
-                      : [
-                          {
-                            id: "archive",
-                            name: copy.archive,
-                            variant: "destructive" as const,
+            rowData:
+              model.mode !== "ready"
+                ? []
+                : model.ids.flatMap((id) => {
+                    const project = byId.get(id);
+                    if (!project) return [];
+                    const { name, summary, status, owner, score, updated } =
+                      project;
+                    const members = model.members[id];
+                    return [
+                      {
+                        id,
+                        label: name,
+                        groups: { status: [status], owner: [owner] },
+                        actions: [
+                          { id: "open", name: "Open" },
+                          { id: "edit", name: "Edit" },
+                          ...(status === "Shipped"
+                            ? []
+                            : [
+                                {
+                                  id: "archive",
+                                  name: copy.archive,
+                                  variant: "destructive" as const,
+                                },
+                              ]),
+                        ],
+                        cells: {
+                          name: { label: name, description: id },
+                          summary,
+                          status,
+                          categories: getProjectCategories(project),
+                          score,
+                          updated,
+                          ownerProfile: {
+                            label: owner,
+                            description: `${owner.toLowerCase()}@example.com`,
+                            imageSrc:
+                              owner === "Hedy" ? null : "/demo-member.svg",
                           },
-                        ]),
-                  ],
-                  cells: {
-                    name,
-                    summary,
-                    status,
-                    categories: getProjectCategories(project),
-                    score,
-                    updated,
-                    ownerProfile: {
-                      label: owner,
-                      description: `${owner.toLowerCase()}@example.com`,
-                      imageSrc: owner === "Hedy" ? null : "/demo-member.svg",
-                    },
-                    owner: [{ value: owner, label: owner }],
-                    members: members
-                      ? members.flatMap(
-                          (value) =>
-                            exampleMembers.find(
-                              (item) => item.value === value,
-                            ) ?? [],
-                        )
-                      : getProjectMembers(project),
-                    shipped: status === "Shipped",
-                    updatedAt: `${updated}T14:30:00Z`,
-                  },
-                },
-              ];
-            }),
+                          owner: [{ value: owner, label: owner }],
+                          members: members
+                            ? members.flatMap(
+                                (value) =>
+                                  exampleMembers.find(
+                                    (item) => item.value === value,
+                                  ) ?? [],
+                              )
+                            : getProjectMembers(project),
+                          shipped: status === "Shipped",
+                          updatedAt: `${updated}T14:30:00Z`,
+                        },
+                      },
+                    ];
+                  }),
           },
           onEmit: (event) => {
             switch (event._tag) {
@@ -457,28 +510,8 @@ export const Preview = Html.component({
 }).make({
   init: () => null,
   update: () => null,
-  view: (h) => {
-    const locale = getLocale();
-    const copy = previewLabels(locale);
-    const title = m.data_table_preview_empty();
-    return h.div.class("grid gap-6").children(
-      CommonPreview(h, {}),
-      h.section
-        .attr("aria-label", title)
-        .class("grid min-w-0 gap-3")
-        .children(
-          h.h3.class("font-medium").children(title),
-          DataTable(h, {
-            key: "empty",
-            props: {
-              label: title,
-              locale,
-              columnDefs: emptyPreviewColumns(copy),
-              rowData: [],
-            },
-          }),
-        ),
-      AdvancedPreview(h, {}),
-    );
-  },
+  view: (h) =>
+    h.div
+      .class("grid gap-6")
+      .children(CommonPreview(h, {}), AdvancedPreview(h, {})),
 });

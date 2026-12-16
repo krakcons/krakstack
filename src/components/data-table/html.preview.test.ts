@@ -8,6 +8,54 @@ import { Preview } from "./html/preview";
 import { DataTable } from "./html";
 import { tablePreviewQuery } from "./query.preview";
 
+it.effect(
+  "replaces initial loading with rows and preserves them on refresh",
+  () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const target = document.body.appendChild(document.createElement("div"));
+        yield* Effect.addFinalizer(() => Effect.sync(() => target.remove()));
+        const props = {
+          label: "Projects",
+          columnDefs: [{ id: "name", headerName: "Name", type: "text" }],
+          rowData: [],
+          status: { loading: true, estimatedRows: 5 },
+        } as const;
+        const root = yield* BrowserHost.mountEffect(DataTable, props, target, {
+          head: false,
+        });
+        yield* root.adopted;
+        const view = within(target);
+        const table = view.getByRole("table", { name: "Projects" });
+        expect(table.getAttribute("aria-busy")).toBe("true");
+        expect(
+          table.querySelectorAll(
+            'tr[data-table-slot="loading"][aria-hidden="true"]',
+          ),
+        ).toHaveLength(5);
+        expect(view.getByText("Loading...").getAttribute("role")).toBe(
+          "status",
+        );
+
+        const ready = {
+          ...props,
+          rowData: [{ id: "a", label: "Alpha", cells: { name: "Alpha" } }],
+        };
+        root.setProps({ ...ready, status: { loading: false } });
+        const row = yield* Effect.promise(() =>
+          view.findByRole("row", { name: "Alpha" }),
+        );
+        expect(table.hasAttribute("aria-busy")).toBe(false);
+        expect(table.querySelector('[data-table-slot="loading"]')).toBeNull();
+
+        root.setProps(ready);
+        yield* Effect.promise(() => view.findByText("Updating…"));
+        expect(view.getByRole("row", { name: "Alpha" })).toBe(row);
+        expect(table.getAttribute("aria-busy")).toBe("true");
+      }),
+    ),
+);
+
 it.effect("resizes the table and column together, then resets the width", () =>
   Effect.scoped(
     Effect.gen(function* () {
@@ -118,6 +166,28 @@ it.effect(
         );
         const field =
           within(target).getByDisplayValue<HTMLInputElement>("Signup");
+        const view = within(target);
+        const toggle = view.getByRole("button", { name: "Simulate loading" });
+        const empty = view.getByRole("button", {
+          name: "Simulate empty state",
+        });
+        const table = view.getByRole("table", { name: "Kitchen sink" });
+        expect(within(table).getByText("Signup funnel")).toBeTruthy();
+        fireEvent.click(toggle);
+        yield* Effect.promise(() =>
+          waitFor(() => expect(table.getAttribute("aria-busy")).toBe("true")),
+        );
+        expect(within(table).queryByText("Signup funnel")).toBeNull();
+        fireEvent.click(empty);
+        yield* Effect.promise(() =>
+          within(table).findByText("No results found"),
+        );
+        expect(toggle.getAttribute("aria-pressed")).toBe("false");
+        expect(empty.getAttribute("aria-pressed")).toBe("true");
+        fireEvent.click(empty);
+        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
+        expect(empty.getAttribute("aria-pressed")).toBe("false");
+        expect(field.value).toBe("Signup");
         for (const value of ["B", "Bil", "Billing"]) {
           fireEvent.input(field, { target: { value } });
           expect(field.value).toBe(value);

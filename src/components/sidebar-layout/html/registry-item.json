@@ -4,10 +4,10 @@
   "type": "registry:component",
   "title": "Sidebar Layout (Effect UI HTML)",
   "description": "A responsive application sidebar with a mobile drawer and page header.",
-  "docs": "Install `@effectcn/tooltip` for the collapsed icon rail and `@effectcn/drawer` for the swipe-to-close mobile sidebar. Both primitives are imported from `@/components/effectcn`.",
+  "docs": "Install `@effectcn/tooltip` for the collapsed icon rail, `@effectcn/drawer` for the swipe-to-close mobile sidebar, and `@effectcn/badge` for page header badges. These primitives are imported from `@/components/effectcn`.",
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-15"
   },
   "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
   "files": [

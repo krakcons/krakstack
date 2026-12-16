@@ -91,8 +91,7 @@ it.effect(
       expect(page.html).toContain(
         'href="https://ui.shadcn.com/docs/components/tabs"',
       );
-      expect(page.html).toContain('href="https://bun.com/"');
-      expect(page.html).toContain("<strong>Runtime</strong>");
+      expect(page.html).not.toContain("<strong>Runtime</strong>");
       expect(
         page.headings
           .slice(page.headings.findIndex(({ id }) => id === "dependencies"))

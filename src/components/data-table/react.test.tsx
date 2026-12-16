@@ -65,6 +65,48 @@ const data: Row[] = [
   { id: "three", name: "Gamma", score: 20 },
 ];
 
+it("shows decorative placeholders without rows and keeps real rows during refresh", () => {
+  const props = {
+    columnDefs: columns,
+    features: { virtualization: true, selection: {} },
+    getRowId: (row: Row) => row.id,
+    locale: "fr-CA",
+  } as const;
+  const { rerender } = render(
+    <DataTable {...props} rowData={[]} status={{ loading: true }} />,
+  );
+  const table = screen.getByRole("table");
+  const skeletons = table.querySelectorAll<HTMLTableRowElement>(
+    'tr[data-table-slot="loading"][aria-hidden="true"]',
+  );
+  expect(skeletons).toHaveLength(3);
+  expect([...skeletons].every(({ cells }) => cells.length === 3)).toBe(true);
+  expect(within(table).getAllByRole("row")).toHaveLength(1);
+  expect(table.getAttribute("aria-busy")).toBe("true");
+  expect(screen.getByText("Chargement...").getAttribute("role")).toBe("status");
+
+  const rowData = data.slice(0, 1);
+  // Use the nonvirtual layout to check the rendered row in jsdom.
+  const ready = { ...props, features: { selection: {} }, rowData };
+  rerender(<DataTable {...ready} />);
+  const row = screen.getByRole("row", { name: /Alpha/ });
+  rerender(<DataTable {...ready} status={{ loading: true }} />);
+  expect(screen.getByRole("row", { name: /Alpha/ })).toBe(row);
+  expect(screen.getByText("Mise à jour…").getAttribute("role")).toBe("status");
+  expect(screen.queryByText("Chargement...")).toBeNull();
+
+  rerender(
+    <DataTable
+      {...ready}
+      rowData={[]}
+      status={{ loading: true, error: "Offline" }}
+    />,
+  );
+  expect(screen.getByText("Offline")).toBeTruthy();
+  expect(screen.queryByText("Mise à jour…")).toBeNull();
+  expect(screen.getByRole("table").hasAttribute("aria-busy")).toBe(false);
+});
+
 it("renders an empty-state action only when the dataset is empty", () => {
   const onAdd = vi.fn();
   const status = {
@@ -1412,7 +1454,7 @@ describe.each(["table", "gallery"] as const)(
     );
 
     it.each(["loading", "error"] as const)(
-      "preserves the %s state instead of showing empty groups",
+      "preserves the %s state without showing empty-group messages or controls",
       async (status) => {
         render(
           <DataTable<Row>
@@ -1432,7 +1474,15 @@ describe.each(["table", "gallery"] as const)(
             status === "loading" ? "Loading..." : "Unable to load folders",
           ),
         ).toBeTruthy();
-        expect(screen.queryByText("Empty folder")).toBeNull();
+        if (view === "table" && status === "loading") {
+          expect(screen.getByText("Empty folder")).toBeTruthy();
+        } else {
+          expect(screen.queryByText("Empty folder")).toBeNull();
+        }
+        expect(screen.queryByText("No courses in this folder")).toBeNull();
+        expect(
+          screen.queryByRole("button", { name: "Empty folder" }),
+        ).toBeNull();
       },
     );
   },

@@ -60,6 +60,7 @@ export const defaultMessages = {
     sortBy: "Sort by",
     hideColumn: "Hide column",
     loading: "Loading...",
+    updating: "Updating…",
     removeItem: "Remove",
     search: "Search",
     searchClear: "Clear search",
@@ -110,6 +111,7 @@ export const defaultMessages = {
     sortBy: "Trier par",
     hideColumn: "Masquer la colonne",
     loading: "Chargement...",
+    updating: "Mise à jour…",
     removeItem: "Retirer",
     search: "Rechercher",
     searchClear: "Effacer la recherche",
@@ -977,6 +979,54 @@ export const tableGroupKey = (
   groupId: string,
 ) =>
   `${parent ? `${parent}/` : ""}${encodeURIComponent(fieldId)}:${encodeURIComponent(groupId)}`;
+
+type LoadingGroupRow =
+  | { kind: "row" }
+  | { kind: "group"; depth: number; id?: string; collapsed: boolean };
+
+export const tableLoadingGroupRows = (
+  fields: readonly { id: string; groupIds?: readonly string[] }[],
+  collapsedGroups: Readonly<Record<string, boolean>>,
+  estimatedRows?: number,
+): LoadingGroupRow[] => {
+  const visit = (
+    depth: number,
+    parent: string | undefined,
+    rowCount: number,
+  ): LoadingGroupRow[] => {
+    const field = fields[depth];
+    if (!field) {
+      return Array.from({ length: rowCount }, () => ({ kind: "row" }));
+    }
+    const limit = depth === 0 ? Math.min(2, rowCount) : 1;
+    // An explicit estimate can spread across known top-level groups without
+    // increasing the row budget or inventing additional groups.
+    const knownLimit =
+      depth === 0 && estimatedRows !== undefined ? rowCount : limit;
+    const known =
+      parent === undefined
+        ? []
+        : [...new Set(field.groupIds)].slice(0, knownLimit);
+    const ids = known.length
+      ? known
+      : Array.from({ length: limit }, () => undefined);
+    return ids.flatMap((id, index): LoadingGroupRow[] => {
+      const childRows =
+        Math.floor(rowCount / ids.length) +
+        Number(index < rowCount % ids.length);
+      const key =
+        id === undefined || parent === undefined
+          ? undefined
+          : tableGroupKey(parent, field.id, id);
+      const collapsed = key !== undefined && !!collapsedGroups[key];
+      const header: LoadingGroupRow = { kind: "group", depth, id, collapsed };
+      return collapsed
+        ? [header]
+        : [header, ...visit(depth + 1, key, childRows)];
+    });
+  };
+  return visit(0, "", Math.min(100, Math.max(1, estimatedRows ?? 3)));
+};
 
 const reorderRows = (
   $: TableUpdate,

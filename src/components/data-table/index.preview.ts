@@ -74,11 +74,17 @@ const labels = {
 export const previewLabels = (locale: string) =>
   locale === "fr" ? labels.fr : labels.en;
 
-export const emptyPreviewColumns = (copy: ReturnType<typeof previewLabels>) =>
-  [
-    { id: "title", headerName: copy.project, type: "text" },
-    { id: "updated", headerName: copy.updated, type: "date" },
-  ] as const satisfies readonly DataTableColumn[];
+export const PreviewTableState = Schema.Literals([
+  "ready",
+  "loading",
+  "empty",
+]).annotate({ identifier: "DataTablePreviewState" });
+export type PreviewTableState = typeof PreviewTableState.Type;
+
+export const togglePreviewTableState = (
+  current: PreviewTableState,
+  target: Exclude<PreviewTableState, "ready">,
+): PreviewTableState => (current === target ? "ready" : target);
 
 export const previewColumns = (
   copy: ReturnType<typeof previewLabels>,

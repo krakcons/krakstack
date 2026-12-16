@@ -4,16 +4,7 @@ import {
   type DataTableGroupAction,
   type DataTableRowAction,
 } from "./.";
-import { useAtomValue } from "@effect/atom-react";
-import { Effect } from "effect";
-import { AsyncResult, Atom } from "effect/reactivity";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Archive,
   Ban,
@@ -42,7 +33,6 @@ import { DataTableEdit as Edit } from "../index";
 import {
   archivePreviewRows,
   editPreviewRows,
-  emptyPreviewColumns,
   previewActions,
   previewColumns,
   previewLabels,
@@ -50,7 +40,9 @@ import {
   previewPeople,
   previewRows,
   projectMembers,
+  togglePreviewTableState,
   type PreviewRow,
+  type PreviewTableState,
 } from "../index.preview";
 
 const routeApi = getRouteApi("/docs/$");
@@ -74,19 +66,18 @@ const projectColumns = ({
 }): DataTableColDef<Project>[] => [
   {
     field: "name",
-    headerName: "Project",
-    cellRenderer: ({ data }) => (
-      <div className="grid gap-1">
-        <span className="font-medium">{data.name}</span>
-        <span className="text-muted-foreground text-xs">{data.id}</span>
-      </div>
-    ),
+    headerName: previewLabels(getLocale()).project,
+    type: "reference",
+    typeOptions: {
+      imageVariant: "none",
+      getItem: ({ name, id }) => ({ label: name, description: id }),
+    },
   },
   {
     field: "summary",
     headerName: "Summary",
     cellRenderer: ({ data }) => (
-      <span className="text-muted-foreground max-w-[24rem]">
+      <span className="text-muted-foreground line-clamp-2 max-w-[24rem] leading-5">
         {data.summary}
       </span>
     ),
@@ -244,13 +235,12 @@ const rowActions: DataTableRowAction<Project>[] = [
   },
 ];
 
-// Simulate the initial request so the preview demonstrates the table's loading state.
-const previewLoadAtom = Atom.make(Effect.sleep("750 millis"));
-
 export function AdvancedPreview() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
-  const isLoading = !AsyncResult.isSuccess(useAtomValue(previewLoadAtom));
+  const [mode, setMode] = useState<PreviewTableState>("ready");
+  const loading = mode === "loading";
+  const empty = mode === "empty";
   const [previewProjects, setPreviewProjects] = useState(projects);
   const [memberAction, setMemberAction] = useState<{
     action: string;
@@ -258,6 +248,7 @@ export function AdvancedPreview() {
     row: string;
   } | null>(null);
   const columns = projectColumns({ setMemberAction, setPreviewProjects });
+  const title = m.data_table_preview_kitchen_sink();
   const groupActions: DataTableGroupAction[] = [
     {
       name: m.data_table_preview_show_group_name(),
@@ -267,64 +258,83 @@ export function AdvancedPreview() {
     },
   ];
   return (
-    <div className="grid gap-6">
-      <Card
-        data-preview-frame=""
-        className="max-w-full min-w-0 overflow-clip bg-[var(--surface-strong)]"
-      >
-        <CardHeader>
-          <CardTitle>{m.data_table_preview_kitchen_sink()}</CardTitle>
-          <CardDescription>
-            {m.data_table_preview_kitchen_sink_description()}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="max-w-full min-w-0">
-          <DataTable
-            columnDefs={columns}
-            state={search}
-            onStateChange={(query) =>
-              void navigate({
-                search: (previous) => ({ ...previous, ...query }),
-                replace: true,
-                resetScroll: false,
-              })
+    <section aria-label={title} className="grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-medium">{title}</h3>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={loading ? "secondary" : "outline"}
+            aria-pressed={loading}
+            onClick={() =>
+              setMode((current) => togglePreviewTableState(current, "loading"))
             }
-            getRowId={(project) => project.id}
-            rowData={isLoading ? [] : previewProjects}
-            status={{ loading: isLoading }}
-            features={{
-              reordering: {
-                getRowLabel: (project) => project.name,
-                onReorder: setPreviewProjects,
-              },
-              export: { baseName: "projects", scope: "filteredRows" },
-              gallery: {
-                name: "name",
-                description: "summary",
-                tags: ["status", "categories"],
-              },
-              rowActions: { items: rowActions },
-              selection: {
-                bulkActions: {
-                  label: "Actions",
-                  items: [
-                    {
-                      name: "Archive",
-                      icon: <Archive />,
-                      variant: "destructive",
-                      visible: (selectedProjects) =>
-                        selectedProjects.some(
-                          (project) => project.status !== "Shipped",
-                        ),
-                      onClick: (selectedProjects) =>
-                        window.alert(
-                          `Archive ${selectedProjects.length} projects`,
-                        ),
-                    },
-                  ],
+          >
+            {m.data_table_preview_loading()}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={empty ? "secondary" : "outline"}
+            aria-pressed={empty}
+            onClick={() =>
+              setMode((current) => togglePreviewTableState(current, "empty"))
+            }
+          >
+            {m.data_table_preview_empty()}
+          </Button>
+        </div>
+      </div>
+      <p className="text-muted-foreground text-sm">
+        {m.data_table_preview_kitchen_sink_description()}
+      </p>
+      <DataTable
+        columnDefs={columns}
+        state={search}
+        onStateChange={(query) =>
+          void navigate({
+            search: (previous) => ({ ...previous, ...query }),
+            replace: true,
+            resetScroll: false,
+          })
+        }
+        getRowId={(project) => project.id}
+        rowData={mode === "ready" ? previewProjects : []}
+        status={{ loading, estimatedRows: projects.length }}
+        features={{
+          reordering: {
+            getRowLabel: (project) => project.name,
+            onReorder: setPreviewProjects,
+          },
+          export: { baseName: "projects", scope: "filteredRows" },
+          gallery: {
+            name: "name",
+            description: "summary",
+            tags: ["status", "categories"],
+          },
+          rowActions: { items: rowActions },
+          selection: {
+            bulkActions: {
+              label: "Actions",
+              items: [
+                {
+                  name: "Archive",
+                  icon: <Archive />,
+                  variant: "destructive",
+                  visible: (selectedProjects) =>
+                    selectedProjects.some(
+                      (project) => project.status !== "Shipped",
+                    ),
+                  onClick: (selectedProjects) =>
+                    window.alert(`Archive ${selectedProjects.length} projects`),
                 },
-              },
-              grouping: {
+              ],
+            },
+          },
+          grouping: empty
+            ? undefined
+            : {
                 initial: ["status"],
                 getRowLabel: (project) => project.name,
                 fields: [
@@ -357,17 +367,15 @@ export function AdvancedPreview() {
                   },
                 ],
               },
-            }}
-            onRowClicked={(project) => window.alert(`Selected ${project.name}`)}
-          />
-        </CardContent>
-      </Card>
+        }}
+        onRowClicked={(project) => window.alert(`Selected ${project.name}`)}
+      />
       <p role="status" className="text-muted-foreground text-sm">
         {memberAction
           ? m.data_table_preview_member_action_status(memberAction)
           : null}
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -426,62 +434,41 @@ function CommonPreview() {
     },
   );
   return (
-    <Card
-      data-preview-frame=""
-      className="max-w-full min-w-0 bg-[var(--surface-strong)]"
-    >
-      <CardHeader>
-        <CardTitle>{copy.title}</CardTitle>
-        <CardDescription>{copy.description}</CardDescription>
-      </CardHeader>
-      <CardContent className="min-w-0">
-        <DataTable
-          columnDefs={columns}
-          getRowId={(row) => row.id}
-          locale={locale}
-          rowData={rows}
-          initialState={{ pageSize: previewPageSizes[0] }}
-          features={{
-            search: true,
-            pagination: { mode: "client", pageSizes: previewPageSizes },
-            rowActions: {
-              items: [{ ...actions.row, onClick: (row) => archive([row.id]) }],
+    <section aria-label={copy.title} className="grid min-w-0 gap-3">
+      <h3 className="font-medium">{copy.title}</h3>
+      <p className="text-muted-foreground text-sm">{copy.description}</p>
+      <DataTable
+        columnDefs={columns}
+        getRowId={(row) => row.id}
+        locale={locale}
+        rowData={rows}
+        initialState={{ pageSize: previewPageSizes[0] }}
+        features={{
+          search: true,
+          pagination: { mode: "client", pageSizes: previewPageSizes },
+          rowActions: {
+            items: [{ ...actions.row, onClick: (row) => archive([row.id]) }],
+          },
+          selection: {
+            bulkActions: {
+              items: [
+                {
+                  ...actions.bulk,
+                  onClick: (rows) => archive(rows.map(({ id }) => id)),
+                },
+              ],
             },
-            selection: {
-              bulkActions: {
-                items: [
-                  {
-                    ...actions.bulk,
-                    onClick: (rows) => archive(rows.map(({ id }) => id)),
-                  },
-                ],
-              },
-            },
-          }}
-        />
-      </CardContent>
-    </Card>
+          },
+        }}
+      />
+    </section>
   );
 }
 
 export function Preview() {
-  const locale = getLocale();
-  const copy = previewLabels(locale);
-  const title = m.data_table_preview_empty();
   return (
     <div className="grid gap-6">
       <CommonPreview />
-      <section aria-label={title} className="grid min-w-0 gap-3">
-        <h3 className="font-medium">{title}</h3>
-        <DataTable<PreviewRow>
-          locale={locale}
-          columnDefs={emptyPreviewColumns(copy).map(({ id, ...column }) => ({
-            field: id,
-            ...column,
-          }))}
-          rowData={[]}
-        />
-      </section>
       <AdvancedPreview />
     </div>
   );

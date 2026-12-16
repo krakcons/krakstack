@@ -73,6 +73,7 @@ import {
   tableGrouping,
   partitionTableGroups,
   tableGroupKey,
+  tableLoadingGroupRows,
   dateIsoValue,
   formatDateValue,
   formatNumberValue,
@@ -118,6 +119,12 @@ import {
   resolveTableClasses,
   tableBadgeTones,
   tableEmptyClasses,
+  tableActionSlotClass,
+  tableLoadingClasses,
+  tableLoadingColumnShape,
+  tableLoadingLayout,
+  tableLoadingParts,
+  type TableLoadingShape,
   tableFooterClass,
   tableListEntryClasses,
   tableResultsFooterClass,
@@ -306,14 +313,50 @@ export const DataTable = Html.component({
           ? Message.DragDropped({ targetId: rowId })
           : undefined;
     const rowActions =
-      reorder || props.rowData.some(({ actions }) => actions?.length);
-    const span = Math.max(
-      1,
+      features.rowActions ||
+      reorder ||
+      props.rowData.some(({ actions }) => actions?.length);
+    const columnCount =
       columns.length +
-        Number(!!selection) +
-        Number(rowActions) +
-        Number(draggable),
-    );
+      Number(!!selection) +
+      Number(rowActions) +
+      Number(draggable);
+    const span = Math.max(1, columnCount);
+    const skeletonCell = (
+      key: string,
+      shape: TableLoadingShape,
+      centered = false,
+      offset = 0,
+    ) =>
+      h.td
+        .key(key)
+        .class("px-2")
+        .children(
+          h.span
+            .class(
+              cn(
+                tableLoadingClasses.parts,
+                tableLoadingLayout(shape),
+                centered && "justify-center",
+              ),
+            )
+            .children(
+              tableLoadingParts(shape, offset).map((part, index) =>
+                h.span
+                  .key(String(index))
+                  .class(cn(tableLoadingClasses.shape, part)),
+              ),
+            ),
+        );
+    const skeletonAction = () =>
+      h.span
+        .class(tableActionSlotClass)
+        .attr("aria-hidden", "true")
+        .children(
+          Ellipsis(h, { size: 16, className: tableLoadingClasses.actionIcon }),
+        );
+    const status = props.status;
+    const busy = status?.loading === true && status.error === undefined;
     const virtualization = features.virtualization;
     const fillHeight =
       virtualization &&
@@ -325,14 +368,14 @@ export const DataTable = Html.component({
       !grouping.length &&
         !gallery &&
         !features.reordering &&
-        props.status?.error === undefined &&
+        status?.error === undefined &&
         rows.length > 0,
     );
     const ids = rows
       .filter(({ selectable }) => selectable !== false)
       .map(({ id }) => id);
     const selectedHere = ids.filter((id) => selected.has(id)).length;
-    const status = props.status;
+    const updating = busy && rows.length > 0;
     const EmptyIcon =
       status?.emptyIcon === undefined ? Inbox : status.emptyIcon;
     const emptyDescription = status?.emptyDescription ?? copy.emptyDescription;
@@ -1043,37 +1086,41 @@ export const DataTable = Html.component({
               ? fallbackIcons[row.id]
               : undefined;
           return h.div.class(tableClasses.reference).children(
-            h.span
-              .class(
-                cn(
-                  tableClasses.referenceAvatar,
-                  column.typeOptions?.imageVariant === "square"
-                    ? "rounded-md"
-                    : "rounded-full",
-                  column.typeOptions?.appearance === "resource" &&
-                    (image
-                      ? "bg-background border"
-                      : "bg-primary text-primary-foreground"),
+            column.typeOptions?.imageVariant !== "none" &&
+              h.span
+                .class(
+                  cn(
+                    tableClasses.referenceAvatar,
+                    column.typeOptions?.imageVariant === "square"
+                      ? "rounded-md"
+                      : "rounded-full",
+                    column.typeOptions?.appearance === "resource" &&
+                      (image
+                        ? "bg-background border"
+                        : "bg-primary text-primary-foreground"),
+                  ),
+                )
+                .children(
+                  (!image || !fallbackIcon) &&
+                    h.span
+                      .attr("aria-hidden", "true")
+                      .children(
+                        fallbackIcon?.(h, { size: 16 }) ??
+                          tableInitials(value.label),
+                      ),
+                  image &&
+                    h.img
+                      .attrs({
+                        src: image,
+                        alt: "",
+                        loading: "lazy",
+                      })
+                      .class("absolute inset-0 size-full object-cover")
+                      .on(
+                        "error",
+                        Message.ReferenceImageFailed({ src: image }),
+                      ),
                 ),
-              )
-              .children(
-                (!image || !fallbackIcon) &&
-                  h.span
-                    .attr("aria-hidden", "true")
-                    .children(
-                      fallbackIcon?.(h, { size: 16 }) ??
-                        tableInitials(value.label),
-                    ),
-                image &&
-                  h.img
-                    .attrs({
-                      src: image,
-                      alt: "",
-                      loading: "lazy",
-                    })
-                    .class("absolute inset-0 size-full object-cover")
-                    .on("error", Message.ReferenceImageFailed({ src: image })),
-              ),
             h.div
               .class(tableClasses.referenceText)
               .children(
@@ -1637,22 +1684,24 @@ export const DataTable = Html.component({
                   .children(String(children.length)),
               ),
             !!field.actions?.length &&
-              menu(
-                keyOf("group", key),
-                field.actionsLabel ?? copy.actions,
-                `${field.actionsLabel ?? copy.actions}: ${label}`,
-                field.actions.map((action) => ({
-                  ...action,
-                  message: Message.GroupActionRequested({
-                    fieldId: field.id,
-                    groupId,
-                    actionId: action.id,
-                  }),
-                })),
-                false,
-                undefined,
-                false,
-                "actions",
+              h.div.class(tableActionSlotClass).children(
+                menu(
+                  keyOf("group", key),
+                  field.actionsLabel ?? copy.actions,
+                  `${field.actionsLabel ?? copy.actions}: ${label}`,
+                  field.actions.map((action) => ({
+                    ...action,
+                    message: Message.GroupActionRequested({
+                      fieldId: field.id,
+                      groupId,
+                      actionId: action.id,
+                    }),
+                  })),
+                  false,
+                  undefined,
+                  false,
+                  "actions",
+                ),
               ),
           );
         const header = gallery
@@ -1972,6 +2021,14 @@ export const DataTable = Html.component({
             .attr("role", "alert")
             .class("text-destructive mb-2 text-sm")
             .children(copy.exportFailed),
+        !gallery &&
+          h.div
+            .attr("role", busy ? "status" : undefined)
+            .attr("aria-live", "polite")
+            .class(updating ? tableLoadingClasses.updating : "sr-only")
+            .children(
+              updating ? copy.updating : busy ? copy.loading : undefined,
+            ),
         gallery
           ? h.div
               .class("grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3")
@@ -1994,7 +2051,7 @@ export const DataTable = Html.component({
                     "table-fixed border-separate border-spacing-0 text-start text-sm",
                   )
                   .style({ width: "100%", minWidth: `${layoutWidth}px` })
-                  .attr("aria-busy", status?.loading ? "true" : undefined);
+                  .attr("aria-busy", busy ? "true" : undefined);
                 return (list ? list.table(table) : table).children(
                   h.caption.class("sr-only").children(props.label),
                   h.thead
@@ -2272,41 +2329,158 @@ export const DataTable = Html.component({
                       ),
                     ),
                   (list ? list.list(h.tbody) : h.tbody).children(
-                    blocked || (rows.length === 0 && grouping.length === 0)
-                      ? h.tr.children(
-                          h.td
-                            .attr("colspan", String(span))
-                            .class("py-8 text-center")
-                            .children(
-                              status?.error !== undefined
-                                ? h.p
-                                    .attr("role", "alert")
-                                    .class("text-destructive")
-                                    .children(status.error)
-                                : h.div
-                                    .class(tableEmptyClasses.viewport)
+                    busy && rows.length === 0
+                      ? tableLoadingGroupRows(
+                          grouping.map((field) => ({
+                            id: field.id,
+                            groupIds: field.groups?.map(({ id }) => id),
+                          })),
+                          model.collapsedGroups,
+                          status?.estimatedRows,
+                        ).map((entry, row) =>
+                          entry.kind === "group"
+                            ? h.tr
+                                .key(`loading-group-${row}`)
+                                .attr("aria-hidden", "true")
+                                .attr("data-table-slot", "loading-group")
+                                .class(
+                                  cn(tableClasses.group, "pointer-events-none"),
+                                )
+                                .children(
+                                  h.td
+                                    .class("p-0")
+                                    .attr("colspan", String(span))
                                     .children(
-                                      status?.loading
-                                        ? h.p
-                                            .attr("role", "status")
-                                            .children(copy.loading)
-                                        : empty(),
+                                      h.div
+                                        .class(
+                                          cn(
+                                            tableClasses.groupContent,
+                                            tableClasses.groupSticky,
+                                          ),
+                                        )
+                                        .children(
+                                          h.div
+                                            .class(
+                                              cn(
+                                                tableClasses.groupTrigger,
+                                                "cursor-default",
+                                              ),
+                                            )
+                                            .style({
+                                              paddingInlineStart: `${entry.depth * 20}px`,
+                                            })
+                                            .children(
+                                              (entry.collapsed
+                                                ? ChevronRight
+                                                : ChevronDown)(h, {
+                                                size: 16,
+                                                className: "shrink-0",
+                                              }),
+                                              entry.id === undefined
+                                                ? h.span.class(
+                                                    cn(
+                                                      tableLoadingClasses.shape,
+                                                      tableLoadingClasses.groupPlaceholder,
+                                                      "motion-safe:animate-pulse",
+                                                    ),
+                                                  )
+                                                : h.span
+                                                    .class(
+                                                      tableLoadingClasses.groupLabel,
+                                                    )
+                                                    .children(
+                                                      grouping[
+                                                        entry.depth
+                                                      ]?.groups?.find(
+                                                        ({ id }) =>
+                                                          id === entry.id,
+                                                      )?.label ?? entry.id,
+                                                    ),
+                                            ),
+                                          h.span.class(
+                                            tableLoadingClasses.countPlaceholder,
+                                          ),
+                                          !!grouping[entry.depth]?.actions
+                                            ?.length && skeletonAction(),
+                                        ),
                                     ),
-                            ),
+                                )
+                            : h.tr
+                                .key(`loading-${row}`)
+                                .attr("aria-hidden", "true")
+                                .attr("data-table-slot", "loading")
+                                .class(
+                                  cn(tableClasses.row, tableLoadingClasses.row),
+                                )
+                                .children(
+                                  !!selection &&
+                                    skeletonCell("selection", "boolean", true),
+                                  draggable &&
+                                    skeletonCell("drag", "drag", true),
+                                  columns.map((column, index) =>
+                                    skeletonCell(
+                                      `column:${column.id}`,
+                                      tableLoadingColumnShape(
+                                        column.type,
+                                        column.type === "text" ||
+                                          column.type === "list"
+                                          ? column.display
+                                          : undefined,
+                                        column.type === "reference"
+                                          ? column.typeOptions?.imageVariant
+                                          : undefined,
+                                      ),
+                                      false,
+                                      row + index,
+                                    ),
+                                  ),
+                                  rowActions &&
+                                    h.td
+                                      .key("actions")
+                                      .class(tableClasses.actionsCell)
+                                      .children(
+                                        h.div
+                                          .class(tableClasses.actionsAlign)
+                                          .children(skeletonAction()),
+                                      ),
+                                  columnCount === 0 &&
+                                    skeletonCell(
+                                      "fallback",
+                                      "text",
+                                      false,
+                                      row,
+                                    ),
+                                ),
                         )
-                      : list
-                        ? list.items.flatMap((index) => {
-                            const row = rows[index];
-                            return row
-                              ? [
-                                  list.item({
-                                    element: renderRow(row, rows, ""),
-                                    index,
-                                  }),
-                                ]
-                              : [];
-                          })
-                        : renderGroups(rows, 0, ""),
+                      : blocked || (rows.length === 0 && grouping.length === 0)
+                        ? h.tr.children(
+                            h.td
+                              .attr("colspan", String(span))
+                              .class("py-8 text-center")
+                              .children(
+                                status?.error !== undefined
+                                  ? h.p
+                                      .attr("role", "alert")
+                                      .class("text-destructive")
+                                      .children(status.error)
+                                  : h.div
+                                      .class(tableEmptyClasses.viewport)
+                                      .children(empty()),
+                              ),
+                          )
+                        : list
+                          ? list.items.flatMap((index) => {
+                              const row = rows[index];
+                              return row
+                                ? [
+                                    list.item({
+                                      element: renderRow(row, rows, ""),
+                                      index,
+                                    }),
+                                  ]
+                                : [];
+                            })
+                          : renderGroups(rows, 0, ""),
                   ),
                 );
               };

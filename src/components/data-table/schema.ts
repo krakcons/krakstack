@@ -202,6 +202,15 @@ const DataTableBadgeOptionsSchema = Schema.Struct({
 
 export type DataTableBadgeOptions = typeof DataTableBadgeOptionsSchema.Type;
 
+const DataTableReferenceImageVariantSchema = Schema.Literals([
+  "circle",
+  "square",
+  "none",
+]).annotate({ identifier: "DataTableReferenceImageVariant" });
+
+export type DataTableReferenceImageVariant =
+  typeof DataTableReferenceImageVariantSchema.Type;
+
 const DataTableFieldSchema = Schema.Union([
   Schema.Struct({
     ...column,
@@ -239,7 +248,7 @@ const DataTableFieldSchema = Schema.Union([
     type: Schema.Literal("reference"),
     typeOptions: Schema.optionalKey(
       Schema.Struct({
-        imageVariant: Schema.optionalKey(Schema.Literals(["circle", "square"])),
+        imageVariant: Schema.optionalKey(DataTableReferenceImageVariantSchema),
         appearance: Schema.optionalKey(Schema.Literal("resource")),
         fallbackIcons: Schema.optionalKey(
           Schema.Record(Schema.String, TableIconSchema),
@@ -325,6 +334,7 @@ export const DataTableLabelsSchema = Schema.Struct({
   sortBy: Schema.optionalKey(Schema.String),
   hideColumn: Schema.optionalKey(Schema.String),
   loading: Schema.optionalKey(Schema.String),
+  updating: Schema.optionalKey(Schema.String),
   removeItem: Schema.optionalKey(Schema.String),
   search: Schema.optionalKey(Schema.String),
   searchClear: Schema.optionalKey(Schema.String),
@@ -374,6 +384,10 @@ const GroupField = Schema.Struct({
 
 export const DataTableStatusSchema = Schema.Struct({
   loading: Schema.optionalKey(Schema.Boolean),
+  /** Estimated visible rows for the initial skeleton. Defaults to 3. */
+  estimatedRows: Schema.optionalKey(
+    Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+  ),
   empty: Schema.optionalKey(Schema.String),
   emptyDescription: Schema.optionalKey(Schema.String),
   error: Schema.optionalKey(Schema.String),
@@ -420,6 +434,8 @@ export const DataTablePropsSchema = Schema.Struct({
         }).annotate({ identifier: "DataTableGallery" }),
       ),
       reordering: Schema.optionalKey(Schema.Boolean),
+      // Reserve the actions column even before rows are available.
+      rowActions: Schema.optionalKey(Schema.Boolean),
       export: Schema.optionalKey(
         Schema.Struct({
           baseName: Schema.String,
