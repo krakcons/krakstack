@@ -7,12 +7,12 @@ import { BrowserCrypto } from "@effect/platform-browser";
 import { HttpApiScalar } from "effect/http-api";
 import { HealthService } from "@krak-stack/registry/service-health";
 
-import { Api } from "@/api";
+import { KrakStackSiteApi } from "@/api";
 import { apiLayer } from "@/lib/api-builder";
 import { runDocs } from "@/lib/site-runtime.server";
 import { Docs } from "@/services/docs";
 
-const docsLayer = HttpApiScalar.layer(Api, { path: "/api/docs" });
+const docsLayer = HttpApiScalar.layer(KrakStackSiteApi, { path: "/api/docs" });
 const telemetryLayer = Layer.unwrap(
   Config.all({
     endpoint: Config.option(Config.URL("OTEL_EXPORTER_OTLP_ENDPOINT")),

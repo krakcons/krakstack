@@ -2,7 +2,7 @@ import { Effect, Schema } from "effect";
 import { Activity, Workflow } from "effect/workflow";
 
 import { ExamplePersistenceError, ExampleSchema } from "./schema";
-import { Examples } from "./service";
+import { Examples } from "./index";
 
 export const CreateExampleV1 = Workflow.make("CreateExampleV1", {
   payload: {

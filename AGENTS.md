@@ -115,6 +115,8 @@ A typical service should use this structure:
 - `src/services/<name>/api.builder.ts` wires the service into the root API with auth and error mapping.
 - `src/services/<name>/client/` holds the typed API client and client-side data integration. Follow the renderer-specific guide for state bindings.
 - `src/services/<name>/client/components/` holds reusable service UI, such as forms and tables.
+- When an app keeps separate renderer integrations for a service, scope the bindings and views under `client/react/` and `client/effect-ui/`, with forms and tables in each renderer’s `components/` directory. These consumer-owned views do not need the shared registry component layout.
+- Scope authenticated client caches to a host-provided, non-secret key that changes when the authenticated session or tenant changes. Remount session-owned views on that change to discard drafts and pending UI state. The key is for caching only, never authorization.
 
 Keep route-level page components in `src/routes/` and compose reusable service UI there.
 
@@ -147,7 +149,7 @@ Use Effect durable workflows for operations that must survive interruption, retr
 
 ## API
 
-- Define the root API in `src/api.ts`.
+- Define the root API in `src/api.ts` as `{Project}Api`. Put its application-wide client beside it in `src/api-client.ts` and name it `{Project}ApiClient`, using the same PascalCase project name.
 - Merge service API groups into the root API with `.add(...)`.
 - Keep OpenAPI annotations on the root API.
 - OpenAPI documentation is served at `/api/docs`.
@@ -187,13 +189,17 @@ KrakStack examples are the canonical architecture reference for this project. Pr
 
 Before implementing or substantially refactoring one of the areas below, read the corresponding KrakStack example and the nearest equivalent implementation in this repository.
 
-| Task                  | Required KrakStack reference                |
-| --------------------- | ------------------------------------------- |
-| Effect service        | `src/agent-examples/service/service.ts`     |
-| Effect schemas        | `src/agent-examples/service/schema.ts`      |
-| Effect SQL migrations | `src/agent-examples/database/migrations.ts` |
-| Durable workflows     | `src/agent-examples/service/workflows.ts`   |
-| Workflow engine layer | `src/services/workflow.ts`                  |
-| HttpApi contract      | `src/agent-examples/service/api.group.ts`   |
-| HttpApi handlers      | `src/agent-examples/service/api.builder.ts` |
-| Root API registration | `src/agent-examples/service/api-entry.ts`   |
+| Task                  | Required KrakStack reference                         |
+| --------------------- | ---------------------------------------------------- |
+| Effect service        | `src/agent-examples/services/example/index.ts`       |
+| Effect schemas        | `src/agent-examples/services/example/schema.ts`      |
+| SQL migration runner  | `src/agent-examples/db/migrate.ts`                   |
+| Versioned migration   | `src/agent-examples/db/migrations/0001_initial.ts`    |
+| Durable workflows     | `src/agent-examples/services/example/workflows.ts`   |
+| HttpApi contract      | `src/agent-examples/services/example/api.group.ts`   |
+| HttpApi handlers      | `src/agent-examples/services/example/api.builder.ts` |
+| Root API registration | `src/agent-examples/api.ts`                          |
+| Root API client       | `src/agent-examples/api-client.ts`                   |
+| API and Scalar routes | `src/agent-examples/api-handler.ts`                  |
+
+For the shared workflow engine layer, read `src/services/workflow.ts` in this repository.

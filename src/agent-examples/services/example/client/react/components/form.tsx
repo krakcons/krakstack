@@ -1,5 +1,4 @@
 import { useAtomSet } from "@effect/atom-react";
-import { Schema } from "effect";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,29 +11,29 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAppForm } from "@/components/ui/form";
-import { createExampleAtom, updateExampleAtom } from "./atom";
+import * as m from "@/paraglide/messages";
+import { createExampleAtom, examplesKey, updateExampleAtom } from "../atom";
 import {
-  CreateExample,
+  CreateExampleStandard,
   type CreateExamplePayload,
   type Example,
-} from "./schema";
+} from "../../../schema";
 
 type Props = {
+  readonly scopeKey: string;
   readonly example?: Example | undefined;
   readonly open?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean) => void) | undefined;
   readonly trigger?: ReactNode | undefined;
 };
 
-const messages = {
-  create: "Create example",
-  description: "Description",
-  edit: "Edit example",
-  name: "Name",
-  saveFailed: "Could not save the example.",
-};
-
-export function ExampleDialog({ example, open, onOpenChange, trigger }: Props) {
+export function ExampleDialog({
+  scopeKey,
+  example,
+  open,
+  onOpenChange,
+  trigger,
+}: Props) {
   const createExample = useAtomSet(createExampleAtom, { mode: "promise" });
   const updateExample = useAtomSet(updateExampleAtom, { mode: "promise" });
   const [error, setError] = useState("");
@@ -45,23 +44,37 @@ export function ExampleDialog({ example, open, onOpenChange, trigger }: Props) {
 
   const form = useAppForm({
     defaultValues,
-    validators: { onSubmit: Schema.toStandardSchemaV1(CreateExample) },
+    validators: { onSubmit: CreateExampleStandard },
     onSubmit: async ({ value }) => {
+      setError("");
       try {
+        const name = value.name.trim();
+        if (!name) {
+          setError(m.agent_example_name_required());
+          return;
+        }
         const payload = {
-          name: value.name.trim(),
+          name,
           description: value.description?.trim() || undefined,
         };
 
         if (example) {
-          await updateExample({ id: example.id, payload });
+          await updateExample({
+            params: { id: example.id },
+            payload: { ...payload, description: payload.description ?? null },
+            reactivityKeys: examplesKey(scopeKey),
+          });
         } else {
-          await createExample(payload);
+          await createExample({
+            payload,
+            reactivityKeys: examplesKey(scopeKey),
+          });
         }
 
+        form.reset();
         onOpenChange?.(false);
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : messages.saveFailed);
+      } catch {
+        setError(m.agent_example_save_failed());
       }
     },
   });
@@ -72,7 +85,7 @@ export function ExampleDialog({ example, open, onOpenChange, trigger }: Props) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? messages.edit : messages.create}
+            {isEditing ? m.agent_example_edit() : m.agent_example_create()}
           </DialogTitle>
         </DialogHeader>
         <form.AppForm>
@@ -84,12 +97,20 @@ export function ExampleDialog({ example, open, onOpenChange, trigger }: Props) {
             }}
           >
             <form.AppField name="name">
-              {(field) => <field.TextField label={messages.name} autoFocus />}
+              {(field) => (
+                <field.TextField label={m.agent_example_name()} autoFocus />
+              )}
             </form.AppField>
             <form.AppField name="description">
-              {(field) => <field.TextAreaField label={messages.description} />}
+              {(field) => (
+                <field.TextAreaField label={m.agent_example_description()} />
+              )}
             </form.AppField>
-            {error ? <p className="text-destructive text-sm">{error}</p> : null}
+            {error ? (
+              <p role="alert" className="text-destructive text-sm">
+                {error}
+              </p>
+            ) : null}
             <DialogFooter>
               <form.SubmitButton />
             </DialogFooter>

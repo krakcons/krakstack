@@ -2,13 +2,13 @@ import { Effect, Option } from "effect";
 import { HttpApiBuilder, HttpApiError } from "effect/http-api";
 import { AuthService } from "@krak-stack/auth/server";
 
-import { Api } from "./api-entry";
-import { Examples } from "./service";
+import { ExampleApi } from "../../api";
+import { Examples } from "./index";
 
 const internalServerError = () => new HttpApiError.InternalServerError({});
 
 export const examplesHandler = HttpApiBuilder.group(
-  Api,
+  ExampleApi,
   "examples",
   (handlers) =>
     handlers

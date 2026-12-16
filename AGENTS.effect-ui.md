@@ -1,14 +1,20 @@
 # Effect UI HTML
 
-Read alongside [AGENTS.md](AGENTS.md). These rules apply to `effect/ui` and `effect/ui/html` code, not React views. Effect UI HTML apps do not require TanStack Start.
+Read alongside [AGENTS.md](AGENTS.md). These rules apply to `effect/ui` and `effect/ui/html` code.
+
+## Component registries
+
+Before creating a custom component, check the external libraries:
+
+- `effectcn`: In `components.json`, configure `registries["@effectcn"]` as `https://www.effectcn.com/r/{name}.json`. Install with a command such as `bunx --bun shadcn@latest add @effectcn/button`. Import from the installed files (typically `src/components/effectcn/`); do not edit them directly.
+- `@krak-stack/registry`: Use KrakStack's `/html` exports and select `-html` registry items where published (for example, `@krak-stack/data-table-html`). Use EffectCN before reaching for raw `effect/ui/kit` or building an interactive control directly in `effect/ui/html`. Do not import React shadcn primitives into HTML views.
 
 ## Components and state
 
-- Use KrakStack's `/html` exports and select `-html` registry items where published (for example, `@krak-stack/data-table-html`). Use EffectCN before reaching for raw `effect/ui/kit` or building an interactive control directly in `effect/ui/html`. Do not import React shadcn primitives into HTML views.
-- In `components.json`, configure `registries["@effectcn"]` as `https://www.effectcn.com/r/{name}.json`. Install with a command such as `bunx --bun shadcn@latest add @effectcn/button`. Import from the installed files (typically `src/components/effectcn/`); do not edit them directly.
-- Use schema-backed component models and typed messages. Keep views and updates pure: updates describe one-shot work with `Command`, and the component declares ongoing inputs with `Subscription`. Provide platform services through layers rather than accessing browser globals from views.
 - Keep local UI state in the component model. Use `Query` for server reads and `Command` for mutations. Invalidate affected queries after successful mutations rather than keeping a second copy of server data in the component model.
-- Put service-backed queries, commands, and their layers in `src/services/<name>/client/`. Start with `client/index.ts`; split into `client/api.ts`, `client/queries.ts`, and `client/commands.ts` as needed.
+- `effect/ui/UiHttpApi`: Use this as an adapter to create `Query`/`Command` for HttpApi server endpoints.
+- Put service-backed queries, commands, and their layers in `src/services/<name>/client/`. Start with `client/index.ts`.
+- When the service also has a separate React integration, put the Effect UI bindings in `client/effect-ui/index.ts` and the views in `client/effect-ui/components/`. Provide the browser layer at the app root, as shown by `examplesBrowserLayer()` in the renderer example.
 
 ## Routes and hydration
 
@@ -26,3 +32,13 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to `effect/ui` and `eff
 - Prefer `HtmlScene` from `effect/ui/html/testing` for focused component interactions. Drive the rendered view and assert visible outcomes, emitted events, or requested commands; supply command and query results directly.
 - Use `HtmlPlay` from `effect/ui/html/testing` with `TestHost` from `effect/ui/testing` for mounted flows that exercise child components, commands, or queries. Provide fresh test layers for dependencies.
 - Scene and Play run without a browser. They do not verify browser layout, scrolling, or native pointer behavior.
+
+## Renderer examples
+
+Look under `src/agent-examples/services/example/client/effect-ui/` in the `krakstack` project reference first. Use the GitHub links if the reference is unavailable.
+
+| Task                 | KrakStack example |
+| -------------------- | ----------------- |
+| `UiHttpApi` bindings | [`index.ts`](https://github.com/krakcons/krakstack/blob/main/src/agent-examples/services/example/client/effect-ui/index.ts) |
+| Service form         | [`components/form.ts`](https://github.com/krakcons/krakstack/blob/main/src/agent-examples/services/example/client/effect-ui/components/form.ts) |
+| Service table        | [`components/table.ts`](https://github.com/krakcons/krakstack/blob/main/src/agent-examples/services/example/client/effect-ui/components/table.ts) |

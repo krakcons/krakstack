@@ -6861,7 +6861,7 @@
       "title": "AGENTS.md",
       "description": "Project configuration and coding guidelines for AI agents, covering i18n, service patterns, Effect schemas, HTTP API groups, optimistic atoms, and lint/typecheck commands.",
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-16",
         "title": {
           "en": "AGENTS.md",
           "fr": "AGENTS.md"

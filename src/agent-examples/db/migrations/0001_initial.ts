@@ -1,8 +1,7 @@
-import { PgMigrator } from "@effect/sql-pg";
 import { Effect } from "effect";
-import { Migrator, SqlClient } from "effect/sql";
+import { SqlClient } from "effect/sql";
 
-const initial = Effect.gen(function* () {
+export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   yield* sql`
@@ -16,12 +15,4 @@ const initial = Effect.gen(function* () {
       updated_at timestamp with time zone DEFAULT now() NOT NULL
     )
   `;
-});
-
-export const migrations = Migrator.fromRecord({
-  "1_initial": initial,
-});
-
-export const migrate = PgMigrator.run({
-  loader: migrations,
 });
