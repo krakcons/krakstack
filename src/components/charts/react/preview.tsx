@@ -20,6 +20,7 @@ import {
   isPreviewMotion,
   previewMotionItems,
   previewRenderers,
+  stackedPreviewRenderers,
 } from "../model.preview";
 import { shadcnTheme } from "./index";
 
@@ -35,7 +36,7 @@ export const Preview = () => {
   const items = previewMotionItems();
   const container = useRef<HTMLDivElement>(null);
   const [initialWidth, setInitialWidth] = useState<number>();
-  const { grouped, trend, breakdown } = useMemo(
+  const { grouped, stacked, trend, breakdown } = useMemo(
     () => chartPreviews(shadcnTheme, locale, model.frame),
     [locale, model.frame],
   );
@@ -101,21 +102,27 @@ export const Preview = () => {
           {m.charts_live_data()}
         </Button>
       </div>
-      <figure className="min-w-0">
-        <figcaption className="text-sm font-medium">
-          {grouped.ariaLabel}
-        </figcaption>
-        <div style={{ height: grouped.height }}>
-          {initialWidth !== undefined && (
-            <Chart
-              key={model.replay}
-              {...grouped}
-              initialWidth={initialWidth}
-              renderer={renderer}
-            />
-          )}
-        </div>
-      </figure>
+      {Object.entries({ grouped, stacked }).map(([id, preview]) => (
+        <figure key={id} className="min-w-0">
+          <figcaption className="text-sm font-medium">
+            {preview.ariaLabel}
+          </figcaption>
+          <div style={{ height: preview.height }}>
+            {initialWidth !== undefined && (
+              <Chart
+                key={model.replay}
+                {...preview}
+                initialWidth={initialWidth}
+                renderer={
+                  id === "stacked"
+                    ? stackedPreviewRenderers[model.motion]
+                    : renderer
+                }
+              />
+            )}
+          </div>
+        </figure>
+      ))}
       <figure className="min-w-0">
         <figcaption className="text-sm font-medium">
           {trend.ariaLabel}

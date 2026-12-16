@@ -4,6 +4,7 @@ import { Component, Subscription, UiSchema } from "effect/ui";
 import { m } from "@/paraglide/messages";
 import {
   liteChartMotion,
+  motionFromZero,
   springChartMotion,
   standardChartMotion,
 } from "./motion";
@@ -21,6 +22,12 @@ export const previewRenderers = {
   spring: springChartMotion,
   lite: liteChartMotion,
   none: svgChartRenderer,
+};
+
+export const stackedPreviewRenderers = {
+  ...previewRenderers,
+  standard: motionFromZero(standardChartMotion),
+  spring: motionFromZero(springChartMotion),
 };
 
 export const previewMotionItems = () =>

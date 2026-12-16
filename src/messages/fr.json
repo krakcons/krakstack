@@ -12,6 +12,7 @@
   "charts_rerender": "Relancer le rendu",
   "charts_live_data": "Données en direct",
   "charts_spending_label": "Dépenses de septembre par catégorie",
+  "charts_stacked_spending": "Dépenses quotidiennes par catégorie (barres empilées, animation depuis zéro avec Standard ou Ressort)",
   "charts_daily_total": "Dépenses totales par jour",
   "charts_category_total": "Dépenses totales par catégorie",
   "permissions_input_title": "Autorisations",

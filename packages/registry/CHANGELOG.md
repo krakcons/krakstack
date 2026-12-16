@@ -1,5 +1,11 @@
 # @krak-stack/registry
 
+## 0.11.34
+
+### Patch Changes
+
+- Add `motionFromZero(renderer)` to `@krak-stack/registry/charts/motion` so stacked bars can enter from a shared zero baseline while keeping the wrapped TanStack motion preset. The React and Effect UI HTML chart docs include a live stacked-bar example.
+
 ## 0.11.33
 
 ### Patch Changes

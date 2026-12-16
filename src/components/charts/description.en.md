@@ -26,7 +26,7 @@ export const makeSpendingByDay = (theme: ChartTheme) =>
         z: "category",
         color: "category",
         layout: group(),
-        radius: 4,
+        radius: { end: 4 },
       }),
     ],
     scales: {
@@ -40,6 +40,10 @@ export const makeSpendingByDay = (theme: ChartTheme) =>
   });
 ```
 
+## Stack the bars
+
+To show one bar per day, import `stack` instead of `group` and replace `layout: group()` with `layout: stack({ order: ["Food", "Transport"] })`. Use `radius: { end: 4 }` to round only the top of each stack and keep the segments flush. The full bar shows the daily total, and each colored segment shows what one category contributes. In the preview, the Standard and Spring presets use `motionFromZero` so the whole stack grows from zero.
+
 ## Use the app theme
 
 Import `shadcnTheme` from `@krak-stack/registry/charts/react` or `effectcnTheme` from `@krak-stack/registry/charts/html`. Both are optional and use the app’s `--foreground` for primary text, `--muted-foreground` for axis tick labels, `--border` for grid lines, and `--chart-1` through `--chart-5` for series colors. Set those tokens in your existing light and dark theme; the SVG picks up changes through CSS. The plot background is transparent.
@@ -49,6 +53,8 @@ Import `shadcnTheme` from `@krak-stack/registry/charts/react` or `effectcnTheme`
 The previews start with `standardChartMotion` from `@krak-stack/registry/charts/motion`. The same renderer works on both platforms and uses TanStack’s `motion()` with a 240 ms ease-out. Tooltips inherit the transition; set `tooltip.motion: false` in the chart definition to disable tooltip motion only. The renderer respects reduced motion, skips resize animations, and does not replay the entrance on server-rendered SVG.
 
 Use **Motion** to compare Standard, Spring (`springChartMotion`), Fade and tween (`liteChartMotion`), or None. Import either preset from the same `/charts/motion` entry point. **Rerender charts** replays the entrance with the current data. **Live data** updates the amounts every two seconds without remounting the charts; turn it off to pause at the current values.
+
+To grow a whole stack from zero rather than each segment from its own baseline, pass `motionFromZero(springChartMotion)` as the renderer. Import both from `@krak-stack/registry/charts/motion`. The adapter keeps the wrapped renderer’s transition. Pass `{ axis: "x" }` for horizontal bars or `{ markIds: ["your-bar-id"] }` to limit the effect to specific bar marks.
 
 Pass `renderer` explicitly on either platform to enable motion. To use standard SVG instead, omit `renderer` in Effect UI HTML or import `Chart` from `@tanstack/charts/react` in React.
 

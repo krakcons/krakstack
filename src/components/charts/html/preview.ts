@@ -26,6 +26,7 @@ import {
   isPreviewMotion,
   previewMotionItems,
   previewRenderers,
+  stackedPreviewRenderers,
 } from "../model.preview";
 import { Chart, effectcnTheme } from "./index";
 
@@ -103,7 +104,7 @@ export const Preview = Html.component(chartsPreviewOptions).make({
   view: (h, model) => {
     const renderer = previewRenderers[model.motion];
     const replayKey = String(model.replay);
-    const { grouped, trend, breakdown } = chartPreviews(
+    const { grouped, stacked, trend, breakdown } = chartPreviews(
       effectcnTheme,
       getLocale(),
       model.frame,
@@ -130,12 +131,21 @@ export const Preview = Html.component(chartsPreviewOptions).make({
           .attr("aria-pressed", model.live ? "true" : "false")
           .children(m.charts_live_data()),
       ),
-      h.figure
-        .class("min-w-0")
-        .children(
-          h.figcaption.class("text-sm font-medium").children(grouped.ariaLabel),
-          Chart(h, { ...grouped, renderer }).key(replayKey),
-        ),
+      Object.entries({ grouped, stacked }).map(([id, preview]) =>
+        h.figure
+          .key(id)
+          .class("min-w-0")
+          .children(
+            h.figcaption.class("text-sm font-medium").children(preview.ariaLabel),
+            Chart(h, {
+              ...preview,
+              renderer:
+                id === "stacked"
+                  ? stackedPreviewRenderers[model.motion]
+                  : renderer,
+            }).key(replayKey),
+          ),
+      ),
       h.figure
         .class("min-w-0")
         .children(

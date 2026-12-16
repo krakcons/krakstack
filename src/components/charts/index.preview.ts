@@ -6,6 +6,7 @@ import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { m } from "@/paraglide/messages";
 import {
+  makeSpendingByDay,
   spendingCategories,
   spendingCategoryLabels,
   spendingFrame,
@@ -53,6 +54,11 @@ export const chartPreviews = (
 
   return {
     grouped: spendingPreview(theme, locale, rows),
+    stacked: {
+      definition: makeSpendingByDay(theme, locale, rows, "stacked"),
+      ariaLabel: m.charts_stacked_spending({}, { locale }),
+      height: 280,
+    },
     trend: {
       definition: defineChart({
         marks: [

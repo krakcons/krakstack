@@ -12,6 +12,7 @@
   "charts_rerender": "Rerender charts",
   "charts_live_data": "Live data",
   "charts_spending_label": "September spending by category",
+  "charts_stacked_spending": "Daily spending by category (stacked bars, from-zero motion with Standard or Spring)",
   "charts_daily_total": "Total spending by day",
   "charts_category_total": "Total spending by category",
   "permissions_input_title": "Permissions",

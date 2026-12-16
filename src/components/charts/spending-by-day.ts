@@ -1,4 +1,10 @@
-import { barY, defineChart, group, type ChartTheme } from "@tanstack/charts";
+import {
+  barY,
+  defineChart,
+  group,
+  stack,
+  type ChartTheme,
+} from "@tanstack/charts";
 import { colorLegend, colorLegendItems } from "@tanstack/charts/legend";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
@@ -43,6 +49,7 @@ export const makeSpendingByDay = (
   theme: ChartTheme,
   locale: "en" | "fr" = "en",
   rows = spendingFrame(0),
+  layout: "grouped" | "stacked" = "grouped",
 ) => {
   const labels = spendingCategoryLabels(locale);
   const date = new Intl.DateTimeFormat(`${locale}-CA`, {
@@ -64,12 +71,16 @@ export const makeSpendingByDay = (
         z: "category",
         color: "category",
         key: ({ day, category }) => `${day}:${category}`,
-        layout: group({
-          scale: scaleBand<(typeof spendingCategories)[number]>()
-            .domain(spendingCategories)
-            .paddingInner(0.1),
-        }),
-        radius: 4,
+        radius: { end: 4 },
+        ...(layout === "stacked"
+          ? { layout: stack({ order: spendingCategories }) }
+          : {
+              layout: group({
+                scale: scaleBand<(typeof spendingCategories)[number]>()
+                  .domain(spendingCategories)
+                  .paddingInner(0.1),
+              }),
+            }),
       }),
     ],
     scales: {

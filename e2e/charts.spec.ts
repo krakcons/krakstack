@@ -51,6 +51,19 @@ for (const [value, name] of [
       name: "September spending by category",
     });
     await expect(chart).toBeVisible();
+    const stacked = panel.getByRole("img", {
+      name: /^Daily spending by category \(stacked bars\b/,
+    });
+    const bottom = stacked.locator('[fill="var(--chart-1)"]').first();
+    const next = stacked.locator('[fill="var(--chart-2)"]').first();
+    await expect(bottom).toBeVisible();
+    await expect(next).toBeVisible();
+    const [bottomBox, nextBox] = await Promise.all([
+      bottom.boundingBox(),
+      next.boundingBox(),
+    ]);
+    expect(nextBox!.x).toBeCloseTo(bottomBox!.x);
+    expect(nextBox!.y + nextBox!.height).toBeCloseTo(bottomBox!.y, 1);
     const motion = panel.getByRole("combobox", { name: "Motion" });
     await motion.press("ArrowDown");
     await page.getByRole("option", { name: "None", exact: true }).click();
