@@ -119,6 +119,7 @@ import {
 import {
   booleanCellControl,
   resolveTableClasses,
+  tableBadgeIconClass,
   tableBadgeTones,
   tableEmptyClasses,
   tableActionSlotClass,
@@ -1059,7 +1060,7 @@ export const DataTable = Html.component({
                   badge.option?.icon &&
                     h.span
                       .attr("aria-hidden", "true")
-                      .class("inline-flex shrink-0")
+                      .class(tableBadgeIconClass)
                       .children(badge.option.icon(h, { size: 12 })),
                   badge.label,
                 )
@@ -1190,8 +1191,8 @@ export const DataTable = Html.component({
                       icon &&
                         h.span
                           .attr("aria-hidden", "true")
-                          .class("inline-flex shrink-0")
-                          .children(icon(h, { size: 12 })),
+                           .class(tableBadgeIconClass)
+                           .children(icon(h, { size: 12 })),
                       badge?.option?.label ?? label,
                     );
                 }),

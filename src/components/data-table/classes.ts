@@ -124,6 +124,9 @@ export const tableLoadingColumnShape = (
 const tableSurface =
   "bg-[color:var(--data-table-surface,var(--data-table-dialog-surface,var(--background)))]";
 
+// List badge icons can sit inside a button that sizes all descendant SVGs.
+export const tableBadgeIconClass = "inline-flex shrink-0 [&_svg]:size-[12px]!";
+
 export const tableBadgeTones = {
   success:
     "border-emerald-200 bg-emerald-100 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/50 dark:text-emerald-200",

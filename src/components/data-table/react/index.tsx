@@ -123,6 +123,7 @@ import { useKrakstackLocale } from "@/components/ui/krakstack-provider";
 import {
   booleanCellControl,
   resolveTableClasses,
+  tableBadgeIconClass,
   tableBadgeTones,
   tableEmptyClasses,
   tableActionSlotClass,
@@ -1695,7 +1696,7 @@ const DataTableValueBadge = ({
       {icon && (
         <span
           aria-hidden="true"
-          className="inline-flex shrink-0 [&_svg]:size-3"
+          className={tableBadgeIconClass}
         >
           {icon}
         </span>
