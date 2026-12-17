@@ -279,7 +279,9 @@ export const FileInput = ({
         {dropzone}
         {input}
         {files.length > 0 ? (
-          <AttachmentGroup className="w-full px-1 focus-within:mask-none">
+          <AttachmentGroup
+            className={`w-full px-1 focus-within:mask-none ${fileInputClasses.files}`}
+          >
             {files.map((selectedFile) => (
               <Attachment
                 key={filePickerKey(selectedFile)}

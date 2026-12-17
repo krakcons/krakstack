@@ -3888,7 +3888,7 @@
       "title": "File Input",
       "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-16",
         "title": {
           "en": "File Input",
           "fr": "Champ de sélection de fichiers"
@@ -3939,7 +3939,7 @@
       "description": "Controlled file selection with drag-and-drop, file metadata and image previews.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-16",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/file-drop"
@@ -3987,7 +3987,7 @@
       "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-16",
         "externalRegistryDependencies": [
           "attachment",
           "button",
@@ -4148,7 +4148,7 @@
       "description": "Choose existing assets or review and upload files in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-16",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",

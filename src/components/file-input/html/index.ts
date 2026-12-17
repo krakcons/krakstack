@@ -256,7 +256,7 @@ export const FileInput = Html.component({
         : dropzone,
       p.multiple &&
         files.length > 0 &&
-        h.ul.class("grid gap-2").children(
+        h.ul.class(fileInputClasses.files || "grid gap-2").children(
           files.map((file, index) =>
             h.li
               .key(`${filePickerKey(file)}:${index}`)

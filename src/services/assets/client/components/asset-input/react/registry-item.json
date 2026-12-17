@@ -6,7 +6,7 @@
   "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-15"
+    "updatedAt": "2026-12-16"
   },
   "registryDependencies": [
     "@krak-stack/file-input",

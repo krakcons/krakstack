@@ -137,6 +137,13 @@ const AssetInputView = Html.component({
             assetUploadAccept(p.kind, upload?.supportedTypesOnly),
           showAcceptHint: false,
           ...(staged ? { showImageThumbnails: true } : {}),
+          classes:
+            staged && p.uploadMode !== "inline"
+              ? {
+                  files:
+                    "flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain scrollbar-thin *:w-64 *:max-w-full *:shrink-0",
+                }
+              : undefined,
           file:
             staged && !p.multiple && model.files[0]
               ? Redacted.value(model.files[0])
@@ -173,7 +180,7 @@ const AssetInputView = Html.component({
       p.accept,
     );
     const uploadBody = () =>
-      h.div.class("grid min-w-0 gap-2").children(
+      h.div.class("grid min-w-0 grid-cols-1 gap-2").children(
         model.jobs.length > 0
           ? model.jobs.map((job) => {
               const file = Redacted.value(job.file);

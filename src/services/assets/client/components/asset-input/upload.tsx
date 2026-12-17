@@ -218,6 +218,7 @@ export const UploadSession = <Context,>({
           name=""
           title={title}
           multiple={multiple}
+          classes={inline ? undefined : { files: "mask-none scrollbar-thin" }}
           file={multiple ? undefined : staged[0]}
           files={multiple ? staged : undefined}
           accept={accept}

@@ -5,7 +5,7 @@
   "title": "File Input",
   "description": "An accessible controlled file picker with drag-and-drop, removable attachments, and image previews.",
   "meta": {
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-16",
     "title": {
       "en": "File Input",
       "fr": "Champ de sélection de fichiers"
