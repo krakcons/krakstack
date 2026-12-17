@@ -6,7 +6,7 @@
   "description": "A localized calendar and typed date-only input with range constraints, clearing and accessible validation.",
   "meta": {
     "createdAt": "2026-11-11",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-16",
     "title": {
       "en": "Date Input",
       "fr": "Champ de date"

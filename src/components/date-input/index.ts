@@ -1,12 +1,24 @@
-import { DateTime, Schema } from "effect";
-import { Component, UiSchema } from "effect/ui";
+import { DateTime, Effect, Option, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
 import {
   DateInputPropsSchema,
   getDateInputState,
-  parseDateOnly,
+  parseDateOnlyUtc,
   type DateInputMessages,
   type DateInputSharedProps,
 } from "./schema";
+
+// Resolve the user's day first, then represent it at UTC midnight like any date-only value.
+export const getDateInputToday = (timeZone?: string) =>
+  DateTime.now.pipe(
+    Effect.map((now) => {
+      const zone = Option.getOrElse(
+        timeZone === undefined ? Option.none() : DateTime.zoneMakeNamed(timeZone),
+        DateTime.zoneMakeLocal,
+      );
+      return DateTime.removeTime(DateTime.setZone(now, zone));
+    }),
+  );
 
 const defaultMessages = {
   en: {
@@ -51,6 +63,7 @@ export const getDateInputError = (
 export const DateInputMessage = UiSchema.TaggedEnum({
   Opened: {},
   Closed: {},
+  TodayResolved: { today: Schema.DateTimeUtc },
   Edited: { value: Schema.String },
   Picked: { value: Schema.String },
   MonthChanged: { month: Schema.DateTimeUtc },
@@ -59,12 +72,22 @@ export const DateInputEvents = UiSchema.TaggedEnum({
   ValueChanged: { value: Schema.String },
 }).annotate({ identifier: "DateInputEvents" });
 
+const ResolveToday = Command.make(
+  "date-input/ResolveToday",
+  { args: { timeZone: Schema.optional(Schema.String) }, mode: "switch" },
+  ({ timeZone }) =>
+    getDateInputToday(timeZone).pipe(
+      Effect.map((today) => DateInputMessage.TodayResolved({ today })),
+    ),
+);
+
 export const dateInputOptions = {
   name: "DateInput",
   props: DateInputPropsSchema,
   model: Schema.Struct({
     open: Schema.Boolean,
     month: Schema.NullOr(Schema.DateTimeUtc),
+    today: Schema.NullOr(Schema.DateTimeUtc),
   }).annotate({ identifier: "DateInputModel" }),
   message: DateInputMessage,
   events: DateInputEvents,
@@ -74,6 +97,7 @@ export const dateInputOptions = {
 type Model = typeof dateInputOptions.model.Type;
 type Message = typeof DateInputMessage.Type;
 type Event = typeof DateInputEvents.Type;
+const closed: Model = { open: false, month: null, today: null };
 const change = (
   $: Component.Update<Model, Message, Event, DateInputSharedProps>,
   value: string,
@@ -83,7 +107,7 @@ const change = (
   $.props.readOnly ||
   (picked && getDateInputState({ ...$.props, value }) !== "valid")
     ? $.model
-    : $.set(picked ? { open: false, month: null } : $.model).emit(
+    : $.set(picked ? closed : $.model).emit(
         DateInputEvents.ValueChanged({ value }),
       );
 
@@ -94,7 +118,7 @@ export const dateInputBehaviours: {
     message: Message,
   ) => Model | Component.Step<Model, Message, Event>;
 } = {
-  init: (): Model => ({ open: false, month: null }),
+  init: (): Model => closed,
   update: Component.define(dateInputOptions).update({
     Opened: ($) => {
       if (
@@ -103,19 +127,23 @@ export const dateInputBehaviours: {
         getDateInputState($.props) === "invalid-range"
       )
         return $.model;
-      const { value, min, max } = $.props;
-      const fallback = new Date();
-      fallback.setUTCHours(0, 0, 0, 0);
-      const date =
-        (getDateInputState($.props) === "valid"
-          ? parseDateOnly(value)
-          : undefined) ??
-        parseDateOnly(min ?? "") ??
-        parseDateOnly(max ?? "") ??
-        fallback;
-      return { open: true, month: DateTime.makeUnsafe(date) };
+      return $.set({ ...closed, open: true }).run(
+        ResolveToday.make({ timeZone: $.props.timeZone }),
+      );
     },
-    Closed: () => ({ open: false, month: null }),
+    TodayResolved: ($, { today }) => {
+      if (!$.model.open) return $.model;
+      const { value, min, max } = $.props;
+      const month =
+        (getDateInputState($.props) === "valid"
+          ? parseDateOnlyUtc(value)
+          : undefined) ??
+        parseDateOnlyUtc(min ?? "") ??
+        parseDateOnlyUtc(max ?? "") ??
+        today;
+      return $.evolve({ month, today });
+    },
+    Closed: () => closed,
     Edited: ($, { value }) => change($, value, false),
     Picked: ($, { value }) => change($, value, true),
     MonthChanged: ($, { month }) => $.evolve({ month }),

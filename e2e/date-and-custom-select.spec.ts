@@ -77,29 +77,28 @@ for (const locale of ["en", "fr"]) {
         name: french ? "Ouvrir le calendrier" : "Open calendar",
         exact: true,
       });
-      await expect(input).toHaveValue("2026-11-11");
+      await expect(input).toHaveValue("");
+      const today = await page.evaluate(() =>
+        new Intl.DateTimeFormat("sv-SE", { dateStyle: "short" }).format(),
+      );
       await trigger.click();
-      const day = page.getByRole("button", {
-        name: french
-          ? "jeudi 12 novembre 2026"
-          : "Thursday, November 12th, 2026",
-        exact: true,
-      });
-      await day.click();
-      await expect(input).toHaveValue("2026-11-12");
+      const calendar = page.getByRole("grid");
+      const highlighted = calendar.locator('[data-today="true"]');
+      await expect(highlighted).toHaveAttribute("data-day", today);
+      await highlighted.getByRole("button").click();
+      await expect(input).toHaveValue(today);
       await expect(trigger).toBeFocused();
+      await input.fill("2026-11-12");
       await trigger.click();
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Enter");
       await expect(input).toHaveValue("2026-11-13");
       await input.fill("2026-01-01");
       await trigger.click();
-      await expect(
-        page.getByRole("button", {
-          name: french ? "Aller au mois précédent" : "Go to the Previous Month",
-          exact: true,
-        }),
-      ).toBeDisabled();
+      await expect(calendar.locator('[aria-selected="true"]')).toHaveAttribute(
+        "data-day",
+        "2026-01-01",
+      );
       await page.keyboard.press("Escape");
       await expect(trigger).toBeFocused();
       await expect(input).toHaveValue("2026-01-01");
@@ -113,8 +112,6 @@ for (const locale of ["en", "fr"]) {
         .toBe(false);
       await input.fill("2026-02-28");
       await expect(input).toHaveAttribute("aria-invalid", "false");
-      await input.fill("2028-01-01");
-      await expect(input).toHaveAttribute("aria-invalid", "true");
       await demo
         .getByRole("button", {
           name: french ? "Effacer la date" : "Clear date",

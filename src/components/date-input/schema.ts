@@ -1,4 +1,4 @@
-import { Option, Schema, Struct } from "effect";
+import { DateTime, Option, Schema, Struct } from "effect";
 import { dateInputClasses } from "./classes";
 
 const DateInputClassesOverridesSchema = Schema.Record(
@@ -22,6 +22,7 @@ export const DateInputPropsSchema = Schema.Struct({
   clearable: Schema.optional(Schema.Boolean),
   description: Schema.optional(Schema.String),
   locale: Schema.optional(Schema.String),
+  timeZone: Schema.optional(Schema.String),
   messages: Schema.optional(
     Schema.Record(
       Schema.String,
@@ -48,23 +49,25 @@ export type DateInputMessages = Required<
 >;
 
 /** A calendar date, not a timestamp. UTC is only used to validate and display its parts. */
+const toUtcMidnight = (value: string) => DateTime.make(`${value}T00:00:00.000Z`);
+
 export const DateOnlySchema = Schema.String.check(
   Schema.isPattern(/^(?!0000)\d{4}-\d{2}-\d{2}$/),
   Schema.makeFilter((value) => {
-    const date = new Date(`${value}T00:00:00.000Z`);
-    return (
-      Number.isFinite(date.getTime()) &&
-      date.toISOString().slice(0, 10) === value
+    return Option.exists(
+      toUtcMidnight(value),
+      (date) => DateTime.formatIso(date).slice(0, 10) === value,
     );
   }),
 ).annotate({ identifier: "DateOnly" });
 
 const decodeDateOnly = Schema.decodeUnknownOption(DateOnlySchema);
+export const parseDateOnlyUtc = (value: string) =>
+  Option.getOrUndefined(Option.flatMap(decodeDateOnly(value), toUtcMidnight));
+
 export const parseDateOnly = (value: string): Date | undefined => {
-  const decoded = decodeDateOnly(value);
-  return Option.isSome(decoded)
-    ? new Date(`${decoded.value}T00:00:00.000Z`)
-    : undefined;
+  const date = parseDateOnlyUtc(value);
+  return date && DateTime.toDateUtc(date);
 };
 
 export const getDateInputState = ({

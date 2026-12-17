@@ -10,6 +10,8 @@ Un champ contrôlé avec calendrier stylisé en popover, saisie clavier, effacem
 
 UTC sert uniquement aux calculs et à l’affichage internes pour éviter qu’un fuseau du navigateur décale le jour stocké. Conservez une chaîne de date seule, sans conversion en horodatage local. Si votre domaine exige un instant, choisissez séparément son heure et son fuseau.
 
+Passez le fuseau horaire IANA préféré de l’utilisateur dans `timeZone` (par exemple, `America/Los_Angeles`). Il détermine la date du jour mise en évidence et le mois affiché à l’ouverture en l’absence de date sélectionnée et de bornes. Si le fuseau est omis ou non reconnu, celui du navigateur est utilisé. Il ne change jamais la valeur du champ.
+
 Le champ nommé soumet le brouillon courant. Les brouillons invalides participent à la validation native du formulaire grâce à une validité personnalisée ; `aria-invalid` et le message associé exposent l’erreur. La validation native ne remplace jamais celle du serveur.
 
 ## Langue et personnalisation

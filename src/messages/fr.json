@@ -182,7 +182,7 @@
   "time_picker_demo_help": "Modifiez l’heure directement ou utilisez le menu de sélection. Le réglage sur 24 heures modifie le menu, pas le format de saisie du navigateur. Cet exemple accepte 09:00–17:30, sans date ni fuseau horaire.",
   "time_picker_demo_24_hour": "Menu sur 24 heures",
   "date_picker_demo_label": "Date souhaitée",
-  "date_picker_demo_help": "Choisissez un jour ou saisissez AAAA-MM-JJ. Cet exemple accepte les dates de 2026 et 2027, sans enregistrer d’heure ni de fuseau horaire.",
+  "date_picker_demo_help": "Ouvrez le calendrier pour repérer la date du jour ou saisissez une date au format AAAA-MM-JJ. La valeur est enregistrée sans heure ni fuseau horaire.",
   "custom_select_demo_label": "Genre (facultatif)",
   "custom_select_demo_help": "Choisissez Autre pour vous décrire avec vos propres mots. Ces options sont un exemple, pas une liste intégrée. Rien n’est enregistré.",
   "custom_select_demo_woman": "Femme",

@@ -682,7 +682,7 @@
       "description": "A localized calendar and typed date-only input with range constraints, clearing and accessible validation.",
       "meta": {
         "createdAt": "2026-11-11",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-16",
         "title": {
           "en": "Date Input",
           "fr": "Champ de date"
@@ -742,7 +742,7 @@
       "description": "A date-only text field with a keyboard-accessible bounded calendar.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-16",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/calendar",

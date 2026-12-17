@@ -10,6 +10,8 @@ A controlled date field with a styled calendar popover, keyboard entry, clearing
 
 UTC is used internally for calendar arithmetic and rendering so the stored day does not shift with the browser's zone. Keep the value as a date-only string; do not convert it to a local timestamp to persist it. If your domain needs an instant, choose its time and time zone separately.
 
+Pass the user's preferred IANA time zone as `timeZone` (for example, `America/Los_Angeles`). It determines the “today” highlight and the opening month when there is no selected date or bound. If omitted or unrecognized, the browser's time zone is used. It never changes the field's date-only value.
+
 The named text input submits the current draft. Invalid drafts participate in native form validation through custom validity; `aria-invalid` and associated feedback expose the error accessibly. Native validation is a convenience, never a server validation boundary.
 
 ## Localization and styling

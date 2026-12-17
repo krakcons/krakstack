@@ -25,7 +25,7 @@ import {
   getDateInputError,
   getDateInputMessages,
 } from "../index";
-import { getDateInputState, parseDateOnly } from "../schema";
+import { getDateInputState, parseDateOnlyUtc } from "../schema";
 
 export { DateOnlySchema, getDateInputState, parseDateOnly } from "../schema";
 export type {
@@ -44,17 +44,12 @@ const ApplyDateValidity = Mount.make(
       Effect.as(Component.noop),
     ),
 );
-const toUtc = (value: string | undefined) => {
-  const date = parseDateOnly(value ?? "");
-  return date ? DateTime.makeUnsafe(date) : undefined;
-};
-
 export const DateInput = Html.component({
   ...dateInputOptions,
   reads: { localeConfig: krakstackLocaleRead },
 }).make({
   ...dateInputBehaviours,
-  view: (h, { open, month }) => {
+  view: (h, { open, month, today }) => {
     const dateInputClasses = resolveDateInputClasses(h.props.classes);
     const p = h.props;
     const locale = p.locale ?? h.reads.localeConfig?.locale ?? "en";
@@ -156,18 +151,19 @@ export const DateInput = Html.component({
                           PopoverTitle(h, popover, {
                             class: "sr-only",
                           }).children(p.label ?? copy.label),
-                          month &&
+                           month &&
+                             today &&
                             Calendar(h, {
                               props: {
                                 month,
                                 value:
                                   state === "valid"
-                                    ? (toUtc(p.value) ?? null)
+                                     ? (parseDateOnlyUtc(p.value) ?? null)
                                     : null,
-                                min: toUtc(p.min),
-                                max: toUtc(p.max),
+                                 min: parseDateOnlyUtc(p.min ?? ""),
+                                 max: parseDateOnlyUtc(p.max ?? ""),
                                 locale,
-                                today: DateTime.makeUnsafe(new Date()),
+                                 today,
                               },
                               onEmit: {
                                 Picked: ({ date }) =>

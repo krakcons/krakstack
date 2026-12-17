@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { DateTime, Effect } from "effect";
 import { CalendarDays, X } from "lucide-react";
 import { enUS, fr } from "react-day-picker/locale";
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
@@ -23,7 +24,11 @@ import {
   parseDateOnly,
   type DateInputSharedProps,
 } from "../schema";
-import { getDateInputError, getDateInputMessages } from "../index";
+import {
+  getDateInputError,
+  getDateInputMessages,
+  getDateInputToday,
+} from "../index";
 export { DateOnlySchema, getDateInputState, parseDateOnly } from "../schema";
 
 export type { DateInputMessages } from "../schema";
@@ -58,6 +63,7 @@ export const DateInput = ({
   clearable = true,
   description,
   locale: override,
+  timeZone,
   messages,
   className,
   inputClassName,
@@ -70,7 +76,8 @@ export const DateInput = ({
   const id = useId();
   const language = useKrakstackLocale(override);
   const copy = getDateInputMessages(language, messages);
-  const [open, setOpen] = useState(false);
+  const [today, setToday] = useState<Date>();
+  const open = today !== undefined;
   const status = getDateInputState({ value, min, max });
   const error = getDateInputError(status, copy);
   const selected = status === "valid" ? parseDateOnly(value) : undefined;
@@ -136,7 +143,13 @@ export const DateInput = ({
         ) : null}
         <Popover
           open={open && !locked && status !== "invalid-range"}
-          onOpenChange={setOpen}
+          onOpenChange={(next) =>
+            setToday(
+              next
+                ? DateTime.toDateUtc(Effect.runSync(getDateInputToday(timeZone)))
+                : undefined,
+            )
+          }
         >
           <PopoverTrigger
             render={
@@ -172,9 +185,10 @@ export const DateInput = ({
                 required
                 autoFocus
                 timeZone="UTC"
+                today={today}
                 locale={language.startsWith("fr") ? fr : enUS}
                 selected={selected}
-                defaultMonth={selected ?? minimum ?? maximum}
+                defaultMonth={selected ?? minimum ?? maximum ?? today}
                 startMonth={minimum}
                 endMonth={maximum}
                 disabled={[
@@ -189,7 +203,7 @@ export const DateInput = ({
                   if (getDateInputState({ value: next, min, max }) !== "valid")
                     return;
                   onValueChange(next);
-                  setOpen(false);
+                  setToday(undefined);
                 }}
               />
             ) : null}
