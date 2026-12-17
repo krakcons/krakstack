@@ -151,7 +151,7 @@ Use Effect durable workflows for operations that must survive interruption, retr
 
 - Define the root API in `src/api.ts` as `{Project}Api`. Put its application-wide client beside it in `src/api-client.ts` and name it `{Project}ApiClient`, using the same PascalCase project name.
 - Merge service API groups into the root API with `.add(...)`.
-- Keep OpenAPI annotations on the root API.
+- Keep API-wide OpenAPI annotations on the root API. Add OpenAPI annotations to every `HttpApiGroup` and every `HttpApiEndpoint` at its definition.
 - OpenAPI documentation is served at `/api/docs`.
 - MCP server support is served at `/api/mcp`. Register Effect toolkits with `McpServer.registerToolkit` and compose the transport with `McpServer.layerHttp`; use `@krak-stack/httpapi-toolkit` to generate tools from an HttpApi. Select exposed operations explicitly and keep authentication and authorization application-owned.
 - CLI support should use `@krak-stack/httpapi-cli`.
