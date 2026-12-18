@@ -6,7 +6,7 @@
   "description": "Render an accessible QR code locally as SVG.",
   "meta": {
     "createdAt": "2026-12-06",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-18",
     "title": {
       "en": "QR Code",
       "fr": "Code QR"
@@ -35,5 +35,5 @@
       "target": "@components/qr-code/schema.ts"
     }
   ],
-  "dependencies": ["react", "effect@^4.2.0", "qrcode-generator@^2.0.4"]
+  "dependencies": ["react", "effect@^4.2.0"]
 }

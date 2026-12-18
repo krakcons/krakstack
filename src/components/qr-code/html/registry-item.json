@@ -6,7 +6,7 @@
   "description": "Render an accessible QR code in Effect UI HTML.",
   "meta": {
     "createdAt": "2026-12-06",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-18"
   },
   "files": [
     {
@@ -25,5 +25,5 @@
       "target": "@components/qr-code/schema.ts"
     }
   ],
-  "dependencies": ["effect@^4.2.0", "qrcode-generator@^2.0.4"]
+  "dependencies": ["effect@^4.2.0"]
 }

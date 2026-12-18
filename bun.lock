@@ -41,7 +41,6 @@
         "lucide": "^1.83.0",
         "lucide-react": "^1.18.0",
         "parse5": "^8.0.1",
-        "qrcode-generator": "^2.0.4",
         "react": "^19.2.7",
         "react-day-picker": "^10.0.2",
         "react-dom": "^19.2.7",
@@ -145,7 +144,6 @@
         "bowser": "^2.14.1",
         "lucide": "1.84.0",
         "parse5": "^8.0.1",
-        "qrcode-generator": "^2.0.4",
         "web-vitals": "^5.1.0",
       },
       "peerDependencies": {

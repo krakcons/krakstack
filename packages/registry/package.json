@@ -147,6 +147,10 @@
       "types": "./dist/components/*/html/index.d.ts",
       "import": "./dist/components/*/html/index.js"
     },
+    "./qr-code": {
+      "types": "./dist/components/qr-code/index.d.ts",
+      "import": "./dist/components/qr-code/index.js"
+    },
     "./charts/motion": {
       "types": "./dist/components/charts/motion.d.ts",
       "import": "./dist/components/charts/motion.js"
@@ -450,7 +454,6 @@
     "bowser": "^2.14.1",
     "lucide": "1.84.0",
     "parse5": "^8.0.1",
-    "qrcode-generator": "^2.0.4",
     "web-vitals": "^5.1.0"
   },
   "peerDependencies": {
