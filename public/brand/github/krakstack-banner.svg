@@ -1,9 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
-  <title>KrakStack</title>
+  <title>KrakStack · Registry, Auth, Template, Uptime, Analytics, Webhooks, Assets, Notifications</title>
+  <style>
+    .badge-icon {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
   <path fill="#10131c" d="M0 0h1280v640H0z"/>
   <path d="M64 64h1152v512H64z" fill="none" stroke="#f8fafc" stroke-opacity=".18"/>
-  <g fill="#f8fafc">
-    <g transform="translate(279 249) scale(4.375)">
+  <defs>
+    <g id="stack">
       <rect x="2.5" y="4" width="7" height="6" rx="1.25"/>
       <rect x="12.5" y="4" width="7" height="6" rx="1.25"/>
       <rect x="22.5" y="4" width="7" height="6" rx="1.25"/>
@@ -11,6 +20,74 @@
       <rect x="17.5" y="13" width="12" height="6" rx="1.25"/>
       <rect x="2.5" y="22" width="27" height="6" rx="1.25"/>
     </g>
+    <rect id="product-card" width="242" height="68" rx="16"/>
+  </defs>
+  <g fill="currentColor" font-family="system-ui, sans-serif" font-size="26" font-weight="700">
+    <g color="#64b7ff" transform="translate(108 137) rotate(-9 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/>
+        <rect x="14" y="2" width="8" height="8" rx="1"/>
+      </g>
+      <text x="61" y="44">Registry</text>
+    </g>
+    <g color="#bc99ff" transform="translate(382 109) rotate(6 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3.128a4 4 0 0 1 0 7.744M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <circle cx="9" cy="7" r="4"/>
+      </g>
+      <text x="61" y="44">Auth</text>
+    </g>
+    <g color="#ff9d5d" transform="translate(656 149) rotate(-6 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/>
+        <path d="M14 2v5a1 1 0 0 0 1 1h5m-15 8-3 3 3 3m4 0 3-3-3-3"/>
+      </g>
+      <text x="61" y="44">Template</text>
+    </g>
+    <g color="#4be9ab" transform="translate(930 120) rotate(8 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>
+      </g>
+      <text x="61" y="44">Uptime</text>
+    </g>
+    <g color="#ffcf66" transform="translate(108 442) rotate(7 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M5 21v-6M12 21V3M19 21V9"/>
+      </g>
+      <text x="61" y="44">Analytics</text>
+    </g>
+    <g color="#ff8fb1" transform="translate(382 472) rotate(-7 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/>
+        <path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/>
+        <path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/>
+      </g>
+      <text x="61" y="44">Webhooks</text>
+    </g>
+    <g color="#67e8f9" transform="translate(656 432) rotate(6 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+      </g>
+      <text x="61" y="44">Assets</text>
+    </g>
+    <g color="#a5b4fc" transform="translate(930 455) rotate(-8 121 34)">
+      <use href="#product-card" fill-opacity=".10" stroke="currentColor" stroke-opacity=".50"/>
+      <g class="badge-icon" transform="translate(22 20) scale(1.166667)">
+        <path d="M10.268 21a2 2 0 0 0 3.464 0"/>
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>
+      </g>
+      <text x="61" y="44">Notifications</text>
+    </g>
+  </g>
+  <g fill="#f8fafc">
+    <use href="#stack" transform="translate(279 249) scale(4.375)"/>
     <!-- Outlined from Geist Bold so the wordmark renders without a font file. -->
     <path d="M441 359V279H458V314L487 279H507L478 315L509 359H489L467 326L458 336V359Z"/>
     <path d="M512 359V299H528L529 316L528 316Q529 307 533 303Q537 299 543 299H549V313H543Q538 313 535 314Q532 315 531 318Q529 321 529 325V359Z"/>
