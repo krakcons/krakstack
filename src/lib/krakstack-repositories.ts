@@ -1,27 +1,17 @@
-import { Activity, FileCode2, Users } from "lucide-react";
-
-import { m } from "@/paraglide/messages";
+export const krakstackTemplateHref =
+  "https://github.com/krakcons/krakstack-template";
 
 export const krakstackRepositories = [
   {
-    icon: FileCode2,
-    title: () => m.home_repository_template_title(),
-    description: () => m.home_repository_template_description(),
-    href: "https://github.com/krakcons/krakstack-template",
-    isNew: false,
+    product: "template",
+    href: krakstackTemplateHref,
   },
   {
-    icon: Users,
-    title: () => m.home_repository_auth_title(),
-    description: () => m.home_repository_auth_description(),
+    product: "auth",
     href: "https://github.com/krakcons/krakstack-auth",
-    isNew: false,
   },
   {
-    icon: Activity,
-    title: () => m.home_repository_uptime_title(),
-    description: () => m.home_repository_uptime_description(),
+    product: "uptime",
     href: "https://github.com/krakcons/krakstack-uptime",
-    isNew: true,
   },
 ] as const;

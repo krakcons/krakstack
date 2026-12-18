@@ -1,0 +1,4 @@
+.krakstack-mark {
+  background: currentColor;
+  mask: url("/brand/krakstack.svg") center / contain no-repeat;
+}

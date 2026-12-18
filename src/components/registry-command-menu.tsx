@@ -1,10 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
+import { FileCode2 } from "lucide-react";
 
 import {
   SearchMenu,
   type SearchMenuGroup,
 } from "@krak-stack/registry/search-menu/react";
-import { krakstackSites } from "@/lib/krakstack-sites";
+import { krakstackTemplateHref } from "@/lib/krakstack-repositories";
 import { getRegistryDocsSlug, getRegistryGroup, registryItems } from "@/lib/registry";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
@@ -23,20 +24,17 @@ export function RegistryCommandMenu({ className }: { className?: string }) {
   const navigate = useNavigate();
   const groups: SearchMenuGroup[] = [
     {
-      heading: m.krakstack_sites_heading(),
-      items: krakstackSites.map((site) => {
-        const Icon = site.icon;
-
-        return {
-          id: site.url,
-          label: site.title(),
-          description: site.description(),
-          keywords: Array.from(site.keywords),
-          icon: <Icon className="size-4" />,
-          onSelect: () =>
-            navigate({ to: "/docs/$", params: { _splat: `sites/${site.id}` } }),
-        };
-      }),
+      heading: m.krakstack_repositories_heading(),
+      items: [
+        {
+          id: "krakstack-template",
+          label: m.krakstack_site_template_title(),
+          description: m.krakstack_site_template_description(),
+          keywords: ["template", "starter", "demo", "template.krakstack.net"],
+          icon: <FileCode2 className="size-4" />,
+          onSelect: () => window.location.assign(krakstackTemplateHref),
+        },
+      ],
     },
     ...Array.from(registryGroupsByHeading).map(([heading, items]) => ({
       heading,

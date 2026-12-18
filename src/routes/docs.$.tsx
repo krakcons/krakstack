@@ -1,12 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { SiteDocs, loadSiteDocs } from "@/components/site-docs";
+import { krakstackTemplateHref } from "@/lib/krakstack-repositories";
 import { QueryStandard } from "@/lib/query";
 import { m } from "@/paraglide/messages";
 import { localizeHref } from "@/paraglide/runtime";
 
 export const Route = createFileRoute("/docs/$")({
   validateSearch: QueryStandard,
-  loader: ({ params }) => loadSiteDocs(params._splat),
+  loader: ({ params }) => {
+    if (params._splat === "sites/template") {
+      throw redirect({ href: krakstackTemplateHref, statusCode: 301 });
+    }
+    return loadSiteDocs(params._splat);
+  },
   headers: ({ loaderData }) =>
     loaderData?.tabPreferences
       ? { "Cache-Control": "private, no-store" }

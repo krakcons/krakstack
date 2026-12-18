@@ -608,6 +608,23 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{ locale: NonNullable<unknown> }} Current_LocaleInputs */
 /** @typedef {{}} Learn_RouterInputs */
 /** @typedef {{}} App_NameInputs */
+/** @typedef {{}} Brand_PreviewInputs */
+/** @typedef {{}} Brand_Back_HomeInputs */
+/** @typedef {{}} Brand_TitleInputs */
+/** @typedef {{}} Brand_DescriptionInputs */
+/** @typedef {{}} Brand_LightInputs */
+/** @typedef {{}} Brand_DarkInputs */
+/** @typedef {{}} Brand_AuthInputs */
+/** @typedef {{}} Brand_UptimeInputs */
+/** @typedef {{}} Brand_TemplateInputs */
+/** @typedef {{}} Brand_Github_TitleInputs */
+/** @typedef {{}} Brand_Github_DescriptionInputs */
+/** @typedef {{}} Brand_Github_BannerInputs */
+/** @typedef {{}} Brand_Github_AvatarInputs */
+/** @typedef {{}} Brand_Github_ReadmeInputs */
+/** @typedef {{}} Brand_Github_GuideInputs */
+/** @typedef {{}} Brand_Github_LogoInputs */
+/** @typedef {{ asset: NonNullable<unknown>, format: NonNullable<unknown> }} Brand_Download_ArtworkInputs */
 /** @typedef {{}} Registry_Search_PlaceholderInputs */
 /** @typedef {{}} Registry_Search_TitleInputs */
 /** @typedef {{}} Registry_Search_DescriptionInputs */
@@ -620,52 +637,40 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Home_TitleInputs */
 /** @typedef {{}} Home_DescriptionInputs */
 /** @typedef {{}} Home_Nav_DocsInputs */
+/** @typedef {{}} Home_Primary_NavigationInputs */
+/** @typedef {{}} Home_Nav_ProductsInputs */
+/** @typedef {{}} Home_Nav_PreviewsInputs */
+/** @typedef {{}} Home_Previews_TitleInputs */
+/** @typedef {{ title: NonNullable<unknown> }} Home_Demo_View_DocsInputs */
+/** @typedef {{}} Home_Gallery_ActionInputs */
+/** @typedef {{}} Home_Gallery_CodeInputs */
+/** @typedef {{}} Home_Gallery_FilesInputs */
+/** @typedef {{}} Home_Gallery_Files_DescriptionInputs */
+/** @typedef {{}} Home_Gallery_EditorInputs */
+/** @typedef {{}} Home_Gallery_Editor_SampleInputs */
+/** @typedef {{}} Home_Gallery_ScheduleInputs */
+/** @typedef {{}} Home_Gallery_DateInputs */
+/** @typedef {{}} Home_Gallery_TimeInputs */
+/** @typedef {{}} Home_Gallery_ColorInputs */
+/** @typedef {{ color: NonNullable<unknown> }} Home_Gallery_Use_ColorInputs */
+/** @typedef {{}} Home_Gallery_QrInputs */
+/** @typedef {{}} Home_Gallery_IdenticonInputs */
+/** @typedef {{}} Home_Gallery_SeedInputs */
+/** @typedef {{}} Home_Gallery_PlaylistInputs */
+/** @typedef {{}} Home_Gallery_Track_BlueInputs */
+/** @typedef {{}} Home_Gallery_Track_GreenInputs */
+/** @typedef {{}} Home_Gallery_Track_PurpleInputs */
+/** @typedef {{}} Home_Gallery_CounterInputs */
+/** @typedef {{}} Home_Gallery_Counter_IncrementInputs */
+/** @typedef {{}} Home_Gallery_Choice_CardsInputs */
+/** @typedef {{}} Home_Gallery_Phone_NumberInputs */
+/** @typedef {{}} Home_Gallery_TimezoneInputs */
 /** @typedef {{}} Home_MenuInputs */
-/** @typedef {{}} Home_Github_LabelInputs */
 /** @typedef {{}} Home_Browse_RegistryInputs */
 /** @typedef {{}} Home_View_GithubInputs */
-/** @typedef {{}} Home_Open_Source_NoteInputs */
-/** @typedef {{}} Home_Preview_TitleInputs */
-/** @typedef {{}} Home_Preview_DescriptionInputs */
-/** @typedef {{}} Home_Preview_BadgeInputs */
-/** @typedef {{}} Home_Preview_ComponentInputs */
-/** @typedef {{}} Home_Preview_ServiceInputs */
-/** @typedef {{}} Home_Preview_AgentInputs */
+/** @typedef {{}} Home_Registry_TotalsInputs */
 /** @typedef {{}} Home_Preview_TemplateInputs */
-/** @typedef {{}} Home_Preview_ReadyInputs */
-/** @typedef {{}} Home_Capabilities_EyebrowInputs */
-/** @typedef {{}} Home_Capabilities_TitleInputs */
-/** @typedef {{}} Home_Capabilities_DescriptionInputs */
-/** @typedef {{}} Home_Capability_Install_TitleInputs */
 /** @typedef {{}} Home_Capability_Install_DescriptionInputs */
-/** @typedef {{}} Home_Capability_Stack_TitleInputs */
-/** @typedef {{}} Home_Capability_Stack_DescriptionInputs */
-/** @typedef {{}} Home_Capability_Agents_TitleInputs */
-/** @typedef {{}} Home_Capability_Agents_DescriptionInputs */
-/** @typedef {{}} Home_Platform_EyebrowInputs */
-/** @typedef {{}} Home_Platform_TitleInputs */
-/** @typedef {{}} Home_Platform_Ui_TitleInputs */
-/** @typedef {{}} Home_Platform_Ui_DescriptionInputs */
-/** @typedef {{}} Home_Platform_Backend_TitleInputs */
-/** @typedef {{}} Home_Platform_Backend_DescriptionInputs */
-/** @typedef {{}} Home_Platform_Agents_TitleInputs */
-/** @typedef {{}} Home_Platform_Agents_DescriptionInputs */
-/** @typedef {{}} Home_Platform_Source_TitleInputs */
-/** @typedef {{}} Home_Platform_Source_DescriptionInputs */
-/** @typedef {{}} Home_Sites_DescriptionInputs */
-/** @typedef {{}} Home_Repositories_EyebrowInputs */
-/** @typedef {{}} Home_Repositories_TitleInputs */
-/** @typedef {{}} Home_Repositories_DescriptionInputs */
-/** @typedef {{}} Home_Repository_Template_TitleInputs */
-/** @typedef {{}} Home_Repository_Template_DescriptionInputs */
-/** @typedef {{}} Home_Repository_Auth_TitleInputs */
-/** @typedef {{}} Home_Repository_Auth_DescriptionInputs */
-/** @typedef {{}} Home_Repository_Uptime_TitleInputs */
-/** @typedef {{}} Home_Repository_Uptime_DescriptionInputs */
-/** @typedef {{}} Home_Repository_ViewInputs */
-/** @typedef {{}} Home_Cta_TitleInputs */
-/** @typedef {{}} Home_Cta_DescriptionInputs */
-/** @typedef {{}} Home_Get_StartedInputs */
 /** @typedef {{}} Stats_Card_Preview_LabelInputs */
 /** @typedef {{}} Stats_Card_Preview_StandaloneInputs */
 /** @typedef {{}} Stats_Card_Preview_TabsInputs */
@@ -677,28 +682,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Home_Stats_Total_TitleInputs */
 /** @typedef {{}} Home_Stats_Total_DescriptionInputs */
 /** @typedef {{}} View_DocsInputs */
-/** @typedef {{}} Krakstack_Sites_HeadingInputs */
-/** @typedef {{}} Home_Sites_TitleInputs */
-/** @typedef {{}} Home_Catalogue_EyebrowInputs */
-/** @typedef {{}} Home_Catalogue_TitleInputs */
-/** @typedef {{}} Home_Catalogue_DescriptionInputs */
-/** @typedef {{}} Home_Footer_NoteInputs */
+/** @typedef {{}} Krakstack_Repositories_HeadingInputs */
 /** @typedef {{}} Krakstack_Packages_HeadingInputs */
-/** @typedef {{}} Krakstack_Site_Visit_LinkInputs */
-/** @typedef {{}} Krakstack_Site_Github_LinkInputs */
-/** @typedef {{}} Krakstack_Site_Features_HeadingInputs */
 /** @typedef {{}} Krakstack_Site_Template_TitleInputs */
 /** @typedef {{}} Krakstack_Site_Template_DescriptionInputs */
-/** @typedef {{}} Krakstack_Site_Template_BadgeInputs */
-/** @typedef {{}} Krakstack_Site_Template_OverviewInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_Start_TitleInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_StartInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_Effect_TitleInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_EffectInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_State_TitleInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_StateInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_I18n_TitleInputs */
-/** @typedef {{}} Krakstack_Site_Template_Feature_I18nInputs */
 /** @typedef {{}} Pagination_Preview_TitleInputs */
 /** @typedef {{}} Pagination_Preview_DescriptionInputs */
 /** @typedef {{}} Pagination_Preview_FullInputs */
@@ -9230,6 +9217,244 @@ export const app_name = /** @type {((inputs?: App_NameInputs, options?: { locale
 /**
 * | output |
 * | --- |
+* | "Brand preview" |
+*
+* @param {Brand_PreviewInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_preview = /** @type {((inputs?: Brand_PreviewInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_PreviewInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_preview(inputs)
+	return __fr.brand_preview(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Back to home" |
+*
+* @param {Brand_Back_HomeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_back_home = /** @type {((inputs?: Brand_Back_HomeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Back_HomeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_back_home(inputs)
+	return __fr.brand_back_home(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "KrakStack identity" |
+*
+* @param {Brand_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_title = /** @type {((inputs?: Brand_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_title(inputs)
+	return __fr.brand_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A monochrome stack and a Geist wordmark for KrakStack. Each tool uses the same mark with its own accent color." |
+*
+* @param {Brand_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_description = /** @type {((inputs?: Brand_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_description(inputs)
+	return __fr.brand_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Light background" |
+*
+* @param {Brand_LightInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_light = /** @type {((inputs?: Brand_LightInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_LightInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_light(inputs)
+	return __fr.brand_light(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Dark background" |
+*
+* @param {Brand_DarkInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_dark = /** @type {((inputs?: Brand_DarkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_DarkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_dark(inputs)
+	return __fr.brand_dark(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Auth" |
+*
+* @param {Brand_AuthInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_auth = /** @type {((inputs?: Brand_AuthInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_AuthInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_auth(inputs)
+	return __fr.brand_auth(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Uptime" |
+*
+* @param {Brand_UptimeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_uptime = /** @type {((inputs?: Brand_UptimeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_UptimeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_uptime(inputs)
+	return __fr.brand_uptime(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Template" |
+*
+* @param {Brand_TemplateInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_template = /** @type {((inputs?: Brand_TemplateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_TemplateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_template(inputs)
+	return __fr.brand_template(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "GitHub organization kit" |
+*
+* @param {Brand_Github_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_title = /** @type {((inputs?: Brand_Github_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_title(inputs)
+	return __fr.brand_github_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Profile artwork and copy for @krakstack." |
+*
+* @param {Brand_Github_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_description = /** @type {((inputs?: Brand_Github_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_description(inputs)
+	return __fr.brand_github_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Profile banner" |
+*
+* @param {Brand_Github_BannerInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_banner = /** @type {((inputs?: Brand_Github_BannerInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_BannerInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_banner(inputs)
+	return __fr.brand_github_banner(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Organization avatar" |
+*
+* @param {Brand_Github_AvatarInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_avatar = /** @type {((inputs?: Brand_Github_AvatarInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_AvatarInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_avatar(inputs)
+	return __fr.brand_github_avatar(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Profile README" |
+*
+* @param {Brand_Github_ReadmeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_readme = /** @type {((inputs?: Brand_Github_ReadmeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_ReadmeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_readme(inputs)
+	return __fr.brand_github_readme(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "GitHub setup guide" |
+*
+* @param {Brand_Github_GuideInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_guide = /** @type {((inputs?: Brand_Github_GuideInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_GuideInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_guide(inputs)
+	return __fr.brand_github_guide(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Monochrome logo (SVG)" |
+*
+* @param {Brand_Github_LogoInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_github_logo = /** @type {((inputs?: Brand_Github_LogoInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Github_LogoInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_github_logo(inputs)
+	return __fr.brand_github_logo(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Download {asset} ({format})" |
+*
+* @param {Brand_Download_ArtworkInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_download_artwork = /** @type {((inputs: Brand_Download_ArtworkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_Download_ArtworkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_download_artwork(inputs)
+	return __fr.brand_download_artwork(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Search registry..." |
 *
 * @param {Registry_Search_PlaceholderInputs} inputs
@@ -9342,7 +9567,7 @@ export const table_clear_search = /** @type {((inputs?: Table_Clear_SearchInputs
 /**
 * | output |
 * | --- |
-* | "The full-stack registry" |
+* | "Open-source developer tools" |
 *
 * @param {Home_EyebrowInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -9356,7 +9581,7 @@ export const home_eyebrow = /** @type {((inputs?: Home_EyebrowInputs, options?: 
 /**
 * | output |
 * | --- |
-* | "Ship the hard parts of your app" |
+* | "A shared toolkit for developers" |
 *
 * @param {Home_TitleInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -9370,7 +9595,7 @@ export const home_title = /** @type {((inputs?: Home_TitleInputs, options?: { lo
 /**
 * | output |
 * | --- |
-* | "Install production-ready UI, Effect services, and developer tooling with shadcn, or import the package directly. Own the code, keep your architecture, and mo..." |
+* | "Use reusable tools and documented best practices to build and run applications, from accessible interfaces to backend services and infrastructure." |
 *
 * @param {Home_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -9398,6 +9623,398 @@ export const home_nav_docs = /** @type {((inputs?: Home_Nav_DocsInputs, options?
 /**
 * | output |
 * | --- |
+* | "Main navigation" |
+*
+* @param {Home_Primary_NavigationInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_primary_navigation = /** @type {((inputs?: Home_Primary_NavigationInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Primary_NavigationInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_primary_navigation(inputs)
+	return __fr.home_primary_navigation(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Products" |
+*
+* @param {Home_Nav_ProductsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_nav_products = /** @type {((inputs?: Home_Nav_ProductsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Nav_ProductsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_nav_products(inputs)
+	return __fr.home_nav_products(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Previews" |
+*
+* @param {Home_Nav_PreviewsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_nav_previews = /** @type {((inputs?: Home_Nav_PreviewsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Nav_PreviewsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_nav_previews(inputs)
+	return __fr.home_nav_previews(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Component gallery" |
+*
+* @param {Home_Previews_TitleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_previews_title = /** @type {((inputs?: Home_Previews_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Previews_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_previews_title(inputs)
+	return __fr.home_previews_title(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "{title}: View docs" |
+*
+* @param {Home_Demo_View_DocsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_demo_view_docs = /** @type {((inputs: Home_Demo_View_DocsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Demo_View_DocsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_demo_view_docs(inputs)
+	return __fr.home_demo_view_docs(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Try the components" |
+*
+* @param {Home_Gallery_ActionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_action = /** @type {((inputs?: Home_Gallery_ActionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_ActionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_action(inputs)
+	return __fr.home_gallery_action(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Code Block" |
+*
+* @param {Home_Gallery_CodeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_code = /** @type {((inputs?: Home_Gallery_CodeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_CodeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_code(inputs)
+	return __fr.home_gallery_code(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "File Picker" |
+*
+* @param {Home_Gallery_FilesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_files = /** @type {((inputs?: Home_Gallery_FilesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_FilesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_files(inputs)
+	return __fr.home_gallery_files(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Files stay in this browser tab." |
+*
+* @param {Home_Gallery_Files_DescriptionInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_files_description = /** @type {((inputs?: Home_Gallery_Files_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Files_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_files_description(inputs)
+	return __fr.home_gallery_files_description(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rich Text Editor" |
+*
+* @param {Home_Gallery_EditorInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_editor = /** @type {((inputs?: Home_Gallery_EditorInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_EditorInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_editor(inputs)
+	return __fr.home_gallery_editor(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "A note for the team Try selecting some text and changing its format. You can also write a note of your own." |
+*
+* @param {Home_Gallery_Editor_SampleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_editor_sample = /** @type {((inputs?: Home_Gallery_Editor_SampleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Editor_SampleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_editor_sample(inputs)
+	return __fr.home_gallery_editor_sample(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Date and Time Inputs" |
+*
+* @param {Home_Gallery_ScheduleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_schedule = /** @type {((inputs?: Home_Gallery_ScheduleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_ScheduleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_schedule(inputs)
+	return __fr.home_gallery_schedule(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Date" |
+*
+* @param {Home_Gallery_DateInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_date = /** @type {((inputs?: Home_Gallery_DateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_DateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_date(inputs)
+	return __fr.home_gallery_date(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Time" |
+*
+* @param {Home_Gallery_TimeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_time = /** @type {((inputs?: Home_Gallery_TimeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_TimeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_time(inputs)
+	return __fr.home_gallery_time(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Color Input" |
+*
+* @param {Home_Gallery_ColorInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_color = /** @type {((inputs?: Home_Gallery_ColorInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_ColorInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_color(inputs)
+	return __fr.home_gallery_color(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Use {color}" |
+*
+* @param {Home_Gallery_Use_ColorInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_use_color = /** @type {((inputs: Home_Gallery_Use_ColorInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Use_ColorInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_use_color(inputs)
+	return __fr.home_gallery_use_color(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "QR Code" |
+*
+* @param {Home_Gallery_QrInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_qr = /** @type {((inputs?: Home_Gallery_QrInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_QrInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_qr(inputs)
+	return __fr.home_gallery_qr(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Identicon Studio" |
+*
+* @param {Home_Gallery_IdenticonInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_identicon = /** @type {((inputs?: Home_Gallery_IdenticonInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_IdenticonInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_identicon(inputs)
+	return __fr.home_gallery_identicon(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Avatar seed" |
+*
+* @param {Home_Gallery_SeedInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_seed = /** @type {((inputs?: Home_Gallery_SeedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_SeedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_seed(inputs)
+	return __fr.home_gallery_seed(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Drag to Reorder" |
+*
+* @param {Home_Gallery_PlaylistInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_playlist = /** @type {((inputs?: Home_Gallery_PlaylistInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_PlaylistInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_playlist(inputs)
+	return __fr.home_gallery_playlist(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Late Night Build" |
+*
+* @param {Home_Gallery_Track_BlueInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_track_blue = /** @type {((inputs?: Home_Gallery_Track_BlueInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Track_BlueInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_track_blue(inputs)
+	return __fr.home_gallery_track_blue(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Green Lights" |
+*
+* @param {Home_Gallery_Track_GreenInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_track_green = /** @type {((inputs?: Home_Gallery_Track_GreenInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Track_GreenInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_track_green(inputs)
+	return __fr.home_gallery_track_green(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Midnight Merge" |
+*
+* @param {Home_Gallery_Track_PurpleInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_track_purple = /** @type {((inputs?: Home_Gallery_Track_PurpleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Track_PurpleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_track_purple(inputs)
+	return __fr.home_gallery_track_purple(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Animated Counter" |
+*
+* @param {Home_Gallery_CounterInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_counter = /** @type {((inputs?: Home_Gallery_CounterInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_CounterInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_counter(inputs)
+	return __fr.home_gallery_counter(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Add 25" |
+*
+* @param {Home_Gallery_Counter_IncrementInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_counter_increment = /** @type {((inputs?: Home_Gallery_Counter_IncrementInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Counter_IncrementInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_counter_increment(inputs)
+	return __fr.home_gallery_counter_increment(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Choice Cards" |
+*
+* @param {Home_Gallery_Choice_CardsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_choice_cards = /** @type {((inputs?: Home_Gallery_Choice_CardsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Choice_CardsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_choice_cards(inputs)
+	return __fr.home_gallery_choice_cards(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Phone Number Input" |
+*
+* @param {Home_Gallery_Phone_NumberInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_phone_number = /** @type {((inputs?: Home_Gallery_Phone_NumberInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_Phone_NumberInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_phone_number(inputs)
+	return __fr.home_gallery_phone_number(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Time Zone Picker" |
+*
+* @param {Home_Gallery_TimezoneInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const home_gallery_timezone = /** @type {((inputs?: Home_Gallery_TimezoneInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Gallery_TimezoneInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.home_gallery_timezone(inputs)
+	return __fr.home_gallery_timezone(inputs)
+});
+/**
+* | output |
+* | --- |
 * | "Open menu" |
 *
 * @param {Home_MenuInputs} inputs
@@ -9408,20 +10025,6 @@ export const home_menu = /** @type {((inputs?: Home_MenuInputs, options?: { loca
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.home_menu(inputs)
 	return __fr.home_menu(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Open Krakstack on Github" |
-*
-* @param {Home_Github_LabelInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_github_label = /** @type {((inputs?: Home_Github_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Github_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_github_label(inputs)
-	return __fr.home_github_label(inputs)
 });
 /**
 * | output |
@@ -9440,7 +10043,7 @@ export const home_browse_registry = /** @type {((inputs?: Home_Browse_RegistryIn
 /**
 * | output |
 * | --- |
-* | "Github" |
+* | "GitHub" |
 *
 * @param {Home_View_GithubInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -9454,100 +10057,16 @@ export const home_view_github = /** @type {((inputs?: Home_View_GithubInputs, op
 /**
 * | output |
 * | --- |
-* | "Open source, type-safe, and built to live in your codebase." |
+* | "Registry at a glance" |
 *
-* @param {Home_Open_Source_NoteInputs} inputs
+* @param {Home_Registry_TotalsInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
 * @returns {LocalizedString}
 */
-export const home_open_source_note = /** @type {((inputs?: Home_Open_Source_NoteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Open_Source_NoteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+export const home_registry_totals = /** @type {((inputs?: Home_Registry_TotalsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Registry_TotalsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_open_source_note(inputs)
-	return __fr.home_open_source_note(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Add what your app needs" |
-*
-* @param {Home_Preview_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_title = /** @type {((inputs?: Home_Preview_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_title(inputs)
-	return __fr.home_preview_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "One command, source code included." |
-*
-* @param {Home_Preview_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_description = /** @type {((inputs?: Home_Preview_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_description(inputs)
-	return __fr.home_preview_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Ready to install" |
-*
-* @param {Home_Preview_BadgeInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_badge = /** @type {((inputs?: Home_Preview_BadgeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_BadgeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_badge(inputs)
-	return __fr.home_preview_badge(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "UI components" |
-*
-* @param {Home_Preview_ComponentInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_component = /** @type {((inputs?: Home_Preview_ComponentInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_ComponentInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_component(inputs)
-	return __fr.home_preview_component(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Effect services" |
-*
-* @param {Home_Preview_ServiceInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_service = /** @type {((inputs?: Home_Preview_ServiceInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_ServiceInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_service(inputs)
-	return __fr.home_preview_service(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Agent tooling" |
-*
-* @param {Home_Preview_AgentInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_agent = /** @type {((inputs?: Home_Preview_AgentInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_AgentInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_agent(inputs)
-	return __fr.home_preview_agent(inputs)
+	if (locale === "en") return __en.home_registry_totals(inputs)
+	return __fr.home_registry_totals(inputs)
 });
 /**
 * | output |
@@ -9566,76 +10085,6 @@ export const home_preview_template = /** @type {((inputs?: Home_Preview_Template
 /**
 * | output |
 * | --- |
-* | "Your code, ready to adapt" |
-*
-* @param {Home_Preview_ReadyInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_preview_ready = /** @type {((inputs?: Home_Preview_ReadyInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Preview_ReadyInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_preview_ready(inputs)
-	return __fr.home_preview_ready(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Built for real applications" |
-*
-* @param {Home_Capabilities_EyebrowInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capabilities_eyebrow = /** @type {((inputs?: Home_Capabilities_EyebrowInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capabilities_EyebrowInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capabilities_eyebrow(inputs)
-	return __fr.home_capabilities_eyebrow(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "A better starting point without another framework" |
-*
-* @param {Home_Capabilities_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capabilities_title = /** @type {((inputs?: Home_Capabilities_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capabilities_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capabilities_title(inputs)
-	return __fr.home_capabilities_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Use focused building blocks instead of rebuilding the same application surface for every project." |
-*
-* @param {Home_Capabilities_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capabilities_description = /** @type {((inputs?: Home_Capabilities_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capabilities_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capabilities_description(inputs)
-	return __fr.home_capabilities_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Use it your way" |
-*
-* @param {Home_Capability_Install_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capability_install_title = /** @type {((inputs?: Home_Capability_Install_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capability_Install_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capability_install_title(inputs)
-	return __fr.home_capability_install_title(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "Install focused components and services through shadcn, import the package directly, or review every line and change anything." |
 *
 * @param {Home_Capability_Install_DescriptionInputs} inputs
@@ -9646,398 +10095,6 @@ export const home_capability_install_description = /** @type {((inputs?: Home_Ca
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.home_capability_install_description(inputs)
 	return __fr.home_capability_install_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Keep one architecture" |
-*
-* @param {Home_Capability_Stack_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capability_stack_title = /** @type {((inputs?: Home_Capability_Stack_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capability_Stack_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capability_stack_title(inputs)
-	return __fr.home_capability_stack_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Use coherent TanStack, Effect, Drizzle, and shadcn patterns across the browser, API, and database." |
-*
-* @param {Home_Capability_Stack_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capability_stack_description = /** @type {((inputs?: Home_Capability_Stack_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capability_Stack_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capability_stack_description(inputs)
-	return __fr.home_capability_stack_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Build with agents" |
-*
-* @param {Home_Capability_Agents_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capability_agents_title = /** @type {((inputs?: Home_Capability_Agents_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capability_Agents_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capability_agents_title(inputs)
-	return __fr.home_capability_agents_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Give coding agents documented patterns, MCP-enabled APIs, and reusable building blocks they can work with safely." |
-*
-* @param {Home_Capability_Agents_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_capability_agents_description = /** @type {((inputs?: Home_Capability_Agents_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Capability_Agents_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_capability_agents_description(inputs)
-	return __fr.home_capability_agents_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "One coherent platform" |
-*
-* @param {Home_Platform_EyebrowInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_eyebrow = /** @type {((inputs?: Home_Platform_EyebrowInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_EyebrowInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_eyebrow(inputs)
-	return __fr.home_platform_eyebrow(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "The pieces stay aligned from interface to infrastructure." |
-*
-* @param {Home_Platform_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_title = /** @type {((inputs?: Home_Platform_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_title(inputs)
-	return __fr.home_platform_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Product UI" |
-*
-* @param {Home_Platform_Ui_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_ui_title = /** @type {((inputs?: Home_Platform_Ui_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Ui_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_ui_title(inputs)
-	return __fr.home_platform_ui_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Accessible shadcn components, forms, tables, previews, and layouts ready to shape into your product." |
-*
-* @param {Home_Platform_Ui_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_ui_description = /** @type {((inputs?: Home_Platform_Ui_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Ui_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_ui_description(inputs)
-	return __fr.home_platform_ui_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Effect backend" |
-*
-* @param {Home_Platform_Backend_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_backend_title = /** @type {((inputs?: Home_Platform_Backend_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Backend_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_backend_title(inputs)
-	return __fr.home_platform_backend_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Typed services, HTTP APIs, OpenAPI metadata, persistence, and observability patterns that belong together." |
-*
-* @param {Home_Platform_Backend_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_backend_description = /** @type {((inputs?: Home_Platform_Backend_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Backend_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_backend_description(inputs)
-	return __fr.home_platform_backend_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Agent-ready patterns" |
-*
-* @param {Home_Platform_Agents_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_agents_title = /** @type {((inputs?: Home_Platform_Agents_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Agents_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_agents_title(inputs)
-	return __fr.home_platform_agents_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Documentation, MCP, CLI, and AI helpers give your team and coding agents a shared vocabulary." |
-*
-* @param {Home_Platform_Agents_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_agents_description = /** @type {((inputs?: Home_Platform_Agents_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Agents_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_agents_description(inputs)
-	return __fr.home_platform_agents_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Package or source" |
-*
-* @param {Home_Platform_Source_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_source_title = /** @type {((inputs?: Home_Platform_Source_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Source_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_source_title(inputs)
-	return __fr.home_platform_source_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Import the package for a fast start or copy registry source when you want full ownership. Either way, the architecture stays visible and yours to extend." |
-*
-* @param {Home_Platform_Source_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_platform_source_description = /** @type {((inputs?: Home_Platform_Source_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Platform_Source_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_platform_source_description(inputs)
-	return __fr.home_platform_source_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "See the same patterns composed into a working application, then use the registry to bring only what you need into your own codebase." |
-*
-* @param {Home_Sites_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_sites_description = /** @type {((inputs?: Home_Sites_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Sites_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_sites_description(inputs)
-	return __fr.home_sites_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Build from source" |
-*
-* @param {Home_Repositories_EyebrowInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repositories_eyebrow = /** @type {((inputs?: Home_Repositories_EyebrowInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repositories_EyebrowInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repositories_eyebrow(inputs)
-	return __fr.home_repositories_eyebrow(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Repositories" |
-*
-* @param {Home_Repositories_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repositories_title = /** @type {((inputs?: Home_Repositories_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repositories_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repositories_title(inputs)
-	return __fr.home_repositories_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Start with a complete application, add production-ready authentication, or run a focused uptime monitor. Each repository is open source and ready to adapt." |
-*
-* @param {Home_Repositories_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repositories_description = /** @type {((inputs?: Home_Repositories_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repositories_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repositories_description(inputs)
-	return __fr.home_repositories_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "KrakStack Template" |
-*
-* @param {Home_Repository_Template_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_template_title = /** @type {((inputs?: Home_Repository_Template_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Template_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_template_title(inputs)
-	return __fr.home_repository_template_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "A full-stack TanStack Start template with Effect services, Drizzle persistence, shadcn UI, and production-ready application patterns." |
-*
-* @param {Home_Repository_Template_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_template_description = /** @type {((inputs?: Home_Repository_Template_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Template_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_template_description(inputs)
-	return __fr.home_repository_template_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "KrakStack Auth" |
-*
-* @param {Home_Repository_Auth_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_auth_title = /** @type {((inputs?: Home_Repository_Auth_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Auth_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_auth_title(inputs)
-	return __fr.home_repository_auth_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "A reusable Better Auth implementation with organizations, sessions, API keys, and typed Effect integration." |
-*
-* @param {Home_Repository_Auth_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_auth_description = /** @type {((inputs?: Home_Repository_Auth_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Auth_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_auth_description(inputs)
-	return __fr.home_repository_auth_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "KrakStack Uptime" |
-*
-* @param {Home_Repository_Uptime_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_uptime_title = /** @type {((inputs?: Home_Repository_Uptime_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Uptime_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_uptime_title(inputs)
-	return __fr.home_repository_uptime_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "A lightweight status page and uptime monitor with health history, incident alerts, and a responsive public dashboard." |
-*
-* @param {Home_Repository_Uptime_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_uptime_description = /** @type {((inputs?: Home_Repository_Uptime_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_Uptime_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_uptime_description(inputs)
-	return __fr.home_repository_uptime_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "View repository" |
-*
-* @param {Home_Repository_ViewInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_repository_view = /** @type {((inputs?: Home_Repository_ViewInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Repository_ViewInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_repository_view(inputs)
-	return __fr.home_repository_view(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Start with the architecture, finish with your product." |
-*
-* @param {Home_Cta_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_cta_title = /** @type {((inputs?: Home_Cta_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Cta_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_cta_title(inputs)
-	return __fr.home_cta_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Browse the introduction, install a focused block or import the package, and keep moving with code you can inspect and adapt." |
-*
-* @param {Home_Cta_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_cta_description = /** @type {((inputs?: Home_Cta_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Cta_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_cta_description(inputs)
-	return __fr.home_cta_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Get started" |
-*
-* @param {Home_Get_StartedInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_get_started = /** @type {((inputs?: Home_Get_StartedInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Get_StartedInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_get_started(inputs)
-	return __fr.home_get_started(inputs)
 });
 /**
 * | output |
@@ -10196,86 +10253,16 @@ export const view_docs = /** @type {((inputs?: View_DocsInputs, options?: { loca
 /**
 * | output |
 * | --- |
-* | "KrakStack sites" |
+* | "KrakStack on GitHub" |
 *
-* @param {Krakstack_Sites_HeadingInputs} inputs
+* @param {Krakstack_Repositories_HeadingInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
 * @returns {LocalizedString}
 */
-export const krakstack_sites_heading = /** @type {((inputs?: Krakstack_Sites_HeadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Sites_HeadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+export const krakstack_repositories_heading = /** @type {((inputs?: Krakstack_Repositories_HeadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Repositories_HeadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_sites_heading(inputs)
-	return __fr.krakstack_sites_heading(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "See the stack working together" |
-*
-* @param {Home_Sites_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_sites_title = /** @type {((inputs?: Home_Sites_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Sites_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_sites_title(inputs)
-	return __fr.home_sites_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Explore the registry" |
-*
-* @param {Home_Catalogue_EyebrowInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_catalogue_eyebrow = /** @type {((inputs?: Home_Catalogue_EyebrowInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Catalogue_EyebrowInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_catalogue_eyebrow(inputs)
-	return __fr.home_catalogue_eyebrow(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Start with a block. Keep building from there." |
-*
-* @param {Home_Catalogue_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_catalogue_title = /** @type {((inputs?: Home_Catalogue_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Catalogue_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_catalogue_title(inputs)
-	return __fr.home_catalogue_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Choose only what your application needs. Every registry item includes source, dependencies, usage guidance, and a path to customization." |
-*
-* @param {Home_Catalogue_DescriptionInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_catalogue_description = /** @type {((inputs?: Home_Catalogue_DescriptionInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Catalogue_DescriptionInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_catalogue_description(inputs)
-	return __fr.home_catalogue_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Open-source building blocks for ambitious TanStack apps." |
-*
-* @param {Home_Footer_NoteInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const home_footer_note = /** @type {((inputs?: Home_Footer_NoteInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Footer_NoteInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_footer_note(inputs)
-	return __fr.home_footer_note(inputs)
+	if (locale === "en") return __en.krakstack_repositories_heading(inputs)
+	return __fr.krakstack_repositories_heading(inputs)
 });
 /**
 * | output |
@@ -10294,48 +10281,6 @@ export const krakstack_packages_heading = /** @type {((inputs?: Krakstack_Packag
 /**
 * | output |
 * | --- |
-* | "Open site" |
-*
-* @param {Krakstack_Site_Visit_LinkInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_visit_link = /** @type {((inputs?: Krakstack_Site_Visit_LinkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Visit_LinkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_visit_link(inputs)
-	return __fr.krakstack_site_visit_link(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "View GitHub" |
-*
-* @param {Krakstack_Site_Github_LinkInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_github_link = /** @type {((inputs?: Krakstack_Site_Github_LinkInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Github_LinkInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_github_link(inputs)
-	return __fr.krakstack_site_github_link(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "What it includes" |
-*
-* @param {Krakstack_Site_Features_HeadingInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_features_heading = /** @type {((inputs?: Krakstack_Site_Features_HeadingInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Features_HeadingInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_features_heading(inputs)
-	return __fr.krakstack_site_features_heading(inputs)
-});
-/**
-* | output |
-* | --- |
 * | "KrakStack Template" |
 *
 * @param {Krakstack_Site_Template_TitleInputs} inputs
@@ -10350,7 +10295,7 @@ export const krakstack_site_template_title = /** @type {((inputs?: Krakstack_Sit
 /**
 * | output |
 * | --- |
-* | "A live full-stack TanStack Start template showing the app patterns, UI blocks, Effect services, Drizzle database setup, i18n, and CRUD reference implementation." |
+* | "Full-stack TanStack Start starter project on GitHub." |
 *
 * @param {Krakstack_Site_Template_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -10360,146 +10305,6 @@ export const krakstack_site_template_description = /** @type {((inputs?: Kraksta
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.krakstack_site_template_description(inputs)
 	return __fr.krakstack_site_template_description(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Template site" |
-*
-* @param {Krakstack_Site_Template_BadgeInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_badge = /** @type {((inputs?: Krakstack_Site_Template_BadgeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_BadgeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_badge(inputs)
-	return __fr.krakstack_site_template_badge(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "template.krakstack.net is the hosted preview of the KrakStack starter app. Use it to see how the template behaves before cloning the source or installing reg..." |
-*
-* @param {Krakstack_Site_Template_OverviewInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_overview = /** @type {((inputs?: Krakstack_Site_Template_OverviewInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_OverviewInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_overview(inputs)
-	return __fr.krakstack_site_template_overview(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Application shell" |
-*
-* @param {Krakstack_Site_Template_Feature_Start_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_start_title = /** @type {((inputs?: Krakstack_Site_Template_Feature_Start_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_Start_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_start_title(inputs)
-	return __fr.krakstack_site_template_feature_start_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "TanStack Start routing and server rendering in a working application shell." |
-*
-* @param {Krakstack_Site_Template_Feature_StartInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_start = /** @type {((inputs?: Krakstack_Site_Template_Feature_StartInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_StartInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_start(inputs)
-	return __fr.krakstack_site_template_feature_start(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Effect backend" |
-*
-* @param {Krakstack_Site_Template_Feature_Effect_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_effect_title = /** @type {((inputs?: Krakstack_Site_Template_Feature_Effect_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_Effect_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_effect_title(inputs)
-	return __fr.krakstack_site_template_feature_effect_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Effect HTTP APIs, OpenAPI documentation, service layers, and Drizzle/PostgreSQL persistence." |
-*
-* @param {Krakstack_Site_Template_Feature_EffectInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_effect = /** @type {((inputs?: Krakstack_Site_Template_Feature_EffectInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_EffectInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_effect(inputs)
-	return __fr.krakstack_site_template_feature_effect(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Product UI" |
-*
-* @param {Krakstack_Site_Template_Feature_State_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_state_title = /** @type {((inputs?: Krakstack_Site_Template_Feature_State_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_State_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_state_title(inputs)
-	return __fr.krakstack_site_template_feature_state_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "shadcn UI components, forms, tables, and optimistic Effect Atom client state." |
-*
-* @param {Krakstack_Site_Template_Feature_StateInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_state = /** @type {((inputs?: Krakstack_Site_Template_Feature_StateInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_StateInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_state(inputs)
-	return __fr.krakstack_site_template_feature_state(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Localized routing" |
-*
-* @param {Krakstack_Site_Template_Feature_I18n_TitleInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_i18n_title = /** @type {((inputs?: Krakstack_Site_Template_Feature_I18n_TitleInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_I18n_TitleInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_i18n_title(inputs)
-	return __fr.krakstack_site_template_feature_i18n_title(inputs)
-});
-/**
-* | output |
-* | --- |
-* | "Paraglide English/French i18n and localized routing patterns." |
-*
-* @param {Krakstack_Site_Template_Feature_I18nInputs} inputs
-* @param {{ locale?: "en" | "fr" }} options
-* @returns {LocalizedString}
-*/
-export const krakstack_site_template_feature_i18n = /** @type {((inputs?: Krakstack_Site_Template_Feature_I18nInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Krakstack_Site_Template_Feature_I18nInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
-	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.krakstack_site_template_feature_i18n(inputs)
-	return __fr.krakstack_site_template_feature_i18n(inputs)
 });
 /**
 * | output |

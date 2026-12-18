@@ -39,7 +39,8 @@ const DateInputDayButton = (
 ) => {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (props.modifiers.focused) ref.current?.focus();
+    // The popup can still be measuring its position when the day receives focus.
+    if (props.modifiers.focused) ref.current?.focus({ preventScroll: true });
   }, [props.modifiers.focused]);
   const buttonProps = { ...props, ref };
   return <CalendarDayButton {...buttonProps} />;
@@ -146,7 +147,9 @@ export const DateInput = ({
           onOpenChange={(next) =>
             setToday(
               next
-                ? DateTime.toDateUtc(Effect.runSync(getDateInputToday(timeZone)))
+                ? DateTime.toDateUtc(
+                    Effect.runSync(getDateInputToday(timeZone)),
+                  )
                 : undefined,
             )
           }

@@ -1,6 +1,9 @@
 import { Docs } from "@/services/docs/components/react";
 import { LocaleSwitcher } from "@krak-stack/registry/locale-switcher/react";
-import { ThemeSwitcher, useTheme } from "@krak-stack/registry/theme-switcher/react";
+import {
+  ThemeSwitcher,
+  useTheme,
+} from "@krak-stack/registry/theme-switcher/react";
 import {
   getPlatformPreview,
   getRenderedHtmlPreview,
@@ -127,7 +130,8 @@ const DocsHost = ({
         brand: {
           href: localizeHref("/", { locale }),
           label: "KrakStack",
-          subtitle: m.home_nav_docs(),
+          subtitle: m.app_name(),
+          imageSrc: "/brand/registry-light.svg",
         },
         headerActions: (
           <>

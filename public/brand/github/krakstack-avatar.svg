@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>KrakStack avatar</title>
+  <path fill="#10131c" d="M0 0h512v512H0z"/>
+  <g fill="#f8fafc" transform="translate(64 64) scale(12)">
+    <rect x="2.5" y="4" width="7" height="6" rx="1.25"/>
+    <rect x="12.5" y="4" width="7" height="6" rx="1.25"/>
+    <rect x="22.5" y="4" width="7" height="6" rx="1.25"/>
+    <rect x="2.5" y="13" width="12" height="6" rx="1.25"/>
+    <rect x="17.5" y="13" width="12" height="6" rx="1.25"/>
+    <rect x="2.5" y="22" width="27" height="6" rx="1.25"/>
+  </g>
+</svg>

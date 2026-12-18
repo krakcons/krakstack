@@ -7,6 +7,32 @@ const visit = async (page: Page, locale: string, slug: string) => {
   return reactPreview(page);
 };
 
+test("opening the homepage calendar keeps the page scrolled to the date field", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 750 });
+  await page.goto(`${origin}/en/`, { waitUntil: "networkidle" });
+  const trigger = page
+    .locator("#component-previews")
+    .getByRole("button", { name: "Open calendar" });
+  await trigger.evaluate((element) =>
+    element.scrollIntoView({ block: "center" }),
+  );
+  const scrollPosition = await page.evaluate(() => scrollY);
+  expect(scrollPosition).toBeGreaterThan(750);
+
+  await trigger.click();
+  const calendar = page.getByRole("grid");
+  await expect(calendar).toBeInViewport();
+  await expect(
+    calendar.locator('[aria-selected="true"]').getByRole("button"),
+  ).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBe(scrollPosition);
+
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
   test.describe(locale, () => {
