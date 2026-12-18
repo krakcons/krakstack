@@ -5,7 +5,6 @@ import { Component, View } from "effect/ui";
 import {
   ArrowDown,
   ArrowUp,
-  Check,
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
@@ -127,6 +126,7 @@ import {
   tableBadgeIconClass,
   tableBadgeTones,
   tableEmptyClasses,
+  tableAppliedFilterIconClass,
   tableErrorIconClass,
   tableActionSlotClass,
   tableFooterClass,
@@ -182,6 +182,7 @@ import {
   tablePreferences,
   tableSearchValue,
   tableHasEmptyDataset,
+  tableHasSearchCriteria,
 } from "../index";
 import type {
   DataTableCommonFeatures,
@@ -820,6 +821,7 @@ export type DataTableMessages = PaginationMessages & {
   addItem: string;
   empty: string;
   emptyDescription: string;
+  noMatchesDescription?: string;
   errorTitle?: string;
   retry?: string;
   loading: string;
@@ -829,6 +831,7 @@ export type DataTableMessages = PaginationMessages & {
   filtersClear: string;
   filterClear: string;
   filterApply: string;
+  filterApplied?: string;
   filterValue: string;
   filterOperator: string;
   filterContains: string;
@@ -1608,23 +1611,30 @@ const getActiveGrouping = <TData extends RowData>(
 };
 
 const TableEmptyState = <TData extends RowData>({
-  store,
+  table,
 }: {
-  store: DataTableStore<TData>;
+  table: TableView<TData>;
 }) => {
-  const { status, labels } = store.config;
+  const [store, send] = table;
+  const { features, status, labels, locale } = store.config;
   const title = status.empty ?? labels.empty;
-  if (
-    !tableHasEmptyDataset(store.rowData.length, store.state) ||
-    typeof title !== "string"
-  )
+  const hasSearchCriteria = tableHasSearchCriteria(store.state);
+  const emptyDataset = tableHasEmptyDataset(store.rowData.length, store.state);
+  if ((!emptyDataset && !hasSearchCriteria) || typeof title !== "string")
     return title;
-  const description = status.emptyDescription ?? labels.emptyDescription;
+  const description = hasSearchCriteria
+    ? (labels.noMatchesDescription ??
+      dataTableMessages(locale).noMatchesDescription)
+    : (status.emptyDescription ?? labels.emptyDescription);
   return (
     <Empty className={tableEmptyClasses.root}>
-      {status.emptyIcon !== null && (
+      {(hasSearchCriteria || status.emptyIcon !== null) && (
         <div className={tableEmptyClasses.icon} aria-hidden="true">
-          {status.emptyIcon ?? <Inbox size={20} />}
+          {hasSearchCriteria ? (
+            <Search size={20} />
+          ) : (
+            (status.emptyIcon ?? <Inbox size={20} />)
+          )}
         </div>
       )}
       <div role="status">
@@ -1635,7 +1645,17 @@ const TableEmptyState = <TData extends RowData>({
           </EmptyDescription>
         )}
       </div>
-      {status.emptyContent}
+      {emptyDataset && status.emptyContent}
+      {features.filtering !== false && !!store.state.filters?.length && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => send(Message.FiltersCleared())}
+        >
+          {labels.filtersClear}
+        </Button>
+      )}
     </Empty>
   );
 };
@@ -2046,6 +2066,8 @@ const DataTableToolbar = <TData extends RowData>({
   const exportPending = useRef(false);
   const { exporting, exportFailed } = store.ui;
   const { features, labels } = store.config;
+  const refreshing =
+    store.config.status.loading === true && !store.config.status.error;
   const searchValue = tableSearchValue(
     store.ui.searchDraft,
     store.state.globalFilter,
@@ -2061,18 +2083,16 @@ const DataTableToolbar = <TData extends RowData>({
           (action) => !action.visible || action.visible(selectedRows),
         )
       : [];
-  const hasToolbar =
+  const hasMenus =
     !!toolbar ||
-    features.search !== false ||
     features.filtering !== false ||
     features.sorting !== false ||
     features.columnVisibility !== false ||
     !!features.export ||
     !!features.gallery ||
     !!grouping ||
-    !!features.refresh ||
     visibleBulkActions.length > 0;
-  if (!hasToolbar) return null;
+  if (!hasMenus && features.search === false && !features.refresh) return null;
 
   const exportRows =
     features.export && features.export.scope === "currentPage"
@@ -2131,7 +2151,7 @@ const DataTableToolbar = <TData extends RowData>({
           ) : null}
         </div>
       ) : null}
-      <div className={tableClasses.toolbarMenus}>
+      <div className={tableClasses.toolbarMenus} hidden={!hasMenus}>
         <Menubar
           modal={false}
           className={cn(
@@ -2206,17 +2226,6 @@ const DataTableToolbar = <TData extends RowData>({
           {features.gallery ? <ViewMenu table={table} /> : null}
           {features.columnVisibility !== false ? (
             <ColumnMenu table={table} />
-          ) : null}
-          {features.refresh ? (
-            <MenubarMenu>
-              <MenubarTrigger
-                aria-label={labels.refresh}
-                onClick={features.refresh}
-              >
-                <RefreshCw />
-                <span className="hidden sm:inline">{labels.refresh}</span>
-              </MenubarTrigger>
-            </MenubarMenu>
           ) : null}
           {features.export ? (
             <MenubarMenu>
@@ -2311,6 +2320,24 @@ const DataTableToolbar = <TData extends RowData>({
           ) : null}
         </Menubar>
       </div>
+      {features.refresh && (
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={labels.refresh}
+          aria-disabled={refreshing || undefined}
+          aria-busy={refreshing || undefined}
+          onClick={() => {
+            if (!refreshing && features.refresh) features.refresh();
+          }}
+        >
+          <RefreshCw
+            aria-hidden="true"
+            className={refreshing ? "motion-safe:animate-spin" : undefined}
+          />
+          <span className="hidden sm:inline">{labels.refresh}</span>
+        </Button>
+      )}
       {exportFeature && exportFailed ? (
         <p role="alert" className="text-destructive basis-full text-sm">
           {labels.exportFailed ??
@@ -2468,7 +2495,7 @@ const FilterEditor = <TData extends RowData>({
                   setDraft({ ...draft, operator: decoded.value });
               }}
             >
-              <SelectTrigger id={`${inputId}-operator`}>
+              <SelectTrigger id={`${inputId}-operator`} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -2568,6 +2595,9 @@ const FilterMenu = <TData extends RowData>({
   );
   if (!columns.length) return null;
   const filters = store.state.filters ?? [];
+  const { labels, locale } = store.config;
+  const appliedLabel =
+    labels.filterApplied ?? dataTableMessages(locale).filterApplied;
   const update = (id: string, filter: ColumnFilter | undefined) =>
     send(Message.ColumnFilterChanged({ id, filter: filter ?? null }));
   return (
@@ -2583,25 +2613,34 @@ const FilterMenu = <TData extends RowData>({
         <MenubarGroup>
           <MenubarLabel>{store.config.labels.filters}</MenubarLabel>
           <MenubarSeparator />
-          {columns.map(({ column, label }) => (
-            <MenubarSub key={column.id}>
-              <MenubarSubTrigger>
-                <span className="min-w-0 flex-1 truncate">{label}</span>
-                {filters.some((filter) => filter.id === column.id) ? (
-                  <Check />
-                ) : null}
-              </MenubarSubTrigger>
-              <MenubarSubContent className="w-80 max-w-[calc(100vw-2rem)]">
-                <FilterEditor
-                  column={column}
-                  rows={model.rows}
-                  current={filters.find((filter) => filter.id === column.id)}
-                  labels={store.config.labels}
-                  onChange={(filter) => update(column.id, filter)}
-                />
-              </MenubarSubContent>
-            </MenubarSub>
-          ))}
+          {columns.map(({ column, label }) => {
+            const current = filters.find((filter) => filter.id === column.id);
+            const applied = current?.kind === getDataTableFilterKind(column);
+            return (
+              <MenubarSub key={column.id}>
+                <MenubarSubTrigger
+                  aria-description={applied ? appliedLabel : undefined}
+                >
+                  <span className="min-w-0 flex-1 truncate">{label}</span>
+                  {applied && (
+                    <ListFilter
+                      aria-hidden="true"
+                      className={tableAppliedFilterIconClass}
+                    />
+                  )}
+                </MenubarSubTrigger>
+                <MenubarSubContent className="w-80 max-w-[calc(100vw-2rem)]">
+                  <FilterEditor
+                    column={column}
+                    rows={model.rows}
+                    current={current}
+                    labels={labels}
+                    onChange={(filter) => update(column.id, filter)}
+                  />
+                </MenubarSubContent>
+              </MenubarSub>
+            );
+          })}
           {filters.length ? (
             <>
               <MenubarSeparator />
@@ -3318,6 +3357,9 @@ const ColumnHeaderMenu = <TData extends RowData>({
   const activeFilters = (store.state.filters ?? []).filter(({ id }) =>
     ownsFilter(id),
   );
+  const { labels, locale } = store.config;
+  const appliedLabel =
+    labels.filterApplied ?? dataTableMessages(locale).filterApplied;
   const filterEditor = (field: DataTableColumn<TData>) => (
     <FilterEditor
       column={field}
@@ -3418,28 +3460,53 @@ const ColumnHeaderMenu = <TData extends RowData>({
           {filteringEnabled ? (
             <>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <ListFilter />
-                  {store.config.labels.filters}
+                <DropdownMenuSubTrigger
+                  aria-description={
+                    activeFilters.length ? appliedLabel : undefined
+                  }
+                >
+                  <ListFilter
+                    aria-hidden="true"
+                    className={
+                      activeFilters.length
+                        ? tableAppliedFilterIconClass
+                        : undefined
+                    }
+                  />
+                  {labels.filters}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-80 max-w-[calc(100vw-2rem)]">
                   {column.colDef.fields?.length ? (
                     <DropdownMenuGroup>
-                      {filterColumns.map((field) => (
-                        <DropdownMenuSub key={field.id}>
-                          <DropdownMenuSubTrigger>
-                            {columnLabel(field)}
-                            {activeFilters.some(
-                              (filter) => filter.id === field.id,
-                            ) ? (
-                              <Check />
-                            ) : null}
-                          </DropdownMenuSubTrigger>
-                          <DropdownMenuSubContent className="w-80 max-w-[calc(100vw-2rem)]">
-                            {filterEditor(field)}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuSub>
-                      ))}
+                      {filterColumns.map((field) => {
+                        const applied = activeFilters.some(
+                          (filter) =>
+                            filter.id === field.id &&
+                            filter.kind === getDataTableFilterKind(field),
+                        );
+                        return (
+                          <DropdownMenuSub key={field.id}>
+                            <DropdownMenuSubTrigger
+                              aria-description={
+                                applied ? appliedLabel : undefined
+                              }
+                            >
+                              <span className="min-w-0 flex-1 truncate">
+                                {columnLabel(field)}
+                              </span>
+                              {applied && (
+                                <ListFilter
+                                  aria-hidden="true"
+                                  className={tableAppliedFilterIconClass}
+                                />
+                              )}
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent className="w-80 max-w-[calc(100vw-2rem)]">
+                              {filterEditor(field)}
+                            </DropdownMenuSubContent>
+                          </DropdownMenuSub>
+                        );
+                      })}
                     </DropdownMenuGroup>
                   ) : (
                     filterEditor(column)
@@ -3742,7 +3809,8 @@ const DataTableBody = <TData extends RowData>({
     (canDragRows(store) ? 1 : 0);
   const showGroups =
     sections.length &&
-    (rows.length || !store.config.status.loading) &&
+    (rows.length ||
+      (!store.config.status.loading && !tableHasSearchCriteria(store.state))) &&
     !store.config.status.error;
   const skeletonCell = (
     key: string,
@@ -3791,7 +3859,7 @@ const DataTableBody = <TData extends RowData>({
               {store.config.status.error ? (
                 <TableErrorState store={store} />
               ) : (
-                <TableEmptyState store={store} />
+                <TableEmptyState table={table} />
               )}
             </div>
           </TableCell>
@@ -4104,7 +4172,10 @@ const DataTableGallery = <TData extends RowData>({
       </div>
     );
   }
-  if (!rows.length && !sections.length) {
+  if (
+    !rows.length &&
+    (!sections.length || tableHasSearchCriteria(store.state))
+  ) {
     return (
       <div
         data-table-slot="empty"
@@ -4113,7 +4184,7 @@ const DataTableGallery = <TData extends RowData>({
           styles?.feedback?.empty,
         )}
       >
-        <TableEmptyState store={store} />
+        <TableEmptyState table={table} />
       </div>
     );
   }
@@ -4488,11 +4559,11 @@ const HydratedDataTable = <TData extends RowData>(
       data-table-root=""
     >
       <DataTableToolbar table={table} />
-      {state.view === "table" && (
+      {(state.view === "table" || updating) && (
         <div
           role={busy ? "status" : undefined}
           aria-live="polite"
-          className={updating ? tableLoadingClasses.updating : "sr-only"}
+          className="sr-only"
         >
           {updating
             ? (config.labels.updating ??

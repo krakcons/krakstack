@@ -93,6 +93,7 @@ import {
   tableQuery,
   tableSearchValue,
   tableHasEmptyDataset,
+  tableHasSearchCriteria,
   tableDataColumns,
   tableInitials,
   tablePreferences,
@@ -122,6 +123,7 @@ import {
   resolveTableClasses,
   tableBadgeIconClass,
   tableBadgeTones,
+  tableAppliedFilterIconClass,
   tableEmptyClasses,
   tableErrorIconClass,
   tableActionSlotClass,
@@ -243,7 +245,6 @@ const FilterSelect = Html.component({
         h.div.class("grid gap-1").children(
           SelectLabel(h, select, { class: "mb-0" }).children(h.props.label),
           SelectTrigger(h, select, {
-            size: "sm",
             class: "w-full min-w-0",
           }).children(SelectValue(h, select), SelectIcon(h, select)),
           SelectPositioner(h, select).children(
@@ -331,6 +332,9 @@ export const DataTable = Html.component({
       paginationVisible,
     } = dataTablePage(props, model, locale);
     const grouping = tableGrouping(props, model);
+    const hasSearchCriteria = tableHasSearchCriteria(query);
+    const emptyResults =
+      rows.length === 0 && (grouping.length === 0 || hasSearchCriteria);
     const gallery = model.view === "gallery" && features.gallery;
     const reorder = canReorderTableRows(props, model);
     const draggable = reorder || grouping.some(({ movable }) => movable);
@@ -404,11 +408,17 @@ export const DataTable = Html.component({
       .map(({ id }) => id);
     const selectedHere = ids.filter((id) => selected.has(id)).length;
     const updating = busy && rows.length > 0;
-    const EmptyIcon =
-      status?.emptyIcon === undefined ? Inbox : status.emptyIcon;
-    const emptyDescription = status?.emptyDescription ?? copy.emptyDescription;
+    const emptyDataset = tableHasEmptyDataset(props.rowData.length, query);
+    const EmptyIcon = hasSearchCriteria
+      ? Search
+      : status?.emptyIcon === undefined
+        ? Inbox
+        : status.emptyIcon;
+    const emptyDescription = hasSearchCriteria
+      ? copy.noMatchesDescription
+      : (status?.emptyDescription ?? copy.emptyDescription);
     const empty = () =>
-      tableHasEmptyDataset(props.rowData.length, query)
+      emptyDataset || hasSearchCriteria
         ? h.div.class(tableEmptyClasses.root).children(
             EmptyIcon &&
               h.div
@@ -426,7 +436,14 @@ export const DataTable = Html.component({
                     .class(tableEmptyClasses.description)
                     .children(emptyDescription),
               ),
-            status?.showEmptyContent && h.slots.emptyContent,
+            emptyDataset && status?.showEmptyContent && h.slots.emptyContent,
+            features.filtering &&
+              activeFilters.length > 0 &&
+              Button(h, {
+                size: "sm",
+                variant: "outline",
+                onPress: Message.FiltersCleared(),
+              }).children(copy.filtersClear),
           )
         : h.p.attr("role", "status").children(status?.empty ?? copy.empty);
     const errorState = (message: string) =>
@@ -466,7 +483,6 @@ export const DataTable = Html.component({
       hide: EyeOff,
       sort: ChevronsUpDown,
       columns: Settings2,
-      refresh: RefreshCw,
       table: Rows3,
       gallery: LayoutGrid,
       export: Download,
@@ -507,11 +523,12 @@ export const DataTable = Html.component({
         message?: typeof Message.Type;
         checked?: boolean;
         radio?: boolean;
-        filterEditor?: () => View.Input<typeof Message.Type>;
-        filterColumnId?: string;
         childSearch?: boolean;
         separatorBefore?: boolean;
         children?: readonly SubmenuItem[];
+        filterEditor?: () => View.Input<typeof Message.Type>;
+        filterColumnId?: string;
+        filterApplied?: boolean;
         detail?: View.Content<typeof Message.Type>;
         keepOpen?: boolean;
       })[],
@@ -695,6 +712,7 @@ export const DataTable = Html.component({
                         children,
                         filterEditor,
                         filterColumnId,
+                        filterApplied,
                         childSearch,
                         icon,
                         rowIcon,
@@ -753,7 +771,26 @@ export const DataTable = Html.component({
                                   class: relationship
                                     ? tableListEntryClasses.menuItem
                                     : undefined,
-                                }).children(indicator(icon), detail ?? name),
+                                })
+                                  .attr(
+                                    "aria-description",
+                                    filterApplied
+                                      ? copy.filterApplied
+                                      : undefined,
+                                  )
+                                  .children(
+                                    !filterApplied && indicator(icon),
+                                    filterApplied
+                                      ? h.span
+                                          .class("min-w-0 flex-1 truncate")
+                                          .children(detail ?? name)
+                                      : (detail ?? name),
+                                    filterApplied &&
+                                      ListFilter(h, {
+                                        size: 16,
+                                        className: tableAppliedFilterIconClass,
+                                      }),
+                                  ),
                                 MenuPositioner(h, submenu).children(
                                   MenuPopup(h, submenu).children(
                                     childSearch &&
@@ -931,6 +968,7 @@ export const DataTable = Html.component({
     ) =>
       h.label.class("grid gap-1 text-sm").children(
         label,
+        // Claim key events so menu typeahead doesn't cancel native editing.
         Input(h, {
           element:
             type === "number"
@@ -938,7 +976,7 @@ export const DataTable = Html.component({
               : h.input.attr("type", type),
           props: { value },
           onUpdate: ({ value }) => Message.FilterInputChanged({ field, value }),
-        }),
+        }).on("keydown", () => undefined),
       );
     const filterPanel = () =>
       h.div.class("grid w-64 max-w-[80vw] gap-2 p-2").children(
@@ -1050,7 +1088,11 @@ export const DataTable = Html.component({
           };
         });
       } else {
-        return { filterColumnId: id, filterEditor: filterPanel };
+        return {
+          filterColumnId: id,
+          filterEditor: filterPanel,
+          filterApplied: current !== undefined,
+        };
       }
       children.push({
         id: "clear",
@@ -1059,7 +1101,7 @@ export const DataTable = Html.component({
         separatorBefore: children.length > 0,
         message: Message.ColumnFilterChanged({ id, filter: null }),
       });
-      return { children };
+      return { children, filterApplied: current !== undefined };
     };
     const renderCustomCell = (column: DataTableHtmlColumn, row: DataTableRow) =>
       column.cellRenderer?.(h, { column, row, value: row.cells[column.id] });
@@ -1872,7 +1914,6 @@ export const DataTable = Html.component({
             (!blocked &&
               selectedCount > 0 &&
               !!selection?.bulkActions?.length) ||
-            features.refresh ||
             !!features.grouping?.fields.length ||
             !!features.gallery ||
             !!features.export) &&
@@ -1989,24 +2030,6 @@ export const DataTable = Html.component({
                         false,
                         { toolbarIcon: "columns" },
                       ),
-                    features.refresh &&
-                      menu(
-                        keyOf("refresh"),
-                        copy.refresh,
-                        copy.refresh,
-                        [
-                          {
-                            id: "refresh",
-                            name: copy.refresh,
-                            icon: "refresh",
-                            message: Message.RefreshRequested(),
-                          },
-                        ],
-                        true,
-                        undefined,
-                        false,
-                        { toolbarIcon: "refresh" },
-                      ),
                     features.grouping &&
                       features.grouping.fields.length > 0 &&
                       menu(
@@ -2086,17 +2109,32 @@ export const DataTable = Html.component({
                   ),
                 ),
             }),
+          features.refresh &&
+            Button(h, {
+              variant: "outline",
+              props: { disabled: busy, focusableWhenDisabled: true },
+              onPress: Message.RefreshRequested(),
+            })
+              .attr("aria-label", copy.refresh)
+              .attr("aria-busy", busy ? "true" : undefined)
+              .children(
+                RefreshCw(h, {
+                  size: 16,
+                  className: busy ? "motion-safe:animate-spin" : undefined,
+                }),
+                h.span.class("hidden sm:inline").children(copy.refresh),
+              ),
         ),
         (model.exportFailed || features.export?.failed) &&
           h.p
             .attr("role", "alert")
             .class("text-destructive mb-2 text-sm")
             .children(copy.exportFailed),
-        !gallery &&
+        (!gallery || updating) &&
           h.div
             .attr("role", busy ? "status" : undefined)
             .attr("aria-live", "polite")
-            .class(updating ? tableLoadingClasses.updating : "sr-only")
+            .class("sr-only")
             .children(
               updating ? copy.updating : busy ? copy.loading : undefined,
             ),
@@ -2110,7 +2148,7 @@ export const DataTable = Html.component({
                       .children(errorState(status.error))
                   : blocked
                     ? h.p.attr("role", "status").children(copy.loading)
-                    : !rows.length && !grouping.length
+                    : emptyResults
                       ? h.div.class("col-span-full").children(empty())
                       : renderGroups(rows, 0, ""),
               )
@@ -2522,7 +2560,7 @@ export const DataTable = Html.component({
                                     ),
                                 ),
                         )
-                      : blocked || (rows.length === 0 && grouping.length === 0)
+                      : blocked || emptyResults
                         ? h.tr.children(
                             h.td
                               .attr("colspan", String(span))

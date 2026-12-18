@@ -573,6 +573,7 @@
   "data_table_preview_error": "Simuler une erreur",
   "data_table_preview_error_message": "Impossible de charger les projets.",
   "data_table_preview_loading": "Simuler le chargement",
+  "data_table_preview_refresh_hint": "Sélectionnez Rafraîchir pour voir la mise à jour du tableau sans masquer les lignes affichées.",
   "data_table_preview_kitchen_sink_description": "Cellules personnalisées, regroupement, sélection, actions de ligne et de groupe, réorganisation, vue galerie et export dans un seul tableau.",
   "data_table_preview_group_actions": "Actions du groupe",
   "data_table_preview_show_group_name": "Afficher le nom du groupe",

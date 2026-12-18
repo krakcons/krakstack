@@ -1,5 +1,5 @@
 import { Effect, Schema, Stream } from "effect";
-import { Component, Mount, UiSchema } from "effect/ui";
+import { Command, Component, Mount, UiSchema } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { Button } from "@/components/effectcn/button";
 import * as m from "@/paraglide/messages";
@@ -16,12 +16,15 @@ import {
   PreviewRow,
   PreviewTableState,
   archivePreviewRows,
+  beginPreviewRefresh,
   editPreviewRows,
+  isPreviewRefreshPending,
   previewActions,
   previewColumns,
   previewLabels,
   previewPageSizes,
   previewRows,
+  previewRefreshDelay,
   projectMembers,
   togglePreviewTableState,
 } from "../index.preview";
@@ -133,7 +136,8 @@ const AdvancedMessage = UiSchema.TaggedEnum({
   LoadingToggled: {},
   EmptyToggled: {},
   ErrorToggled: {},
-  Retried: {},
+  RefreshRequested: {},
+  RefreshCompleted: {},
   RouteQueryReceived: { state: DataTableQuerySchema },
   RouteQueryRequested: { state: DataTableQuerySchema },
   Selected: { ids: Schema.Array(Schema.String) },
@@ -142,6 +146,14 @@ const AdvancedMessage = UiSchema.TaggedEnum({
   Edited: { id: Schema.String, edit: DataTableEdit },
 }).annotate({ identifier: "DataTableAdvancedPreviewMessage" });
 const SimulateErrorButton = Html.ref("DataTablePreviewSimulateError", "button");
+const SimulateRefresh = Command.make(
+  "DataTablePreview/SimulateRefresh",
+  {},
+  () =>
+    Effect.sleep(previewRefreshDelay).pipe(
+      Effect.as(AdvancedMessage.RefreshCompleted()),
+    ),
+);
 const isQuery = Schema.is(DataTableQuerySchema);
 const RouteQuery = Mount.makeStream(
   "DataTablePreview/RouteQuery",
@@ -200,10 +212,18 @@ const AdvancedPreview = Html.component({
       $.evolve({ mode: togglePreviewTableState($.model.mode, "empty") }),
     ErrorToggled: ($) =>
       $.evolve({ mode: togglePreviewTableState($.model.mode, "error") }),
-    Retried: ($) =>
-      $.evolve({ mode: "ready" }).run(
-        HtmlCommand.focus(SimulateErrorButton, () => Component.noop),
-      ),
+    RefreshRequested: ($) => {
+      const { mode } = $.model;
+      const next = beginPreviewRefresh(mode);
+      if (next === mode) return $.model;
+      const refreshing = $.evolve({ mode: next }).run(SimulateRefresh.make({}));
+      return mode === "error"
+        ? refreshing.run(
+            HtmlCommand.focus(SimulateErrorButton, () => Component.noop),
+          )
+        : refreshing;
+    },
+    RefreshCompleted: ($) => $.evolve({ mode: "ready" }),
     RouteQueryReceived: ($, { state }) => $.evolve({ query: state }),
     RouteQueryRequested: ($, { state }) =>
       $.model.query ? $.evolve({ request: state }) : $.model,
@@ -227,6 +247,7 @@ const AdvancedPreview = Html.component({
     const loading = model.mode === "loading";
     const empty = model.mode === "empty";
     const error = model.mode === "error";
+    const refreshPending = isPreviewRefreshPending(model.mode);
     const locale = getLocale();
     const title = m.data_table_preview_kitchen_sink();
     const copy = previewLabels(locale);
@@ -336,6 +357,7 @@ const AdvancedPreview = Html.component({
               Button(h, {
                 size: "sm",
                 variant: loading ? "secondary" : "outline",
+                props: { disabled: refreshPending },
                 onPress: AdvancedMessage.LoadingToggled(),
               })
                 .attr("aria-pressed", loading ? "true" : "false")
@@ -343,6 +365,7 @@ const AdvancedPreview = Html.component({
               Button(h, {
                 size: "sm",
                 variant: empty ? "secondary" : "outline",
+                props: { disabled: refreshPending },
                 onPress: AdvancedMessage.EmptyToggled(),
               })
                 .attr("aria-pressed", empty ? "true" : "false")
@@ -350,6 +373,10 @@ const AdvancedPreview = Html.component({
               Button(h, {
                 size: "sm",
                 variant: error ? "secondary" : "outline",
+                props: {
+                  disabled: refreshPending,
+                  focusableWhenDisabled: true,
+                },
                 onPress: AdvancedMessage.ErrorToggled(),
               })
                 .ref(SimulateErrorButton)
@@ -360,6 +387,9 @@ const AdvancedPreview = Html.component({
         h.p
           .class("text-muted-foreground text-sm")
           .children(m.data_table_preview_kitchen_sink_description()),
+        h.p
+          .class("text-muted-foreground text-sm")
+          .children(m.data_table_preview_refresh_hint()),
         DataTable(h, {
           props: {
             label: title,
@@ -370,13 +400,13 @@ const AdvancedPreview = Html.component({
             locale,
             columnDefs: columns,
             status: {
-              loading,
+              loading: loading || refreshPending,
               estimatedRows: projects.length,
               ...(error ? { error: m.data_table_preview_error_message() } : {}),
             },
             ...(model.query ? { state: model.query } : {}),
             features: {
-              refresh: error,
+              refresh: true,
               grouping: empty
                 ? undefined
                 : {
@@ -415,7 +445,7 @@ const AdvancedPreview = Html.component({
                 : [],
             },
             rowData:
-              model.mode !== "ready"
+              model.mode !== "ready" && model.mode !== "refreshing"
                 ? []
                 : model.ids.flatMap((id) => {
                     const project = byId.get(id);
@@ -473,7 +503,7 @@ const AdvancedPreview = Html.component({
           onEmit: (event) => {
             switch (event._tag) {
               case "RefreshRequested":
-                return AdvancedMessage.Retried();
+                return AdvancedMessage.RefreshRequested();
               case "RowActivated":
                 return AdvancedMessage.Report({
                   text: `Selected ${byId.get(event.rowId)?.name}`,

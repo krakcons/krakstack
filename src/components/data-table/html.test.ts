@@ -531,6 +531,9 @@ describe("DataTable HTML", () => {
         });
         yield* play.click(button("Go to next page"));
         yield* play.click(item("Filters"));
+        yield* play
+          .expect(item("Project"))
+          .toHaveAttribute("aria-description", false);
         yield* play.keydown(item("Project"), "ArrowRight");
         yield* play.click(HtmlLocator.role("combobox", { name: "Operator" }));
         yield* play.click(HtmlLocator.role("option", { name: "Starts with" }));
@@ -541,6 +544,9 @@ describe("DataTable HTML", () => {
         yield* play
           .expect(item("Filters"))
           .toHaveAttribute("aria-description", "Filters: 1");
+        yield* play
+          .expect(item("Project"))
+          .toHaveAttribute("aria-description", "Filter applied");
         yield* play.keydown(item("Active"), "ArrowRight");
         const active = HtmlLocator.role("menuitemradio", { name: "True" });
         yield* play.keydown(active, "Enter");
@@ -550,9 +556,12 @@ describe("DataTable HTML", () => {
         yield* play
           .expect(item("Filters"))
           .toHaveAttribute("aria-description", "Filters: 2");
-        yield* play.click(item("Clear all filters"));
+        yield* play.click(button("Clear all filters"));
         yield* play
           .expect(item("Filters"))
+          .toHaveAttribute("aria-description", false);
+        yield* play
+          .expect(item("Project"))
           .toHaveAttribute("aria-description", false);
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.click(button("Go to next page"));

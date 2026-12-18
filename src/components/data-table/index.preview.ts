@@ -79,13 +79,39 @@ export const PreviewTableState = Schema.Literals([
   "loading",
   "empty",
   "error",
+  "refreshing",
+  "retrying",
 ]).annotate({ identifier: "DataTablePreviewState" });
 export type PreviewTableState = typeof PreviewTableState.Type;
 
+export const previewRefreshDelay = "1500 millis";
+
+export const isPreviewRefreshPending = (mode: PreviewTableState) =>
+  mode === "refreshing" || mode === "retrying";
+
+export const beginPreviewRefresh = (
+  mode: PreviewTableState,
+): PreviewTableState => {
+  switch (mode) {
+    case "ready":
+      return "refreshing";
+    case "empty":
+    case "error":
+      return "retrying";
+    default:
+      return mode;
+  }
+};
+
 export const togglePreviewTableState = (
   current: PreviewTableState,
-  target: Exclude<PreviewTableState, "ready">,
-): PreviewTableState => (current === target ? "ready" : target);
+  target: "loading" | "empty" | "error",
+): PreviewTableState =>
+  isPreviewRefreshPending(current)
+    ? current
+    : current === target
+      ? "ready"
+      : target;
 
 export const previewColumns = (
   copy: ReturnType<typeof previewLabels>,

@@ -17,7 +17,14 @@ import {
   Minus,
   Pencil,
 } from "lucide-react";
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { Effect } from "effect";
 import { getRouteApi } from "@tanstack/react-router";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -32,13 +39,16 @@ import {
 import { DataTableEdit as Edit } from "../index";
 import {
   archivePreviewRows,
+  beginPreviewRefresh,
   editPreviewRows,
+  isPreviewRefreshPending,
   previewActions,
   previewColumns,
   previewLabels,
   previewPageSizes,
   previewPeople,
   previewRows,
+  previewRefreshDelay,
   projectMembers,
   togglePreviewTableState,
   type PreviewRow,
@@ -243,6 +253,15 @@ export function AdvancedPreview() {
   const loading = mode === "loading";
   const empty = mode === "empty";
   const error = mode === "error";
+  const refreshPending = isPreviewRefreshPending(mode);
+  useEffect(() => {
+    if (!refreshPending) return;
+    return Effect.runCallback(
+      Effect.sleep(previewRefreshDelay).pipe(
+        Effect.andThen(Effect.sync(() => setMode("ready"))),
+      ),
+    );
+  }, [refreshPending]);
   const [previewProjects, setPreviewProjects] = useState(projects);
   const [memberAction, setMemberAction] = useState<{
     action: string;
@@ -269,6 +288,7 @@ export function AdvancedPreview() {
             size="sm"
             variant={loading ? "secondary" : "outline"}
             aria-pressed={loading}
+            disabled={refreshPending}
             onClick={() =>
               setMode((current) => togglePreviewTableState(current, "loading"))
             }
@@ -280,6 +300,7 @@ export function AdvancedPreview() {
             size="sm"
             variant={empty ? "secondary" : "outline"}
             aria-pressed={empty}
+            disabled={refreshPending}
             onClick={() =>
               setMode((current) => togglePreviewTableState(current, "empty"))
             }
@@ -291,6 +312,7 @@ export function AdvancedPreview() {
             size="sm"
             variant={error ? "secondary" : "outline"}
             aria-pressed={error}
+            aria-disabled={refreshPending || undefined}
             ref={simulateErrorButton}
             onClick={() =>
               setMode((current) => togglePreviewTableState(current, "error"))
@@ -303,6 +325,9 @@ export function AdvancedPreview() {
       <p className="text-muted-foreground text-sm">
         {m.data_table_preview_kitchen_sink_description()}
       </p>
+      <p className="text-muted-foreground text-sm">
+        {m.data_table_preview_refresh_hint()}
+      </p>
       <DataTable
         columnDefs={columns}
         state={search}
@@ -314,19 +339,21 @@ export function AdvancedPreview() {
           })
         }
         getRowId={(project) => project.id}
-        rowData={mode === "ready" ? previewProjects : []}
+        rowData={
+          mode === "ready" || mode === "refreshing" ? previewProjects : []
+        }
         status={{
-          loading,
+          loading: loading || refreshPending,
           estimatedRows: projects.length,
           error: error ? m.data_table_preview_error_message() : undefined,
         }}
         features={{
-          refresh:
-            error &&
-            (() => {
+          refresh: () => {
+            if (error) {
               simulateErrorButton.current?.focus();
-              setMode("ready");
-            }),
+            }
+            setMode(beginPreviewRefresh);
+          },
           reordering: {
             getRowLabel: (project) => project.name,
             onReorder: setPreviewProjects,

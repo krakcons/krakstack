@@ -38,6 +38,7 @@ export const defaultMessages = {
     listDetails: "View all items",
     empty: "No results found",
     emptyDescription: "New items will appear here.",
+    noMatchesDescription: "Try a different search or adjust your filters.",
     errorTitle: "Unable to load results",
     retry: "Try again",
     filters: "Filters",
@@ -45,6 +46,7 @@ export const defaultMessages = {
     filterColumn: "Column",
     filterClear: "Clear filter",
     filterApply: "Apply filter",
+    filterApplied: "Filter applied",
     filterValue: "Value",
     filterOperator: "Operator",
     filterContains: "Contains",
@@ -90,6 +92,7 @@ export const defaultMessages = {
     listDetails: "Afficher tous les éléments",
     empty: "Aucun résultat",
     emptyDescription: "Les nouveaux éléments s’afficheront ici.",
+    noMatchesDescription: "Modifiez votre recherche ou ajustez vos filtres.",
     errorTitle: "Impossible de charger les résultats",
     retry: "Réessayer",
     filters: "Filtres",
@@ -97,6 +100,7 @@ export const defaultMessages = {
     filterColumn: "Colonne",
     filterClear: "Effacer le filtre",
     filterApply: "Appliquer le filtre",
+    filterApplied: "Filtre appliqué",
     filterValue: "Valeur",
     filterOperator: "Opérateur",
     filterContains: "Contient",
@@ -770,10 +774,14 @@ const activeSearchDraft = (
     ? draft
     : null;
 
+export const tableHasSearchCriteria = (
+  query: Pick<DataTablePublicState, "globalFilter" | "filters">,
+) => !!(query.globalFilter?.trim() || query.filters?.length);
+
 export const tableHasEmptyDataset = (
   rowCount: number,
   query: Pick<DataTablePublicState, "globalFilter" | "filters">,
-) => rowCount === 0 && !query.globalFilter?.trim() && !query.filters?.length;
+) => rowCount === 0 && !tableHasSearchCriteria(query);
 
 export const tableSearchValue = (
   draft: TableModel["searchDraft"],

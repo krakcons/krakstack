@@ -31,6 +31,7 @@ export const tableEmptyClasses = {
 } as const;
 export const tableErrorIconClass =
   "grid size-10 shrink-0 place-items-center rounded-lg bg-destructive/10 text-destructive";
+export const tableAppliedFilterIconClass = "shrink-0 text-primary!";
 export const tableLoadingClasses = {
   row: "pointer-events-none [&:not(:last-child)>td]:border-b",
   parts: "min-w-0 overflow-hidden motion-safe:animate-pulse",
@@ -40,7 +41,6 @@ export const tableLoadingClasses = {
   countPlaceholder:
     "block size-5 shrink-0 rounded-full bg-muted motion-safe:animate-pulse",
   actionIcon: "size-4 text-muted-foreground/60 motion-safe:animate-pulse",
-  updating: "text-muted-foreground shrink-0 text-sm",
 } as const;
 export const tableActionSlotClass = "grid size-8 shrink-0 place-items-center";
 

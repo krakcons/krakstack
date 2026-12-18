@@ -93,10 +93,36 @@ describe("DataTable preview", () => {
     const retry = within(table).getByRole("button", { name: "Try again" });
     retry.focus();
     fireEvent.click(retry);
-    expect(within(table).getByText("Signup funnel")).toBeTruthy();
+    expect(table.getAttribute("aria-busy")).toBe("true");
+    expect(within(table).queryByText("Signup funnel")).toBeNull();
     expect(within(table).queryByRole("alert")).toBeNull();
     expect(document.activeElement).toBe(error);
+    await within(table).findByText("Signup funnel", {}, { timeout: 3000 });
     expect(screen.getByDisplayValue("Signup")).toBeTruthy();
+  });
+
+  it("refreshes in place and shows search guidance when no projects match", async () => {
+    const router = await renderPreview("/docs/data-table?globalFilter=Signup");
+    const table = screen.getByRole("table");
+    const row = within(table).getByText("Signup funnel");
+    const refresh = screen.getByRole("button", { name: "Refresh" });
+
+    fireEvent.click(refresh);
+    expect(refresh.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByText("Updating…")).toBeTruthy();
+    expect(within(table).getByText("Signup funnel")).toBe(row);
+    await waitFor(() => expect(refresh.hasAttribute("aria-busy")).toBe(false), {
+      timeout: 3000,
+    });
+    expect(within(table).getByText("Signup funnel")).toBe(row);
+
+    await act(() =>
+      router.navigate({ href: "/docs/data-table?globalFilter=unmatched" }),
+    );
+    expect(
+      within(table).getByText("Try a different search or adjust your filters."),
+    ).toBeTruthy();
+    expect(within(table).queryByRole("button", { name: "Backlog" })).toBeNull();
   });
 
   it("shows the name of the group whose action was selected", async () => {
@@ -146,22 +172,36 @@ describe("DataTable preview", () => {
     expect(await screen.findByDisplayValue("Release")).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole("menuitem", { name: "Filters" })[0]!);
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Project" }));
+    const projectFilter = await screen.findByRole("menuitem", {
+      name: "Project",
+    });
+    expect(projectFilter.getAttribute("aria-description")).toBeNull();
+    fireEvent.click(projectFilter);
     fireEvent.change(await screen.findByLabelText("Value"), {
-      target: { value: "Release" },
+      target: { value: "unmatched" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply filter" }));
     await waitFor(() =>
       expect(router.state.location.search).toEqual({
         globalFilter: "Release",
         filters: [
-          { id: "name", kind: "text", operator: "contains", value: "Release" },
+          {
+            id: "name",
+            kind: "text",
+            operator: "contains",
+            value: "unmatched",
+          },
         ],
       }),
     );
+    expect(projectFilter.getAttribute("aria-description")).toBe(
+      "Filter applied",
+    );
     fireEvent.keyDown(screen.getByLabelText("Value"), { key: "Escape" });
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Clear all filters" }),
+      await within(screen.getByRole("table")).findByRole("button", {
+        name: "Clear all filters",
+      }),
     );
     await waitFor(() =>
       expect(router.state.location.search).toEqual({ globalFilter: "Release" }),

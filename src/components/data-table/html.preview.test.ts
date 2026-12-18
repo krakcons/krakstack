@@ -172,8 +172,31 @@ it.effect(
           name: "Simulate empty state",
         });
         const error = view.getByRole("button", { name: "Simulate error" });
+        const refresh = view.getByRole("button", { name: "Refresh" });
         const table = view.getByRole("table", { name: "Kitchen sink" });
-        expect(within(table).getByText("Signup funnel")).toBeTruthy();
+        const signup = within(table).getByText("Signup funnel");
+        fireEvent.click(refresh);
+        yield* Effect.promise(() => view.findByText("Updating…"));
+        expect(within(table).getByText("Signup funnel")).toBe(signup);
+        expect(refresh.getAttribute("aria-busy")).toBe("true");
+        yield* TestClock.adjust("1500 millis");
+        yield* Effect.promise(() =>
+          waitFor(() => expect(refresh.hasAttribute("aria-busy")).toBe(false)),
+        );
+        expect(within(table).getByText("Signup funnel")).toBe(signup);
+
+        publish({ ...state, globalFilter: "unmatched" });
+        yield* Effect.promise(() =>
+          within(table).findByText(
+            "Try a different search or adjust your filters.",
+          ),
+        );
+        expect(
+          within(table).queryByRole("button", { name: "Backlog" }),
+        ).toBeNull();
+        publish(state);
+        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
+
         fireEvent.click(toggle);
         yield* Effect.promise(() =>
           waitFor(() => expect(table.getAttribute("aria-busy")).toBe("true")),
@@ -205,11 +228,14 @@ it.effect(
         );
         retry.focus();
         fireEvent.click(retry);
-        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
-        expect(within(table).queryByRole("alert")).toBeNull();
         yield* Effect.promise(() =>
           waitFor(() => expect(document.activeElement).toBe(error)),
         );
+        expect(table.getAttribute("aria-busy")).toBe("true");
+        expect(within(table).queryByText("Signup funnel")).toBeNull();
+        expect(within(table).queryByRole("alert")).toBeNull();
+        yield* TestClock.adjust("1500 millis");
+        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
         expect(field.value).toBe("Signup");
         for (const value of ["B", "Bil", "Billing"]) {
           fireEvent.input(field, { target: { value } });
