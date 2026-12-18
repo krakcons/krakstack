@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { parseFragment } from "parse5";
 
 test("serves the generated prerender at its canonical URL", async ({
   request,
@@ -18,7 +19,26 @@ test("serves SSR, the Docs API, and static assets from the production build", as
   const page = await request.get("/en/docs/markdown");
   expect(page.ok()).toBe(true);
   expect(page.headers()["cache-control"]).toBe("private, no-store");
-  expect(await page.text()).toContain("tabs-and-dependencies");
+  const html = await page.text();
+  expect(html).toContain("tabs-and-dependencies");
+
+  const stylesheets = parseFragment(html.split("</head>", 1)[0])
+    .childNodes.filter((node) => "tagName" in node)
+    .filter(
+      (link) =>
+        link.tagName === "link" &&
+        link.attrs.some(
+          ({ name, value }) => name === "rel" && value === "stylesheet",
+        ),
+    )
+    .map((link) => link.attrs.find(({ name }) => name === "href")?.value);
+  expect(stylesheets.length).toBeGreaterThan(0);
+  for (const href of stylesheets) {
+    expect(href).toBeTruthy();
+    const stylesheet = await request.get(href!);
+    expect(stylesheet.ok(), href).toBe(true);
+    expect(stylesheet.headers()["content-type"]).toContain("text/css");
+  }
 
   const docs = await request.get("/api/docs/document?locale=fr&slug=events");
   expect(docs.ok()).toBe(true);

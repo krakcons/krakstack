@@ -9,7 +9,7 @@
   src: url("/brand/geist-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
 }
 
 @font-face {
@@ -17,7 +17,7 @@
   src: url("/brand/geist-latin-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
 }
 
 [data-slot="app-brand-visual"]:has(

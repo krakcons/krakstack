@@ -12,10 +12,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { m } from "@/paraglide/messages";
 import { getLocale, locales } from "@/paraglide/runtime";
 
-import appCss from "../styles.css?url";
 import { ErrorComponent } from "@/components/ui/error-component";
 import { telemetryRuntime } from "@/lib/browser-telemetry";
 import { DEFAULT_PAGE_SIZE } from "@/lib/query";
+
+// TanStack Start reads the stylesheet URL from the client build manifest.
+import "../styles.css";
 
 export const Route = createRootRoute({
   search: {
@@ -46,8 +48,11 @@ export const Route = createRootRoute({
     ],
     links: [
       {
-        rel: "stylesheet",
-        href: appCss,
+        rel: "preload",
+        href: "/brand/geist-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       {
         rel: "icon",
