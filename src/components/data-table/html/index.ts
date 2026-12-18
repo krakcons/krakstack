@@ -42,6 +42,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
+  CircleAlert,
   Download,
   Ellipsis,
   EyeOff,
@@ -122,6 +123,7 @@ import {
   tableBadgeIconClass,
   tableBadgeTones,
   tableEmptyClasses,
+  tableErrorIconClass,
   tableActionSlotClass,
   tableLoadingClasses,
   tableLoadingColumnShape,
@@ -427,6 +429,25 @@ export const DataTable = Html.component({
             status?.showEmptyContent && h.slots.emptyContent,
           )
         : h.p.attr("role", "status").children(status?.empty ?? copy.empty);
+    const errorState = (message: string) =>
+      h.div.class(tableEmptyClasses.root).children(
+        h.div
+          .class(tableErrorIconClass)
+          .attr("aria-hidden", "true")
+          .children(CircleAlert(h, { size: 20 })),
+        h.div
+          .attr("role", "alert")
+          .children(
+            h.p.class(tableEmptyClasses.title).children(copy.errorTitle),
+            h.p.class(tableEmptyClasses.description).children(message),
+          ),
+        features.refresh &&
+          Button(h, {
+            size: "sm",
+            variant: "outline",
+            onPress: Message.RefreshRequested(),
+          }).children(RefreshCw(h, { size: 16 }), copy.retry),
+      );
     const blocked =
       status?.error !== undefined ||
       (status?.loading === true && rows.length === 0);
@@ -2083,16 +2104,15 @@ export const DataTable = Html.component({
           ? h.div
               .class("grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3")
               .children(
-                blocked
-                  ? h.p
-                      .attr(
-                        "role",
-                        status?.error !== undefined ? "alert" : "status",
-                      )
-                      .children(status?.error ?? copy.loading)
-                  : !rows.length && !grouping.length
-                    ? h.div.class("col-span-full").children(empty())
-                    : renderGroups(rows, 0, ""),
+                status?.error !== undefined
+                  ? h.div
+                      .class("col-span-full")
+                      .children(errorState(status.error))
+                  : blocked
+                    ? h.p.attr("role", "status").children(copy.loading)
+                    : !rows.length && !grouping.length
+                      ? h.div.class("col-span-full").children(empty())
+                      : renderGroups(rows, 0, ""),
               )
           : (() => {
               const renderTable = (list?: VirtualTableParts) => {
@@ -2508,14 +2528,13 @@ export const DataTable = Html.component({
                               .attr("colspan", String(span))
                               .class("py-8 text-center")
                               .children(
-                                status?.error !== undefined
-                                  ? h.p
-                                      .attr("role", "alert")
-                                      .class("text-destructive")
-                                      .children(status.error)
-                                  : h.div
-                                      .class(tableEmptyClasses.viewport)
-                                      .children(empty()),
+                                h.div
+                                  .class(tableEmptyClasses.viewport)
+                                  .children(
+                                    status?.error !== undefined
+                                      ? errorState(status.error)
+                                      : empty(),
+                                  ),
                               ),
                           )
                         : list

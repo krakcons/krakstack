@@ -6,7 +6,7 @@
   "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-16"
+    "updatedAt": "2026-12-17"
   },
   "registryDependencies": [
     "@krak-stack/krakstack-provider-html",

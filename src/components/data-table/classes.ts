@@ -29,6 +29,8 @@ export const tableEmptyClasses = {
   title: "text-sm font-medium text-foreground",
   description: "mt-1 text-sm text-muted-foreground",
 } as const;
+export const tableErrorIconClass =
+  "grid size-10 shrink-0 place-items-center rounded-lg bg-destructive/10 text-destructive";
 export const tableLoadingClasses = {
   row: "pointer-events-none [&:not(:last-child)>td]:border-b",
   parts: "min-w-0 overflow-hidden motion-safe:animate-pulse",

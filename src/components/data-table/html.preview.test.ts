@@ -171,6 +171,7 @@ it.effect(
         const empty = view.getByRole("button", {
           name: "Simulate empty state",
         });
+        const error = view.getByRole("button", { name: "Simulate error" });
         const table = view.getByRole("table", { name: "Kitchen sink" });
         expect(within(table).getByText("Signup funnel")).toBeTruthy();
         fireEvent.click(toggle);
@@ -184,9 +185,31 @@ it.effect(
         );
         expect(toggle.getAttribute("aria-pressed")).toBe("false");
         expect(empty.getAttribute("aria-pressed")).toBe("true");
-        fireEvent.click(empty);
-        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
+        fireEvent.click(error);
+        const alert = yield* Effect.promise(() =>
+          within(table).findByRole("alert"),
+        );
+        expect(
+          within(alert).getByText("Could not load projects."),
+        ).toBeTruthy();
+        expect(error.getAttribute("aria-pressed")).toBe("true");
         expect(empty.getAttribute("aria-pressed")).toBe("false");
+        expect(within(table).queryByText("Signup funnel")).toBeNull();
+        fireEvent.click(error);
+        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
+        expect(error.getAttribute("aria-pressed")).toBe("false");
+
+        fireEvent.click(error);
+        const retry = yield* Effect.promise(() =>
+          within(table).findByRole("button", { name: "Try again" }),
+        );
+        retry.focus();
+        fireEvent.click(retry);
+        yield* Effect.promise(() => within(table).findByText("Signup funnel"));
+        expect(within(table).queryByRole("alert")).toBeNull();
+        yield* Effect.promise(() =>
+          waitFor(() => expect(document.activeElement).toBe(error)),
+        );
         expect(field.value).toBe("Signup");
         for (const value of ["B", "Bil", "Billing"]) {
           fireEvent.input(field, { target: { value } });

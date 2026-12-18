@@ -58,11 +58,12 @@ const renderPreview = async (url: string) => {
 };
 
 describe("DataTable preview", () => {
-  it("switches between loading, empty, and ready without clearing the active search", async () => {
+  it("switches between loading, empty, error, and ready without clearing the active search", async () => {
     await renderPreview("/docs/data-table?globalFilter=Signup");
 
     const toggle = screen.getByRole("button", { name: "Simulate loading" });
     const empty = screen.getByRole("button", { name: "Simulate empty state" });
+    const error = screen.getByRole("button", { name: "Simulate error" });
     const table = screen.getByRole("table");
     expect(within(table).getByText("Signup funnel")).toBeTruthy();
 
@@ -77,8 +78,24 @@ describe("DataTable preview", () => {
     expect(table.hasAttribute("aria-busy")).toBe(false);
     expect(within(table).getByText("No results found")).toBeTruthy();
 
-    fireEvent.click(empty);
+    fireEvent.click(error);
+    expect(error.getAttribute("aria-pressed")).toBe("true");
+    expect(empty.getAttribute("aria-pressed")).toBe("false");
+    const alert = within(table).getByRole("alert");
+    expect(within(alert).getByText("Could not load projects.")).toBeTruthy();
+    expect(within(table).queryByText("Signup funnel")).toBeNull();
+
+    fireEvent.click(error);
+    expect(error.getAttribute("aria-pressed")).toBe("false");
     expect(within(table).getByText("Signup funnel")).toBeTruthy();
+
+    fireEvent.click(error);
+    const retry = within(table).getByRole("button", { name: "Try again" });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(within(table).getByText("Signup funnel")).toBeTruthy();
+    expect(within(table).queryByRole("alert")).toBeNull();
+    expect(document.activeElement).toBe(error);
     expect(screen.getByDisplayValue("Signup")).toBeTruthy();
   });
 

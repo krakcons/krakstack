@@ -9,6 +9,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronsUpDown,
+  CircleAlert,
   Download,
   EyeOff,
   FileJson,
@@ -126,6 +127,7 @@ import {
   tableBadgeIconClass,
   tableBadgeTones,
   tableEmptyClasses,
+  tableErrorIconClass,
   tableActionSlotClass,
   tableFooterClass,
   tableListEntryClasses,
@@ -818,6 +820,8 @@ export type DataTableMessages = PaginationMessages & {
   addItem: string;
   empty: string;
   emptyDescription: string;
+  errorTitle?: string;
+  retry?: string;
   loading: string;
   updating?: string;
   filter: string;
@@ -1632,6 +1636,41 @@ const TableEmptyState = <TData extends RowData>({
         )}
       </div>
       {status.emptyContent}
+    </Empty>
+  );
+};
+
+const TableErrorState = <TData extends RowData>({
+  store,
+}: {
+  store: DataTableStore<TData>;
+}) => {
+  const { features, labels, locale, status } = store.config;
+  if (typeof status.error !== "string") return status.error;
+  return (
+    <Empty className={tableEmptyClasses.root}>
+      <div className={tableErrorIconClass} aria-hidden="true">
+        <CircleAlert size={20} />
+      </div>
+      <div role="alert">
+        <EmptyTitle className={tableEmptyClasses.title}>
+          {labels.errorTitle ?? dataTableMessages(locale).errorTitle}
+        </EmptyTitle>
+        <EmptyDescription className={tableEmptyClasses.description}>
+          {status.error}
+        </EmptyDescription>
+      </div>
+      {features.refresh && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={features.refresh}
+        >
+          <RefreshCw aria-hidden="true" />
+          {labels.retry ?? dataTableMessages(locale).retry}
+        </Button>
+      )}
     </Empty>
   );
 };
@@ -3748,11 +3787,13 @@ const DataTableBody = <TData extends RowData>({
             )}
             colSpan={Math.max(colSpan, 1)}
           >
-            {store.config.status.error ?? (
-              <div className={tableEmptyClasses.viewport}>
+            <div className={tableEmptyClasses.viewport}>
+              {store.config.status.error ? (
+                <TableErrorState store={store} />
+              ) : (
                 <TableEmptyState store={store} />
-              </div>
-            )}
+              )}
+            </div>
           </TableCell>
         </TableRow>
       ) : !showGroups && store.config.status.loading && !rows.length ? (
@@ -4039,11 +4080,14 @@ const DataTableGallery = <TData extends RowData>({
       <div
         data-table-slot="error"
         className={cn(
-          "text-destructive rounded-lg border border-dashed p-10 text-center",
+          "rounded-lg border border-dashed text-center",
+          typeof store.config.status.error === "string"
+            ? "px-2 py-4"
+            : "text-destructive p-10",
           styles?.feedback?.error,
         )}
       >
-        {store.config.status.error}
+        <TableErrorState store={store} />
       </div>
     );
   }

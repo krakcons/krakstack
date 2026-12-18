@@ -570,6 +570,8 @@
   "data_table_preview_toggle_boolean": "Toggle boolean for {row}",
   "data_table_preview_kitchen_sink": "Kitchen sink",
   "data_table_preview_empty": "Simulate empty state",
+  "data_table_preview_error": "Simulate error",
+  "data_table_preview_error_message": "Could not load projects.",
   "data_table_preview_loading": "Simulate loading",
   "data_table_preview_kitchen_sink_description": "Custom cells, grouping, selection, row and group actions, reordering, gallery view, and export in one table.",
   "data_table_preview_group_actions": "Group actions",

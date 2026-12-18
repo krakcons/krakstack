@@ -17,7 +17,7 @@ import {
   Minus,
   Pencil,
 } from "lucide-react";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
@@ -239,8 +239,10 @@ export function AdvancedPreview() {
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
   const [mode, setMode] = useState<PreviewTableState>("ready");
+  const simulateErrorButton = useRef<HTMLButtonElement>(null);
   const loading = mode === "loading";
   const empty = mode === "empty";
+  const error = mode === "error";
   const [previewProjects, setPreviewProjects] = useState(projects);
   const [memberAction, setMemberAction] = useState<{
     action: string;
@@ -284,6 +286,18 @@ export function AdvancedPreview() {
           >
             {m.data_table_preview_empty()}
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={error ? "secondary" : "outline"}
+            aria-pressed={error}
+            ref={simulateErrorButton}
+            onClick={() =>
+              setMode((current) => togglePreviewTableState(current, "error"))
+            }
+          >
+            {m.data_table_preview_error()}
+          </Button>
         </div>
       </div>
       <p className="text-muted-foreground text-sm">
@@ -301,8 +315,18 @@ export function AdvancedPreview() {
         }
         getRowId={(project) => project.id}
         rowData={mode === "ready" ? previewProjects : []}
-        status={{ loading, estimatedRows: projects.length }}
+        status={{
+          loading,
+          estimatedRows: projects.length,
+          error: error ? m.data_table_preview_error_message() : undefined,
+        }}
         features={{
+          refresh:
+            error &&
+            (() => {
+              simulateErrorButton.current?.focus();
+              setMode("ready");
+            }),
           reordering: {
             getRowLabel: (project) => project.name,
             onReorder: setPreviewProjects,

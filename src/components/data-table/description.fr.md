@@ -20,7 +20,9 @@ Filtrez le texte et les références par texte, les nombres par intervalle, les 
 
 Pour trier, filtrer ou exporter séparément des valeurs d’une colonne combinée, déclarez ses `fields` et fournissez leurs valeurs dans `cells` sous la clé `columnId.fieldId`. Conservez la valeur affichée sous `columnId`. Les champs logiques n’ajoutent pas de colonnes visibles. Activez `rowActivation` et traitez `RowActivated` pour gérer l’activation d’une ligne indépendamment de ses actions.
 
-Les deux plateformes présentent **Gérer les projets** et une démonstration complète qui permet de simuler le chargement ou un tableau vide. En HTML, activez `features.grouping`, `features.gallery`, `features.export` ou `features.reordering` pour afficher ces commandes. Indiquez les groupes dans `groups` pour chaque ligne. Traitez `RowsReordered` et `GroupMoveRequested` dans l’application : le tableau ne modifie pas les lignes fournies. Les actions `itemActions` d’une colonne de liste émettent `ItemActionRequested`.
+Les deux plateformes présentent **Gérer les projets** et une **Démonstration complète**. Dans la démonstration complète, vous pouvez simuler le chargement, un tableau vide ou une erreur. En cas d’erreur, sélectionnez **Réessayer** pour réafficher les lignes sans effacer votre recherche.
+
+En HTML, activez `features.grouping`, `features.gallery`, `features.export` ou `features.reordering` pour afficher ces commandes. Indiquez les groupes dans `groups` pour chaque ligne. Traitez `RowsReordered` et `GroupMoveRequested` dans l’application : le tableau ne modifie pas les lignes fournies. Les actions `itemActions` d’une colonne de liste émettent `ItemActionRequested`.
 
 Activez `status.loading` pendant la récupération des lignes. Si aucune ligne n’est disponible, le tableau affiche trois lignes de squelette par défaut. Utilisez `status.estimatedRows` si vous disposez d’une meilleure estimation. Lors d’une actualisation, continuez de fournir les données dans `rowData` pour conserver les lignes à l’écran avec un indicateur de mise à jour. En HTML, définissez `features.rowActions: true` pour réserver la colonne d’actions avant l’arrivée des lignes.
 

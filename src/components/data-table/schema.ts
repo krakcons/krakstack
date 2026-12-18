@@ -313,6 +313,8 @@ export const DataTableLabelsSchema = Schema.Struct({
   listDetails: Schema.optionalKey(Schema.String),
   empty: Schema.optionalKey(Schema.String),
   emptyDescription: Schema.optionalKey(Schema.String),
+  errorTitle: Schema.optionalKey(Schema.String),
+  retry: Schema.optionalKey(Schema.String),
   filters: Schema.optionalKey(Schema.String),
   filtersClear: Schema.optionalKey(Schema.String),
   filterColumn: Schema.optionalKey(Schema.String),

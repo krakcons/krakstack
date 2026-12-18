@@ -78,6 +78,7 @@ export const PreviewTableState = Schema.Literals([
   "ready",
   "loading",
   "empty",
+  "error",
 ]).annotate({ identifier: "DataTablePreviewState" });
 export type PreviewTableState = typeof PreviewTableState.Type;
 

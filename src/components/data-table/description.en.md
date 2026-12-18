@@ -24,7 +24,9 @@ Filter text and reference columns by text, numbers by range, dates and timestamp
 
 To sort, filter, or export parts of a combined column independently, declare its `fields` and supply their values in `cells` under `columnId.fieldId`. Keep the displayed value under `columnId`. Logical fields do not add visible columns. Enable `rowActivation` and handle `RowActivated` for a row's primary interaction without invoking a separate row action.
 
-Both platforms show **Manage projects** and **Kitchen sink**. Use the Kitchen Sink toggles to preview loading and empty states. In HTML, enable `features.grouping`, `features.gallery`, `features.export`, or `features.reordering` to add those controls. Provide group membership in each row’s `groups` record. Apply `RowsReordered` and `GroupMoveRequested` in the host; the table never mutates the supplied rows. List columns can expose `itemActions`, which emit `ItemActionRequested`.
+Both platforms show **Manage projects** and **Kitchen sink**. Use the Kitchen sink toggles to preview loading, empty, and error states. In the error state, select **Try again** to restore the rows without clearing your search.
+
+In HTML, enable `features.grouping`, `features.gallery`, `features.export`, or `features.reordering` to add those controls. Provide group membership in each row’s `groups` record. Apply `RowsReordered` and `GroupMoveRequested` in the host; the table never mutates the supplied rows. List columns can expose `itemActions`, which emit `ItemActionRequested`.
 
 Set `status.loading` while fetching rows. With no rows to display, the table shows three skeleton rows by default; set `status.estimatedRows` when you have a better estimate. Keep passing existing `rowData` during a refresh to show those rows with an updating indicator. In HTML, set `features.rowActions: true` to reserve the actions column before the rows arrive.
 
