@@ -1,10 +1,12 @@
 .git
 .DS_Store
-.env
-.env.*
+**/.env
+**/.env.*
 !.env.example
 node_modules
 packages/*/node_modules
 dist
 packages/*/dist
+project.inlang/cache
+public/content/_registry
 tmp
