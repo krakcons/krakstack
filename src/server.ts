@@ -2,16 +2,20 @@ import { paraglideMiddleware } from "./paraglide/server.js";
 import handler from "@tanstack/react-start/server-entry";
 import { NodeFileSystem } from "@effect/platform-node";
 import { FileSystem, Layer, Path } from "effect";
-import { installSiteRuntime } from "./lib/site-runtime.server";
+import {
+  ensureViteSiteRuntime,
+  installSiteRuntime,
+} from "./lib/site-runtime.server";
+
+const fetchRequest = (req: Request): Promise<Response> =>
+  paraglideMiddleware(req, () => handler.fetch(req));
 
 const makeHandler = (
   platform: Layer.Layer<FileSystem.FileSystem | Path.Path>,
 ) => {
   const disposeDocs = installSiteRuntime(platform);
   return {
-    fetch(req: Request): Promise<Response> {
-      return paraglideMiddleware(req, () => handler.fetch(req));
-    },
+    fetch: fetchRequest,
     async dispose() {
       const { dispose } = await import("./lib/api-handler");
       try {
@@ -39,10 +43,10 @@ export const makeServer = ({
   );
 
 // Vite's dev and prerender hosts call the default entry directly.
-let viteHandler: ReturnType<typeof makeHandler> | undefined;
+const vitePlatform = Layer.merge(NodeFileSystem.layer, Path.layer);
 export default {
   fetch(req: Request): Promise<Response> {
-    viteHandler ??= makeHandler(Layer.merge(NodeFileSystem.layer, Path.layer));
-    return viteHandler.fetch(req);
+    ensureViteSiteRuntime(vitePlatform);
+    return fetchRequest(req);
   },
 };

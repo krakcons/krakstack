@@ -21,6 +21,13 @@ export const installSiteRuntime = (
   return () => runtime.dispose();
 };
 
+export const ensureViteSiteRuntime = (
+  platform: Layer.Layer<FileSystem.FileSystem | Path.Path>,
+) => {
+  // Vite can reload the server entry while this module stays loaded.
+  active ??= makeDocsRuntime(platform);
+};
+
 export const runDocs = <A, E>(effect: Effect.Effect<A, E, Docs>) => {
   if (!active) throw new Error("The site host must install its Docs runtime");
   return active.runPromise(effect);
