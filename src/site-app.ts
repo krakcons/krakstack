@@ -3,6 +3,7 @@ import { AsyncResult } from "effect/reactivity";
 import { Command, Head, Mount, Router, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
 import { DataTableQuerySchema } from "@/components/data-table/schema";
+import { Button } from "@/components/effectcn/button";
 import { Loading } from "@/components/loading/html";
 import { Preferences, SiteDocsView } from "@/components/site-docs-view";
 import { siteDocsLayout } from "@/components/site-docs-layout";
@@ -125,14 +126,16 @@ export const SiteApp = Html.component({
           );
       }
       if (AsyncResult.isFailure(result)) {
-        return h.main
-          .class("mx-auto max-w-4xl p-8")
-          .children(
-            h.p.attr("role", "alert").children(m.support_preview_load_failed()),
-            h.button
-              .on("click", Message.RetryDocument())
-              .children(m.agent_example_retry()),
-          );
+        return h.main.class("mx-auto max-w-4xl p-8").children(
+          h.p
+            .attr("role", "alert")
+            .children(m.docs_load_failed({}, { locale })),
+          Button(h, {
+            variant: "outline",
+            class: "mt-3",
+            onPress: Message.RetryDocument(),
+          }).children(m.docs_retry({}, { locale })),
+        );
       }
       if (AsyncResult.isInitial(result)) {
         return Loading(h, {

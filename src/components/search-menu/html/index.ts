@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { Component, Subscription, UiSchema } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
 import { Combobox, Dialog } from "effect/ui/kit";
-import { buttonVariants } from "@/components/effectcn/button";
+import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   ComboboxEmpty,
   ComboboxItem,
@@ -252,22 +252,16 @@ export const SearchMenu = Html.component({
                             })
                             .ref(SearchInput),
                           query &&
-                            h.button
-                              .attrs({
-                                type: "button",
-                                "aria-label": copy.clearSearch,
-                              })
-                              .class(
-                                buttonVariants({
-                                  variant: "ghost",
-                                  size: "icon-sm",
-                                  class: "absolute inset-y-0 end-2 my-auto",
-                                }),
-                              )
+                            Button(h, {
+                              variant: "ghost",
+                              size: "icon-sm",
+                              class: "absolute inset-y-0 end-2 my-auto",
+                              onPress: Message.SetQuery({ query: "" }),
+                            })
+                              .attr("aria-label", copy.clearSearch)
                               .on("mousedown", () => undefined, {
                                 preventDefault: true,
                               })
-                              .on("click", Message.SetQuery({ query: "" }))
                               .children(X(h, { size: 14 })),
                         ),
                       props.loading

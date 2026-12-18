@@ -44,6 +44,26 @@ const ApplyDateValidity = Mount.make(
       Effect.as(Component.noop),
     ),
 );
+const FocusCalendarDay = Mount.make(
+  "DateInput/FocusCalendarDay",
+  { args: {} },
+  (calendar: HTMLElement) =>
+    Effect.callback<void>((resume) => {
+      // Wait for the popover to finish handing off focus as it enters the top layer.
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          calendar
+            .querySelector<HTMLButtonElement>(
+              '[role="grid"] button[tabindex="0"]',
+            )
+            ?.focus({ preventScroll: true });
+          resume(Effect.void);
+        });
+      });
+      return Effect.sync(() => cancelAnimationFrame(frame));
+    }).pipe(Effect.as(Component.noop)),
+);
+
 export const DateInput = Html.component({
   ...dateInputOptions,
   reads: { localeConfig: krakstackLocaleRead },
@@ -151,19 +171,19 @@ export const DateInput = Html.component({
                           PopoverTitle(h, popover, {
                             class: "sr-only",
                           }).children(p.label ?? copy.label),
-                           month &&
-                             today &&
+                          month &&
+                            today &&
                             Calendar(h, {
                               props: {
                                 month,
                                 value:
                                   state === "valid"
-                                     ? (parseDateOnlyUtc(p.value) ?? null)
+                                    ? (parseDateOnlyUtc(p.value) ?? null)
                                     : null,
-                                 min: parseDateOnlyUtc(p.min ?? ""),
-                                 max: parseDateOnlyUtc(p.max ?? ""),
+                                min: parseDateOnlyUtc(p.min ?? ""),
+                                max: parseDateOnlyUtc(p.max ?? ""),
                                 locale,
-                                 today,
+                                today,
                               },
                               onEmit: {
                                 Picked: ({ date }) =>
@@ -180,11 +200,11 @@ export const DateInput = Html.component({
                                 CalendarRoot(h, calendar, {
                                   variant: "ghost",
                                   class: p.calendarClassName,
-                                }).children(
-                                  calendar.months.map((grid) =>
-                                    h.section
-                                      .key(grid.title)
-                                      .children(
+                                })
+                                  .onMount(FocusCalendarDay({}))
+                                  .children(
+                                    calendar.months.map((grid) =>
+                                      h.section.key(grid.title).children(
                                         CalendarHeader(h, calendar, {
                                           month: grid,
                                         }),
@@ -192,8 +212,8 @@ export const DateInput = Html.component({
                                           month: grid,
                                         }),
                                       ),
+                                    ),
                                   ),
-                                ),
                             }),
                         ),
                       ),

@@ -2,6 +2,47 @@ import { expect, test } from "@playwright/test";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3003";
 
+test("keyboard toggling the desktop sidebar persists its state across reloads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${origin}/en/docs/time-input`);
+  await page.waitForLoadState("networkidle");
+
+  const toggle = page
+    .getByRole("main")
+    .getByRole("button", { name: "Toggle sidebar" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+test("retrying a failed documentation request opens the requested article", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${origin}/en/docs/time-input`);
+  await page.waitForLoadState("networkidle");
+  await page.route(
+    "**/api/docs/document?*slug=loading",
+    (request) => request.fulfill({ status: 503 }),
+    { times: 1 },
+  );
+
+  await page
+    .locator('[data-slot="sidebar-content"]')
+    .getByRole("link", { name: "Loading", exact: true })
+    .click();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("alert")).toBeVisible();
+  await main.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(
+    main.getByRole("heading", { name: "Loading", level: 1 }),
+  ).toBeVisible();
+});
+
 for (const locale of ["en", "fr"]) {
   test(`${locale}: service component links navigate from a nested sidebar list`, async ({
     page,

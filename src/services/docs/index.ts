@@ -33,16 +33,12 @@ const toLink = ({
   icon,
   order,
   createdAt,
-}: Page): DocsLink => ({
-  slug,
-  path,
-  title,
-  description,
-  section,
-  order,
-  ...(icon === undefined ? {} : { icon }),
-  ...(createdAt === undefined ? {} : { createdAt }),
-});
+}: Page): DocsLink => {
+  const link = { slug, path, title, description, section, order };
+  if (icon !== undefined) Object.assign(link, { icon });
+  if (createdAt !== undefined) Object.assign(link, { createdAt });
+  return link;
+};
 const toPage = ({ searchText: _search, ...page }: Page): DocsPage => page;
 
 const load = (fs: FileSystem.FileSystem, path: Path.Path, contentDir: string) =>
@@ -181,7 +177,7 @@ export class Docs extends Context.Service<
   static readonly documentQueryLayer = DocsDocument.toLayer(
     ({ locale, slug }) =>
       Docs.use((docs) => docs.document(locale, slug)).pipe(
-        Effect.mapError(() => "unavailable" as const),
+        Effect.mapError(() => new HttpApiError.InternalServerError()),
       ),
   );
 

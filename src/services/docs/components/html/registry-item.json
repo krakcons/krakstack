@@ -16,7 +16,7 @@
     "@krak-stack/markdown-html",
     "@krak-stack/loading-html"
   ],
-  "dependencies": ["effect@^4.2.0"],
+  "dependencies": ["effect@^4.2.1"],
   "files": [
     {
       "path": "src/services/docs/components/html/index.ts",

@@ -2,6 +2,23 @@ import { expect, test } from "@playwright/test";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3003";
 
+test("the French homepage can find registry items by their install name", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/fr/`);
+  const trigger = page.getByRole("button", {
+    name: "Rechercher dans le registre...",
+  });
+  const dialog = page.getByRole("dialog", { name: "Recherche du registre" });
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await trigger.click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 5000 });
+  await dialog.getByRole("combobox").fill("hint");
+  await dialog.getByRole("option", { name: /Indication contextuelle/ }).click();
+  await expect(page).toHaveURL(/\/fr\/docs\/hint$/);
+});
+
 test("editing the registry search returns the results to the top", async ({
   page,
 }) => {

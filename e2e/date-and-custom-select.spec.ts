@@ -76,6 +76,7 @@ for (const locale of ["en", "fr"]) {
         })
         .click();
       await expect(input).toHaveValue("");
+      await expect(input).toBeFocused();
       await select.focus();
       await select.press("ArrowDown");
       await page.keyboard.press("Home");

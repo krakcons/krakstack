@@ -1,9 +1,9 @@
 import { Effect, Predicate, Schema } from "effect";
-import { Component, Mount } from "effect/ui";
+import { Command, Component, Mount } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { Drawer, Tooltip } from "effect/ui/kit";
 import { Badge } from "@/components/effectcn/badge";
-import { buttonVariants } from "@/components/effectcn/button";
+import { Button, buttonVariants } from "@/components/effectcn/button";
 import {
   DrawerBackdrop,
   DrawerPopup,
@@ -24,6 +24,7 @@ import {
 } from "../classes";
 import {
   centerActiveSidebarLink,
+  getSidebarDefaultOpen,
   isNavItemActive,
   persistSidebar,
   SidebarLayoutMessage as Message,
@@ -124,10 +125,21 @@ export type NavItem = typeof SidebarHtmlNavItem.Type;
 
 export const desktopSidebarQuery = "(min-width: 48rem)";
 
-const toggleDesktop = (open: boolean) => {
-  persistSidebar(!open);
-  return Message.SetOpen({ open: !open });
-};
+// The server-rendered model cannot read the browser's sidebar preference.
+const RestoreDesktopSidebar = Mount.make(
+  "SidebarLayout/RestoreDesktopSidebar",
+  { args: { defaultOpen: Schema.Boolean } },
+  (_node: HTMLElement, { defaultOpen }) =>
+    Effect.sync(() =>
+      Message.RestoredOpen({ open: getSidebarDefaultOpen(defaultOpen) }),
+    ),
+);
+
+export const PersistDesktopSidebar = Command.make(
+  "SidebarLayout/PersistDesktopSidebar",
+  { args: { open: Schema.Boolean } },
+  ({ open }) => Effect.sync(() => persistSidebar(open)),
+);
 
 export const SidebarLayout = Html.component({
   ...sidebarLayoutOptions,
@@ -135,6 +147,16 @@ export const SidebarLayout = Html.component({
   slots: ["content", "sidebarHeader", "sidebarFooter", "headerActions"],
 }).make({
   ...sidebarLayoutBehaviours,
+  update: ($, message) => {
+    const next = sidebarLayoutBehaviours.update($, message);
+    return message._tag === "SetOpen"
+      ? $.set(next).run(
+          PersistDesktopSidebar.make({ open: message.open }).pipe(
+            Command.asNoop,
+          ),
+        )
+      : next;
+  },
   subscriptions: ({ model, props }) => [
     HtmlSubscription.onMediaQuery(desktopSidebarQuery, (desktop) =>
       Message.SetMobileViewport({ mobile: !desktop }),
@@ -162,7 +184,7 @@ export const SidebarLayout = Html.component({
           !defaultPrevented
             ? model.mobile
               ? Message.SetMobileOpen({ open: !model.mobileOpen })
-              : toggleDesktop(model.open)
+              : Message.SetOpen({ open: !model.open })
             : undefined,
         { preventDefault: true },
       ),
@@ -269,11 +291,10 @@ export const SidebarLayout = Html.component({
                               .children(item.label),
                             item.badge &&
                               !narrow &&
-                              h.span
-                                .class(
-                                  "bg-secondary text-secondary-foreground ml-auto rounded px-2 py-0.5 text-xs",
-                                )
-                                .children(item.badge),
+                              Badge(h, {
+                                variant: "secondary",
+                                class: "ml-auto",
+                              }).children(item.badge),
                           );
                         const subitems = item.children ?? [];
                         return h.li.key(item.href).children(
@@ -369,11 +390,10 @@ export const SidebarLayout = Html.component({
                                         .class("min-w-0 flex-1 truncate")
                                         .children(child.label),
                                       child.badge &&
-                                        h.span
-                                          .class(
-                                            "bg-secondary text-secondary-foreground ml-auto shrink-0 rounded px-2 py-0.5 text-xs font-medium",
-                                          )
-                                          .children(child.badge),
+                                        Badge(h, {
+                                          variant: "secondary",
+                                          class: "ml-auto",
+                                        }).children(child.badge),
                                     ),
                                   );
                                 }),
@@ -389,12 +409,8 @@ export const SidebarLayout = Html.component({
             .class("group flex flex-col gap-2 p-2 empty:hidden")
             .children(h.slots.sidebarFooter),
         );
-    const toggle = h.button
-      .class(buttonVariants({ variant: "ghost", size: "icon-sm" }))
-      .attrs({
-        type: "button",
-        "aria-label": toggleLabel,
-      });
+    const toggle = { variant: "ghost", size: "icon-sm" } as const;
+    const toggleDesktop = Message.SetOpen({ open: !model.open });
     return Drawer(h, {
       props: { open: mobile && model.mobileOpen, swipeDirection: "left" },
       onEmit: {
@@ -405,6 +421,9 @@ export const SidebarLayout = Html.component({
       },
       view: (drawer) =>
         h.div
+          .onMount(
+            RestoreDesktopSidebar({ defaultOpen: h.props.defaultOpen ?? true }),
+          )
           .class(
             cn(
               "flex min-h-svh min-w-0",
@@ -446,7 +465,7 @@ export const SidebarLayout = Html.component({
                           model.open ? "cursor-w-resize" : "cursor-e-resize",
                         ),
                       )
-                      .on("click", () => toggleDesktop(model.open)),
+                      .on("click", toggleDesktop),
                 ),
             h.main.class("min-w-0 flex-1 overflow-x-clip").children(
               h.header
@@ -456,14 +475,14 @@ export const SidebarLayout = Html.component({
                 .children(
                   !fixed &&
                     (mobile
-                      ? drawer.trigger(toggle)
-                      : toggle
-                          .attrs({
-                            "aria-controls": h.id("sidebar"),
-                            "aria-expanded": model.open ? "true" : "false",
-                          })
-                          .on("click", () => toggleDesktop(model.open))
-                    ).children(PanelIcon(h, { size: 16 })),
+                      ? drawer.trigger(h.button.class(buttonVariants(toggle)))
+                      : Button(h, { ...toggle, onPress: toggleDesktop }).attrs({
+                          "aria-controls": h.id("sidebar"),
+                          "aria-expanded": model.open ? "true" : "false",
+                        })
+                    )
+                      .attr("aria-label", toggleLabel)
+                      .children(PanelIcon(h, { size: 16 })),
                   h.div
                     .class(sidebarLayoutClasses.toolbar)
                     .children(h.slots.headerActions),

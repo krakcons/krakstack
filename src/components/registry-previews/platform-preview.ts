@@ -47,3 +47,12 @@ export const getPlatformPreview = (
   const html = htmlPath ? htmlPreviews[`/${htmlPath}`] : undefined;
   return react || html ? { react, html } : undefined;
 };
+
+export const selectPreviewPlatform = (
+  previews: ReturnType<typeof getPlatformPreview>,
+  preferred: "react" | "html",
+) => {
+  if (previews?.[preferred]) return preferred;
+  if (previews?.html) return "html";
+  if (previews?.react) return "react";
+};

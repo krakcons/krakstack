@@ -26,7 +26,10 @@ import { docsBrowserDocumentLayer } from "@/services/docs/client";
 import { DocsLink, DocsPageSchema } from "@/services/docs/schema";
 import { m } from "@/paraglide/messages";
 import { localizeHref } from "@/paraglide/runtime";
-import { getPlatformPreview } from "@/components/registry-previews/platform-preview";
+import {
+  getPlatformPreview,
+  selectPreviewPlatform,
+} from "@/components/registry-previews/platform-preview";
 
 const Docs = createDocs({
   href: (path, locale) => localizeHref(path, { locale }),
@@ -175,11 +178,11 @@ export const preloadSiteDocsPreview = (
   page: typeof DocsPageSchema.Type,
   preferences: typeof Preferences.Type,
 ) => {
-  if (
-    preferences.platform === "react" &&
-    getPlatformPreview(page.itemExamples)?.react
-  )
-    return Effect.void;
+  const platform = selectPreviewPlatform(
+    getPlatformPreview(page.itemExamples),
+    preferences.platform,
+  );
+  if (platform !== "html") return Effect.void;
 
   const preview = htmlPreviewFor(page);
   return preview
@@ -221,12 +224,7 @@ export const SiteDocsView = Html.component({
       const options = { locale };
       const { itemExamples } = page;
       const preview = getPlatformPreview(itemExamples);
-      const available = page.codeBlocks
-        .flatMap(({ tabs }) => tabs ?? [])
-        .find(({ preview }) => preview !== undefined);
-      const platform = preview?.[model.platform]
-        ? model.platform
-        : available?.preview;
+      const platform = selectPreviewPlatform(preview, model.platform);
       const HtmlPreview =
         platform === "html" ? htmlPreviewFor(page) : undefined;
       const markdown = (html: string, key: string) =>
@@ -284,6 +282,7 @@ export const SiteDocsView = Html.component({
                         component: RegistryReactPreview,
                         props: { locale, examples: itemExamples },
                         locale,
+                        hydrate: true,
                       }).key("react"),
               ),
           },

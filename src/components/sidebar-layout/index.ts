@@ -16,8 +16,8 @@ export const getSidebarDefaultOpen = (defaultOpen: boolean) =>
   );
 
 export const persistSidebar = (open: boolean) => {
-  if (typeof document !== "undefined")
-    document.cookie = `${cookieName}=${open}; path=/; max-age=604800`;
+  if (globalThis.document)
+    globalThis.document.cookie = `${cookieName}=${open}; path=/; max-age=604800`;
 };
 
 export const isNavItemActive = (path: string | undefined, item: NavItem) => {
@@ -59,6 +59,7 @@ export const centerActiveSidebarLink = (sidebar: HTMLElement | null) => {
 
 export const SidebarLayoutMessage = UiSchema.TaggedEnum({
   SetOpen: { open: Schema.Boolean },
+  RestoredOpen: { open: Schema.Boolean },
   SetMobileOpen: { open: Schema.Boolean },
   SetMobileViewport: { mobile: Schema.Boolean },
   SetItemTooltip: { href: Schema.String, open: Schema.Boolean },
@@ -83,6 +84,8 @@ const update: (
   message: Message,
 ) => Model = Component.define(sidebarLayoutOptions).update({
   SetOpen: ($, { open }) => ({ ...$.model, open, tooltipHref: null }),
+  RestoredOpen: ($, { open }) =>
+    $.model.open === open ? $.model : { ...$.model, open, tooltipHref: null },
   SetMobileOpen: ($, { open }) => ({
     ...$.model,
     mobileOpen: open,

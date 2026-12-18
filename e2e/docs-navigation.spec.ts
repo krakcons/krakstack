@@ -32,7 +32,7 @@ test("webhook DataTable hydrates and the HTML status filter works", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${origin}/en/docs/webhook-delivery-table?pageSize=100`);
   const preview = page.locator("[data-markdown-preview-tabs]");
-  const react = preview.getByRole("tabpanel", { name: "React", exact: true });
+  const react = await reactPreview(page);
   await expect(react.getByRole("menuitem", { name: "Filters" })).toBeVisible();
   await preview.getByRole("tab", { name: /Effect UI.*HTML/ }).click();
 

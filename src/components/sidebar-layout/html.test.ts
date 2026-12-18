@@ -8,7 +8,11 @@ import {
 } from "effect/ui/html/testing";
 import { Locator, Story, TestHost } from "effect/ui/testing";
 import { Check } from "@/lib/lucide-effect";
-import { desktopSidebarQuery, SidebarLayout } from "./html";
+import {
+  desktopSidebarQuery,
+  PersistDesktopSidebar,
+  SidebarLayout,
+} from "./html";
 import { SidebarLayoutMessage } from "./index";
 
 it.effect("toggles the desktop sidebar with Command+B or Control+B", () =>
@@ -46,8 +50,10 @@ it.effect("toggles between the expanded and collapsed sidebar model", () =>
     expect(story.model.open).toBe(true);
     story.send(SidebarLayoutMessage.SetOpen({ open: false }));
     expect(story.model.open).toBe(false);
+    story.resolve(PersistDesktopSidebar.make({ open: false }), undefined);
     story.send(SidebarLayoutMessage.SetOpen({ open: true }));
     expect(story.model.open).toBe(true);
+    story.resolve(PersistDesktopSidebar.make({ open: true }), undefined);
   }),
 );
 

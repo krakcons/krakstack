@@ -3,12 +3,7 @@ import { reactPreview } from "./fixtures/registry-preview";
 
 const origin = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3010";
 
-const visitReactExample = async (
-  page: Page,
-  locale: string,
-  slug: string,
-  platformCount = 1,
-) => {
+const visitReactExample = async (page: Page, locale: string, slug: string) => {
   await page.goto(`${origin}/${locale}/docs/${slug}`);
   const preview = page.getByRole("region", {
     name: locale === "fr" ? "Aperçu" : "Preview",
@@ -18,18 +13,14 @@ const visitReactExample = async (
     name: locale === "fr" ? "Plateforme" : "Platform",
     exact: true,
   });
-  await expect(platforms.getByRole("tab")).toHaveCount(platformCount);
-  await expect(platforms.getByRole("tab", { name: "React" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(platforms.getByRole("tab")).toHaveCount(2);
   return reactPreview(page);
 };
 
 for (const locale of ["en", "fr"]) {
   const french = locale === "fr";
   test(`async actions and editable drafts in ${locale}`, async ({ page }) => {
-    let demo = await visitReactExample(page, locale, "async-action-button", 2);
+    let demo = await visitReactExample(page, locale, "async-action-button");
     await demo.getByRole("checkbox").check();
     await demo
       .getByRole("button", {
@@ -113,11 +104,12 @@ for (const locale of ["en", "fr"]) {
     await page.goto(`${origin}/${locale}/docs/danger-confirmation`);
     const preview = page.locator("[data-markdown-preview-tabs]");
     const react = preview.getByRole("tab", { name: "React", exact: true });
-    await expect(react).toHaveAttribute("aria-selected", "true");
     const html = preview.getByRole("tab", {
       name: "Effect UI HTML",
       exact: true,
     });
+    await expect(html).toHaveAttribute("aria-selected", "true");
+    await expect(await reactPreview(page)).toBeVisible();
     await expect
       .poll(async () => {
         await html.click();
@@ -189,12 +181,7 @@ for (const locale of ["en", "fr"]) {
   test(`dirty navigation and native close protection in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visitReactExample(
-      page,
-      locale,
-      "unsaved-changes-guard",
-      2,
-    );
+    const demo = await visitReactExample(page, locale, "unsaved-changes-guard");
     await demo.getByRole("textbox").fill("Unsaved draft");
     await demo.getByRole("link").click({ noWaitAfter: true });
     const dialog = page.getByRole("alertdialog");
@@ -219,7 +206,6 @@ for (const locale of ["en", "fr"]) {
       page,
       locale,
       "unsaved-changes-guard",
-      2,
     );
     await freshDemo.getByRole("textbox").fill("Unsaved draft");
     const nativePrompt = page.waitForEvent("dialog");

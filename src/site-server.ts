@@ -10,10 +10,12 @@ import {
 } from "effect/http";
 import { Router } from "effect/ui";
 import { HtmlServer } from "effect/ui/html";
-import { createElement, Suspense } from "react";
-import { renderToString } from "react-dom/server";
 import { document } from "virtual:effect/ui/document";
 import { centerActiveSidebarLink } from "@/components/sidebar-layout";
+import {
+  getPlatformPreview,
+  selectPreviewPlatform,
+} from "@/components/registry-previews/platform-preview";
 import { preloadSiteDocsPreview } from "@/components/site-docs-view";
 import { appLayer } from "@/lib/api-handler";
 import { assetsReferenceLayer } from "@/lib/assets-reference.server";
@@ -38,17 +40,6 @@ const sidebarScript = `<script>requestAnimationFrame(
     document.querySelector('#site-docs [data-slot="sidebar-content"]')
   )
 )</script>`;
-
-const renderHomeGallery = Effect.fnUntraced(function* (locale: Locale) {
-  const { HomeGallery } = yield* Effect.tryPromise(
-    () => import("@/components/home-component-previews"),
-  );
-  return yield* Effect.try(() =>
-    renderToString(
-      createElement(Suspense, null, createElement(HomeGallery, { locale })),
-    ),
-  );
-});
 
 const renderPage = Effect.fnUntraced(function* (
   request: Request,
@@ -99,28 +90,34 @@ const renderPage = Effect.fnUntraced(function* (
     "<!--sidebar-scroll-->",
     sidebarScript,
   );
-  const gallery =
-    route._tag === "Home"
-      ? yield* renderHomeGallery(locale).pipe(
+  const previews = getPlatformPreview(result.page?.itemExamples);
+  const reactPreview = previews?.react;
+  const previewHtml =
+    reactPreview &&
+    selectPreviewPlatform(previews, preferences.platform) === "react"
+      ? yield* Effect.tryPromise(
+          () => import("@/components/registry-previews/react-preview.server"),
+        ).pipe(
+          Effect.flatMap(({ renderReactPreview }) =>
+            renderReactPreview(reactPreview, locale),
+          ),
           Effect.tapError((error) =>
-            Effect.logWarning("Could not render homepage gallery", error),
+            Effect.logWarning("Could not render the React preview", error),
           ),
           Effect.orElseSucceed(() => ""),
         )
       : "";
-  return HttpServerResponse.text(
-    gallery
-      ? html.replace(
-          /(<krak-react-island\b[^>]*>)(<\/krak-react-island>)/,
-          (_, start, end) => `${start}${gallery}${end}`,
-        )
-      : html,
-    {
-      contentType: "text/html; charset=utf-8",
-      status: route._tag === "NotFound" || (input && !result.page) ? 404 : 200,
-      headers: input ? { "cache-control": "private, no-store" } : undefined,
-    },
-  );
+  const pageHtml = previewHtml
+    ? html.replace(
+        /(<krak-react-island\b[^>]*>)(<\/krak-react-island>)/,
+        (_, start, end) => `${start}${previewHtml}${end}`,
+      )
+    : html;
+  return HttpServerResponse.text(pageHtml, {
+    contentType: "text/html; charset=utf-8",
+    status: route._tag === "NotFound" || (input && !result.page) ? 404 : 200,
+    headers: input ? { "cache-control": "private, no-store" } : undefined,
+  });
 });
 
 const Pages = HttpRouter.use(

@@ -742,7 +742,7 @@
       "description": "A date-only text field with a keyboard-accessible bounded calendar.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-16",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/calendar",
@@ -5395,7 +5395,7 @@
           "registryItem": "docs",
           "packages": [
             "@krak-stack/registry",
-            "effect@^4.2.0",
+            "effect@^4.2.1",
             "@effect/platform-node@^4.2.0"
           ],
           "imports": {
@@ -5418,7 +5418,7 @@
         "@krak-stack/markdown",
         "@krak-stack/loading"
       ],
-      "dependencies": ["effect@^4.2.0", "react"],
+      "dependencies": ["effect@^4.2.1", "react"],
       "files": [
         {
           "path": "src/services/docs/components/react/index.tsx",
@@ -5613,7 +5613,7 @@
         "@krak-stack/markdown-html",
         "@krak-stack/loading-html"
       ],
-      "dependencies": ["effect@^4.2.0"],
+      "dependencies": ["effect@^4.2.1"],
       "files": [
         {
           "path": "src/services/docs/components/html/index.ts",
@@ -7043,7 +7043,7 @@
       "title": "Sidebar Layout",
       "description": "A sidebar-based layout with configurable navigation groups, a brand header, header action slot, and page header component.",
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-18",
         "title": {
           "en": "Sidebar Layout",
           "fr": "Disposition avec barre latérale"
@@ -7106,7 +7106,7 @@
       "type": "registry:component",
       "title": "Sidebar Layout (Effect UI HTML)",
       "description": "A responsive application sidebar with a mobile drawer and page header.",
-      "docs": "Install `@effectcn/tooltip` for the collapsed icon rail, `@effectcn/drawer` for the swipe-to-close mobile sidebar, and `@effectcn/badge` for page header badges. These primitives are imported from `@/components/effectcn`.",
+      "docs": "Install `@effectcn/button` for the sidebar toggle, `@effectcn/tooltip` for the collapsed icon rail, `@effectcn/drawer` for the swipe-to-close mobile sidebar, and `@effectcn/badge` for navigation and page header badges. These primitives are imported from `@/components/effectcn`.",
       "meta": {
         "createdAt": "2026-12-02",
         "updatedAt": "2026-12-18",

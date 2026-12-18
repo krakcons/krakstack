@@ -1,4 +1,4 @@
-import { lazy } from "react";
+import { lazy, type ReactNode } from "react";
 import type { DocsItemExamples } from "@/services/docs/schema";
 import { PlatformPreview } from "@/services/docs/components/react/platform-preview";
 import { ReactPreviewDevTools } from "./react-preview-devtools";
@@ -27,15 +27,23 @@ export const RegistryReactPreview = ({
   const load = getPlatformPreview(examples)?.react;
   const preview = load && reactPreviews.get(load);
   if (!preview) return null;
-  return (
-    <RegistryReactProviders locale={locale}>
-      <PlatformPreview platform="react">
-        {import.meta.env.DEV ? (
-          <ReactPreviewDevTools>{preview}</ReactPreviewDevTools>
-        ) : (
-          preview
-        )}
-      </PlatformPreview>
-    </RegistryReactProviders>
-  );
+  return <RegistryReactPreviewContent locale={locale} preview={preview} />;
 };
+
+export const RegistryReactPreviewContent = ({
+  locale,
+  preview,
+}: {
+  locale: "en" | "fr";
+  preview: ReactNode;
+}) => (
+  <RegistryReactProviders locale={locale}>
+    <PlatformPreview platform="react">
+      {import.meta.env.DEV ? (
+        <ReactPreviewDevTools>{preview}</ReactPreviewDevTools>
+      ) : (
+        preview
+      )}
+    </PlatformPreview>
+  </RegistryReactProviders>
+);

@@ -16,13 +16,12 @@ test("serves the generated prerender at its canonical URL", async ({
 test("serves SSR, the Docs API, and static assets from the production build", async ({
   request,
 }) => {
-  const page = await request.get("/en/docs/markdown", {
-    headers: { Cookie: "krakstack_docs_platform=html" },
-  });
+  const page = await request.get("/en/docs/markdown");
   expect(page.ok()).toBe(true);
   expect(page.headers()["cache-control"]).toBe("private, no-store");
   const html = await page.text();
   expect(html).toContain("tabs-and-dependencies");
+  expect(html).toContain("data-live-preview");
 
   const stylesheets = parseFragment(html.split("</head>", 1)[0])
     .childNodes.filter((node) => "tagName" in node)
@@ -189,5 +188,24 @@ test("server-renders the homepage logo and previews, then hydrates the previews 
       serverButton,
     ),
   ).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("a saved React preference server-renders a live React example", async ({
+  context,
+  page,
+  baseURL,
+}) => {
+  await context.addCookies([
+    { name: "krakstack_docs_platform", value: "react", url: baseURL },
+  ]);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const response = await page.goto("/en/docs/async-action-button");
+  expect(await response?.text()).toContain("Run example action");
+
+  const preview = page.getByRole("tabpanel", { name: "React", exact: true });
+  await preview.getByRole("button", { name: "Run example action" }).click();
+  await expect(preview.getByRole("status")).toHaveText("Completed");
   expect(errors).toEqual([]);
 });

@@ -15,7 +15,7 @@ export const RegistryInstallationTab = Schema.Literals([
 ]).annotate({ identifier: "RegistryInstallationTab" });
 
 export const defaultRegistryTabPreferences = {
-  platform: "react",
+  platform: "html",
   installation: "package",
 } satisfies RegistryTabPreferences;
 

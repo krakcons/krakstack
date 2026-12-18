@@ -1,8 +1,8 @@
 import { Schema } from "effect";
-import { lazy } from "react";
 import { Head, UiSchema } from "effect/ui";
 import { Html, HtmlHead } from "effect/ui/html";
 import { NavigationMenu } from "effect/ui/kit";
+import { Badge } from "@/components/effectcn/badge";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
   NavigationMenuChevron,
@@ -27,7 +27,7 @@ import {
   type SearchMenuGroup,
 } from "@/components/search-menu/html";
 import { SiteAppearance } from "@/components/site-appearance";
-import { ReactIsland } from "@/components/island/html";
+import { HomeGallery } from "@/components/home-gallery";
 import {
   krakstackRepositories,
   krakstackTemplateHref,
@@ -42,7 +42,10 @@ import { createSeo } from "@/lib/seo";
 import { m } from "@/paraglide/messages";
 import { localizeHref } from "@/paraglide/runtime";
 import assetsModule from "@/services/assets/registry-item.json";
-import { DocsLocale } from "@/services/docs/schema";
+import assetInput from "@/services/assets/client/components/asset-input/registry-item.json";
+import assetTable from "@/services/assets/client/components/asset-table/registry-item.json";
+import { DocsLocale, DocsSourceRegistryItem } from "@/services/docs/schema";
+import { matchesDocsSearch, normalizeDocsSearch } from "@/services/docs/search";
 import webhooksModule from "@/services/webhooks/registry-item.json";
 import notificationsModule from "../../packages/notifications/src/registry-item.json";
 
@@ -56,6 +59,7 @@ const siteSeo = createSeo({
 });
 const Message = UiSchema.TaggedEnum({
   Selected: { id: Schema.String },
+  SearchQueryChanged: { query: Schema.String },
   NavigationOpened: { value: Schema.String },
   NavigationClosed: {},
 });
@@ -65,6 +69,45 @@ type SearchItem =
   | typeof assetsModule
   | typeof webhooksModule
   | typeof notificationsModule;
+
+const catalogCopy = Schema.decodeUnknownOption(
+  DocsSourceRegistryItem.fields.meta
+    .mapFields(({ title, description }) => ({
+      title,
+      description,
+    }))
+    .annotate({ identifier: "HomeSearchCatalogCopy" }),
+);
+const assetComponentCopy = new Map([
+  [assetInput.name, assetInput.meta],
+  [assetTable.name, assetTable.meta],
+]);
+const legacyNotificationCopy = new Map([
+  [
+    "service-notification",
+    [
+      m.registry_search_notification_service,
+      m.registry_search_notification_service_description,
+    ] as const,
+  ],
+  [
+    "notification-channel-email-ses",
+    [
+      m.registry_search_ses_channel,
+      m.registry_search_ses_channel_description,
+    ] as const,
+  ],
+]);
+const searchSectionLabels = new Map([
+  ["Components", m.docs_section_components],
+  ["Configuration", m.docs_section_configuration],
+  ["Libraries", m.docs_section_libraries],
+  ["Modules", m.docs_section_modules],
+  ["Notifications", m.registry_search_section_notifications],
+  ["Providers", m.docs_section_providers],
+  ["Registry", m.docs_section_registry],
+  ["Services", m.docs_section_services],
+]);
 
 // These modules have npm install guides but no shadcn registry entries.
 const bySection = new Map<string, SearchItem[]>([
@@ -77,38 +120,20 @@ for (const item of registryItems) {
   else bySection.set(name, [item]);
 }
 
-const HomeGallery = lazy(() =>
-  import("@/components/home-component-previews").then(({ HomeGallery }) => ({
-    default: HomeGallery,
-  })),
-);
-
-const gallerySkeletonHeights = [
-  "h-52",
-  "h-56",
-  "h-44",
-  "h-64",
-  "h-44",
-  "h-48",
-  "h-52",
-  "h-48",
-  "h-56",
-  "h-48",
-  "h-44",
-  "h-44",
-  "h-52",
-];
-
 export const Home = Html.component({
   name: "Home",
   props: Schema.Struct({ locale: DocsLocale }),
-  model: Schema.Struct({ openNavigation: Schema.NullOr(Schema.String) }),
+  model: Schema.Struct({
+    openNavigation: Schema.NullOr(Schema.String),
+    searchQuery: Schema.String,
+  }),
   message: Message,
   events: Events,
 }).make({
-  init: () => ({ openNavigation: null }),
+  init: () => ({ openNavigation: null, searchQuery: "" }),
   update: {
     Selected: ($, { id }) => $.emit(Events.Navigate({ href: id })),
+    SearchQueryChanged: ($, { query }) => $.evolve({ searchQuery: query }),
     NavigationOpened: ($, { value }) => $.evolve({ openNavigation: value }),
     NavigationClosed: ($) => $.evolve({ openNavigation: null }),
   },
@@ -167,24 +192,39 @@ export const Home = Html.component({
         ],
       },
       ...Array.from(bySection, ([heading, items]) => ({
-        heading: heading === "Modules" ? m.docs_section_modules() : heading,
+        heading: searchSectionLabels.get(heading)?.({}, { locale }) ?? heading,
         items: items.map((item) => {
           const slug = getRegistryDocsSlug(item.name);
-          const moduleMeta = heading === "Modules" ? item.meta : undefined;
+          const copy = catalogCopy(
+            assetComponentCopy.get(item.name) ?? item.meta,
+          );
+          const [title, description] =
+            legacyNotificationCopy.get(item.name) ?? [];
+          const englishTitle = "title" in item ? item.title : undefined;
           return {
             id: localizeHref(`/docs/${slug}`, { locale }),
             label:
-              moduleMeta?.title?.[locale] ??
-              ("title" in item ? item.title : undefined) ??
-              item.name,
+              copy._tag === "Some"
+                ? copy.value.title[locale]
+                : (title?.({}, { locale }) ?? englishTitle ?? item.name),
             description:
-              moduleMeta?.description?.[locale] ??
-              ("description" in item ? item.description : undefined),
-            keywords: [item.name, slug],
+              copy._tag === "Some"
+                ? copy.value.description[locale]
+                : description?.({}, { locale }),
+            keywords: englishTitle
+              ? [item.name, slug, englishTitle]
+              : [item.name, slug],
           };
         }),
       })),
     ];
+    const matches = matchesDocsSearch(model.searchQuery);
+    const searchGroups = groups.flatMap(({ heading, items }) => {
+      const filtered = items.filter(({ label, keywords }) =>
+        matches(normalizeDocsSearch([label, ...(keywords ?? [])].join(" "))),
+      );
+      return filtered.length ? [{ heading, items: filtered }] : [];
+    });
     const navigation = NavigationMenu(h, {
       props: { value: model.openNavigation, align: "start", sideOffset: 8 },
       onEmit: {
@@ -328,7 +368,9 @@ export const Home = Html.component({
                 SearchMenu(h, {
                   props: {
                     locale,
-                    groups,
+                    groups: searchGroups,
+                    query: model.searchQuery,
+                    shouldFilter: false,
                     className:
                       "sm:!size-9 sm:!justify-center sm:!px-0 lg:!h-9 lg:!w-56 lg:!justify-start lg:!gap-2.5 lg:!px-2.5 sm:[&>kbd]:!hidden lg:[&>kbd]:!inline-flex sm:[&>span]:!hidden lg:[&>span]:!block",
                     title: m.registry_search_title(),
@@ -339,8 +381,11 @@ export const Home = Html.component({
                   },
                   onEmit: {
                     Selected: Message.Selected,
-                    OpenChanged: () => undefined,
-                    QueryChanged: () => undefined,
+                    OpenChanged: ({ open }) =>
+                      open
+                        ? undefined
+                        : Message.SearchQueryChanged({ query: "" }),
+                    QueryChanged: Message.SearchQueryChanged,
                   },
                 }),
                 SiteAppearance(h, { props: { locale } }),
@@ -349,11 +394,11 @@ export const Home = Html.component({
       ),
       h.main.class("px-3 pb-4 sm:px-6 sm:pb-8 lg:px-8").children(
         h.section.class("py-9 sm:py-11 md:text-center").children(
-          h.p
-            .class(
-              "text-muted-foreground mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold tracking-wide uppercase",
-            )
-            .children(Blocks(h, { size: 14 }), m.home_eyebrow()),
+          Badge(h, {
+            variant: "outline",
+            class:
+              "text-muted-foreground mb-4 h-auto gap-2 px-3 py-1 font-mono font-semibold tracking-wide uppercase [&_svg]:size-3.5",
+          }).children(Blocks(h, { size: 14 }), m.home_eyebrow()),
           h.h1
             .class(
               "mx-auto max-w-4xl text-[clamp(2.3rem,5vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.055em] text-balance",
@@ -380,42 +425,8 @@ export const Home = Html.component({
         ),
         h.div
           .id("component-previews")
-          .class("group/gallery scroll-mt-24")
-          .children(
-            h.div
-              .attr("role", "status")
-              .class(
-                "group-has-[[data-home-gallery]]/gallery:hidden group-has-[[role=alert]]/gallery:hidden",
-              )
-              .children(
-                h.span
-                  .class("sr-only")
-                  .children(m.page_loading({}, { locale })),
-                h.div
-                  .attr("aria-hidden", "true")
-                  .class("[columns:15rem_4] space-y-4 gap-4 pb-6")
-                  .children(
-                    gallerySkeletonHeights.map((height, index) =>
-                      h.div
-                        .key(String(index))
-                        .class(
-                          "bg-card flex break-inside-avoid flex-col gap-4 rounded-xl border p-4 motion-safe:animate-pulse",
-                          height,
-                        )
-                        .children(
-                          h.div.class("bg-muted h-4 w-2/5 rounded"),
-                          h.div.class("bg-muted flex-1 rounded-md"),
-                        ),
-                    ),
-                  ),
-              ),
-            ReactIsland(h, {
-              component: HomeGallery,
-              props: { locale },
-              locale,
-              hydrate: true,
-            }).class("block [&>p[role=status]]:hidden"),
-          ),
+          .class("scroll-mt-24")
+          .children(HomeGallery(h, { props: { locale } })),
       ),
     );
   },
