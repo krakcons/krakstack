@@ -138,8 +138,12 @@ test("loads the packed exports and installed registry sources on Node and Bun", 
         import { Docs as HtmlDocs } from "@krak-stack/registry/docs/html";
         import { MarkdownContent as ReactMarkdown } from "@krak-stack/registry/markdown/react";
         import { MarkdownContent as HtmlMarkdown } from "@krak-stack/registry/markdown/html";
+        import { AppBrand as ReactAppBrand } from "@krak-stack/registry/app-brand/react";
+        import { AppBrand as HtmlAppBrand } from "@krak-stack/registry/app-brand/html";
         import { AgentService } from "@krak-stack/registry/agent";
         assert.ok(Docs && ReactDocs && HtmlDocs && ReactMarkdown && HtmlMarkdown && AgentService.layer);
+        assert.ok(ReactAppBrand && HtmlAppBrand);
+        assert.throws(() => import.meta.resolve("@krak-stack/registry/app-brand"));
       `);
       yield* run([
         "npm",

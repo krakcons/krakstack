@@ -20,7 +20,7 @@ Failures to track separately: notifications-admin exports and delivery preview, 
 
 ## DangerConfirmation contract
 
-- npm: `@krak-stack/registry/danger-confirmation`
+- npm: `@krak-stack/registry/danger-confirmation/react`
 - shadcn: `@krak-stack/danger-confirmation` → `@/components/ui/danger-confirmation` in the standard alias layout
 - Props: controlled `open` and `onOpenChange`, React-node `title` and `description`, and async `onConfirm`. Optional `confirmation`, `locale`, `messages`, and `className` remain supported.
 - If supplied, the confirmation phrase must match exactly. While pending, the dialog blocks dismissal and duplicate submission. Success requests close; failure keeps the dialog and phrase intact for a caller-initiated retry. Reopening clears the phrase.

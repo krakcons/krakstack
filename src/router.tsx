@@ -4,7 +4,7 @@ import { AtomRegistry } from "effect/reactivity";
 import { routeTree } from "./routeTree.gen";
 import { deLocalizeUrl, localizeUrl } from "./paraglide/runtime.js";
 import { ErrorComponent } from "@/components/ui/error-component";
-import { Loading } from "@krak-stack/registry/loading";
+import { Loading } from "@krak-stack/registry/loading/react";
 import { m } from "@/paraglide/messages";
 
 const PagePending = () => (

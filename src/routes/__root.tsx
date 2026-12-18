@@ -6,8 +6,8 @@ import {
 } from "@tanstack/react-router";
 import { useAtomValue } from "@effect/atom-react";
 
-import { ThemeProvider } from "@krak-stack/registry/theme-switcher";
-import { KrakstackProvider } from "@krak-stack/registry/krakstack-provider";
+import { ThemeProvider } from "@krak-stack/registry/theme-switcher/react";
+import { KrakstackProvider } from "@krak-stack/registry/krakstack-provider/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { m } from "@/paraglide/messages";
 import { getLocale, locales } from "@/paraglide/runtime";

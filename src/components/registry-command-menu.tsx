@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   SearchMenu,
   type SearchMenuGroup,
-} from "@krak-stack/registry/search-menu";
+} from "@krak-stack/registry/search-menu/react";
 import { krakstackSites } from "@/lib/krakstack-sites";
 import { getRegistryDocsSlug, getRegistryGroup, registryItems } from "@/lib/registry";
 import { cn } from "@/lib/utils";

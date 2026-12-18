@@ -8,7 +8,7 @@ import {
 } from "@krak-stack/notifications/admin/table.schema";
 import type * as S from "@krak-stack/notifications/admin/operations.schema";
 import { Button } from "@/components/ui/button";
-import { KrakstackProvider } from "@krak-stack/registry/krakstack-provider";
+import { KrakstackProvider } from "@krak-stack/registry/krakstack-provider/react";
 import * as m from "@/paraglide/messages";
 import { makeSendContactAtoms } from "./atom";
 import { makeSendCampaignAtoms } from "./campaign.atom";

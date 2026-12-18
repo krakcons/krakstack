@@ -454,23 +454,10 @@ for (const { method, html } of [
          import { createRoot } from "react-dom/client";
          import { SupportDialog } from ${JSON.stringify(packaged ? "@krak-stack/registry/support/react" : "./src/components/support")};
           import { DangerConfirmation } from ${JSON.stringify(packaged ? "@krak-stack/registry/danger-confirmation/react" : "./src/components/ui/danger-confirmation")};
-           import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button" : "./src/components/ui/async-action-button")};
-           import { EditableText } from ${JSON.stringify(packaged ? "@krak-stack/registry/editable-text" : "./src/components/ui/editable-text")};
-           import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button" : "./src/components/ui/copy-button")};
-           import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value" : "./src/components/ui/copy-value")};
-          ${
-            packaged
-              ? `
-           import { AsyncActionButton as ReactAsyncActionButton } from "@krak-stack/registry/async-action-button/react";
-           import { EditableText as ReactEditableText } from "@krak-stack/registry/editable-text/react";
-           import { CopyButton as ReactCopyButton } from "@krak-stack/registry/copy-button/react";
-           import { CopyValue as ReactCopyValue } from "@krak-stack/registry/copy-value/react";
-           if (AsyncActionButton !== ReactAsyncActionButton) throw new Error("Async action entry points differ");
-           if (EditableText !== ReactEditableText) throw new Error("Editable text entry points differ");
-           if (CopyButton !== ReactCopyButton || CopyValue !== ReactCopyValue) throw new Error("Clipboard entry points differ");
-          `
-              : ""
-          }
+            import { AsyncActionButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/async-action-button/react" : "./src/components/ui/async-action-button")};
+            import { EditableText } from ${JSON.stringify(packaged ? "@krak-stack/registry/editable-text/react" : "./src/components/ui/editable-text")};
+            import { CopyButton } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-button/react" : "./src/components/ui/copy-button")};
+            import { CopyValue } from ${JSON.stringify(packaged ? "@krak-stack/registry/copy-value/react" : "./src/components/ui/copy-value")};
          import "./support.css";
          let attempts = 0;
          const App = () => {

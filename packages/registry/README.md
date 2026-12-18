@@ -172,7 +172,7 @@ chooses which URLs to prerender and owns page redirects and HTTP status codes.
 Import from the specific package subpaths you need:
 
 ```tsx
-import { DataTable } from "@krak-stack/registry/data-table";
+import { DataTable } from "@krak-stack/registry/data-table/react";
 import { Otlp } from "@krak-stack/registry/opentelemetry";
 import { BrowserOtlp } from "@krak-stack/registry/opentelemetry/browser";
 import { Speech } from "@krak-stack/registry/speech";

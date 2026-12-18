@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { CodeBlock } from "@krak-stack/registry/code-block";
+import { CodeBlock } from "@krak-stack/registry/code-block/react";
 import { useState } from "react";
 
 const interestOptions = [

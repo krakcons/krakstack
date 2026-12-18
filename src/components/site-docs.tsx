@@ -1,6 +1,6 @@
 import { Docs } from "@/services/docs/components/react";
-import { LocaleSwitcher } from "@krak-stack/registry/locale-switcher";
-import { ThemeSwitcher, useTheme } from "@krak-stack/registry/theme-switcher";
+import { LocaleSwitcher } from "@krak-stack/registry/locale-switcher/react";
+import { ThemeSwitcher, useTheme } from "@krak-stack/registry/theme-switcher/react";
 import {
   getPlatformPreview,
   getRenderedHtmlPreview,

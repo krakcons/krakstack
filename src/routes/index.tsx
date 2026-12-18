@@ -1,4 +1,4 @@
-import { AppBrand } from "@krak-stack/registry/app-brand";
+import { AppBrand } from "@krak-stack/registry/app-brand/react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -7,8 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LocaleSwitcher } from "@krak-stack/registry/locale-switcher";
-import { ThemeSwitcher, useTheme } from "@krak-stack/registry/theme-switcher";
+import { LocaleSwitcher } from "@krak-stack/registry/locale-switcher/react";
+import { ThemeSwitcher, useTheme } from "@krak-stack/registry/theme-switcher/react";
 import { RegistryCommandMenu } from "@/components/registry-command-menu";
 import { krakstackRepositories } from "@/lib/krakstack-repositories";
 import { krakstackSites } from "@/lib/krakstack-sites";
