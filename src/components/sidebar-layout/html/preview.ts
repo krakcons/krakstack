@@ -2,7 +2,11 @@ import { Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { AppBrand } from "@/components/app-brand/html";
 import { appBrandPreviewProps } from "@/components/app-brand/index.preview";
-import { Blocks, FileText, LayoutGrid } from "@/lib/lucide-effect";
+import {
+  Blocks,
+  FileText,
+  LayoutGrid,
+} from "@krak-stack/registry/lucide-effect";
 import { m } from "@/paraglide/messages";
 import { SidebarLayout, SidebarPageHeader } from "./.";
 import { sidebarPreviewFrame, sidebarPreviewPath } from "../preview-classes";

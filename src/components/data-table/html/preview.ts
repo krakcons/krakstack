@@ -4,7 +4,12 @@ import { Html } from "effect/ui/html";
 import { Button } from "@/components/effectcn/button";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
-import { CircleCheck, Clock, Eye, Minus } from "@/lib/lucide-effect";
+import {
+  CircleCheck,
+  Clock,
+  Eye,
+  Minus,
+} from "@krak-stack/registry/lucide-effect";
 import { DataTable, DataTableEdit } from "./.";
 import { tableClasses } from "../classes";
 import {

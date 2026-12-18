@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { Blocks } from "@/lib/lucide-effect";
+import { Blocks } from "@krak-stack/registry/lucide-effect";
 import { DocsArticle, DocsLayout } from "./.";
 import { docsPreview } from "../index.preview";
 

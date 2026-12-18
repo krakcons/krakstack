@@ -2,7 +2,7 @@ import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { getLocale } from "@/paraglide/runtime";
-import { FileText } from "@/lib/lucide-effect";
+import { FileText } from "@krak-stack/registry/lucide-effect";
 import { VirtualizedCombobox } from "./.";
 import { selectionId, selectionIds } from "../index";
 import { previewExamples } from "../index.preview";

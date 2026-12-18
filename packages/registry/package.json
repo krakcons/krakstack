@@ -430,7 +430,7 @@
   },
   "scripts": {
     "build": "NODE_ENV=production bun run build.ts",
-    "check:release": "bun run build && bun -e 'await import(\"@krak-stack/registry\"); await import(\"@krak-stack/registry/assets/client\"); await import(\"@lucas-barake/effect-form-react\"); await import(\"@krak-stack/registry/effect-form/react\")'",
+    "check:release": "bun run build && bun run check-release.ts",
     "prepack": "bun run check:release"
   },
   "dependencies": {

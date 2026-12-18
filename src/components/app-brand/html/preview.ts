@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import { Html } from "effect/ui/html";
-import { Blocks as BrandIcon } from "@/lib/lucide-effect";
+import { Blocks as BrandIcon } from "@krak-stack/registry/lucide-effect";
 import { AppBrand } from "./.";
 import { appBrandPreviewProps } from "../index.preview";
 

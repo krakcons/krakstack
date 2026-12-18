@@ -1,7 +1,7 @@
 import { Redacted, Schema } from "effect";
 import { Html } from "effect/ui/html";
 import { m } from "@/paraglide/messages";
-import { Mail } from "@/lib/lucide-effect";
+import { Mail } from "@krak-stack/registry/lucide-effect";
 import { CopyValue } from "./.";
 import { copyValuePreviewExamples } from "../index.preview";
 

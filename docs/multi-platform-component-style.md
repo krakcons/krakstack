@@ -148,7 +148,9 @@ Expose shared slots through an optional, typed `classes` prop in `schema.ts`. An
 
 Define the usual shadcn light and dark CSS variables in the app's Tailwind entry sheet and map them to semantic utilities with `@theme inline`. Use one app theme for both renderers; no JavaScript theme module or Native palette is needed. For packaged React views, import `@krak-stack/registry/tailwind.css` so Tailwind scans the package. Source installs are scanned as part of the app.
 
-Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidden="true" />` from `lucide-react` in React and `Check(h, { size: 16 })` from `@krak-stack/registry/lucide-effect` in Effect UI HTML package usage examples. Registry component source imports its named renderers from `@/lib/lucide-effect` so shadcn source installs remain self-contained. Add named Effect icon exports there as needed; reuse them rather than copying paths. Icons inherit the text color by default and don't need class overrides. Hide decorative SVGs from assistive technology and label icon-only controls on the control itself. Leave upstream primitive defaults unchanged.
+Use inline Lucide SVG for KrakStack-owned web icons: `<Check size={16} aria-hidden="true" />` from `lucide-react` in React and `Check(h, { size: 16 })` from `@krak-stack/registry/lucide-effect` in Effect UI HTML. Use the public package export in site-only previews and usage examples. It exposes the full catalog, and `bun run dev` builds it from the workspace before starting Vite. Rerun `bun run registry:package:build` after changing the package while Vite is running.
+
+Registry component source imports its named renderers from `@/lib/lucide-effect` so shadcn source installs remain self-contained. Add named Effect icon exports there as needed; reuse them rather than copying paths. Icons inherit the text color by default and don't need class overrides. Hide decorative SVGs from assistive technology and label icon-only controls on the control itself. Leave upstream primitive defaults unchanged.
 
 ## Registry docs
 

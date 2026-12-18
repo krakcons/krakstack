@@ -112,8 +112,9 @@ equivalent primitives from your app. An existing local Select can stay in place.
 
 ## Lucide icons for Effect UI HTML
 
-Import any [Lucide icon](https://lucide.dev/icons/) by its PascalCase name.
-The icons render inline SVG without React:
+The npm package generates a named export for every icon in its bundled
+[Lucide catalog](https://lucide.dev/icons/). Import by PascalCase name to render
+inline SVG without React or a separate `lucide` dependency:
 
 ```ts
 import { Camera, Check } from "@krak-stack/registry/lucide-effect";
@@ -130,7 +131,8 @@ custom Lucide `IconNode`.
 En Effect UI HTML, importez les icônes Lucide par leur nom en PascalCase. Elles
 s’affichent en SVG sans React, héritent de la couleur du texte et sont masquées
 aux technologies d’assistance. Donnez un libellé aux boutons composés uniquement
-d’une icône.
+d’une icône. Le paquet npm fournit tout le catalogue Lucide inclus, sans
+dépendance directe à `lucide`.
 
 ## Map radius selection
 
