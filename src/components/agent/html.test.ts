@@ -4,6 +4,7 @@ import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { Effect, Redacted, Stream, SubscriptionRef } from "effect";
 import { BrowserHost } from "effect/ui/html";
 import { afterEach, beforeEach, vi } from "vitest";
+import { encodeMarkdownDocument } from "@/components/markdown/schema";
 import { makeConversationView } from "./html.experimental.usage";
 import type {
   AgentWidgetIntent,
@@ -140,6 +141,19 @@ it.effect("streams scoped snapshots and sends only host-owned intents", () =>
               ...message,
               markdown: {
                 html: "<p><strong>Final</strong><script>unsafe()</script></p>",
+                document: encodeMarkdownDocument({
+                  blocks: [
+                    {
+                      _tag: "Paragraph",
+                      content: [
+                        {
+                          _tag: "Strong",
+                          content: [{ _tag: "Text", value: "Final" }],
+                        },
+                      ],
+                    },
+                  ],
+                }),
                 codeBlocks: [],
               },
               tools: [

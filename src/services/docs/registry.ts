@@ -12,6 +12,7 @@ import {
   DocsSourceRegistryItem,
 } from "./schema";
 import type { MarkdownInstallationMethod } from "@/components/markdown/schema";
+import { escapeHtml } from "@/components/markdown/server";
 
 export type DocsItemPage = typeof DocsGuide.Type & {
   source: string;
@@ -262,20 +263,14 @@ const tabsMarkdown = (
   }[],
 ) => {
   if (tabs.length <= 1 && !tabs[0]?.preview) return tabs[0]?.markdown ?? "";
-  return fence(
-    "tabs",
-    tabs
-      .map(
-        ({ label, markdown, ...attributes }) =>
-          `- label: ${JSON.stringify(label)}\n${Object.entries(attributes)
-            .map(([key, value]) => `  ${key}: ${JSON.stringify(value)}\n`)
-            .join("")}  markdown: |\n${markdown
-            .split("\n")
-            .map((line) => `    ${line}`)
-            .join("\n")}`,
-      )
-      .join("\n"),
-  );
+  const panels = tabs.map(({ markdown, ...attributes }) => {
+    const props = Object.entries(attributes)
+      .filter(([, value]) => value !== undefined)
+      .map(([name, value]) => `${name}="${escapeHtml(value)}"`)
+      .join(" ");
+    return `:::Tab{${props}}\n${markdown}\n:::`;
+  });
+  return `::::Tabs\n${panels.join("\n\n")}\n::::`;
 };
 
 const labels = {

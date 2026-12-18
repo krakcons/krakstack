@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { MarkdownDocument } from "@/components/markdown/schema";
 import {
   AGENT_REFERENCE_LIMIT,
   AgentMarkdownCodeBlock,
@@ -30,6 +31,7 @@ export const AgentWidgetSnapshotSchema = Schema.Struct({
       markdown: Schema.optional(
         Schema.Struct({
           html: Schema.String,
+          document: Schema.optionalKey(MarkdownDocument),
           codeBlocks: Schema.Array(AgentMarkdownCodeBlock),
         }),
       ),

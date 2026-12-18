@@ -21,4 +21,24 @@ const answer = 42;
     expect(html).toContain("answer");
     expect(html).not.toContain("markdown-code-block");
   });
+
+  it("renders tabs from the same Markdown containers as Effect UI", () => {
+    const { html, codeBlocks } = compileMarkdown(`::::Tabs
+:::Tab{label="Package"}
+**Package instructions**
+:::
+
+:::Tab{label="Source"}
+Source instructions
+:::
+::::`);
+    const markup = renderToStaticMarkup(
+      <MarkdownContent html={html} codeBlocks={codeBlocks} />,
+    );
+
+    expect(markup).toContain('role="tab"');
+    expect(markup).toContain("Source");
+    expect(markup).toContain("<strong>Package instructions</strong>");
+    expect(markup).not.toContain("markdown-code-block");
+  });
 });

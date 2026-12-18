@@ -1,10 +1,28 @@
 import { expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Effect, Schema } from "effect";
 import { HtmlServer } from "effect/ui/html";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { TestHost } from "effect/ui/testing";
 import { compileMarkdown } from "./server";
 import { MarkdownContent } from "./html";
+import { MarkdownContentPropsSchema, MarkdownHtmlPropsSchema } from "./schema";
+
+it("requires panel documents for Effect UI without rejecting React-only tabs", () => {
+  const { document } = compileMarkdown("## Article");
+  const codeBlocks = [
+    {
+      code: "",
+      language: "tabs",
+      tabs: [{ label: "First", html: "<p>Panel</p>", codeBlocks: [] }],
+    },
+  ];
+  expect(Schema.is(MarkdownContentPropsSchema)({ html: "", codeBlocks })).toBe(
+    true,
+  );
+  expect(Schema.is(MarkdownHtmlPropsSchema)({ document, codeBlocks })).toBe(
+    false,
+  );
+});
 
 it.effect(
   "renders semantic Markdown, blocks unsupported content, and delegates fences to highlighted code",
@@ -12,18 +30,29 @@ it.effect(
     Effect.gen(function* () {
       const { html, failures } = yield* HtmlServer.renderToHtml(
         MarkdownContent,
-        {
-          html: '<h2 id="hi">Hello &amp; salut</h2><p><a href="/about">About</a> <a href="javascript:test()">Other</a></p><script>bad()</script><ol start="3"><li data-markdown-task><input type="checkbox" checked> Task</li></ol><markdown-code-block data-index="0"></markdown-code-block><p>Between</p><markdown-code-block data-index="1"></markdown-code-block>',
-          codeBlocks: [
-            { code: 'const tag = "<img>";', language: "ts" },
-            { code: "second", language: "unknown" },
-          ],
-        },
+        compileMarkdown(`## Hello & salut
+
+[About](/about) [Other](javascript:test())
+
+<script>bad()</script>
+
+3. [x]Task
+
+> ~~~ts
+> const tag = "<img>";
+> ~~~
+
+Between
+
+~~~unknown
+second
+~~~`),
       );
       expect(failures).toEqual([]);
-      expect(html).toContain('<h2 id="hi">Hello &amp; salut</h2>');
+      expect(html).toContain('<h2 id="hello-salut">Hello &amp; salut');
+      expect(html).toContain('href="#hello-salut"');
       expect(html).toContain('href="/about"');
-      expect(html).not.toContain("javascript:");
+      expect(html).not.toContain('href="javascript:');
       expect(html).not.toContain("<script");
       expect(html).toContain('<ol start="3">');
       expect(html).toContain("<li data-markdown-task");
@@ -38,18 +67,27 @@ it.effect("switches compiled Markdown tabs to the selected panel", () =>
   Effect.gen(function* () {
     const play = yield* HtmlPlay.make(
       MarkdownContent,
-      compileMarkdown(`\`\`\`\`tabs
- - label: Package
-   markdown: |
-     \`\`\`bash
-     bun add @krak-stack/registry
-     \`\`\`
- - label: Command
-   markdown: |
-     \`\`\`bash
-     bunx shadcn add @krak-stack/markdown-html
-     \`\`\`
- \`\`\`\``),
+      compileMarkdown(`~~~text
+Before the tabs
+~~~
+
+::::Tabs
+:::Tab{label="Package"}
+~~~bash
+bun add @krak-stack/registry
+~~~
+:::
+
+:::Tab{label="Command"}
+~~~bash
+bunx shadcn add @krak-stack/markdown-html
+~~~
+:::
+::::
+
+~~~text
+After the tabs
+~~~`),
     );
     yield* play
       .expect(HtmlLocator.role("tabpanel", { name: "Package" }))

@@ -294,6 +294,7 @@ export class AgentService extends Context.Service<AgentService>()(
                   type: "markdown-snapshot",
                   messageId,
                   html: compiled.html,
+                  document: compiled.document,
                   codeBlocks: compiled.codeBlocks,
                 });
                 textChanged = false;

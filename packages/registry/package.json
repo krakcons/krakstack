@@ -453,7 +453,6 @@
     "@tiptap/starter-kit": "^3.35.1",
     "bowser": "^2.14.1",
     "lucide": "1.84.0",
-    "parse5": "^8.0.1",
     "web-vitals": "^5.1.0"
   },
   "peerDependencies": {

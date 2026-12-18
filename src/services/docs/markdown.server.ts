@@ -27,6 +27,7 @@ export const compilePage = (file: string, text: string) => {
   const {
     html,
     codeBlocks,
+    document,
     headings: compiledHeadings,
     searchText,
   } = compileMarkdownDocument(body);
@@ -40,6 +41,7 @@ export const compilePage = (file: string, text: string) => {
     ...fields,
     html,
     codeBlocks,
+    document,
     headings,
     searchText,
   };

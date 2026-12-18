@@ -8,9 +8,9 @@
     "createdAt": "2026-12-02",
     "updatedAt": "2026-12-18"
   },
-  "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
+  "docs": "## Overview\n\nPass the `document` and `codeBlocks` returned by `compileMarkdown` to `MarkdownContent`. Effect UI renders the Markdown document directly, with fenced code delegated to CodeBlock. See /docs/markdown.",
   "registryDependencies": ["@krak-stack/code-block-html"],
-  "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
+  "dependencies": ["effect@^4.2.0"],
   "files": [
     {
       "path": "src/components/markdown/html/index.ts",

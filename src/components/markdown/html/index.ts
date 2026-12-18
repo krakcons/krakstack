@@ -1,8 +1,7 @@
-import { Schema } from "effect";
+import { Option, Schema } from "effect";
 import { UiSchema, type View } from "effect/ui";
-import { Html } from "effect/ui/html";
+import { Html, Markdown } from "effect/ui/html";
 import { Tabs } from "effect/ui/kit";
-import { parseFragment, type DefaultTreeAdapterTypes } from "parse5";
 import { CodeBlock } from "../../code-block/html";
 import {
   TabsIndicator,
@@ -14,96 +13,126 @@ import {
 import { markdownClass, markdownTabListClass } from "../classes";
 import {
   markdownDefaultTab,
-  markdownSegments,
+  markdownHeadingIds,
+  markdownInlineText,
+  markdownListIsLoose,
   markdownTabsBehaviours,
   markdownTabsOptions,
+  markdownUrl,
+  walkMarkdownBlocks,
 } from "../index";
 import {
-  MarkdownContentPropsSchema,
+  decodeMarkdownDocument,
+  MarkdownHtmlPropsSchema,
   MarkdownInstallationMethod,
   MarkdownTab,
 } from "../schema";
 
-export type { MarkdownContentProps } from "../schema";
+export type MarkdownContentProps = typeof MarkdownHtmlPropsSchema.Type;
 
-const tags = new Set([
-  "a",
-  "blockquote",
-  "br",
-  "code",
-  "del",
-  "div",
-  "em",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "hr",
-  "img",
-  "input",
-  "li",
-  "ol",
-  "p",
-  "strong",
-  "table",
-  "tbody",
-  "td",
-  "th",
-  "thead",
-  "tr",
-  "ul",
-]);
-const attributes = new Set([
-  "alt",
-  "align",
-  "aria-hidden",
-  "data-inline-code",
-  "data-markdown-table",
-  "data-markdown-task",
-  "id",
-  "start",
-  "title",
-]);
+const taskCheckbox = <Msg>(h: Html.H<Msg>, checked: boolean) => [
+  h.input.attr("type", "checkbox").disabled(true).checked(checked),
+  " ",
+];
 
-/** Only translates the elements and attributes produced by compileMarkdown. */
-const renderNode = <Msg>(
-  h: Pick<View.WithTags<Msg, never, Html.Elements>, "el" | "input">,
-  node: DefaultTreeAdapterTypes.ChildNode,
-): string | null | View.Content<Msg> => {
-  if ("value" in node) return node.value;
-  if (!("tagName" in node) || !tags.has(node.tagName)) return null;
-  if (node.tagName === "input") {
-    return h.input
-      .attrs({ type: "checkbox", disabled: "" })
-      .checked(node.attrs.some(({ name }) => name === "checked"));
-  }
-  const values: Record<string, string> = {};
-  for (const { name, value } of node.attrs) {
-    if (attributes.has(name)) values[name] = value;
-    if (
-      node.tagName === "a" &&
-      name === "href" &&
-      /^(?:\/|#|https?:\/\/|mailto:)/.test(value)
-    ) {
-      values.href = value;
-      if (/^https?:\/\//.test(value)) {
-        values.target = "_blank";
-        values.rel = "noreferrer";
+const renderDocument = <Msg, R>(
+  h: Html.H<Msg>,
+  encoded: string,
+  renderCode: (code: Markdown.CodeBlock, index: number) => View.Content<Msg, R>,
+  renderTabs?: () => View.Content<Msg, R> | undefined,
+  headingIds?: ReadonlyArray<string>,
+) => {
+  const document = decodeMarkdownDocument(encoded);
+  const headingId = markdownHeadingIds();
+  let headingIndex = 0;
+  const tightParagraphs = new WeakSet<object>();
+  const taskParagraphs = new WeakMap<object, boolean>();
+  walkMarkdownBlocks(document.blocks, (block) => {
+    if (block._tag !== "List") return;
+    const loose = markdownListIsLoose(block);
+    for (const { blocks, checked } of block.items) {
+      if (!loose) {
+        for (const child of blocks) {
+          if (child._tag === "Paragraph") tightParagraphs.add(child);
+        }
       }
+      const first = blocks[0];
+      if (first?._tag === "Paragraph" && Option.isSome(checked))
+        taskParagraphs.set(first, checked.value);
     }
-    if (
-      node.tagName === "img" &&
-      name === "src" &&
-      /^(?:\/|#|https?:\/\/)/.test(value)
-    )
-      values.src = value;
-  }
-  return h
-    .el(node.tagName)
-    .attrs(values)
-    .children(node.childNodes.map((child) => renderNode(h, child)));
+  });
+  return Markdown.viewBlocks<Msg, R>(h, document, {
+    islands: { Tabs: () => renderTabs?.() },
+    views: {
+      Heading: (h, { level, content }, children) => {
+        const generatedId = headingId(markdownInlineText(content));
+        const id = headingIds?.[headingIndex++] ?? generatedId;
+        return h
+          .el(`h${level}`)
+          .attr("id", id)
+          .children(
+            children,
+            (level === 2 || level === 3) &&
+              h.a
+                .attrs({ href: `#${id}`, "aria-hidden": "true" })
+                .children("#"),
+          );
+      },
+      InlineCode: (h, { value }) =>
+        h.code.attr("data-inline-code", "").children(value),
+      Link: (h, { url, title }, children) => {
+        const href = markdownUrl(url);
+        const external = /^https?:\/\//.test(href);
+        return h.a
+          .attrs({
+            href,
+            title: Option.getOrUndefined(title) || undefined,
+            target: external ? "_blank" : undefined,
+            rel: external ? "noreferrer" : undefined,
+          })
+          .children(children);
+      },
+      Image: (h, { url, alt, title }) => {
+        const src = markdownUrl(url, true);
+        return src
+          ? h.img.attrs({
+              src,
+              alt,
+              title: Option.getOrUndefined(title) || undefined,
+            })
+          : h.text(alt);
+      },
+      Paragraph: (h, paragraph, children) => {
+        const checked = taskParagraphs.get(paragraph);
+        const task = checked !== undefined && taskCheckbox(h, checked);
+        return tightParagraphs.has(paragraph)
+          ? h.span.class("contents").children(task, children)
+          : h.p.children(task, children);
+      },
+      ListItem: (h, { blocks, checked }, children) =>
+        h.li
+          .attr("data-markdown-task", Option.isSome(checked) ? "" : undefined)
+          .children(
+            Option.isSome(checked) &&
+              blocks[0]?._tag !== "Paragraph" &&
+              taskCheckbox(h, checked.value),
+            children,
+          ),
+      Table: (h, table, header, rows) =>
+        h.div
+          .attr("data-markdown-table", "")
+          .children(Markdown.defaultViews.Table(h, table, header, rows)),
+      TableCell: (h, _cell, content, alignment, isHeader) =>
+        h
+          .el(isHeader ? "th" : "td")
+          .attr(
+            "align",
+            alignment === "None" ? undefined : alignment.toLowerCase(),
+          )
+          .children(content),
+      CodeBlock: (_h, code, index) => renderCode(code, index),
+    },
+  });
 };
 
 const TabSelection = UiSchema.TaggedEnum({
@@ -172,31 +201,24 @@ const MarkdownTabs = Html.component({
       tab.platformLabel && controls?.platform === undefined
         ? `${tab.label} · ${tab.platformLabel}`
         : tab.label;
-    const panel = (
-      { html, codeBlocks }: typeof MarkdownTab.Type,
-      tabIndex: number,
-    ) =>
-      markdownSegments({ html, codeBlocks }).flatMap(
-        ({ html, index, block }) => [
-          h.div
-            .key(`html-${index}`)
-            .attr("data-markdown-prose", "")
-            .children(
-              parseFragment(html).childNodes.map((node) => renderNode(h, node)),
-            ),
-          block &&
-            h.div
-              .key(`code-${index}`)
-              .class("my-5")
-              .children(
-                CodeBlock(h, {
-                  key: `${tabIndex}:${index}`,
-                  props: { ...block, locale, messages },
-                }),
-              ),
-        ],
+    const panel = ({ document }: typeof MarkdownTab.Type, tabIndex: number) =>
+      document &&
+      h.div.attr("data-markdown-prose", "").children(
+        renderDocument(h, document, (code, index) =>
+          h.div.class("my-5").children(
+            CodeBlock(h, {
+              key: `${tabIndex}:${index}`,
+              props: {
+                code: code.value,
+                language: Option.getOrElse(code.language, () => "text"),
+                locale,
+                messages,
+              },
+            }),
+          ),
+        ),
       );
-    if (tabs.length === 1 && !live) return h.div.children(...panel(tabs[0], 0));
+    if (tabs.length === 1 && !live) return h.div.children(panel(tabs[0], 0));
     const content = Tabs(h, {
       props: {
         value: tabs[Number(selected)] ? selected : markdownDefaultTab,
@@ -226,7 +248,7 @@ const MarkdownTabs = Html.component({
               ?.attr("aria-label", label(tab))
               .children(
                 live && String(index) === selected && h.slots.preview,
-                ...panel(tab, index),
+                panel(tab, index),
               ),
           ),
         ),
@@ -245,7 +267,7 @@ const MarkdownTabs = Html.component({
 /** Render the output of compileMarkdown; arbitrary HTML is not a supported input. */
 export const MarkdownContent = Html.component({
   name: "MarkdownContent",
-  props: MarkdownContentPropsSchema.mapFields((fields) => ({
+  props: MarkdownHtmlPropsSchema.mapFields((fields) => ({
     ...fields,
     tabs: Schema.optional(TabControls),
   })),
@@ -258,56 +280,62 @@ export const MarkdownContent = Html.component({
   init: () => null,
   update: ($, selection) => $.emit(selection),
   view: (h) => {
-    const segments = markdownSegments(h.props);
-    const previewIndex = segments.find(({ block }) =>
-      block?.tabs?.some((tab) => tab.preview),
-    )?.index;
+    const { codeBlocks, document, headingIds, locale, messages, tabs } =
+      h.props;
+    const previewIndex = codeBlocks.findIndex(({ tabs }) =>
+      tabs?.some((tab) => tab.preview),
+    );
+    let blockIndex = 0;
+    const renderTabs = (index: number) => {
+      const panels = codeBlocks[index]?.tabs;
+      if (!panels) return;
+      const live = index === previewIndex;
+      return h.div.class("my-5").children(
+        MarkdownTabs(h, {
+          key: String(index),
+          props: {
+            tabs: scopedTabs(panels, tabs?.platform),
+            locale,
+            messages,
+            controls: live ? tabs : { ...tabs, previewLabel: undefined },
+          },
+          slots: { preview: live ? h.slots.preview : undefined },
+          onEmit: {
+            PlatformSelected: TabSelection.PlatformSelected,
+            InstallationSelected: TabSelection.InstallationSelected,
+          },
+        }),
+      );
+    };
     return h.div
       .class(h.props.classes?.root ?? markdownClass, h.props.className)
       .children(
-        segments.flatMap(({ html, index, block }) => [
-          h.div
-            .key(`html-${index}`)
-            .attr("data-markdown-prose", "")
-            .children(
-              parseFragment(html).childNodes.map((node) => renderNode(h, node)),
-            ),
-          block &&
-            h.div
-              .key(`code-${index}`)
-              .class("my-5")
-              .children(
-                block.tabs
-                  ? MarkdownTabs(h, {
-                      key: String(index),
-                      props: {
-                        tabs: scopedTabs(block.tabs, h.props.tabs?.platform),
-                        locale: h.props.locale,
-                        messages: h.props.messages,
-                        controls:
-                          index === previewIndex
-                            ? h.props.tabs
-                            : { ...h.props.tabs, previewLabel: undefined },
-                      },
-                      slots: {
-                        preview:
-                          index === previewIndex ? h.slots.preview : undefined,
-                      },
-                      onEmit: {
-                        PlatformSelected: TabSelection.PlatformSelected,
-                        InstallationSelected: TabSelection.InstallationSelected,
-                      },
-                    })
-                  : CodeBlock(h, {
-                      key: String(index),
-                      props: {
-                        ...block,
-                        locale: h.props.locale,
-                        messages: h.props.messages,
-                      },
-                    }),
-              ),
-        ]),
+        h.div.attr("data-markdown-prose", "").children(
+          renderDocument(
+            h,
+            document,
+            (code) => {
+              const index = blockIndex++;
+              // Older compiled documents represented tabs as code fences.
+              return (
+                renderTabs(index) ??
+                h.div.class("my-5").children(
+                  CodeBlock(h, {
+                    key: String(index),
+                    props: {
+                      code: code.value,
+                      language: Option.getOrElse(code.language, () => "text"),
+                      locale,
+                      messages,
+                    },
+                  }),
+                )
+              );
+            },
+            () => renderTabs(blockIndex++),
+            headingIds,
+          ),
+        ),
       );
   },
 });

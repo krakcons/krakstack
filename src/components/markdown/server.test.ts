@@ -68,19 +68,20 @@ hidden
   });
 
   it("compiles tab panels with normal Markdown and fenced code", () => {
-    const result = compileMarkdown(`\`\`\`\`tabs
-- label: React
-  markdown: |
-    **Usage**
+    const result = compileMarkdown(`::::Tabs
+:::Tab{label="React"}
+**Usage**
 
-    \`\`\`tsx
-    <Example />
-    \`\`\`
-- label: HTML
-  markdown: |
-    - \`effect\`
-    - [Unsafe](javascript:alert(1))
-\`\`\`\``);
+~~~tsx
+<Example />
+~~~
+:::
+
+:::Tab{label="HTML"}
+- \`effect\`
+- [Unsafe](javascript:alert(1))
+:::
+::::`);
 
     const [block] = result.codeBlocks;
     expect(block.tabs?.map(({ label }) => label)).toEqual(["React", "HTML"]);
@@ -93,9 +94,51 @@ hidden
     );
     expect(block.tabs?.[1].html).toContain("[Unsafe](javascript:alert(1))");
     expect(block.tabs?.[1].html).not.toContain("href=");
+  });
+
+  it("preserves legacy YAML tabs and renders malformed fences as code", () => {
+    const { codeBlocks } = compileMarkdown(`~~~tabs
+- label: Legacy
+  markdown: "**Still works**"
+~~~`);
+    expect(codeBlocks[0].tabs?.[0].html).toContain(
+      "<strong>Still works</strong>",
+    );
     expect(
       compileMarkdown("```tabs\n- label: invalid\n```").codeBlocks[0].tabs,
     ).toBeUndefined();
+  });
+
+  it("keeps panel prose when a Tabs container cannot be rendered", () => {
+    const { html, codeBlocks } = compileMarkdown(`::::Tabs
+:::Tab
+Missing label.
+:::
+
+Ordinary prose.
+::::`);
+    expect(html).toContain("Missing label.");
+    expect(html).toContain("Ordinary prose.");
+    expect(codeBlocks).toEqual([]);
+  });
+
+  it("keeps panel prose inside a quote when tabs are not at the top level", () => {
+    const { html, codeBlocks } = compileMarkdown(`> ::::Tabs
+> :::Tab{label="One"}
+> First panel.
+> :::
+>
+> :::Tab{label="Two"}
+> Second panel.
+> :::
+> ::::
+>
+> Still quoted.`);
+
+    expect(codeBlocks).toEqual([]);
+    expect(html).toBe(
+      "<blockquote><p>First panel.</p><p>Second panel.</p><p>Still quoted.</p></blockquote>",
+    );
   });
 
   it("renders spaced and compact task markers without changing regular list items", () => {

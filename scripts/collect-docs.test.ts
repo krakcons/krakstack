@@ -97,13 +97,12 @@ it.effect(
         code: "@krak-stack/registry/markdown/html",
         language: "text",
       });
-      expect(page.html).toContain(
+      expect(page.html).not.toContain(
         'href="https://www.npmjs.com/package/parse5"',
       );
       expect(
         page.html.match(/href="https:\/\/www\.npmjs\.com\/package\/effect"/g),
       ).toHaveLength(1);
-      expect(page.html).toContain("parse5@^8.0.1</code></a> — Effect UI HTML");
       expect(page.html).toContain('href="/en/docs/code-block-html"');
       expect(page.html).toContain(
         'href="https://ui.shadcn.com/docs/components/tabs"',

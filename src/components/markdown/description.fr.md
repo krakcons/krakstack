@@ -1,37 +1,39 @@
 # Markdown
 
-Exécutez `compileMarkdown` depuis `@/components/markdown/server` côté serveur ou à l’étape de compilation. Le compilateur échappe le HTML brut, restreint les URL des liens et des images, et extrait les blocs de code. Transmettez les résultats `html` et `codeBlocks` ensemble à `MarkdownContent`, qui utilise `CodeBlock` pour la coloration syntaxique. Ne transmettez pas de HTML non fiable directement au composant.
+Exécutez `compileMarkdown` depuis `@/components/markdown/server` côté serveur ou à l’étape de compilation. Le compilateur échappe le HTML brut, restreint les URL des liens et des images, et extrait les blocs de code. Transmettez `codeBlocks` avec `document` pour Effect UI HTML, ou avec `html` pour React. Les deux moteurs de rendu utilisent `CodeBlock` pour la coloration syntaxique.
 
 L’installation du code source fournit le compilateur et le moteur de rendu choisi. Importez le composant depuis `@/components/markdown/react` ou `@/components/markdown/html`. Les points d’entrée npm contiennent les moteurs de rendu, pas le compilateur.
 
 ## Onglets
 
-Un bloc `tabs` contient une liste YAML. Chaque champ `label` nomme un onglet et chaque champ `markdown` contient du Markdown standard. Utilisez une clôture externe plus longue si un onglet contient du code clôturé. Les groupes d’onglets imbriqués ne sont pas pris en charge.
+Utilisez un conteneur `Tabs` d’Effect Markdown au premier niveau, avec un bloc `Tab` par panneau. Indiquez le `label` de chaque onglet sur la ligne d’ouverture, puis écrivez du Markdown standard. La clôture externe comporte quatre deux-points, et celle de chaque panneau en comporte trois. Dans une citation, une liste ou un autre groupe d’onglets, le contenu des panneaux s’affiche sans onglets.
 
 ~~~~text
-````tabs
-- label: Paquet
-  markdown: |
-    ```sh
-    bun add @krak-stack/registry
-    ```
-- label: Code source
-  markdown: |
-    ```sh
-    bunx shadcn@latest add @krak-stack/markdown
-    ```
-````
+::::Tabs
+:::Tab{label="Paquet"}
+```sh
+bun add @krak-stack/registry
+```
+:::
+
+:::Tab{label="Code source"}
+```sh
+bunx shadcn@latest add @krak-stack/markdown
+```
+:::
+::::
 ~~~~
 
-````tabs
-- label: Paquet
-  markdown: |
-    ```sh
-    bun add @krak-stack/registry
-    ```
-- label: Code source
-  markdown: |
-    ```sh
-    bunx shadcn@latest add @krak-stack/markdown
-    ```
-````
+::::Tabs
+:::Tab{label="Paquet"}
+```sh
+bun add @krak-stack/registry
+```
+:::
+
+:::Tab{label="Code source"}
+```sh
+bunx shadcn@latest add @krak-stack/markdown
+```
+:::
+::::

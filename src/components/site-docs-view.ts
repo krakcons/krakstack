@@ -3,14 +3,20 @@ import { lazy } from "react";
 import { Command, Component, Mount, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { krakstackModules } from "@/components/krakstack-logo";
-import { MarkdownContent } from "@/components/markdown/html";
+import {
+  MarkdownContent,
+  type MarkdownContentProps,
+} from "@/components/markdown/html";
 import { MarkdownInstallationMethod } from "@/components/markdown/schema";
 import { SiteAppearance } from "@/components/site-appearance";
 import { ReactIsland } from "@/components/island/html";
 import { SidebarHtmlNavItem } from "@/components/sidebar-layout/html";
 import { AccessTable } from "@/lib/access/table/html";
 import { createLucideIcon } from "@/lib/lucide-effect";
-import { assetsAccessTable } from "@/services/docs/assets-docs";
+import {
+  assetsAccessTable,
+  assetsMarkdownSections,
+} from "@/services/docs/assets-docs";
 import { tablePreviewQuery } from "@/components/data-table/query.preview";
 import { DataTableQuerySchema } from "@/components/data-table/schema";
 import {
@@ -34,6 +40,7 @@ import {
 const Docs = createDocs({
   href: (path, locale) => localizeHref(path, { locale }),
 });
+
 const Platform = Schema.Literals(["react", "html"]);
 export const Preferences = Schema.Struct({
   platform: Platform,
@@ -227,12 +234,20 @@ export const SiteDocsView = Html.component({
       const platform = selectPreviewPlatform(preview, model.platform);
       const HtmlPreview =
         platform === "html" ? htmlPreviewFor(page) : undefined;
-      const markdown = (html: string, key: string) =>
+      const markdown = (
+        {
+          document,
+          codeBlocks,
+          headingIds,
+        }: Pick<MarkdownContentProps, "document" | "codeBlocks" | "headingIds">,
+        key: string,
+      ) =>
         MarkdownContent(h, {
           key: `${locale}/${page.slug}/${key}`,
           props: {
-            html,
-            codeBlocks: page.codeBlocks,
+            document,
+            codeBlocks,
+            ...(headingIds && { headingIds }),
             locale,
             tabs: {
               platform,
@@ -288,12 +303,8 @@ export const SiteDocsView = Html.component({
           },
         });
       const assets =
-        page.slug === "assets"
-          ? page.html.split(
-              /<p>\{\{assets-(?:access-table|api-reference)\}\}<\/p>/,
-            )
-          : [];
-      const [intro, permissions, ownership] = assets;
+        page.slug === "assets" ? assetsMarkdownSections(page) : undefined;
+      const [intro, permissions, ownership] = assets ?? [];
       const moduleBrand = krakstackModules.find(
         ({ href }) => href === page.path,
       );
@@ -338,7 +349,7 @@ export const SiteDocsView = Html.component({
                     ),
                   markdown(ownership, "ownership"),
                 ]
-              : markdown(page.html, "article"),
+              : markdown(page, "article"),
         },
       });
     },

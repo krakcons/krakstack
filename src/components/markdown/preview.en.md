@@ -61,34 +61,33 @@ src/
 
 ## Tabs and dependencies
 
-The tabs below are a Markdown extension. Each panel contains ordinary Markdown, including a copyable command and a dependency list.
+The tabs below use Effect Markdown containers. Each panel contains ordinary Markdown, including a copyable command and a dependency list.
 
-````tabs
-- label: Package
-  markdown: |
-    Install the package:
+::::Tabs
+:::Tab{label="Package"}
+Install the package:
 
-    ```sh
-    bun add @krak-stack/registry
-    ```
+```sh
+bun add @krak-stack/registry
+```
 
-    **Dependencies**
+**Dependencies**
 
-    - `effect`
-    - `parse5` for the HTML renderer
-- label: Source
-  markdown: |
-    Install the source files:
+- `effect`
+:::
 
-    ```sh
-    bunx shadcn@latest add @krak-stack/markdown-html
-    ```
+:::Tab{label="Source"}
+Install the source files:
 
-    **Dependencies**
+```sh
+bunx shadcn@latest add @krak-stack/markdown-html
+```
 
-    - `effect`
-    - `parse5` for the HTML renderer
-````
+**Dependencies**
+
+- `effect`
+:::
+::::
 
 ## Raw HTML
 

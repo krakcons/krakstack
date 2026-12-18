@@ -32,13 +32,10 @@ export type AgentToolActivity = Extract<
 
 export type AgentMessage = {
   readonly id: string;
-  readonly markdown?: {
-    readonly codeBlocks: ReadonlyArray<{
-      readonly code: string;
-      readonly language: string;
-    }>;
-    readonly html: string;
-  };
+  readonly markdown?: Omit<
+    Extract<AgentEvent, { readonly type: "markdown-snapshot" }>,
+    "type" | "messageId"
+  >;
   readonly role: "user" | "assistant";
   readonly text: string;
   readonly tools: ReadonlyArray<AgentToolActivity>;
@@ -164,6 +161,7 @@ export const reduceAgentEvent = <Resource>(
                 markdown: {
                   codeBlocks: event.codeBlocks,
                   html: event.html,
+                  ...(event.document && { document: event.document }),
                 },
               }
             : message,

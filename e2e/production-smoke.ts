@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { parseFragment } from "parse5";
 
 test("serves the generated prerender at its canonical URL", async ({
   request,
@@ -14,6 +13,7 @@ test("serves the generated prerender at its canonical URL", async ({
 });
 
 test("serves SSR, the Docs API, and static assets from the production build", async ({
+  page: browserPage,
   request,
 }) => {
   const page = await request.get("/en/docs/markdown");
@@ -23,23 +23,27 @@ test("serves SSR, the Docs API, and static assets from the production build", as
   expect(html).toContain("tabs-and-dependencies");
   expect(html).toContain("data-live-preview");
 
-  const stylesheets = parseFragment(html.split("</head>", 1)[0])
-    .childNodes.filter((node) => "tagName" in node)
-    .filter(
-      (link) =>
-        link.tagName === "link" &&
-        link.attrs.some(
-          ({ name, value }) => name === "rel" && value === "stylesheet",
-        ),
-    )
-    .map((link) => link.attrs.find(({ name }) => name === "href")?.value);
+  const stylesheets = await browserPage.evaluate(
+    (html) =>
+      Array.from(
+        new DOMParser()
+          .parseFromString(html, "text/html")
+          .head.querySelectorAll('link[rel="stylesheet"][href]'),
+        (link) => link.getAttribute("href") ?? "",
+      ),
+    html,
+  );
   expect(stylesheets.length).toBeGreaterThan(0);
   for (const href of stylesheets) {
     expect(href).toBeTruthy();
-    const stylesheet = await request.get(href!);
+    const stylesheet = await request.get(href);
     expect(stylesheet.ok(), href).toBe(true);
     expect(stylesheet.headers()["content-type"]).toContain("text/css");
   }
+
+  const assets = await request.get("/en/docs/assets");
+  expect(assets.ok()).toBe(true);
+  expect(await assets.text()).toContain('src="/api/assets/docs"');
 
   const docs = await request.get("/api/docs/document?locale=fr&slug=events");
   expect(docs.ok()).toBe(true);

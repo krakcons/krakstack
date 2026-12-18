@@ -56,8 +56,8 @@ const config = defineConfig({
             Effect.provide(BunFileSystem.layer),
           ),
         );
-        const { html, codeBlocks } = compileMarkdown(source);
-        return `export default ${JSON.stringify({ html, codeBlocks })};`;
+        const { source: _source, ...compiled } = compileMarkdown(source);
+        return `export default ${JSON.stringify(compiled)};`;
       },
     },
     paraglideVitePlugin({

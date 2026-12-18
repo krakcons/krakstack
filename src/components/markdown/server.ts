@@ -2,12 +2,21 @@ import { Array, Option, Result, Schema } from "effect";
 import { Yaml } from "effect/encoding";
 import { type Markdown, MarkdownParser } from "effect/ui/html";
 import {
+  markdownHeadingIds,
+  markdownInlineText,
+  markdownListIsLoose,
+  markdownUrl,
+} from "./index";
+import {
+  encodeMarkdownDocument,
+  MarkdownTabIslands,
   MarkdownTabsSource,
   type MarkdownCodeBlock as CodeBlockSchema,
 } from "./schema";
 
 export type MarkdownCodeBlock = typeof CodeBlockSchema.Type;
 const decodeTabs = Schema.decodeUnknownOption(MarkdownTabsSource);
+const decodeTab = Schema.decodeUnknownOption(MarkdownTabIslands.Tab);
 
 export const escapeHtml = (value: string) =>
   value
@@ -17,42 +26,13 @@ export const escapeHtml = (value: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 
-const safeUrl = (value: string, image = false) =>
-  value.startsWith("/") ||
-  value.startsWith("#") ||
-  value.startsWith("https://") ||
-  value.startsWith("http://") ||
-  (!image && value.startsWith("mailto:"))
-    ? value
-    : image
-      ? ""
-      : "#";
-
 const parse = (source: string) =>
-  MarkdownParser.parseMarkdownLenient(source, { islands: {} });
+  MarkdownParser.parseMarkdownLenient(source, {
+    islands: MarkdownTabIslands,
+    inlineIslands: {},
+  });
 
 const normalizeText = (text: string) => text.replace(/\s+/g, " ").trim();
-
-const inlineText = (
-  nodes: ReadonlyArray<Markdown.Inline>,
-  search = false,
-): string =>
-  nodes
-    .map((node) => {
-      switch (node._tag) {
-        case "Text":
-          return node.value;
-        case "InlineCode":
-          return search ? `${node.value} ` : node.value;
-        case "HardBreak":
-          return " ";
-        case "Image":
-          return search ? `${node.alt} ` : node.alt;
-        default:
-          return inlineText(node.content, search);
-      }
-    })
-    .join("");
 
 const blockText = (
   blocks: ReadonlyArray<Markdown.Block>,
@@ -63,7 +43,7 @@ const blockText = (
       switch (block._tag) {
         case "Heading":
         case "Paragraph":
-          return inlineText(block.content, true);
+          return markdownInlineText(block.content, true);
         case "CodeBlock":
           return includeCode ? block.value : "";
         case "Blockquote":
@@ -75,11 +55,12 @@ const blockText = (
         case "Table":
           return [block.headerRow, ...block.bodyRows]
             .flatMap((row) =>
-              row.cells.map((cell) => inlineText(cell.content, true)),
+              row.cells.map((cell) => markdownInlineText(cell.content, true)),
             )
             .join(" ");
-        case "ThematicBreak":
         case "Island":
+          return blockText(block.blocks, includeCode);
+        case "ThematicBreak":
           return "";
       }
     })
@@ -110,14 +91,14 @@ const renderInline = (nodes: ReadonlyArray<Markdown.Inline>): string =>
         case "Strikethrough":
           return `<del>${renderInline(node.content)}</del>`;
         case "Link": {
-          const href = safeUrl(node.url);
+          const href = markdownUrl(node.url);
           const external = /^https?:\/\//.test(href)
             ? ' target="_blank" rel="noreferrer"'
             : "";
           return `<a href="${escapeHtml(href)}"${titleAttribute(node.title)}${external}>${renderInline(node.content)}</a>`;
         }
         case "Image": {
-          const src = safeUrl(node.url, true);
+          const src = markdownUrl(node.url, true);
           const alt = escapeHtml(node.alt);
           return src
             ? `<img src="${escapeHtml(src)}" alt="${alt}"${titleAttribute(node.title)}>`
@@ -127,12 +108,36 @@ const renderInline = (nodes: ReadonlyArray<Markdown.Inline>): string =>
     })
     .join("");
 
-const headingSlug = (text: string) =>
-  text
-    .replace(/[A-Z]/g, (letter) => letter.toLowerCase())
-    .replace(/[^a-z0-9\t\n\f\r -]/g, "")
-    .replace(/[\t\n\f\r -]+/g, "-")
-    .replace(/^-|-$/g, "");
+// Match the compact task markers accepted by the existing HTML compiler.
+const normalizeTasks = (
+  blocks: ReadonlyArray<Markdown.Block>,
+): Markdown.Block[] =>
+  blocks.map((block) => {
+    if (block._tag === "Blockquote" || block._tag === "Island")
+      return { ...block, blocks: normalizeTasks(block.blocks) };
+    if (block._tag !== "List") return block;
+    return {
+      ...block,
+      items: Array.map(block.items, (item) => {
+        const blocks = normalizeTasks(item.blocks);
+        const first = blocks[0];
+        if (Option.isSome(item.checked) || first?._tag !== "Paragraph")
+          return { ...item, blocks };
+        const [head, ...tail] = first.content;
+        const marker =
+          head?._tag === "Text" && /^\[([xX ])\](?=\S)/.exec(head.value);
+        if (!marker || head?._tag !== "Text") return { ...item, blocks };
+        blocks[0] = {
+          ...first,
+          content: [
+            { ...head, value: head.value.slice(marker[0].length) },
+            ...tail,
+          ],
+        };
+        return { ...item, blocks, checked: Option.some(marker[1] !== " ") };
+      }),
+    };
+  });
 
 type MarkdownHeading = {
   readonly id: string;
@@ -140,23 +145,34 @@ type MarkdownHeading = {
   readonly depth: Markdown.HeadingLevel;
 };
 
-const compile = (source: string, allowTabs: boolean) => {
-  const { document, problems } = parse(source);
+const compileBlocks = (
+  blocks: ReadonlyArray<Markdown.Block>,
+  allowTabs: boolean,
+) => {
   const codeBlocks: MarkdownCodeBlock[] = [];
   const headings: MarkdownHeading[] = [];
-  const slugs = new Map<string, number>();
+  const headingId = markdownHeadingIds();
+  const tabGroups = new WeakSet<Markdown.Block>();
+
+  const codeMarker = (code: MarkdownCodeBlock) =>
+    `<markdown-code-block data-index="${codeBlocks.push(code) - 1}"></markdown-code-block>`;
+
+  const tabMarker = (
+    block: Markdown.Block,
+    tabs: NonNullable<MarkdownCodeBlock["tabs"]>,
+  ) => {
+    tabGroups.add(block);
+    return codeMarker({ code: "", language: "tabs", tabs });
+  };
 
   const render = (blocks: ReadonlyArray<Markdown.Block>): string =>
-    blocks.map(renderBlock).join("");
+    blocks.map((block) => renderBlock(block)).join("");
 
-  const renderBlock = (block: Markdown.Block): string => {
+  const renderBlock = (block: Markdown.Block, topLevel = false): string => {
     switch (block._tag) {
       case "Heading": {
-        const text = inlineText(block.content);
-        const slug = headingSlug(text);
-        const count = slugs.get(slug) ?? 0;
-        slugs.set(slug, count + 1);
-        const id = count ? `${slug}-${count}` : slug;
+        const text = markdownInlineText(block.content);
+        const id = headingId(text);
         const depth = block.level;
         headings.push({ id, title: normalizeText(text), depth });
         const anchor =
@@ -168,7 +184,6 @@ const compile = (source: string, allowTabs: boolean) => {
       case "Paragraph":
         return `<p>${renderInline(block.content)}</p>`;
       case "CodeBlock": {
-        const index = codeBlocks.length;
         const code = block.value;
         const language = Option.getOrElse(block.language, () => "text");
         const yaml =
@@ -177,19 +192,17 @@ const compile = (source: string, allowTabs: boolean) => {
           yaml && Result.isSuccess(yaml)
             ? decodeTabs(yaml.success)
             : Option.none();
-        codeBlocks.push(
-          Option.isSome(tabs)
-            ? {
-                code: "",
-                language,
-                tabs: Array.map(tabs.value, ({ markdown, ...tab }) => {
-                  const { html, codeBlocks } = compile(markdown, false);
-                  return { ...tab, html, codeBlocks };
-                }),
-              }
-            : { code, language },
-        );
-        return `<markdown-code-block data-index="${index}"></markdown-code-block>`;
+        return Option.isSome(tabs)
+          ? tabMarker(
+              block,
+              Array.map(tabs.value, ({ markdown, ...tab }) => ({
+                ...tab,
+                ...compilePanel(
+                  normalizeTasks(parse(markdown).document.blocks),
+                ),
+              })),
+            )
+          : codeMarker({ code, language });
       }
       case "Blockquote":
         return `<blockquote>${render(block.blocks)}</blockquote>`;
@@ -198,23 +211,11 @@ const compile = (source: string, allowTabs: boolean) => {
       case "List": {
         // The parser does not expose list tightness. Keep single-paragraph
         // items compact unless the list contains a multi-paragraph item.
-        const loose = block.items.some(
-          (item) =>
-            item.blocks.filter((child) => child._tag === "Paragraph").length >
-            1,
-        );
+        const loose = markdownListIsLoose(block);
         const items = block.items
           .map((item) => {
             const first = item.blocks[0];
-            const compact =
-              Option.isNone(item.checked) &&
-              first?._tag === "Paragraph" &&
-              first.content[0]?._tag === "Text"
-                ? /^\[([xX ])\](?=\S)/.exec(first.content[0].value)
-                : null;
-            const checked =
-              Option.getOrUndefined(item.checked) ??
-              (compact ? compact[1] !== " " : undefined);
+            const checked = Option.getOrUndefined(item.checked);
             const checkbox =
               checked === undefined
                 ? ""
@@ -222,15 +223,8 @@ const compile = (source: string, allowTabs: boolean) => {
             const content = item.blocks
               .map((child, index) => {
                 if (child._tag !== "Paragraph") return renderBlock(child);
-                const [head, ...tail] = child.content;
                 const body =
-                  index === 0
-                    ? checkbox +
-                      (compact && head?._tag === "Text"
-                        ? escapeHtml(head.value.slice(compact[0].length)) +
-                          renderInline(tail)
-                        : renderInline(child.content))
-                    : renderInline(child.content);
+                  (index === 0 ? checkbox : "") + renderInline(child.content);
                 return loose ? `<p>${body}</p>` : body;
               })
               .join("");
@@ -256,24 +250,89 @@ const compile = (source: string, allowTabs: boolean) => {
             .join("")}</tr>`;
         return `<div data-markdown-table><table><thead>${row(block.headerRow, "th")}</thead><tbody>${block.bodyRows.map((value) => row(value, "td")).join("")}</tbody></table></div>`;
       }
-      case "Island":
-        return "";
+      case "Island": {
+        if (
+          !allowTabs ||
+          !topLevel ||
+          block.name !== "Tabs" ||
+          !Array.isReadonlyArrayNonEmpty(block.blocks)
+        )
+          return render(block.blocks);
+        const tabs = Option.all(
+          Array.map(block.blocks, (panel) =>
+            panel._tag === "Island" && panel.name === "Tab"
+              ? Option.map(decodeTab(panel.attributes), (attributes) => ({
+                  attributes,
+                  blocks: panel.blocks,
+                }))
+              : Option.none(),
+          ),
+        );
+        return Option.isSome(tabs)
+          ? tabMarker(
+              block,
+              Array.map(tabs.value, ({ attributes, blocks }) => ({
+                ...attributes,
+                ...compilePanel(blocks),
+              })),
+            )
+          : render(block.blocks);
+      }
     }
   };
 
-  const html = render(document.blocks);
-  return { html, codeBlocks, source, headings, document, problems };
+  // Panels are compiled separately so both renderers can mount only the selected one.
+  const renderableBlocks = (
+    blocks: ReadonlyArray<Markdown.Block>,
+  ): Markdown.Block[] =>
+    blocks.flatMap((block): ReadonlyArray<Markdown.Block> => {
+      if (tabGroups.has(block))
+        return [{ _tag: "Island", name: "Tabs", attributes: {}, blocks: [] }];
+      switch (block._tag) {
+        case "Island":
+          return renderableBlocks(block.blocks);
+        case "Blockquote":
+          return [{ ...block, blocks: renderableBlocks(block.blocks) }];
+        case "List":
+          return [
+            {
+              ...block,
+              items: Array.map(block.items, (item) => ({
+                ...item,
+                blocks: renderableBlocks(item.blocks),
+              })),
+            },
+          ];
+        default:
+          return [block];
+      }
+    });
+
+  const html = blocks.map((block) => renderBlock(block, true)).join("");
+  const document = encodeMarkdownDocument({ blocks: renderableBlocks(blocks) });
+  return { html, codeBlocks, headings, document };
+};
+
+const compilePanel = (blocks: ReadonlyArray<Markdown.Block>) => {
+  const { headings: _headings, ...panel } = compileBlocks(blocks, false);
+  return panel;
 };
 
 export const compileMarkdown = (source: string) => {
-  const { html, codeBlocks } = compile(source, true);
-  return { html, codeBlocks, source };
+  const blocks = parse(source).document.blocks;
+  const { headings: _headings, ...compiled } = compileBlocks(
+    normalizeTasks(blocks),
+    true,
+  );
+  return { ...compiled, source };
 };
 
 export const compileMarkdownDocument = (source: string) => {
-  const { document, ...compiled } = compile(source, true);
+  const { document, problems } = parse(source);
   return {
-    ...compiled,
+    ...compileBlocks(normalizeTasks(document.blocks), true),
+    source,
+    problems,
     searchText: normalizeText(blockText(document.blocks, false)),
   };
 };

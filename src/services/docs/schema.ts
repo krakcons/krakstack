@@ -1,5 +1,8 @@
 import { Schema } from "effect";
-import { MarkdownCodeBlock } from "../../components/markdown/schema";
+import {
+  MarkdownCodeBlock,
+  MarkdownDocument,
+} from "../../components/markdown/schema";
 
 export const DocsLocale = Schema.Literals(["en", "fr"]).annotate({
   description: "Language of the documentation to read.",
@@ -167,6 +170,7 @@ export const DocsPageSchema = Schema.Struct({
   locale: DocsLocale,
   rawPath: Schema.String,
   html: Schema.String,
+  document: MarkdownDocument,
   headings: Schema.Array(
     Schema.Struct({
       id: Schema.String,

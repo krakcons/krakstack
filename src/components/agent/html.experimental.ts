@@ -128,9 +128,14 @@ export const AgentWidget = Html.component({
                               .children(
                                 message.role === "user" ? copy.you : copy.title,
                               ),
-                            message.role === "assistant" && message.markdown
+                            message.role === "assistant" &&
+                              message.markdown?.document
                               ? MarkdownContent(h, {
-                                  props: { ...message.markdown, locale },
+                                  props: {
+                                    document: message.markdown.document,
+                                    codeBlocks: message.markdown.codeBlocks,
+                                    locale,
+                                  },
                                 })
                               : h.p
                                   .class("break-words whitespace-pre-wrap")

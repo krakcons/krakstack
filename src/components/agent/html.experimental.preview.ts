@@ -8,6 +8,7 @@ import {
 } from "effect";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
+import { encodeMarkdownDocument } from "@/components/markdown/schema";
 import { m } from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import {
@@ -111,6 +112,19 @@ const demo = Layer.unwrap(
                     markdown: {
                       // A trusted demo translation, not conversation input.
                       html: `<p><strong>${text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</strong></p>`,
+                      document: encodeMarkdownDocument({
+                        blocks: [
+                          {
+                            _tag: "Paragraph",
+                            content: [
+                              {
+                                _tag: "Strong",
+                                content: [{ _tag: "Text", value: text }],
+                              },
+                            ],
+                          },
+                        ],
+                      }),
                       codeBlocks: [],
                     },
                     tools: [

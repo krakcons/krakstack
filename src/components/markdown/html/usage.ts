@@ -7,5 +7,5 @@ import {
 // Compile the source on the server with compileMarkdown, then pass the result here.
 export const article = <Msg>(
   h: Html.H<Msg>,
-  compiled: Pick<MarkdownContentProps, "html" | "codeBlocks">,
+  compiled: Pick<MarkdownContentProps, "document" | "codeBlocks">,
 ) => MarkdownContent(h, { props: compiled });

@@ -61,34 +61,33 @@ src/
 
 ## Onglets et dépendances
 
-Les onglets ci-dessous sont une extension Markdown. Chaque panneau contient du Markdown standard, dont une commande à copier et une liste de dépendances.
+Les onglets ci-dessous utilisent des conteneurs d’Effect Markdown. Chaque panneau contient du Markdown standard, dont une commande à copier et une liste de dépendances.
 
-````tabs
-- label: Paquet
-  markdown: |
-    Installez le paquet :
+::::Tabs
+:::Tab{label="Paquet"}
+Installez le paquet :
 
-    ```sh
-    bun add @krak-stack/registry
-    ```
+```sh
+bun add @krak-stack/registry
+```
 
-    **Dépendances**
+**Dépendances**
 
-    - `effect`
-    - `parse5` pour le moteur de rendu HTML
-- label: Code source
-  markdown: |
-    Installez les fichiers sources :
+- `effect`
+:::
 
-    ```sh
-    bunx shadcn@latest add @krak-stack/markdown-html
-    ```
+:::Tab{label="Code source"}
+Installez les fichiers sources :
 
-    **Dépendances**
+```sh
+bunx shadcn@latest add @krak-stack/markdown-html
+```
 
-    - `effect`
-    - `parse5` pour le moteur de rendu HTML
-````
+**Dépendances**
+
+- `effect`
+:::
+::::
 
 ## HTML brut
 

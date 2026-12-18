@@ -1,3 +1,7 @@
+import {
+  MarkdownCodeBlock,
+  MarkdownDocument,
+} from "@/components/markdown/schema";
 import { Schema } from "effect";
 import {
   HttpApiEndpoint,
@@ -78,10 +82,9 @@ export const AgentToolMetadata = Schema.Struct({
   destructive: Schema.Boolean,
 }).annotate({ identifier: "AgentToolMetadata" });
 
-export const AgentMarkdownCodeBlock = Schema.Struct({
-  code: Schema.String,
-  language: Schema.String,
-}).annotate({ identifier: "AgentMarkdownCodeBlock" });
+export const AgentMarkdownCodeBlock = MarkdownCodeBlock.annotate({
+  identifier: "AgentMarkdownCodeBlock",
+});
 
 export const AgentEvent = Schema.Union([
   Schema.Struct({ type: Schema.Literal("heartbeat") }),
@@ -98,6 +101,7 @@ export const AgentEvent = Schema.Union([
     type: Schema.Literal("markdown-snapshot"),
     messageId: Schema.String,
     html: Schema.String,
+    document: Schema.optionalKey(MarkdownDocument),
     codeBlocks: Schema.Array(AgentMarkdownCodeBlock),
   }),
   Schema.Struct({

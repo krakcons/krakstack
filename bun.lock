@@ -40,7 +40,6 @@
         "libphonenumber-js": "^1.13.16",
         "lucide": "^1.83.0",
         "lucide-react": "^1.18.0",
-        "parse5": "^8.0.1",
         "react": "^19.2.7",
         "react-day-picker": "^10.0.2",
         "react-dom": "^19.2.7",
@@ -143,7 +142,6 @@
         "@tiptap/starter-kit": "^3.35.1",
         "bowser": "^2.14.1",
         "lucide": "1.84.0",
-        "parse5": "^8.0.1",
         "web-vitals": "^5.1.0",
       },
       "peerDependencies": {

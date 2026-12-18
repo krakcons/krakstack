@@ -5294,7 +5294,7 @@
       "title": "Agent",
       "description": "A generic Effect AI agent service, typed streaming API, client atoms, and localized assistant widget with tools, approvals, context, and references.",
       "meta": {
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "title": {
           "en": "Agent",
           "fr": "Agent"
@@ -5513,7 +5513,7 @@
       "description": "An Effect Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
       "meta": {
         "createdAt": "2026-08-27",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "title": {
           "en": "Markdown",
           "fr": "Markdown"
@@ -5571,9 +5571,9 @@
         "updatedAt": "2026-12-18",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/tabs"]
       },
-      "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
+      "docs": "## Overview\n\nPass the `document` and `codeBlocks` returned by `compileMarkdown` to `MarkdownContent`. Effect UI renders the Markdown document directly, with fenced code delegated to CodeBlock. See /docs/markdown.",
       "registryDependencies": ["@krak-stack/code-block-html"],
-      "dependencies": ["effect@^4.2.0", "parse5@^8.0.1"],
+      "dependencies": ["effect@^4.2.0"],
       "files": [
         {
           "path": "src/components/markdown/html/index.ts",

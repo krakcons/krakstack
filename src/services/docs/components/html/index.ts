@@ -47,7 +47,7 @@ import {
 } from "../../client";
 import { MarkdownContent } from "../../../../components/markdown/html";
 import { markdownTitleClass } from "../../../../components/markdown/classes";
-import { MarkdownContentPropsSchema } from "../../../../components/markdown/schema";
+import { MarkdownHtmlPropsSchema } from "../../../../components/markdown/schema";
 import { DocsDocumentSchema } from "../../schema";
 export { matchesDocsSearch, normalizeDocsSearch } from "../index";
 
@@ -280,7 +280,7 @@ export const createDocs = ({
       article: Schema.optional(
         DocsArticleProps.mapFields(({ tocLabel: _toc, ...fields }) => fields),
       ),
-      markdown: Schema.optional(MarkdownContentPropsSchema),
+      markdown: Schema.optional(MarkdownHtmlPropsSchema),
       initialData: Schema.optional(DocsDocumentSchema),
     }),
     slots: ["body", "markdown", "headerActions", "brandIcon", "titleIcon"],
@@ -327,7 +327,7 @@ export const createDocs = ({
       const body =
         markdown ??
         (page && {
-          html: page.html,
+          document: page.document,
           codeBlocks: page.codeBlocks,
           locale: page.locale,
         });
