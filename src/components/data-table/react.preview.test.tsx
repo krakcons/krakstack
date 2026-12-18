@@ -21,7 +21,7 @@ import {
 import { afterEach, vi } from "vitest";
 
 import { AdvancedPreview } from "./react/preview";
-import { DEFAULT_PAGE_SIZE, QueryStandard } from "@/lib/query";
+import { DEFAULT_PAGE_SIZE, QueryStandard, type QueryType } from "@/lib/query";
 
 afterEach(() => {
   cleanup();
@@ -44,7 +44,22 @@ const renderPreview = async (url: string) => {
     getParentRoute: () => root,
     path: "/docs/$",
     validateSearch: QueryStandard,
-    component: AdvancedPreview,
+    component: () => {
+      const search = docs.useSearch();
+      const navigate = docs.useNavigate();
+      return (
+        <AdvancedPreview
+          search={search}
+          onQueryChange={(query) => {
+            void navigate({
+              search: (previous: QueryType) => ({ ...previous, ...query }),
+              replace: true,
+              resetScroll: false,
+            });
+          }}
+        />
+      );
+    },
   });
   const router = createRouter({
     routeTree: root.addChildren([docs]),

@@ -77,6 +77,7 @@ test("loads the packed exports and installed registry sources on Node and Bun", 
       );
       yield* add("button", "badge", "tabs", "command", "sidebar", "tooltip");
       yield* add(
+        "@effectcn/badge",
         "@effectcn/button",
         "@effectcn/tabs",
         "@effectcn/dialog",
@@ -140,9 +141,12 @@ test("loads the packed exports and installed registry sources on Node and Bun", 
         import { MarkdownContent as HtmlMarkdown } from "@krak-stack/registry/markdown/html";
         import { AppBrand as ReactAppBrand } from "@krak-stack/registry/app-brand/react";
         import { AppBrand as HtmlAppBrand } from "@krak-stack/registry/app-brand/html";
+        import { ReactIsland } from "@krak-stack/registry/island/html";
+        import { EffectHtmlIsland } from "@krak-stack/registry/island/react";
         import { AgentService } from "@krak-stack/registry/agent";
         assert.ok(Docs && ReactDocs && HtmlDocs && ReactMarkdown && HtmlMarkdown && AgentService.layer);
         assert.ok(ReactAppBrand && HtmlAppBrand);
+        assert.ok(ReactIsland && EffectHtmlIsland);
         assert.throws(() => import.meta.resolve("@krak-stack/registry/app-brand"));
       `);
       yield* run([

@@ -1,4 +1,4 @@
-# Events
+# Analytics
 
 `@krak-stack/registry/events` combines server audit events, analytics, and named server-event subscribers. Subscribers run through the application's shared Effect `WorkflowEngine`. There is no separate event bus, worker layer, subscription table, or delivery ledger.
 

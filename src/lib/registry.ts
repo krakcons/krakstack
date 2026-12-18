@@ -44,6 +44,7 @@ export type ConditionalLayer = typeof ConditionalLayerSchema.Type;
 const RegistryItemMetaSchema = Schema.Struct({
   createdAt: Schema.optional(RegistryItemDateSchema),
   updatedAt: Schema.optional(RegistryItemDateSchema),
+  section: Schema.optional(Schema.String),
   layerDependencies: Schema.optional(Schema.Array(LayerDependencySchema)),
   conditionalLayerDependencies: Schema.optional(
     Schema.Array(ConditionalLayerSchema),
@@ -197,6 +198,7 @@ export const getRegistryRendererDirectory = (
     .replace(/\/(?:react|html)\/index\.tsx?$/, "");
 
 export function getRegistryGroup(item: RegistryItem) {
+  if (getRegistryItemMeta(item)?.section === "modules") return "Modules";
   if (item.name === "docs" || item.name === "docs-html") return "Services";
   if (item.type === "registry:lib" && item.name.startsWith("provider-"))
     return "Providers";

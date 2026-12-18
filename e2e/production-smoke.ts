@@ -16,7 +16,9 @@ test("serves the generated prerender at its canonical URL", async ({
 test("serves SSR, the Docs API, and static assets from the production build", async ({
   request,
 }) => {
-  const page = await request.get("/en/docs/markdown");
+  const page = await request.get("/en/docs/markdown", {
+    headers: { Cookie: "krakstack_docs_platform=html" },
+  });
   expect(page.ok()).toBe(true);
   expect(page.headers()["cache-control"]).toBe("private, no-store");
   const html = await page.text();
@@ -58,8 +60,134 @@ test("serves SSR, the Docs API, and static assets from the production build", as
   expect(head.headers().etag).toBe(etag);
   expect((await head.body()).byteLength).toBe(0);
 
-  const streamed = await request.get("/favicon.ico");
+  const streamed = await request.get("/r/registry.json");
   expect(streamed.ok()).toBe(true);
   expect(streamed.headers().etag).toBeUndefined();
   expect((await streamed.body()).byteLength).toBeGreaterThan(10_000);
+});
+
+test("serves localized brand and home pages and navigates between them", async ({
+  page,
+}) => {
+  await page.goto("/fr/brand", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  const brandArtwork = page.locator(
+    'a[download][href="/brand/github/krakstack-banner.svg"]',
+  );
+  await expect(brandArtwork).toBeVisible();
+  const documents: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documents.push(request.url());
+  });
+  await page.locator('a[href="/fr/"]').first().click();
+  await expect(page).toHaveURL(/\/fr\/?$/);
+  await expect(
+    page.getByRole("link", { name: "Explorer le registre" }),
+  ).toBeVisible();
+  expect(documents).toEqual([]);
+});
+
+test("preserves redirects and error statuses through the production host", async ({
+  request,
+}) => {
+  const localized = await request.get("/brand", {
+    headers: { "Accept-Language": "fr" },
+    maxRedirects: 0,
+  });
+  expect(localized.status()).toBe(307);
+  expect(localized.headers().location).toMatch(/\/fr\/brand$/);
+
+  const template = await request.get("/fr/docs/sites/template", {
+    maxRedirects: 0,
+  });
+  expect(template.status()).toBe(301);
+  expect(template.headers().location).toBe(
+    "https://github.com/krakcons/krakstack-template",
+  );
+
+  const notFound = await request.get("/fr/docs/no-such-page");
+  expect(notFound.status()).toBe(404);
+  expect(notFound.headers()["cache-control"]).toBe("private, no-store");
+  expect((await request.get("/api/no-such-endpoint")).status()).toBe(404);
+
+  const invalid = await request.post("/api/registry/email-preview", {
+    data: {},
+  });
+  expect(invalid.status()).toBe(400);
+});
+
+test("loads raw Markdown through the server after hydration", async ({
+  page,
+}) => {
+  await page.goto("/en/docs/markdown", { waitUntil: "networkidle" });
+  const source = page.getByRole("link", { name: "View Markdown", exact: true });
+  const response = page.waitForEvent(
+    "response",
+    (response) =>
+      response.request().isNavigationRequest() &&
+      new URL(response.url()).pathname.endsWith("/markdown.md"),
+  );
+  await source.click();
+  const markdown = await response;
+  expect(markdown.ok()).toBe(true);
+  expect(await markdown.text()).toContain("# ");
+});
+
+test("applies styles and the saved theme without client hydration", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.route("**/*", (route) =>
+    route.request().resourceType() === "script"
+      ? route.abort()
+      : route.continue(),
+  );
+  await page.goto("/en/docs/markdown");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("body")).toHaveCSS("font-family", /Geist/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("server-renders the homepage logo and previews, then hydrates the previews in place", async ({
+  page,
+}) => {
+  const previews = Promise.withResolvers<void>();
+  await page.route("**/assets/*.js", async (route) => {
+    await previews.promise;
+    await route.continue();
+  });
+  const logo = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/brand/krakstack.svg",
+  );
+  const gallery = page.getByRole("region", { name: "Component gallery" });
+  const increment = gallery.getByRole("button", { name: "Add 25" });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  let serverButton;
+  try {
+    await page.goto("/en/", { waitUntil: "commit" });
+    expect((await logo).ok()).toBe(true);
+    await expect(page.locator("header .krakstack-mark")).toHaveCSS(
+      "mask-image",
+      /krakstack\.svg/,
+    );
+    await expect(increment).toBeVisible();
+    serverButton = await increment.elementHandle();
+  } finally {
+    previews.resolve();
+  }
+
+  await expect(async () => {
+    await increment.click();
+    await expect(gallery.getByText("25", { exact: true })).toBeVisible({
+      timeout: 300,
+    });
+  }).toPass();
+  expect(
+    await increment.evaluate(
+      (node, serverNode) => node === serverNode,
+      serverButton,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
 });

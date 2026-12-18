@@ -24,8 +24,10 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Effect } from "effect";
-import { getRouteApi } from "@tanstack/react-router";
+import { Effect, Schema } from "effect";
+import { DEFAULT_PAGE_SIZE } from "@/lib/query";
+import { tablePreviewQuery } from "../query.preview";
+import { DataTableQuerySchema, type DataTablePublicState } from "../schema";
 import * as m from "@/paraglide/messages";
 import { getLocale } from "@/paraglide/runtime";
 import {
@@ -55,7 +57,6 @@ import {
   type PreviewTableState,
 } from "../index.preview";
 
-const routeApi = getRouteApi("/docs/$");
 const statusIcons = {
   Backlog: Minus,
   "In Progress": Clock,
@@ -245,9 +246,13 @@ const rowActions: DataTableRowAction<Project>[] = [
   },
 ];
 
-export function AdvancedPreview() {
-  const search = routeApi.useSearch();
-  const navigate = routeApi.useNavigate();
+export function AdvancedPreview({
+  search,
+  onQueryChange,
+}: {
+  search: DataTablePublicState;
+  onQueryChange: (query: DataTablePublicState) => void;
+}) {
   const [mode, setMode] = useState<PreviewTableState>("ready");
   const simulateErrorButton = useRef<HTMLButtonElement>(null);
   const loading = mode === "loading";
@@ -331,13 +336,7 @@ export function AdvancedPreview() {
       <DataTable
         columnDefs={columns}
         state={search}
-        onStateChange={(query) =>
-          void navigate({
-            search: (previous) => ({ ...previous, ...query }),
-            replace: true,
-            resetScroll: false,
-          })
-        }
+        onStateChange={onQueryChange}
         getRowId={(project) => project.id}
         rowData={
           mode === "ready" || mode === "refreshing" ? previewProjects : []
@@ -517,10 +516,45 @@ function CommonPreview() {
 }
 
 export function Preview() {
+  const container = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState<DataTablePublicState>({
+    page: 0,
+    pageSize: DEFAULT_PAGE_SIZE,
+  });
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const receive = (event: Event) => {
+      if (
+        event instanceof CustomEvent &&
+        Schema.is(DataTableQuerySchema)(event.detail)
+      ) {
+        setSearch(event.detail);
+      }
+    };
+    node.addEventListener(tablePreviewQuery.state, receive);
+    node.dispatchEvent(
+      new CustomEvent(tablePreviewQuery.read, { bubbles: true }),
+    );
+    return () => node.removeEventListener(tablePreviewQuery.state, receive);
+  }, []);
   return (
     <div className="grid gap-6">
       <CommonPreview />
-      <AdvancedPreview />
+      <div ref={container}>
+        <AdvancedPreview
+          search={search}
+          onQueryChange={(query) => {
+            setSearch(query);
+            container.current?.dispatchEvent(
+              new CustomEvent(tablePreviewQuery.change, {
+                bubbles: true,
+                detail: query,
+              }),
+            );
+          }}
+        />
+      </div>
     </div>
   );
 }

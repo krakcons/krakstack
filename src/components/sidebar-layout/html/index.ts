@@ -58,27 +58,24 @@ export const SidebarPageHeader = Html.component({
   update: () => null,
   view: (h) => {
     const sidebarLayoutClasses = resolveSidebarLayoutClasses(h.props.classes);
-    return h.header
-      .class(sidebarLayoutClasses.header)
-      .children(
+    return h.header.class(sidebarLayoutClasses.header).children(
+      h.div.class(sidebarLayoutClasses.headerMain).children(
+        h.props.badge &&
+          Badge(h, {
+            variant: h.props.badge.variant ?? "secondary",
+          }).children(h.props.badge.label),
         h.div
-          .class(sidebarLayoutClasses.headerMain)
+          .class(sidebarLayoutClasses.headerText)
           .children(
-            h.props.badge &&
-              Badge(h, { variant: h.props.badge.variant ?? "secondary" })
-                .children(h.props.badge.label),
-            h.div
-              .class(sidebarLayoutClasses.headerText)
-              .children(
-                h.h1.class(sidebarLayoutClasses.title).children(h.props.title),
-                h.props.description &&
-                  h.p
-                    .class(sidebarLayoutClasses.description)
-                    .children(h.props.description),
-              ),
+            h.h1.class(sidebarLayoutClasses.title).children(h.props.title),
+            h.props.description &&
+              h.p
+                .class(sidebarLayoutClasses.description)
+                .children(h.props.description),
           ),
-        h.div.class("flex gap-2 empty:hidden").children(h.slots.actions),
-      );
+      ),
+      h.div.class("flex gap-2 empty:hidden").children(h.slots.actions),
+    );
   },
 });
 
@@ -207,7 +204,10 @@ export const SidebarLayout = Html.component({
                 .children(h.slots.sidebarHeader),
             ),
           h.div
-            .attr("data-collapsible", narrow ? "icon" : undefined)
+            .attrs({
+              "data-collapsible": narrow ? "icon" : undefined,
+              "data-slot": "sidebar-content",
+            })
             .class(
               "group no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden",
             )
@@ -246,7 +246,7 @@ export const SidebarLayout = Html.component({
                               "hover:bg-sidebar-accent data-[active]:bg-sidebar-accent flex items-center rounded-md text-sm data-[active]:font-medium",
                               narrow
                                 ? "size-8 justify-center"
-                                : "min-h-8 gap-2 p-2",
+                                : "min-h-8 gap-2 px-2 py-1.5",
                             ),
                           );
                         const labelId = h.id(

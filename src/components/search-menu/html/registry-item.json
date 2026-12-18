@@ -6,7 +6,7 @@
   "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-14"
+    "updatedAt": "2026-12-18"
   },
   "registryDependencies": [
     "@krak-stack/krakstack-provider-html",

@@ -20,7 +20,7 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to React code.
 
 ## TanStack Start and Router
 
-- This site uses TanStack Start and TanStack Router. In TanStack Start apps, follow the router's file naming conventions in `src/routes/`. Let the router generate `src/routeTree.gen.ts`; do not edit it by hand.
+- The registry site uses Effect UI routing. In consuming TanStack Start apps, follow the router's file naming conventions in `src/routes/` and let the router generate `src/routeTree.gen.ts`.
 
 ## Testing
 

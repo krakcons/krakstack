@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@krak-stack/notifications/tailwind.css";
+@import "./components/krakstack-logo.css";
 @plugin "@tailwindcss/typography";
 
 @font-face {
@@ -18,12 +19,6 @@
   font-style: italic;
   font-weight: 100 900;
   font-display: optional;
-}
-
-[data-slot="app-brand-visual"]:has(
-  > [data-slot="app-brand-image"][src="/brand/registry-light.svg"]
-) {
-  border-width: 0;
 }
 
 @custom-variant dark (&:is(.dark *));

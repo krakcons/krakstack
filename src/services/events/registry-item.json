@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "service-events",
-  "title": "Events",
+  "title": "Analytics",
   "description": "Cookieless analytics, transactional server audit events, and built-in workflow subscribers, with inherited actor context and event-derived visits.",
   "type": "registry:lib",
   "meta": {
     "createdAt": "2026-10-18",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-17",
     "layerDependencies": ["otlp"],
     "conditionalLayerDependencies": [
       {
@@ -20,12 +20,12 @@
     ],
     "slug": "events",
     "title": {
-      "en": "Events",
-      "fr": "Événements"
+      "en": "Analytics",
+      "fr": "Analytique"
     },
     "description": {
       "en": "Set up cookieless analytics, server audit events, and durable subscribers with Effect.",
-      "fr": "Abonnez des traitements serveur à des workflows Effect durables, sans second bus ni tables d'abonnement."
+      "fr": "Configurez l’analytique sans cookies, l’audit serveur et les abonnements durables avec Effect."
     },
     "install": {
       "packages": ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"],
@@ -36,7 +36,7 @@
       }
     },
     "order": 20,
-    "section": "services",
+    "section": "modules",
     "legacySlugs": ["service-events"]
   },
   "registryDependencies": [

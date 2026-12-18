@@ -1,13 +1,12 @@
 import { Schema } from "effect";
-import { Subscription, UiSchema } from "effect/ui";
-import { Html } from "effect/ui/html";
+import { Component, Subscription, UiSchema } from "effect/ui";
+import { Html, HtmlCommand } from "effect/ui/html";
 import { Combobox, Dialog } from "effect/ui/kit";
 import { buttonVariants } from "@/components/effectcn/button";
 import {
-  ComboboxClear,
   ComboboxEmpty,
   ComboboxItem,
-  ComboboxSearchInput,
+  ComboboxInput,
 } from "@/components/effectcn/combobox";
 import {
   DialogBackdrop,
@@ -18,7 +17,7 @@ import {
 } from "@/components/effectcn/dialog";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { Loading } from "@/components/loading/html";
-import { Search as SearchIcon, createLucideIcon } from "@/lib/lucide-effect";
+import { Search as SearchIcon, X, createLucideIcon } from "@/lib/lucide-effect";
 import {
   resolveSearchMenuClasses,
   searchMenuDialogPadding,
@@ -70,6 +69,7 @@ const Events = UiSchema.TaggedEnum({
   QueryChanged: { query: Schema.String },
   Selected: { id: Schema.String },
 }).annotate({ identifier: "SearchMenuEvents" });
+const SearchInput = Html.ref("SearchMenuInput", "input");
 
 export const SearchMenu = Html.component({
   ...searchMenuOptions,
@@ -83,8 +83,14 @@ export const SearchMenu = Html.component({
     switch (message._tag) {
       case "SetOpen":
         return $.set(next).emit(Events.OpenChanged({ open: message.open }));
-      case "SetQuery":
-        return $.set(next).emit(Events.QueryChanged({ query: message.query }));
+      case "SetQuery": {
+        const updated = $.set(next).emit(
+          Events.QueryChanged({ query: message.query }),
+        );
+        return message.query === ""
+          ? updated.run(HtmlCommand.focus(SearchInput, () => Component.noop))
+          : updated;
+      }
       case "Picked":
         return $.set(next)
           .emit(Events.OpenChanged({ open: false }))
@@ -101,7 +107,7 @@ export const SearchMenu = Html.component({
         undefined,
         props.open ?? model.open,
         (_, controls) => {
-          if (typeof document === "undefined") return () => {};
+          if (globalThis.document === undefined) return () => {};
           const onKeyDown = (event: KeyboardEvent) => {
             if (
               event.defaultPrevented ||
@@ -219,7 +225,10 @@ export const SearchMenu = Html.component({
                         ? undefined
                         : Message.SetQuery({ query: inputValue }),
                     RequestedOpen: () => undefined,
-                    RequestedClose: () => undefined,
+                    RequestedClose: ({ reason }) =>
+                      reason === "escape-key"
+                        ? Message.SetOpen({ open: false })
+                        : undefined,
                     Highlighted: () => undefined,
                     Settled: () => undefined,
                   },
@@ -228,16 +237,39 @@ export const SearchMenu = Html.component({
                       combo.items.map(({ value }) => value),
                     );
                     return h.div.children(
-                      combo.inputGroup(h.div.class("relative")).children(
-                        ComboboxSearchInput(h, combo, {
-                          placeholder: inputPlaceholder,
-                          class: query ? "pr-9" : undefined,
-                        }),
-                        ComboboxClear(h, combo, {
-                          class:
-                            "absolute inset-y-0 end-2 my-auto focus-visible:outline-ring motion-reduce:transition-none",
-                        })?.attr("aria-label", copy.clearSearch),
-                      ),
+                      combo
+                        .inputGroup(
+                          h.div.class(
+                            "text-muted-foreground relative flex shrink-0 items-center border-b pl-3",
+                          ),
+                        )
+                        .children(
+                          SearchIcon(h, { size: 14 }),
+                          ComboboxInput(h, combo, { class: "h-9 px-2 pr-9" })
+                            .attrs({
+                              placeholder: inputPlaceholder,
+                              "aria-label": inputPlaceholder,
+                            })
+                            .ref(SearchInput),
+                          query &&
+                            h.button
+                              .attrs({
+                                type: "button",
+                                "aria-label": copy.clearSearch,
+                              })
+                              .class(
+                                buttonVariants({
+                                  variant: "ghost",
+                                  size: "icon-sm",
+                                  class: "absolute inset-y-0 end-2 my-auto",
+                                }),
+                              )
+                              .on("mousedown", () => undefined, {
+                                preventDefault: true,
+                              })
+                              .on("click", Message.SetQuery({ query: "" }))
+                              .children(X(h, { size: 14 })),
+                        ),
                       props.loading
                         ? Loading(h, {
                             props: {

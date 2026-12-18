@@ -1,7 +1,7 @@
 /**
- * Shared TanStack Start production server
+ * Shared Effect UI production server
  *
- * A high-performance production server for TanStack Start applications that
+ * A production server for the registry site that
  * implements intelligent static asset loading with configurable memory management.
  *
  * Features:
@@ -69,27 +69,36 @@ import {
   Option,
   Path,
   Result,
+  Schema,
   type Scope,
   Stream,
 } from "effect";
-import { HttpEffect, type HttpServer, Mime } from "effect/http";
+import {
+  HttpEffect,
+  type HttpServer,
+  HttpServerResponse,
+  Mime,
+} from "effect/http";
 import { NetAddress } from "effect/net";
 import { Hex } from "effect/encoding";
 
 // Configuration
 const CLIENT_DIRECTORY = "./dist/client";
-const SERVER_ENTRY_POINT = new URL("./dist/server/server.js", import.meta.url);
+const SERVER_ENTRY_POINT = new URL("./dist/server/index.js", import.meta.url);
 
-type SiteServer = {
-  fetch: (request: Request) => Promise<Response>;
+type SiteModule = {
+  handler: (request: Request) => Promise<Response>;
   dispose: () => Promise<void>;
 };
-type SiteModule = {
-  makeServer: (services: {
-    fileSystem: FileSystem.FileSystem;
-    path: Path.Path;
-  }) => SiteServer;
-};
+
+class SiteLoadError extends Schema.TaggedError<
+  SiteLoadError,
+  { readonly brand: unique symbol }
+>()(
+  "SiteLoadError",
+  { cause: Schema.Defect() },
+  { identifier: "SiteLoadError" },
+) {}
 
 // Logging utilities for professional output
 const log = {
@@ -424,13 +433,16 @@ const initializeStaticRoutes = Effect.fnUntraced(function* (
 
             skipped.push(metadata);
           }
-          // TanStack Start emits prerendered pages as <path>/index.html.
-          // Serve them at their canonical URLs, not only the filename URL.
+          // Serve prerendered documents at their public URLs.
           if (route.endsWith("/index.html")) {
             const pagePath = route.slice(0, -"index.html".length);
             routes[pagePath] = routes[route]!;
             if (pagePath !== "/")
               routes[pagePath.slice(0, -1)] = routes[route]!;
+          } else if (route.endsWith(".html") && route !== "/404.html") {
+            const pagePath = route.slice(0, -".html".length);
+            routes[pagePath] = routes[route]!;
+            routes[`${pagePath}/index.html`] = routes[route]!;
           }
         }),
       );
@@ -576,18 +588,10 @@ export const serveSite = <E, R>(
       const config = yield* serverConfig;
       log.header("Starting Production Server");
 
-      const fileSystem = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
       const site = yield* Effect.acquireRelease(
         Effect.tryPromise({
-          try: async () => {
-            const { makeServer }: SiteModule = await import(
-              SERVER_ENTRY_POINT.href
-            );
-            return makeServer({ fileSystem, path });
-          },
-          catch: (cause) =>
-            new Error("Failed to load server handler", { cause }),
+          try: (): Promise<SiteModule> => import(SERVER_ENTRY_POINT.href),
+          catch: (cause) => new SiteLoadError({ cause }),
         }),
         (site) => Effect.promise(site.dispose),
       );
@@ -596,25 +600,25 @@ export const serveSite = <E, R>(
         config,
       );
 
-      const fetch = async (request: Request) => {
-        try {
-          if (request.method === "GET" || request.method === "HEAD") {
-            const asset = routes[new URL(request.url).pathname];
-            if (asset) return await asset(request);
-          }
-          return await site.fetch(request);
-        } catch (error) {
-          log.error(
-            `Uncaught server error: ${error instanceof Error ? error.message : String(error)}`,
-          );
-          return new Response("Internal Server Error", { status: 500 });
+      const handle = HttpEffect.fromWebHandler(async (request) => {
+        if (request.method === "GET" || request.method === "HEAD") {
+          const asset = routes[new URL(request.url).pathname];
+          if (asset) return asset(request);
         }
-      };
+        return site.handler(request);
+      }).pipe(
+        Effect.catch((error) =>
+          Effect.logError("Uncaught server error", error).pipe(
+            Effect.as(
+              HttpServerResponse.text("Internal Server Error", { status: 500 }),
+            ),
+          ),
+        ),
+        Effect.interruptible,
+      );
 
       const server = yield* listen(config.port);
-      yield* server.serve(
-        HttpEffect.fromWebHandler(fetch).pipe(Effect.interruptible),
-      );
+      yield* server.serve(handle);
       log.success(
         `Server listening on ${NetAddress.formatUrlUnsafe(server.address, "http")}`,
       );

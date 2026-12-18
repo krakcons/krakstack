@@ -1,6 +1,6 @@
 # KrakStack Site
 
-KrakStack Site is the public registry and documentation site for KrakStack. It publishes installable shadcn registry blocks, service libraries, configuration files, and documentation for building full-stack TanStack Start applications with Effect, Drizzle, Better Auth, Paraglide, and shadcn UI.
+KrakStack Site is the public registry and documentation site for KrakStack. It publishes installable shadcn registry blocks, Effect services, configuration files, and guides for React and Effect UI applications.
 
 ## Public Sites
 
@@ -9,7 +9,7 @@ KrakStack Site is the public registry and documentation site for KrakStack. It p
 
 ## What This Repository Contains
 
-- A TanStack Start site for browsing KrakStack registry items.
+- A server-rendered Effect UI HTML site for browsing KrakStack registry items.
 - Public registry JSON under `public/r/` for shadcn-compatible installation.
 - Standard shadcn `registry-item.json` manifests live beside each feature. Renderer-specific items use `react/registry-item.json` or `html/registry-item.json`. `registry.catalog.json` lists the manifests in display order. Run `bun run registry:build` to regenerate the root manifest and public install files.
 - Documentation pages for UI blocks, services, notifications, agents, lint/format config, and the KrakStack template.
@@ -90,8 +90,8 @@ Use the docs site to browse available components, services, and configuration pa
 
 ## Stack
 
-- TanStack Start and TanStack Router
-- React
+- Effect UI HTML and its browser router
+- React for interactive React examples
 - Effect services, HttpApi, OpenAPI, and atoms
 - Drizzle ORM and PostgreSQL
 - Paraglide i18n

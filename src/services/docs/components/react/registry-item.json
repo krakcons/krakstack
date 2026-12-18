@@ -5,7 +5,7 @@
   "description": "Localized Markdown documentation with navigation and search.",
   "type": "registry:component",
   "meta": {
-    "updatedAt": "2026-12-15",
+    "updatedAt": "2026-12-18",
     "layerDependencies": ["file-system"],
     "title": {
       "en": "Docs",
@@ -47,6 +47,21 @@
       "path": "src/services/docs/components/react/platform-preview.tsx",
       "type": "registry:component",
       "target": "services/docs/components/react/platform-preview.tsx"
+    },
+    {
+      "path": "src/components/island/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/island/react/index.tsx"
+    },
+    {
+      "path": "src/components/island/index.ts",
+      "type": "registry:lib",
+      "target": "components/island/index.ts"
+    },
+    {
+      "path": "src/components/island/schema.ts",
+      "type": "registry:lib",
+      "target": "components/island/schema.ts"
     },
     {
       "path": "src/services/docs/components/schema.ts",

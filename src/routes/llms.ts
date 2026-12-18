@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { HttpServerResponse } from "effect/http";
 
 const content = `# KrakStack Registry
 
@@ -29,16 +29,7 @@ const content = `# KrakStack Registry
 - Template: https://github.com/krakcons/krakstack-template
 `;
 
-export const Route = createFileRoute("/llms.txt")({
-  server: {
-    handlers: {
-      GET: () =>
-        new Response(content, {
-          headers: {
-            "cache-control": "public, max-age=3600",
-            "content-type": "text/plain; charset=utf-8",
-          },
-        }),
-    },
-  },
+export const llms = HttpServerResponse.text(content, {
+  contentType: "text/plain; charset=utf-8",
+  headers: { "cache-control": "public, max-age=3600" },
 });

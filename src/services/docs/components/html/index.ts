@@ -48,6 +48,7 @@ import {
 import { MarkdownContent } from "../../../../components/markdown/html";
 import { markdownTitleClass } from "../../../../components/markdown/classes";
 import { MarkdownContentPropsSchema } from "../../../../components/markdown/schema";
+import { DocsDocumentSchema } from "../../schema";
 export { matchesDocsSearch, normalizeDocsSearch } from "../index";
 
 const PageLink = DocsPageLink.mapFields((fields) => ({
@@ -143,7 +144,7 @@ const createDocsLayout = (href: DocsHref) =>
                     locale,
                     query,
                     title: searchLabel,
-                    placeholder: searchLabel,
+                    placeholder: `${searchLabel}...`,
                     inputPlaceholder: searchLabel,
                     emptyMessage: searchEmpty,
                     enableShortcut,
@@ -185,7 +186,7 @@ export const DocsLayout = createDocsLayout(defaultDocsHref);
 export const DocsArticle = Html.component({
   name: "DocsArticle",
   props: DocsArticleProps,
-  slots: ["body"],
+  slots: ["body", "titleIcon"],
   model: Schema.Null,
   message: Schema.Never,
   restore: false,
@@ -218,7 +219,7 @@ export const DocsArticle = Html.component({
           h.header
             .class("mb-8 space-y-3")
             .children(
-              h.h1.class(markdownTitleClass).children(title),
+              h.h1.class(markdownTitleClass).children(h.slots.titleIcon, title),
               description &&
                 h.p
                   .class("text-muted-foreground max-w-2xl leading-7")
@@ -280,8 +281,9 @@ export const createDocs = ({
         DocsArticleProps.mapFields(({ tocLabel: _toc, ...fields }) => fields),
       ),
       markdown: Schema.optional(MarkdownContentPropsSchema),
+      initialData: Schema.optional(DocsDocumentSchema),
     }),
-    slots: ["body", "headerActions", "brandIcon"],
+    slots: ["body", "markdown", "headerActions", "brandIcon", "titleIcon"],
     events: DocsEvents,
     model: Schema.Null,
     message: DocsEvents,
@@ -289,7 +291,7 @@ export const createDocs = ({
       document: {
         query: DocsDocument,
         args: ({ props }) =>
-          props.article
+          props.article || props.initialData
             ? undefined
             : {
                 locale: props.locale ?? props.layout?.locale ?? "en",
@@ -306,9 +308,13 @@ export const createDocs = ({
       const href = (path: string) => localize(path, locale);
       const defaults = docsDefaultMessages[locale];
       const result = h.queries.document;
-      const data = AsyncResult.isSuccess(result) ? result.value : undefined;
+      const data =
+        h.props.initialData ??
+        (AsyncResult.isSuccess(result) ? result.value : undefined);
       const loading =
-        !article && isDocsDocumentLoading(result, data?.page, locale, slug);
+        !article &&
+        !h.props.initialData &&
+        isDocsDocumentLoading(result, data?.page, locale, slug);
       const page = loading ? undefined : data?.page;
       const source = page?.rawPath && (messages?.source ?? defaults.source);
       const articleProps = {
@@ -326,9 +332,9 @@ export const createDocs = ({
           locale: page.locale,
         });
       const links = data?.links;
-      const groups = links
-        ? docsGroups(links, href, messages?.sections)
-        : (layout?.groups ?? []);
+      const groups =
+        layout?.groups ??
+        (links ? docsGroups(links, href, messages?.sections) : []);
       const currentPath = page
         ? href(page.path)
         : (layout?.currentPath ??
@@ -364,8 +370,10 @@ export const createDocs = ({
             : DocsArticle(h, {
                 props: articleProps,
                 slots: {
+                  titleIcon: h.slots.titleIcon,
                   body: [
-                    body && MarkdownContent(h, { props: body }),
+                    h.slots.markdown ??
+                      (body && MarkdownContent(h, { props: body })),
                     h.slots.body,
                     page &&
                       (source || previous || next) &&

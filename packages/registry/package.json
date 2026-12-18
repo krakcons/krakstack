@@ -123,6 +123,14 @@
       "types": "./dist/lib/access/table/html/index.d.ts",
       "import": "./dist/lib/access/table/html/index.js"
     },
+    "./island/react": {
+      "types": "./dist/components/island/react/index.d.ts",
+      "import": "./dist/components/island/react/index.js"
+    },
+    "./island/html": {
+      "types": "./dist/components/island/html/index.d.ts",
+      "import": "./dist/components/island/html/index.js"
+    },
     "./effect-ui-adapter/react": {
       "types": "./dist/lib/effect-ui-adapter/react.d.ts",
       "import": "./dist/lib/effect-ui-adapter/react.js"

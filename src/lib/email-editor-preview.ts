@@ -1,10 +1,20 @@
-import { createServerFn } from "@tanstack/react-start";
-import { Effect, Schema } from "effect";
-import { EmailRenderInput } from "@/lib/email-document/schema";
+import { Effect } from "effect";
+import {
+  FetchHttpClient,
+  HttpClient,
+  HttpClientRequest,
+  HttpClientResponse,
+} from "effect/http";
+import {
+  EmailRenderInput,
+  EmailRenderResult,
+} from "@/lib/email-document/schema";
 
-export const previewEmailDocument = createServerFn({ method: "POST" })
-  .inputValidator(Schema.toStandardSchemaV1(EmailRenderInput))
-  .handler(async ({ data }) => {
-    const { renderEmailDocument } = await import("@/lib/email-document/render");
-    return Effect.runPromise(renderEmailDocument(data));
-  });
+export const previewEmailDocument = (data: EmailRenderInput) =>
+  HttpClientRequest.post("/api/registry/email-preview").pipe(
+    HttpClientRequest.schemaBodyJson(EmailRenderInput)(data),
+    Effect.flatMap(HttpClient.execute),
+    Effect.flatMap(HttpClientResponse.filterStatusOk),
+    Effect.flatMap(HttpClientResponse.schemaBodyJson(EmailRenderResult)),
+    Effect.provide(FetchHttpClient.layer),
+  );

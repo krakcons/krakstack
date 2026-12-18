@@ -1,4 +1,4 @@
-# Événements
+# Analytique
 
 `@krak-stack/registry/events` regroupe les événements d'audit serveur, l'analytique et les abonnements nommés aux événements serveur. Les abonnés utilisent le `WorkflowEngine` Effect partagé de l'application. Aucun second bus, couche de workers, table d'abonnement ou registre de livraison n'est ajouté.
 

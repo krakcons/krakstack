@@ -1,5 +1,3 @@
-import { createIsomorphicFn } from "@tanstack/react-start";
-import { getCookie } from "@tanstack/react-start/server";
 import { Schema } from "effect";
 import { Cookies } from "effect/http";
 
@@ -16,10 +14,6 @@ export const RegistryInstallationTab = Schema.Literals([
   "command",
 ]).annotate({ identifier: "RegistryInstallationTab" });
 
-const readCookie = createIsomorphicFn()
-  .server((name: string) => getCookie(name))
-  .client((name: string) => Cookies.parseHeader(document.cookie)[name]);
-
 export const defaultRegistryTabPreferences = {
   platform: "react",
   installation: "package",
@@ -30,9 +24,12 @@ export type RegistryTabPreferences = {
   installation: typeof RegistryInstallationTab.Type;
 };
 
-export const getRegistryTabPreferences = (): RegistryTabPreferences => {
-  const platform = readCookie(registryTabCookies.platform);
-  const installation = readCookie(registryTabCookies.installation);
+export const getRegistryTabPreferences = (
+  header: string,
+): RegistryTabPreferences => {
+  const cookies = Cookies.parseHeader(header);
+  const platform = cookies[registryTabCookies.platform];
+  const installation = cookies[registryTabCookies.installation];
   return {
     platform: Schema.is(RegistryPlatformTab)(platform)
       ? platform

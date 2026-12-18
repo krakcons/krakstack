@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    :root {
+      color-scheme: light dark;
+      color: light-dark(#005bba, #64b7ff);
+    }
+    .tile {
+      fill: light-dark(#e6f2ff, #10131c);
+    }
+  </style>
+  <rect class="tile" width="32" height="32" rx="6" fill="#e6f2ff"/>
+  <g transform="translate(6 6) scale(.833333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/>
+    <rect x="14" y="2" width="8" height="8" rx="1"/>
+  </g>
+</svg>

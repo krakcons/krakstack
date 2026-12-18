@@ -64,6 +64,7 @@ test("subject and preview variables insert at the selection and respect length l
 test("email toolbar inserts elements from the picker", async ({ page }) => {
   const demo = await visit(page, "en", "email-editor");
   const list = demo.getByRole("list", { name: "Email content", exact: true });
+  await expect(list).toBeVisible();
   const count = await list.getByRole("listitem").count();
   await demo.getByRole("button", { name: "Add element", exact: true }).click();
   await page

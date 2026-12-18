@@ -1,5 +1,5 @@
 import { Config, Effect, Layer, Option } from "effect";
-import { HttpRouter, HttpServer } from "effect/http";
+import { HttpServer } from "effect/http";
 import { HttpApiOtlp } from "@krak-stack/registry/opentelemetry/api";
 import { Otlp } from "@krak-stack/registry/opentelemetry";
 import { Events } from "@krak-stack/registry/events";
@@ -9,8 +9,6 @@ import { HealthService } from "@krak-stack/registry/service-health";
 
 import { KrakStackSiteApi } from "@/api";
 import { apiLayer } from "@/lib/api-builder";
-import { runDocs } from "@/lib/site-runtime.server";
-import { Docs } from "@/services/docs";
 
 const docsLayer = HttpApiScalar.layer(KrakStackSiteApi, { path: "/api/docs" });
 const telemetryLayer = Layer.unwrap(
@@ -43,17 +41,3 @@ export const appLayer = Layer.merge(apiLayer, docsLayer).pipe(
   Layer.provideMerge(HealthService.layer),
   Layer.provideMerge(telemetryLayer),
 );
-
-const webHandler = HttpRouter.toWebHandler(
-  appLayer.pipe(
-    Layer.provide(
-      Layer.effect(
-        Docs,
-        Effect.promise(() => runDocs(Docs)),
-      ),
-    ),
-  ),
-);
-
-export const handler = webHandler.handler;
-export const dispose = webHandler.dispose;

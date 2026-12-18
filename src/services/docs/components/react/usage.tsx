@@ -1,10 +1,8 @@
 import { NodeFileSystem } from "@effect/platform-node";
 import { Docs as DocsService } from "@krak-stack/registry/docs";
-import { DocsApiGroup, DocsRequest } from "@krak-stack/registry/docs/api";
+import { DocsApiGroup, type DocsRequest } from "@krak-stack/registry/docs/api";
 import { Docs } from "@krak-stack/registry/docs/react";
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { Effect, Layer, ManagedRuntime, Schema } from "effect";
+import { Effect, Layer, ManagedRuntime } from "effect";
 import { HttpRouter, HttpServer } from "effect/http";
 import { HttpApi, HttpApiBuilder, HttpApiScalar } from "effect/http-api";
 
@@ -47,36 +45,22 @@ export const api = HttpRouter.toWebHandler(
   ).pipe(Layer.provide(HttpServer.layerServices)),
 );
 
-// docs.$.tsx — the loader supplies the article for SSR and hydration.
-const loadDocument = createServerFn({ method: "GET" })
-  .validator(Schema.toStandardSchemaV1(DocsRequest))
-  .handler(({ data }) =>
-    runtime.runPromise(
-      DocsService.use((docs) => docs.document(data.locale, data.slug)),
-    ),
+// Call this in the host's SSR loader. Return a 404 if page is missing and
+// redirect to redirectTo when an article has moved.
+export const loadDocument = (request: typeof DocsRequest.Type) =>
+  runtime.runPromise(
+    DocsService.use((docs) => docs.document(request.locale, request.slug)),
   );
 
-export const Route = createFileRoute("/docs/$")({
-  loader: async ({ params }) => {
-    const slug = params._splat || undefined;
-    const { page, links, redirectTo } = await loadDocument({
-      data: { locale: "en", ...(slug && { slug }) },
-    });
-    if (!page) throw notFound();
-    if (redirectTo) {
-      throw redirect({ href: redirectTo, statusCode: 301 });
-    }
-    return { page, links };
-  },
-  component: Documentation,
-});
-
-function Documentation() {
-  const initialData = Route.useLoaderData();
+export const Documentation = ({
+  initialData,
+}: {
+  initialData: Awaited<ReturnType<typeof loadDocument>>;
+}) => {
   return (
     <Docs
-      slug={initialData.page.slug}
-      locale={initialData.page.locale}
+      slug={initialData.page?.slug}
+      locale={initialData.page?.locale}
       initialData={initialData}
       options={{
         brand: { href: "/", label: "Example" },
@@ -84,4 +68,4 @@ function Documentation() {
       messages={{ sections: { guides: "Guides" } }}
     />
   );
-}
+};

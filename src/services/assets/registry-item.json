@@ -4,16 +4,16 @@
   "type": "registry:lib",
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-15",
+    "updatedAt": "2026-12-17",
     "title": {
       "en": "Assets",
       "fr": "Fichiers et documents"
     },
     "description": {
-      "en": "Store organization-scoped files, process documents durably, and retrieve relevant passages with the Assets service.",
-      "fr": "Stockez des fichiers par organisation, traitez les documents durablement et retrouvez des passages pertinents avec le service Assets."
+      "en": "Store organization-scoped files, process documents durably, and retrieve relevant passages.",
+      "fr": "Stockez des fichiers par organisation, traitez les documents durablement et retrouvez des passages pertinents."
     },
-    "section": "services",
+    "section": "modules",
     "order": 18
   }
 }

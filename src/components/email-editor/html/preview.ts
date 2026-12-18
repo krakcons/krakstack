@@ -37,9 +37,7 @@ const Delivery = Mount.makeStream(
           Stream.make(Message.Busy()),
           Stream.fromEffect(
             Effect.sleep("250 millis").pipe(
-              Effect.andThen(
-                Effect.tryPromise(() => previewEmailDocument({ data: input })),
-              ),
+              Effect.andThen(previewEmailDocument(input)),
               Effect.match({
                 onSuccess: (result) =>
                   Message.Result({

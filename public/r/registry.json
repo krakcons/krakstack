@@ -3064,7 +3064,7 @@
       "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -5379,7 +5379,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "layerDependencies": ["file-system"],
         "title": {
           "en": "Docs",
@@ -5429,6 +5429,21 @@
           "path": "src/services/docs/components/react/platform-preview.tsx",
           "type": "registry:component",
           "target": "services/docs/components/react/platform-preview.tsx"
+        },
+        {
+          "path": "src/components/island/react/index.tsx",
+          "type": "registry:component",
+          "target": "components/island/react/index.tsx"
+        },
+        {
+          "path": "src/components/island/index.ts",
+          "type": "registry:lib",
+          "target": "components/island/index.ts"
+        },
+        {
+          "path": "src/components/island/schema.ts",
+          "type": "registry:lib",
+          "target": "components/island/schema.ts"
         },
         {
           "path": "src/services/docs/components/schema.ts",
@@ -5538,7 +5553,7 @@
       "description": "Render trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": ["@effectcn/button", "@effectcn/tabs"]
       },
       "docs": "## Overview\n\nRender trusted compileMarkdown output as Effect UI HTML nodes, with fenced code delegated to CodeBlock. See /docs/markdown.",
@@ -5578,7 +5593,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "createdAt": "2026-12-03",
         "layerDependencies": ["file-system"],
         "externalRegistryDependencies": [
@@ -5979,12 +5994,12 @@
     },
     {
       "name": "service-events",
-      "title": "Events",
+      "title": "Analytics",
       "description": "Cookieless analytics, transactional server audit events, and built-in workflow subscribers, with inherited actor context and event-derived visits.",
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-10-18",
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-17",
         "layerDependencies": ["otlp"],
         "conditionalLayerDependencies": [
           {
@@ -5998,12 +6013,12 @@
         ],
         "slug": "events",
         "title": {
-          "en": "Events",
-          "fr": "Événements"
+          "en": "Analytics",
+          "fr": "Analytique"
         },
         "description": {
           "en": "Set up cookieless analytics, server audit events, and durable subscribers with Effect.",
-          "fr": "Abonnez des traitements serveur à des workflows Effect durables, sans second bus ni tables d'abonnement."
+          "fr": "Configurez l’analytique sans cookies, l’audit serveur et les abonnements durables avec Effect."
         },
         "install": {
           "packages": ["@krak-stack/registry@^0.11.24", "effect@^4.2.0"],
@@ -6014,7 +6029,7 @@
           }
         },
         "order": 20,
-        "section": "services",
+        "section": "modules",
         "legacySlugs": ["service-events"]
       },
       "registryDependencies": [
@@ -7094,7 +7109,7 @@
       "docs": "Install `@effectcn/tooltip` for the collapsed icon rail, `@effectcn/drawer` for the swipe-to-close mobile sidebar, and `@effectcn/badge` for page header badges. These primitives are imported from `@/components/effectcn`.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "@effectcn/badge",
           "@effectcn/button",

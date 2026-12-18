@@ -13,7 +13,3 @@ export const assetsReferenceLayer = Layer.merge(
   }),
   HttpRouter.add("GET", "/api/assets/openapi.json", Effect.succeed(spec)),
 ).pipe(Layer.provide(HttpServer.layerServices));
-
-const web = HttpRouter.toWebHandler(assetsReferenceLayer);
-export const handler = web.handler;
-if (import.meta.hot) import.meta.hot.dispose(web.dispose);

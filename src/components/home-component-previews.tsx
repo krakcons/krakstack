@@ -14,7 +14,7 @@ import {
 import { richTextFromString } from "@/lib/rich-text/model";
 import { cn } from "@/lib/utils";
 import { m } from "@/paraglide/messages";
-import { getLocale } from "@/paraglide/runtime";
+import { getLocale, localizeHref } from "@/paraglide/runtime";
 import { AnimatedList } from "@krak-stack/registry/animated-list/react";
 import { AnimatedNumber } from "@krak-stack/registry/animated-number/react";
 import { ChoiceCards } from "@krak-stack/registry/choice-cards/react";
@@ -38,7 +38,6 @@ import {
 } from "@krak-stack/registry/stats-card/react";
 import { TimeInput } from "@krak-stack/registry/time-input/react";
 import { TimezoneInput } from "@krak-stack/registry/timezone-input/react";
-import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Blocks,
@@ -61,6 +60,7 @@ import {
   TextQuote,
 } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { RegistryReactProviders } from "@/components/registry-previews/react-providers";
 
 const swatches = ["#2563eb", "#7c3aed", "#047857", "#c2410c"];
 const tileTints = [
@@ -108,14 +108,13 @@ const GalleryTile = ({
         </span>
         {title}
       </h3>
-      <Link
-        to="/docs/$"
-        params={{ _splat: getRegistryDocsSlug(item) }}
+      <a
+        href={localizeHref(`/docs/${getRegistryDocsSlug(item)}`)}
         aria-label={m.home_demo_view_docs({ title })}
         className="text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg"
       >
         <ArrowUpRight aria-hidden="true" className="size-4" />
-      </Link>
+      </a>
     </div>
     {children}
   </article>
@@ -536,14 +535,9 @@ const galleryPreviews = [
   RegistryStats,
 ];
 
-export const shuffleGalleryTints = () =>
-  galleryPreviews
-    .map((_, index) => ({
-      tint: tileTints[index % tileTints.length],
-      order: Math.random(),
-    }))
-    .sort((left, right) => left.order - right.order)
-    .map(({ tint }) => tint);
+const galleryTints = galleryPreviews.map(
+  (_, index) => tileTints[index % tileTints.length],
+);
 
 export const HomeComponentPreviews = ({
   tints,
@@ -551,7 +545,7 @@ export const HomeComponentPreviews = ({
   tints: readonly string[];
 }) => (
   <section
-    id="component-previews"
+    data-home-gallery=""
     aria-label={m.home_previews_title()}
     className="relative scroll-mt-24 pb-6"
   >
@@ -567,4 +561,10 @@ export const HomeComponentPreviews = ({
       className="from-background via-background/50 pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-linear-to-t to-transparent sm:h-64 lg:h-80"
     />
   </section>
+);
+
+export const HomeGallery = ({ locale }: { locale: "en" | "fr" }) => (
+  <RegistryReactProviders locale={locale}>
+    <HomeComponentPreviews tints={galleryTints} />
+  </RegistryReactProviders>
 );

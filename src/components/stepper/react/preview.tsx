@@ -1,5 +1,4 @@
 import { useId, useState } from "react";
-import { useHydrated } from "@tanstack/react-router";
 import { Stepper, StepperContent } from "./.";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +24,6 @@ export const Preview = () => {
 };
 
 const CompactStepperPreview = () => {
-  const hydrated = useHydrated();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"forward" | "backward" | "none">(
     "none",
@@ -34,7 +32,6 @@ const CompactStepperPreview = () => {
     (step, position) =>
       ({
         ...step,
-        disabled: !hydrated,
         state: position < index ? "completed" : "upcoming",
       }) satisfies Parameters<typeof Stepper>[0]["steps"][number],
   );
@@ -78,18 +75,13 @@ const CompactStepperPreview = () => {
         </StepperContent>
         <div className="flex justify-between gap-3">
           {index > 0 ? (
-            <Button
-              disabled={!hydrated}
-              variant="outline"
-              onClick={() => go(index - 1)}
-            >
+            <Button variant="outline" onClick={() => go(index - 1)}>
               {m.stepper_preview_previous()}
             </Button>
           ) : (
             <span />
           )}
           <Button
-            disabled={!hydrated}
             onClick={() => go(index === steps.length - 1 ? 0 : index + 1)}
           >
             {index === steps.length - 1
@@ -103,7 +95,6 @@ const CompactStepperPreview = () => {
 };
 
 const FormStepperPreview = () => {
-  const hydrated = useHydrated();
   const nameId = useId();
   const [index, setIndex] = useState(0);
   const [name, setName] = useState("");
@@ -114,7 +105,7 @@ const FormStepperPreview = () => {
     (step, position) =>
       ({
         ...step,
-        disabled: !hydrated || position > index,
+        disabled: position > index,
         state: position < index ? "completed" : "upcoming",
       }) satisfies Parameters<typeof Stepper>[0]["steps"][number],
   );
@@ -171,7 +162,6 @@ const FormStepperPreview = () => {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     required
-                    disabled={!hydrated}
                   />
                 </div>
               ) : index === 1 ? (
@@ -193,7 +183,6 @@ const FormStepperPreview = () => {
               <Button
                 type="button"
                 variant="outline"
-                disabled={!hydrated}
                 onClick={() => go(index - 1)}
               >
                 {m.stepper_preview_previous()}
@@ -202,11 +191,11 @@ const FormStepperPreview = () => {
               <span />
             )}
             {index === steps.length - 1 ? (
-              <Button type="button" disabled={!hydrated} onClick={() => go(0)}>
+              <Button type="button" onClick={() => go(0)}>
                 {m.stepper_preview_restart()}
               </Button>
             ) : (
-              <Button type="submit" disabled={!hydrated}>
+              <Button type="submit">
                 {index === 1
                   ? m.stepper_example_confirm()
                   : m.stepper_preview_continue()}

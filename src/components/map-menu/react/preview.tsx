@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useHydrated } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,7 +16,6 @@ import {
 } from "../index.preview";
 
 export const Preview = () => {
-  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState(MapMenuMode.Radius);
   const [apiKey, setApiKey] = useState(
@@ -58,7 +56,6 @@ export const Preview = () => {
           <span>{m.map_picker_preview_key()}</span>
           <Input
             type="password"
-            disabled={!hydrated}
             autoComplete="off"
             value={apiKey}
             onChange={(event) => setApiKey(event.currentTarget.value)}
@@ -67,7 +64,6 @@ export const Preview = () => {
         </label>
         <div className="flex flex-wrap items-center gap-4">
           <Button
-            disabled={!hydrated}
             onClick={() => {
               setMode(MapMenuMode.Radius);
               changeOpen(true);
@@ -77,7 +73,6 @@ export const Preview = () => {
           </Button>
           <Button
             variant="outline"
-            disabled={!hydrated}
             onClick={() => {
               setMode(MapMenuMode.Point);
               changeOpen(true);

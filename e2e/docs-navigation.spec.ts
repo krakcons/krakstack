@@ -148,7 +148,7 @@ for (const locale of ["en", "fr"]) {
   test(`${locale}: Markdown-backed docs navigate without a document reload`, async ({
     page,
   }) => {
-    const serverFunctions: string[] = [];
+    const documentRequests: string[] = [];
     const response = await page.goto(`${origin}/${locale}/docs/time-input`);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["cache-control"]).toBe("private, no-store");
@@ -158,8 +158,8 @@ for (const locale of ["en", "fr"]) {
     const documents: string[] = [];
     page.on("request", (request) => {
       if (request.resourceType() === "document") documents.push(request.url());
-      if (new URL(request.url()).pathname.includes("/_serverFn/")) {
-        serverFunctions.push(request.url());
+      if (new URL(request.url()).pathname === "/api/docs/document") {
+        documentRequests.push(request.url());
       }
     });
 
@@ -191,7 +191,7 @@ for (const locale of ["en", "fr"]) {
       page.getByRole("heading", { name: copyButton, exact: true }),
     ).toBeVisible();
     expect(documents).toEqual([]);
-    expect(serverFunctions.length).toBeGreaterThan(0);
+    expect(documentRequests.length).toBeGreaterThan(0);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
   });
 }

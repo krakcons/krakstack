@@ -9,9 +9,7 @@ test("editing the registry search returns the results to the top", async ({
   const trigger = page.getByRole("button", { name: "Search registry..." });
   const dialog = page.getByRole("dialog", { name: "Registry search" });
   const input = dialog.getByRole("combobox");
-  const inputFrame = dialog.locator(
-    '[data-slot="command-input-wrapper"] > div',
-  );
+  const inputFrame = input.locator("xpath=..");
   const results = dialog.getByRole("listbox");
   const clear = dialog.getByRole("button", { name: "Clear search" });
   const scrollTop = () => results.evaluate((list) => list.scrollTop);
@@ -24,7 +22,9 @@ test("editing the registry search returns the results to the top", async ({
 
   await expect(input).toBeFocused();
   await expect(clear).toBeHidden();
-  await input.press("End");
+  await results.evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
   await expect.poll(scrollTop).toBeGreaterThan(0);
 
   await input.press("a");
@@ -49,7 +49,9 @@ test("editing the registry search returns the results to the top", async ({
       );
     })
     .toBe(true);
-  await input.press("End");
+  await results.evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
   await expect.poll(scrollTop).toBeGreaterThan(0);
   await clear.click();
   await expect(dialog).toBeVisible();
@@ -100,14 +102,23 @@ test("docs search responds before its index loads and searches full text locally
     await indexReady.promise;
     await input.press("F");
     await expect(options.first()).toContainText("File Input");
-    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      (await options.first().getAttribute("id"))!,
+    );
     await input.press("ArrowDown");
-    await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      (await options.nth(1).getAttribute("id"))!,
+    );
 
     await input.press("i");
     await expect(input).toHaveValue("Fi");
     await expect(options.first()).toContainText("File Input");
-    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await expect(input).toHaveAttribute(
+      "aria-activedescendant",
+      (await options.first().getAttribute("id"))!,
+    );
   } finally {
     releaseIndex.resolve();
   }
@@ -156,14 +167,14 @@ test("docs search reuses its index after opening a result", async ({
   const indexPath = "/api/docs/search-index";
   const indexTransfer = () =>
     page.evaluate((path) => {
-      const entry = performance
+      return performance
         .getEntriesByType("resource")
-        .find(
+        .filter(
           (entry): entry is PerformanceResourceTiming =>
             entry instanceof PerformanceResourceTiming &&
             new URL(entry.name).pathname === path,
-        );
-      return entry?.transferSize ?? -1;
+        )
+        .reduce((bytes, entry) => bytes + entry.transferSize, 0);
     }, indexPath);
   const dialog = page.getByRole("dialog", { name: "Search documentation" });
   const trigger = page
@@ -178,6 +189,7 @@ test("docs search reuses its index after opening a result", async ({
   await page.goto(`${origin}/en/docs/search-menu`);
   await openSearch();
   await expect.poll(indexTransfer).toBeGreaterThan(0);
+  const transferred = await indexTransfer();
   await dialog.getByRole("combobox").fill("file input");
   await dialog
     .getByRole("option")
@@ -185,6 +197,14 @@ test("docs search reuses its index after opening a result", async ({
     .first()
     .click();
   await expect(page).toHaveURL(/\/en\/docs\/file-input$/);
+  await expect(
+    page.getByRole("heading", { name: "File Input", level: 1 }),
+  ).toBeVisible();
+  await expect(dialog).toBeHidden();
   await openSearch();
-  await expect.poll(indexTransfer).toBe(0);
+  await dialog.getByRole("combobox").fill("another filter pass");
+  await expect(
+    dialog.getByRole("option").filter({ hasText: "Search Menu" }),
+  ).toBeVisible();
+  expect(await indexTransfer()).toBe(transferred);
 });

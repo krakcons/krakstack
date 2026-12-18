@@ -4,7 +4,7 @@
   "type": "registry:lib",
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-17",
     "title": {
       "en": "Notifications",
       "fr": "Notifications"
@@ -13,7 +13,7 @@
       "en": "Configure durable notification delivery, APNs/FCM push, and direct authentication email with the KrakStack notifications package.",
       "fr": "Configurez les livraisons durables, les notifications push APNs/FCM et les courriels d'authentification avec le package de notifications KrakStack."
     },
-    "section": "notifications",
+    "section": "modules",
     "order": 17
   }
 }

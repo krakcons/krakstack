@@ -617,6 +617,10 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Brand_AuthInputs */
 /** @typedef {{}} Brand_UptimeInputs */
 /** @typedef {{}} Brand_TemplateInputs */
+/** @typedef {{}} Brand_AnalyticsInputs */
+/** @typedef {{}} Brand_WebhooksInputs */
+/** @typedef {{}} Brand_AssetsInputs */
+/** @typedef {{}} Brand_NotificationsInputs */
 /** @typedef {{}} Brand_Github_TitleInputs */
 /** @typedef {{}} Brand_Github_DescriptionInputs */
 /** @typedef {{}} Brand_Github_BannerInputs */
@@ -638,7 +642,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Home_DescriptionInputs */
 /** @typedef {{}} Home_Nav_DocsInputs */
 /** @typedef {{}} Home_Primary_NavigationInputs */
-/** @typedef {{}} Home_Nav_ProductsInputs */
+/** @typedef {{}} Home_Nav_ProjectsInputs */
 /** @typedef {{}} Home_Nav_PreviewsInputs */
 /** @typedef {{}} Home_Previews_TitleInputs */
 /** @typedef {{ title: NonNullable<unknown> }} Home_Demo_View_DocsInputs */
@@ -725,6 +729,7 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Docs_Section_LibrariesInputs */
 /** @typedef {{}} Docs_Section_ProvidersInputs */
 /** @typedef {{}} Docs_Section_ServicesInputs */
+/** @typedef {{}} Docs_Section_ModulesInputs */
 /** @typedef {{}} Docs_Section_NotificationsInputs */
 /** @typedef {{}} Docs_Section_ConfigurationInputs */
 /** @typedef {{}} Docs_Section_RegistryInputs */
@@ -9259,7 +9264,7 @@ export const brand_title = /** @type {((inputs?: Brand_TitleInputs, options?: { 
 /**
 * | output |
 * | --- |
-* | "A monochrome stack and a Geist wordmark for KrakStack. Each tool uses the same mark with its own accent color." |
+* | "A monochrome stack and a Geist wordmark for KrakStack. Each project and module has its own icon and accent color." |
 *
 * @param {Brand_DescriptionInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
@@ -9339,6 +9344,62 @@ export const brand_template = /** @type {((inputs?: Brand_TemplateInputs, option
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.brand_template(inputs)
 	return __fr.brand_template(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Analytics" |
+*
+* @param {Brand_AnalyticsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_analytics = /** @type {((inputs?: Brand_AnalyticsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_AnalyticsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_analytics(inputs)
+	return __fr.brand_analytics(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Webhooks" |
+*
+* @param {Brand_WebhooksInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_webhooks = /** @type {((inputs?: Brand_WebhooksInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_WebhooksInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_webhooks(inputs)
+	return __fr.brand_webhooks(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Assets" |
+*
+* @param {Brand_AssetsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_assets = /** @type {((inputs?: Brand_AssetsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_AssetsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_assets(inputs)
+	return __fr.brand_assets(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Notifications" |
+*
+* @param {Brand_NotificationsInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const brand_notifications = /** @type {((inputs?: Brand_NotificationsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Brand_NotificationsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.brand_notifications(inputs)
+	return __fr.brand_notifications(inputs)
 });
 /**
 * | output |
@@ -9637,16 +9698,16 @@ export const home_primary_navigation = /** @type {((inputs?: Home_Primary_Naviga
 /**
 * | output |
 * | --- |
-* | "Products" |
+* | "Projects" |
 *
-* @param {Home_Nav_ProductsInputs} inputs
+* @param {Home_Nav_ProjectsInputs} inputs
 * @param {{ locale?: "en" | "fr" }} options
 * @returns {LocalizedString}
 */
-export const home_nav_products = /** @type {((inputs?: Home_Nav_ProductsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Nav_ProductsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+export const home_nav_projects = /** @type {((inputs?: Home_Nav_ProjectsInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Home_Nav_ProjectsInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
-	if (locale === "en") return __en.home_nav_products(inputs)
-	return __fr.home_nav_products(inputs)
+	if (locale === "en") return __en.home_nav_projects(inputs)
+	return __fr.home_nav_projects(inputs)
 });
 /**
 * | output |
@@ -10851,6 +10912,20 @@ export const docs_section_services = /** @type {((inputs?: Docs_Section_Services
 	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
 	if (locale === "en") return __en.docs_section_services(inputs)
 	return __fr.docs_section_services(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Modules" |
+*
+* @param {Docs_Section_ModulesInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const docs_section_modules = /** @type {((inputs?: Docs_Section_ModulesInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Docs_Section_ModulesInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.docs_section_modules(inputs)
+	return __fr.docs_section_modules(inputs)
 });
 /**
 * | output |

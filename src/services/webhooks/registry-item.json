@@ -6,7 +6,7 @@
   "description": "Publish signed outbound webhooks with service-owned SQL migrations and durable Effect workflows.",
   "meta": {
     "createdAt": "2026-12-14",
-    "updatedAt": "2026-12-14",
+    "updatedAt": "2026-12-17",
     "title": {
       "en": "Webhooks",
       "fr": "Webhooks"
@@ -15,7 +15,7 @@
       "en": "Publish signed outbound webhooks with service-owned SQL migrations and durable Effect workflows.",
       "fr": "Publiez des webhooks signés avec des migrations SQL et des workflows Effect durables gérés par le service."
     },
-    "section": "services",
+    "section": "modules",
     "order": 21
   }
 }

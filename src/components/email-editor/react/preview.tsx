@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Effect, Schema } from "effect";
 import { useEffect, useMemo, useState } from "react";
 import { EmailEditor } from "./.";
 import { EditingLocaleSwitcher } from "@/components/ui/editing-locale-switcher";
@@ -36,16 +36,16 @@ export const Preview = () => {
         setBusy(false);
         return;
       }
-      void previewEmailDocument({
-        data: {
+      void Effect.runPromise(
+        previewEmailDocument({
           document: value,
           variables,
           values: Object.fromEntries(
             variables.map((variable) => [variable.key, variable.sample]),
           ),
           requiredVariables: ["code"],
-        },
-      }).then(
+        }),
+      ).then(
         (result) => {
           if (active) {
             setPreview({

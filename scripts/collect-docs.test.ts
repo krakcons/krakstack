@@ -22,6 +22,23 @@ it("publishes registry docs only for discovered descriptions", async () => {
   });
 });
 
+it("groups the feature modules in both registry locales", async () => {
+  const pages = await loadRegistryDocsPages();
+  for (const locale of ["en", "fr"]) {
+    expect(
+      pages
+        .filter((page) => page.locale === locale && page.section === "modules")
+        .map(({ slug }) => slug)
+        .sort(),
+    ).toEqual(["assets", "events", "notifications", "webhooks"]);
+  }
+  const analytics = pages.find(
+    ({ slug, locale }) => slug === "events" && locale === "en",
+  );
+  expect(analytics?.title).toBe("Analytics");
+  expect(analytics?.legacySlugs).toContain("service-events");
+});
+
 it("generates matching usage for each supported service install method", async () => {
   const pages = await loadRegistryDocsPages();
   for (const locale of ["en", "fr"]) {

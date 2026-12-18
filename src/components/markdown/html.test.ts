@@ -38,20 +38,26 @@ it.effect("switches compiled Markdown tabs to the selected panel", () =>
   Effect.gen(function* () {
     const play = yield* HtmlPlay.make(
       MarkdownContent,
-      compileMarkdown(`\`\`\`tabs
-- label: Package
-  markdown: Install from npm.
-- label: Source
-  markdown: Install from shadcn.
-\`\`\``),
+      compileMarkdown(`\`\`\`\`tabs
+ - label: Package
+   markdown: |
+     \`\`\`bash
+     bun add @krak-stack/registry
+     \`\`\`
+ - label: Command
+   markdown: |
+     \`\`\`bash
+     bunx shadcn add @krak-stack/markdown-html
+     \`\`\`
+ \`\`\`\``),
     );
     yield* play
       .expect(HtmlLocator.role("tabpanel", { name: "Package" }))
-      .toHaveText("Install from npm.");
-    yield* play.click(HtmlLocator.role("tab", { name: "Source" }));
+      .toHaveText(/bun add @krak-stack\/registry/);
+    yield* play.click(HtmlLocator.role("tab", { name: "Command" }));
     yield* play
-      .expect(HtmlLocator.role("tabpanel", { name: "Source" }))
-      .toHaveText("Install from shadcn.");
+      .expect(HtmlLocator.role("tabpanel", { name: "Command" }))
+      .toHaveText(/bunx shadcn add @krak-stack\/markdown-html/);
     yield* play
       .expect(HtmlLocator.role("tabpanel", { name: "Package" }))
       .toHaveCount(0);

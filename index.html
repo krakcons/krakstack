@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = "system";
+        try {
+          const stored = localStorage.getItem("theme");
+          if (stored === "dark" || stored === "light") theme = stored;
+        } catch {
+          // The system default also works without storage.
+        }
+        const dark =
+          theme === "dark" ||
+          (theme === "system" &&
+            matchMedia("(prefers-color-scheme: dark)").matches);
+        const scheme = dark ? "dark" : "light";
+        root.dataset.theme = theme;
+        root.classList.add(scheme);
+        document.querySelector('meta[name="color-scheme"]').content = scheme;
+      })();
+    </script>
+    <link
+      rel="preload"
+      href="/brand/geist-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" href="/brand/krakstack.svg" as="image" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app"><!--app-html--></div>
+    <!--sidebar-scroll-->
+    <script type="module" src="/src/site-client.ts"></script>
+  </body>
+</html>

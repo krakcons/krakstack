@@ -68,6 +68,7 @@ const sectionByGroup = {
   Components: "components",
   Configuration: "configuration",
   Libraries: "libraries",
+  Modules: "modules",
   Notifications: "notifications",
   Providers: "providers",
   Registry: "registry",

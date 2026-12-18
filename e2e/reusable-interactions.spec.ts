@@ -189,7 +189,12 @@ for (const locale of ["en", "fr"]) {
   test(`dirty navigation and native close protection in ${locale}`, async ({
     page,
   }) => {
-    const demo = await visitReactExample(page, locale, "unsaved-changes-guard");
+    const demo = await visitReactExample(
+      page,
+      locale,
+      "unsaved-changes-guard",
+      2,
+    );
     await demo.getByRole("textbox").fill("Unsaved draft");
     await demo.getByRole("link").click({ noWaitAfter: true });
     const dialog = page.getByRole("alertdialog");
@@ -214,6 +219,7 @@ for (const locale of ["en", "fr"]) {
       page,
       locale,
       "unsaved-changes-guard",
+      2,
     );
     await freshDemo.getByRole("textbox").fill("Unsaved draft");
     const nativePrompt = page.waitForEvent("dialog");

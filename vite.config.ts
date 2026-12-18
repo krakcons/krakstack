@@ -3,13 +3,14 @@ import { Effect, FileSystem, Path } from "effect";
 import { defineConfig } from "vite";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import { plugin as effectUi } from "effect/ui/html/HtmlServerVite";
 
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { compileMarkdown } from "./src/components/markdown/server";
 
 const config = defineConfig({
+  build: { outDir: "dist/client" },
   resolve: {
     dedupe: ["effect"],
     alias: {
@@ -80,19 +81,7 @@ const config = defineConfig({
       ],
     }),
     tailwindcss(),
-    tanstackStart(
-      process.env.TEST_PRERENDER === "1"
-        ? {
-            pages: [{ path: "/fr/docs" }],
-            prerender: {
-              enabled: true,
-              autoStaticPathsDiscovery: false,
-              crawlLinks: false,
-              failOnError: true,
-            },
-          }
-        : undefined,
-    ),
+    effectUi({ entry: "/src/site-server.ts", serverOutDir: "dist/server" }),
     viteReact(),
   ],
 });
