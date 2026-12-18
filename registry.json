@@ -3987,7 +3987,7 @@
       "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-16",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "attachment",
           "button",
@@ -4011,7 +4011,7 @@
           "target": "services/assets/library.ts"
         },
         {
-          "path": "src/services/assets/client/use-library.ts",
+          "path": "src/services/assets/client/react/use-library.ts",
           "type": "registry:lib",
           "target": "services/assets/use-library.ts"
         },
@@ -4069,7 +4069,7 @@
       "description": "Browse assets with thumbnails and actions to download, copy links, and rename files.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "attachment",
           "badge",
@@ -4148,7 +4148,7 @@
       "description": "Choose existing assets or review and upload files in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-16",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -4214,7 +4214,7 @@
       "description": "Browse assets with thumbnails and actions to download, copy links, and rename files in Effect UI HTML.",
       "meta": {
         "createdAt": "2026-12-05",
-        "updatedAt": "2026-12-15",
+        "updatedAt": "2026-12-18",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/checkbox",
@@ -5471,6 +5471,21 @@
           "target": "services/docs/client.ts"
         },
         {
+          "path": "src/services/docs/client/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client/index.ts"
+        },
+        {
+          "path": "src/services/docs/client/server.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client/server.ts"
+        },
+        {
+          "path": "src/services/docs/api.builder.ts",
+          "type": "registry:lib",
+          "target": "services/docs/api.builder.ts"
+        },
+        {
           "path": "src/services/docs/api.group.ts",
           "type": "registry:lib",
           "target": "services/docs/api.group.ts"
@@ -5644,6 +5659,21 @@
           "path": "src/services/docs/client.ts",
           "type": "registry:lib",
           "target": "services/docs/client.ts"
+        },
+        {
+          "path": "src/services/docs/client/index.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client/index.ts"
+        },
+        {
+          "path": "src/services/docs/client/server.ts",
+          "type": "registry:lib",
+          "target": "services/docs/client/server.ts"
+        },
+        {
+          "path": "src/services/docs/api.builder.ts",
+          "type": "registry:lib",
+          "target": "services/docs/api.builder.ts"
         },
         {
           "path": "src/services/docs/api.group.ts",
@@ -5999,7 +6029,7 @@
       "type": "registry:lib",
       "meta": {
         "createdAt": "2026-10-18",
-        "updatedAt": "2026-12-17",
+        "updatedAt": "2026-12-18",
         "layerDependencies": ["otlp"],
         "conditionalLayerDependencies": [
           {

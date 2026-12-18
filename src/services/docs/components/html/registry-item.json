@@ -49,6 +49,21 @@
       "target": "services/docs/client.ts"
     },
     {
+      "path": "src/services/docs/client/index.ts",
+      "type": "registry:lib",
+      "target": "services/docs/client/index.ts"
+    },
+    {
+      "path": "src/services/docs/client/server.ts",
+      "type": "registry:lib",
+      "target": "services/docs/client/server.ts"
+    },
+    {
+      "path": "src/services/docs/api.builder.ts",
+      "type": "registry:lib",
+      "target": "services/docs/api.builder.ts"
+    },
+    {
       "path": "src/services/docs/api.group.ts",
       "type": "registry:lib",
       "target": "services/docs/api.group.ts"

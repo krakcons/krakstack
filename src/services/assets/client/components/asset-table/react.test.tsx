@@ -224,10 +224,10 @@ describe("AssetTable", () => {
       expect(
         within(originalRow).getByRole("checkbox", { name: "Select row" }),
       ).toBeTruthy();
-      const access = {
+      const access: NonNullable<Parameters<typeof useAssetLibrary>[1]> = {
         scopeKey: "b",
         permissions: ["list", "read", "delete"],
-      } as const;
+      };
       rerender(<AssetTable runtime={runtime} access={access} />);
       expect(screen.queryByText(name)).toBeNull();
       expect(await screen.findByText(name)).toBeTruthy();
@@ -238,11 +238,26 @@ describe("AssetTable", () => {
       expect(selectAll().hasAttribute("disabled")).toBe(false);
       expect(reads).toHaveBeenCalledTimes(7);
 
-      const hook = renderHook(() => useAssetLibrary(runtime, access));
+      const hook = renderHook(
+        (access: Parameters<typeof useAssetLibrary>[1]) =>
+          useAssetLibrary(runtime, access),
+        { initialProps: access },
+      );
       await waitFor(() => expect(hook.result.current.status).toBe("ready"));
       const snapshot = hook.result.current;
-      hook.rerender();
+      hook.rerender(access);
       expect(hook.result.current).toBe(snapshot);
+      expect(snapshot.data?.items[0]?.url).toBe(
+        `/api/assets/${publishedId}/file`,
+      );
+      hook.rerender({ scopeKey: access.scopeKey, permissions: ["list"] });
+      expect(hook.result.current.data).toBeNull();
+      await waitFor(() => expect(hook.result.current.status).toBe("ready"));
+      expect(hook.result.current.data?.items[0]).not.toHaveProperty("url");
+      const readCount = reads.mock.calls.length;
+      hook.rerender(undefined);
+      expect(hook.result.current).toEqual({ status: "idle", data: null });
+      expect(reads).toHaveBeenCalledTimes(readCount);
     } finally {
       finishDelete();
       cleanup();

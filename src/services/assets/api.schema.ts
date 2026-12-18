@@ -1,17 +1,22 @@
 import { Schema } from "effect";
-import { AssetNameSchema } from "./schema.js";
+import {
+  AssetListItemSchema,
+  AssetListQuerySchema,
+  AssetNameSchema,
+  AssetPermissionSchema,
+} from "./schema.js";
+
+export {
+  AssetListItemSchema,
+  AssetListQuerySchema,
+  AssetListSchema,
+  AssetPermissionSchema,
+  AssetStatsSchema,
+} from "./schema.js";
 
 export const AssetRenamePayloadSchema = Schema.Struct({
   name: AssetNameSchema,
 }).annotate({ identifier: "AssetRenamePayload" });
-
-export const AssetPermissionSchema = Schema.Literals([
-  "list",
-  "create",
-  "read",
-  "update",
-  "delete",
-]).annotate({ identifier: "AssetPermission" });
 
 export type AssetPermission = typeof AssetPermissionSchema.Type;
 
@@ -21,16 +26,16 @@ export const PostgresForeignKeyViolationSchema = Schema.Struct({
 }).annotate({ identifier: "PostgresForeignKeyViolation" });
 
 export const AssetSchema = Schema.Struct({
-  id: Schema.String.check(Schema.isUUID()),
+  id: AssetListItemSchema.fields.id,
   organizationId: Schema.String,
-  name: Schema.NonEmptyString,
-  mimeType: Schema.NonEmptyString,
-  byteSize: Schema.Int,
+  name: AssetListItemSchema.fields.name,
+  mimeType: AssetListItemSchema.fields.mimeType,
+  byteSize: AssetListItemSchema.fields.byteSize,
   checksum: Schema.NonEmptyString,
   metadata: Schema.Record(Schema.String, Schema.Unknown),
   createdBy: Schema.String,
-  createdAt: Schema.Date,
-  updatedAt: Schema.Date,
+  createdAt: AssetListItemSchema.fields.createdAt,
+  updatedAt: AssetListItemSchema.fields.updatedAt,
 }).annotate({ identifier: "Asset" });
 
 export const AssetUploadSizeSchema = Schema.Int.check(
@@ -396,11 +401,6 @@ export class AssetExtractionFailed extends Schema.TaggedError<
   { readonly brand: unique symbol }
 >()("AssetExtractionFailed", { message: Schema.String }) {}
 
-export const AssetStatsSchema = Schema.Struct({
-  assetCount: Schema.Int,
-  storageUsedBytes: Schema.Int,
-}).annotate({ identifier: "AssetStats" });
-
 export class AssetNotFound extends Schema.TaggedError<
   AssetNotFound,
   { readonly brand: unique symbol }
@@ -429,32 +429,10 @@ export const AssetOrganizationRequestSchema = Schema.Struct({
   organizationId: Schema.String,
 }).annotate({ identifier: "AssetOrganizationRequest" });
 
-export const AssetListQuerySchema = Schema.Struct({
-  search: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
-  kind: Schema.optionalKey(
-    Schema.Literals(["image", "video", "caption", "document"]),
-  ),
-}).annotate({ identifier: "AssetListQuery" });
-
 export const AssetListRequestSchema = Schema.Struct({
   ...AssetOrganizationRequestSchema.fields,
   ...AssetListQuerySchema.fields,
 }).annotate({ identifier: "AssetListRequest" });
-
-export const AssetListItemSchema = Schema.Struct({
-  id: AssetSchema.fields.id,
-  name: AssetSchema.fields.name,
-  mimeType: AssetSchema.fields.mimeType,
-  byteSize: AssetSchema.fields.byteSize,
-  createdAt: AssetSchema.fields.createdAt,
-  updatedAt: AssetSchema.fields.updatedAt,
-  url: Schema.optionalKey(Schema.String),
-}).annotate({ identifier: "AssetListItem" });
-
-export const AssetListSchema = Schema.Struct({
-  items: Schema.Array(AssetListItemSchema),
-  stats: AssetStatsSchema,
-}).annotate({ identifier: "AssetList" });
 
 export const AssetRequestSchema = Schema.Struct({
   ...AssetOrganizationRequestSchema.fields,

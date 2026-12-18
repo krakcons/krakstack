@@ -7,38 +7,24 @@ import {
 } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Component, Query, UiSchema, View } from "effect/ui";
+import {
+  AssetListQuerySchema,
+  AssetListSchema,
+  AssetPermissionSchema,
+} from "../schema.js";
+
+export {
+  AssetListItemSchema,
+  AssetListQuerySchema,
+  AssetListSchema,
+  AssetStatsSchema,
+} from "../schema.js";
 
 export const AssetLibraryAccessSchema = Schema.Struct({
   scopeKey: Schema.NonEmptyString,
-  permissions: Schema.Array(
-    Schema.Literals(["list", "read", "create", "update", "delete"]),
-  ),
+  permissions: Schema.Array(AssetPermissionSchema),
 }).annotate({ identifier: "AssetLibraryAccess" });
 export type AssetLibraryAccess = typeof AssetLibraryAccessSchema.Type;
-
-export const AssetListQuerySchema = Schema.Struct({
-  search: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
-  kind: Schema.optionalKey(
-    Schema.Literals(["image", "video", "caption", "document"]),
-  ),
-}).annotate({ identifier: "AssetListQuery" });
-export const AssetListItemSchema = Schema.Struct({
-  id: Schema.String.check(Schema.isUUID()),
-  name: Schema.NonEmptyString,
-  mimeType: Schema.NonEmptyString,
-  byteSize: Schema.Int,
-  createdAt: Schema.Date,
-  updatedAt: Schema.Date,
-  url: Schema.optionalKey(Schema.String),
-}).annotate({ identifier: "AssetListItem" });
-export const AssetStatsSchema = Schema.Struct({
-  assetCount: Schema.Int,
-  storageUsedBytes: Schema.Int,
-}).annotate({ identifier: "AssetStats" });
-export const AssetListSchema = Schema.Struct({
-  items: Schema.Array(AssetListItemSchema),
-  stats: AssetStatsSchema,
-}).annotate({ identifier: "AssetList" });
 
 export const AssetListArgsSchema = Schema.Struct({
   ...AssetListQuerySchema.fields,
@@ -117,13 +103,15 @@ export const libraryQuery = (
 
 export const assetLibraryOptions = {
   name: "AssetLibraryView",
-  props: AssetLibraryPropsSchema,
+  props: Schema.Struct({
+    access: Schema.optionalKey(AssetLibraryAccessSchema),
+  }),
   model: Schema.Null,
   message: Schema.Never,
   restore: false,
   queries: {
     library: assetLibraryQuery(
-      (props: typeof AssetLibraryPropsSchema.Type) => props.access,
+      (props: { access?: AssetLibraryAccess }) => props.access,
     ),
   },
 } as const;
@@ -137,6 +125,7 @@ export const assetLibraryBehaviours = {
 const options = {
   ...assetLibraryOptions,
   name: "AssetLibraryModel",
+  props: AssetLibraryPropsSchema,
   model: AssetLibrarySnapshot,
   message: AssetLibraryMessage,
   queries: {

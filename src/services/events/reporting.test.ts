@@ -16,6 +16,7 @@ import {
   AuditLog,
   EventsList,
   SessionDetail,
+  SessionsList,
   eventsBrowserQueryLayer,
   auditLogBrowserQueryLayer,
 } from "./client";
@@ -46,6 +47,64 @@ const auditOnlyBound = HttpApiBuilder.group(
 const database = PgClient.layerConfig({
   url: Config.Redacted("TEST_DATABASE_URL"),
 });
+
+it.effect("keeps the sessions cache scoped without sending the scope key", () =>
+  Effect.gen(function* () {
+    const requests: Array<Request> = [];
+    const page = {
+      data: [],
+      meta: { page: 2, pageSize: 20, total: 0, pageCount: 0 },
+    };
+    const args = {
+      scopeKey: Redacted.make("first-session"),
+      query: { page: 2, pageSize: 20 },
+    };
+
+    const load = Effect.gen(function* () {
+      expect(yield* SessionsList.get(args)).toEqual(page);
+      expect(yield* SessionsList.get(args)).toEqual(page);
+      expect(
+        yield* Effect.flip(
+          SessionsList.get({
+            ...args,
+            scopeKey: Redacted.make("second-session"),
+          }),
+        ),
+      ).toMatchObject({ _tag: "Forbidden" });
+    });
+    yield* load.pipe(
+      Effect.provide(
+        Layer.merge(
+          Query.layer(),
+          eventsBrowserQueryLayer("http://test.local"),
+        ),
+      ),
+      Effect.provideService(
+        FetchHttpClient.Fetch,
+        Object.assign(
+          async (input: RequestInfo | URL, init?: RequestInit) => {
+            requests.push(new Request(input, init));
+            return requests.length === 1
+              ? Response.json(page)
+              : Response.json({ _tag: "Forbidden" }, { status: 403 });
+          },
+          { preconnect: () => {} },
+        ),
+      ),
+    );
+
+    expect(requests.map(({ url }) => new URL(url).pathname)).toEqual([
+      "/api/events/sessions",
+      "/api/events/sessions",
+    ]);
+    for (const { url } of requests) {
+      expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
+        page: "2",
+        pageSize: "20",
+      });
+    }
+  }),
+);
 
 it.effect.skipIf(!process.env.TEST_DATABASE_URL)(
   "serves scoped event lists, session summaries and activity through the host API",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { NodeFileSystem } from "@effect/platform-node";
 import { ConfigProvider, Effect, Layer, Path } from "effect";
 import { FetchHttpClient, HttpRouter } from "effect/http";
+import { KrakStackSiteApiClient } from "@/api-client";
 import { Docs } from "@/services/docs";
 
 import { appLayer } from "./api-handler";
@@ -31,15 +32,22 @@ describe("site telemetry integration", () => {
           { disableLogger: true },
         );
         yield* Effect.addFinalizer(() => Effect.promise(web.dispose));
-        const response = yield* Effect.promise(() =>
-          web.handler(
-            new Request(
-              "http://localhost/api/docs/search?locale=en&q=developer+setup",
+        const results = yield* KrakStackSiteApiClient.use(({ docs }) =>
+          docs.search({ query: { locale: "en", q: "developer setup" } }),
+        ).pipe(
+          Effect.provide(
+            KrakStackSiteApiClient.layer({ baseUrl: "http://localhost" }),
+          ),
+          Effect.provideService(
+            FetchHttpClient.Fetch,
+            Object.assign(
+              (input: RequestInfo | URL, init?: RequestInit) =>
+                web.handler(new Request(input, init)),
+              { preconnect: globalThis.fetch.preconnect },
             ),
           ),
         );
-        expect(response.status).toBe(200);
-        expect(yield* Effect.promise(() => response.json())).toContainEqual(
+        expect(results).toContainEqual(
           expect.objectContaining({ slug: "developer-setup" }),
         );
       }).pipe(Effect.scoped),

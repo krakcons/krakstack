@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import { AsyncResult } from "effect/reactivity";
 import { Component } from "effect/ui";
@@ -10,9 +12,9 @@ import {
   emptyAssetLibrary,
   type AssetLibraryAccess,
   type AssetLibraryRuntime,
-} from "./library";
+} from "../library";
 
-export type { AssetLibraryAccess, AssetLibraryRuntime } from "./library";
+export type { AssetLibraryAccess, AssetLibraryRuntime } from "../library";
 
 const AssetLibraryView = React.component(assetLibraryOptions).make(
   assetLibraryBehaviours,
@@ -21,7 +23,6 @@ const AssetLibraryView = React.component(assetLibraryOptions).make(
 const disabled = AssetLibraryView.pipe(
   Component.provide(disabledAssetListLayer),
 );
-const noAccess = { scopeKey: "disabled", permissions: [] } as const;
 
 export const useAssetLibrary = (
   runtime?: AssetLibraryRuntime,
@@ -33,16 +34,14 @@ export const useAssetLibrary = (
   const showFiles = access?.permissions.includes("read") ?? false;
   const model = useMemo(
     () =>
-      runtime && scopeKey
+      runtime && scopeKey !== undefined
         ? AssetLibraryView.pipe(Component.provide(runtime.layer))
         : disabled,
     [runtime, scopeKey, showFiles],
   );
-  const { queries } = React.useView(model, {
-    access: runtime && scopeKey && access ? access : noAccess,
-  });
-  const result = queries?.library;
   const enabled = runtime !== undefined && scopeKey !== undefined;
+  const { queries } = React.useView(model, enabled && access ? { access } : {});
+  const result = queries?.library;
   return useMemo(
     () =>
       enabled

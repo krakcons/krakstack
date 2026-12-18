@@ -6,7 +6,7 @@
   "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-16"
+    "updatedAt": "2026-12-18"
   },
   "registryDependencies": [
     "@krak-stack/file-input",
@@ -22,7 +22,7 @@
       "target": "services/assets/library.ts"
     },
     {
-      "path": "src/services/assets/client/use-library.ts",
+      "path": "src/services/assets/client/react/use-library.ts",
       "type": "registry:lib",
       "target": "services/assets/use-library.ts"
     },

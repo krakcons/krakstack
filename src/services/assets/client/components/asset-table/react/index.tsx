@@ -50,7 +50,7 @@ import type { AssetTableItem, AssetTableSharedProps } from "../schema";
 import { assetTableClasses } from "../classes";
 
 export type { AssetTableItem } from "../schema";
-export { useAssetLibrary } from "../../../use-library";
+export { useAssetLibrary } from "../../../react/use-library";
 
 export interface AssetTableProps<
   T extends AssetTableItem = AssetTableItem,

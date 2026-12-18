@@ -6,7 +6,7 @@
   "description": "Browse assets with thumbnails and actions to download, copy links, and rename files in Effect UI HTML.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-15"
+    "updatedAt": "2026-12-18"
   },
   "registryDependencies": [
     "@krak-stack/asset-input-html",

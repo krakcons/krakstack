@@ -1,24 +1,8 @@
 import { Context, Effect, FileSystem, Layer, Path, Schema } from "effect";
-import {
-  HttpApiBuilder,
-  HttpApiError,
-  type HttpApiGroup,
-} from "effect/http-api";
-import {
-  HttpMiddleware,
-  HttpServer,
-  HttpServerResponse,
-  type HttpRouter,
-} from "effect/http";
+import { makeDocsApiHandlers } from "./api.builder";
+import { makeDocsDocumentQueryLayer } from "./client/server";
 import { compilePage, type CompiledPage } from "./markdown.server";
-import { DocsApiGroup } from "./api.group";
-import { DocsDocument } from "./client";
-import {
-  DocsLocale,
-  DocsSearchIndexSchema,
-  DocsSlug,
-  type DocsLink,
-} from "./schema";
+import { DocsLocale, DocsSlug, type DocsLink } from "./schema";
 import { normalizeDocsSearch, rankDocsSearch } from "./search";
 
 type Locale = typeof DocsLocale.Type;
@@ -165,8 +149,6 @@ const make = ({
     };
   });
 
-const internalError = () => new HttpApiError.InternalServerError({});
-
 export class Docs extends Context.Service<
   Docs,
   Effect.Success<ReturnType<typeof make>>
@@ -174,44 +156,6 @@ export class Docs extends Context.Service<
   static readonly layer = (options: Parameters<typeof make>[0]) =>
     Layer.effect(this, make(options)).pipe(Layer.provide(Path.layer));
 
-  static readonly documentQueryLayer = DocsDocument.toLayer(
-    ({ locale, slug }) =>
-      Docs.use((docs) => docs.document(locale, slug)).pipe(
-        Effect.mapError(() => new HttpApiError.InternalServerError()),
-      ),
-  );
-
-  static readonly apiHandlers = <const Prefix extends HttpRouter.PathInput>(
-    handlers: HttpApiBuilder.Handlers.FromGroup<
-      HttpApiGroup.AddPrefix<typeof DocsApiGroup, Prefix>
-    >,
-  ) =>
-    Effect.map(Docs, (docs) =>
-      handlers
-        .handle("document", ({ query }) =>
-          docs
-            .document(query.locale, query.slug)
-            .pipe(Effect.mapError(internalError)),
-        )
-        .handle("navigation", ({ query }) =>
-          docs.navigation(query.locale).pipe(Effect.mapError(internalError)),
-        )
-        .handle("searchIndex", ({ query }) =>
-          docs.searchIndex(query).pipe(
-            Effect.flatMap((entries) =>
-              HttpServerResponse.schemaJson(DocsSearchIndexSchema)(entries, {
-                headers: { "cache-control": "public, max-age=300" },
-              }),
-            ),
-            Effect.mapError(internalError),
-            HttpMiddleware.compression(),
-            Effect.provide(HttpServer.layerServices),
-          ),
-        )
-        .handle("search", ({ query }) =>
-          docs
-            .search(query.locale, query.q)
-            .pipe(Effect.mapError(internalError)),
-        ),
-    );
+  static readonly documentQueryLayer = makeDocsDocumentQueryLayer(this);
+  static readonly apiHandlers = makeDocsApiHandlers(this);
 }

@@ -20,6 +20,7 @@ const registryAdapterImport = 'from "@/lib/effect-ui-adapter/react.ts"';
 const assetsInstallPath = (source: string) =>
   source
     .replace(/^src\/services\/assets\/client\/components\//, "components/")
+    .replace(/^src\/services\/assets\/client\/react\//, "services/assets/")
     .replace(/^src\/services\/assets\/(?:client\/)?/, "services/assets/")
     .replace(/\/(react|html)\/index(\.tsx?)?$/, "/$1$2");
 

@@ -1,5 +1,40 @@
 import { Schema } from "effect";
 
+export const AssetPermissionSchema = Schema.Literals([
+  "list",
+  "create",
+  "read",
+  "update",
+  "delete",
+]).annotate({ identifier: "AssetPermission" });
+
+export const AssetListQuerySchema = Schema.Struct({
+  search: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(200))),
+  kind: Schema.optionalKey(
+    Schema.Literals(["image", "video", "caption", "document"]),
+  ),
+}).annotate({ identifier: "AssetListQuery" });
+
+export const AssetListItemSchema = Schema.Struct({
+  id: Schema.String.check(Schema.isUUID()),
+  name: Schema.NonEmptyString,
+  mimeType: Schema.NonEmptyString,
+  byteSize: Schema.Int,
+  createdAt: Schema.Date,
+  updatedAt: Schema.Date,
+  url: Schema.optionalKey(Schema.String),
+}).annotate({ identifier: "AssetListItem" });
+
+export const AssetStatsSchema = Schema.Struct({
+  assetCount: Schema.Int,
+  storageUsedBytes: Schema.Int,
+}).annotate({ identifier: "AssetStats" });
+
+export const AssetListSchema = Schema.Struct({
+  items: Schema.Array(AssetListItemSchema),
+  stats: AssetStatsSchema,
+}).annotate({ identifier: "AssetList" });
+
 export const AssetNameSchema = Schema.Trim.check(
   Schema.isMinLength(1),
   Schema.isMaxLength(255),

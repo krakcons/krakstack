@@ -1,12 +1,11 @@
-import { Effect, Layer, Schema } from "effect";
+import { Context, Effect, Layer, Schema } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { HttpApiClient } from "effect/http-api";
-import { Query } from "effect/ui";
+import { Query, UiHttpApi } from "effect/ui";
 import { AuditLogPage, AuditLogQuery, EventsApi } from "../api.group";
 import {
   EventsQuery,
   PaginatedEvents,
-  PaginatedSessions,
   SessionIdParams,
   SessionsQuery,
   SessionView,
@@ -15,6 +14,11 @@ import {
 export const makeEventsClient = (
   options?: Parameters<typeof HttpApiClient.make>[1],
 ) => HttpApiClient.make(EventsApi, options);
+
+class EventsApiClient extends Context.Service<
+  EventsApiClient,
+  HttpApiClient.ForApi<typeof EventsApi>
+>()("Events/ApiClient") {}
 
 const scopeKey = Schema.Redacted(Schema.NonEmptyString);
 const locale = Schema.optionalKey(Schema.String);
@@ -52,12 +56,15 @@ export class EventsList extends Query.Service<EventsList>()("Events/List", {
   staleTime: "30 seconds",
 }) {}
 
-export class SessionsList extends Query.Service<SessionsList>()(
+export class SessionsList extends UiHttpApi.QueryService<SessionsList>()(
   "Events/Sessions",
   {
+    api: EventsApi,
+    client: EventsApiClient,
+    group: "events",
+    endpoint: "listSessions",
     args: Schema.Struct({ scopeKey, query: SessionsQuery }),
-    success: PaginatedSessions,
-    error: Schema.Literal("unavailable"),
+    request: ({ query }) => ({ query }),
     staleTime: "30 seconds",
   },
 ) {}
@@ -83,11 +90,8 @@ export const eventsBrowserQueryLayer = (baseUrl: string) => {
         Effect.mapError(unavailable),
       ),
     ),
-    SessionsList.toLayer(({ query }) =>
-      client.pipe(
-        Effect.flatMap(({ events }) => events.listSessions({ query })),
-        Effect.mapError(unavailable),
-      ),
+    SessionsList.layer.pipe(
+      Layer.provide(Layer.effect(EventsApiClient, client)),
     ),
     SessionDetail.toLayer(({ params }) =>
       client.pipe(

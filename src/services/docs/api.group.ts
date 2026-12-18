@@ -11,6 +11,7 @@ import {
   DocsLink,
   DocsLocale,
   DocsRequest,
+  DocsSearchArgs,
   DocsSearchIndexSchema,
 } from "./schema";
 export {
@@ -62,12 +63,7 @@ export const DocsApiGroup = HttpApiGroup.make("docs")
       }),
     ),
     HttpApiEndpoint.get("search", "/docs/search", {
-      query: Schema.Struct({
-        locale: DocsLocale,
-        q: Schema.NonEmptyString.check(Schema.isMaxLength(200)).annotate({
-          description: "Search terms, up to 200 characters.",
-        }),
-      }),
+      query: DocsSearchArgs,
       success: Schema.Array(DocsLink),
       error: HttpApiError.InternalServerError,
     }).annotateMerge(
@@ -79,4 +75,5 @@ export const DocsApiGroup = HttpApiGroup.make("docs")
     ),
   );
 
+/** Standalone client contract. Servers register DocsApiGroup in their root API. */
 export const DocsApi = HttpApi.make("DocsApi").add(DocsApiGroup).prefix("/api");

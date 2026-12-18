@@ -6,7 +6,7 @@
   "description": "Choose existing assets or review and upload files in Effect UI HTML.",
   "meta": {
     "createdAt": "2026-12-05",
-    "updatedAt": "2026-12-16"
+    "updatedAt": "2026-12-18"
   },
   "registryDependencies": [
     "@krak-stack/file-input-html",

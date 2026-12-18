@@ -12,8 +12,10 @@ Before creating a custom component, check the external libraries:
 ## Components and state
 
 - Keep local UI state in the component model. Use `Query` for server reads and `Command` for mutations. Invalidate affected queries after successful mutations rather than keeping a second copy of server data in the component model.
-- `effect/ui/UiHttpApi`: Use this as an adapter to create `Query`/`Command` for HttpApi server endpoints.
+- Use `UiHttpApi.QueryService` and `UiHttpApi.CommandService` when the binding can use one HttpApi endpoint's result and error schemas directly. Use custom `args` and `request` to keep client-only arguments such as cache scope keys out of the request.
+- Use `Query.Service` or `Command.Service` when the UI needs a different result or error schema, or when an operation coordinates multiple calls.
 - Put service-backed queries, commands, and their layers in `src/services/<name>/client/`. Start with `client/index.ts`.
+- When shared React and HTML views consume the same Effect UI queries and commands, keep those bindings in `client/`. Put React-only hooks in `client/react/`.
 - When the service also has a separate React integration, put the Effect UI bindings in `client/effect-ui/index.ts` and the views in `client/effect-ui/components/`. Provide the browser layer at the app root, as shown by `examplesBrowserLayer()` in the renderer example.
 
 ## Routes and hydration

@@ -17,6 +17,13 @@ export const DocsRequest = Schema.Struct({
   ),
 }).annotate({ identifier: "DocsRequest" });
 
+export const DocsSearchArgs = Schema.Struct({
+  locale: DocsLocale,
+  q: Schema.NonEmptyString.check(Schema.isMaxLength(200)).annotate({
+    description: "Search terms, up to 200 characters.",
+  }),
+}).annotate({ identifier: "DocsSearchArgs" });
+
 export const DocsLink = Schema.Struct({
   slug: DocsSlug,
   path: Schema.String,
