@@ -6,9 +6,10 @@ export const markdownTabListClass =
 export const markdownClass = [
   "text-[0.98rem] leading-7 [&_[data-markdown-prose]_p]:my-5 [&_[data-markdown-prose]_hr]:my-5",
   "[&_[data-markdown-prose]_h1]:mb-5 [&_[data-markdown-prose]_h1]:text-3xl [&_[data-markdown-prose]_h1]:font-bold [&_[data-markdown-prose]_h1]:tracking-tight sm:[&_[data-markdown-prose]_h1]:text-4xl",
-  "[&_[data-markdown-prose]_h2]:mt-12 [&_[data-markdown-prose]_h2]:scroll-mt-20 [&_[data-markdown-prose]_h2]:border-t [&_[data-markdown-prose]_h2]:pt-8 [&_[data-markdown-prose]_h2]:text-2xl [&_[data-markdown-prose]_h2]:font-bold [&_[data-markdown-prose]_h2]:tracking-tight",
+  // Scope section styling to Markdown's permalink headings, including inside tabs.
+  "[&_[data-markdown-prose]_h2:where(:has(>a[aria-hidden=true]))]:mt-8 [&_[data-markdown-prose]_h2:where(:has(>a[aria-hidden=true]))]:scroll-mt-20 [&_[data-markdown-prose]_h2:where(:has(>a[aria-hidden=true]))]:text-2xl [&_[data-markdown-prose]_h2:where(:has(>a[aria-hidden=true]))]:font-bold [&_[data-markdown-prose]_h2:where(:has(>a[aria-hidden=true]))]:tracking-tight",
   // Only a heading that opens the body is flush; each code block starts a new prose wrapper.
-  "[&>div:first-child>h2:first-child]:mt-0 [&>div:first-child>h2:first-child]:border-t-0 [&>div:first-child>h2:first-child]:pt-0",
+  "[&>div:first-child>h2:first-child]:mt-0",
   "[&_[data-markdown-prose]_h3]:mt-8 [&_[data-markdown-prose]_h3]:scroll-mt-20 [&_[data-markdown-prose]_h3]:text-xl [&_[data-markdown-prose]_h3]:font-semibold [&_[data-markdown-prose]_h3]:tracking-tight",
   "[&_[data-markdown-prose]_h4]:mt-3 [&_[data-markdown-prose]_h4]:text-lg [&_[data-markdown-prose]_h4]:font-semibold [&_[data-markdown-prose]_h5]:font-semibold [&_[data-markdown-prose]_h6]:text-muted-foreground [&_[data-markdown-prose]_h6]:font-medium",
   "[&_[data-markdown-prose]_a]:decoration-border [&_[data-markdown-prose]_a]:font-medium [&_[data-markdown-prose]_a]:underline [&_[data-markdown-prose]_a]:decoration-1 [&_[data-markdown-prose]_a]:underline-offset-4 [&_[data-markdown-prose]_a]:transition-colors [&_[data-markdown-prose]_a:hover]:text-primary",

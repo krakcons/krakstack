@@ -1,4 +1,13 @@
 {
+  "markdown_editor_demo_label": "Document",
+  "markdown_editor_demo_source": "Valeur Markdown",
+  "markdown_editor_demo_preview": "Rendu Markdown",
+  "markdown_editor_demo_mode": "Disposition de l’éditeur",
+  "markdown_editor_demo_standard": "Standard",
+  "markdown_editor_demo_compact": "Compacte",
+  "markdown_editor_demo_reset": "Réinitialiser le document",
+  "markdown_editor_demo_first_name": "Prénom",
+  "markdown_editor_demo_document": "## Une courte note\n\nSélectionnez quelques mots et mettez-les en **gras** ou en _italique_.\n\n- Écrivez dans l’éditeur\n- Copiez le Markdown ci-dessous",
   "agent_example_name": "Nom",
   "agent_example_description": "Description",
   "agent_example_name_required": "Saisissez un nom.",

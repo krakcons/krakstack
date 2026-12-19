@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "markdown-input-html",
+  "type": "registry:component",
+  "title": "Markdown Input (Effect UI HTML)",
+  "description": "A native rich editing surface with a controlled Markdown value.",
+  "meta": {
+    "createdAt": "2026-12-18",
+    "updatedAt": "2026-12-18"
+  },
+  "files": [
+    {
+      "path": "src/components/markdown-input/html/index.ts",
+      "type": "registry:component",
+      "target": "components/markdown-input/html/index.ts"
+    },
+    {
+      "path": "src/components/markdown-input/markdown.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/markdown.ts"
+    },
+    {
+      "path": "src/components/markdown-input/index.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/index.ts"
+    },
+    {
+      "path": "src/components/markdown-input/schema.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/schema.ts"
+    },
+    {
+      "path": "src/components/markdown-input/surface.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/surface.ts"
+    },
+    {
+      "path": "src/components/markdown-input/shortcuts.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/shortcuts.ts"
+    },
+    {
+      "path": "src/components/markdown-input/variables.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/variables.ts"
+    },
+    {
+      "path": "src/components/markdown-input/classes.ts",
+      "type": "registry:lib",
+      "target": "components/markdown-input/classes.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0", "@tanstack/highlight"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"]
+}

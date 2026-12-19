@@ -148,6 +148,7 @@ type MarkdownHeading = {
 const compileBlocks = (
   blocks: ReadonlyArray<Markdown.Block>,
   allowTabs: boolean,
+  headingIdPrefix = "",
 ) => {
   const codeBlocks: MarkdownCodeBlock[] = [];
   const headings: MarkdownHeading[] = [];
@@ -172,14 +173,15 @@ const compileBlocks = (
     switch (block._tag) {
       case "Heading": {
         const text = markdownInlineText(block.content);
-        const id = headingId(text);
+        const id = headingIdPrefix + headingId(text);
+        const escapedId = escapeHtml(id);
         const depth = block.level;
         headings.push({ id, title: normalizeText(text), depth });
         const anchor =
           depth === 2 || depth === 3
-            ? `<a href="#${id}" aria-hidden="true">#</a>`
+            ? `<a href="#${escapedId}" aria-hidden="true">#</a>`
             : "";
-        return `<h${depth} id="${id}">${renderInline(block.content)}${anchor}</h${depth}>`;
+        return `<h${depth} id="${escapedId}">${renderInline(block.content)}${anchor}</h${depth}>`;
       }
       case "Paragraph":
         return `<p>${renderInline(block.content)}</p>`;
@@ -318,13 +320,17 @@ const compilePanel = (blocks: ReadonlyArray<Markdown.Block>) => {
   return panel;
 };
 
-export const compileMarkdown = (source: string) => {
+export const compileMarkdown = (
+  source: string,
+  options?: { headingIdPrefix?: string; allowTabs?: boolean },
+) => {
   const blocks = parse(source).document.blocks;
-  const { headings: _headings, ...compiled } = compileBlocks(
+  const { headings, ...compiled } = compileBlocks(
     normalizeTasks(blocks),
-    true,
+    options?.allowTabs ?? true,
+    options?.headingIdPrefix,
   );
-  return { ...compiled, source };
+  return { ...compiled, source, headingIds: headings.map(({ id }) => id) };
 };
 
 export const compileMarkdownDocument = (source: string) => {

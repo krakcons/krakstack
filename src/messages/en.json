@@ -1,4 +1,13 @@
 {
+  "markdown_editor_demo_label": "Document",
+  "markdown_editor_demo_source": "Markdown value",
+  "markdown_editor_demo_preview": "Rendered Markdown",
+  "markdown_editor_demo_mode": "Editor layout",
+  "markdown_editor_demo_standard": "Standard",
+  "markdown_editor_demo_compact": "Compact",
+  "markdown_editor_demo_reset": "Reset document",
+  "markdown_editor_demo_first_name": "First name",
+  "markdown_editor_demo_document": "## A short note\n\nSelect a few words and make them **bold** or _italic_.\n\n- Write in the editor\n- Copy the Markdown below",
   "agent_example_name": "Name",
   "agent_example_description": "Description",
   "agent_example_name_required": "Enter a name.",

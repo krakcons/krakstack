@@ -9,6 +9,8 @@
     "src/lib/rich-text/registry-item.json",
     "src/components/rich-text-editor/react/registry-item.json",
     "src/components/rich-text-editor/html/registry-item.json",
+    "src/components/markdown-input/react/registry-item.json",
+    "src/components/markdown-input/html/registry-item.json",
     "src/lib/email-document/registry-item.json",
     "src/components/email-editor/react/registry-item.json",
     "src/components/email-editor/html/registry-item.json",

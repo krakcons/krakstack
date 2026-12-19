@@ -35,6 +35,7 @@ export const shadcnPrimitives = new Set([
   "table",
   "tabs",
   "textarea",
+  "toggle-group",
   "tooltip",
   "trace",
 ]);

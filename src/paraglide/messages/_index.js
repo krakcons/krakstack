@@ -2,6 +2,15 @@
 import { getLocale, experimentalStaticLocale } from "../runtime.js"
 
 /** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+/** @typedef {{}} Markdown_Editor_Demo_LabelInputs */
+/** @typedef {{}} Markdown_Editor_Demo_SourceInputs */
+/** @typedef {{}} Markdown_Editor_Demo_PreviewInputs */
+/** @typedef {{}} Markdown_Editor_Demo_ModeInputs */
+/** @typedef {{}} Markdown_Editor_Demo_StandardInputs */
+/** @typedef {{}} Markdown_Editor_Demo_CompactInputs */
+/** @typedef {{}} Markdown_Editor_Demo_ResetInputs */
+/** @typedef {{}} Markdown_Editor_Demo_First_NameInputs */
+/** @typedef {{}} Markdown_Editor_Demo_DocumentInputs */
 /** @typedef {{}} Agent_Example_NameInputs */
 /** @typedef {{}} Agent_Example_DescriptionInputs */
 /** @typedef {{}} Agent_Example_Name_RequiredInputs */
@@ -742,6 +751,132 @@ import { getLocale, experimentalStaticLocale } from "../runtime.js"
 /** @typedef {{}} Docs_Section_RegistryInputs */
 import * as __en from "./en.js"
 import * as __fr from "./fr.js"
+/**
+* | output |
+* | --- |
+* | "Document" |
+*
+* @param {Markdown_Editor_Demo_LabelInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_label = /** @type {((inputs?: Markdown_Editor_Demo_LabelInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_LabelInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_label(inputs)
+	return __fr.markdown_editor_demo_label(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Markdown value" |
+*
+* @param {Markdown_Editor_Demo_SourceInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_source = /** @type {((inputs?: Markdown_Editor_Demo_SourceInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_SourceInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_source(inputs)
+	return __fr.markdown_editor_demo_source(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Rendered Markdown" |
+*
+* @param {Markdown_Editor_Demo_PreviewInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_preview = /** @type {((inputs?: Markdown_Editor_Demo_PreviewInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_PreviewInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_preview(inputs)
+	return __fr.markdown_editor_demo_preview(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Editor layout" |
+*
+* @param {Markdown_Editor_Demo_ModeInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_mode = /** @type {((inputs?: Markdown_Editor_Demo_ModeInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_ModeInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_mode(inputs)
+	return __fr.markdown_editor_demo_mode(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Standard" |
+*
+* @param {Markdown_Editor_Demo_StandardInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_standard = /** @type {((inputs?: Markdown_Editor_Demo_StandardInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_StandardInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_standard(inputs)
+	return __fr.markdown_editor_demo_standard(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Compact" |
+*
+* @param {Markdown_Editor_Demo_CompactInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_compact = /** @type {((inputs?: Markdown_Editor_Demo_CompactInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_CompactInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_compact(inputs)
+	return __fr.markdown_editor_demo_compact(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "Reset document" |
+*
+* @param {Markdown_Editor_Demo_ResetInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_reset = /** @type {((inputs?: Markdown_Editor_Demo_ResetInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_ResetInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_reset(inputs)
+	return __fr.markdown_editor_demo_reset(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "First name" |
+*
+* @param {Markdown_Editor_Demo_First_NameInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_first_name = /** @type {((inputs?: Markdown_Editor_Demo_First_NameInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_First_NameInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_first_name(inputs)
+	return __fr.markdown_editor_demo_first_name(inputs)
+});
+/**
+* | output |
+* | --- |
+* | "## A short note Select a few words and make them **bold** or _italic_. - Write in the editor - Copy the Markdown below" |
+*
+* @param {Markdown_Editor_Demo_DocumentInputs} inputs
+* @param {{ locale?: "en" | "fr" }} options
+* @returns {LocalizedString}
+*/
+export const markdown_editor_demo_document = /** @type {((inputs?: Markdown_Editor_Demo_DocumentInputs, options?: { locale?: "en" | "fr" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Markdown_Editor_Demo_DocumentInputs, { locale?: "en" | "fr" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "en") return __en.markdown_editor_demo_document(inputs)
+	return __fr.markdown_editor_demo_document(inputs)
+});
 /**
 * | output |
 * | --- |
