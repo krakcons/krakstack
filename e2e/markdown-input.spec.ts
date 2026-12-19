@@ -7,6 +7,40 @@ const layoutButton = (demo: Locator, name: "Standard" | "Compact") =>
     .getByRole("button", { name, exact: true });
 
 for (const platform of ["React", "Effect UI HTML"]) {
+  test(`${platform} moves the slash hint with the caret in an empty document`, async ({
+    page,
+  }) => {
+    await page.goto(`${origin}/en/docs/markdown-input`);
+    const tabs = page.locator("[data-markdown-preview-tabs]");
+    await tabs.getByRole("tab", { name: platform, exact: true }).click();
+    const demo = tabs.getByRole("tabpanel", { name: platform, exact: true });
+    const input = demo.getByRole("textbox", { name: "Document", exact: true });
+    const hint = demo.getByText("Press / for options", { exact: true });
+
+    await expect(input).toBeEditable();
+    await input.fill("");
+    await input.press("Enter");
+    await expect(hint).toBeVisible();
+    const hintTop = () =>
+      hint.evaluate((element) => element.getBoundingClientRect().top);
+    const secondLine = await hintTop();
+    const firstLine = await input.evaluate(
+      (element) =>
+        element.getBoundingClientRect().top +
+        parseFloat(getComputedStyle(element).paddingTop),
+    );
+    expect(secondLine).toBeGreaterThan(firstLine);
+    await input.press("Enter");
+    await expect.poll(hintTop).toBeGreaterThan(secondLine);
+    await input.press("ArrowUp");
+    await expect.poll(hintTop).toBeCloseTo(secondLine);
+    await input.press("/");
+    await expect(
+      demo.getByRole("listbox", { name: "Insert content" }),
+    ).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  });
+
   test(`${platform} keeps links when applying inline code and dismisses the variable picker with Escape`, async ({
     page,
   }) => {

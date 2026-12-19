@@ -364,7 +364,9 @@ export const MarkdownInput = ({ onChange, ...props }: MarkdownInputProps) => {
         aria-readonly={!editable}
         aria-placeholder={editable && showSlash ? copy.placeholder : undefined}
         data-placeholder={
-          editable && showSlash && !value.trim() ? copy.placeholder : undefined
+          editable && showSlash && !value.trim() && !slashHint
+            ? copy.placeholder
+            : undefined
         }
         aria-controls={menu ? menuId : undefined}
         aria-activedescendant={
@@ -414,7 +416,7 @@ export const MarkdownInput = ({ onChange, ...props }: MarkdownInputProps) => {
             </span>
           </div>
         ))}
-      {editable && showSlash && !!value.trim() && slashHint && (
+      {editable && showSlash && slashHint && (
         <span
           aria-hidden="true"
           className={classes.slashHint}

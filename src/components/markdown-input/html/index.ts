@@ -357,7 +357,7 @@ export const MarkdownInput = Html.component({
             "aria-placeholder":
               editable && showSlash ? copy.placeholder : undefined,
             "data-placeholder":
-              editable && showSlash && !value.trim()
+              editable && showSlash && !value.trim() && !slashHint
                 ? copy.placeholder
                 : undefined,
             "aria-controls": menu ? menuId : undefined,
@@ -425,7 +425,6 @@ export const MarkdownInput = Html.component({
           ),
         editable &&
           showSlash &&
-          !!value.trim() &&
           slashHint &&
           h.span
             .attr("aria-hidden", "true")
