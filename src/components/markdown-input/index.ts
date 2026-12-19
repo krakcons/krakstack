@@ -8,10 +8,17 @@ import {
   MarkdownMenuItem,
   MarkdownTools,
   MarkdownToolbar,
-  MarkdownVariableKey,
+  MarkdownSurfaceAction as Action,
+  MarkdownSurfaceRequest,
+  headingFormats,
+  slashFormats,
+  toolbarBlocks,
+  toolbarHeadings,
   type MarkdownInputFeatures,
   type MarkdownInputVariable,
 } from "./schema";
+
+export { headingFormats, slashFormats, toolbarBlocks, toolbarHeadings };
 
 const defaults = {
   en: {
@@ -143,7 +150,6 @@ const HistoryAvailability = Schema.Struct({
   redo: Schema.Boolean,
 }).annotate({ identifier: "MarkdownInputHistoryAvailability" });
 
-export const headingFormats = ["heading1", "heading2", "heading3"] as const;
 const ActiveHeading = Schema.NullOr(Schema.Literals(headingFormats));
 
 const SlashHint = Schema.NullOr(
@@ -240,16 +246,6 @@ export const markdownInlineTools = (
 const emptyHistory = { undo: false, redo: false };
 
 export const toolbarHistory = ["undo", "redo"] as const;
-export const toolbarHeadings = ["paragraph", ...headingFormats] as const;
-export const toolbarBlocks = [
-  "bulletList",
-  "numberedList",
-  "taskList",
-  "quote",
-  "codeBlock",
-  "divider",
-] as const;
-export const slashFormats = [...toolbarHeadings, ...toolbarBlocks] as const;
 
 export const markdownToolbarGroups = (
   features: MarkdownInputFeatures | undefined,
@@ -310,16 +306,6 @@ export const markdownMenuItems = (
 export const markdownMenuKey = (item: typeof MarkdownMenuItem.Type) =>
   item._tag === "Block" ? item.format : `variable:${item.key}`;
 
-const Action = UiSchema.TaggedEnum({
-  Format: { format: MarkdownFormat, fromSlash: Schema.Boolean },
-  OpenLink: {},
-  SetLink: { href: Schema.NullOr(MarkdownInputLink) },
-  CloseLink: {},
-  ToggleMenu: { trigger: MarkdownToolbar },
-  InsertVariable: { key: MarkdownVariableKey, fromSlash: Schema.Boolean },
-  SetCodeLanguage: { id: Schema.Int, language: Schema.String },
-}).annotate({ identifier: "MarkdownInputAction" });
-
 export const markdownInputOptions = {
   name: "MarkdownInput",
   props: MarkdownInputPropsSchema,
@@ -344,22 +330,10 @@ export const markdownInputOptions = {
         invalid: Schema.Boolean,
       }),
     ),
-    request: Schema.NullOr(
-      Schema.Struct({ serial: Schema.Int, action: Action }),
-    ),
+    request: Schema.NullOr(MarkdownSurfaceRequest),
   }).annotate({ identifier: "MarkdownInputModel" }),
   restore: false,
 } as const;
-
-export const markdownSurfaceArgs = {
-  value: MarkdownInputPropsSchema.fields.value,
-  disabled: MarkdownInputPropsSchema.fields.disabled,
-  request: markdownInputOptions.model.fields.request,
-  slashItems: Schema.Array(MarkdownMenuItem),
-  taskLabel: Schema.String,
-  headingLabels: Schema.Array(Schema.String),
-  features: MarkdownInputPropsSchema.fields.features,
-};
 
 const definition = Component.define(markdownInputOptions);
 
@@ -407,7 +381,7 @@ const update = (
             $,
             message.format === "link"
               ? Action.OpenLink()
-              : Action.Format({ format: message.format, fromSlash: false }),
+              : Action.Format({ format: message.format }),
           );
     case "ToolsChanged": {
       const active =
@@ -463,7 +437,7 @@ const update = (
       if (fromSlash && $.props.features?.slashMenu === false) return $;
       if (item._tag === "Block")
         return fromSlash && formatEnabled($.props.features, item.format)
-          ? request($, Action.Format({ format: item.format, fromSlash }))
+          ? request($, Action.InsertBlock({ format: item.format }))
           : $;
       return $.props.features?.variables !== false &&
         $.props.variables?.some(({ key }) => key === item.key)

@@ -11,15 +11,16 @@ import {
   selectionToolbarEnabled,
   toolbarVariableMenuEnabled,
   markdownMenuKey,
-  markdownSurfaceArgs,
-  slashFormats,
 } from "./index";
 import { markdownInputClasses } from "./classes";
 import type {
   MarkdownFormat,
   MarkdownInputFeatures,
+  MarkdownSurfaceAction,
+  MarkdownSurfaceArgs,
   MarkdownToolbar,
   MarkdownTools,
+  slashFormats,
 } from "./schema";
 import {
   parseEditorMarkdown,
@@ -160,25 +161,43 @@ const browserCommands = {
 const closest = (node: Node, selector: string) =>
   (node instanceof Element ? node : node.parentElement)?.closest(selector);
 
+const selectRange = (selection: Selection, range: Range) => {
+  selection.removeAllRanges();
+  selection.addRange(range);
+};
+
+// Use a native edit to keep the replacement in the browser's undo history.
+const replaceRange = (
+  selection: Selection,
+  range: Range,
+  html: string,
+  previous: Range,
+) => {
+  selectRange(selection, range);
+  if (
+    range.startContainer.ownerDocument?.execCommand("insertHTML", false, html)
+  )
+    return true;
+  selectRange(selection, previous);
+  return false;
+};
+
 const headingTags = ["h1", "h2", "h3", "h4", "h5", "h6"];
+const headings = headingTags.join(",");
+const blockElements = `p,div,${headings},ul,ol,pre,blockquote,hr`;
 
 const blockBoundary = (node: ChildNode | undefined | null) =>
-  !node ||
-  (node instanceof HTMLElement &&
-    node.matches("br,p,div,h1,h2,h3,h4,h5,h6,ul,ol,pre,blockquote,hr"));
+  !node || (node instanceof HTMLElement && node.matches(`br,${blockElements}`));
 
 const emptySlashLine = (editor: HTMLDivElement, range: Range) => {
   if (!range.collapsed) return undefined;
   const caret = range.startContainer;
   const paragraph = closest(caret, "p,div");
   if (!paragraph || !editor.contains(paragraph)) return undefined;
-  const formatted = closest(caret, "li,pre,blockquote,h1,h2,h3,h4,h5,h6");
+  const formatted = closest(caret, `li,pre,blockquote,${headings}`);
   if (formatted && editor.contains(formatted)) return undefined;
 
-  if (
-    !paragraph.textContent &&
-    !paragraph.querySelector("div,p,ul,ol,pre,blockquote,hr,h1,h2,h3,h4,h5,h6")
-  )
+  if (!paragraph.textContent && !paragraph.querySelector(blockElements))
     return paragraph;
 
   if (caret !== editor) return undefined;
@@ -208,9 +227,6 @@ const blockMarkup = {
   taskList: `<ul><li>${taskCheckbox}<br></li></ul>`,
 } satisfies Record<(typeof slashFormats)[number], string>;
 
-const getBlockMarkup = (format: MarkdownFormat) =>
-  slashFormats.find((block) => block === format);
-
 const shortcutMarkup = (
   shortcut: NonNullable<ReturnType<typeof readBlockShortcut>>,
 ) => {
@@ -228,17 +244,10 @@ const shortcutMarkup = (
   }
 };
 
-const paragraphContents = (
-  editor: HTMLDivElement,
-  paragraph: Element,
-  text: Text,
-) => {
-  if (paragraph !== editor) {
-    const range = editor.ownerDocument.createRange();
-    range.selectNodeContents(paragraph);
-    return range;
-  }
-  return inlineRunContents(editor, text);
+const contentsOf = (element: Element) => {
+  const range = element.ownerDocument.createRange();
+  range.selectNodeContents(element);
+  return range;
 };
 
 const inlineRunContents = (block: Element, position: Node) => {
@@ -270,7 +279,7 @@ const mergeWithHeading = (
     paragraph.parentElement !== editor ||
     !heading ||
     !headingTags.includes(heading.localName) ||
-    paragraph.querySelector("p,div,ul,ol,pre,blockquote,hr,h1,h2,h3,h4,h5,h6")
+    paragraph.querySelector(blockElements)
   )
     return false;
 
@@ -295,13 +304,8 @@ const mergeWithHeading = (
   const replacement = document.createRange();
   replacement.setStart(heading, 0);
   replacement.setEnd(paragraph, paragraph.childNodes.length);
-  selection.removeAllRanges();
-  selection.addRange(replacement);
-  if (!document.execCommand("insertHTML", false, merged.outerHTML)) {
-    selection.removeAllRanges();
-    selection.addRange(caret);
+  if (!replaceRange(selection, replacement, merged.outerHTML, caret))
     return false;
-  }
 
   const inserted =
     selection.anchorNode && closest(selection.anchorNode, merged.localName);
@@ -333,7 +337,7 @@ const insertBlockShortcut = (
   const text = caret.startContainer;
   if (!(text instanceof Text)) return false;
   const paragraph = closest(text, "p,div");
-  const formatted = closest(text, "li,pre,code,blockquote,h1,h2,h3,h4,h5,h6");
+  const formatted = closest(text, `li,pre,code,blockquote,${headings}`);
   if (
     !paragraph ||
     !editor.contains(paragraph) ||
@@ -342,7 +346,10 @@ const insertBlockShortcut = (
     return false;
 
   const document = editor.ownerDocument;
-  const contents = paragraphContents(editor, paragraph, text);
+  const contents =
+    paragraph === editor
+      ? inlineRunContents(editor, text)
+      : contentsOf(paragraph);
   const marker = contents.cloneRange();
   marker.setEnd(text, caret.startOffset);
   const shortcut = readBlockShortcut(marker.toString());
@@ -373,20 +380,13 @@ const insertBlockShortcut = (
   }
 
   // Replace the marker and the existing paragraph in one undoable operation.
-  selection.removeAllRanges();
-  selection.addRange(replaced);
-  if (document.execCommand("insertHTML", false, markup)) {
-    if (caretTarget && selection.anchorNode) {
-      const target = closest(selection.anchorNode, caretTarget);
-      if (target && editor.contains(target))
-        selection.collapse(target, shortcut.format === "taskList" ? 1 : 0);
-    }
-    return true;
+  if (!replaceRange(selection, replaced, markup, caret)) return false;
+  if (caretTarget && selection.anchorNode) {
+    const target = closest(selection.anchorNode, caretTarget);
+    if (target && editor.contains(target))
+      selection.collapse(target, shortcut.format === "taskList" ? 1 : 0);
   }
-
-  selection.removeAllRanges();
-  selection.addRange(caret);
-  return false;
+  return true;
 };
 
 const placeTaskCaret = (selection: Selection, task: Element) => {
@@ -398,8 +398,7 @@ const placeTaskCaret = (selection: Selection, task: Element) => {
   const caret = task.ownerDocument.createRange();
   caret.setStartAfter(task);
   caret.collapse(true);
-  selection.removeAllRanges();
-  selection.addRange(caret);
+  selectRange(selection, caret);
 };
 
 const matchTask = (editor: HTMLDivElement, selection: Selection | null) => {
@@ -409,19 +408,16 @@ const matchTask = (editor: HTMLDivElement, selection: Selection | null) => {
   if (!item || !editor.contains(item) || item.querySelector(taskItemCheckbox))
     return false;
   const offset = selection.anchorOffset;
-  const marker = editor.ownerDocument.createRange();
-  marker.selectNodeContents(item);
+  const marker = contentsOf(item);
   marker.setEnd(text, offset);
   const checked = readTaskMarker(marker.toString());
   if (checked === undefined) return false;
-  const tail = editor.ownerDocument.createRange();
-  tail.selectNodeContents(item);
+  const tail = contentsOf(item);
   tail.setStart(text, offset);
   const emptyTail =
     !tail.toString() && !tail.cloneContents().querySelector("ul,ol,hr,input");
   if (emptyTail) marker.setEnd(item, item.childNodes.length);
-  selection.removeAllRanges();
-  selection.addRange(marker);
+  selectRange(selection, marker);
   if (
     editor.ownerDocument.execCommand("insertHTML", false, taskInput(checked))
   ) {
@@ -447,8 +443,7 @@ const toggleTaskList = (editor: HTMLDivElement, selection: Selection) => {
   const range = document.createRange();
   if (task) range.selectNode(task);
   else range.setStart(item, 0);
-  selection.removeAllRanges();
-  selection.addRange(range);
+  selectRange(selection, range);
   if (task) document.execCommand("delete");
   else document.execCommand("insertHTML", false, taskCheckbox);
 };
@@ -468,8 +463,7 @@ const toggleTaskCheckbox = (
   editor.focus({ preventScroll: true });
   const marker = document.createRange();
   marker.selectNode(task);
-  selection.removeAllRanges();
-  selection.addRange(marker);
+  selectRange(selection, marker);
   document.execCommand("insertHTML", false, replacement.outerHTML);
   if (editor.contains(task)) return false;
 
@@ -516,17 +510,8 @@ const continueTask = (editor: HTMLDivElement, selection: Selection | null) => {
   const fragment = editor.ownerDocument.createElement(list.localName);
   fragment.append(before, after);
 
-  const replacement = editor.ownerDocument.createRange();
-  replacement.selectNodeContents(item);
-  selection.removeAllRanges();
-  selection.addRange(replacement);
-  if (
-    !editor.ownerDocument.execCommand("insertHTML", false, fragment.outerHTML)
-  ) {
-    selection.removeAllRanges();
-    selection.addRange(caret);
+  if (!replaceRange(selection, contentsOf(item), fragment.outerHTML, caret))
     return false;
-  }
   const next = list.children[itemIndex + 1];
   const nextTask = next?.querySelector(taskItemCheckbox);
   if (nextTask) placeTaskCaret(selection, nextTask);
@@ -556,8 +541,7 @@ const exitEmptyListItem = (
   if (task) {
     const range = editor.ownerDocument.createRange();
     range.selectNode(task);
-    selection.removeAllRanges();
-    selection.addRange(range);
+    selectRange(selection, range);
     editor.ownerDocument.execCommand("delete");
   }
   return editor.ownerDocument.execCommand(command);
@@ -609,13 +593,7 @@ const wrapCodeInLink = (
 
   const replacement = link.ownerDocument.createRange();
   replacement.selectNode(link);
-  selection.removeAllRanges();
-  selection.addRange(replacement);
-  if (link.ownerDocument.execCommand("insertHTML", false, clone.outerHTML))
-    return true;
-  selection.removeAllRanges();
-  selection.addRange(range);
-  return false;
+  return replaceRange(selection, replacement, clone.outerHTML, range);
 };
 
 const toggleCode = (
@@ -624,7 +602,7 @@ const toggleCode = (
   range: Range,
 ) => {
   const document = editor.ownerDocument;
-  const blocks = "p,div,li,h1,h2,h3,h4,h5,h6";
+  const blocks = `p,div,li,${headings}`;
   const block = closest(range.startContainer, blocks);
   if (
     !block ||
@@ -657,13 +635,7 @@ const toggleCode = (
       caretOffset = beforeCaret.toString().length;
     }
     const collapsed = range.collapsed;
-    selection.removeAllRanges();
-    selection.addRange(contents);
-    if (!document.execCommand("insertHTML", false, fragment.innerHTML)) {
-      selection.removeAllRanges();
-      selection.addRange(range);
-      return;
-    }
+    if (!replaceRange(selection, contents, fragment.innerHTML, range)) return;
     const inserted = block.querySelector(`[${marker}]`);
     if (inserted) {
       inserted.removeAttribute(marker);
@@ -701,9 +673,38 @@ const toggleCode = (
   }
 };
 
-export type MarkdownSurfaceArgs = Schema.Struct.Type<
-  typeof markdownSurfaceArgs
->;
+const handleEditingShortcut = (
+  event: InputEvent,
+  editor: HTMLDivElement,
+  selection: Selection | null,
+  features: MarkdownInputFeatures | undefined,
+) => {
+  switch (event.inputType) {
+    case "insertText":
+      return (
+        event.data === " " &&
+        features?.shortcuts !== false &&
+        ((formatEnabled(features, "taskList") &&
+          matchTask(editor, selection)) ||
+          insertBlockShortcut(editor, selection, features))
+      );
+    case "deleteContentBackward":
+      return (
+        mergeWithHeading(editor, selection) ||
+        exitEmptyListItem(editor, selection)
+      );
+    case "insertParagraph":
+      return continueTask(editor, selection);
+    default:
+      return false;
+  }
+};
+
+const nativeInlineFormats = new Map<string, MarkdownFormat>([
+  ["formatBold", "bold"],
+  ["formatItalic", "italic"],
+  ["formatStrikeThrough", "strike"],
+]);
 
 export const runMarkdownSurface = Effect.fnUntraced(function* (
   node: HTMLDivElement,
@@ -950,24 +951,27 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
     send(Message.SlashHintChanged({ hint }));
   };
   const setTools = (next: typeof MarkdownTools.Type) => {
+    const previous = tools;
+    if (next === previous) return;
     if (
-      next?.kind === tools?.kind &&
-      next?.x === tools?.x &&
-      next?.y === tools?.y &&
-      next?.trigger === tools?.trigger &&
-      next?.toolbarQuery === tools?.toolbarQuery &&
-      next?.selectionPosition?.x === tools?.selectionPosition?.x &&
-      next?.selectionPosition?.y === tools?.selectionPosition?.y &&
-      next?.maxHeight === tools?.maxHeight &&
-      next?.items.length === tools?.items.length &&
-      next?.items.every((item, index) => {
-        const previous = tools?.items[index];
+      next &&
+      previous &&
+      next.kind === previous.kind &&
+      next.x === previous.x &&
+      next.y === previous.y &&
+      next.trigger === previous.trigger &&
+      next.toolbarQuery === previous.toolbarQuery &&
+      next.selectionPosition?.x === previous.selectionPosition?.x &&
+      next.selectionPosition?.y === previous.selectionPosition?.y &&
+      next.maxHeight === previous.maxHeight &&
+      next.items.length === previous.items.length &&
+      next.items.every((item, index) => {
+        const previousItem = previous.items[index];
         return (
-          previous &&
-          markdownMenuKey(item) === markdownMenuKey(previous) &&
-          item.label === previous.label
+          markdownMenuKey(item) === markdownMenuKey(previousItem) &&
+          item.label === previousItem.label
         );
-      }) !== false
+      })
     )
       return;
     tools = next;
@@ -1032,14 +1036,7 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
       return;
     }
     const range = selection.getRangeAt(0);
-    if (!inside(range)) {
-      syncLink(focused);
-      setSlashHint(null);
-      closeTools();
-      updateMarks();
-      return;
-    }
-    if (closest(range.commonAncestorContainer, "pre")) {
+    if (!inside(range) || closest(range.commonAncestorContainer, "pre")) {
       syncLink(focused);
       setSlashHint(null);
       closeTools();
@@ -1085,11 +1082,7 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
     const above =
       topEdge >= 43 &&
       (topEdge - surface.top >= 43 || bottom + 43 > viewport.clientHeight);
-    const selectionWidth = current.slashItems.some(
-      (item) => item._tag === "Variable",
-    )
-      ? 208
-      : 170;
+    const selectionWidth = hasVariables() ? 208 : 170;
     const selectionPosition = {
       x: Math.max(
         4,
@@ -1192,9 +1185,7 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
   };
   const syncHeadingPlaceholders = () => {
     const attribute = "data-heading-placeholder";
-    for (const heading of node.querySelectorAll(
-      `${headingTags.join(",")},[${attribute}]`,
-    )) {
+    for (const heading of node.querySelectorAll(`${headings},[${attribute}]`)) {
       const label =
         editable() && !heading.textContent.trim()
           ? current.headingLabels[headingTags.indexOf(heading.localName)]
@@ -1427,12 +1418,11 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
   node.addEventListener(
     "beforeinput",
     (event) => {
+      const editing = !event.isComposing && !composing && editable();
       if (
+        editing &&
         event.inputType === "insertText" &&
         event.data === "/" &&
-        !event.isComposing &&
-        !composing &&
-        editable() &&
         canOpenSlash() &&
         selection?.rangeCount
       ) {
@@ -1440,22 +1430,10 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
           emptySlashLine(node, selection.getRangeAt(0)) !== undefined;
       }
       if (
+        editing &&
         event.cancelable &&
-        !event.isComposing &&
-        !composing &&
         replacement === undefined &&
-        editable() &&
-        ((event.inputType === "insertText" &&
-          event.data === " " &&
-          current.features?.shortcuts !== false &&
-          ((formatEnabled(current.features, "taskList") &&
-            matchTask(node, selection)) ||
-            insertBlockShortcut(node, selection, current.features))) ||
-          (event.inputType === "deleteContentBackward" &&
-            (mergeWithHeading(node, selection) ||
-              exitEmptyListItem(node, selection))) ||
-          (event.inputType === "insertParagraph" &&
-            continueTask(node, selection)))
+        handleEditingShortcut(event, node, selection, current.features)
       ) {
         event.preventDefault();
         syncTasks();
@@ -1463,24 +1441,169 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
         publish();
         return;
       }
-      switch (event.inputType) {
-        case "formatBold":
-          if (!formatEnabled(current.features, "bold")) event.preventDefault();
-          break;
-        case "formatItalic":
-          if (!formatEnabled(current.features, "italic"))
-            event.preventDefault();
-          break;
-        case "formatStrikeThrough":
-          if (!formatEnabled(current.features, "strike"))
-            event.preventDefault();
-          break;
-        default:
-          if (event.inputType.startsWith("format")) event.preventDefault();
-      }
+      if (!event.inputType.startsWith("format")) return;
+      const format = nativeInlineFormats.get(event.inputType);
+      if (!format || !formatEnabled(current.features, format))
+        event.preventDefault();
     },
     options,
   );
+
+  const applyRequest = (action: typeof MarkdownSurfaceAction.Type) => {
+    if (!editable() || composing || !selection) return;
+    if (action._tag === "SetCodeLanguage") {
+      if (current.features?.codeLanguage === false) return;
+      const block = Array.from(node.querySelectorAll("pre")).find(
+        (block) => codeBlockIds.get(block) === action.id,
+      );
+      if (!block) return;
+      // The info string needs a language token before its metadata.
+      const language =
+        action.language || (block.dataset.meta ? "plaintext" : "");
+      if (language) block.dataset.language = language;
+      else delete block.dataset.language;
+      publish();
+      return;
+    }
+
+    const editedLink = linkTarget;
+    // Restoring focus can trigger link detection before the selection is restored.
+    if (action._tag === "CloseLink" || action._tag === "SetLink") {
+      applyingLink = true;
+      hideLink(true);
+    }
+    node.focus({ preventScroll: true });
+    if (savedRange && inside(savedRange)) {
+      selectRange(selection, savedRange);
+    } else if (!selection.rangeCount || !inside(selection.getRangeAt(0))) {
+      selection.collapse(node, node.childNodes.length);
+    }
+    applyingLink = false;
+    if (!selection.rangeCount) return;
+    const range = selection.getRangeAt(0);
+
+    switch (action._tag) {
+      case "CloseLink":
+        return;
+      case "OpenLink":
+        if (formatEnabled(current.features, "link"))
+          openLink(range, linkAt(range), true);
+        return;
+      case "ToggleMenu": {
+        if (!canOpenToolbarMenu(action.trigger)) return;
+        if (toolbarMenu?.trigger === action.trigger) {
+          closeTools();
+          return;
+        }
+        const code = closest(range.startContainer, "code,pre");
+        if (code && node.contains(code)) return;
+        hideLink(true);
+        slashText = undefined;
+        toolbarMenu = { trigger: action.trigger, query: "" };
+        syncTools();
+        return;
+      }
+      case "InsertVariable": {
+        if (!action.fromSlash && !toolbarMenu) return;
+        const marker = action.fromSlash ? slashRange(range) : range;
+        if (
+          !marker ||
+          !current.slashItems.some(
+            (item) => item._tag === "Variable" && item.key === action.key,
+          )
+        )
+          return;
+        closeTools();
+        selectRange(selection, marker);
+        document.execCommand("insertText", false, `{{${action.key}}}`);
+        break;
+      }
+      case "SetLink": {
+        if (!editedLink || !formatEnabled(current.features, "link")) return;
+        const { range: target, anchor } = editedLink;
+        if (anchor && node.contains(anchor)) target.selectNodeContents(anchor);
+        selectRange(selection, target);
+        applyingLink = true;
+        if (action.href === null) document.execCommand("unlink");
+        else if (!target.collapsed) {
+          document.execCommand("createLink", false, action.href);
+          selection.collapseToEnd();
+        } else {
+          const link = document.createElement("a");
+          link.setAttribute("href", action.href);
+          link.textContent = action.href;
+          document.execCommand("insertHTML", false, link.outerHTML);
+        }
+        dismissedLink = selection.rangeCount
+          ? linkAt(selection.getRangeAt(0))
+          : undefined;
+        applyingLink = false;
+        break;
+      }
+      case "InsertBlock": {
+        const { format } = action;
+        if (!formatEnabled(current.features, format)) return;
+        if (toolbarMenu) closeTools();
+        const marker = slashRange(range);
+        if (!marker) return;
+        slashText = undefined;
+        selectRange(selection, marker);
+        document.execCommand("insertHTML", false, blockMarkup[format]);
+        break;
+      }
+      case "Format": {
+        const { format } = action;
+        if (!formatEnabled(current.features, format)) return;
+        if (toolbarMenu) closeTools();
+        if (format === "code") toggleCode(node, selection, range);
+        else if (format === "taskList") toggleTaskList(node, selection);
+        else if ((format !== "undo" && format !== "redo") || history[format]) {
+          const [command, argument] = browserCommands[format];
+          document.execCommand(command, false, argument);
+        }
+        break;
+      }
+    }
+    syncTasks();
+    syncSelection();
+    updateHistory();
+    publish();
+  };
+
+  const updateArgs = Effect.fnUntraced(function* (args: MarkdownSurfaceArgs) {
+    const previous = current;
+    current = args;
+    const disabledChanged = previous.disabled !== current.disabled;
+    if (
+      previous.features !== current.features ||
+      previous.slashItems !== current.slashItems
+    ) {
+      syncTools();
+      syncCodeBlocks();
+    }
+    if (
+      disabledChanged ||
+      previous.headingLabels.some(
+        (label, index) => label !== current.headingLabels[index],
+      )
+    )
+      syncHeadingPlaceholders();
+    if (disabledChanged || previous.taskLabel !== current.taskLabel) {
+      syncTasks();
+      syncCodeBlocks();
+      updateHistory();
+      if (!editable()) closeTools();
+    }
+    if (previous.value !== current.value) {
+      const acknowledged = pending.indexOf(current.value);
+      if (acknowledged >= 0) pending.splice(0, acknowledged + 1);
+      else if (composing) replacement = current.value;
+      else yield* replace(current.value);
+    }
+    const { request } = current;
+    if (request && request.serial !== previous.request?.serial)
+      applyRequest(request.action);
+  });
 
   yield* Stream.merge(
     Stream.map(changes, (args) => ({ _tag: "Args" as const, args })),
@@ -1488,169 +1611,12 @@ export const runMarkdownSurface = Effect.fnUntraced(function* (
   ).pipe(
     Stream.runForEach(
       Effect.fnUntraced(function* (change) {
-        if (change._tag === "CompositionEnded") {
+        if (change._tag === "Args") yield* updateArgs(change.args);
+        else {
           composing = false;
           if (replacement !== undefined) yield* replace(replacement);
           else publish();
-          return;
         }
-        const previous = current;
-        current = change.args;
-        if (
-          previous.features !== current.features ||
-          previous.slashItems !== current.slashItems
-        ) {
-          syncTools();
-          syncCodeBlocks();
-        }
-        if (
-          previous.disabled !== current.disabled ||
-          previous.headingLabels.some(
-            (label, index) => label !== current.headingLabels[index],
-          )
-        )
-          syncHeadingPlaceholders();
-        if (
-          previous.disabled !== current.disabled ||
-          previous.taskLabel !== current.taskLabel
-        ) {
-          syncTasks();
-          syncCodeBlocks();
-          updateHistory();
-          if (!editable()) closeTools();
-        }
-        if (previous.value !== current.value) {
-          const acknowledged = pending.indexOf(current.value);
-          if (acknowledged >= 0) pending.splice(0, acknowledged + 1);
-          else if (composing) replacement = current.value;
-          else yield* replace(current.value);
-        }
-        if (
-          !current.request ||
-          current.request.serial === previous.request?.serial ||
-          !editable() ||
-          composing ||
-          !selection
-        )
-          return;
-
-        const { action } = current.request;
-        if (action._tag === "SetCodeLanguage") {
-          if (current.features?.codeLanguage === false) return;
-          const block = Array.from(node.querySelectorAll("pre")).find(
-            (block) => codeBlockIds.get(block) === action.id,
-          );
-          if (!block) return;
-          // The info string needs a language token before its metadata.
-          const language =
-            action.language || (block.dataset.meta ? "plaintext" : "");
-          if (language) block.dataset.language = language;
-          else delete block.dataset.language;
-          publish();
-          return;
-        }
-
-        const editedLink = linkTarget;
-        if (action._tag === "CloseLink" || action._tag === "SetLink") {
-          applyingLink = true;
-          hideLink(true);
-        }
-        node.focus({ preventScroll: true });
-        if (savedRange && inside(savedRange)) {
-          selection.removeAllRanges();
-          selection.addRange(savedRange);
-        } else if (!selection.rangeCount || !inside(selection.getRangeAt(0))) {
-          selection.collapse(node, node.childNodes.length);
-        }
-        applyingLink = false;
-        if (!selection.rangeCount) return;
-        const range = selection.getRangeAt(0);
-        if (action._tag === "CloseLink") return;
-        if (action._tag === "ToggleMenu") {
-          if (!canOpenToolbarMenu(action.trigger)) return;
-          if (toolbarMenu?.trigger === action.trigger) {
-            closeTools();
-            return;
-          }
-          const code = closest(range.startContainer, "code,pre");
-          if (!code || !node.contains(code)) {
-            hideLink(true);
-            slashText = undefined;
-            toolbarMenu = { trigger: action.trigger, query: "" };
-            syncTools();
-          }
-          return;
-        }
-        if (action._tag === "InsertVariable") {
-          if (!action.fromSlash && !toolbarMenu) return;
-          const marker = action.fromSlash ? slashRange(range) : range;
-          if (
-            !marker ||
-            !current.slashItems.some(
-              (item) => item._tag === "Variable" && item.key === action.key,
-            )
-          )
-            return;
-          closeTools();
-          selection.removeAllRanges();
-          selection.addRange(marker);
-          document.execCommand("insertText", false, `{{${action.key}}}`);
-        }
-        if (action._tag === "OpenLink") {
-          if (formatEnabled(current.features, "link"))
-            openLink(range, linkAt(range), true);
-          return;
-        }
-        if (action._tag === "SetLink") {
-          if (!editedLink || !formatEnabled(current.features, "link")) return;
-          const target = editedLink.range;
-          if (editedLink.anchor && node.contains(editedLink.anchor))
-            target.selectNodeContents(editedLink.anchor);
-          selection.removeAllRanges();
-          selection.addRange(target);
-          applyingLink = true;
-          if (action.href === null) document.execCommand("unlink");
-          else if (!target.collapsed) {
-            document.execCommand("createLink", false, action.href);
-            selection.collapseToEnd();
-          } else {
-            const link = document.createElement("a");
-            link.setAttribute("href", action.href);
-            link.textContent = action.href;
-            document.execCommand("insertHTML", false, link.outerHTML);
-          }
-          dismissedLink = selection.rangeCount
-            ? linkAt(selection.getRangeAt(0))
-            : undefined;
-          applyingLink = false;
-        }
-        if (action._tag === "Format") {
-          const { format } = action;
-          if (!formatEnabled(current.features, format)) return;
-          if (toolbarMenu) closeTools();
-          if (action.fromSlash) {
-            const marker = slashRange(range);
-            const block = getBlockMarkup(format);
-            if (!marker || !block) return;
-            slashText = undefined;
-            selection.removeAllRanges();
-            selection.addRange(marker);
-            document.execCommand("insertHTML", false, blockMarkup[block]);
-          } else if (format === "code") toggleCode(node, selection, range);
-          else if (format === "taskList") toggleTaskList(node, selection);
-          else if (
-            format !== "link" &&
-            ((format !== "undo" && format !== "redo") || history[format])
-          ) {
-            const [command, argument] = browserCommands[format];
-            // Native editing commands preserve the browser's undo transaction.
-            document.execCommand(command, false, argument);
-          }
-        }
-        syncTasks();
-        syncSelection();
-        updateHistory();
-        publish();
       }),
     ),
   );

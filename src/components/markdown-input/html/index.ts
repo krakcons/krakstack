@@ -40,7 +40,6 @@ import {
   markdownInputBehaviours,
   markdownInputMessages,
   markdownInputOptions,
-  markdownSurfaceArgs,
   markdownInlineTools,
   markdownInsertionMenu,
   markdownToolbarGroups,
@@ -49,7 +48,11 @@ import {
 } from "../index";
 import { markdownInputClasses as classes } from "../classes";
 import { parseEditorMarkdown } from "../markdown";
-import type { MarkdownFormat, MarkdownToolbar } from "../schema";
+import {
+  MarkdownSurfaceArgs,
+  type MarkdownFormat,
+  type MarkdownToolbar,
+} from "../schema";
 import {
   markdownInputViews,
   runMarkdownSurface,
@@ -67,7 +70,7 @@ export { resolveMarkdownVariables } from "../variables";
 
 const Attach = Mount.makeStream(
   "MarkdownInput.surface",
-  { args: markdownSurfaceArgs },
+  { args: MarkdownSurfaceArgs.fields },
   (node: HTMLDivElement, initial, changes) =>
     Stream.callback<typeof Message.Type>((queue) =>
       runMarkdownSurface(node, initial, changes, (message) => {

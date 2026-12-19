@@ -24,6 +24,22 @@ export const MarkdownFormat = Schema.Literals([
 
 export type MarkdownFormat = typeof MarkdownFormat.Type;
 
+export const headingFormats = ["heading1", "heading2", "heading3"] as const;
+export const toolbarHeadings = ["paragraph", ...headingFormats] as const;
+export const toolbarBlocks = [
+  "bulletList",
+  "numberedList",
+  "taskList",
+  "quote",
+  "codeBlock",
+  "divider",
+] as const;
+export const slashFormats = [...toolbarHeadings, ...toolbarBlocks] as const;
+
+const MarkdownBlockFormat = Schema.Literals(slashFormats).annotate({
+  identifier: "MarkdownBlockFormat",
+});
+
 const variableKeyPattern = "[a-zA-Z][a-zA-Z0-9_.-]{0,79}";
 export const markdownVariableToken = new RegExp(
   `(?<!\\{)\\{\\{(${variableKeyPattern})\\}\\}(?!\\})`,
@@ -45,7 +61,7 @@ const MarkdownCodeLanguage = Schema.String.check(
 ).annotate({ identifier: "MarkdownCodeLanguage" });
 
 export const MarkdownMenuItem = UiSchema.TaggedEnum({
-  Block: { format: MarkdownFormat, label: Schema.String },
+  Block: { format: MarkdownBlockFormat, label: Schema.String },
   Variable: MarkdownInputVariable.fields,
 }).annotate({ identifier: "MarkdownInputMenuItem" });
 
@@ -150,3 +166,35 @@ export const MarkdownInputPropsSchema = Schema.Struct({
 }).annotate({ identifier: "MarkdownInputProps" });
 
 export type MarkdownInputProps = typeof MarkdownInputPropsSchema.Type;
+
+export const MarkdownSurfaceAction = UiSchema.TaggedEnum({
+  Format: {
+    format: Schema.Literals(
+      MarkdownFormat.literals.filter((format) => format !== "link"),
+    ),
+  },
+  InsertBlock: { format: MarkdownBlockFormat },
+  OpenLink: {},
+  SetLink: { href: Schema.NullOr(MarkdownInputLink) },
+  CloseLink: {},
+  ToggleMenu: { trigger: MarkdownToolbar },
+  InsertVariable: { key: MarkdownVariableKey, fromSlash: Schema.Boolean },
+  SetCodeLanguage: { id: Schema.Int, language: Schema.String },
+}).annotate({ identifier: "MarkdownSurfaceAction" });
+
+export const MarkdownSurfaceRequest = Schema.Struct({
+  serial: Schema.Int,
+  action: MarkdownSurfaceAction,
+}).annotate({ identifier: "MarkdownSurfaceRequest" });
+
+export const MarkdownSurfaceArgs = Schema.Struct({
+  value: MarkdownInputPropsSchema.fields.value,
+  disabled: MarkdownInputPropsSchema.fields.disabled,
+  features: MarkdownInputPropsSchema.fields.features,
+  request: Schema.NullOr(MarkdownSurfaceRequest),
+  slashItems: Schema.Array(MarkdownMenuItem),
+  taskLabel: Schema.String,
+  headingLabels: Schema.Array(Schema.String),
+}).annotate({ identifier: "MarkdownSurfaceArgs" });
+
+export type MarkdownSurfaceArgs = typeof MarkdownSurfaceArgs.Type;

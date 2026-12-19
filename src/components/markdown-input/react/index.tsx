@@ -55,13 +55,10 @@ import {
 import type {
   MarkdownFormat,
   MarkdownInputProps as SharedProps,
+  MarkdownSurfaceArgs,
   MarkdownToolbar,
 } from "../schema";
-import {
-  runMarkdownSurface,
-  showMarkdownPopover,
-  type MarkdownSurfaceArgs,
-} from "../surface";
+import { runMarkdownSurface, showMarkdownPopover } from "../surface";
 
 export type MarkdownInputProps = SharedProps & {
   readonly onChange: (value: string) => void;
