@@ -1,11 +1,16 @@
-import { Effect, Redacted, Schema, Stream } from "effect";
+import { Effect, Predicate, Redacted, Schema, Stream } from "effect";
 import { Csv } from "effect/encoding";
 import { Command, Component, UiSchema } from "effect/ui";
+import { encodePdf } from "./pdf";
+import { encodeXlsx } from "./xlsx";
 import {
+  ExportCell,
   ExportFormat,
   ExportMenuPropsSchema,
+  type DocumentExportFormat,
   type ExportButtonProps,
   type ExportMenuProps,
+  type TabularExport,
 } from "./schema";
 
 export const exportLabels = ({
@@ -65,13 +70,11 @@ export const exportButtonBehaviours = { init: () => false, update };
 export const exportFormatActions = ({
   formats,
 }: Pick<ExportButtonProps, "formats">) =>
-  Array.from(new Set<ExportFormat>(formats ?? ["csv", "json"])).map(
-    (format) => ({
-      id: format,
-      label: format.toUpperCase(),
-      format,
-    }),
-  );
+  Array.from(new Set(formats ?? ExportFormat.literals)).map((format) => ({
+    id: format,
+    label: format.toUpperCase(),
+    format,
+  }));
 
 export type CsvValue = string | number | boolean | null | undefined;
 export const encodeCsv = (
@@ -89,17 +92,22 @@ export const encodeCsv = (
     ),
   );
 
-export const exportFilename = (name: string, extension: string) =>
-  name.includes(".")
-    ? name.replace(/\.[^/.]+$/, `.${extension}`)
-    : `${name}.${extension}`;
+export const exportFilename = (name: string, extension: string) => {
+  const basenameStart =
+    Math.max(name.lastIndexOf("/"), name.lastIndexOf("\\")) + 1;
+  const dot = name.lastIndexOf(".");
+  const stem = dot > basenameStart ? name.slice(0, dot) : name;
+  return `${stem}.${extension}`;
+};
 
 export const downloadBlob = (
-  content: string,
+  content: string | Blob,
   type: string,
   filename: string,
 ) => {
-  const url = window.URL.createObjectURL(new Blob([content], { type }));
+  const url = window.URL.createObjectURL(
+    Predicate.isString(content) ? new Blob([content], { type }) : content,
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -115,6 +123,7 @@ export const downloadBlob = (
 const JsonRecord = Schema.Record(Schema.String, Schema.Json);
 const isJsonRecord = Schema.is(JsonRecord);
 const isJsonArray = Schema.is(Schema.Array(Schema.Json));
+const isExportCell = Schema.is(ExportCell);
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Json));
 const encodePrettyJson = Schema.encodeSync(
   Schema.fromJsonString(Schema.Json, { space: 2 }),
@@ -124,24 +133,46 @@ const encodePrettyJson = Schema.encodeSync(
 const spreadsheetText = (value: string): string =>
   /^[\t\r\n]|^\s*[=+\-@＝＋－＠]/u.test(value) ? `'${value}` : value;
 
-const encodeJsonAsCsv = (data: typeof Schema.Json.Type) => {
+const jsonTable = (data: typeof Schema.Json.Type): TabularExport => {
   const rows = (isJsonArray(data) ? data : [data]).map((row) =>
     isJsonRecord(row) ? row : { value: row },
   );
   const fields = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
-  return encodeCsv(
-    fields.map(spreadsheetText),
-    rows.map((row) =>
+  return {
+    headers: fields,
+    rows: rows.map((row) =>
       fields.map((field) => {
-        const value = Object.hasOwn(row, field) ? row[field] : undefined;
-        if (typeof value === "string") return spreadsheetText(value);
-        return value !== null && typeof value === "object"
-          ? encodeJson(value)
-          : value;
+        const value = Object.hasOwn(row, field) ? (row[field] ?? null) : null;
+        return isExportCell(value) ? value : encodeJson(value);
       }),
     ),
-  );
+  };
 };
+
+const encodeJsonAsCsv = (table: TabularExport) =>
+  encodeCsv(
+    table.headers.map(spreadsheetText),
+    table.rows.map((row) =>
+      row.map((value) =>
+        Predicate.isString(value) ? spreadsheetText(value) : value,
+      ),
+    ),
+  );
+
+export const exportMimeTypes = {
+  csv: "text/csv;charset=utf-8",
+  json: "application/json;charset=utf-8",
+  pdf: "application/pdf",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+} as const;
+
+export const encodeExportDocument = (
+  table: TabularExport,
+  format: DocumentExportFormat,
+) =>
+  format === "pdf"
+    ? encodePdf(table, exportMimeTypes.pdf)
+    : encodeXlsx(table, exportMimeTypes.xlsx);
 
 export const exportFile = (
   data: typeof Schema.Json.Type,
@@ -149,11 +180,13 @@ export const exportFile = (
   fileName = "export",
 ) => ({
   filename: exportFilename(fileName, format),
-  content: format === "csv" ? encodeJsonAsCsv(data) : encodePrettyJson(data),
-  type:
-    format === "csv"
-      ? "text/csv;charset=utf-8"
-      : "application/json;charset=utf-8",
+  content:
+    format === "json"
+      ? encodePrettyJson(data)
+      : format === "csv"
+        ? encodeJsonAsCsv(jsonTable(data))
+        : encodeExportDocument(jsonTable(data), format),
+  type: exportMimeTypes[format],
 });
 
 export const isExportFormat = Schema.is(ExportFormat);
@@ -167,15 +200,20 @@ export const DownloadExport = Command.make(
   "ExportButton/Download",
   {
     args: {
-      filename: Schema.String,
-      content: Schema.Redacted(Schema.String, { disallowJsonEncode: true }),
-      type: Schema.String,
+      fileName: Schema.String,
+      data: Schema.Redacted(Schema.Json, { disallowJsonEncode: true }),
+      format: ExportFormat,
     },
   },
-  ({ filename, content, type }) =>
-    Effect.try(() =>
-      downloadBlob(Redacted.value(content), type, filename),
-    ).pipe(
+  ({ fileName, data, format }) =>
+    Effect.try(() => {
+      const { content, type, filename } = exportFile(
+        Redacted.value(data),
+        format,
+        fileName,
+      );
+      downloadBlob(content, type, filename);
+    }).pipe(
       Effect.match({
         onSuccess: () => DownloadMessage.Finished({ failed: false }),
         onFailure: () => DownloadMessage.Finished({ failed: true }),

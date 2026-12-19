@@ -6626,7 +6626,7 @@
       "name": "export-react",
       "type": "registry:component",
       "title": "Export",
-      "description": "Download JSON data as CSV or JSON.",
+      "description": "Download data as CSV, JSON, PDF, or XLSX.",
       "meta": {
         "createdAt": "2026-12-19",
         "updatedAt": "2026-12-19",
@@ -6635,8 +6635,8 @@
           "fr": "Exportation"
         },
         "description": {
-          "en": "Download JSON data as CSV or JSON from a standalone button.",
-          "fr": "Téléchargez des données JSON au format CSV ou JSON depuis un bouton autonome."
+          "en": "Download data as CSV, JSON, PDF, or XLSX from a standalone button.",
+          "fr": "Téléchargez des données au format CSV, JSON, PDF ou XLSX depuis un bouton autonome."
         },
         "section": "components",
         "order": 7,
@@ -6659,6 +6659,16 @@
           "path": "src/components/export/schema.ts",
           "type": "registry:lib",
           "target": "components/export/schema.ts"
+        },
+        {
+          "path": "src/components/export/pdf.ts",
+          "type": "registry:lib",
+          "target": "components/export/pdf.ts"
+        },
+        {
+          "path": "src/components/export/xlsx.ts",
+          "type": "registry:lib",
+          "target": "components/export/xlsx.ts"
         }
       ]
     },
@@ -6666,7 +6676,7 @@
       "name": "export",
       "type": "registry:component",
       "title": "Export",
-      "description": "Download JSON data as CSV or JSON.",
+      "description": "Download data as CSV, JSON, PDF, or XLSX.",
       "meta": {
         "createdAt": "2026-12-19",
         "updatedAt": "2026-12-19",
@@ -6675,8 +6685,8 @@
           "fr": "Exportation"
         },
         "description": {
-          "en": "Download JSON data as CSV or JSON from a standalone button.",
-          "fr": "Téléchargez des données JSON au format CSV ou JSON depuis un bouton autonome."
+          "en": "Download data as CSV, JSON, PDF, or XLSX from a standalone button.",
+          "fr": "Téléchargez des données au format CSV, JSON, PDF ou XLSX depuis un bouton autonome."
         },
         "section": "components",
         "order": 7,
@@ -6699,6 +6709,16 @@
           "path": "src/components/export/schema.ts",
           "type": "registry:lib",
           "target": "components/export/schema.ts"
+        },
+        {
+          "path": "src/components/export/pdf.ts",
+          "type": "registry:lib",
+          "target": "components/export/pdf.ts"
+        },
+        {
+          "path": "src/components/export/xlsx.ts",
+          "type": "registry:lib",
+          "target": "components/export/xlsx.ts"
         }
       ]
     },
@@ -6706,7 +6726,7 @@
       "name": "export-html",
       "type": "registry:component",
       "title": "Export (Effect UI HTML)",
-      "description": "Download JSON data as CSV or JSON.",
+      "description": "Download data as CSV, JSON, PDF, or XLSX.",
       "meta": {
         "createdAt": "2026-12-19",
         "updatedAt": "2026-12-19",
@@ -6729,6 +6749,16 @@
           "path": "src/components/export/schema.ts",
           "type": "registry:lib",
           "target": "components/export/schema.ts"
+        },
+        {
+          "path": "src/components/export/pdf.ts",
+          "type": "registry:lib",
+          "target": "components/export/pdf.ts"
+        },
+        {
+          "path": "src/components/export/xlsx.ts",
+          "type": "registry:lib",
+          "target": "components/export/xlsx.ts"
         },
         {
           "path": "src/lib/lucide-effect.ts",

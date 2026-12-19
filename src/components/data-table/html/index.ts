@@ -15,6 +15,7 @@ import {
 } from "@/components/filter/html";
 import { filterChoices } from "@/components/filter/index";
 import { ExportMenu } from "@/components/export/html";
+import { exportFormatActions, isExportFormat } from "@/components/export/index";
 import { ViewButton } from "@/components/view/html";
 import {
   MenuCheckboxItem,
@@ -1801,10 +1802,8 @@ export const DataTable = Html.component({
                     actions: [
                       ...(features.export.builtIn === false
                         ? []
-                        : (["csv", "json"] as const).map((format) => ({
-                            id: format,
-                            label: format.toUpperCase(),
-                            format,
+                        : exportFormatActions({}).map((action) => ({
+                            ...action,
                             disabled: blocked || !rows.length,
                           }))),
                       ...(features.export.actions ?? []).map(
@@ -1820,7 +1819,7 @@ export const DataTable = Html.component({
                   },
                   onEmit: {
                     Requested: ({ id }) =>
-                      id === "csv" || id === "json"
+                      isExportFormat(id)
                         ? Message.BuiltInExportRequested({ format: id, locale })
                         : Message.ExportRequested({
                             actionId: id.slice("custom:".length),

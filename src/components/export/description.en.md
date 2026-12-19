@@ -1,6 +1,6 @@
-`ExportButton` takes JSON data and downloads it in the selected format. It offers CSV and JSON by default. Set `formats` to limit the choices and `fileName` to name the download.
+`ExportButton` takes JSON data and downloads it as CSV, JSON, PDF, or XLSX. Set `formats` to limit the choices and `fileName` to name the download.
 
-CSV uses object keys as columns, leaves missing and null values blank, and writes nested objects and arrays as JSON within their cells. Scalar values use a `value` column. Formula-like text and headers get an apostrophe prefix so spreadsheets can treat them as text. JSON preserves the original structure and values.
+CSV, PDF, and XLSX use object keys as columns, leave missing and null values blank, and write nested objects and arrays as JSON within their cells. Scalar values use a `value` column. CSV prefixes formula-like text with an apostrophe; XLSX stores it as plain text and preserves native number and boolean cells. PDF creates printable image-based pages, so text cannot be selected. JSON preserves the original structure and values.
 
 Set `iconOnly` to always hide the visible label or `hideLabelOnMobile` to hide it on small screens. Both retain the accessible label.
 

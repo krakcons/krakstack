@@ -14,6 +14,7 @@ import {
 import { useState } from "react";
 import { afterEach, vi } from "vitest";
 import { Tag } from "lucide-react";
+import { encodeExportDocument } from "@/components/export/index";
 
 import {
   DataTable,
@@ -2509,7 +2510,7 @@ describe("DataTable model", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("offers custom actions alongside CSV/JSON and respects disabled actions", async () => {
+  it("offers custom actions alongside built-in formats and respects disabled actions", async () => {
     const onExport = vi.fn();
     const onDisabledExport = vi.fn();
     render(
@@ -2535,6 +2536,8 @@ describe("DataTable model", () => {
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(await screen.findByRole("menuitem", { name: "CSV" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "JSON" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "PDF" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "XLSX" })).toBeTruthy();
     fireEvent.click(screen.getByRole("menuitem", { name: "Unavailable" }));
     expect(onDisabledExport).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: "All results" }));
@@ -2625,6 +2628,70 @@ describe("DataTable model", () => {
       );
     },
   );
+
+  it("exports the current sorted page as a typed workbook", async () => {
+    const createObjectURL = vi.fn((_blob: Blob) => "blob:export");
+    vi.stubGlobal(
+      "URL",
+      class extends URL {
+        static override createObjectURL = createObjectURL;
+        static override revokeObjectURL = vi.fn();
+      },
+    );
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+    render(
+      <DataTable
+        columnDefs={[
+          { field: "name", headerName: "Name" },
+          { field: "score", headerName: "Score", type: "number" },
+        ]}
+        rowData={[...data, { id: "four", name: "Zed", score: 1 }]}
+        initialState={{
+          page: 0,
+          pageSize: 2,
+          globalFilter: "a",
+          sort: [{ id: "score", direction: "asc" }],
+        }}
+        features={{
+          export: { baseName: "records", scope: "currentPage" },
+          pagination: { mode: "client" },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "XLSX" }));
+
+    expect(click).toHaveBeenCalledOnce();
+    expect(click.mock.instances[0]).toHaveProperty("download", "records.xlsx");
+    const blob = createObjectURL.mock.calls[0]![0];
+    const expected = encodeExportDocument(
+      {
+        headers: ["Name", "Score"],
+        rows: [
+          ["Beta", 10],
+          ["Gamma", 20],
+        ],
+      },
+      "xlsx",
+    );
+    const readBytes = (file: Blob) =>
+      new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          resolve(
+            Schema.decodeUnknownSync(Schema.instanceOf(ArrayBuffer))(
+              reader.result,
+            ),
+          );
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    expect(new Uint8Array(await readBytes(blob))).toEqual(
+      new Uint8Array(await readBytes(expected)),
+    );
+  });
 
   it("opens nested column sorting controls", async () => {
     render(

@@ -14,7 +14,7 @@ Comme React, HTML accepte `initialState` pour initialiser la requête ou `state`
 
 La recherche, le tri, les filtres et la visibilité des colonnes sont activés par défaut. Désactivez ces commandes dans `features` ou individuellement avec `searchable`, `sortable`, `filterable` et `hideable`. Configurez `features.pagination` avec `{ mode: "client" }` pour paginer les résultats triés et filtrés, ou `{ mode: "server", rowCount }` pour afficher une page telle que fournie. En mode serveur, l’application traite `StateChanged` et fournit les lignes et le total.
 
-La barre d’outils utilise les composants autonomes `FilterButton` et `ViewButton`. Le menu d’affichage regroupe le tri, le regroupement, la disposition et la visibilité des colonnes.
+La barre d’outils utilise les composants autonomes `Filter` et `ViewButton`. Le menu d’affichage regroupe le tri, le regroupement, la disposition et la visibilité des colonnes.
 
 Si le total fourni par le serveur rend la page actuelle invalide, le tableau émet `StateChanged` pour la dernière page valide.
 
@@ -30,7 +30,7 @@ Activez `status.loading` pendant la récupération des lignes. Si aucune ligne n
 
 Un tableau vide affiche du texte localisé par défaut. Utilisez `status.emptyDescription` pour modifier la description ou passez `""` pour la masquer. Remplacez l’icône décorative avec `status.emptyIcon` (un nœud React ou une fonction de rendu d’icône Effect UI HTML), ou masquez-la avec `null`. Ajoutez une action sous le message avec `status.emptyContent` en React, ou avec `slots: { emptyContent: ... }` et `props.status.showEmptyContent: true` en HTML. Ces ajouts ne s’affichent pas lorsqu’une recherche ou un filtre ne donne aucun résultat.
 
-Les téléchargements CSV et JSON respectent le tri, les filtres et la visibilité des colonnes. Utilisez `scope: "currentPage"` pour exporter uniquement la page actuelle, ou fournissez des `actions` et traitez `ExportRequested`. Les grands tableaux HTML non groupés limitent le rendu aux lignes proches de la zone visible. Redimensionnez une colonne en faisant glisser sa poignée ou en utilisant les flèches du clavier quand elle a le focus.
+Les téléchargements CSV, JSON, PDF et XLSX respectent le tri, les filtres et la visibilité des colonnes. Utilisez `scope: "currentPage"` pour exporter uniquement la page actuelle, ou fournissez des `actions` et traitez `ExportRequested`. Les grands tableaux HTML non groupés limitent le rendu aux lignes proches de la zone visible. Redimensionnez une colonne en faisant glisser sa poignée ou en utilisant les flèches du clavier quand elle a le focus.
 
 ## Vue d’ensemble
 

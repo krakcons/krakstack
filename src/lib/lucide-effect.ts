@@ -45,8 +45,10 @@ import {
   RefreshCw as refreshCw,
   RotateCcw as rotateCcw,
   Rows3 as rows3,
+  ScanText as scanText,
   Search as search,
   Settings2 as settings2,
+  Table as table,
   TriangleAlert as triangleAlert,
   X as x,
   Archive as archive,
@@ -194,8 +196,10 @@ export const Paperclip = createLucideIcon(paperclip);
 export const RefreshCw = createLucideIcon(refreshCw);
 export const RotateCcw = createLucideIcon(rotateCcw);
 export const Rows3 = createLucideIcon(rows3);
+export const ScanText = createLucideIcon(scanText);
 export const Search = createLucideIcon(search);
 export const Settings2 = createLucideIcon(settings2);
+export const Table = createLucideIcon(table);
 export const TriangleAlert = createLucideIcon(triangleAlert);
 export const X = createLucideIcon(x);
 export const Archive = createLucideIcon(archive);

@@ -3,7 +3,7 @@
   "name": "export-html",
   "type": "registry:component",
   "title": "Export (Effect UI HTML)",
-  "description": "Download JSON data as CSV or JSON.",
+  "description": "Download data as CSV, JSON, PDF, or XLSX.",
   "meta": { "createdAt": "2026-12-19", "updatedAt": "2026-12-19" },
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
@@ -22,6 +22,16 @@
       "path": "src/components/export/schema.ts",
       "type": "registry:lib",
       "target": "components/export/schema.ts"
+    },
+    {
+      "path": "src/components/export/pdf.ts",
+      "type": "registry:lib",
+      "target": "components/export/pdf.ts"
+    },
+    {
+      "path": "src/components/export/xlsx.ts",
+      "type": "registry:lib",
+      "target": "components/export/xlsx.ts"
     },
     {
       "path": "src/lib/lucide-effect.ts",

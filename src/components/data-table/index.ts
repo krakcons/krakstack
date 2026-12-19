@@ -1,10 +1,25 @@
-import { DateTime, Effect, Option, Redacted, Schema, Stream } from "effect";
+import {
+  DateTime,
+  Effect,
+  Option,
+  Predicate,
+  Redacted,
+  Schema,
+  Stream,
+} from "effect";
 import {
   downloadBlob as downloadTableBlob,
   encodeCsv as encodeTableCsv,
+  encodeExportDocument,
   exportFilename as tableExportFilename,
+  exportMimeTypes,
   type CsvValue,
 } from "@/components/export/index";
+import {
+  DocumentExportFormat,
+  ExportFormat,
+  TabularExport,
+} from "@/components/export/schema";
 import { Command, Component, Subscription, UiSchema } from "effect/ui";
 import { ColumnFilter } from "@/components/filter/schema";
 import { DEFAULT_PAGE_SIZE } from "@/components/pagination/schema";
@@ -638,7 +653,7 @@ export const DataTableMessage = UiSchema.TaggedEnum({
   PreferencesLoaded: { preferences: Schema.NullOr(DataTablePreferencesSchema) },
   ItemActionRequested: eventFields.ItemActionRequested,
   BuiltInExportRequested: {
-    format: Schema.Literals(["csv", "json"]),
+    format: ExportFormat,
     locale: Schema.optionalKey(Schema.String),
   },
   ExportStarted: {},
@@ -1301,14 +1316,27 @@ const DownloadTable = Command.make(
   {
     args: {
       filename: Schema.String,
-      content: Schema.Redacted(Schema.String, { disallowJsonEncode: true }),
+      content: Schema.Redacted(
+        Schema.Union([
+          Schema.String,
+          Schema.Struct({ table: TabularExport, format: DocumentExportFormat }),
+        ]),
+        { disallowJsonEncode: true },
+      ),
       type: Schema.String,
     },
   },
   ({ filename, content, type }) =>
-    Effect.try(() =>
-      downloadTableBlob(Redacted.value(content), type, filename),
-    ).pipe(
+    Effect.try(() => {
+      const source = Redacted.value(content);
+      downloadTableBlob(
+        Predicate.isString(source)
+          ? source
+          : encodeExportDocument(source.table, source.format),
+        type,
+        filename,
+      );
+    }).pipe(
       Effect.match({
         onSuccess: () => DataTableMessage.ExportFinished({ failed: false }),
         onFailure: () => DataTableMessage.ExportFinished({ failed: true }),
@@ -1393,34 +1421,35 @@ const update: (
             enabled !== false && $.model.columnVisibility[id] !== false,
         ),
       ).filter(({ export: enabled }) => enabled !== false);
+      const headers = columns.map(({ headerName }) => headerName);
+      const values = rows.map((row) =>
+        columns.map((column) => tableExportValue(column, row, locale)),
+      );
       const content =
         format === "csv"
-          ? encodeTableCsv(
-              columns.map(({ headerName }) => headerName),
-              rows.map((row) =>
-                columns.map((column) => tableExportValue(column, row, locale)),
-              ),
-            )
-          : JSON.stringify(
-              rows.map((row) =>
-                Object.fromEntries(
-                  columns.map((column) => [
-                    column.id,
-                    tableExportValue(column, row, locale),
-                  ]),
+          ? encodeTableCsv(headers, values)
+          : format === "json"
+            ? JSON.stringify(
+                values.map((row) =>
+                  Object.fromEntries(
+                    columns.map(({ id }, index) => [id, row[index]]),
+                  ),
                 ),
-              ),
-              null,
-              2,
-            );
+                null,
+                2,
+              )
+            : {
+                format,
+                table: {
+                  headers,
+                  rows: values.map((row) => row.map((value) => value ?? null)),
+                },
+              };
       return $.evolve({ menu: null, exporting: true, exportFailed: false }).run(
         DownloadTable.make({
           content: Redacted.make(content),
           filename: tableExportFilename(feature.baseName, format),
-          type:
-            format === "csv"
-              ? "text/csv;charset=utf-8"
-              : "application/json;charset=utf-8",
+          type: exportMimeTypes[format],
         }),
       );
     },

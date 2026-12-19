@@ -1,9 +1,30 @@
 import { Schema } from "effect";
 
-export const ExportFormat = Schema.Literals(["csv", "json"]).annotate({
+export const documentExportFormats = ["pdf", "xlsx"] as const;
+export const ExportFormat = Schema.Literals([
+  "csv",
+  "json",
+  ...documentExportFormats,
+]).annotate({
   identifier: "ExportFormat",
 });
 export type ExportFormat = typeof ExportFormat.Type;
+
+export const DocumentExportFormat = Schema.Literals(
+  documentExportFormats,
+).annotate({
+  identifier: "DocumentExportFormat",
+});
+export type DocumentExportFormat = typeof DocumentExportFormat.Type;
+
+export const ExportCell = Schema.NullOr(
+  Schema.Union([Schema.String, Schema.Number, Schema.Boolean]),
+).annotate({ identifier: "ExportCell" });
+export const TabularExport = Schema.Struct({
+  headers: Schema.Array(Schema.String),
+  rows: Schema.Array(Schema.Array(ExportCell)),
+}).annotate({ identifier: "TabularExport" });
+export type TabularExport = typeof TabularExport.Type;
 
 const ExportAction = Schema.Struct({
   id: Schema.NonEmptyString,

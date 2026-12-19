@@ -32,7 +32,7 @@ Set `status.loading` while fetching rows. With no rows to display, the table sho
 
 An empty table uses localized text by default. Set `status.emptyDescription` to customize its description or pass `""` to hide it. To replace the decorative icon, pass `status.emptyIcon` as a React node or an Effect UI HTML icon renderer; `null` hides the icon. Place an action below the message with `status.emptyContent` in React, or pass `slots: { emptyContent: ... }` with `props.status.showEmptyContent: true` in HTML. These additions are not shown when a search or filter returns no matches.
 
-CSV and JSON downloads respect filtering, sorting, and column visibility. Set `scope: "currentPage"` to export only the current page, or supply application-owned `actions` and handle `ExportRequested`. Flat HTML tables window large row sets in their scroll container. Resize a column by dragging its handle or using the arrow keys when the handle is focused.
+CSV, JSON, PDF, and XLSX downloads respect filtering, sorting, and column visibility. Set `scope: "currentPage"` to export only the current page, or supply application-owned `actions` and handle `ExportRequested`. Flat HTML tables window large row sets in their scroll container. Resize a column by dragging its handle or using the arrow keys when the handle is focused.
 
 Set the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.
 
@@ -200,7 +200,7 @@ Client pagination processes `rowData` locally. Server pagination requires `rowCo
 
 ## Export
 
-Enable built-in CSV and JSON downloads with `features={{ export: { baseName: "assets" } }}`. By default, both formats export all filtered rows already supplied in `rowData`, in the current sort order, across client-side pages. Use `scope: "currentPage"` to export only the current page. Explicit `scope: "filteredRows"` remains supported but is no longer necessary. Both formats export visible columns, expand logical fields, and respect typed column export formatting. No additional server pages are fetched.
+Enable built-in CSV, JSON, PDF, and XLSX downloads with `features={{ export: { baseName: "assets" } }}`. By default, all formats export the filtered rows already supplied in `rowData`, in the current sort order, across client-side pages. Use `scope: "currentPage"` to export only the current page. Explicit `scope: "filteredRows"` remains supported but is no longer necessary. Exports include visible columns, expand logical fields, and respect typed column export formatting. No additional server pages are fetched.
 
 ### App-Provided Export Actions
 
@@ -230,7 +230,7 @@ Use optional `actions` for full-result server exports or other application-owned
 
 `exportAllMatching` and `reportExportError` are app-owned functions in this example. The app supplies its current filters and sorting, enforces server authorization, selects permitted fields, applies result limits, and downloads the response. The shared component does not infer API endpoints, fetch pages, or broaden data access.
 
-`builtIn` defaults to true, adding actions alongside CSV/JSON. Set it false to offer only app actions. Enabled app actions remain available even when the current page is empty. While an action runs, the export menu is disabled and marked `aria-busy`. Rejections and synchronous failures show a generic English/French alert, invoke optional `onError(error, action)`, and allow retry. Override the alert with locale-keyed `messages.exportFailed`. Custom errors are not displayed verbatim. Export progress and errors are transient and are not saved to local storage.
+`builtIn` defaults to true, adding actions alongside the built-in formats. Set it false to offer only app actions. Enabled app actions remain available even when the current page is empty. While an action runs, the export menu is disabled and marked `aria-busy`. Rejections and synchronous failures show a generic English/French alert, invoke optional `onError(error, action)`, and allow retry. Override the alert with locale-keyed `messages.exportFailed`. Custom errors are not displayed verbatim. Export progress and errors are transient and are not saved to local storage.
 
 For non-table views, `downloadCsv(headers, rows, fileName)` and `downloadJson(data, fileName)` remain available.
 

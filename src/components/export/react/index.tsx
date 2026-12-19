@@ -1,5 +1,12 @@
 import { Fragment, useState, type ReactElement, type ReactNode } from "react";
-import { Download, FileJson, FileText, RefreshCw } from "lucide-react";
+import {
+  Braces,
+  Download,
+  RefreshCw,
+  Rows3,
+  ScanText,
+  Table,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -31,7 +38,12 @@ export type ExportButtonProps = ExportButtonOptions & {
   trigger?: ReactElement;
 };
 
-const icons = { csv: FileText, json: FileJson };
+const icons = {
+  csv: Rows3,
+  json: Braces,
+  pdf: ScanText,
+  xlsx: Table,
+};
 
 export const ExportMenu = ({
   onExport,

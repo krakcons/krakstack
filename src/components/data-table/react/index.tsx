@@ -1,6 +1,6 @@
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import { useVirtualizer, useWindowVirtualizer } from "@tanstack/react-virtual";
-import { Formatter, Option, Schema } from "effect";
+import { Formatter, Option, Predicate, Schema } from "effect";
 import { Component, View } from "effect/ui";
 import {
   ArrowDown,
@@ -175,6 +175,11 @@ import {
 } from "@/components/filter/react";
 import { ViewButton } from "@/components/view/react";
 import { ExportMenu } from "@/components/export/react";
+import {
+  encodeExportDocument,
+  exportMimeTypes,
+} from "@/components/export/index";
+import { documentExportFormats } from "@/components/export/schema";
 
 export type DataTableBadgeOptions = {
   options?: readonly (DataTableBadgeOption & { icon?: ReactNode })[];
@@ -520,7 +525,7 @@ export interface DataTableDateOptions extends DataTableDateFormat {
   emptyLabel?: ReactNode;
   /** Placement of missing or invalid dates, independent of sort direction. */
   nulls?: "first" | "last";
-  /** ISO by default; applies to both CSV and JSON exports. */
+  /** ISO by default; applies to all built-in export formats. */
 }
 
 export interface DataTableDateTimeOptions
@@ -2154,6 +2159,43 @@ const DataTableToolbar = <TData extends RowData>({
                 exportFeature.baseName,
               ),
           },
+          ...documentExportFormats.map((format) => {
+            const action = {
+              id: format,
+              label: format.toUpperCase(),
+              disabled: !exportRows.length,
+              onExport: () => {
+                const content = encodeExportDocument(
+                  {
+                    headers: exportColumns.map(columnLabel),
+                    rows: exportRows.map((row) =>
+                      exportColumns.map((column) => {
+                        const value = getDataTableExportValue(
+                          row,
+                          column,
+                          store.config.locale,
+                        );
+                        if (value == null) return null;
+                        if (
+                          Predicate.isNumber(value) ||
+                          Predicate.isBoolean(value)
+                        )
+                          return value;
+                        return dataTableValueText(value);
+                      }),
+                    ),
+                  },
+                  format,
+                );
+                downloadTableBlob(
+                  content,
+                  exportMimeTypes[format],
+                  tableExportFilename(exportFeature.baseName, format),
+                );
+              },
+            };
+            return { ...action, format, run: () => void runExport(action) };
+          }),
         ]
       : []),
     ...exportActions.map((action, index) => ({

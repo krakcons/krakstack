@@ -1,6 +1,6 @@
-`ExportButton` reçoit des données JSON et les télécharge au format choisi. Il propose les formats CSV et JSON par défaut. Utilisez `formats` pour limiter les choix et `fileName` pour nommer le fichier.
+`ExportButton` reçoit des données JSON et les télécharge au format CSV, JSON, PDF ou XLSX. Utilisez `formats` pour limiter les choix et `fileName` pour nommer le fichier.
 
-Le CSV utilise les clés des objets comme colonnes, laisse les valeurs manquantes ou nulles vides et écrit les objets ou tableaux imbriqués en JSON dans les cellules. Les valeurs simples utilisent une colonne `value`. Une apostrophe est ajoutée devant les textes et les en-têtes qui ressemblent à des formules pour que les tableurs puissent les traiter comme du texte. Le format JSON conserve la structure et les valeurs d’origine.
+Les formats CSV, PDF et XLSX utilisent les clés des objets comme colonnes, laissent les valeurs manquantes ou nulles vides et écrivent les objets ou tableaux imbriqués en JSON dans les cellules. Les valeurs simples utilisent une colonne `value`. Le CSV ajoute une apostrophe devant les textes qui ressemblent à des formules. Le XLSX les conserve comme texte et préserve les types numériques et booléens. Le PDF crée des pages imprimables sous forme d’images : le texte ne peut pas être sélectionné. Le JSON conserve la structure et les valeurs d’origine.
 
 Activez `iconOnly` pour masquer le libellé visible en permanence, ou `hideLabelOnMobile` pour le masquer sur les petits écrans. Le nom accessible est conservé.
 

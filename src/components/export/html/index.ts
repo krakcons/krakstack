@@ -10,13 +10,19 @@ import {
   MenuTrigger,
 } from "@/components/effectcn/menu";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
-import { Download, FileJson, FileText, RefreshCw } from "@/lib/lucide-effect";
+import {
+  Braces,
+  Download,
+  RefreshCw,
+  Rows3,
+  ScanText,
+  Table,
+} from "@/lib/lucide-effect";
 import {
   exportButtonBehaviours,
   exportButtonOptions,
   exportDisabled,
   exportLabels,
-  exportFile,
   exportFormatActions,
   isExportFormat,
   DownloadExport,
@@ -27,7 +33,12 @@ import { ExportButtonPropsSchema } from "../schema";
 
 export type { ExportAction } from "../schema";
 
-const icons = { csv: FileText, json: FileJson };
+const icons = {
+  csv: Rows3,
+  json: Braces,
+  pdf: ScanText,
+  xlsx: Table,
+};
 const triggerFields = {
   customTrigger: Schema.optionalKey(Schema.Boolean),
   triggerClassName: Schema.optionalKey(Schema.String),
@@ -143,20 +154,14 @@ export const ExportButton = Html.component({
 }).make({
   init: () => false,
   update: {
-    Download: ($, { format }) => {
-      const { filename, content, type } = exportFile(
-        $.props.data,
-        format,
-        $.props.fileName,
-      );
-      return $.set(false).run(
+    Download: ($, { format }) =>
+      $.set(false).run(
         DownloadExport.make({
-          filename,
-          content: Redacted.make(content),
-          type,
+          fileName: $.props.fileName ?? "export",
+          data: Redacted.make($.props.data),
+          format,
         }),
-      );
-    },
+      ),
     Finished: (_, { failed }) => failed,
   },
   view: (h, failed) => {
