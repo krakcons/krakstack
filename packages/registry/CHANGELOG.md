@@ -1,5 +1,33 @@
 # @krak-stack/registry
 
+## 0.11.35
+
+### Patch Changes
+
+- b80dabe: Show a centered error state in React and Effect UI HTML data tables. When refresh is enabled, users can retry from the error state.
+- 612971c: Refresh data tables directly from the toolbar. Filter menus mark columns with an applied filter, and the no-results view can clear column filters without clearing the search. In Effect UI HTML, nested filter fields accept normal keyboard input.
+- ca591b6: Date Input highlights today in the browser's time zone by default. Pass `timeZone` to use the user's preferred IANA time zone instead. Selected dates remain timezone-independent.
+- 56d0bdf: Use Effect UI's `UiHttpApi` for the documentation queries. The registry now requires Effect 4.2.1 or later.
+
+  Focus the active calendar day without scrolling when the Effect UI HTML Date Input opens.
+- 71a78a9: Render Markdown directly with Effect UI, removing the `parse5` dependency. Pass `document` and `codeBlocks` from `compileMarkdown` to the Effect UI `MarkdownContent`. React continues to use `html` and `codeBlocks`.
+
+  Use `::::Tabs` with `:::Tab{label="…"}` panels to author tabs with ordinary Markdown in both renderers. Existing YAML `tabs` fences still work.
+- 6c0ea93: Remove rendererless component exports. Import React components from `@krak-stack/registry/<component>/react` and Effect UI HTML components from `@krak-stack/registry/<component>/html` where available. For example, replace `@krak-stack/registry/app-brand` with `@krak-stack/registry/app-brand/react`.
+
+  Use `support/react` for the former `support-dialog` alias, `webhooks/react` for `webhooks/client`, `audit-log-table/react` for `events/client`, and `tracking-notice/react` for `events/tracking-notice`.
+- 767dffd: Generate QR codes with a shared local encoder for React and Effect UI HTML, removing the `qrcode-generator` dependency from the registry package and source installs.
+
+  Import `encode`, `encodeText`, or the `QRCode` Effect service from `@krak-stack/registry/qr-code` to generate a QR matrix for a custom renderer.
+
+  Text with non-ASCII characters declares its UTF-8 encoding for QR readers and supports up to 2,952 bytes. ASCII text and raw bytes still support up to 2,953 bytes.
+- 29c510a: Add `ReactIsland` for mounting React content in Effect UI HTML and `EffectHtmlIsland` for mounting or hydrating Effect UI HTML in React.
+- 259c028: Add Markdown Input for React and Effect UI HTML with native rich text editing and a controlled Markdown value.
+
+  Edit links, quotes, fenced code blocks, task lists, and strikethrough. Use the selection toolbar to format highlighted text or type `/` to insert a block.
+
+  Opt in to template variables to insert literal `{{key}}` tokens from the toolbar or slash menu.
+
 ## 0.11.34
 
 ### Patch Changes
