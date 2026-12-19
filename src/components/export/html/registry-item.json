@@ -1,27 +1,27 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "filter-button-html",
+  "name": "export-html",
   "type": "registry:component",
-  "title": "Filter (Effect UI HTML)",
-  "description": "A controlled filter menu for lists, galleries, and tables.",
+  "title": "Export (Effect UI HTML)",
+  "description": "Download JSON data as CSV or JSON.",
   "meta": { "createdAt": "2026-12-19", "updatedAt": "2026-12-19" },
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
   "files": [
     {
-      "path": "src/components/filter-button/html/index.ts",
+      "path": "src/components/export/html/index.ts",
       "type": "registry:component",
-      "target": "components/filter-button/html/index.ts"
+      "target": "components/export/html/index.ts"
     },
     {
-      "path": "src/components/filter-button/index.ts",
+      "path": "src/components/export/index.ts",
       "type": "registry:lib",
-      "target": "components/filter-button/index.ts"
+      "target": "components/export/index.ts"
     },
     {
-      "path": "src/components/filter-button/schema.ts",
+      "path": "src/components/export/schema.ts",
       "type": "registry:lib",
-      "target": "components/filter-button/schema.ts"
+      "target": "components/export/schema.ts"
     },
     {
       "path": "src/lib/lucide-effect.ts",

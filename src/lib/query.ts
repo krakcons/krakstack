@@ -1,17 +1,17 @@
 import { Schema } from "effect";
-import { FilterSchema } from "@/components/filter-button/schema";
+import { FilterSchema } from "@/components/filter/schema";
 import {
   DEFAULT_PAGE_SIZE,
   PaginationSchema,
 } from "@/components/pagination/schema";
-import { ViewSchema } from "@/components/view-button/schema";
+import { ViewSchema } from "@/components/view/schema";
 
 export {
   ColumnFilter,
   ColumnFilters,
   FilterSchema,
   TextFilterOperator,
-} from "@/components/filter-button/schema";
+} from "@/components/filter/schema";
 export {
   DEFAULT_PAGE_SIZE,
   PaginatedResponse,
@@ -26,7 +26,7 @@ export {
   SortParams,
   SortParamsFromString,
   type SortState,
-} from "@/components/view-button/schema";
+} from "@/components/view/schema";
 
 export const ListQuery = Schema.Struct({
   ...PaginationSchema.fields,

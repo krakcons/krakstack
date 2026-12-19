@@ -58,9 +58,9 @@
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
     "@krak-stack/query-helpers",
-    "@krak-stack/filter-button",
-    "@krak-stack/view-button",
-    "@krak-stack/export-button",
+    "@krak-stack/filter",
+    "@krak-stack/view",
+    "@krak-stack/export",
     "@krak-stack/pagination",
     "@krak-stack/loading"
   ],

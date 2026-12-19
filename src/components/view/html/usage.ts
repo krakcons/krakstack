@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { ViewButton, ViewSchema } from "@krak-stack/registry/view-button/html";
+import { ViewButton, ViewSchema } from "@krak-stack/registry/view/html";
 
 const Message = UiSchema.TaggedEnum({ LayoutChanged: { view: Schema.String } });
 

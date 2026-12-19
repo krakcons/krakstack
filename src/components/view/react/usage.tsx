@@ -2,7 +2,7 @@ import { useState } from "react";
 import {
   ViewButton,
   type ViewSettings,
-} from "@krak-stack/registry/view-button/react";
+} from "@krak-stack/registry/view/react";
 
 export const ListViewOptions = ({
   listLabel,

@@ -1,8 +1,8 @@
 import { Schema } from "effect";
 import { UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { FilterButton } from "@krak-stack/registry/filter-button/html";
-import { ColumnFilter } from "@krak-stack/registry/filter-button/schema";
+import { FilterButton } from "@krak-stack/registry/filter/html";
+import { ColumnFilter } from "@krak-stack/registry/filter/schema";
 
 const Message = UiSchema.TaggedEnum({
   Changed: { id: Schema.String, filter: Schema.NullOr(ColumnFilter) },

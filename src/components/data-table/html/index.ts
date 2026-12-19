@@ -12,10 +12,10 @@ import {
   FilterButton,
   FilterEditor,
   type FilterField,
-} from "@/components/filter-button/html";
-import { filterChoices } from "@/components/filter-button/index";
-import { ExportMenu } from "@/components/export-button/html";
-import { ViewButton } from "@/components/view-button/html";
+} from "@/components/filter/html";
+import { filterChoices } from "@/components/filter/index";
+import { ExportMenu } from "@/components/export/html";
+import { ViewButton } from "@/components/view/html";
 import {
   MenuCheckboxItem,
   MenuEmpty,

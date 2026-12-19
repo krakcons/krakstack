@@ -1,5 +1,5 @@
 import { DateTime, Option, Schema } from "effect";
-import { FilterSchema } from "@/components/filter-button/schema";
+import { FilterSchema } from "@/components/filter/schema";
 import {
   PaginatedResponse,
   PaginationSchema,

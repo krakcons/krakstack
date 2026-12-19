@@ -2,7 +2,7 @@
 
 Use `ListQuery` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.
 
-`ListQuery` composes `FilterSchema` from `@krak-stack/registry/filter-button/schema`, `PaginationSchema` from `@krak-stack/registry/pagination/schema`, and the `sort` field from `ViewSchema` in `@krak-stack/registry/view-button/schema`. Layout, grouping, and column visibility are view settings and stay out of list requests. The schema entry points can be imported without either UI renderer.
+`ListQuery` composes `FilterSchema` from `@krak-stack/registry/filter/schema`, `PaginationSchema` from `@krak-stack/registry/pagination/schema`, and the `sort` field from `ViewSchema` in `@krak-stack/registry/view/schema`. Layout, grouping, and column visibility are view settings and stay out of list requests. The schema entry points can be imported without either UI renderer.
 
 <!-- service-setup -->
 

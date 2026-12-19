@@ -1,9 +1,9 @@
 import { DateTime, Option, Predicate, Schema, Struct, Tuple } from "effect";
 import type { createLucideIcon } from "@/lib/lucide-effect";
 import { tableClasses } from "./classes";
-import { ColumnFilter, FilterSchema } from "@/components/filter-button/schema";
+import { ColumnFilter, FilterSchema } from "@/components/filter/schema";
 import { PageIndex, PageSize } from "@/components/pagination/schema";
-import { SortParam, ViewSchema } from "@/components/view-button/schema";
+import { SortParam, ViewSchema } from "@/components/view/schema";
 
 export const defaultDataTableListDisplay = "list";
 

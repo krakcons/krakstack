@@ -86,8 +86,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ColumnFilter } from "@/components/filter-button/schema";
-import type { SortDirection } from "@/components/view-button/schema";
+import { ColumnFilter } from "@/components/filter/schema";
+import type { SortDirection } from "@/components/view/schema";
 import { cn } from "@/lib/utils";
 import { React } from "@/lib/effect-ui-adapter/react";
 
@@ -172,9 +172,9 @@ import {
   FilterEditor,
   type FilterField,
   type FilterLabels,
-} from "@/components/filter-button/react";
-import { ViewButton } from "@/components/view-button/react";
-import { ExportMenu } from "@/components/export-button/react";
+} from "@/components/filter/react";
+import { ViewButton } from "@/components/view/react";
+import { ExportMenu } from "@/components/export/react";
 
 export type DataTableBadgeOptions = {
   options?: readonly (DataTableBadgeOption & { icon?: ReactNode })[];

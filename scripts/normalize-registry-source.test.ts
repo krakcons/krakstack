@@ -30,8 +30,8 @@ it("ships table boundary types without source-only plugin directives", () => {
   expect(table.content).toContain(
     "Cell value types are intentionally owned and narrowed by each consumer.",
   );
-  expect(table.content).toContain('from "@/components/view-button/react"');
-  expect(table.content).toContain('from "@/components/filter-button/react"');
+  expect(table.content).toContain('from "@/components/view/react"');
+  expect(table.content).toContain('from "@/components/filter/react"');
 });
 
 it("ships an explicit React adapter import", () => {

@@ -4,11 +4,11 @@ import {
   encodeCsv as encodeTableCsv,
   exportFilename as tableExportFilename,
   type CsvValue,
-} from "@/components/export-button/index";
+} from "@/components/export/index";
 import { Command, Component, Subscription, UiSchema } from "effect/ui";
-import { ColumnFilter } from "@/components/filter-button/schema";
+import { ColumnFilter } from "@/components/filter/schema";
 import { DEFAULT_PAGE_SIZE } from "@/components/pagination/schema";
-import type { ViewAction } from "@/components/view-button/schema";
+import type { ViewAction } from "@/components/view/schema";
 import { defaultPageSizes } from "../pagination/index";
 import {
   DataTableItemSchema,
@@ -1155,7 +1155,7 @@ const applySearch = ($: TableUpdate, value: string) => {
 export {
   filterDraft as tableFilterDraft,
   parseFilterDraft as parseTableFilterDraft,
-} from "@/components/filter-button/index";
+} from "@/components/filter/index";
 
 const changeColumnFilter = (
   $: TableUpdate,

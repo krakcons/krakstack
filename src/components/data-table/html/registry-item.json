@@ -12,9 +12,9 @@
     "@krak-stack/krakstack-provider-html",
     "@krak-stack/pagination-html",
     "@krak-stack/query-helpers",
-    "@krak-stack/filter-button-html",
-    "@krak-stack/view-button-html",
-    "@krak-stack/export-button-html"
+    "@krak-stack/filter-html",
+    "@krak-stack/view-html",
+    "@krak-stack/export-html"
   ],
   "dependencies": ["effect@^4.2.0"],
   "files": [

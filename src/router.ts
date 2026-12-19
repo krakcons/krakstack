@@ -1,6 +1,6 @@
 import { Effect, Schema, SchemaTransformation } from "effect";
 import { Route } from "effect/ui";
-import { SortParam, SortParamsFromString } from "@/components/view-button/schema";
+import { SortParam, SortParamsFromString } from "@/components/view/schema";
 import { ListQuery } from "@/lib/query";
 import { DocsLocale } from "@/services/docs/schema";
 

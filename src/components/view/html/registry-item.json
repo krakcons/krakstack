@@ -1,27 +1,27 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "export-button-html",
+  "name": "view-html",
   "type": "registry:component",
-  "title": "Export (Effect UI HTML)",
-  "description": "Download JSON data as CSV or JSON.",
+  "title": "View (Effect UI HTML)",
+  "description": "A controlled menu for layout, sort order, grouping, and visible fields.",
   "meta": { "createdAt": "2026-12-19", "updatedAt": "2026-12-19" },
   "registryDependencies": ["@krak-stack/krakstack-provider-html"],
   "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
   "files": [
     {
-      "path": "src/components/export-button/html/index.ts",
+      "path": "src/components/view/html/index.ts",
       "type": "registry:component",
-      "target": "components/export-button/html/index.ts"
+      "target": "components/view/html/index.ts"
     },
     {
-      "path": "src/components/export-button/index.ts",
+      "path": "src/components/view/index.ts",
       "type": "registry:lib",
-      "target": "components/export-button/index.ts"
+      "target": "components/view/index.ts"
     },
     {
-      "path": "src/components/export-button/schema.ts",
+      "path": "src/components/view/schema.ts",
       "type": "registry:lib",
-      "target": "components/export-button/schema.ts"
+      "target": "components/view/schema.ts"
     },
     {
       "path": "src/lib/lucide-effect.ts",

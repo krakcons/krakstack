@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { ExportButton } from "@krak-stack/registry/export-button/html";
+import { ExportButton } from "@krak-stack/registry/export/html";
 
 export const reportExport = <Msg>(h: Html.H<Msg>) =>
   ExportButton(h, {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "view-button",
+  "name": "view",
   "type": "registry:component",
   "title": "View",
   "description": "A controlled menu for layout, sort order, grouping, and visible fields.",
@@ -19,19 +19,19 @@
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
   "files": [
     {
-      "path": "src/components/view-button/react/index.tsx",
+      "path": "src/components/view/react/index.tsx",
       "type": "registry:component",
-      "target": "components/view-button/react/index.tsx"
+      "target": "components/view/react/index.tsx"
     },
     {
-      "path": "src/components/view-button/index.ts",
+      "path": "src/components/view/index.ts",
       "type": "registry:lib",
-      "target": "components/view-button/index.ts"
+      "target": "components/view/index.ts"
     },
     {
-      "path": "src/components/view-button/schema.ts",
+      "path": "src/components/view/schema.ts",
       "type": "registry:lib",
-      "target": "components/view-button/schema.ts"
+      "target": "components/view/schema.ts"
     }
   ]
 }

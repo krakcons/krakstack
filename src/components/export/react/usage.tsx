@@ -1,4 +1,4 @@
-import { ExportButton } from "@krak-stack/registry/export-button/react";
+import { ExportButton } from "@krak-stack/registry/export/react";
 
 export const ReportExport = () => (
   <ExportButton

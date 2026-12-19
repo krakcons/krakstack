@@ -2,8 +2,8 @@ import { useState } from "react";
 import {
   FilterButton,
   type FilterField,
-} from "@krak-stack/registry/filter-button/react";
-import type { ColumnFilter } from "@krak-stack/registry/filter-button/schema";
+} from "@krak-stack/registry/filter/react";
+import type { ColumnFilter } from "@krak-stack/registry/filter/schema";
 
 export const ListFilters = ({ fields }: { fields: readonly FilterField[] }) => {
   const [filters, setFilters] = useState<readonly ColumnFilter[]>([]);

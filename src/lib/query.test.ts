@@ -7,9 +7,9 @@ import {
   createRouter,
   stripSearchParams,
 } from "@tanstack/react-router";
-import { FilterSchema } from "@/components/filter-button/schema";
+import { FilterSchema } from "@/components/filter/schema";
 import { PaginationSchema } from "@/components/pagination/schema";
-import { ViewSchema } from "@/components/view-button/schema";
+import { ViewSchema } from "@/components/view/schema";
 
 import {
   PaginatedResponse,

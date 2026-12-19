@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-  "name": "filter-button",
+  "name": "filter",
   "type": "registry:component",
   "title": "Filter",
   "description": "A controlled filter menu for lists, galleries, and tables.",
@@ -19,19 +19,19 @@
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
   "files": [
     {
-      "path": "src/components/filter-button/react/index.tsx",
+      "path": "src/components/filter/react/index.tsx",
       "type": "registry:component",
-      "target": "components/filter-button/react/index.tsx"
+      "target": "components/filter/react/index.tsx"
     },
     {
-      "path": "src/components/filter-button/index.ts",
+      "path": "src/components/filter/index.ts",
       "type": "registry:lib",
-      "target": "components/filter-button/index.ts"
+      "target": "components/filter/index.ts"
     },
     {
-      "path": "src/components/filter-button/schema.ts",
+      "path": "src/components/filter/schema.ts",
       "type": "registry:lib",
-      "target": "components/filter-button/schema.ts"
+      "target": "components/filter/schema.ts"
     },
     {
       "path": "src/lib/effect-ui-adapter/react.ts",

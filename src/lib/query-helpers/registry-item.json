@@ -32,9 +32,9 @@
       "target": "lib/query.ts"
     },
     {
-      "path": "src/components/filter-button/schema.ts",
+      "path": "src/components/filter/schema.ts",
       "type": "registry:lib",
-      "target": "components/filter-button/schema.ts"
+      "target": "components/filter/schema.ts"
     },
     {
       "path": "src/components/pagination/schema.ts",
@@ -47,9 +47,9 @@
       "target": "components/pagination/classes.ts"
     },
     {
-      "path": "src/components/view-button/schema.ts",
+      "path": "src/components/view/schema.ts",
       "type": "registry:lib",
-      "target": "components/view-button/schema.ts"
+      "target": "components/view/schema.ts"
     }
   ]
 }
