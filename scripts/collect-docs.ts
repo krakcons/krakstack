@@ -1,12 +1,12 @@
 import { Effect, FileSystem, Schema } from "effect";
 import en from "@/messages/en.json";
 import fr from "@/messages/fr.json";
-import { formatPlatformDependencies } from "@/services/docs/dependency-markdown";
 
 import { splitMarkdown } from "@/services/docs/markdown.server";
 import { DocsMetadata } from "@/services/docs/schema";
 import {
   loadDocsItems,
+  platformDependenciesMarkdown,
   type DocsItemPage as DocsPage,
 } from "@/services/docs/registry";
 
@@ -158,17 +158,37 @@ const dependencyAppendix = (page: DocsPage, item?: RegistryItem) => {
   } satisfies Record<LayerDependency, string>;
   const layerLink = (dependency: LayerDependency) =>
     link(dependency, layerLinks[dependency]);
-  const perPlatform = (
-    read: (variant?: RegistryItem) => readonly string[] | undefined,
-    format: (dependency: string) => string,
-  ) =>
-    formatPlatformDependencies(
-      [
-        { name: "React", dependencies: read(item) },
-        ...(html ? [{ name: "Effect UI HTML", dependencies: read(html) }] : []),
-      ],
-      format,
-    );
+  const dependencyGroups = (variant?: RegistryItem) =>
+    [
+      ...entries(
+        copy.registry_docs_packages,
+        getPackageDependencies(page.slug, variant)?.map(packageLink),
+      ),
+      ...entries(
+        copy.registry_docs_dev_dependencies,
+        variant?.devDependencies?.map(packageLink),
+      ),
+      ...entries(
+        copy.registry_docs_registry_dependencies,
+        variant?.registryDependencies?.map(registryLink),
+      ),
+      ...entries(
+        copy.registry_docs_external_primitives,
+        getExternalRegistryDependencies(variant, page.sourceFile)?.map(
+          primitiveLink,
+        ),
+      ),
+    ].join("\n\n");
+  const dependencies = html
+    ? platformDependenciesMarkdown([
+        { name: "React", value: "react", markdown: dependencyGroups(item) },
+        {
+          name: "Effect UI HTML",
+          value: "html",
+          markdown: dependencyGroups(html),
+        },
+      ])
+    : dependencyGroups(item);
   const groups = [
     ...entries(
       copy.registry_docs_service_dependencies,
@@ -181,28 +201,7 @@ const dependencyAppendix = (page: DocsPage, item?: RegistryItem) => {
           `${layerLink(dependency)} — ${conditions[when]}`,
       ),
     ),
-    ...entries(
-      copy.registry_docs_packages,
-      perPlatform(
-        (variant) => getPackageDependencies(page.slug, variant),
-        packageLink,
-      ),
-    ),
-    ...entries(
-      copy.registry_docs_dev_dependencies,
-      perPlatform((variant) => variant?.devDependencies, packageLink),
-    ),
-    ...entries(
-      copy.registry_docs_registry_dependencies,
-      perPlatform((variant) => variant?.registryDependencies, registryLink),
-    ),
-    ...entries(
-      copy.registry_docs_external_primitives,
-      perPlatform(
-        (variant) => getExternalRegistryDependencies(variant, page.sourceFile),
-        primitiveLink,
-      ),
-    ),
+    ...(dependencies ? [dependencies] : []),
   ];
   return groups.length
     ? `## ${copy.registry_docs_dependencies}\n\n${groups.join("\n\n")}`

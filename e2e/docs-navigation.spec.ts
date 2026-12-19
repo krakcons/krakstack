@@ -86,8 +86,23 @@ test("both Markdown previews preserve heading anchors and switch code tabs", asy
 }) => {
   await page.goto(`${origin}/en/docs/markdown`);
   const preview = page.locator("[data-markdown-preview-tabs]");
+  const article = page.getByRole("article");
+  const reactDependency = article.getByRole("link", {
+    name: "@krak-stack/code-block",
+    exact: true,
+  });
+  const htmlDependency = article.getByRole("link", {
+    name: "@krak-stack/code-block-html",
+    exact: true,
+  });
   for (const platform of ["React", "Effect UI HTML"]) {
     await preview.getByRole("tab", { name: platform, exact: true }).click();
+    const [visible, hidden] =
+      platform === "React"
+        ? [reactDependency, htmlDependency]
+        : [htmlDependency, reactDependency];
+    await expect(visible).toBeVisible();
+    await expect(hidden).toHaveCount(0);
     const panel = preview.getByRole("tabpanel", {
       name: platform,
       exact: true,

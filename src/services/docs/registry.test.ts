@@ -217,9 +217,16 @@ it.effect(
           code: "<InviteNative />",
           language: "tsx",
         });
-        expect(page.html).toContain(
-          "<li><code data-inline-code>example-runtime</code> — Native</li>",
-        );
+        const dependencies = page.codeBlocks
+          .at(-1)
+          ?.tabs?.map(({ platform, html }) => ({ platform, html }));
+        expect(dependencies).toEqual([
+          {
+            platform: "native",
+            html: "<ul><li><code data-inline-code>example-runtime</code></li></ul>",
+          },
+          { platform: "html", html: "" },
+        ]);
 
         const handwritten = join(contentDir, "en/invite.md");
         await write(handwritten, guide("invite"));

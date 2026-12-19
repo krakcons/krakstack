@@ -1,7 +1,6 @@
 import { Effect, FileSystem, Path, Schema } from "effect";
 import type { PlatformError } from "effect/PlatformError";
 
-import { formatPlatformDependencies } from "./dependency-markdown";
 import { splitMarkdown } from "./markdown.server";
 import {
   DocsGuide,
@@ -273,6 +272,25 @@ const tabsMarkdown = (
   return `::::Tabs\n${panels.join("\n\n")}\n::::`;
 };
 
+export const platformDependenciesMarkdown = (
+  platforms: readonly {
+    name: string;
+    value: string;
+    markdown: string;
+  }[],
+) => {
+  const first = platforms[0]?.markdown ?? "";
+  return platforms.every(({ markdown }) => markdown === first)
+    ? first
+    : tabsMarkdown(
+        platforms.map(({ name, value, markdown }) => ({
+          label: name,
+          platform: value,
+          markdown,
+        })),
+      );
+};
+
 const labels = {
   en: {
     preview: "Preview",
@@ -400,12 +418,15 @@ const setupMarkdown = Effect.fnUntraced(function* ({
       };
     }),
   );
-  const dependencies = formatPlatformDependencies(
-    platforms,
-    (dependency) => `\`${dependency}\``,
-  )
-    .map((dependency) => `- ${dependency}`)
-    .join("\n");
+  const dependencies = platformDependenciesMarkdown(
+    platforms.map(({ name, value, dependencies }) => ({
+      name,
+      value,
+      markdown: (dependencies ?? [])
+        .map((dependency) => `- \`${dependency}\``)
+        .join("\n"),
+    })),
+  );
   return {
     preview:
       previews.length > 0
