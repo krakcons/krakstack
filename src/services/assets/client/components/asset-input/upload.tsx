@@ -11,7 +11,6 @@ import {
   type ReactNode,
 } from "react";
 import { FileInput, FileThumbnail } from "@/components/file-input/react";
-import { filePickerMessages } from "@/components/file-input/index";
 import { UploadAttachment } from "@/components/upload-attachment/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -367,9 +366,6 @@ export const UploadSession = <Context,>({
             if (!open) stage(files);
           }}
         >
-          <p className="text-muted-foreground text-sm">
-            {filePickerMessages(locale).dropFiles}
-          </p>
           {dropContent}
         </div>
       )}

@@ -21,7 +21,6 @@ import {
   FileTypeIcon,
   fileTypeIconRenderer,
 } from "@/components/file-input/html";
-import { filePickerMessages } from "@/components/file-input/index";
 import { krakstackLocaleRead } from "@/components/krakstack-provider/html";
 import { UploadAttachment } from "@/components/upload-attachment/html";
 import { VirtualizedCombobox } from "@/components/virtualized-combobox/html";
@@ -397,12 +396,7 @@ const AssetInputView = Html.component({
             view: (drop) =>
               drop
                 .root(h.div.class(assetDropZoneClass))
-                .children(
-                  h.p
-                    .class("text-muted-foreground text-sm")
-                    .children(filePickerMessages(locale).dropFiles),
-                  h.slots.dropContent,
-                ),
+                .children(h.slots.dropContent),
           })
         : h.slots.dropContent,
     );
