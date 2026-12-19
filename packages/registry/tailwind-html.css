@@ -1,0 +1,3 @@
+@source "./dist";
+@source not "./dist/**/react/**";
+@source not "./dist/**/react.*";

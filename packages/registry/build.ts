@@ -107,29 +107,52 @@ const buildRegistry = Effect.gen(function* () {
   ];
   const sourcePath = (path: string) =>
     firstFile([path, ...sourceCandidates(path)]);
+  const modulePath = (path: string) => path.replace(/\.[jt]sx?$/, "");
+  const sharedModuleImport = (path: string, output: string) => {
+    const source = modulePath(path);
+    const target =
+      sharedModules.get(source) ?? sharedModules.get(`${source}/index`);
+    if (target === undefined || target.output === output) return;
+    if (target.exportPath) {
+      return {
+        path: `@krak-stack/registry/${target.exportPath.slice(2)}`,
+        external: true,
+      };
+    }
+
+    const specifier = relative(dirname(output), target.output).replaceAll(
+      "\\",
+      "/",
+    );
+    return {
+      path: specifier.startsWith(".") ? specifier : `./${specifier}`,
+      external: true,
+    };
+  };
+
   // Bun owns bundling and the plugin callbacks, not filesystem access.
-  const sourceAliasPlugin: Bun.BunPlugin = {
+  const sourceAliasPlugin = (output: string): Bun.BunPlugin => ({
     name: "source-alias",
     setup(build) {
       build.onResolve({ filter: /^\.{1,2}\// }, ({ path, importer }) => {
         const resolved = relative(sourceRoot, resolve(dirname(importer), path));
+        const shared = sharedModuleImport(resolved, output);
+        if (shared) return shared;
         if (resolved === "services/assets/client/library") {
-          return { path: "@krak-stack/registry/assets/library", external: true };
+          return {
+            path: "@krak-stack/registry/assets/library",
+            external: true,
+          };
         }
         if (isConsumerPrimitive(resolved)) {
           return { path: `@/${resolved}`, external: true };
         }
       });
       build.onResolve({ filter: /^@\// }, async ({ path }) => {
+        const shared = sharedModuleImport(path.slice(2), output);
+        if (shared) return shared;
         if (isConsumerPrimitive(path.slice(2))) {
           return { path, external: true };
-        }
-        // Share the message-log context with consumers of the public hook.
-        if (path === "@/lib/effect-ui-adapter/react") {
-          return {
-            path: "@krak-stack/registry/effect-ui-adapter/react",
-            external: true,
-          };
         }
         if (path === "@/lib/lucide-effect") {
           return {
@@ -143,54 +166,35 @@ const buildRegistry = Effect.gen(function* () {
         return resolved ? { path: resolved } : undefined;
       });
     },
-  };
-  const sourceTransformPlugin = (
-    includeLucideCatalog: boolean,
-  ): Bun.BunPlugin => ({
-    name: "source-transform",
-    setup(build) {
-      build.onLoad({ filter: /\.[cm]?[jt]sx?$/ }, async ({ path }) => {
-        const contents = (await Effect.runPromise(fs.readFileString(path)))
-          .replaceAll(
-            '"@/components/ui/krakstack-provider"',
-            '"@krak-stack/registry/krakstack-provider/react"',
-          )
-          .replaceAll(
-            '"@/components/krakstack-provider/html"',
-            '"@krak-stack/registry/krakstack-provider/html"',
-          );
-        const extension = extname(path);
-        const loader =
-          extension === ".tsx"
-            ? "tsx"
-            : extension === ".ts"
-              ? "ts"
-              : extension === ".jsx"
-                ? "jsx"
-                : "js";
-        return {
-          contents:
-            includeLucideCatalog &&
-            path === resolve(sourceRoot, "lib/lucide-effect.ts")
-              ? catalogSource(contents)
-              : contents,
-          loader,
-        };
-      });
-    },
   });
+  const lucideCatalogPlugin: Bun.BunPlugin = {
+    name: "lucide-catalog",
+    setup(build) {
+      build.onLoad(
+        { filter: /\/lib\/lucide-effect\.ts$/ },
+        async ({ path }) => {
+          const source = await Effect.runPromise(fs.readFileString(path));
+          return { contents: catalogSource(source), loader: "ts" };
+        },
+      );
+    },
+  };
   const componentDirectories = (yield* fs.readDirectoryEntries(
     resolve(outputRoot, "components"),
   )).filter((entry) => entry.type === "Directory");
   const entries = (yield* Effect.forEach(
-    Object.values(packageJson.exports)
-      .filter(Schema.is(RegistryPackageExport))
+    Object.entries(packageJson.exports)
+      .flatMap(([exportPath, entry]) =>
+        Schema.is(RegistryPackageExport)(entry)
+          ? [[exportPath, entry] as const]
+          : [],
+      )
       .filter(
-        ({ import: path }) =>
+        ([, { import: path }]) =>
           !path.startsWith("./dist/services/assets/") ||
           path.startsWith("./dist/services/assets/client/components/"),
       ),
-    Effect.fnUntraced(function* ({ import: output }) {
+    Effect.fnUntraced(function* ([exportPath, { import: output }]) {
       const relativeOutput = output.replace(/^\.\/dist\//, "");
       if (relativeOutput.includes("*")) {
         // TypeScript already emitted declarations for the platform modules.
@@ -202,7 +206,13 @@ const buildRegistry = Effect.gen(function* () {
               sourceFor(target.replace(/\.js$/, "")),
             );
             return source
-              ? [{ output: resolve(outputRoot, target), source }]
+              ? [
+                  {
+                    output: resolve(outputRoot, target),
+                    source,
+                    exportPath: exportPath.replace("*", name),
+                  },
+                ]
               : [];
           }),
           { concurrency: 16 },
@@ -215,12 +225,35 @@ const buildRegistry = Effect.gen(function* () {
       const source = yield* sourcePath(sourceWithoutExtension);
 
       if (!source) throw new Error(`Source not found for ${output}`);
-      return [{ output: resolve(outputRoot, relativeOutput), source }];
+      return [
+        { output: resolve(outputRoot, relativeOutput), source, exportPath },
+      ];
     }),
   )).flat();
 
+  // The table's model, schemas, and styles are shared across renderers and services.
+  const privateEntries = yield* Effect.forEach(
+    ["index", "schema", "classes"],
+    Effect.fnUntraced(function* (name) {
+      const path = `components/data-table/${name}`;
+      const output = resolve(outputRoot, `${path}.js`);
+      const source = yield* sourcePath(sourceFor(path));
+      if (!source) throw new Error(`Source not found for ${path}`);
+      return { source, output, exportPath: undefined };
+    }),
+  );
+
+  // Reuse public renderer entry points when one registry component imports another.
+  const sharedModules = new Map(
+    [
+      ...entries.filter(({ exportPath }) =>
+        /\/(?:react|html)$/.test(exportPath),
+      ),
+      ...privateEntries,
+    ].map((entry) => [modulePath(relative(sourceRoot, entry.source)), entry]),
+  );
   for (const entry of new Map(
-    entries.map((entry) => [entry.output, entry]),
+    [...entries, ...privateEntries].map((entry) => [entry.output, entry]),
   ).values()) {
     const result = yield* Effect.promise(() =>
       Bun.build({
@@ -230,10 +263,10 @@ const buildRegistry = Effect.gen(function* () {
         outdir: dirname(entry.output),
         packages: "external",
         plugins: [
-          sourceTransformPlugin(
-            entry.output === resolve(outputRoot, "lib/lucide-effect.js"),
-          ),
-          sourceAliasPlugin,
+          sourceAliasPlugin(entry.output),
+          ...(entry.output === resolve(outputRoot, "lib/lucide-effect.js")
+            ? [lucideCatalogPlugin]
+            : []),
         ],
         target:
           entry.output.endsWith(".server.js") ||

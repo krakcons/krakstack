@@ -142,6 +142,7 @@
         "@tiptap/starter-kit": "^3.35.1",
         "bowser": "^2.14.1",
         "lucide": "1.84.0",
+        "tailwind-merge": "^3.7.3",
         "web-vitals": "^5.1.0",
       },
       "peerDependencies": {

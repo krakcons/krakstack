@@ -36,6 +36,15 @@ serveur Assets, mais pas au client navigateur ni aux composants.
 
 ## Renderer dependencies
 
+Use `@import "@krak-stack/registry/tailwind-html.css";` for Effect UI HTML or
+`@import "@krak-stack/registry/tailwind-react.css";` for React. Each scans
+shared styles and the selected renderer. Use `tailwind.css` when your app
+uses both renderers.
+
+En français : importez `@krak-stack/registry/tailwind-html.css` pour Effect UI
+HTML ou `@krak-stack/registry/tailwind-react.css` pour React. Utilisez
+`tailwind.css` si votre application utilise les deux moteurs de rendu.
+
 Effect UI HTML consumers do not need React or React DOM. React consumers
 install the React peers required by their components, including
 `react-day-picker` for Date Input, `@tiptap/react` and

@@ -1,0 +1,3 @@
+@source "./dist";
+@source not "./dist/**/html/**";
+@source not "./dist/**/*.html.d.ts";

@@ -12,11 +12,13 @@
     "dist",
     "README.md",
     "tailwind.css",
+    "tailwind-html.css",
+    "tailwind-react.css",
     "CHANGELOG.md"
   ],
   "type": "module",
-  "main": "./dist/index.js",
   "sideEffects": false,
+  "main": "./dist/index.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -447,6 +449,8 @@
       "import": "./dist/lib/providers/traefik/index.js"
     },
     "./tailwind.css": "./tailwind.css",
+    "./tailwind-html.css": "./tailwind-html.css",
+    "./tailwind-react.css": "./tailwind-react.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -465,6 +469,7 @@
     "@tiptap/starter-kit": "^3.35.1",
     "bowser": "^2.14.1",
     "lucide": "1.84.0",
+    "tailwind-merge": "^3.7.3",
     "web-vitals": "^5.1.0"
   },
   "peerDependencies": {
@@ -481,8 +486,8 @@
     "@lucas-barake/effect-form-react": "1.1.0",
     "@react-email/editor": "^1.8.13",
     "@tanstack/charts": "^1.5.0",
-    "@tanstack/highlight": "^0.0.10",
     "@tanstack/form-core": "^1.33.0",
+    "@tanstack/highlight": "^0.0.10",
     "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-router": "^1.170.15",
     "@tanstack/react-virtual": "^3.14.5",
