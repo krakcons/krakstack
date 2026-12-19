@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-button",
+  "type": "registry:component",
+  "title": "Filter",
+  "description": "A controlled filter menu for lists, galleries, and tables.",
+  "meta": {
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "title": { "en": "Filter", "fr": "Filtre" },
+    "description": {
+      "en": "Build filters for text, numbers, dates, booleans, and lists of values.",
+      "fr": "Créez des filtres pour le texte, les nombres, les dates, les booléens et les listes de valeurs."
+    },
+    "section": "components",
+    "order": 5
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
+  "files": [
+    {
+      "path": "src/components/filter-button/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/filter-button/react/index.tsx"
+    },
+    {
+      "path": "src/components/filter-button/index.ts",
+      "type": "registry:lib",
+      "target": "components/filter-button/index.ts"
+    },
+    {
+      "path": "src/components/filter-button/schema.ts",
+      "type": "registry:lib",
+      "target": "components/filter-button/schema.ts"
+    },
+    {
+      "path": "src/lib/effect-ui-adapter/react.ts",
+      "type": "registry:lib",
+      "target": "lib/effect-ui-adapter/react.ts"
+    },
+    {
+      "path": "src/lib/effect-ui-adapter/model-runtime.ts",
+      "type": "registry:lib",
+      "target": "lib/effect-ui-adapter/model-runtime.ts"
+    }
+  ]
+}

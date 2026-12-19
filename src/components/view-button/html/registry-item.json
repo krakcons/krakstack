@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "view-button-html",
+  "type": "registry:component",
+  "title": "View (Effect UI HTML)",
+  "description": "A controlled menu for layout, sort order, grouping, and visible fields.",
+  "meta": { "createdAt": "2026-12-19", "updatedAt": "2026-12-19" },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "files": [
+    {
+      "path": "src/components/view-button/html/index.ts",
+      "type": "registry:component",
+      "target": "components/view-button/html/index.ts"
+    },
+    {
+      "path": "src/components/view-button/index.ts",
+      "type": "registry:lib",
+      "target": "components/view-button/index.ts"
+    },
+    {
+      "path": "src/components/view-button/schema.ts",
+      "type": "registry:lib",
+      "target": "components/view-button/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

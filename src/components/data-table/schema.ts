@@ -1,7 +1,9 @@
 import { DateTime, Option, Predicate, Schema, Struct, Tuple } from "effect";
 import type { createLucideIcon } from "@/lib/lucide-effect";
 import { tableClasses } from "./classes";
-import { ColumnFilter, TextFilterOperator } from "@/lib/query";
+import { ColumnFilter, FilterSchema } from "@/components/filter-button/schema";
+import { PageIndex, PageSize } from "@/components/pagination/schema";
+import { SortParam, ViewSchema } from "@/components/view-button/schema";
 
 export const defaultDataTableListDisplay = "list";
 
@@ -20,15 +22,12 @@ export const DataTableCommonPropsSchema = Schema.Struct({
 
 export type DataTableCommonProps = typeof DataTableCommonPropsSchema.Type;
 
-export const DataTableSortSchema = Schema.Struct({
-  id: Schema.NonEmptyString,
-  direction: Schema.Literals(["asc", "desc"]),
-}).annotate({ identifier: "DataTableSort" });
+export const DataTableSortSchema = SortParam.annotate({ identifier: "DataTableSort" });
 
 const queryFields = {
-  page: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
-  pageSize: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 100 })),
-  globalFilter: Schema.optional(Schema.String),
+  page: PageIndex,
+  pageSize: PageSize,
+  globalFilter: FilterSchema.fields.globalFilter,
   sort: Schema.optional(Schema.Array(DataTableSortSchema)),
   filters: Schema.optional(Schema.Array(ColumnFilter)),
 };
@@ -37,9 +36,7 @@ export const DataTableQuerySchema = Schema.Struct(queryFields).annotate({
 });
 export type DataTablePublicState = typeof DataTableQuerySchema.Type;
 
-const PageSizes = Schema.NonEmptyArray(
-  Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 100 })),
-);
+const PageSizes = Schema.NonEmptyArray(PageSize);
 
 export const DataTableCommonFeaturesSchema = Schema.Struct({
   search: Schema.optionalKey(Schema.Boolean),
@@ -318,6 +315,7 @@ export const DataTableLabelsSchema = Schema.Struct({
   retry: Schema.optionalKey(Schema.String),
   filters: Schema.optionalKey(Schema.String),
   filtersClear: Schema.optionalKey(Schema.String),
+  reset: Schema.optionalKey(Schema.String),
   filterColumn: Schema.optionalKey(Schema.String),
   filterClear: Schema.optionalKey(Schema.String),
   filterApply: Schema.optionalKey(Schema.String),
@@ -362,9 +360,14 @@ export const DataTableLabelsSchema = Schema.Struct({
   resize: Schema.optionalKey(Schema.String),
 }).annotate({ identifier: "DataTableLabels" });
 
-export const DataTableViewSchema = Schema.Literals(["table", "gallery"]);
+export const DataTableViewSchema = Schema.Literals([
+  "table",
+  "gallery",
+]).annotate({
+  identifier: "DataTableView",
+});
 export const DataTablePreferencesSchema = Schema.Struct({
-  columnVisibility: Schema.Record(Schema.String, Schema.Boolean),
+  columnVisibility: ViewSchema.fields.visibility,
   columnSizing: Schema.Record(Schema.String, Schema.Finite),
   grouping: Schema.optionalKey(Schema.Array(Schema.String)),
   view: DataTableViewSchema,
@@ -498,14 +501,6 @@ export const DataTablePropsSchema = Schema.Struct({
     Schema.Record(Schema.String, DataTableLabelsSchema),
   ),
 }).annotate({ identifier: "DataTableProps" });
-
-export const DataTableFilterDraftSchema = Schema.Struct({
-  id: Schema.String,
-  primary: Schema.String,
-  secondary: Schema.String,
-  operator: TextFilterOperator,
-  values: Schema.Array(Schema.String),
-}).annotate({ identifier: "DataTableFilterDraft" });
 
 export type DataTableProps = typeof DataTablePropsSchema.Type;
 export type DataTableRow = typeof DataTableRowSchema.Type;

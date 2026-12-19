@@ -33,12 +33,12 @@ test("webhook DataTable hydrates and the HTML status filter works", async ({
   await page.goto(`${origin}/en/docs/webhook-delivery-table?pageSize=100`);
   const preview = page.locator("[data-markdown-preview-tabs]");
   const react = await reactPreview(page);
-  await expect(react.getByRole("menuitem", { name: "Filters" })).toBeVisible();
+  await expect(react.getByRole("button", { name: "Filters" })).toBeVisible();
   await preview.getByRole("tab", { name: /Effect UI.*HTML/ }).click();
 
   const html = preview.getByRole("tabpanel", { name: /Effect UI.*HTML/ });
   await html
-    .getByRole("menuitem", { name: "Filters", exact: true })
+    .getByRole("button", { name: "Filters", exact: true })
     .press("Enter");
   await html
     .getByRole("menuitem", { name: "Status", exact: true })
@@ -142,7 +142,7 @@ test("HTML DataTable keeps its filters after a docs query update", async ({
     .getByRole("tabpanel", { name: /Effect UI.*HTML/ });
   const search = preview.getByRole("searchbox").last();
   const filters = preview
-    .getByRole("menuitem", { name: "Filters", exact: true })
+    .getByRole("button", { name: "Filters", exact: true })
     .last();
 
   await expect(preview.locator("[aria-busy=false]").first()).toBeVisible();

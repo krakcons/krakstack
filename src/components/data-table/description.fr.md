@@ -14,6 +14,8 @@ Comme React, HTML accepte `initialState` pour initialiser la requête ou `state`
 
 La recherche, le tri, les filtres et la visibilité des colonnes sont activés par défaut. Désactivez ces commandes dans `features` ou individuellement avec `searchable`, `sortable`, `filterable` et `hideable`. Configurez `features.pagination` avec `{ mode: "client" }` pour paginer les résultats triés et filtrés, ou `{ mode: "server", rowCount }` pour afficher une page telle que fournie. En mode serveur, l’application traite `StateChanged` et fournit les lignes et le total.
 
+La barre d’outils utilise les composants autonomes `FilterButton` et `ViewButton`. Le menu d’affichage regroupe le tri, le regroupement, la disposition et la visibilité des colonnes.
+
 Si le total fourni par le serveur rend la page actuelle invalide, le tableau émet `StateChanged` pour la dernière page valide.
 
 Filtrez le texte et les références par texte, les nombres par intervalle, les dates et heures par jour UTC, les booléens par valeur et les listes par élément. Utilisez `YYYY-MM-DD` pour les dates calendaires, ou une chaîne ISO avec fuseau horaire ou des millisecondes Unix pour les horodatages. Tous les filtres de colonne doivent correspondre, mais un seul élément sélectionné suffit dans un filtre de liste. En mode client, la recherche et les filtres s’appliquent avant la pagination.

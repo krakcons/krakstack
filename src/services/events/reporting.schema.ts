@@ -1,5 +1,9 @@
 import { DateTime, Option, Schema } from "effect";
-import { PaginatedResponse, Query } from "@/lib/query";
+import { FilterSchema } from "@/components/filter-button/schema";
+import {
+  PaginatedResponse,
+  PaginationSchema,
+} from "@/components/pagination/schema";
 
 const nullableText = Schema.NullOr(Schema.String);
 const EventName = Schema.NonEmptyString;
@@ -59,7 +63,6 @@ export const SessionView = Schema.Struct({
   activity: Schema.Array(SessionActivity),
 }).annotate({ identifier: "AnalyticsSessionView" });
 
-const paging = { page: Query.fields.page, pageSize: Query.fields.pageSize };
 const EventDate = Schema.String.check(
   Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/),
   Schema.makeFilter((value) =>
@@ -70,16 +73,15 @@ const EventDate = Schema.String.check(
   ),
 );
 export const EventsQuery = Schema.Struct({
-  ...paging,
-  globalFilter: Query.fields.globalFilter,
+  ...PaginationSchema.fields,
+  ...FilterSchema.fields,
   event: Schema.optional(EventName),
-  filters: Query.fields.filters,
   startDate: Schema.optional(EventDate),
   endDate: Schema.optional(EventDate),
 }).annotate({ identifier: "AnalyticsEventsQuery" });
 export const SessionsQuery = Schema.Struct({
-  ...paging,
-  globalFilter: Query.fields.globalFilter,
+  ...PaginationSchema.fields,
+  globalFilter: FilterSchema.fields.globalFilter,
 }).annotate({ identifier: "AnalyticsSessionsQuery" });
 export const SessionIdParams = Schema.Struct({
   sessionId: Schema.NonEmptyString,

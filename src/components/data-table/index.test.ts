@@ -11,6 +11,7 @@ import {
   tableFilterDraft,
   tableGroupKey,
   tableLoadingGroupRows,
+  tablePreferences,
   readTablePreferences,
   sortTableRows,
   tableExportValue,
@@ -188,6 +189,34 @@ describe("DataTable model", () => {
     expect(
       parseTableFilterDraft("number", { ...draft, secondary: "invalid" })._tag,
     ).toBe("None");
+  });
+
+  it("keeps initially hidden columns visible after resetting and reloading preferences", () => {
+    const component = Component.define(dataTableOptions).make({
+      ...dataTableBehaviours,
+      view: () => View.text(""),
+    });
+    const props = {
+      label: "Projects",
+      columnDefs: [],
+      rowData: [],
+      initialState: { columnVisibility: { name: false } },
+    };
+    const initial = component.init(props).model;
+    const loaded = component.update(
+      initial,
+      DataTableMessage.PreferencesLoaded({ preferences: null }),
+      props,
+    ).model;
+    const reset = component.update(loaded, DataTableMessage.ViewReset(), props);
+    const reloaded = component.update(
+      initial,
+      DataTableMessage.PreferencesLoaded({
+        preferences: tablePreferences(reset.model),
+      }),
+      props,
+    );
+    expect(reloaded.model.columnVisibility.name).toBe(true);
   });
 
   it("keeps selection in the model only when it is uncontrolled", () => {

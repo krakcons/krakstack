@@ -186,7 +186,7 @@ describe("DataTable preview", () => {
     );
     expect(await screen.findByDisplayValue("Release")).toBeTruthy();
 
-    fireEvent.click(screen.getAllByRole("menuitem", { name: "Filters" })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Filters" })[0]!);
     const projectFilter = await screen.findByRole("menuitem", {
       name: "Project",
     });

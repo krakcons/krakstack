@@ -147,6 +147,18 @@
       "types": "./dist/components/*/html/index.d.ts",
       "import": "./dist/components/*/html/index.js"
     },
+    "./filter-button/schema": {
+      "types": "./dist/components/filter-button/schema.d.ts",
+      "import": "./dist/components/filter-button/schema.js"
+    },
+    "./pagination/schema": {
+      "types": "./dist/components/pagination/schema.d.ts",
+      "import": "./dist/components/pagination/schema.js"
+    },
+    "./view-button/schema": {
+      "types": "./dist/components/view-button/schema.d.ts",
+      "import": "./dist/components/view-button/schema.js"
+    },
     "./qr-code": {
       "types": "./dist/components/qr-code/index.d.ts",
       "import": "./dist/components/qr-code/index.js"

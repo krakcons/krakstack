@@ -5,7 +5,7 @@
   "title": "Data Table",
   "description": "A shared Effect UI table model with opt-in pagination, grouping, automatic row virtualization, selection, gallery view, and row reordering.",
   "meta": {
-    "updatedAt": "2026-12-17",
+    "updatedAt": "2026-12-19",
     "title": {
       "en": "Data Table",
       "fr": "Tableau de données"
@@ -58,6 +58,9 @@
   "registryDependencies": [
     "@krak-stack/krakstack-provider",
     "@krak-stack/query-helpers",
+    "@krak-stack/filter-button",
+    "@krak-stack/view-button",
+    "@krak-stack/export-button",
     "@krak-stack/pagination",
     "@krak-stack/loading"
   ],

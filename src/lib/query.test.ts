@@ -7,11 +7,15 @@ import {
   createRouter,
   stripSearchParams,
 } from "@tanstack/react-router";
+import { FilterSchema } from "@/components/filter-button/schema";
+import { PaginationSchema } from "@/components/pagination/schema";
+import { ViewSchema } from "@/components/view-button/schema";
 
 import {
   PaginatedResponse,
   ColumnFilter,
   DEFAULT_PAGE_SIZE,
+  ListQuery,
   Query,
   QueryStandard,
   SortParamFromString,
@@ -19,6 +23,30 @@ import {
 } from "./query";
 
 describe("Query", () => {
+  it("composes filter, pagination, and sort without serializing presentation settings", () => {
+    const filter = Schema.decodeUnknownSync(FilterSchema)({
+      filters: [{ id: "active", kind: "boolean", value: true }],
+    });
+    const pagination = Schema.decodeUnknownSync(PaginationSchema)({
+      pageSize: "25",
+    });
+    const view = Schema.decodeUnknownSync(ViewSchema)({
+      view: "gallery",
+      grouping: ["status"],
+      visibility: { status: false },
+      sort: [{ id: "name", direction: "desc" }],
+    });
+    const httpQuery = Schema.toCodecStringTree(ListQuery);
+
+    expect(
+      Schema.encodeSync(httpQuery)({ ...filter, ...pagination, ...view }),
+    ).toEqual({
+      pageSize: "25",
+      filters: JSON.stringify(filter.filters),
+      sort: "-name",
+    });
+  });
+
   it("round-trips typed filters through router, JSON, and HTTP codecs", async () => {
     const filters = Schema.decodeSync(Schema.Array(ColumnFilter))([
       {

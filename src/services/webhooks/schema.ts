@@ -4,7 +4,7 @@ import {
   ColumnFilter,
   ColumnFilters,
   PaginatedResponse,
-  Query,
+  ListQuery,
   SortParams,
 } from "../../lib/query";
 
@@ -141,7 +141,7 @@ const DeliveryFilter = ColumnFilter.check(
   ),
 ).annotate({ identifier: "WebhookDeliveryFilter" });
 export const WebhookDeliveriesQuery = Schema.Struct({
-  ...Query.fields,
+  ...ListQuery.fields,
   filters: Schema.optional(
     ColumnFilters.check(
       Schema.makeFilter((filters) => filters.every(Schema.is(DeliveryFilter))),

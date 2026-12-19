@@ -1,7 +1,7 @@
-import { DEFAULT_PAGE_SIZE, Query } from "@/lib/query";
+import { DEFAULT_PAGE_SIZE, ListQuery } from "@/lib/query";
 import { Schema } from "effect";
 
-const httpQuery = Schema.toCodecStringTree(Query);
+const httpQuery = Schema.toCodecStringTree(ListQuery);
 
 export const encoded = Schema.encodeSync(httpQuery)({
   page: 0,

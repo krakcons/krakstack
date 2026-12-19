@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-button-html",
+  "type": "registry:component",
+  "title": "Filter (Effect UI HTML)",
+  "description": "A controlled filter menu for lists, galleries, and tables.",
+  "meta": { "createdAt": "2026-12-19", "updatedAt": "2026-12-19" },
+  "registryDependencies": ["@krak-stack/krakstack-provider-html"],
+  "dependencies": ["effect@^4.2.0", "lucide@^1.83.0"],
+  "files": [
+    {
+      "path": "src/components/filter-button/html/index.ts",
+      "type": "registry:component",
+      "target": "components/filter-button/html/index.ts"
+    },
+    {
+      "path": "src/components/filter-button/index.ts",
+      "type": "registry:lib",
+      "target": "components/filter-button/index.ts"
+    },
+    {
+      "path": "src/components/filter-button/schema.ts",
+      "type": "registry:lib",
+      "target": "components/filter-button/schema.ts"
+    },
+    {
+      "path": "src/lib/lucide-effect.ts",
+      "type": "registry:lib",
+      "target": "lib/lucide-effect.ts"
+    }
+  ]
+}

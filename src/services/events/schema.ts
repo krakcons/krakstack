@@ -3,7 +3,7 @@ import {
   EventAttributesSchema,
   EventPropertiesSchema,
 } from "../opentelemetry/schema";
-import { ColumnFilter, ColumnFilters, Query } from "@/lib/query";
+import { ColumnFilter, ColumnFilters, ListQuery } from "@/lib/query";
 
 export const EventUuid = Schema.String.check(Schema.isUUID());
 export const EventId = Schema.NonEmptyString.check(Schema.isMaxLength(100));
@@ -158,7 +158,7 @@ const EventColumnFilters = ColumnFilters.check(
 ).annotate({ identifier: "EventColumnFilters" });
 
 export const EventQuery = Schema.Struct({
-  ...Query.fields,
+  ...ListQuery.fields,
   filters: Schema.optional(EventColumnFilters),
   /** Exact, case-sensitive event name; combined with category and query filters. */
   eventName: Schema.optional(trackEventFields.name),

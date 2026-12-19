@@ -7,34 +7,25 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronRight,
-  ChevronsUpDown,
   CircleAlert,
-  Download,
   EyeOff,
-  FileJson,
-  FileText,
   GripVertical,
   Inbox,
-  LayoutGrid,
   ListFilter,
   MoreHorizontal,
   Plus,
   RefreshCw,
-  Rows3,
   Search,
-  Settings2,
   Trash2,
   X,
 } from "lucide-react";
 import {
   createContext,
   type ComponentType,
-  type ComponentProps,
   isValidElement,
   useCallback,
   useContext,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -64,30 +55,15 @@ import {
   DropdownMenuTrigger as PrimitiveDropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input as PrimitiveInput } from "@/components/ui/input";
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent as PrimitiveSelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Loading } from "@/components/ui/loading";
 import {
   Menubar as PrimitiveMenubar,
-  MenubarCheckboxItem as PrimitiveMenubarCheckboxItem,
   MenubarContent as PrimitiveMenubarContent,
   MenubarGroup,
   MenubarItem as PrimitiveMenubarItem,
   MenubarLabel as PrimitiveMenubarLabel,
   MenubarMenu,
-  MenubarRadioGroup,
-  MenubarRadioItem as PrimitiveMenubarRadioItem,
   MenubarSeparator as PrimitiveMenubarSeparator,
-  MenubarSub,
-  MenubarSubContent as PrimitiveMenubarSubContent,
-  MenubarSubTrigger as PrimitiveMenubarSubTrigger,
   MenubarTrigger as PrimitiveMenubarTrigger,
 } from "@/components/ui/menubar";
 import {
@@ -110,12 +86,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  ColumnFilter,
-  TextFilterOperator,
-  type QueryType,
-  type SortDirection,
-} from "@/lib/query";
+import { ColumnFilter } from "@/components/filter-button/schema";
+import type { SortDirection } from "@/components/view-button/schema";
 import { cn } from "@/lib/utils";
 import { React } from "@/lib/effect-ui-adapter/react";
 
@@ -151,15 +123,12 @@ import {
   formatDateValue,
   formatNumberValue,
   matchesTableFilter,
-  parseTableFilterDraft,
-  tableFilterDraft,
   tableFilterKind,
   tableSortScalar,
   tableBadge,
   tableBadgeFilterOptions,
   tableBadgeSearchText,
   tableBadgeValue,
-  updateSelectedRows,
   partitionTableGroups,
   activeTableGroups,
   projectDataTableRows,
@@ -183,6 +152,7 @@ import {
   tableSearchValue,
   tableHasEmptyDataset,
   tableHasSearchCriteria,
+  viewMessage,
 } from "../index";
 import type {
   DataTableCommonFeatures,
@@ -196,7 +166,15 @@ import type {
   DataTableReferenceImageVariant,
   DataTableStatusSchema,
 } from "../schema";
-import { DataTableViewSchema, defaultDataTableListDisplay } from "../schema";
+import { defaultDataTableListDisplay } from "../schema";
+import {
+  FilterButton,
+  FilterEditor,
+  type FilterField,
+  type FilterLabels,
+} from "@/components/filter-button/react";
+import { ViewButton } from "@/components/view-button/react";
+import { ExportMenu } from "@/components/export-button/react";
 
 export type DataTableBadgeOptions = {
   options?: readonly (DataTableBadgeOption & { icon?: ReactNode })[];
@@ -290,29 +268,11 @@ const MenubarContent = styledTablePart(
   "menu",
   (s) => s?.menu?.content,
 );
-const MenubarSubContent = styledTablePart(
-  PrimitiveMenubarSubContent,
-  "submenu",
-  (s) => s?.menu?.subContent,
-);
-const MenubarSubTrigger = styledTablePart(
-  PrimitiveMenubarSubTrigger,
-  "submenu-trigger",
-  (s) => s?.menu?.subTrigger,
-);
 const MenubarItem = styledTablePart(
   PrimitiveMenubarItem,
   "menu-item",
   (s) => s?.menu?.item,
 );
-const MenubarCheckboxItem = styledTablePart(
-  PrimitiveMenubarCheckboxItem,
-  "menu-checkbox-item",
-  (s) => s?.menu?.item,
-);
-const MenubarRadioItem = styledTablePart<
-  ComponentProps<typeof PrimitiveMenubarRadioItem>
->(PrimitiveMenubarRadioItem, "menu-radio-item", (s) => s?.menu?.item);
 const MenubarLabel = styledTablePart(
   PrimitiveMenubarLabel,
   "menu-label",
@@ -358,11 +318,6 @@ const DropdownMenuSeparator = styledTablePart(
   "row-menu-separator",
   (s) => s?.menu?.separator,
 );
-const SelectContent = styledTablePart(
-  PrimitiveSelectContent,
-  "select-popup",
-  (s) => s?.popup?.select,
-);
 const TooltipContent = styledTablePart(
   PrimitiveTooltipContent,
   "tooltip",
@@ -384,7 +339,7 @@ interface DataTableUiState {
 
 export type { DataTablePublicState } from "../schema";
 
-type DataTableState = QueryType & DataTableUiState;
+type DataTableState = DataTablePublicState & DataTableUiState;
 
 export interface DataTableValueGetterParams<TData extends RowData> {
   data: TData;
@@ -829,6 +784,7 @@ export type DataTableMessages = PaginationMessages & {
   filter: string;
   filters: string;
   filtersClear: string;
+  reset?: string;
   filterClear: string;
   filterApply: string;
   filterApplied?: string;
@@ -892,8 +848,8 @@ const messages = {
     tableView: "Table",
     galleryView: "Gallery",
     columns: "Columns",
-    groupBy: "Group by",
-    sortBy: "Sort by",
+    groupBy: "Grouping",
+    sortBy: "Sorting",
     hideColumn: "Hide column",
     reorder: "Drag to reorder",
     moveUp: "Move up",
@@ -916,8 +872,8 @@ const messages = {
     tableView: "Tableau",
     galleryView: "Galerie",
     columns: "Colonnes",
-    groupBy: "Grouper par",
-    sortBy: "Trier par",
+    groupBy: "Regroupement",
+    sortBy: "Tri",
     hideColumn: "Masquer la colonne",
     reorder: "Glisser pour réordonner",
     moveUp: "Déplacer vers le haut",
@@ -1304,7 +1260,7 @@ export const filterDataTableColumnRows = <TData extends RowData>(
 export const sortDataTableRows = <TData extends RowData>(
   rows: readonly DataTableModelRow<TData>[],
   columns: readonly DataTableColumn<TData>[],
-  sorting: NonNullable<QueryType["sort"]>,
+  sorting: NonNullable<DataTablePublicState["sort"]>,
 ): DataTableModelRow<TData>[] => {
   const byId = new Map(
     [...columns, ...getDataTableSortColumns(columns)].map((column) => [
@@ -1380,7 +1336,7 @@ export const sortDataTableRows = <TData extends RowData>(
 
 export const paginateDataTableRows = <TData extends RowData>(
   rows: readonly DataTableModelRow<TData>[],
-  pagination: Pick<QueryType, "page" | "pageSize">,
+  pagination: Pick<DataTablePublicState, "page" | "pageSize">,
 ): DataTableModelRow<TData>[] => {
   const { start, end } = resolveTablePage(rows.length, pagination);
   return rows.slice(start, end);
@@ -1753,10 +1709,7 @@ const DataTableValueBadge = ({
       className={tone}
     >
       {icon && (
-        <span
-          aria-hidden="true"
-          className={tableBadgeIconClass}
-        >
+        <span aria-hidden="true" className={tableBadgeIconClass}>
           {icon}
         </span>
       )}
@@ -2062,6 +2015,13 @@ const DataTableToolbar = <TData extends RowData>({
   table: TableView<TData>;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
+  const styles = useContext(DataTableStylesContext);
+  const menuClasses = {
+    ...styles?.menu,
+    trigger: styles?.toolbar?.trigger,
+    input: styles?.toolbar?.search,
+    select: styles?.popup?.select,
+  };
   const [store, send] = table;
   const exportPending = useRef(false);
   const { exporting, exportFailed } = store.ui;
@@ -2075,6 +2035,38 @@ const DataTableToolbar = <TData extends RowData>({
   const model = deriveModel(store);
   const selectedRows = getSelectedRows(store, model);
   const grouping = features.grouping;
+  const filterFields =
+    features.filtering === false
+      ? []
+      : model.columns.flatMap((parent) =>
+          getDataTableFilterColumns([parent]).map((column) =>
+            filterField(
+              column,
+              model.rows,
+              column.id === parent.id
+                ? columnLabel(column)
+                : `${columnLabel(parent)} / ${columnLabel(column)}`,
+            ),
+          ),
+        );
+  const sortFields =
+    features.sorting === false
+      ? []
+      : model.columns.flatMap((parent) =>
+          getDataTableSortColumns([parent]).map((column) => ({
+            id: column.id,
+            label:
+              column.id === parent.id
+                ? columnLabel(column)
+                : `${columnLabel(parent)} / ${columnLabel(column)}`,
+          })),
+        );
+  const viewColumns =
+    features.columnVisibility === false
+      ? []
+      : model.columns
+          .filter(({ colDef }) => colDef.hideable !== false)
+          .map((column) => ({ id: column.id, label: columnLabel(column) }));
   const toolbar = features.toolbar;
   const bulkActions = features.selection && features.selection.bulkActions;
   const visibleBulkActions =
@@ -2085,12 +2077,12 @@ const DataTableToolbar = <TData extends RowData>({
       : [];
   const hasMenus =
     !!toolbar ||
-    features.filtering !== false ||
-    features.sorting !== false ||
-    features.columnVisibility !== false ||
+    filterFields.length > 0 ||
+    sortFields.length > 0 ||
+    viewColumns.length > 0 ||
     !!features.export ||
     !!features.gallery ||
-    !!grouping ||
+    (grouping && grouping.fields.length > 0) ||
     visibleBulkActions.length > 0;
   if (!hasMenus && features.search === false && !features.refresh) return null;
 
@@ -2102,9 +2094,6 @@ const DataTableToolbar = <TData extends RowData>({
   const exportFeature = features.export;
   const exportActions = exportFeature ? (exportFeature.actions ?? []) : [];
   const builtInExport = exportFeature && exportFeature.builtIn !== false;
-  const canExport =
-    (builtInExport && exportRows.length > 0) ||
-    exportActions.some((action) => !action.disabled);
 
   const runExport = async (action: DataTableExportAction) => {
     if (exportPending.current || action.disabled) return;
@@ -2121,6 +2110,61 @@ const DataTableToolbar = <TData extends RowData>({
       send(Message.ExportFinished({ failed }));
     }
   };
+
+  const exportItems = [
+    ...(builtInExport
+      ? [
+          {
+            id: "csv",
+            label: labels.exportCsv,
+            format: "csv" as const,
+            disabled: !exportRows.length,
+            run: () =>
+              downloadCsv(
+                exportColumns.map(columnLabel),
+                exportRows.map((row) =>
+                  exportColumns.map((column) =>
+                    dataTableValueText(
+                      getDataTableExportValue(
+                        row,
+                        column,
+                        store.config.locale,
+                      ) ?? "",
+                    ),
+                  ),
+                ),
+                exportFeature.baseName,
+              ),
+          },
+          {
+            id: "json",
+            label: labels.exportJson,
+            format: "json" as const,
+            disabled: !exportRows.length,
+            run: () =>
+              downloadJson(
+                exportRows.map((row) =>
+                  Object.fromEntries(
+                    exportColumns.map((column) => [
+                      column.id,
+                      getDataTableExportValue(row, column, store.config.locale),
+                    ]),
+                  ),
+                ),
+                exportFeature.baseName,
+              ),
+          },
+        ]
+      : []),
+    ...exportActions.map((action, index) => ({
+      id: `custom:${action.id}`,
+      label: action.label,
+      icon: action.icon,
+      disabled: action.disabled,
+      separatorBefore: !!builtInExport && index === 0,
+      run: () => void runExport(action),
+    })),
+  ];
 
   return (
     <div className={cn(tableClasses.toolbar, "pb-4")}>
@@ -2152,173 +2196,99 @@ const DataTableToolbar = <TData extends RowData>({
         </div>
       ) : null}
       <div className={tableClasses.toolbarMenus} hidden={!hasMenus}>
-        <Menubar
-          modal={false}
-          className={cn(
-            tableClasses.menubar,
-            "[&_[data-slot=menubar-trigger]]:gap-2 [&_[data-slot=menubar-trigger]_svg]:size-4",
-          )}
-        >
-          {visibleBulkActions.length ? (
-            <MenubarMenu>
-              <MenubarTrigger
-                className={cn(
-                  tableClasses.selectedTrigger,
-                  "aria-expanded:bg-primary/90",
-                )}
-              >
-                {labels.selected}
-                <span className={tableClasses.count}>
-                  {selectedRows.length}
-                </span>
-                <ChevronDown />
-              </MenubarTrigger>
-              <MenubarContent align="end" className="w-max">
-                <MenubarGroup>
-                  <MenubarLabel>
-                    {bulkActions && bulkActions.label
-                      ? bulkActions.label
-                      : labels.actions}
-                  </MenubarLabel>
-                  <MenubarSeparator />
-                  {visibleBulkActions.map((action) => (
-                    <MenubarItem
-                      key={action.id ?? action.name}
-                      onClick={() => action.onClick(selectedRows)}
-                      variant={action.variant ?? "default"}
-                    >
-                      {action.icon}
-                      {action.name}
-                    </MenubarItem>
-                  ))}
-                </MenubarGroup>
-              </MenubarContent>
-            </MenubarMenu>
-          ) : null}
-          {toolbar && toolbar.items}
-          {features.filtering !== false ? <FilterMenu table={table} /> : null}
-          {grouping ? (
-            <MenubarMenu>
-              <MenubarTrigger aria-label={labels.groupBy}>
-                <Rows3 />
-                <span className="hidden sm:inline">{labels.groupBy}</span>
-              </MenubarTrigger>
-              <MenubarContent align="end">
-                <MenubarGroup>
-                  <MenubarLabel>{labels.groupBy}</MenubarLabel>
-                  <MenubarSeparator />
-                  {grouping.fields.map((field) => (
-                    <MenubarCheckboxItem
-                      checked={store.state.grouping.includes(field.id)}
-                      key={field.id}
-                      onCheckedChange={() =>
-                        send(Message.GroupingToggled({ fieldId: field.id }))
-                      }
-                    >
-                      {field.label}
-                    </MenubarCheckboxItem>
-                  ))}
-                </MenubarGroup>
-              </MenubarContent>
-            </MenubarMenu>
-          ) : null}
-          {features.sorting !== false ? <SortMenu table={table} /> : null}
-          {features.gallery ? <ViewMenu table={table} /> : null}
-          {features.columnVisibility !== false ? (
-            <ColumnMenu table={table} />
-          ) : null}
-          {features.export ? (
-            <MenubarMenu>
-              <MenubarTrigger
-                aria-label={labels.export}
-                aria-busy={exporting}
-                disabled={exporting || !canExport}
-              >
-                {exporting ? (
-                  <RefreshCw className="animate-spin" />
-                ) : (
-                  <Download />
-                )}
-                <span className="hidden sm:inline">
-                  {exporting ? labels.loading : labels.export}
-                </span>
-              </MenubarTrigger>
-              <MenubarContent align="end">
-                <MenubarGroup>
-                  <MenubarLabel>{labels.export}</MenubarLabel>
-                  <MenubarSeparator />
-                  {builtInExport ? (
-                    <>
-                      <MenubarItem
-                        disabled={exporting || !exportRows.length}
-                        onClick={() =>
-                          downloadCsv(
-                            exportColumns.map(columnLabel),
-                            exportRows.map((row) =>
-                              exportColumns.map((column) =>
-                                dataTableValueText(
-                                  getDataTableExportValue(
-                                    row,
-                                    column,
-                                    store.config.locale,
-                                  ) ?? "",
-                                ),
-                              ),
-                            ),
-                            features.export
-                              ? features.export.baseName
-                              : "table",
-                          )
-                        }
-                      >
-                        <FileText />
-                        {labels.exportCsv}
-                      </MenubarItem>
-                      <MenubarItem
-                        disabled={exporting || !exportRows.length}
-                        onClick={() =>
-                          downloadJson(
-                            exportRows.map((row) =>
-                              Object.fromEntries(
-                                exportColumns.map((column) => [
-                                  column.id,
-                                  getDataTableExportValue(
-                                    row,
-                                    column,
-                                    store.config.locale,
-                                  ),
-                                ]),
-                              ),
-                            ),
-                            features.export
-                              ? features.export.baseName
-                              : "table",
-                          )
-                        }
-                      >
-                        <FileJson />
-                        {labels.exportJson}
-                      </MenubarItem>
-                    </>
-                  ) : null}
-                  {builtInExport && exportActions.length ? (
+        {(toolbar || visibleBulkActions.length > 0) && (
+          <Menubar
+            modal={false}
+            className={cn(
+              tableClasses.menubar,
+              "[&_[data-slot=menubar-trigger]]:gap-2 [&_[data-slot=menubar-trigger]_svg]:size-4",
+            )}
+          >
+            {visibleBulkActions.length ? (
+              <MenubarMenu>
+                <MenubarTrigger
+                  className={cn(
+                    tableClasses.selectedTrigger,
+                    "aria-expanded:bg-primary/90",
+                  )}
+                >
+                  {labels.selected}
+                  <span className={tableClasses.count}>
+                    {selectedRows.length}
+                  </span>
+                  <ChevronDown />
+                </MenubarTrigger>
+                <MenubarContent align="end" className="w-max">
+                  <MenubarGroup>
+                    <MenubarLabel>
+                      {bulkActions && bulkActions.label
+                        ? bulkActions.label
+                        : labels.actions}
+                    </MenubarLabel>
                     <MenubarSeparator />
-                  ) : null}
-                  {exportActions.map((action) => (
-                    <MenubarItem
-                      key={action.id}
-                      disabled={exporting || action.disabled}
-                      onClick={() => void runExport(action)}
-                    >
-                      {action.icon}
-                      {action.label}
-                    </MenubarItem>
-                  ))}
-                </MenubarGroup>
-              </MenubarContent>
-            </MenubarMenu>
-          ) : null}
-        </Menubar>
+                    {visibleBulkActions.map((action) => (
+                      <MenubarItem
+                        key={action.id ?? action.name}
+                        onClick={() => action.onClick(selectedRows)}
+                        variant={action.variant ?? "default"}
+                      >
+                        {action.icon}
+                        {action.name}
+                      </MenubarItem>
+                    ))}
+                  </MenubarGroup>
+                </MenubarContent>
+              </MenubarMenu>
+            ) : null}
+            {toolbar && toolbar.items}
+          </Menubar>
+        )}
+        <FilterButton
+          hideLabelOnMobile
+          locale={store.config.locale}
+          fields={filterFields}
+          filters={store.state.filters ?? []}
+          labels={filterLabels(store)}
+          classes={menuClasses}
+          onClear={() => send(Message.FiltersCleared())}
+          onChange={(id, filter) =>
+            send(Message.ColumnFilterChanged({ id, filter }))
+          }
+        />
+        <ViewButton
+          hideLabelOnMobile
+          locale={store.config.locale}
+          value={{ ...store.state, visibility: store.state.columnVisibility }}
+          labels={{ ...labels, visibleFields: labels.columns }}
+          classes={menuClasses}
+          layouts={
+            features.gallery
+              ? [
+                  { id: "table", label: labels.tableView },
+                  { id: "gallery", label: labels.galleryView },
+                ]
+              : []
+          }
+          sortFields={sortFields}
+          groupFields={grouping ? grouping.fields : []}
+          visibleFields={viewColumns}
+          onChange={(action) => {
+            const message = viewMessage(action);
+            if (message) send(message);
+          }}
+        />
+        {exportFeature && (
+          <ExportMenu
+            hideLabelOnMobile
+            locale={store.config.locale}
+            label={labels.export}
+            loadingLabel={labels.loading}
+            pending={exporting}
+            classes={menuClasses}
+            actions={exportItems}
+            onExport={(id) => exportItems.find((item) => item.id === id)?.run()}
+          />
+        )}
       </div>
       {features.refresh && (
         <Button
@@ -2348,482 +2318,35 @@ const DataTableToolbar = <TData extends RowData>({
   );
 };
 
-const FilterEditor = <TData extends RowData>({
-  column,
-  rows,
-  current,
-  labels,
-  onChange,
-}: {
-  column: DataTableColumn<TData>;
-  rows: readonly DataTableModelRow<TData>[];
-  current: ColumnFilter | undefined;
-  labels: DataTableMessages;
-  onChange: (filter: ColumnFilter | undefined) => void;
-}) => {
-  const inputId = useId();
-  const kind = getDataTableFilterKind(column);
-  const [draft, setDraft] = useState(() =>
-    tableFilterDraft(column.id, current),
-  );
-  const { primary, secondary, operator } = draft;
-  const operatorOptions = [
-    { value: "contains", label: labels.filterContains },
-    { value: "equals", label: labels.filterEquals },
-    { value: "startsWith", label: labels.filterStartsWith },
-    { value: "endsWith", label: labels.filterEndsWith },
-  ];
-  const [invalid, setInvalid] = useState(false);
-  const [optionSearch, setOptionSearch] = useState("");
-  const apply = (candidate: typeof draft) => {
-    const decoded = parseTableFilterDraft(kind, candidate);
-    if (Option.isNone(decoded)) {
-      setInvalid(true);
-      return;
-    }
-    setInvalid(false);
-    onChange(decoded.value);
-  };
-  if (kind === "boolean") {
-    return (
-      <MenubarGroup>
-        <MenubarRadioGroup
-          value={current?.kind === "boolean" ? String(current.value) : ""}
-          onValueChange={(value) => apply({ ...draft, primary: value })}
-        >
-          <MenubarRadioItem value="true" closeOnClick={false}>
-            {column.colDef.type === "boolean"
-              ? (column.colDef.typeOptions?.trueLabel ?? labels.filterTrue)
-              : labels.filterTrue}
-          </MenubarRadioItem>
-          <MenubarRadioItem value="false" closeOnClick={false}>
-            {column.colDef.type === "boolean"
-              ? (column.colDef.typeOptions?.falseLabel ?? labels.filterFalse)
-              : labels.filterFalse}
-          </MenubarRadioItem>
-        </MenubarRadioGroup>
-        <MenubarSeparator />
-        <MenubarItem closeOnClick={false} onClick={() => onChange(undefined)}>
-          {labels.filterClear}
-        </MenubarItem>
-      </MenubarGroup>
-    );
-  }
-  if (kind === "values") {
-    const selected: readonly string[] =
-      current?.kind === "values" ? current.values : [];
-    const options = getDataTableFilterOptions(rows, column);
-    const filteredOptions = options.filter((option) =>
-      option.label
-        .toLocaleLowerCase()
-        .includes(optionSearch.trim().toLocaleLowerCase()),
-    );
-    return (
-      <MenubarGroup>
-        {options.length > 8 ? (
-          <div className="p-1">
-            <Input
-              aria-label={labels.filter}
-              placeholder={labels.filter}
-              value={optionSearch}
-              onChange={(event) => setOptionSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key !== "Escape") event.stopPropagation();
-              }}
-            />
-          </div>
-        ) : null}
-        {filteredOptions.map((option) => (
-          <MenubarCheckboxItem
-            key={option.value}
-            checked={selected.includes(option.value)}
-            closeOnClick={false}
-            onCheckedChange={(checked) => {
-              const values = updateSelectedRows(
-                selected,
-                [option.value],
-                checked,
-              );
-              if (values.length) apply({ ...draft, values });
-              else onChange(undefined);
-            }}
-          >
-            <span className="min-w-0 flex-1 truncate">{option.label}</span>
-            {option.count !== undefined ? (
-              <Badge variant="secondary" className="ml-auto shrink-0">
-                {option.count}
-              </Badge>
-            ) : null}
-          </MenubarCheckboxItem>
-        ))}
-        {!filteredOptions.length ? (
-          <div className="text-muted-foreground px-2 py-1.5 text-sm">
-            {labels.empty}
-          </div>
-        ) : null}
-        <MenubarSeparator />
-        <MenubarItem closeOnClick={false} onClick={() => onChange(undefined)}>
-          {labels.filterClear}
-        </MenubarItem>
-      </MenubarGroup>
-    );
-  }
-  return (
-    <form
-      className="flex flex-col gap-3 p-2"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") event.stopPropagation();
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        apply(draft);
-      }}
-    >
-      <FieldGroup>
-        {kind === "text" ? (
-          <Field>
-            <FieldLabel htmlFor={`${inputId}-operator`}>
-              {labels.filterOperator}
-            </FieldLabel>
-            <Select
-              items={operatorOptions}
-              value={operator}
-              onValueChange={(value) => {
-                const decoded =
-                  Schema.decodeUnknownOption(TextFilterOperator)(value);
-                if (Option.isSome(decoded))
-                  setDraft({ ...draft, operator: decoded.value });
-              }}
-            >
-              <SelectTrigger id={`${inputId}-operator`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {operatorOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </Field>
-        ) : null}
-        <Field data-invalid={invalid || undefined}>
-          <FieldLabel htmlFor={`${inputId}-primary`}>
-            {kind === "text"
-              ? labels.filterValue
-              : kind === "date"
-                ? labels.filterFrom
-                : labels.filterMin}
-          </FieldLabel>
-          <Input
-            id={`${inputId}-primary`}
-            type={
-              kind === "text" ? "text" : kind === "date" ? "date" : "number"
-            }
-            step={kind === "number" ? "any" : undefined}
-            value={primary}
-            aria-invalid={invalid || undefined}
-            onChange={(event) => {
-              setDraft({ ...draft, primary: event.target.value });
-              setInvalid(false);
-            }}
-          />
-        </Field>
-        {kind !== "text" ? (
-          <Field data-invalid={invalid || undefined}>
-            <FieldLabel htmlFor={`${inputId}-secondary`}>
-              {kind === "date" ? labels.filterTo : labels.filterMax}
-            </FieldLabel>
-            <Input
-              id={`${inputId}-secondary`}
-              type={kind === "date" ? "date" : "number"}
-              step={kind === "number" ? "any" : undefined}
-              value={secondary}
-              aria-invalid={invalid || undefined}
-              onChange={(event) => {
-                setDraft({ ...draft, secondary: event.target.value });
-                setInvalid(false);
-              }}
-            />
-          </Field>
-        ) : null}
-      </FieldGroup>
-      {invalid ? (
-        <p role="alert" className="text-destructive text-sm">
-          {labels.filterInvalid}
-        </p>
-      ) : null}
-      <div className="flex gap-2">
-        <Button type="submit" size="sm">
-          {labels.filterApply}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            setDraft({ ...draft, primary: "", secondary: "" });
-            setInvalid(false);
-            onChange(undefined);
-          }}
-        >
-          {labels.filterClear}
-        </Button>
-      </div>
-    </form>
-  );
-};
+const filterField = <TData extends RowData>(
+  column: DataTableColumn<TData>,
+  rows: readonly DataTableModelRow<TData>[],
+  label = columnLabel(column),
+): FilterField => ({
+  id: column.id,
+  label,
+  kind: getDataTableFilterKind(column),
+  trueLabel:
+    column.colDef.type === "boolean"
+      ? column.colDef.typeOptions?.trueLabel
+      : undefined,
+  falseLabel:
+    column.colDef.type === "boolean"
+      ? column.colDef.typeOptions?.falseLabel
+      : undefined,
+  options:
+    getDataTableFilterKind(column) === "values"
+      ? getDataTableFilterOptions(rows, column)
+      : undefined,
+});
 
-const FilterMenu = <TData extends RowData>({
-  table,
-}: {
-  table: TableView<TData>;
-}) => {
-  const [store, send] = table;
-  const model = deriveModel(store);
-  const columns = model.columns.flatMap((parent) =>
-    getDataTableFilterColumns([parent]).map((column) => ({
-      column,
-      label:
-        column.id === parent.id
-          ? columnLabel(column)
-          : `${columnLabel(parent)} / ${columnLabel(column)}`,
-    })),
-  );
-  if (!columns.length) return null;
-  const filters = store.state.filters ?? [];
-  const { labels, locale } = store.config;
-  const appliedLabel =
-    labels.filterApplied ?? dataTableMessages(locale).filterApplied;
-  const update = (id: string, filter: ColumnFilter | undefined) =>
-    send(Message.ColumnFilterChanged({ id, filter: filter ?? null }));
-  return (
-    <MenubarMenu>
-      <MenubarTrigger aria-label={store.config.labels.filters}>
-        <ListFilter />
-        <span className="hidden sm:inline">{store.config.labels.filters}</span>
-        {filters.length ? (
-          <Badge variant="secondary">{filters.length}</Badge>
-        ) : null}
-      </MenubarTrigger>
-      <MenubarContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
-        <MenubarGroup>
-          <MenubarLabel>{store.config.labels.filters}</MenubarLabel>
-          <MenubarSeparator />
-          {columns.map(({ column, label }) => {
-            const current = filters.find((filter) => filter.id === column.id);
-            const applied = current?.kind === getDataTableFilterKind(column);
-            return (
-              <MenubarSub key={column.id}>
-                <MenubarSubTrigger
-                  aria-description={applied ? appliedLabel : undefined}
-                >
-                  <span className="min-w-0 flex-1 truncate">{label}</span>
-                  {applied && (
-                    <ListFilter
-                      aria-hidden="true"
-                      className={tableAppliedFilterIconClass}
-                    />
-                  )}
-                </MenubarSubTrigger>
-                <MenubarSubContent className="w-80 max-w-[calc(100vw-2rem)]">
-                  <FilterEditor
-                    column={column}
-                    rows={model.rows}
-                    current={current}
-                    labels={labels}
-                    onChange={(filter) => update(column.id, filter)}
-                  />
-                </MenubarSubContent>
-              </MenubarSub>
-            );
-          })}
-          {filters.length ? (
-            <>
-              <MenubarSeparator />
-              <MenubarItem onClick={() => send(Message.FiltersCleared())}>
-                <X />
-                {store.config.labels.filtersClear}
-              </MenubarItem>
-            </>
-          ) : null}
-        </MenubarGroup>
-      </MenubarContent>
-    </MenubarMenu>
-  );
-};
-
-const SortMenu = <TData extends RowData>({
-  table,
-}: {
-  table: TableView<TData>;
-}) => {
-  const [store, send] = table;
-  const columns = deriveModel(store).columns.flatMap((column) =>
-    getDataTableSortColumns([column]).map((field) =>
-      field.id === column.id
-        ? field
-        : {
-            ...field,
-            colDef: {
-              ...field.colDef,
-              headerName: `${columnLabel(column)} / ${columnLabel(field)}`,
-            },
-          },
-    ),
-  );
-  if (!columns.length) return null;
-  const current = store.state.sort?.[0];
-  const sort = (id: string, direction: SortDirection) =>
-    send(Message.SortRequested({ columnId: id, direction }));
-  return (
-    <MenubarMenu>
-      <MenubarTrigger aria-label={store.config.labels.sortBy}>
-        {current ? (
-          current.direction === "desc" ? (
-            <ArrowDown />
-          ) : (
-            <ArrowUp />
-          )
-        ) : (
-          <ChevronsUpDown />
-        )}
-        <span className="hidden sm:inline">{store.config.labels.sortBy}</span>
-      </MenubarTrigger>
-      <MenubarContent align="end" className="w-52">
-        <MenubarGroup>
-          <MenubarLabel>{store.config.labels.sortBy}</MenubarLabel>
-          <MenubarSeparator />
-          {columns.map((column) => {
-            const sortState = store.state.sort?.find(
-              ({ id }) => id === column.id,
-            );
-            return (
-              <MenubarSub key={column.id}>
-                <MenubarSubTrigger>
-                  {sortState ? (
-                    sortState.direction === "desc" ? (
-                      <ArrowDown />
-                    ) : (
-                      <ArrowUp />
-                    )
-                  ) : null}
-                  {columnLabel(column)}
-                </MenubarSubTrigger>
-                <MenubarSubContent>
-                  <MenubarItem onClick={() => sort(column.id, "asc")}>
-                    <ArrowUp /> {store.config.labels.sortAsc}
-                  </MenubarItem>
-                  <MenubarItem onClick={() => sort(column.id, "desc")}>
-                    <ArrowDown /> {store.config.labels.sortDesc}
-                  </MenubarItem>
-                  {sortState ? (
-                    <>
-                      <MenubarSeparator />
-                      <MenubarItem
-                        onClick={() =>
-                          send(
-                            Message.SortRequested({
-                              columnId: column.id,
-                              direction: null,
-                            }),
-                          )
-                        }
-                      >
-                        <X /> {store.config.labels.sortClear}
-                      </MenubarItem>
-                    </>
-                  ) : null}
-                </MenubarSubContent>
-              </MenubarSub>
-            );
-          })}
-        </MenubarGroup>
-      </MenubarContent>
-    </MenubarMenu>
-  );
-};
-
-const ViewMenu = <TData extends RowData>({
-  table,
-}: {
-  table: TableView<TData>;
-}) => {
-  const [store, send] = table;
-  return (
-    <MenubarMenu>
-      <MenubarTrigger aria-label={store.config.labels.view}>
-        {store.state.view === "gallery" ? <LayoutGrid /> : <Rows3 />}
-        <span className="hidden sm:inline">{store.config.labels.view}</span>
-      </MenubarTrigger>
-      <MenubarContent align="end">
-        <MenubarGroup>
-          <MenubarLabel>{store.config.labels.view}</MenubarLabel>
-          <MenubarSeparator />
-          <MenubarRadioGroup
-            onValueChange={(input) => {
-              const view =
-                Schema.decodeUnknownOption(DataTableViewSchema)(input);
-              if (Option.isSome(view)) {
-                send(Message.ViewPicked({ view: view.value }));
-              }
-            }}
-            value={store.state.view}
-          >
-            <MenubarRadioItem value="table">
-              <Rows3 /> {store.config.labels.tableView}
-            </MenubarRadioItem>
-            <MenubarRadioItem value="gallery">
-              <LayoutGrid /> {store.config.labels.galleryView}
-            </MenubarRadioItem>
-          </MenubarRadioGroup>
-        </MenubarGroup>
-      </MenubarContent>
-    </MenubarMenu>
-  );
-};
-
-const ColumnMenu = <TData extends RowData>({
-  table,
-}: {
-  table: TableView<TData>;
-}) => {
-  const [store, send] = table;
-  const columns = deriveModel(store).columns.filter(
-    ({ colDef }) => colDef.hideable !== false,
-  );
-  if (!columns.length) return null;
-  return (
-    <MenubarMenu>
-      <MenubarTrigger aria-label={store.config.labels.columns}>
-        <Settings2 />
-        <span className="hidden sm:inline">{store.config.labels.columns}</span>
-      </MenubarTrigger>
-      <MenubarContent align="end">
-        <MenubarGroup>
-          <MenubarLabel>{store.config.labels.columns}</MenubarLabel>
-          <MenubarSeparator />
-          {columns.map((column) => (
-            <MenubarCheckboxItem
-              checked={store.state.columnVisibility[column.id] !== false}
-              key={column.id}
-              onCheckedChange={(visible) =>
-                send(
-                  Message.ColumnVisibilityChanged({ id: column.id, visible }),
-                )
-              }
-            >
-              {columnLabel(column)}
-            </MenubarCheckboxItem>
-          ))}
-        </MenubarGroup>
-      </MenubarContent>
-    </MenubarMenu>
-  );
-};
+const filterLabels = <TData extends RowData>({
+  config: { labels, locale },
+}: DataTableStore<TData>): FilterLabels => ({
+  ...labels,
+  filterApplied:
+    labels.filterApplied ?? dataTableMessages(locale).filterApplied,
+});
 
 const ResizeHandle = <TData extends RowData>({
   table,
@@ -3342,6 +2865,7 @@ const ColumnHeaderMenu = <TData extends RowData>({
   table: TableView<TData>;
 }) => {
   const tableClasses = useContext(DataTableSlotClassesContext);
+  const styles = useContext(DataTableStylesContext);
   const [store, send] = table;
   const columnId = useRequiredId(ColumnIdContext);
   const model = deriveModel(store);
@@ -3362,14 +2886,16 @@ const ColumnHeaderMenu = <TData extends RowData>({
     labels.filterApplied ?? dataTableMessages(locale).filterApplied;
   const filterEditor = (field: DataTableColumn<TData>) => (
     <FilterEditor
-      column={field}
-      rows={model.rows}
+      field={filterField(field, model.rows)}
       current={store.state.filters?.find((filter) => filter.id === field.id)}
-      labels={store.config.labels}
+      labels={filterLabels(store)}
+      classes={{
+        ...styles?.menu,
+        input: styles?.toolbar?.search,
+        select: styles?.popup?.select,
+      }}
       onChange={(filter) =>
-        send(
-          Message.ColumnFilterChanged({ id: field.id, filter: filter ?? null }),
-        )
+        send(Message.ColumnFilterChanged({ id: field.id, filter }))
       }
     />
   );

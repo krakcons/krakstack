@@ -6,12 +6,15 @@
   "description": "A schema-backed data table with search, filtering, pagination, grouping, gallery view, export, editable cells, and row reordering.",
   "meta": {
     "createdAt": "2026-12-02",
-    "updatedAt": "2026-12-17"
+    "updatedAt": "2026-12-19"
   },
   "registryDependencies": [
     "@krak-stack/krakstack-provider-html",
     "@krak-stack/pagination-html",
-    "@krak-stack/query-helpers"
+    "@krak-stack/query-helpers",
+    "@krak-stack/filter-button-html",
+    "@krak-stack/view-button-html",
+    "@krak-stack/export-button-html"
   ],
   "dependencies": ["effect@^4.2.0"],
   "files": [

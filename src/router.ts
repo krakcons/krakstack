@@ -1,6 +1,7 @@
 import { Effect, Schema, SchemaTransformation } from "effect";
 import { Route } from "effect/ui";
-import { Query, SortParam, SortParamsFromString } from "@/lib/query";
+import { SortParam, SortParamsFromString } from "@/components/view-button/schema";
+import { ListQuery } from "@/lib/query";
 import { DocsLocale } from "@/services/docs/schema";
 
 const params = { locale: DocsLocale };
@@ -11,7 +12,7 @@ const decodeLegacySort = Schema.decodeEffect(
 const decodeSort = Schema.decodeEffect(SortParamsFromString);
 const encodeSort = Schema.encodeEffect(SortParamsFromString);
 const docsSearch = {
-  ...Query.fields,
+  ...ListQuery.fields,
   sort: Schema.optional(
     Schema.String.pipe(
       Schema.decodeTo(

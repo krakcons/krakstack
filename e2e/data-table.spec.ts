@@ -11,7 +11,7 @@ test("types into a nested Effect UI HTML filter and clears it from the empty sta
   await page.getByRole("tab", { name: "Effect UI HTML", exact: true }).click();
 
   const demo = page.getByRole("region", { name: "Kitchen sink" });
-  const filters = demo.getByRole("menuitem", { name: "Filters", exact: true });
+  const filters = demo.getByRole("button", { name: "Filters", exact: true });
   await filters.scrollIntoViewIfNeeded();
   await filters.press("ArrowDown");
   await page

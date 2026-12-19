@@ -1,0 +1,37 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "view-button",
+  "type": "registry:component",
+  "title": "View",
+  "description": "A controlled menu for layout, sort order, grouping, and visible fields.",
+  "meta": {
+    "createdAt": "2026-12-19",
+    "updatedAt": "2026-12-19",
+    "title": { "en": "View", "fr": "Affichage" },
+    "description": {
+      "en": "Offer layout, sorting, grouping, and visibility settings in one menu.",
+      "fr": "Regroupez la disposition, le tri, le regroupement et la visibilité des champs dans un seul menu."
+    },
+    "section": "components",
+    "order": 6
+  },
+  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
+  "files": [
+    {
+      "path": "src/components/view-button/react/index.tsx",
+      "type": "registry:component",
+      "target": "components/view-button/react/index.tsx"
+    },
+    {
+      "path": "src/components/view-button/index.ts",
+      "type": "registry:lib",
+      "target": "components/view-button/index.ts"
+    },
+    {
+      "path": "src/components/view-button/schema.ts",
+      "type": "registry:lib",
+      "target": "components/view-button/schema.ts"
+    }
+  ]
+}

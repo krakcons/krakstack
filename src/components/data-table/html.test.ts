@@ -257,8 +257,8 @@ describe("DataTable HTML", () => {
             },
           },
         });
-        yield* busy.expect(item("Export")).toBeDisabled();
-        yield* busy.expect(item("Export")).toHaveAttribute("aria-busy", "true");
+        yield* busy.expect(button("Export")).toBeDisabled();
+        yield* busy.expect(button("Export")).toHaveAttribute("aria-busy", "true");
         const failed = yield* HtmlPlay.make(DataTable, {
           ...props,
           rowData: [],
@@ -272,7 +272,7 @@ describe("DataTable HTML", () => {
           },
         });
         yield* failed.expect(HtmlLocator.role("alert")).toExist();
-        yield* failed.click(item("Export"));
+        yield* failed.click(button("Export"));
         yield* failed.click(item("Download all"));
         expect(failed.root.emitted).toContainEqual(
           DataTableEvents.ExportRequested({ actionId: custom.id }),
@@ -362,7 +362,7 @@ describe("DataTable HTML", () => {
   it.effect("sorts from a keyboard-opened column submenu", () =>
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(DataTable, props);
-      yield* play.click(item("Sort by"));
+      yield* play.click(button("View"));
       yield* play.keydown(item("Project"), "ArrowRight");
       const ascending = item("Ascending");
       yield* play.click(ascending);
@@ -371,6 +371,57 @@ describe("DataTable HTML", () => {
           sort: [{ id: "name", direction: "asc" }],
         }),
       );
+    }).pipe(Effect.provide(TestHost.layer())),
+  );
+
+  it.effect("resets view settings and filters independently from the toolbar", () =>
+    Effect.gen(function* () {
+      const filters = [
+        {
+          id: "name",
+          kind: "text" as const,
+          operator: "equals" as const,
+          value: "Alpha",
+        },
+      ];
+      const play = yield* HtmlPlay.make(DataTable, {
+        ...props,
+        initialState: {
+          filters,
+          sort: [{ id: "name", direction: "asc" }],
+          columnVisibility: { active: false },
+        },
+      });
+      const viewTrigger = button("View");
+      const filterTrigger = button("Filters");
+      const reset = item("Reset");
+      const activeHeader = HtmlLocator.role("columnheader", { name: "Active" });
+      yield* play.expect(activeHeader).toBeAbsent();
+      yield* play.click(viewTrigger);
+      yield* play.click(reset);
+      yield* play.expect(activeHeader).toExist();
+      yield* play
+        .expect(viewTrigger)
+        .toHaveAttribute("aria-description", false);
+      const stateChanges = play.root.emitted.filter(
+        (event) => event._tag === "StateChanged",
+      );
+      expect(stateChanges.at(-1)?.state).toMatchObject({
+        filters,
+        sort: undefined,
+      });
+      yield* play.click(filterTrigger);
+      yield* play.click(reset);
+      yield* play
+        .expect(filterTrigger)
+        .toHaveAttribute("aria-description", false);
+      expect(
+        play.root.emitted
+          .filter((event) => event._tag === "StateChanged")
+          .at(-1)?.state.filters,
+      ).toBeUndefined();
+      yield* play.click(filterTrigger);
+      yield* play.expect(reset).toHaveAttribute("aria-disabled", "true");
     }).pipe(Effect.provide(TestHost.layer())),
   );
   it.effect(
@@ -530,7 +581,7 @@ describe("DataTable HTML", () => {
           pagination: { pageSizes: [1] },
         });
         yield* play.click(button("Go to next page"));
-        yield* play.click(item("Filters"));
+        yield* play.click(button("Filters"));
         yield* play
           .expect(item("Project"))
           .toHaveAttribute("aria-description", false);
@@ -542,8 +593,8 @@ describe("DataTable HTML", () => {
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.expect(button("Go to previous page")).toBeDisabled();
         yield* play
-          .expect(item("Filters"))
-          .toHaveAttribute("aria-description", "Filters: 1");
+          .expect(button("Filters"))
+          .toHaveAttribute("aria-description", "Filters active");
         yield* play
           .expect(item("Project"))
           .toHaveAttribute("aria-description", "Filter applied");
@@ -554,11 +605,11 @@ describe("DataTable HTML", () => {
         yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
         yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
         yield* play
-          .expect(item("Filters"))
-          .toHaveAttribute("aria-description", "Filters: 2");
+          .expect(button("Filters"))
+          .toHaveAttribute("aria-description", "Filters active");
         yield* play.click(button("Clear all filters"));
         yield* play
-          .expect(item("Filters"))
+          .expect(button("Filters"))
           .toHaveAttribute("aria-description", false);
         yield* play
           .expect(item("Project"))
@@ -592,7 +643,7 @@ describe("DataTable HTML", () => {
           { id: "c", label: "C", cells: { score: 6, members: [] } },
         ],
       });
-      yield* play.click(item("Filters"));
+      yield* play.click(button("Filters"));
       yield* play.keydown(item("Score"), "ArrowRight");
       const minimum = HtmlLocator.role("spinbutton", { name: "Minimum" });
       const maximum = HtmlLocator.role("spinbutton", { name: "Maximum" });
@@ -639,7 +690,7 @@ describe("DataTable HTML", () => {
         yield* TestClock.adjust("250 millis");
         yield* play.expect(checkbox("Select row: Beta")).toExist();
         yield* play.expect(checkbox("Select row: Alpha")).toBeAbsent();
-        yield* play.click(item("Columns"));
+        yield* play.click(button("View"));
         yield* play.click(
           HtmlLocator.role("menuitemcheckbox", { name: "Project" }),
         );
@@ -751,7 +802,7 @@ describe("DataTable HTML", () => {
         yield* play
           .expect(HtmlLocator.role("cell", { name: "Dec 3, 2026" }))
           .toExist();
-        yield* play.click(item("Filters"));
+        yield* play.click(button("Filters"));
         yield* play.keydown(item("Timestamp"), "ArrowRight");
         yield* play.type(HtmlLocator.label("From (UTC)"), "2026-12-03");
         yield* play.type(HtmlLocator.label("To (UTC)"), "2026-12-03");
@@ -808,7 +859,7 @@ describe("DataTable HTML", () => {
         yield* play.expect(button("Go to next page")).toBeAbsent();
         yield* play.click(button("Team one"));
         yield* play.expect(checkbox("Select row: Beta")).toBeAbsent();
-        yield* play.click(item("View"));
+        yield* play.click(button("View"));
         yield* play.click(
           HtmlLocator.role("menuitemradio", { name: "Gallery" }),
         );

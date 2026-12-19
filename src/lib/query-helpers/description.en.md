@@ -1,6 +1,8 @@
 # Query Helpers
 
-Use `Query` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.
+Use `ListQuery` for table state, router validation, and Effect HttpApi query parameters. Sorting stays structured in application code and JSON; Effect HttpApi automatically derives its compact HTTP representation. `PaginatedResponse(Item)` wraps results in `{ data, meta }` and preserves the item schema's codecs and service requirements.
+
+`ListQuery` composes `FilterSchema` from `@krak-stack/registry/filter-button/schema`, `PaginationSchema` from `@krak-stack/registry/pagination/schema`, and the `sort` field from `ViewSchema` in `@krak-stack/registry/view-button/schema`. Layout, grouping, and column visibility are view settings and stay out of list requests. The schema entry points can be imported without either UI renderer.
 
 <!-- service-setup -->
 
@@ -9,6 +11,7 @@ Use `Query` for table state, router validation, and Effect HttpApi query paramet
 - `page`: zero-based index, default `0`.
 - `pageSize`: between `1` and `100`, default `100`.
 - `globalFilter`: optional search text.
+- `filters`: optional typed field filters. `FilterSchema` contains both filter fields without pagination or sorting.
 - `sort`: optional ordered array of `{ id, direction: "asc" | "desc" }`.
 
 ```ts
@@ -16,18 +19,18 @@ const query = {
   page: 0,
   pageSize: 20,
   sort: [{ id: "publicName", direction: "asc" }],
-} satisfies QueryType;
+} satisfies ListQueryType;
 ```
 
 ## HTTP Encoding
 
-Pass `Query` directly to `HttpApiEndpoint`. Default pagination values are omitted during encoding: `page=0` and `pageSize=100` are not sent. Each non-default value is retained independently, and decoding restores omitted defaults. This also applies to base and JSON encoding. Its StringTree codec encodes ascending fields as `field`, descending fields as `-field`, and multiple fields as `field,-otherField`. An empty array encodes as an empty string and decodes back to `[]`; omitted sorting stays omitted. Invalid compact strings fail schema validation.
+Pass `ListQuery` directly to `HttpApiEndpoint`. Default pagination values are omitted during encoding: `page=0` and `pageSize=100` are not sent. Each non-default value is retained independently, and decoding restores omitted defaults. This also applies to base and JSON encoding. Its StringTree codec encodes ascending fields as `field`, descending fields as `-field`, and multiple fields as `field,-otherField`. An empty array encodes as an empty string and decodes back to `[]`; omitted sorting stays omitted. Invalid compact strings fail schema validation.
 
-`Schema.encodeSync(Query)` and `Schema.toCodecJson(Query)` preserve arrays. Use `QueryStandard` as TanStack Router's `validateSearch` for structured search state. `QueryEncoded` describes the base schema representation, not the HTTP StringTree representation.
+`Schema.encodeSync(ListQuery)` and `Schema.toCodecJson(ListQuery)` preserve arrays. Use `ListQueryStandard` as TanStack Router's `validateSearch` for structured search state. `ListQueryEncoded` describes the base schema representation, not the HTTP StringTree representation.
 
 ## Router Defaults and Clean URLs
 
-`QueryStandard` supplies `page: 0` and `pageSize: 100` during validation, so `Route.useSearch()` provides complete pagination state without another decode in the component. Validation restores defaults for application code; search middleware omits redundant defaults from URLs. Do not make validated pagination optional just to shorten URLs.
+`ListQueryStandard` supplies `page: 0` and `pageSize: 100` during validation, so `Route.useSearch()` provides complete pagination state without another decode in the component. Validation restores defaults for application code; search middleware omits redundant defaults from URLs. Do not make validated pagination optional just to shorten URLs.
 
 Configure TanStack Router's `stripSearchParams` once in `src/routes/__root.tsx`:
 
@@ -51,18 +54,18 @@ Each child route still opts into pagination validation:
 
 ```tsx
 import { createFileRoute } from "@tanstack/react-router";
-import { QueryStandard } from "@krak-stack/registry/query";
+import { ListQueryStandard } from "@krak-stack/registry/query";
 
 export const Route = createFileRoute("/admin/items")({
-  validateSearch: QueryStandard,
+  validateSearch: ListQueryStandard,
   // Keep the application's component and other route options.
 });
 ```
 
-For registry-file installations, import `QueryStandard` from `@/lib/query` instead. Components can pass `Route.useSearch()` directly to controlled table state.
+For registry-file installations, import `ListQueryStandard` from `@/lib/query` instead. Components can pass `Route.useSearch()` directly to controlled table state.
 
-| URL search     | Validated pagination        |
-| -------------- | --------------------------- |
+| URL search     | Validated pagination         |
+| -------------- | ---------------------------- |
 | Empty          | `{ page: 0, pageSize: 100 }` |
 | `?page=2`      | `{ page: 2, pageSize: 100 }` |
 | `?pageSize=50` | `{ page: 0, pageSize: 50 }`  |
@@ -71,7 +74,7 @@ Root middleware applies to descendant routes, but does not add pagination to eve
 
 Use root-wide stripping only when those keys share the same defaults throughout the subtree. If a route has a different default page size, configure stripping on a narrower common layout: removing an explicit non-default value would change that route's meaning. Stripping happens when the router builds URLs; do not rely on it alone to immediately rewrite every manually entered URL. It handles top-level keys, not fields inside nested query objects.
 
-HTTP/base encoding with `Schema.encodeSync(Query)` also omits defaults, but that is separate from Router search middleware.
+HTTP/base encoding with `Schema.encodeSync(ListQuery)` also omits defaults, but that is separate from Router search middleware.
 
 ## Explicit Sort Codecs
 
@@ -93,11 +96,11 @@ The older `encodeSortParam` / `decodeSortParam` functions and `field:direction` 
 
 ```ts
 import { HttpApiEndpoint } from "effect/http-api";
-import { Query, PaginatedResponse } from "@/lib/query";
+import { ListQuery, PaginatedResponse } from "@/lib/query";
 import { Record } from "@/services/record/schema";
 
 HttpApiEndpoint.get("listRecords", "/records", {
-  query: Query,
+  query: ListQuery,
   success: PaginatedResponse(Record),
 });
 ```
@@ -106,4 +109,4 @@ Generated clients accept structured sorting; handlers receive the same structure
 
 ## Included Exports
 
-`Query`, `QueryStandard`, `QueryType`, `QueryEncoded`, `SortDirection`, `SortState`, `SortParam`, `SortParams`, `SortParamFromString`, `SortParamsFromString`, `PaginationMeta`, `PaginationMetaType`, and `PaginatedResponse`.
+`ListQuery`, `ListQueryStandard`, `ListQueryType`, `ListQueryEncoded`, `FilterSchema`, `SortDirection`, `SortState`, `SortParam`, `SortParams`, `SortParamFromString`, `SortParamsFromString`, `PaginationMeta`, `PaginationMetaType`, and `PaginatedResponse`. The old `Query` names remain available as deprecated aliases.

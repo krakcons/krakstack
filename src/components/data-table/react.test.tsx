@@ -273,7 +273,7 @@ describe("DataTable gallery", () => {
     const { unmount } = render(table);
     await screen.findByText("Alpha");
     expect(screen.queryByRole("table")).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     fireEvent.click(
       await screen.findByRole("menuitemradio", { name: "Table" }),
     );
@@ -423,7 +423,7 @@ describe("table presentation hooks", () => {
       .getAllByRole("table")
       .find((table) => !root.contains(table))!;
     expect(otherTable.querySelector(".custom-cell")).toBeNull();
-    fireEvent.click(within(root).getByRole("menuitem", { name: "Sort by" }));
+    fireEvent.click(within(root).getByRole("button", { name: "View" }));
     const name = await screen.findByRole("menuitem", {
       name: "Name",
     });
@@ -691,7 +691,7 @@ describe("logical column fields", () => {
         fireEvent.click(screen.getByRole("button", { name: "Learner" }));
         fireEvent.click(await screen.findByRole("menuitem", { name: "Email" }));
       } else {
-        fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
+        fireEvent.click(screen.getByRole("button", { name: "View" }));
         fireEvent.click(
           await screen.findByRole("menuitem", { name: "Learner / Email" }),
         );
@@ -759,7 +759,7 @@ describe("logical column fields", () => {
           features={{ export: { baseName: "learners" } }}
         />,
       );
-      fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
       fireEvent.click(await screen.findByRole("menuitem", { name: format }));
       const blob = createObjectURL.mock.calls[0]![0];
       const content = await new Promise<string>((resolve, reject) => {
@@ -931,7 +931,7 @@ describe("typed column filters", () => {
         onStateChange={onStateChange}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Name" }));
     fireEvent.change(await screen.findByLabelText("Value"), {
       target: { value: "ALP" },
@@ -972,7 +972,7 @@ describe("typed column filters", () => {
         onStateChange={onStateChange}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Score" }));
     fireEvent.change(await screen.findByLabelText("Minimum"), {
       target: { value: "20" },
@@ -997,7 +997,7 @@ describe("typed column filters", () => {
 
   it("filters by list IDs and boolean false without closing the value picker", async () => {
     render(<DataTable columnDefs={filterColumns} rowData={filterRows} />);
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Tags" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: "Red" }),
@@ -1055,7 +1055,7 @@ describe("typed column filters", () => {
     expect(header.getAttribute("aria-description")).toBe("Filters: 1");
     expect(within(screen.getByRole("table")).queryByText("Beta")).toBeNull();
     fireEvent.click(header);
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Name" }));
     expect(await screen.findByDisplayValue("ALP")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
@@ -1159,7 +1159,7 @@ describe("typed column filters", () => {
       />,
     );
     expect(screen.queryByRole("button", { name: "Name" })).toBeNull();
-    expect(screen.queryByRole("menuitem", { name: "Filters" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Filters" })).toBeNull();
   });
 
   it("uses stable filter values without changing display or export values", () => {
@@ -1203,7 +1203,7 @@ describe("typed column filters", () => {
         onStateChange={onStateChange}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Name" }));
     const search = await screen.findByLabelText("Filter results...");
     fireEvent.change(search, { target: { value: "First" } });
@@ -1234,7 +1234,7 @@ describe("typed column filters", () => {
         onStateChange={onStateChange}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Name" }));
     const option = await screen.findByRole("menuitemcheckbox", {
       name: /Requests/,
@@ -1387,7 +1387,7 @@ describe.each(["table", "gallery"] as const)(
   (view) => {
     const selectView = async () => {
       if (view === "gallery") {
-        fireEvent.click(screen.getByRole("menuitem", { name: "View" }));
+        fireEvent.click(screen.getByRole("button", { name: "View" }));
         fireEvent.click(
           await screen.findByRole("menuitemradio", { name: "Gallery" }),
         );
@@ -2386,9 +2386,10 @@ describe("DataTable model", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
-
-    expect(await screen.findByText("Name group")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    expect(
+      await screen.findByRole("menuitemcheckbox", { name: "Name group" }),
+    ).toBeTruthy();
   });
 
   it("renders custom controls in the Menubar", async () => {
@@ -2416,6 +2417,33 @@ describe("DataTable model", () => {
     expect(
       await screen.findByRole("menuitem", { name: "Access status" }),
     ).toBeTruthy();
+  });
+
+  it("uses the explicit table locale for Filter and View fallback labels", async () => {
+    render(
+      <DataTable
+        columnDefs={columns}
+        rowData={data}
+        locale="fr"
+        features={{ gallery: { name: "name" } }}
+        initialState={{
+          sort: [{ id: "name", direction: "asc" }],
+          filters: [
+            { id: "name", kind: "text", operator: "equals", value: "Alpha" },
+          ],
+        }}
+      />,
+    );
+    const filter = screen.getByRole("button", { name: "Filtres" });
+    const view = screen.getByRole("button", { name: "Affichage" });
+    expect(filter.getAttribute("aria-description")).toBe("Filtres actifs");
+    expect(view.getAttribute("aria-description")).toBe(
+      "Réglages d’affichage actifs",
+    );
+    fireEvent.click(view);
+    expect(
+      await screen.findByRole("group", { name: "Disposition" }),
+    ).toBeDefined();
   });
 
   it("runs an app export with no loaded rows, prevents duplicates, and restores the menu after failure", async () => {
@@ -2450,7 +2478,7 @@ describe("DataTable model", () => {
       />,
     );
 
-    const trigger = screen.getByRole("menuitem", { name: "Exporter" });
+    const trigger = screen.getByRole("button", { name: "Exporter" });
     fireEvent.click(trigger);
     const item = await screen.findByRole("menuitem", { name: action.label });
     expect(screen.queryByRole("menuitem", { name: "CSV" })).toBeNull();
@@ -2504,7 +2532,7 @@ describe("DataTable model", () => {
         }}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     expect(await screen.findByRole("menuitem", { name: "CSV" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "JSON" })).toBeTruthy();
     fireEvent.click(screen.getByRole("menuitem", { name: "Unavailable" }));
@@ -2529,12 +2557,12 @@ describe("DataTable model", () => {
         }}
       />,
     );
-    fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "All results" }),
     );
     expect(await screen.findByRole("alert")).toBeTruthy();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+    fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "All results" }),
     );
@@ -2578,7 +2606,7 @@ describe("DataTable model", () => {
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Hide column" }),
       );
-      fireEvent.click(screen.getByRole("menuitem", { name: "Export" }));
+      fireEvent.click(screen.getByRole("button", { name: "Export" }));
       fireEvent.click(await screen.findByRole("menuitem", { name: "CSV" }));
       expect(click).toHaveBeenCalledOnce();
       const blob = createObjectURL.mock.calls[0]![0];
@@ -2607,7 +2635,7 @@ describe("DataTable model", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Name" }));
 
     expect(await screen.findByText("Ascending")).toBeTruthy();
@@ -2809,7 +2837,7 @@ describe("DataTable model", () => {
     expect(screen.getByText("Beta")).toBeTruthy();
     expect(screen.queryByText("Gamma")).toBeNull();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Columns" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     const idOption = await screen.findByRole("menuitemcheckbox", {
       name: "ID",
     });
@@ -2858,7 +2886,7 @@ describe("DataTable model", () => {
     );
 
     expect(localStorage.getItem(storageKey)).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Columns" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: "Name" }),
     );
@@ -2904,7 +2932,7 @@ describe("DataTable model", () => {
     );
     const first = render(table);
     expect(await screen.findByText("Saved folder")).toBeTruthy();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: "Folder" }),
     );
@@ -2916,7 +2944,7 @@ describe("DataTable model", () => {
     const second = render(table);
     expect(await screen.findByText("No results found")).toBeTruthy();
     expect(screen.queryByText("Saved folder")).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
     const option = await screen.findByRole("menuitemcheckbox", {
       name: "Folder",
     });

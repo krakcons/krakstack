@@ -36,7 +36,7 @@ CSV and JSON downloads respect filtering, sorting, and column visibility. Set `s
 
 Set the active locale once with `KrakstackProvider`; pass `locale` directly only when a component needs an override. Message overrides are keyed by arbitrary locale strings, so additional languages can be supplied with `messages={{ es: { ... } }}`. Exact locale keys such as `es-MX` take precedence over base keys such as `es`; English is the final fallback.
 
-Its public state is `QueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. React and HTML share the Effect UI model and persist column visibility, sizing, grouping, and view preferences in browser storage.
+Its public state matches `ListQueryType`, so decoded TanStack Router search state can be shared directly with the table and an Effect Atom request. React and HTML share the Effect UI model and persist column visibility, sizing, grouping, and view preferences in browser storage. The toolbar uses the standalone Filter and View controls. View groups sorting, grouping, layout, and column visibility.
 
 ## Detailed example
 
@@ -185,7 +185,7 @@ List `itemActions` use the same action shape and receive `{ item, row }`. Table-
 
 ## State
 
-Pass decoded `QueryStandard` route search to `state`, then navigate with `onStateChange`. Use `initialState` when route search only supplies mount-time defaults.
+Pass decoded `ListQueryStandard` route search to `state`, then navigate with `onStateChange`. Use `initialState` when route search only supplies mount-time defaults.
 
 ```tsx
 <DataTable

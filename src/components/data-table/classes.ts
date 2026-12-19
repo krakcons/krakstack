@@ -146,7 +146,7 @@ export const tableClasses = {
     "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground",
   toolbar: "flex min-w-0 shrink-0 flex-wrap items-center gap-2",
   toolbarSearch: "relative min-w-0 flex-[1_1_12rem]",
-  toolbarMenus: "w-max min-w-0 max-w-full",
+  toolbarMenus: "flex w-max min-w-0 max-w-full flex-wrap items-center gap-2",
   menubar:
     "h-auto min-h-9 w-full flex-wrap justify-start border border-input bg-transparent py-0.5",
   cell: "overflow-hidden",
