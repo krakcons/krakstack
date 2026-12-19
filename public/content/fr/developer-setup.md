@@ -33,8 +33,8 @@ Utilisez le registre hébergé pour le développement normal d'applications. L'a
 Installez les éléments avec leur nom de registre @krak-stack au lieu de copier les fichiers à la main.
 
 ```bash
-bunx shadcn@latest add @krak-stack/data-table
-bunx shadcn@latest add @krak-stack/pagination
+bunx shadcn@latest add @krak-stack/data-table-react
+bunx shadcn@latest add @krak-stack/pagination-react
 ```
 
 ## Checklist opencode

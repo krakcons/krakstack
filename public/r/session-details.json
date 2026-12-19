@@ -5,9 +5,9 @@
   "description": "Show a session overview and activity timeline.",
   "dependencies": ["lucide-react@^1.18.0"],
   "registryDependencies": [
-    "@krak-stack/events-table",
-    "@krak-stack/identicon",
-    "@krak-stack/stats-card"
+    "@krak-stack/events-table-react",
+    "@krak-stack/identicon-react",
+    "@krak-stack/stats-card-react"
   ],
   "files": [
     {

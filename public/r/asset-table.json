@@ -5,11 +5,11 @@
   "description": "Browse assets with thumbnails and actions to download, copy links, and rename files.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/asset-input",
-    "@krak-stack/copy-button",
-    "@krak-stack/data-table",
-    "@krak-stack/file-input",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/asset-input-react",
+    "@krak-stack/copy-button-react",
+    "@krak-stack/data-table-react",
+    "@krak-stack/file-input-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

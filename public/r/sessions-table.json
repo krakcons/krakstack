@@ -5,8 +5,8 @@
   "description": "Browse analytics sessions and their activity.",
   "registryDependencies": [
     "@krak-stack/service-events",
-    "@krak-stack/data-table",
-    "@krak-stack/identicon"
+    "@krak-stack/data-table-react",
+    "@krak-stack/identicon-react"
   ],
   "files": [
     {

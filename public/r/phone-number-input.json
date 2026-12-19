@@ -10,8 +10,8 @@
     "effect@^4.2.0"
   ],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/virtualized-combobox"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/virtualized-combobox-react"
   ],
   "files": [
     {

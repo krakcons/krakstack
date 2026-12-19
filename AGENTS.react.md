@@ -4,7 +4,7 @@ Read alongside [AGENTS.md](AGENTS.md). These rules apply to React code.
 
 ## Components and state
 
-- Use KrakStack's `/react` exports. Prefer shadcn/ui for interactive primitives before wrapping a lower-level library or writing a custom control.
+- Use KrakStack's `/react` exports and `-react` source registry items (for example, `@krak-stack/data-table-react`). Prefer shadcn/ui for interactive primitives before wrapping a lower-level library or writing a custom control.
 - Install primitives with commands such as `bunx --bun shadcn@latest add button`. Bare names resolve to the shadcn React registry. Import the installed primitives from `src/components/ui/`; do not edit registry-managed files directly.
 - Put shared React hooks in `src/hooks/`. Keep component-only state local and read or update shared Effect Atom state through `@effect/atom-react` hooks such as `useAtomValue` and `useAtomSet`. Do not mirror query results in React state.
 - Put reusable service forms and tables in `src/services/<name>/client/components/`, or `client/react/components/` when the service has separate renderer integrations.

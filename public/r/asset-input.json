@@ -5,10 +5,10 @@
   "description": "Drop or choose a local file, or select an existing asset. Display the selection as an attachment.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/file-input",
-    "@krak-stack/upload-attachment",
-    "@krak-stack/virtualized-combobox",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/file-input-react",
+    "@krak-stack/upload-attachment-react",
+    "@krak-stack/virtualized-combobox-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

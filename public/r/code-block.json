@@ -5,8 +5,8 @@
   "description": "A syntax-highlighted code block with TanStack Highlight, semantic light and dark colors, a language label, and a copy action.",
   "dependencies": ["@tanstack/highlight", "react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/copy-button"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/copy-button-react"
   ],
   "files": [
     {

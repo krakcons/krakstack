@@ -524,7 +524,7 @@ Pour les API de boîte de réception, encapsulez les méthodes de `NotificationS
 Pour installer une interface sous forme de code source, utilisez le menu indépendant du backend :
 
 ```bash
-bunx shadcn@latest add @krak-stack/notification-menu
+bunx shadcn@latest add @krak-stack/notification-menu-react
 ```
 
 `NotificationMenu` reçoit des enregistrements déjà autorisés et remonte leurs identifiants par des callbacks contrôlés. L'application adapte les enregistrements de boîte de réception du package, gère la navigation et fournit le contenu localisé ainsi que l'identité visuelle du produit.

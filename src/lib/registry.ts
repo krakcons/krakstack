@@ -68,11 +68,11 @@ const installItemsByName = new Map(
   installItems.map((item) => [item.name, item]),
 );
 
-// Platform variants are install targets, not separate catalog entries.
-export const registryItems = installItems.filter(
-  ({ name }) =>
-    !name.endsWith("-html") || !installItemsByName.has(name.slice(0, -5)),
-);
+// Renderer names are install targets; keep one catalog entry per component.
+export const registryItems = installItems.filter(({ name }) => {
+  const base = name.replace(/-(react|html)$/, "");
+  return base === name || !installItemsByName.has(base);
+});
 
 export const isRegistryItemNew = (
   item: { meta?: unknown },
@@ -113,8 +113,10 @@ const packageConditionalLayers = new Map<string, readonly ConditionalLayer[]>([
   ],
 ]);
 
-export const getRegistryDocsSlug = (name: string) =>
-  name === "service-events" ? "events" : name;
+export const getRegistryDocsSlug = (name: string) => {
+  const base = name.replace(/-react$/, "");
+  return base === "service-events" ? "events" : base;
+};
 
 // The npm guide and the source-install item share service requirements, not install lists.
 const serviceMetadataForDocs = (slug: string, item?: RegistryItem) => {

@@ -19,7 +19,7 @@ it("installs Access headlessly and selects only the requested table renderer", (
   expect(hasInstallationTabs(access.name)).toBe(false);
   for (const platform of ["react", "html"] as const) {
     expect(getRegistryInstallation(item, platform)).toMatchObject({
-      command: `bunx shadcn@latest add @krak-stack/access-table${platform === "html" ? "-html" : ""}`,
+      command: `bunx shadcn@latest add @krak-stack/access-table-${platform}`,
       packagePath: `@krak-stack/registry/access/table/${platform}`,
     });
   }
@@ -30,7 +30,7 @@ it("derives both install paths when the registry item and npm component names di
   if (!item) throw new Error("Missing Support registry item");
 
   expect(getRegistryInstallation(item, "react")).toMatchObject({
-    command: "bunx shadcn@latest add @krak-stack/support-dialog",
+    command: "bunx shadcn@latest add @krak-stack/support-dialog-react",
     packagePath: "@krak-stack/registry/support/react",
   });
   expect(getRegistryInstallation(item, "html")).toMatchObject({
@@ -53,7 +53,7 @@ it.each([
     for (const preference of ["react", "html"] as const) {
       const renderer = html ? preference : "react";
       expect(getRegistryInstallation(item, preference)).toMatchObject({
-        command: `bunx shadcn@latest add @krak-stack/${name}${renderer === "html" ? "-html" : ""}`,
+        command: `bunx shadcn@latest add @krak-stack/${name}-${renderer}`,
         packagePath: `@krak-stack/registry/${name}/${renderer}`,
       });
     }
@@ -85,21 +85,17 @@ it.each(htmlSourceItems)(
   },
 );
 
-const reactSourceItems = registryItems.flatMap((item) =>
-  (item.files ?? []).flatMap(({ path }) => {
-    const component = /^src\/components\/([^/]+)\/react\/index\.tsx?$/.exec(
-      path,
-    )?.[1];
-    return component ? [{ item, component, name: item.name }] : [];
-  }),
-);
+const reactSourceItems = registryItems.flatMap((item) => {
+  const component = getRegistryRendererDirectory(item, "react");
+  return component ? [{ item, component, name: item.name }] : [];
+});
 
 it.each(reactSourceItems)(
   "connects the $name source item to its React package entry",
   ({ item, component }) => {
     expect(hasInstallationTabs(item.name)).toBe(true);
     expect(getRegistryInstallation(item, "react")).toMatchObject({
-      command: `bunx shadcn@latest add @krak-stack/${item.name}`,
+      command: `bunx shadcn@latest add @krak-stack/${item.name}-react`,
       packagePath: `@krak-stack/registry/${component}/react`,
     });
   },

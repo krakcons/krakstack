@@ -5,8 +5,8 @@
   "description": "A reusable command-palette search menu with grouped items, icons, descriptions, keyboard shortcut support, and a responsive search trigger.",
   "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/loading"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/loading-react"
   ],
   "files": [
     {

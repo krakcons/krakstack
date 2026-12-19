@@ -62,7 +62,7 @@ Add this registry alias to your application's `components.json`:
 Then install any item by its registry name:
 
 ```bash
-bunx shadcn@latest add @krak-stack/data-table
+bunx shadcn@latest add @krak-stack/data-table-react
 bunx shadcn@latest add @krak-stack/workflow-layer
 ```
 

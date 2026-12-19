@@ -5,7 +5,7 @@
   "description": "A keyed semantic list with insertion, removal, controlled drag reordering and keyboard-accessible handles.",
   "dependencies": ["react", "lucide-react", "effect@^4.2.0", "cn"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
+    "@krak-stack/krakstack-provider-react",
     "@krak-stack/krakmotion"
   ],
   "files": [

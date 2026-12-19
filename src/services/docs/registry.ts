@@ -214,7 +214,9 @@ export const loadDocsItems = Effect.fnUntraced(function* ({
             sourceCommands: [
               ...new Set(
                 [
-                  sourceInstall(name),
+                  sourceInstall(
+                    items.has(`${name}-react`) ? `${name}-react` : name,
+                  ),
                   ...examples.map(({ sourceCommand }) => sourceCommand),
                 ].filter((command) => command !== undefined),
               ),

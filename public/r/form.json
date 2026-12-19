@@ -10,9 +10,9 @@
     "@tanstack/react-router"
   ],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/file-input",
-    "@krak-stack/virtualized-combobox"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/file-input-react",
+    "@krak-stack/virtualized-combobox-react"
   ],
   "files": [
     {

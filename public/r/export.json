@@ -4,7 +4,7 @@
   "title": "Export",
   "description": "Download JSON data as CSV or JSON.",
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/components/export/react/index.tsx",

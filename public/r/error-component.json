@@ -5,8 +5,8 @@
   "description": "A shared TanStack Router error page with localized messages, hard refresh, home navigation, and copyable error details.",
   "dependencies": ["@tanstack/react-router", "effect@^4.2.0", "lucide-react"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/copy-button"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/copy-button-react"
   ],
   "files": [
     {

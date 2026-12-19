@@ -4,7 +4,7 @@
   "title": "Support Dialog",
   "description": "A localized form for bug reports and support requests with host-owned delivery.",
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/lib/effect-ui-adapter/react.ts",

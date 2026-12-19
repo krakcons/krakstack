@@ -16,7 +16,7 @@
   ],
   "registryDependencies": [
     "@krak-stack/rich-text",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

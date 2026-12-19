@@ -88,7 +88,7 @@ test("both Markdown previews preserve heading anchors and switch code tabs", asy
   const preview = page.locator("[data-markdown-preview-tabs]");
   const article = page.getByRole("article");
   const reactDependency = article.getByRole("link", {
-    name: "@krak-stack/code-block",
+    name: "@krak-stack/code-block-react",
     exact: true,
   });
   const htmlDependency = article.getByRole("link", {

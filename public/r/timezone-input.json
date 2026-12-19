@@ -5,8 +5,8 @@
   "description": "Search time zones with a code-configured continent, defaulting to North America, local times, UTC offsets and browser-time comparison.",
   "dependencies": ["react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/virtualized-combobox"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/virtualized-combobox-react"
   ],
   "files": [
     {

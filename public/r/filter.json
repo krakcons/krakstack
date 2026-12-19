@@ -4,7 +4,7 @@
   "title": "Filter",
   "description": "A controlled filter menu for lists, galleries, and tables.",
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/components/filter/react/index.tsx",

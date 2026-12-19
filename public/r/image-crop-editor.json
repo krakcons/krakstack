@@ -5,8 +5,8 @@
   "description": "Crop, zoom, position and rotate images with accessible controls and bounded PNG export.",
   "dependencies": ["react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/async-action-button"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/async-action-button-react"
   ],
   "files": [
     {

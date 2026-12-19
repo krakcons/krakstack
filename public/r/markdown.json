@@ -5,8 +5,8 @@
   "description": "An Effect Markdown compiler with React and Effect UI HTML renderers, safe links, extracted code blocks, and TanStack Highlight.",
   "dependencies": ["react", "effect@^4.2.0"],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
-    "@krak-stack/code-block"
+    "@krak-stack/krakstack-provider-react",
+    "@krak-stack/code-block-react"
   ],
   "files": [
     {

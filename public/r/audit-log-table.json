@@ -6,8 +6,8 @@
   "dependencies": ["effect@^4.2.0", "react"],
   "registryDependencies": [
     "@krak-stack/service-events",
-    "@krak-stack/data-table",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/data-table-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

@@ -6,4 +6,4 @@ Par défaut, le curseur est rectangulaire et affiche OUI ou NON. Utilisez `varia
 
 Utilisez `checked` et `onCheckedChange` pour contrôler l’état, ou `defaultChecked` et `name` dans un formulaire. Réglez la langue avec `KrakstackProvider` ou `locale`, ou personnalisez le texte avec `labels={{ on, off }}`.
 
-Installez le composant avec `bunx shadcn@latest add @krak-stack/switch`, puis importez-le depuis `@/components/switch/react`. Pour le paquet npm, utilisez `@krak-stack/registry/switch/react`.
+Installez le composant avec `bunx shadcn@latest add @krak-stack/switch-react`, puis importez-le depuis `@/components/switch/react`. Pour le paquet npm, utilisez `@krak-stack/registry/switch/react`.

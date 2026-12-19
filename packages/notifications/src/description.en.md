@@ -512,7 +512,7 @@ For application inbox APIs, wrap `NotificationService` methods in handlers that 
 For a source-installed UI, use the backend-neutral menu:
 
 ```bash
-bunx shadcn@latest add @krak-stack/notification-menu
+bunx shadcn@latest add @krak-stack/notification-menu-react
 ```
 
 `NotificationMenu` receives already-authorized records and reports IDs through controlled callbacks. The application maps package inbox records to the component, owns navigation, and supplies localized notification content and product branding.

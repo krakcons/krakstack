@@ -62,7 +62,7 @@ Ajoutez cet alias de registre au `components.json` de votre application :
 Installez ensuite chaque élément avec son nom de registre :
 
 ```bash
-bunx shadcn@latest add @krak-stack/data-table
+bunx shadcn@latest add @krak-stack/data-table-react
 bunx shadcn@latest add @krak-stack/workflow-layer
 ```
 

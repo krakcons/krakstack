@@ -58,7 +58,7 @@ const loadDescriptions = () =>
     itemsDir: ".",
     pattern: "{src,packages,registry}/**",
     platforms: [
-      { name: "React", value: "react", registrySuffix: "" },
+      { name: "React", value: "react" },
       { name: "Effect UI HTML", value: "html" },
     ],
     registry: { path: "registry.json", namespace: "@krak-stack" },

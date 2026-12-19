@@ -10,8 +10,8 @@
     "effect@^4.2.0"
   ],
   "registryDependencies": [
-    "@krak-stack/rich-text-editor",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/rich-text-editor-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

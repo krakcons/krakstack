@@ -6,4 +6,4 @@ The default switch has a rectangular thumb and shows ON or OFF. Use `variant="ro
 
 Use `checked` and `onCheckedChange` for controlled state, or `defaultChecked` and `name` in an ordinary form. Set the language with `KrakstackProvider` or `locale`, or pass `labels={{ on, off }}` for custom text.
 
-Install with `bunx shadcn@latest add @krak-stack/switch` and import from `@/components/switch/react`. The package import is `@krak-stack/registry/switch/react`.
+Install with `bunx shadcn@latest add @krak-stack/switch-react` and import from `@/components/switch/react`. The package import is `@krak-stack/registry/switch/react`.

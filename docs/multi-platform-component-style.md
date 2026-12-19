@@ -162,6 +162,7 @@ Keep a standard [shadcn item manifest](https://ui.shadcn.com/schema/registry-ite
 - Use `writeDocsItems` for the **Preview → Installation → Usage → Description → Dependencies** sequence. Each live preview is referenced by a key in its platform tab; the host supplies the registered module. Installation has separate Package and Command tabs.
 - Show how to compose the component in the selected platform: JSX in React and `ComponentName(h, { props })` inside an Effect UI HTML view. Include any required command layer, but leave `BrowserHost` setup to app-level guides.
 - The platform’s Markdown panel includes its npm subpath, usage snippet, and shadcn command. Services and libraries can use package and source tabs instead.
+- Source install commands end in `-react` or `-html`, matching the npm renderer subpath. Use the base name in manifests under `react/`; the registry build publishes the `-react` item and keeps the base name as a compatibility alias. Shared, renderer-independent items keep their existing names.
 - Let Markdown headings supply the table of contents. Keep the shared **Dependencies** section at the end.
 
 ### Preview parity

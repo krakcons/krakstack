@@ -20,6 +20,7 @@ const RegistryItem = Schema.Struct({
   type: Schema.String.check(Schema.isPattern(/^registry:/)),
   files: Schema.optional(Schema.Array(Schema.Struct({ path: Schema.String }))),
   registryDependencies: Schema.optional(Schema.Array(Schema.String)),
+  docs: Schema.optional(Schema.String),
   meta: Schema.optional(RegistryFields),
 }).annotate({ identifier: "RegistryItem" });
 
@@ -45,13 +46,20 @@ const command = Command.make(
       const decodeItem = Schema.decodeUnknownSync(RegistryItem);
       const manifests = yield* Effect.forEach(
         catalog.items,
-        (file) => read(file, decodeFields),
+        (file) =>
+          Effect.map(read(file, decodeFields), (manifest) => ({
+            file,
+            manifest,
+          })),
         { concurrency: 16 },
       );
       const names = new Set<string>();
-      const items = manifests.map((manifest) => {
-        const { name, files, registryDependencies, meta } =
+      const items = manifests.map(({ file, manifest }) => {
+        const { name, files, registryDependencies, docs, meta } =
           decodeItem(manifest);
+        const reactName = file.endsWith("/react/registry-item.json")
+          ? `${name}-react`
+          : undefined;
         // The document schema belongs to standalone files, not entries in the index.
         const { $schema: _schema, ...item } = manifest;
         if (names.has(name))
@@ -72,8 +80,25 @@ const command = Command.make(
           }
         }
         names.add(name);
-        return { name, item, files, meta, registryDependencies };
+        return {
+          name,
+          reactName,
+          item,
+          files,
+          meta,
+          registryDependencies,
+          docs,
+        };
       });
+      const explicitReferences = new Map<string, string>(
+        items.flatMap(({ name, reactName }) =>
+          reactName
+            ? [[`@krak-stack/${name}`, `@krak-stack/${reactName}`] as const]
+            : [],
+        ),
+      );
+      const explicitReference = (reference: string) =>
+        explicitReferences.get(reference) ?? reference;
 
       const importCache = yield* Cache.make({
         capacity: 2048,
@@ -118,14 +143,33 @@ const command = Command.make(
 
       const uniqueSorted = (references: Iterable<string>) =>
         [...new Set(references)].sort();
-      const documentedItems = items.map(({ name, item, meta }) => {
-        const externalRegistryDependencies = uniqueSorted(
-          registryPrimitives(name),
-        );
-        return externalRegistryDependencies.length > 0
-          ? { ...item, meta: { ...meta, externalRegistryDependencies } }
-          : item;
-      });
+      const documentedItems = items.flatMap(
+        ({ name, reactName, item, meta, registryDependencies, docs }) => {
+          const externalRegistryDependencies = uniqueSorted(
+            registryPrimitives(name),
+          );
+          if (reactName && names.has(reactName))
+            throw new Error(`Duplicate registry item: ${reactName}`);
+          const published = {
+            ...item,
+            name: reactName ?? name,
+            ...(registryDependencies && {
+              registryDependencies: registryDependencies.map(explicitReference),
+            }),
+            ...(docs && {
+              docs: docs.replace(
+                /(?<=\bshadcn@latest add )@krak-stack\/[\w-]+/g,
+                explicitReference,
+              ),
+            }),
+            ...(externalRegistryDependencies.length > 0 && {
+              meta: { ...meta, externalRegistryDependencies },
+            }),
+          };
+          // Keep the old URL installable even without a configured registry alias.
+          return reactName ? [published, { ...published, name }] : [published];
+        },
+      );
 
       // Package-only docs pages have no registry item to carry their metadata.
       const packagePrimitives = Effect.fnUntraced(function* (

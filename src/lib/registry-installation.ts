@@ -6,7 +6,7 @@ import {
 } from "./registry";
 
 export const getHtmlInstallItem = (name: string) =>
-  getRegistryItem(`${name}-html`);
+  getRegistryItem(`${name.replace(/-react$/, "")}-html`);
 
 export const hasInstallationTabs = (name: string) =>
   getHtmlInstallItem(name) !== undefined ||
@@ -15,7 +15,10 @@ export const hasInstallationTabs = (name: string) =>
 export const getRegistryInstallItem = (
   item: RegistryItem,
   platform: "react" | "html",
-) => (platform === "html" ? (getHtmlInstallItem(item.name) ?? item) : item);
+) =>
+  (platform === "html" ? getHtmlInstallItem(item.name) : undefined) ??
+  getRegistryItem(`${item.name}-react`) ??
+  item;
 
 export const getRegistryInstallation = (
   item: RegistryItem,

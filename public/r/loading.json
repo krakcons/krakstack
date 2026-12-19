@@ -4,7 +4,7 @@
   "title": "Loading",
   "description": "A compact loading indicator with a spinner and accessible label text.",
   "dependencies": ["lucide-react", "effect@^4.2.0"],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/components/ui/loading.tsx",

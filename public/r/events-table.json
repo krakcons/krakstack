@@ -5,7 +5,7 @@
   "description": "Browse analytics events and open their sessions.",
   "registryDependencies": [
     "@krak-stack/service-events",
-    "@krak-stack/data-table"
+    "@krak-stack/data-table-react"
   ],
   "files": [
     {

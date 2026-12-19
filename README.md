@@ -83,7 +83,7 @@ Translations are stored in `src/messages/en.json` and `src/messages/fr.json`.
 Registry items are published as shadcn-compatible JSON files. For example:
 
 ```bash
-npx shadcn@latest add https://krakstack.net/r/data-table.json
+npx shadcn@latest add https://krakstack.net/r/data-table-react.json
 ```
 
 Use the docs site to browse available components, services, and configuration packages before installing them. Use [template.krakstack.net](https://template.krakstack.net) and the template source on GitHub when starting a full application.

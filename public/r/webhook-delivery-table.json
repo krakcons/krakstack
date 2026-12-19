@@ -5,9 +5,9 @@
   "description": "Inspect delivery status, retries and JSON payloads.",
   "dependencies": ["effect@^4.2.0", "lucide-react", "react"],
   "registryDependencies": [
-    "@krak-stack/data-table",
-    "@krak-stack/code-block",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/data-table-react",
+    "@krak-stack/code-block-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

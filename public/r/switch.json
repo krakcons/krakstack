@@ -4,7 +4,7 @@
   "title": "Switch",
   "description": "A rectangular or rounded form switch with optional localized on/off text.",
   "dependencies": ["@base-ui/react", "cn", "react"],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/components/switch/react/index.tsx",

@@ -9,7 +9,7 @@
     "lucide-react",
     "effect@^4.2.0"
   ],
-  "registryDependencies": ["@krak-stack/krakstack-provider"],
+  "registryDependencies": ["@krak-stack/krakstack-provider-react"],
   "files": [
     {
       "path": "src/components/toast/classes.ts",

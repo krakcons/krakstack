@@ -7,7 +7,7 @@ import {
 } from "../index.preview";
 
 const command =
-  "bunx shadcn@latest add https://krakstack.net/r/copy-button.json";
+  "bunx shadcn@latest add https://krakstack.net/r/copy-button-react.json";
 
 export const Preview = () => {
   const locale = getLocale();

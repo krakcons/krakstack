@@ -18,7 +18,7 @@ bun add @krak-stack/registry
 
 :::Tab{label="Code source"}
 ```sh
-bunx shadcn@latest add @krak-stack/markdown
+bunx shadcn@latest add @krak-stack/markdown-react
 ```
 :::
 ::::
@@ -33,7 +33,7 @@ bun add @krak-stack/registry
 
 :::Tab{label="Code source"}
 ```sh
-bunx shadcn@latest add @krak-stack/markdown
+bunx shadcn@latest add @krak-stack/markdown-react
 ```
 :::
 ::::

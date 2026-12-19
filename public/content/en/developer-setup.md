@@ -33,8 +33,8 @@ Use the hosted registry for normal application development. The registry alias b
 Install items by their @krak-stack registry name instead of copying files by hand.
 
 ```bash
-bunx shadcn@latest add @krak-stack/data-table
-bunx shadcn@latest add @krak-stack/pagination
+bunx shadcn@latest add @krak-stack/data-table-react
+bunx shadcn@latest add @krak-stack/pagination-react
 ```
 
 ## opencode checklist

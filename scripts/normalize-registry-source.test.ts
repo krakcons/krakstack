@@ -1,6 +1,10 @@
 import { expect, it } from "@effect/vitest";
 import { Schema } from "effect";
 import { readFileSync } from "node:fs";
+import view from "../public/r/view.json";
+import viewReact from "../public/r/view-react.json";
+import tableReact from "../public/r/data-table-react.json";
+import tableHtml from "../public/r/data-table-html.json";
 
 const RegistryItem = Schema.Struct({
   files: Schema.Array(
@@ -12,9 +16,16 @@ const RegistryItem = Schema.Struct({
   ),
 });
 
+it("keeps the bare View item installable and selects explicit renderer dependencies", () => {
+  expect(view).toEqual({ ...viewReact, name: "view" });
+  expect(tableReact.registryDependencies).toContain("@krak-stack/view-react");
+  expect(tableReact.registryDependencies).not.toContain("@krak-stack/view");
+  expect(tableHtml.registryDependencies).toContain("@krak-stack/view-html");
+});
+
 it("ships table boundary types without source-only plugin directives", () => {
   const item = Schema.decodeSync(Schema.fromJsonString(RegistryItem))(
-    readFileSync("public/r/data-table.json", "utf8"),
+    readFileSync("public/r/data-table-react.json", "utf8"),
   );
   const table = item.files.find(
     ({ path }) => path === "src/components/data-table/react/index.tsx",
@@ -36,7 +47,7 @@ it("ships table boundary types without source-only plugin directives", () => {
 
 it("ships an explicit React adapter import", () => {
   const item = Schema.decodeSync(Schema.fromJsonString(RegistryItem))(
-    readFileSync("public/r/support-dialog.json", "utf8"),
+    readFileSync("public/r/support-dialog-react.json", "utf8"),
   );
   expect(
     item.files.find(

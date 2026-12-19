@@ -196,7 +196,7 @@ For packaged UI components, include the Tailwind source in your application styl
 To install editable source instead of importing the package, use the shadcn registry:
 
 ```bash
-bunx shadcn@latest add https://krakstack.net/r/data-table.json
+bunx shadcn@latest add https://krakstack.net/r/data-table-react.json
 ```
 
 ## Server-side access

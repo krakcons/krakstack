@@ -10,13 +10,13 @@
     "react"
   ],
   "registryDependencies": [
-    "@krak-stack/krakstack-provider",
+    "@krak-stack/krakstack-provider-react",
     "@krak-stack/query-helpers",
-    "@krak-stack/filter",
-    "@krak-stack/view",
-    "@krak-stack/export",
-    "@krak-stack/pagination",
-    "@krak-stack/loading"
+    "@krak-stack/filter-react",
+    "@krak-stack/view-react",
+    "@krak-stack/export-react",
+    "@krak-stack/pagination-react",
+    "@krak-stack/loading-react"
   ],
   "files": [
     {

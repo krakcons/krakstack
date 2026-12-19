@@ -14,8 +14,8 @@
   ],
   "registryDependencies": [
     "@krak-stack/email-document",
-    "@krak-stack/animated-list",
-    "@krak-stack/krakstack-provider"
+    "@krak-stack/animated-list-react",
+    "@krak-stack/krakstack-provider-react"
   ],
   "files": [
     {

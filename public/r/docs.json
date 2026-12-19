@@ -5,11 +5,11 @@
   "description": "Localized Markdown documentation with navigation and search.",
   "dependencies": ["effect@^4.2.1", "react"],
   "registryDependencies": [
-    "@krak-stack/app-brand",
-    "@krak-stack/search-menu",
-    "@krak-stack/sidebar-layout",
-    "@krak-stack/markdown",
-    "@krak-stack/loading"
+    "@krak-stack/app-brand-react",
+    "@krak-stack/search-menu-react",
+    "@krak-stack/sidebar-layout-react",
+    "@krak-stack/markdown-react",
+    "@krak-stack/loading-react"
   ],
   "files": [
     {
