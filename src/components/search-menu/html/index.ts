@@ -66,6 +66,7 @@ export type SearchMenuGroup = typeof Group.Type;
 export type SearchMenuProps = typeof Props.Type;
 const Events = UiSchema.TaggedEnum({
   OpenChanged: { open: Schema.Boolean },
+  Closed: {},
   QueryChanged: { query: Schema.String },
   Selected: { id: Schema.String },
 }).annotate({ identifier: "SearchMenuEvents" });
@@ -96,7 +97,9 @@ export const SearchMenu = Html.component({
           .emit(Events.OpenChanged({ open: false }))
           .emit(Events.Selected({ id: message.id }));
       case "Reset":
-        return next;
+        return ($.props.open ?? $.model.open)
+          ? $.model
+          : $.set(next).emit(Events.Closed());
     }
   },
   subscriptions: ({ props, model }) => [
@@ -221,7 +224,7 @@ export const SearchMenu = Html.component({
                       return item && Message.Picked({ id: item.value });
                     },
                     RequestedInputValue: ({ inputValue, reason }) =>
-                      reason === "item-press"
+                      !open || reason === "item-press"
                         ? undefined
                         : Message.SetQuery({ query: inputValue }),
                     RequestedOpen: () => undefined,

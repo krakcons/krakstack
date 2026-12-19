@@ -255,8 +255,7 @@ export const docsBehaviours: {
     Opened: ({ model }) => ({ ...model, open: true }),
     QueryChanged: ({ model }, { query }) => ({ ...model, query }),
     Closed: () => ({ query: "", open: false }),
-    Selected: ($, { href }) =>
-      $.set({ query: "", open: false }).emit(DocsEvents.Selected({ href })),
+    Selected: ($, { href }) => $.emit(DocsEvents.Selected({ href })),
   }),
 };
 

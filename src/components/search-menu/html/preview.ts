@@ -38,6 +38,7 @@ export const Preview = Html.component({
         },
         onEmit: {
           OpenChanged: () => undefined,
+          Closed: () => undefined,
           QueryChanged: () => undefined,
           Selected: Message.Picked,
         },

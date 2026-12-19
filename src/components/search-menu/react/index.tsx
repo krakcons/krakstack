@@ -58,6 +58,7 @@ export type SearchMenuGroup = Omit<SharedGroup, "items"> & {
 export type SearchMenuProps = Omit<SharedProps, "groups"> & {
   groups: SearchMenuGroup[];
   onOpenChange?: (open: boolean) => void;
+  onCloseComplete?: () => void;
   onSelect?: (item: SearchMenuItem) => void;
   onQueryChange?: (query: string) => void;
 };
@@ -78,6 +79,7 @@ export function SearchMenu({
   className,
   open,
   onOpenChange,
+  onCloseComplete,
   onSelect,
   query,
   onQueryChange,
@@ -119,13 +121,6 @@ export function SearchMenu({
     if (query === undefined) send(Message.SetQuery({ query: value }));
     onQueryChange?.(value);
   };
-
-  useEffect(() => {
-    if (!isOpen) {
-      send(Message.Reset());
-      setSelection(undefined);
-    }
-  }, [isOpen, send]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -198,6 +193,12 @@ export function SearchMenu({
       <CommandDialog
         open={isOpen}
         onOpenChange={setOpen}
+        onOpenChangeComplete={(open) => {
+          if (open) return;
+          send(Message.Reset());
+          setSelection(undefined);
+          onCloseComplete?.();
+        }}
         title={resolvedTitle}
         description={resolvedDescription}
         className={`${searchMenuDialogPadding} [&>[data-slot=dialog-close]]:hidden`}

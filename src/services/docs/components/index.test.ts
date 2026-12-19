@@ -113,7 +113,9 @@ it.effect(
         },
       ];
 
-      story.send(DocsMessage.QueryChanged({ query: "personnalisé jeton" }));
+      story
+        .send(DocsMessage.Opened())
+        .send(DocsMessage.QueryChanged({ query: "personnalisé jeton" }));
       expect(
         docsSearchGroups(groups, story.model.query)[0]?.items.map(
           ({ id }) => id,
@@ -122,11 +124,10 @@ it.effect(
       story
         .send(DocsMessage.Selected({ href: "/fr/docs/api" }))
         .emitted(DocsEvents.Selected({ href: "/fr/docs/api" }));
-      expect(story.model).toEqual({ query: "", open: false });
+      expect(story.model).toEqual({ query: "personnalisé jeton", open: true });
 
-      story
-        .send(DocsMessage.QueryChanged({ query: "API" }))
-        .send(DocsMessage.Closed());
+      story.send(DocsMessage.Closed());
+      expect(story.model).toEqual({ query: "", open: false });
       expect(
         docsSearchGroups(groups, story.model.query)[0]?.items.map(
           ({ id }) => id,

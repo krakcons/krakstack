@@ -3191,7 +3191,7 @@
       ],
       "dependencies": ["lucide-react", "react", "effect@^4.2.0"],
       "meta": {
-        "updatedAt": "2026-12-14",
+        "updatedAt": "2026-12-19",
         "title": {
           "en": "Search Menu",
           "fr": "Menu de recherche"
@@ -3212,7 +3212,7 @@
       "description": "A searchable command dialog with grouped results and keyboard shortcuts.",
       "meta": {
         "createdAt": "2026-12-02",
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "externalRegistryDependencies": [
           "@effectcn/button",
           "@effectcn/combobox",
@@ -5527,7 +5527,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "layerDependencies": ["file-system"],
         "title": {
           "en": "Docs",
@@ -5756,7 +5756,7 @@
       "description": "Localized Markdown documentation with navigation and search.",
       "type": "registry:component",
       "meta": {
-        "updatedAt": "2026-12-18",
+        "updatedAt": "2026-12-19",
         "createdAt": "2026-12-03",
         "layerDependencies": ["file-system"],
         "externalRegistryDependencies": [

@@ -23,5 +23,6 @@ export const pageSearch = <Msg>(h: Html.H<Msg>, openDocs: () => Msg) =>
       Selected: ({ id }) => (id === "docs" ? openDocs() : undefined),
       QueryChanged: () => undefined,
       OpenChanged: () => undefined,
+      Closed: () => undefined,
     },
   });

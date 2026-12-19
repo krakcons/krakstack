@@ -356,8 +356,9 @@ export const DocsLayout = ({
                 queries?.fallback,
               )}
               onOpenChange={(open) => {
-                send(open ? DocsMessage.Opened() : DocsMessage.Closed());
+                if (open) send(DocsMessage.Opened());
               }}
+              onCloseComplete={() => send(DocsMessage.Closed())}
               onQueryChange={(query) =>
                 send(DocsMessage.QueryChanged({ query }))
               }

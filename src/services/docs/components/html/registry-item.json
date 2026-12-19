@@ -5,7 +5,7 @@
   "description": "Localized Markdown documentation with navigation and search.",
   "type": "registry:component",
   "meta": {
-    "updatedAt": "2026-12-18",
+    "updatedAt": "2026-12-19",
     "createdAt": "2026-12-03",
     "layerDependencies": ["file-system"]
   },

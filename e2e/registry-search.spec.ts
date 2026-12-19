@@ -85,6 +85,36 @@ test("editing the registry search returns the results to the top", async ({
   await expect(dialog).toBeHidden();
 });
 
+test("the registry search keeps its results until the close transition finishes", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/en/`);
+  await page.addStyleTag({
+    content:
+      '[role="dialog"][data-ending-style] { transition-duration: 800ms; }',
+  });
+  const trigger = page.getByRole("button", { name: "Search registry..." });
+  const dialog = page.getByRole("dialog", { name: "Registry search" });
+  const input = dialog.getByRole("combobox");
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await trigger.click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 5000 });
+
+  await input.fill("hint");
+  await expect(dialog.getByRole("option", { name: /Hint/ })).toBeVisible();
+  const filteredCount = await dialog.getByRole("option").count();
+  await input.press("Escape");
+
+  // The exiting dialog is inert, so inspect its rendered content directly.
+  const exiting = page.locator('[role="dialog"][data-ending-style]');
+  await expect(exiting.locator("input")).toHaveValue("hint");
+  await expect(exiting.locator('[role="option"]')).toHaveCount(filteredCount);
+  await expect(exiting).toHaveCount(0);
+  await trigger.click();
+  await expect(input).toHaveValue("");
+});
+
 test("docs search responds before its index loads and searches full text locally", async ({
   page,
 }) => {
@@ -219,6 +249,7 @@ test("docs search reuses its index after opening a result", async ({
   ).toBeVisible();
   await expect(dialog).toBeHidden();
   await openSearch();
+  await expect(dialog.getByRole("combobox")).toHaveValue("");
   await dialog.getByRole("combobox").fill("another filter pass");
   await expect(
     dialog.getByRole("option").filter({ hasText: "Search Menu" }),

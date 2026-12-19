@@ -381,10 +381,8 @@ export const Home = Html.component({
                   },
                   onEmit: {
                     Selected: Message.Selected,
-                    OpenChanged: ({ open }) =>
-                      open
-                        ? undefined
-                        : Message.SearchQueryChanged({ query: "" }),
+                    OpenChanged: () => undefined,
+                    Closed: () => Message.SearchQueryChanged({ query: "" }),
                     QueryChanged: Message.SearchQueryChanged,
                   },
                 }),

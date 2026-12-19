@@ -161,7 +161,8 @@ const createDocsLayout = (href: DocsHref) =>
                   onEmit: {
                     QueryChanged: Message.QueryChanged,
                     OpenChanged: ({ open }) =>
-                      open ? Message.Opened() : Message.Closed(),
+                      open ? Message.Opened() : undefined,
+                    Closed: () => Message.Closed(),
                     Selected: ({ id }) => Message.Selected({ href: id }),
                   },
                 }),

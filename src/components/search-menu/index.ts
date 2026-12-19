@@ -66,7 +66,7 @@ export const updateSearchMenu = (
   switch (message._tag) {
     case "SetOpen":
       return props.open === undefined
-        ? { open: message.open, query: message.open ? model.query : "" }
+        ? { ...model, open: message.open }
         : model;
     case "Reset":
       return model.query === "" ? model : { ...model, query: "" };
@@ -75,7 +75,7 @@ export const updateSearchMenu = (
         ? { ...model, query: message.query }
         : model;
     case "Picked":
-      return props.open === undefined ? { open: false, query: "" } : model;
+      return props.open === undefined ? { ...model, open: false } : model;
   }
 };
 type Message = typeof SearchMenuMessage.Type;
